@@ -426,7 +426,7 @@ def cuerno(M, base, a, r1, y0, y1, yp, ancho, gira=38, nu=5, nv=9, grosor=0.5, f
         return p + l * math.sin(q) * w / 2 + n * math.cos(q) * w * grosor
 
     piel = lambda u, v, k: (mezcla(CARNE2, NARANJA, 0.25 * k + 0.35 * v * v), mezcla(CARNE, 0xE0489A if k > 0.6 else 0xC23484, k))
-    M.celdas(S, nu, nv, piel, mezcla(HUESO, 0xF09AB0, 0.35), 0.13, ancho * 0.018, -ancho * 0.03, cierra=False, brinca=0.13, lados=6, sombra=0.45)
+    M.celdas(S, nu, nv, piel, mezcla(HUESO, 0xF09AB0, 0.35), 0.13, ancho * 0.018, -ancho * 0.03, cierra=False, brinca=0.13, lados=6, fuera=-1, sombra=0.45)
     # under it, the fire: from the dark of its cells to the light of its vein
     filas, col = [], []
     for i in range(13):
@@ -928,7 +928,7 @@ def convivencia():
         th = v * math.pi
         k = 0.82 + 0.21 * math.cos(th)
         return dirs(a)[0] * R(a) * k + UP * (Y + alto(a) - 1.6 - math.sin(th) * (8 + alto(a) * 0.55))
-    M.celdas(panza, 30, 5, lambda u, v, k: (lin(0xE07A20), lin(LUZ)) if k < 0.42 else (mezcla(HONDO, CARNE2, k), lin(CARNE)), HUESO, 0.19, 0.6, 0.5, sombra=0.45)
+    M.celdas(panza, 30, 5, lambda u, v, k: (lin(0xE07A20), lin(LUZ)) if k < 0.42 else (mezcla(HONDO, CARNE2, k), lin(CARNE)), HUESO, 0.19, 0.6, 0.5, fuera=-1, sombra=0.45)
     for a in range(24, 340, 14):  # its people, gardens and lamps
         p = dirs(a)[0] * R(a) * 0.84 + UP * (Y + alto(a))
         if a % 4 == 0:

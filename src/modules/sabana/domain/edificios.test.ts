@@ -7,6 +7,7 @@ import { EMPLAZAMIENTOS } from "../data/sab-map";
 import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, exteriorCerca, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, unirInteriores } from "./edificios";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
+import { ESCALA_SAB006 } from "@modules/lengai/data/sab006-grupos";
 import type { PisoPlano } from "@modules/lengai/domain/edificio-arbol";
 import { altura } from "./relieve";
 
@@ -107,6 +108,7 @@ describe("SAB-002 en su sitio de la sabana", () => {
 });
 
 describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => {
+  const K = ESCALA_SAB006;
   it("está en el sector G3, hecho, mirando al sur y lejos de los demás edificios", () => {
     expect(SITIO_SAB006.sector).toBe("G3");
     expect(SITIO_SAB006.hecho).toBe(true);
@@ -134,8 +136,8 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
     for (const t of TRONCOS_SAB006) {
       expect(pisoSab006(t.x, t.z, 0)).toBe("pared");
       // Over its crown she flies.
-      expect(pisoSab006(t.x, t.z, 80)).toBeUndefined();
-      expect(Math.hypot(t.x - SITIO_SAB006.x, t.z - SITIO_SAB006.z)).toBeLessThan(60);
+      expect(pisoSab006(t.x, t.z, 80 * K)).toBeUndefined();
+      expect(Math.hypot(t.x - SITIO_SAB006.x, t.z - SITIO_SAB006.z)).toBeLessThan(60 * K);
     }
     expect(pisoSab006(SITIO_SAB006.x + 300, SITIO_SAB006.z, 0)).toBeUndefined();
     expect(PLANO_SAB006.sitio.en.yaw).toBe(SITIO_SAB006.mira);
@@ -151,10 +153,10 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
   const piso = (id: string) => PLANO_SAB006.plano.pisos.find((p) => p.id === id)!;
 
   it("el lago no se atraviesa, ni sus rocas; la orilla de fuera sí se anda", () => {
-    expect(en(0, -37.5, 0)).toBe("pared");
-    expect(en(6, -40, 0)).toBe("pared");
-    expect(en(-8, -36, 0)).toBe("pared");
-    expect(en(0, -60, 0)).toBeUndefined();
+    expect(en(0, -37.5 * K, 0)).toBe("pared");
+    expect(en(6 * K, -40 * K, 0)).toBe("pared");
+    expect(en(-8 * K, -36 * K, 0)).toBe("pared");
+    expect(en(0, -60 * K, 0)).toBeUndefined();
   });
 
   it("se sube andando por el caracol de bajo el salón hasta N0, se sale a su terraza y se sigue por el otro hasta N1", () => {
@@ -165,22 +167,22 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
       // Onto its first steps from the deck (or the ground) beside them, then round and up, never more than a step at a time.
       for (let i = 1; i <= 396; i++) {
         const a = a0 + (c.vueltas * Math.PI * 2 * i) / 400;
-        const h = en0(c.bx + Math.cos(a) * 2.6, c.by + Math.sin(a) * 2.6, y);
+        const h = en0(c.bx + Math.cos(a) * 2.6 * K, c.by + Math.sin(a) * 2.6 * K, y);
         expect(typeof h, `${c.id} ${i}`).toBe("number");
         expect((h as number) - y, `${c.id} ${i}`).toBeLessThan(0.44);
         expect((h as number) - y, `${c.id} ${i}`).toBeGreaterThan(-0.2);
         y = h as number;
       }
-      expect(Math.abs(y - c.z1)).toBeLessThan(0.25);
+      expect(Math.abs(y - c.z1)).toBeLessThan(0.25 * K);
       // Off its head onto the deck round the well, through the gap in its rail.
-      for (const r of [4.3, 5.2, 6.5]) expect(en(c.bx + Math.cos(c.fin - 0.12) * r, c.by + Math.sin(c.fin - 0.12) * r, y), `${c.id} sale ${r}`).toBeCloseTo(c.z1, 1);
+      for (const r of [4.3 * K, 5.2 * K, 6.5 * K]) expect(en(c.bx + Math.cos(c.fin - 0.12) * r, c.by + Math.sin(c.fin - 0.12) * r, y), `${c.id} sale ${r}`).toBeCloseTo(c.z1, 1);
       // And the rail elsewhere round the well holds her.
-      expect(en(c.bx + Math.cos(c.fin + 1.6) * 4.3, c.by + Math.sin(c.fin + 1.6) * 4.3, y)).toBe("pared");
+      expect(en(c.bx + Math.cos(c.fin + 1.6) * 4.3 * K, c.by + Math.sin(c.fin + 1.6) * 4.3 * K, y)).toBe("pared");
     }
     // The next stair's foot, from N0's deck: round the well to where it starts.
-    const a1 = alto!.fin - alto!.vueltas * Math.PI * 2 + 0.25;
-    expect(en(alto!.bx + Math.cos(a1) * 4.6, alto!.by + Math.sin(a1) * 4.6, bajo!.z1)).toBeCloseTo(bajo!.z1, 1);
-    expect(en(alto!.bx + Math.cos(a1) * 3.2, alto!.by + Math.sin(a1) * 3.2, bajo!.z1)).toBeGreaterThan(bajo!.z1);
+    const a1 = alto!.fin - alto!.vueltas * Math.PI * 2 + 0.25 / K;
+    expect(en(alto!.bx + Math.cos(a1) * 4.6 * K, alto!.by + Math.sin(a1) * 4.6 * K, bajo!.z1)).toBeCloseTo(bajo!.z1, 1);
+    expect(en(alto!.bx + Math.cos(a1) * 3.2 * K, alto!.by + Math.sin(a1) * 3.2 * K, bajo!.z1)).toBeGreaterThan(bajo!.z1);
   });
 
   it("de terraza en terraza por sus pasarelas, y de N1 a los invernaderos y a la terraza alta por sus escaleras", () => {
@@ -199,10 +201,10 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
       }
     }
     // Up that winding stair, a step at a time, from its bridge at N1 to the one at the high terrace.
-    const sube = PLANO_SAB006.plano.caracoles!.find((c) => c.z1 > 30)!;
+    const sube = PLANO_SAB006.plano.caracoles!.find((c) => c.z1 > 30 * K)!;
     let alto: number = sube.z0;
     for (let i = 0; i <= 400; i++) {
-      const a = sube.fin - (sube.vueltas * 2 * Math.PI * (400 - i)) / 400;
+      const a = sube.fin - 1e-3 - (sube.vueltas * 2 * Math.PI * (400 - i)) / 400;
       const h = en(sube.bx + ((sube.r0 + sube.r1) / 2) * Math.cos(a), sube.by + ((sube.r0 + sube.r1) / 2) * Math.sin(a), alto);
       expect(typeof h, `caracol alto ${i}`).toBe("number");
       expect(Math.abs((h as number) - alto), `caracol alto ${i}`).toBeLessThan(0.44);
@@ -223,10 +225,10 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
     }
     // A rim's rail holds her; and where two decks of a level overlap there is none: she walks from one to the other.
     const b = piso("arbolB-n1");
-    expect(en(b.bx - b.r + 0.2, b.by, b.z)).toBe("pared");
+    expect(en(b.bx - b.r + 0.25 * K, b.by, b.z)).toBe("pared");
     const g = piso("invernadero-centroO");
     const d = Math.hypot(g.bx - b.bx, g.by - b.by);
-    const u = (b.r - 0.25) / d;
+    const u = (b.r - 0.25 * K) / d;
     expect(en(b.bx + (g.bx - b.bx) * u - 0.5, b.by + (g.by - b.by) * u + 1.9, b.z)).toBeCloseTo(b.z, 1);
   });
 
@@ -246,7 +248,7 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
         const j = c.j + dj;
         const x = inicio.x + i * PASO;
         const z = inicio.z + j * PASO;
-        if (Math.hypot(x - SITIO_SAB006.x, z - SITIO_SAB006.z) > (c.y < 0.5 ? 12 : 64)) continue;
+        if (Math.hypot(x - SITIO_SAB006.x, z - SITIO_SAB006.z) > (c.y < 0.5 ? 12 : 64) * K) continue;
         let h = pisoSab006(x, z, c.y);
         if (h === undefined && c.y < 0.5) h = 0;
         if (typeof h !== "number" || c.y - h > 0.6) continue;
@@ -314,8 +316,8 @@ describe("los edificios-árbol que ya están en la sabana", () => {
 
   it("SAB-006: a la puerta del suelo se llega andando desde fuera del claro, por los cuatro lados", () => {
     const door = PUERTAS_SAB006[0]!;
-    const S = 0.25;
-    const R = 80;
+    const S = 0.25 * ESCALA_SAB006;
+    const R = 80 * ESCALA_SAB006;
     const n = Math.round((2 * R) / S);
     const di = Math.round((door.x - SITIO_SAB006.x + R) / S);
     const dj = Math.round((door.z - SITIO_SAB006.z + R) / S);

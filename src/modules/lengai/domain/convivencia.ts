@@ -1,4 +1,4 @@
-import { PLANO_CONVIVENCIA } from "../data/convivencia-plano";
+import { ESCALA_CONVIVENCIA as K, PLANO_CONVIVENCIA } from "../data/convivencia-plano";
 import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
 
 /**
@@ -15,6 +15,10 @@ import { EdificioArbol, sitioEn, type SitioCentro } from "./edificio-arbol";
  * Nuestro: por dónde se sube (ocho tramos rectos de escalera: del patio a la plaza, de la plaza a la cubierta N3 del árbol
  * central y de ahí al pabellón de N4; y los que llevan a las demás cubiertas, desde 2026-12-27); el sitio en la sabana.
  *
+ * Se alza al doble de lo que miden sus láminas (Berón 2026-12-27: «se incrementaría la escala de todo el grupo excepto muebles,
+ * de ese modo tenemos más espacio para todos los muebles y el exterior conserva su forma»); muebles, barandillas y escalones, a
+ * su tamaño.
+ *
  * Modelado por código (tools/blender/centro_convivencia.py → public/modelos/convivencia.glb.gz), que escribe también el plano
  * por donde se anda (data/convivencia-plano.ts). Puro.
  */
@@ -22,21 +26,21 @@ export const LAMINAS_CONVIVENCIA = "Berón 2026-12-21: «SAB-005 Centro de Convi
 
 export const EDIFICIO_CONVIVENCIA = new EdificioArbol(PLANO_CONVIVENCIA, {
   en: { x: -150, z: -300, yaw: 0.6 },
-  llano: { r: 62, funde: 85 },
-  patio: { bx: -7, by: -34, r: 6 },
+  llano: { r: 62 * K, funde: 85 * K },
+  patio: { bx: -7 * K, by: -32.5 * K, r: 8 }, // (at the foot of its great flight)
 });
 export const pisoConvivencia = (x: number, z: number, y: number): number | "pared" | undefined => EDIFICIO_CONVIVENCIA.piso(x, z, y);
 
 const sitio = (id: string, en: (typeof PLANO_CONVIVENCIA.pisos)[number]["id"], d: number, grados: number, nombre: string, desc: string): SitioCentro =>
-  sitioEn(EDIFICIO_CONVIVENCIA, `convivencia:${id}`, en, d, (grados * Math.PI) / 180, nombre, desc);
+  sitioEn(EDIFICIO_CONVIVENCIA, `convivencia:${id}`, en, d * K, (grados * Math.PI) / 180, nombre, desc);
 
 /** The Mapa's places in it. */
 export const SITIOS_CONVIVENCIA: readonly SitioCentro[] = [
   { id: "convivencia:entrada", nombre: "El Centro de Convivencia", desc: "Tres árboles colosales, el árbol de agua sobre su lago y el anfiteatro cubierto. La escalera sube desde el patio a la plaza", ...EDIFICIO_CONVIVENCIA.aEscena(-7, -36), y: 0, mira: EDIFICIO_CONVIVENCIA.aEscena(-7, 0) },
-  sitio("plaza", "plaza", 3, 200, "La plaza", "El nivel principal, entre el árbol de agua y el anfiteatro, a 16,5 m"),
+  sitio("plaza", "plaza", 3, 200, "La plaza", "El nivel principal, entre el árbol de agua y el anfiteatro, a 33 m"),
   sitio("agua", "agua", 7, 120, "El anillo del árbol de agua", "El tronco de agua sube del lago por el hueco de la cubierta"),
   sitio("oeste", "oeste", 5, 60, "La cubierta del árbol oeste", "Flores y faroles bajo la copa del árbol oeste"),
-  sitio("salas", "centro", 6, 250, "Las salas del árbol central", "Talleres, juegos y lectura tras el cristal, a 16,5 m"),
-  sitio("n3", "centro-3", 8, 300, "La cubierta alta", "Sobre las salas, a 21,5 m"),
-  sitio("pabellon", "centro-4", 5, 330, "El pabellón de arcos", "En lo alto del árbol central, a 26 m"),
+  sitio("salas", "centro", 6, 250, "Las salas del árbol central", "Talleres, juegos y lectura tras el cristal, a 33 m"),
+  sitio("n3", "centro-3", 8, 300, "La cubierta alta", "Sobre las salas, a 43 m"),
+  sitio("pabellon", "centro-4", 5, 330, "El pabellón de arcos", "En lo alto del árbol central, a 52 m"),
 ];

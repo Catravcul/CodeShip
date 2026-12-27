@@ -69,10 +69,10 @@ export function hitosSabana(suelo: (x: number, z: number) => number): { readonly
   const BULTOS: Readonly<Record<string, { readonly arboles: readonly (readonly [number, number, number, number])[]; readonly hojas: number; readonly manzana?: readonly [number, number, number, number] }>> = {
     "SAB-001": { arboles: [[0, 0, 40, 15], [0, -24, 48, 14], [-26, -16, 44, 14], [-26, 13, 44, 14], [30, 25, 44, 13], [30, -26, 46, 12]], hojas: 0x54702e },
     "SAB-002": { arboles: [[0, 0, 50, 22], [-22, -4, 36, 17], [23, -2, 38, 18]], hojas: 0x4f6a2c },
-    "SAB-006": { arboles: [[0, -25, 60, 24], [-30, 8, 48, 22], [30, 8, 48, 22]], hojas: 0x4c7a2a, manzana: [0, 13, 11, 5.5] },
+    "SAB-006": { arboles: [[0, -50, 120, 48], [-60, 16, 96, 44], [60, 16, 96, 44]], hojas: 0x4c7a2a, manzana: [0, 26, 22, 11] },
     "SAB-003": { arboles: [[0, 0, 185, 62], [-110, -30, 112, 40], [110, -30, 112, 40]], hojas: 0x4a6b2e },
-    "SAB-004": { arboles: [[0, 0, 52, 17], [-40, 3, 21, 9], [-68, -1, 43, 14]], hojas: 0x4f6f2c },
-    "SAB-005": { arboles: [[-34, -11, 44, 17], [-3.5, -20, 46, 18], [31, -10, 44, 17]], hojas: 0x4d6e2d },
+    "SAB-004": { arboles: [[0, 0, 72.8, 23.8], [-56, 4.2, 29.4, 12.6], [-95.2, -1.4, 60.2, 19.6]], hojas: 0x4f6f2c },
+    "SAB-005": { arboles: [[-68, -22, 88, 34], [-7, -40, 92, 36], [62, -20, 88, 34]], hojas: 0x4d6e2d },
   };
   const bultos: Record<string, THREE.Object3D> = {};
   for (const e of EMPLAZAMIENTOS.filter((q) => q.hecho)) {

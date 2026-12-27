@@ -290,7 +290,7 @@ function conGaleria(id: string, salas: readonly SalaInterior[], x0: number, x1: 
 const ensanchado = (h: Hueco, k: number): Hueco => ({ ...h, desde: { x: h.desde.x * k, y: h.desde.y * k }, muro: h.muro * k, fuera: h.fuera * k });
 
 /** The Convivencia's rooms are one shell, their door at the end of its neck. */
-const CUELLO: Hueco = { desde: { x: 6.2, y: 0 }, dir: { x: 1, y: 0 }, muro: 1.55, fuera: 2.3 };
+const CUELLO: Hueco = { desde: { x: 5.9, y: 0 }, dir: { x: 1, y: 0 }, muro: 1.85, fuera: 2.6 };
 const convivencia = (id: string, lado: EnGaleria["lado"], x?: number): EnGaleria => {
   const k = SALAS_ANCHAS_CONVIVENCIA[id]!.ancha;
   return { sala: `convivencia:${id}`, hueco: ensanchado(CUELLO, k), fuera: 8.8 * k, lado, ...(x === undefined ? {} : { x }) };

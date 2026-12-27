@@ -83,6 +83,16 @@ describe("los edificios-árbol con el interior unido al exterior", () => {
       expect(sin.map((s) => `${s.id} en ${s.piso}`)).toEqual([]);
     }, 60_000);
 
+    it(`${id}: al llegar a una sala se tiene la vista abierta, sin un tronco delante`, () => {
+      unirInteriores(true);
+      const tapadas = salas.filter((q) => {
+        const l = llegadaSitio(plano, q);
+        const a = Math.atan2(l.mira.by - l.by, l.mira.bx - l.bx);
+        return [0.5, 1, 1.5, 2, 2.5, 3].some((d) => suelo(id, plano, l.bx + Math.cos(a) * d, l.by + Math.sin(a) * d, q.z) === "pared");
+      });
+      expect(tapadas.map((q) => `${q.id} en ${q.piso}`)).toEqual([]);
+    });
+
     it(`${id}: por sus puentes, caminos y escaleras pasan tres personas juntas`, () => {
       unirInteriores(true);
       const mal: string[] = [];

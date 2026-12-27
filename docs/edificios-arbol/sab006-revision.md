@@ -40,6 +40,7 @@ copas anchas y planas con manzanas rojas y amarillas; el caracol de subida bajo 
   otros dos. Se centró, como en la frontal y la posterior.
 - **Medidas del dossier** (provisionales, «no cierran»): 108 × 108 m y 85 m de alto, niveles a 22, 29, 36 y 43 m. Con la
   frontal a 108 m de ancho, la imagen da 58 m de alto y la primera terraza a 17: manda la imagen (111 × 90 × 60 m).
+  Desde el 2026-12-27 el modelo sale al doble (`ESCALA`, 222 × 180 × 120 m), con los muebles a su tamaño.
 - **Altura de las copas**: la frontal y la posterior las ponen unos 3 m más altas que la principal; se quedaron entre las
   dos (centro de copa a 41 m delante y 51,5 detrás).
 

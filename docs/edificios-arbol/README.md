@@ -101,13 +101,19 @@ completo»).** El ajuste «Interiores unidos» (`settings.interioresUnidos`, arr
 
 - **Unidos.** No hay escena aparte ni botón «Entrar»: las salas están en las terrazas y cúpulas del propio edificio y se va
   de una a otra por sus puentes, caminos y escaleras. Sus muebles los coloca `tools/blender/salas_en_sitio.py` (con
-  `acomodar.py`: cada mueble entero y a su tamaño, pegado a otro o a la baranda, o con 2 m libres; el que no cabe se queda
-  fuera), en un modelo `<edificio>-<sala>-sitio.glb.gz` y sus celdas en `lengai/data/salas-sitio-*.ts`.
+  `acomodar.py`: cada mueble entero y a su tamaño, pegado a otro o a la baranda, o con 2 m libres; los faroles que colgaban
+  del techo, sobre un poste; si un mueble no cabe, el programa se para y no escribe la sala), en un modelo `<edificio>-<sala>-sitio.glb.gz` y sus celdas en `lengai/data/salas-sitio-*.ts`.
   `lengai/domain/salas-sitio.ts` dice qué sala va en qué piso; `adapters/three/muebles-sitio.ts` trae solo las cercanas.
   El Mapa («sala:…») deja en la terraza de esa sala.
 - **Aparte.** Lo de arriba (`INTERIORES`), cerrado del todo: cristales tintados alrededor de cada sala y a los lados de los
   pasillos (`adapters/three/vidriera.ts`), sin huecos por los que se vea el exterior. Las salas de SAB-004 y SAB-005 las
   exporta `tools/blender/salas_anchas.py`: la cáscara de su lámina, más ancha, y todos sus muebles recolocados con 2 m.
+
+**Si los muebles no caben, crece el edificio entero, no los muebles** (Berón, 2026-12-27: «agrandar las salas sin quitar
+nada… se incrementaría la escala de todo el grupo excepto muebles»). `ESCALA` en el programa de cada uno: Residencias 1,4,
+Convivencia 2 y Alimentación 2 (lo mínimo con lo que cabe todo con 2 m de paso). La malla se dibuja a la escala de su lámina
+y crece al exportar (`agrandar`); barandillas, escalones, camas y mesas van dentro de `a_medida`, a su tamaño real. El plano
+sale ya en metros del juego, con `ESCALA_*` para lo que se mide desde él (llano, entradas, miradores, claros del mapa).
 
 **Orden al cambiar un edificio:** exportar el edificio (su plano), después `salas_en_sitio.py` (lee ese plano), y las pruebas.
 Los puentes, caminos y escaleras del modelo miden al menos 2,2 m entre barandas (mejor 2,8) y nada los estorba: lo vigila

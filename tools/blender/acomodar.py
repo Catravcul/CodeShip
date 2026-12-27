@@ -16,13 +16,14 @@ import types
 import numpy as np
 
 from edificio_arbol import BLANDO
-from kit_arbol import Malla
+from kit_arbol import COLOR, Malla
 
 PASO = 2.0  # clear between two things that do not touch, m
 CUERPO = 0.88  # half the width of three abreast, less the cells' own error (their side is C, and the plan's, 0.2)
 TOCA = 0.4  # nearer than this, two things stand together
 C = 0.1  # the side of a cell of the floor's plan
 GRANDE = 3.9  # a thing longer than this is several: its parts are looked at one by one
+FAROL = 2.3  # how high a lamp stands on its post, clear of the heads
 TAU = 2 * math.pi
 
 
@@ -114,6 +115,8 @@ def _muestra(m, f0, f1, paso=0.09, blando=False):
 
 
 class Pieza:
+    z = 0.0  # how much higher than drawn it is set down
+
     def __init__(self, tramos, pts):
         self.tramos, self.pts = tramos, pts  # runs of faces; points
 
@@ -327,7 +330,7 @@ def acomodar(m, ps, sala, piso, K=1.0, colgar=True, dice=print, nombre="", ancla
     and the plan angle straight at the wall there. K: how many times wider this floor is than the sheet's room, for where
     each piece wants to be. colgar: whether what hangs high (a lamp, a wall's painting) goes along, or is left out (a deck
     has no walls to hang it from). resto: whether what is no piece
-    (the shell) stays in the mesh. The mesh is changed; returns how many pieces stand and how many were left out."""
+    (the shell) stays in the mesh. The mesh is changed; returns how many pieces stand and how many were left out, hanging ones and rugs included."""
     piso.hechas = []
     fuera, movidas = [], []
     pared, centro, altas, llanas = [], [], [], []
@@ -419,6 +422,43 @@ def acomodar(m, ps, sala, piso, K=1.0, colgar=True, dice=print, nombre="", ancla
         if not intentar(p, a(p)) and not intentar(p, b(p)):
             fuera.append(p)
 
+    # What stands on something goes with it (a pan on its counter, the board of a table told apart from its feet, the leaves of a pot).
+    for p in [] if ancla else altas[:]:
+        lo, hi = p.caja
+        def encima(q):
+            if q.caja[1][2] < lo[2] - (1.0 if lo[2] < 2.2 else 0.25) or q.caja[0][2] > lo[2]:
+                return 0
+            return int(((q.planta >= lo[:2]) & (q.planta <= hi[:2])).all(axis=1).sum())
+        base = max((q for q in movidas if hasattr(q, "planta") and len(q.planta)), key=encima, default=None)
+        if base is None or not encima(base):
+            continue
+        c, s = math.cos(base.giro), math.sin(base.giro)
+        d = p.c - base.c
+        p.giro, p.x, p.y = base.giro, d[0] * c - d[1] * s + base.x, d[0] * s + d[1] * c + base.y
+        movidas.append(p)
+        altas.remove(p)
+    # A deck has no ceiling and no walls to hang things from, and nothing is left out (Berón 2026-12-27): leaves go with the
+    # nearest piece; a lamp stands on a post of its own, at the back of the nearest piece that has none.
+    postes, con_farol = [], set()
+    for p in [] if ancla or colgar else altas[:]:
+        lo, hi = p.caja
+        lejos = lambda q: float(np.hypot(*(q.planta - p.c).T).min())
+        cerca = sorted((q for q in movidas if len(getattr(q, "planta", ()))), key=lejos)
+        if not cerca:
+            continue
+        if lo[2] < 2.05:
+            base, d = cerca[0], p.c - cerca[0].c
+        else:
+            base = next((q for q in cerca if id(q) not in con_farol), cerca[0])
+            con_farol.add(id(base))
+            mundo = lugar(base, base.giro, base.x, base.y)
+            d = base.planta[np.argmax(np.hypot(*mundo.T))] - base.c
+            p.z = max(FAROL, base.caja[1][2] + 0.1) - lo[2]
+            postes.append((p, p.z + lo[2]))
+        c, s = math.cos(base.giro), math.sin(base.giro)
+        p.giro, p.x, p.y = base.giro, d[0] * c - d[1] * s + base.x, d[0] * s + d[1] * c + base.y
+        movidas.append(p)
+        altas.remove(p)
     # A rug goes under what it lies under; what hangs, with the wall or the ceiling it hangs from, or not at all.
     for p in llanas + (altas if colgar else []):
         mejor = min(movidas, key=lambda q: np.hypot(*(q.c - p.c)), default=None)
@@ -430,6 +470,9 @@ def acomodar(m, ps, sala, piso, K=1.0, colgar=True, dice=print, nombre="", ancla
             movidas.append(p)
         elif p in altas and ancla:
             p.giro, p.x, p.y = ancla(p.c[0], p.c[1])
+            movidas.append(p)
+        elif p in llanas:  # a rug under nothing: where it was
+            p.giro, p.x, p.y = 0.0, p.c[0] * K, p.c[1] * K
             movidas.append(p)
         else:
             fuera.append(p)
@@ -450,16 +493,21 @@ def acomodar(m, ps, sala, piso, K=1.0, colgar=True, dice=print, nombre="", ancla
                 vistos.add(v)
                 q = m.v[v]
                 x, y = q.x - p.c[0], q.y - p.c[1]
-                q.x, q.y = x * c - y * s + p.x, x * s + y * c + p.y
+                q.x, q.y, q.z = x * c - y * s + p.x, x * s + y * c + p.y, q.z + p.z
     for p in fuera:
         for f0, f1 in p.tramos:
             quita[f0:f1] = True
     quedan = [i for i in range(len(m.f)) if not quita[i]]
     for campo in ("f", "mat", "col", "uv", "liso", "fija", "nivel"):
         setattr(m, campo, [getattr(m, campo)[i] for i in quedan])
+    for p, z in postes:
+        r = 0.045
+        esquinas = [(p.x + sx * r, p.y + sy * r, h) for h in (0.0, z + 0.03) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        m.add(esquinas, [(i, (i + 1) % 4, 4 + (i + 1) % 4, 4 + i) for i in range(4)] + [(4, 5, 6, 7)], COLOR, (0.36, 0.25, 0.16))
     suelo = [p for p in fuera if p not in altas and p not in llanas]
-    dice("ACOMODA", nombre, f"{len(pared)} de pared, {len(centro)} del medio, {len(altas)} altas, {len(llanas)} alfombras; fuera {len(suelo)}:", " ".join(f"{p.area:.1f}m²" for p in suelo), flush=True)
-    return len(movidas), len(suelo)
+    dice("ACOMODA", nombre, f"{len(pared)} de pared, {len(centro)} del medio, {len(altas)} altas, {len(llanas)} alfombras; fuera {len(suelo)}:", " ".join(f"{p.area:.1f}m²" for p in suelo),
+         "" if colgar else "; sin colgar: " + " ".join(f"{p.caja[1][0] - p.caja[0][0]:.1f}x{p.caja[1][1] - p.caja[0][1]:.1f} a {p.caja[0][2]:.1f} m" for p in fuera if p not in suelo), flush=True)
+    return len(movidas), len(fuera)
 
 
 def bits(m, R, celda, alto=(0.55, 1.55)):

@@ -42,6 +42,10 @@ SUELO_T = (0.96, 0.98, 0.84)
 PILAR = (0.92, 0.6, 0.26)  # the arcades' golden wood    # the decks' rosy boards
 
 
+# How much larger than it is drawn here the building stands, all but its furniture, railings and steps: so much that every
+# piece of its rooms fits on its deck with two metres to pass (salas_en_sitio.py; docs/design/reglas.md §2.15).
+ESCALA = 2.0
+
 # ── The measures, read off the front view and the plan (vistas.jpg; 0.15 m per pixel) ────────────────────────────────
 
 # Trees: foot, trunk radius at its foot, top of the crown, crown radius, where the limbs reach (zc), root reach, where
@@ -429,6 +433,11 @@ def pretil(m, pts, faroles=4):
     """The organic railing: a thick honey handrail glowing along its top, a lower rail, posts, and a lantern every few."""
     if len(pts) < 2:
         return
+    with a_medida(m, ESCALA):
+        _pretil_real(m, [p * ESCALA for p in pts], faroles)
+
+
+def _pretil_real(m, pts, faroles):
     b = len(m.nivel)
     tubo(m, [p + Z * 1.1 for p in pts], 0.08, COLOR, 6, col=CANTO)
     tubo(m, [p + Z * 1.19 for p in pts], 0.035, LUZ, 4, col=DORADO)
@@ -436,7 +445,7 @@ def pretil(m, pts, faroles=4):
     nivelar(m, b, (0, 1))
     largo, i = 0.0, 0
     for p, q in zip(pts, pts[1:] + [None]):
-        if largo >= 1.5 * i or q is None:
+        if largo >= 2.2 * i or q is None:
             if faroles < 50 and i % (faroles * 3) == 2:
                 farol(m, p, 1.05)
             else:
@@ -602,7 +611,7 @@ def gradas_en(p):
 def anfiteatro(m):
     c = ANFI
     # the tiers: 8 steps from the stage up to the main level, on the north half, an aisle at each side and the middle
-    filas = 7
+    filas = round(7 * ESCALA)  # (a seat stays as high as one sits)
     paso = (N2 - N1) / filas
     for j in range(filas):
         r0 = GRADAS[0] + (GRADAS[1] - GRADAS[0]) * j / filas
@@ -926,7 +935,8 @@ def g_escaleras(m):
     """The flights, each on a pair of living pillars with gold lines (as the arcades)."""
     for a, b in ESCALERAS:
         a, b = Vector(a) + Z * PISO_M, Vector(b) + Z * PISO_M
-        escalera(m, a, b, ANCHO_ESC, cerrada=True)
+        with a_medida(m, ESCALA):
+            escalera(m, a * ESCALA, b * ESCALA, ANCHO_ESC * ESCALA, cerrada=True)
         for f in (0.35, 0.7):
             q = a.lerp(b, f)
             if q.z - suelo_bajo(q, q.z) > 3:
@@ -1028,6 +1038,11 @@ def cubierta_tipo(m, c, z, Rx, Ry=None, patas=1.9, alto=2.2, n=8, a0=0.0, verde=
 
 def baranda_arcos(m, pts, alto=0.95, cada=3, faroles=True):
     """S08's railing: a kerb, a run of little arches under a thick honey rail with a gold line, a lantern post every few."""
+    with a_medida(m, ESCALA):
+        _baranda_real(m, [p * ESCALA for p in pts], alto, cada, faroles)
+
+
+def _baranda_real(m, pts, alto, cada, faroles):
     tubo(m, [q + Z * alto for q in pts], 0.13, COLOR, 6, col=CANTO)
     tubo(m, [q + Z * (alto + 0.13) for q in pts], 0.03, LUZ, 3, col=DORADO)
     tubo(m, [q + Z * 0.14 for q in pts], 0.13, COLOR, 5, col=CANTO)
@@ -1266,30 +1281,32 @@ def foto_vista(ruta, v, px):
 
 def escribir_plano(ruta, mallas):
     """data/convivencia-plano.ts: every lobe as a round floor, the bridges, the flights, the plain under it, the trunks."""
-    P = puntos_de(mallas, 40)
+    P = puntos_de(mallas, 40 * ESCALA)
     num = lambda *v: ", ".join(f"{x:.3f}".rstrip("0").rstrip(".") for x in v)
+    met = lambda *v: num(*(x * ESCALA for x in v))
     L = ["// Generado por tools/blender/centro_convivencia.py al exportar el modelo: no se edita a mano. Metros del plano del",
          "// modelo (x al este, y al norte; el frente, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
-         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "export const PLANO_CONVIVENCIA = {", f"  celda: {CELDA},", "  pisos: ["]
+         'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "/** Cuántas veces más grande que en su script (las medidas de sus láminas): todo menos muebles, barandillas y escalones. */",
+         f"export const ESCALA_CONVIVENCIA = {ESCALA:g};", "", "export const PLANO_CONVIVENCIA = {", f"  celda: {CELDA},", "  pisos: ["]
     r0, r1, a0, a1 = ANILLO_ANFI
-    L.append(f'    {{ id: "anillo", bx: {num(ANFI.x)}, by: {num(ANFI.y)}, r: {num(r1)}, z: {num(N2 + PISO_M)}, hueco: {num(r0)}, corte: [0, 99, {num(a1)}, {num(a0 + TAU)}], ocupado: "{ocupado(P, ANFI.x, ANFI.y, r1, N2, CELDA)}" }},')
+    L.append(f'    {{ id: "anillo", bx: {met(ANFI.x)}, by: {met(ANFI.y)}, r: {met(r1)}, z: {met(N2 + PISO_M)}, hueco: {met(r0)}, corte: [0, 99, {num(a1)}, {num(a0 + TAU)}], ocupado: "{ocupado(P, ANFI.x * ESCALA, ANFI.y * ESCALA, r1 * ESCALA, N2 * ESCALA, CELDA)}" }},')
     for k, (z, c, R_) in LOBULOS.items():
-        L.append(f'    {{ id: "{k}", bx: {num(c[0])}, by: {num(c[1])}, r: {num(R_)}, z: {num(z + PISO_M)}, hueco: 0, ocupado: "{ocupado(P, c[0], c[1], R_, z + PISO_M - PISO_M, CELDA)}" }},')
+        L.append(f'    {{ id: "{k}", bx: {met(c[0])}, by: {met(c[1])}, r: {met(R_)}, z: {met(z + PISO_M)}, hueco: 0, ocupado: "{ocupado(P, c[0] * ESCALA, c[1] * ESCALA, R_ * ESCALA, z * ESCALA, CELDA)}" }},')
     L += ["  ],", "  puentes: ["]
     for a_, b_, w, sube in PUENTES:
         a, b = extremos(a_, b_)
-        L.append(f"    {{ p: [{num(a.x, a.y, a.z)}], q: [{num(b.x, b.y, b.z)}], ancho: {num(w)}, cae: {num(-sube)} }},")
+        L.append(f"    {{ p: [{met(a.x, a.y, a.z)}], q: [{met(b.x, b.y, b.z)}], ancho: {met(w)}, cae: {met(-sube)} }},")
     L += ["  ],", "  caracoles: [],", "  sendas: ["]
     for i, (a, b) in enumerate(ESCALERAS):
-        L.append(f'    {{ id: "escalera-{i + 1}", ancho: {num(ANCHO_ESC)}, pts: [[{num(a[0], a[1], a[2] + PISO_M)}], [{num(b[0], b[1], b[2] + PISO_M)}]] }},')
-    RS = 60
-    L += ["  ],", f'  suelo: {{ r: {RS}, celda: 0.5, ocupado: "{ocupado(P, 0, 0, RS, 0, 0.5)}" }},', "  troncos: ["]
+        L.append(f'    {{ id: "escalera-{i + 1}", ancho: {met(ANCHO_ESC)}, pts: [[{met(a[0], a[1], a[2] + PISO_M)}], [{met(b[0], b[1], b[2] + PISO_M)}]] }},')
+    RS, cs = 60 * ESCALA, 0.5 * ESCALA
+    L += ["  ],", f'  suelo: {{ r: {num(RS)}, celda: {num(cs)}, ocupado: "{ocupado(P, 0, 0, RS, 0, cs)}" }},', "  troncos: ["]
     for t, A in ARBOLES.items():
-        L.append(f"    [{num(*A['c'], A['raiz'])}], // {t}")
-    L.append(f"    [{num(*AGUA_C, 3)}], // el árbol de agua")
+        L.append(f"    [{met(*A['c'], A['raiz'])}], // {t}")
+    L.append(f"    [{met(*AGUA_C, 3)}], // el árbol de agua")
     L += ["  ],", "} as const satisfies PlanoEdificio;", "", "/** Los grupos del modelo y su centro: cada uno elige su nivel de detalle. */", "export const GRUPOS_CONVIVENCIA = ["]
     for g, (_, c) in GRUPOS.items():
-        L.append(f'  {{ id: "{g}", bx: {num(c[0])}, by: {num(c[1])}, z: {num(c[2])} }},')
+        L.append(f'  {{ id: "{g}", bx: {met(c[0])}, by: {met(c[1])}, z: {met(c[2])} }},')
     L += ["] as const;", ""]
     with open(ruta, "w", encoding="utf8", newline="\n") as f:
         f.write("\n".join(L))
@@ -1303,6 +1320,7 @@ if __name__ == "__main__":
         mallas = {g: levantar(g) for g in GRUPOS}
         for g, m in mallas.items():
             print("GRUPO", g, *(m.tris(L) for L in range(3)), flush=True)
+        agrandar(mallas.values(), ESCALA)
         escribir_plano(resto[1], mallas.values())
         nodos = lambda *L: [(f"{g}-{('cerca', 'media', 'lejos')[i]}", m.objeto(L=i)) for g, m in mallas.items() for i in L]
         lejos, cerca = nodos(1, 2), nodos(0)

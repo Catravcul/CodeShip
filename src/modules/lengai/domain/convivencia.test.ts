@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Caminos } from "./caminos";
-import { PLANO_CONVIVENCIA } from "../data/convivencia-plano";
+import { ESCALA_CONVIVENCIA as K, PLANO_CONVIVENCIA } from "../data/convivencia-plano";
 import { EDIFICIO_CENTRO } from "./centro-entrenamiento";
 import { EDIFICIO_CONVIVENCIA as E, SITIOS_CONVIVENCIA } from "./convivencia";
 import { EDIFICIO_ESCUELA } from "./escuela";
@@ -47,7 +47,7 @@ describe("el Centro de Convivencia de la sabana (SAB-005)", () => {
     let f = anda([E.sitio.patio.bx, E.sitio.patio.by], 0, pie(e1), cima(e1));
     expect(f.parada, `escalera 1: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(piso("plaza").z, 1);
-    f = anda(cima(e1), f.y, [-4, -2], pie(e2), cima(e2));
+    f = anda(cima(e1), f.y, [-4 * K, -2 * K], pie(e2), cima(e2));
     expect(f.parada, `escalera 2: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(piso("centro-3").z, 1);
     const [cx, cy] = cima(e2);
@@ -57,7 +57,7 @@ describe("el Centro de Convivencia de la sabana (SAB-005)", () => {
     expect(f.parada, `escalera 3: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(piso("centro-4").z, 1);
     const o = piso("oeste");
-    f = anda(cima(e1), piso("plaza").z, [-12, 2], [-20, 6], [o.bx, o.by - 3]);
+    f = anda(cima(e1), piso("plaza").z, [-12 * K, 2 * K], [-20 * K, 6 * K], [o.bx, o.by - 3]);
     expect(f.parada, `al oeste: ${donde(f)}`).toBe(false);
     expect(f.y).toBeCloseTo(o.z, 1);
   });

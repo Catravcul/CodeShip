@@ -339,6 +339,9 @@ del santuario 2 (`NUCLEAR` en `ropa.ts`, puesto en `planta-nuclear.ts`; también
 «el buceo es dentro de los troncos de agua»): lo lleva quien nada por un tronco o rama de agua (`treeWater`), la
 persona en su ruta (`q.swim`) y Doménica.
 
+
+**Uniformes sobre una bestia (Berón 2026-12-27: «¿sería posible crear versiones de los uniformes para las versiones liberadas? ¿o sería muy pesado?»).** No hay archivos nuevos: `src/adapters/three/uniforme-bestia.ts` toma el mismo uniforme que viste una persona y lo ata a los huesos propios de la bestia. Cada tramo de la prenda (cadera, tronco, brazo, antebrazo, muslo, pierna) coge el largo y el grosor del cuerpo de la bestia en su hueso; el grosor se mide en sus piezas al vestirla (`tramoDe`, el 80 % de sus puntos: púas, placas y jirones atraviesan la tela) y la prenda va un 12 % más ancha. La bestia conserva todo su cuerpo debajo; cabeza, manos y pies van desnudos (sin gorros, guantes ni botas). Lo que una bestia nueva necesita es su **patrón**: qué hueso suyo hace de cada articulación de la persona y entre qué alturas de ese hueso está su cuerpo (`Wendigo.patron`), y un `viste(uniforme)`. Peso: cero bytes nuevos en el repositorio; al vestirla se descarga el uniforme de siempre (de 1,6 a 2,4 MB cada uno, compartido con las personas) y `figuras.json` (204 kB, 18 kB comprimido). Se prueba en el catálogo de guardianes (`?guardianes=wendigo&modo=liberada`, botón «Ropa»). Vale para los maestros animales de forma humanoide cuando lleguen sus plantillas.
+
 ## Catálogo de personajes humanos (2026-12-23)
 
 Berón: «puedes agregar otro catálogo de humanos como el que tenemos de animales, así además comprobamos animaciones,

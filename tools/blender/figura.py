@@ -5,9 +5,9 @@ a build of their own (`talle`): for the uniform to show that same build, the gam
 and the mannequin's too. This tool measures both the same way, so no person needs a rule of their own.
 
     blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/figura.py -- \
-        src/adapters/three/figuras.ts [id,id…]
+        src/adapters/three/figuras.ts
 
-Without ids: the mannequins and everyone with a `talle`. Run it again whenever a `talle` or a body's sculpt changes
+It always measures everyone (the mannequins and whoever has a `talle`): the file is written whole. Run it again whenever a `talle` or a body's sculpt changes
 (src/adapters/three/persona-modelo.test.ts fails if someone with a `talle` has no figure).
 
 Each row is a height of the base body (`y`, every 2 cm) and says, for that person, where that height is (`y1`), the
@@ -96,9 +96,8 @@ def medir(pid, maniqui=False):
 
 def main():
     salida = ARGS[0]
-    ids = [s for s in ARGS[1].split(",") if s] if len(ARGS) > 1 else None
     maniquies = sorted(set(MANIQUI.values()))
-    quienes = ids or maniquies + sorted(p for p, P in pr.PERSONAS.items() if P.get("talle"))
+    quienes = maniquies + sorted(p for p, P in pr.PERSONAS.items() if P.get("talle"))
     blend = bpy.data.filepath
     figuras = {}
     for n, pid in enumerate(quienes):

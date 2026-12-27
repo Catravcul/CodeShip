@@ -20,7 +20,7 @@ import numpy as np
 
 import esculpir as E
 import wendigo_liberado as W
-from lamina_wendigo import garra, llevar, talla
+from lamina_wendigo import garra, llevar, talla, tira
 
 SX = W.SX
 tau = W.tau
@@ -92,6 +92,10 @@ def cabeza(r):
     P = [q if k == 1 else (np.asarray(q[0], float) * (ESTRECHA, 1, 1), *q[1:]) for k, q in enumerate(P)]
     hoja = E.une(.01, W.punta((0, -.10, .10), (0, -.04, .47), .058, .020, .03, (0, -1, .25), .3), E.espejo(W.punta((.05, -.09, .10), (.10, -.02, .30), .05, .016, .02, (.3, -1, .2), .3)))
     P.append(talla(E.rugosa(hoja, .004, 28, 61), .0075, 900, W.CRANEO, (0, 0, 1), 26, 61, .45, .05))
+    # her fangs: two long ones down from the muzzle's end and a shorter pair behind them (her sheet)
+    # (outside the lower jaw and ahead of its chin, which swings up to them as it closes: wendigo.ts moves it between .22 and .38)
+    colmillos = E.espejo(E.une(.004, E.barrido([(.038, -.555, -.150), (.047, -.585, -.24), (.044, -.580, -.335)], [.017, .013, .003]), E.barrido([(.050, -.50, -.140), (.060, -.512, -.20), (.058, -.505, -.26)], [.014, .010, .003])))
+    P.append(talla(colmillos, .0055, 500, W.CRANEO, (0, 0, 1), 26, 64, .4, .03))
     abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
     nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
     P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
@@ -106,6 +110,17 @@ def cabeza(r):
     return P, []
 
 
+def caida(a, l, r=None):
+    """The line of one strip of her skirt, from over the belt at the angle a (0 her front, a quarter turn her left side):
+    out over her hip, clear of her thigh (whose bone runs down from x .26 and opens outwards), and then down `l`, leaning
+    to its side as it falls (her sheet's skirt opens to her sides). It never rises: a strip that did would twist."""
+    s, c = math.sin(a), math.cos(a)
+    p, sobre, q = np.array((.27 * s, -.17 * c + .01, .075)), np.array((.43 * s, -.25 * c, .065)), np.array((.52 * s, -.28 * c, -.14))
+    cae = np.array((.34 * s, .06, -1))
+    ruido = (lambda k: r.normal(0, k, 3)) if r is not None else (lambda k: 0)
+    return [p, sobre, q, q + cae * l * .4 + ruido(.02), q + cae * l * .75 + ruido(.03), q + cae * l + ruido(.04)]
+
+
 def pelvis(r):
     """Her hip bones, a belt of chain with small bones hung from it, and her skirt: long torn strips at her sides and
     behind, to her shins; in front only a narrow fall between her thighs, which show."""
@@ -118,22 +133,28 @@ def pelvis(r):
     cinto = np.c_[.285 * np.sin(t), -.185 * np.cos(t), .02 - .05 * np.cos(t) ** 2]
     P.append(E.cadena(cinto, .042, .0058, W.HUESO))
     g = talla(garra(1, .14), .03, 180, W.HUESO, radio=.1)
+    h = talla(garra(1, .14), .03, 220, W.VIEJO, radio=.1)
+
+    def colgante(a, l, pieza, escala):
+        """A chain with a blade of bone at its end, over the skirt: along the strip that falls there, a little outside it."""
+        fuera = np.array((.035 * math.sin(a), -.035 * math.cos(a), .012))
+        C = [q + fuera for q in caida(a, l)]
+        P.append(E.cadena(C[1:4], .032, .0044, W.HUESO))
+        P.append(llevar(pieza, C[3], None, escala))
     for k, a in enumerate(np.linspace(-2.6, 2.6, 13)):                    # what hangs from the belt: short chains, each with a blade of bone
-        o = np.array((.285 * math.sin(a), -.185 * math.cos(a), .02 - .05 * math.cos(a) ** 2))
         l = .16 + .10 * ((k * 7) % 5) / 4
+        if abs(a) > 1.25:                                                # (where the skirt covers the belt, over the skirt)
+            colgante(a, l / .4, g, .16 + .05 * (k % 3))
+            continue
+        o = np.array((.285 * math.sin(a), -.185 * math.cos(a), .02 - .05 * math.cos(a) ** 2))
         P.append(E.cadena([o, o + (0, 0, -l)], .030, .0042, W.HUESO))
         P.append(llevar(g, o + (0, 0, -l), None, .16 + .05 * (k % 3)))
-    h = talla(garra(1, .14), .03, 220, W.VIEJO, radio=.1)
-    # and long shards of bone among the strips of her skirt, lower down: behind her, where they hang clear of her thighs
-    # (at her sides they would hang inside them: each leg's bone runs down from x .26, opening outwards)
-    for k, a in enumerate(np.r_[np.linspace(2.3, 2.95, 4), np.linspace(-2.95, -2.3, 4)]):
-        o = np.array((.31 * math.sin(a), -.22 * math.cos(a), .0))
-        l = .55 + .40 * ((k * 3) % 5) / 4
-        b = o + np.array((.05 * math.sin(a), -.14 * math.cos(a), -1)) * l
-        P.append(E.cadena([o, b], .034, .0046, W.HUESO))
-        P.append(llevar(h, b, None, .30 + .06 * (k % 3)))
-    lados = [(.27 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.r_[np.linspace(1.25, tau / 2, 9), np.linspace(-tau / 2, -1.25, 9)]]
-    P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
+    for k, a in enumerate(np.r_[np.linspace(1.6, 2.95, 5), np.linspace(-2.95, -1.6, 5)]):     # and long shards of bone lower down, among its strips
+        colgante(a, (.55 + .40 * ((k * 3) % 5) / 4) / .4, h, .30 + .06 * (k % 3))
+    for lado in SX:
+        for a in lado * np.linspace(1.25, tau / 2, 23):
+            # (its face looks up and out: level with the strip's first stretch over the hip, its frame would turn over)
+            P.append(tira(caida(a + r.normal(0, .03), r.uniform(1.0, 1.6), r), .12 * r.uniform(.6, 1.3), (math.sin(a), -math.cos(a), 1.2), W.TELA, r, 12, 3, .6))
     P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
     return P, []
 

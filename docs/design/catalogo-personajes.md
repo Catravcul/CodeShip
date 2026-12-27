@@ -778,7 +778,7 @@ tope. La lámina no está en el repo.
   cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`, `PIERNA`, `PELVIS`) es la misma de `CUERPO_ELLA`; al armarla
   de pie el script dice su alto (`ALTO`), que es `altoEsculpido`, y a cuánto del suelo le quedan los pies (`SUELO pie`:
   0 cuando `PELVIS` está bien).
-- **Peso:** 116.000 triángulos y 2,4 MB (la persona de antes, 218.000 y 5,9 MB).
+- **Peso:** 125.000 triángulos y 2,6 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
@@ -792,5 +792,11 @@ tope. La lámina no está en el repo.
   hueso del pie; los de ella bajan lo que su pie se inclina, `PIE_CAE`), con la garra hacia delante; las garras de las
   manos, un 22 % más largas (`AJUSTE["una"]`); ocho esquirlas largas de hueso cuelgan entre las tiras de la falda, por detrás (a los
   lados quedarían dentro de los muslos).
-- **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; el cráneo de su lámina tiene
-  colmillos más largos hacia abajo; sin postura propia al andar (en el Polo siempre está de pie en su sitio).
+- **Vuelta 5:** la falda se abre hacia los lados al caer, como en su lámina (`caida`: cada tira sale del cinto, pasa
+  por encima de la cadera y baja inclinada hacia su lado, sin cruzar el muslo; antes las de los costados colgaban por
+  dentro de los muslos); los huesos del cinto y las esquirlas cuelgan por encima de la falda, a lo largo de sus tiras
+  (a plomo quedaban tapados por ella); dos colmillos largos al final del hocico y un par más corto detrás, por fuera
+  de la mandíbula, que se mueve (comprobado con ella entre 0,22 y 0,38: más de 1 cm libre). Una tira que sube antes
+  de caer se retuerce: `caida` nunca sube y la cara de la tira mira hacia arriba y hacia fuera.
+- **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; sin postura propia al andar (en
+  el Polo siempre está de pie en su sitio).

@@ -2,7 +2,7 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
@@ -16,8 +16,6 @@ import "./guerra.css";
  * camera there; a joystick for the camera (reglas.md §5.7) and its zoom; the troop; and one sheet at the foot with what
  * was asked for: what may be built, a building's own, or those chosen. Every thing one cannot do says why.
  */
-/** The colour of each level of difficulty of the animals (`NIVELES_FAUNA`), from the easiest: green, yellow, orange, red, purple. */
-const COLOR_NIVEL_FAUNA = ["#6ee06a", "#ffd23a", "#ff9a3a", "#ff5a46", "#c06bff"] as const;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
@@ -267,7 +265,7 @@ export class GuerraHud {
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
-        <li><b>Los animales</b> viven en sus hábitats, los rombos del mapa (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
+        <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
@@ -572,17 +570,26 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
-    // The habitats, each a diamond the colour of how hard its animals are; seen from the start, so one knows where to look.
+    // The habitats, each the colour of how hard its animals are and the shape of who lives there: a triangle where someone
+    // hunts, a diamond where they go in a herd, a dot for the rest. Seen from the start, so one knows where to look.
     for (const h of p.terreno.habitats) {
       const nivel = p.fauna.nivel(h);
       if (!nivel) continue;
+      const clase = p.fauna.clase(h);
+      const [x, z] = [X(h.x), X(h.z)];
       g.fillStyle = COLOR_NIVEL_FAUNA[Math.min(nivel, COLOR_NIVEL_FAUNA.length) - 1]!;
       g.strokeStyle = "#10181c";
       g.beginPath();
-      g.moveTo(X(h.x), X(h.z) - 4.6);
-      g.lineTo(X(h.x) + 4.6, X(h.z));
-      g.lineTo(X(h.x), X(h.z) + 4.6);
-      g.lineTo(X(h.x) - 4.6, X(h.z));
+      if (clase === "caza") {
+        g.moveTo(x, z - 5.6);
+        g.lineTo(x + 5.4, z + 4);
+        g.lineTo(x - 5.4, z + 4);
+      } else if (clase === "manada") {
+        g.moveTo(x, z - 4.6);
+        g.lineTo(x + 4.6, z);
+        g.lineTo(x, z + 4.6);
+        g.lineTo(x - 4.6, z);
+      } else g.arc(x, z, 2.6, 0, 7);
       g.closePath();
       g.fill();
       g.stroke();

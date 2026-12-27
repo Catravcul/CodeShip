@@ -196,6 +196,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
   y reglas con pruebas (`src/modules/macrocosmos/`).
 - [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
 - [x] M6. Mapas de guerra como Warcraft: grandes, con barreras, vegetación, animales, niebla y puntos clave ([design/macrocosmos.md](design/macrocosmos.md) §7.1).
+- [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.

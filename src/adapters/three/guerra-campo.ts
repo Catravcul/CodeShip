@@ -2,7 +2,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
-import { BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, azar, ruido, type Terreno } from "@modules/macrocosmos/domain/terreno";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
 import type { NieblaVista } from "./guerra-niebla";
 
 /**
@@ -42,8 +43,32 @@ const tronco = (r1: number, r2: number, alto: number, c: number, lados = 4) => p
 const mata = (r: number, y: number, x: number, z: number, alto: number, c: number) => pintada(new THREE.IcosahedronGeometry(r, 0).rotateY(x + z).scale(1, alto, 1).translate(x, y, z), c);
 const aguja = (r: number, alto: number, x: number, z: number, giro: number, c: number) => pintada(new THREE.ConeGeometry(r, alto, 5, 1, true).translate(0, alto / 2, 0).rotateZ(giro).translate(x, -0.3, z), c);
 
-/** What stands on each kind of ground of a biome: its shape, how many per cell, and its smallest and largest scale. Few triangles: there are thousands. */
-interface Cosa { readonly en: number; readonly forma: () => THREE.BufferGeometry; readonly por: number; readonly min: number; readonly max: number }
+/**
+ * How each habitat looks (`id` of santuarios-guerra.ts `habitats`), as in its sanctuary's own scene: its ground, the
+ * shore of its core, its water, and whether nothing grows on it (ice, gravel, scree, snow). Colours, ours.
+ */
+interface Paisaje { readonly suelo: number; readonly orilla?: number; readonly agua?: number; readonly pelado?: boolean }
+const PAISAJES: Readonly<Record<string, Paisaje>> = {
+  // The savanna (sabana-map.md): the pool with its ring of mud, the short green grass, the dry open plain.
+  charca: { suelo: 0x8f9a4c, orilla: 0x6b5a3e, agua: 0x4c8a96 },
+  pradera: { suelo: 0x9fae4f },
+  acacias: { suelo: 0xb09a55 },
+  kopje: { suelo: 0xb39263, orilla: 0x9a8062 },
+  llano: { suelo: 0xd2b76c },
+  // The pole (polo.md): the pack ice with its breathing hole, the moss tundra, the scree, the snowdrift, the gravel beach.
+  respiradero: { suelo: 0xe9f3f8, orilla: 0xbcdcea, agua: 0x17394b, pelado: true },
+  tundra: { suelo: 0x87975a },
+  pedrera: { suelo: 0x8b8d90, pelado: true },
+  guarida: { suelo: 0xf4f8fb, orilla: 0xe3edf3, pelado: true },
+  playa: { suelo: 0x8d8576, pelado: true },
+};
+
+/**
+ * What stands on each kind of ground of a biome: its shape, how many per cell, and its smallest and largest scale. Few
+ * triangles: there are thousands. With `habitat`, only in that one (`cerca`: within so many metres of its core's edge);
+ * without, everywhere but in the habitats where nothing grows.
+ */
+interface Cosa { readonly en: number; readonly forma: () => THREE.BufferGeometry; readonly por: number; readonly min: number; readonly max: number; readonly habitat?: string; readonly cerca?: number }
 const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
   sabana: [
     // Umbrella acacias (Vachellia tortilis), the wood of the Serengeti.
@@ -56,6 +81,14 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     // Low bushes, which do not stop anyone.
     { en: LIBRE, por: 0.018, min: 0.6, max: 1.1, forma: () => junta([mata(1.1, 0.6, 0, 0, 0.8, 0x74863a), mata(0.8, 0.5, 1, 0.4, 0.8, 0x5f7a2c)]) },
     { en: MONTANA, por: 0.05, min: 1.2, max: 3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 1, 1), 0x8f7a62) },
+    // The pool's reeds, on its shore.
+    { en: LIBRE, habitat: "charca", cerca: 6, por: 0.55, min: 0.8, max: 1.4, forma: () => junta(Array.from({ length: 5 }, (_, i) => pintada(new THREE.ConeGeometry(0.14, 2.6, 3, 1, true).rotateZ(0.16 * Math.sin(i * 2.2)).translate(Math.sin(i * 2.4) * 0.6, 1.2, Math.cos(i * 2.4) * 0.6), i % 2 ? 0x7f9a44 : 0x9aa652))) },
+    // Open acacia woodland, where the giraffes browse: one walks between the trees.
+    { en: LIBRE, habitat: "acacias", por: 0.06, min: 1.1, max: 1.7, forma: () => junta([tronco(0.3, 0.55, 5.6, 0x5f4630), mata(3.9, 6.2, 0, 0, 0.3, 0x8a9440), mata(2.6, 5.4, 2, 1, 0.34, 0x5f7a2c)]) },
+    // Granite blocks at the foot of the kopje.
+    { en: LIBRE, habitat: "kopje", cerca: 7, por: 0.3, min: 0.9, max: 2.4, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.2, 0.9, 1), 0xa08a70) },
+    // Termite mounds on the open plain.
+    { en: LIBRE, habitat: "llano", por: 0.012, min: 0.8, max: 1.5, forma: () => junta([pintada(new THREE.ConeGeometry(0.9, 2.8, 5, 1, true).translate(0, 1.4, 0), 0xa8683f), pintada(new THREE.ConeGeometry(0.5, 1.5, 4, 1, true).translate(0.7, 0.75, 0.3), 0x9a5c38)]) },
   ],
   "polo-dragon": [
     // No tree grows at Hinlopen: what closes the way there is a wood of seracs, the needles of a broken glacier.
@@ -66,9 +99,24 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, por: 0.035, min: 0.8, max: 1.4, forma: () => junta([mata(0.6, 0.1, 0, 0, 0.3, 0x6f8f55), ...[0, 1, 2].map((i) => mata(0.24, 0.8 + i * 0.12, Math.sin(i * 2.1) * 0.5, Math.cos(i * 2.1) * 0.5, 0.6, i ? 0xf6e27a : 0xfdfbe8))]) },
     { en: LIBRE, por: 0.012, min: 0.5, max: 1.1, forma: () => pintada(new THREE.IcosahedronGeometry(1.5, 0).scale(1.2, 0.8, 1), 0xd8edf7) },
     { en: MONTANA, por: 0.05, min: 1.2, max: 3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.2, 1.1, 1), 0x66707e) },
+    // Pressure ridges on the pack ice, and the cone of ice round the breathing hole.
+    { en: LIBRE, habitat: "respiradero", por: 0.035, min: 0.7, max: 1.4, forma: () => junta([pintada(new THREE.BoxGeometry(2.2, 1.2, 1).rotateZ(0.35).rotateY(0.5).translate(0, 0.4, 0), 0xcfe6f2), pintada(new THREE.BoxGeometry(1.4, 0.9, 0.9).rotateZ(-0.3).translate(1.3, 0.3, 0.4), 0xa9d3e6)]) },
+    { en: LIBRE, habitat: "respiradero", cerca: 3, por: 0.5, min: 0.7, max: 1.1, forma: () => pintada(new THREE.ConeGeometry(1.3, 0.9, 6, 1, true).translate(0, 0.35, 0), 0xdcedf5) },
+    // Purple saxifrage in flower on the moss.
+    { en: LIBRE, habitat: "tundra", por: 0.14, min: 0.7, max: 1.4, forma: () => junta([mata(0.9, 0.12, 0, 0, 0.3, 0x6f8f55), mata(0.45, 0.3, 0.3, 0.2, 0.5, 0xb05fa8), mata(0.35, 0.28, -0.4, -0.2, 0.5, 0xc77bc0)]) },
+    // The scree's stones, and a green mound over the foxes' den.
+    { en: LIBRE, habitat: "pedrera", por: 0.4, min: 0.5, max: 1.5, forma: () => pintada(new THREE.IcosahedronGeometry(0.8, 0).scale(1.2, 0.7, 1), 0x74787d) },
+    { en: LIBRE, habitat: "pedrera", cerca: 9, por: 0.3, min: 1, max: 1.6, forma: () => mata(2.2, 0.2, 0, 0, 0.45, 0x7f9a5a) },
+    // Drifted snow by the den.
+    { en: LIBRE, habitat: "guarida", por: 0.1, min: 0.8, max: 1.8, forma: () => pintada(new THREE.IcosahedronGeometry(1.4, 0).scale(1.4, 0.45, 1), 0xffffff) },
+    // Pebbles and driftwood on the beach.
+    { en: LIBRE, habitat: "playa", por: 0.3, min: 0.5, max: 1.2, forma: () => pintada(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.6, 1), 0x6f6a60) },
+    { en: LIBRE, habitat: "playa", por: 0.02, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.3, 4.5, 0xb9ab96).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },
   ],
 };
 
+/** How far below the ground a habitat's water lies (m). */
+export const HONDO = -0.9;
 /** Cells on a side of each tile, and of land beyond the field. */
 const LOSETA = 40;
 const FUERA = 14;
@@ -95,8 +143,13 @@ export class CampoGuerra {
     this.root.add((this.muro = this.pared()));
   }
 
+  /** Whose land a point is: a habitat is all its own side's. */
   private de(x: number, z: number): string {
-    return this.santuarios[this.t.dueno(x, z)]!;
+    return this.santuarios[this.t.habitatEn(x, z)?.lado ?? this.t.dueno(x, z)]!;
+  }
+  /** Which habitat of its sanctuary a habitat of the field is. */
+  private idDe(h: HabitatCampo): string {
+    return santuarioGuerra(this.santuarios[h.lado]!)?.habitats[h.hueco]?.id ?? "";
   }
   /** The middle of a column or row of the ground, its margin included. */
   private medio(i: number): number {
@@ -123,6 +176,7 @@ export class CampoGuerra {
       const [x, z] = [this.medio(i), this.medio(j)];
       if (d[k]! > 0) h[k] = (3.4 + Math.min(d[k]!, 7) * 3.1) * (0.55 + ruido(x / 13, z / 13) * 0.6 + azar(i, j) * 0.28);
       else if (this.tipo(i, j) === BOSQUE) h[k] = ruido(x / 10, z / 10) * 1.2;
+      else if (this.tipo(i, j) === AGUA) h[k] = HONDO;
     }
     return h;
   }
@@ -182,6 +236,15 @@ export class CampoGuerra {
       const agua = Math.min(...this.t.puntos.map((q) => Math.hypot(x - q.x, z - q.z)));
       c.lerp(o.set(0x5f9a6a), Math.max(0, Math.min(0.6, (46 - agua) / 30)));
       if (t === COMANDANTE_AGUA) c.set(0x3f93b8);
+      // Its habitat's own ground, fading at its edge; the shore of its core; its water.
+      const h = this.t.habitatEn(x, z);
+      const p = h && PAISAJES[this.idDe(h)];
+      if (h && p) {
+        const d = Math.hypot(x - h.x, z - h.z);
+        c.lerp(o.set(p.suelo), Math.max(0, Math.min(0.85, (h.radioM - d) / 9)) * (0.75 + r * 0.4));
+        if (p.orilla && h.nucleo) c.lerp(o.set(p.orilla), Math.max(0, Math.min(0.8, (h.nucleoM + 8 - d) / 6)));
+        if (t === AGUA) c.set(p.agua ?? 0x4c8a96).multiplyScalar(0.9 + r * 0.2);
+      }
     }
     c.multiplyScalar(0.94 + azar(i * this.lado + j, 3) * 0.12);
   }
@@ -195,12 +258,15 @@ export class CampoGuerra {
     const sitios = new Map<string, THREE.Matrix4[]>();
     for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
       const t = this.tipo(i, j);
-      if (t === COMANDANTE_AGUA) continue;
+      if (t === COMANDANTE_AGUA || t === AGUA) continue;
       const [x0, z0] = [this.medio(i), this.medio(j)];
       const s = this.de(x0, z0);
       const base = Math.min(...this.t.bases.map((b) => Math.hypot(x0 - b.x, z0 - b.z)));
+      const h = this.t.habitatEn(x0, z0);
+      const id = h ? this.idDe(h) : "";
       (COSAS[s] ?? COSAS.sabana!).forEach((cosa, k) => {
         if (cosa.en !== t || azar(i * n + j, k + 20) >= cosa.por || (t === LIBRE && base < 26)) return;
+        if (cosa.habitat ? cosa.habitat !== id || (cosa.cerca !== undefined && Math.hypot(x0 - h!.x, z0 - h!.z) > h!.nucleoM + cosa.cerca) : PAISAJES[id]?.pelado) return;
         const x = x0 + (azar(i, j * 3 + k) - 0.5) * MAPA.celdaM;
         const z = z0 + (azar(j, i * 3 + k) - 0.5) * MAPA.celdaM;
         const e = cosa.min + (cosa.max - cosa.min) * azar(i + k, j + 5);

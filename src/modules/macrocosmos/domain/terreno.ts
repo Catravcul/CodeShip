@@ -1,4 +1,4 @@
-import { COMANDANTE, MAPA } from "../data/mapa";
+import { COMANDANTE, HABITATS, MAPA, type Nucleo } from "../data/mapa";
 
 /**
  * THE FIELD OF A WAR (docs/design/macrocosmos.md §7.1): a grid that says where one can walk. Mountains and woods close the
@@ -11,6 +11,21 @@ export const LIBRE = 0;
 export const MONTANA = 1;
 export const BOSQUE = 2;
 export const COMANDANTE_AGUA = 3;
+/** The pool of a habitat: nobody walks on it, everybody sees over it. */
+export const AGUA = 4;
+/** What one sees over. */
+export const seVeSobre = (tipo: number): boolean => tipo === LIBRE || tipo === COMANDANTE_AGUA || tipo === AGUA;
+
+/** A habitat on the field: whose land it is on, which slot of `HABITATS.huecos`, where, and how big (its core's kind and radius, if any). */
+export interface HabitatCampo {
+  readonly lado: number;
+  readonly hueco: number;
+  readonly x: number;
+  readonly z: number;
+  readonly radioM: number;
+  readonly nucleo?: Nucleo;
+  readonly nucleoM: number;
+}
 
 const TAU = Math.PI * 2;
 /** How far the main buildings stand from the middle. */
@@ -81,7 +96,11 @@ export class Terreno {
   readonly celdas: Uint8Array;
   readonly bases: readonly Punto[];
   readonly puntos: readonly Punto[];
+  /** The habitats, and at each cell which one it belongs to (its place in the list + 1; 0: none). */
+  habitats: readonly HabitatCampo[] = [];
+  readonly deHabitat: Uint8Array;
   private readonly campos = new Map<number, Campo>();
+  private readonly camposFauna = new Map<number, Campo>();
 
   constructor(readonly n: number) {
     this.radio = radioCampo(n);
@@ -89,6 +108,7 @@ export class Terreno {
     this.puntos = puntosClave(n);
     this.lado = Math.ceil((this.radio * 2) / MAPA.celdaM) + 2;
     this.celdas = new Uint8Array(this.lado * this.lado);
+    this.deHabitat = new Uint8Array(this.lado * this.lado);
     this.dibuja();
     this.cierraSueltos();
   }
@@ -125,6 +145,11 @@ export class Terreno {
   libre(x: number, z: number): boolean {
     return this.tipo(x, z) === LIBRE;
   }
+  /** The habitat a point lies in. */
+  habitatEn(x: number, z: number): HabitatCampo | undefined {
+    const k = this.celda(x, z);
+    return k < 0 ? undefined : this.habitats[this.deHabitat[k]! - 1];
+  }
 
   private dibuja(): void {
     const { n, bases, puntos } = this;
@@ -156,6 +181,7 @@ export class Terreno {
     const giros = Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU), Math.sin((i / n) * TAU)] as const);
     const igual = (x: number, z: number, m: number, o: number): number =>
       0.5 + giros.reduce((s, [c, d]) => s + ruido((x * c - z * d) / m + o, (x * d + z * c) / m + o) - 0.5, 0) / Math.sqrt(n);
+    this.habitats = this.sitios(caminos);
     const sobra = this.traza(caminos);
     for (let j = 0; j < this.lado; j++) for (let i = 0; i < this.lado; i++) {
       const x = this.medio(i);
@@ -179,8 +205,98 @@ export class Terreno {
       const dp = Math.min(...puntos.map((p) => Math.hypot(x - p.x, z - p.z)));
       if (db < MAPA.claroBaseM || dp < COMANDANTE.claroM || sobra[k]! > -mella * 0.35) t = LIBRE;
       if (dp < COMANDANTE.radioM) t = COMANDANTE_AGUA;
+      // The habitats: a clearing each, and its pool or its rock.
+      this.habitats.forEach((h, q) => {
+        const dh = Math.hypot(x - h.x, z - h.z);
+        if (dh >= h.radioM + mella * 0.6) return;
+        t = h.nucleo && dh < h.nucleoM + mella * 0.3 ? (h.nucleo === "agua" ? AGUA : MONTANA) : LIBRE;
+        this.deHabitat[k] = q + 1;
+      });
       this.celdas[k] = t;
     }
+  }
+
+  /**
+   * Where the habitats go: on the first side's land, each slot at the spot farthest from the ones already placed, off
+   * every road, wall and key place but near a road; then the same turned round for every other side. Each adds its own
+   * path from the nearest road to `caminos`.
+   */
+  private sitios(caminos: { readonly c: readonly Punto[]; readonly m: number }[]): HabitatCampo[] {
+    const { n, bases, puntos } = this;
+    const muro = MAPA.claroBaseM + MAPA.muroBaseM;
+    const centro = COMANDANTE.claroM + MAPA.muroCentroM;
+    // The roads, a point every few metres; a path may start only from those outside every wall.
+    const via: { readonly x: number; readonly z: number; readonly fuera: boolean }[] = [];
+    for (const { c } of caminos) for (let q = 1; q < c.length; q++) {
+      const [a, b] = [c[q - 1]!, c[q]!];
+      const pasos = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 5));
+      for (let i = 0; i <= pasos; i++) {
+        const [x, z] = [a.x + ((b.x - a.x) * i) / pasos, a.z + ((b.z - a.z) * i) / pasos];
+        via.push({ x, z, fuera: Math.hypot(x, z) > centro + 12 && bases.every((o) => Math.hypot(x - o.x, z - o.z) > muro + 12) });
+      }
+    }
+    // Every spot of the first side's land, with how far the nearest road is, and the nearest one a path may start from.
+    const medio = Math.PI / n;
+    const paso = 8;
+    const sitios: { readonly x: number; readonly z: number; readonly d0: number; readonly dv: number; readonly a: Punto; readonly da: number; readonly base: number; readonly punto: number }[] = [];
+    for (let z = -this.radio; z <= this.radio; z += paso) for (let x = -this.radio; x <= this.radio; x += paso) {
+      const d0 = Math.hypot(x, z);
+      // Its own land: the nearest base is its own.
+      const giro = Math.atan2(x, z);
+      if (d0 > this.radio - 30 || d0 < centro + 30 || giro >= medio || giro < -medio) continue;
+      let dv = Infinity;
+      let da = Infinity;
+      let a = via[0]!;
+      for (const v of via) {
+        const d = Math.hypot(x - v.x, z - v.z);
+        if (d < dv) dv = d;
+        if (v.fuera && d < da) (da = d), (a = v);
+      }
+      sitios.push({ x, z, d0, dv, a, da, base: Math.min(...bases.map((o) => Math.hypot(x - o.x, z - o.z))), punto: Math.min(...puntos.map((o) => Math.hypot(x - o.x, z - o.z))) });
+    }
+    const [cerca, lejos] = HABITATS.juntoM;
+    const giros = Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU), Math.sin((i / n) * TAU)] as const);
+    const puestos: HabitatCampo[] = [];
+    HABITATS.huecos.forEach((h, hueco) => {
+      // Smaller where the full size has no room.
+      for (const e of [1, 0.85, 0.7]) {
+        const R = h.radioM * e;
+        let mejor: (typeof sitios)[number] | undefined;
+        let vm = -Infinity;
+        for (const s of sitios) {
+          if (s.d0 > this.radio - 18 - R || s.d0 < centro + R + 8 || 2 * s.d0 * Math.sin(medio) < 2 * R + HABITATS.entreM || s.base < muro + R + 4 || s.punto < COMANDANTE.claroM + R + 4) continue;
+          // Its core off every road, and a road near.
+          if (s.dv < MAPA.caminoM + h.nucleoM * e + cerca || s.da > MAPA.caminoM + R + lejos) continue;
+          // Its path stays outside the walls too.
+          const enMuro = (f: number): boolean => {
+            const [px, pz] = [s.x + (s.a.x - s.x) * f, s.z + (s.a.z - s.z) * f];
+            return Math.hypot(px, pz) < centro + HABITATS.sendaM + 6 || bases.some((o) => Math.hypot(px - o.x, pz - o.z) < muro + HABITATS.sendaM + 6);
+          };
+          if ([0.15, 0.3, 0.45, 0.6, 0.75, 0.9].some(enMuro)) continue;
+          let v = 90;
+          let cabe = true;
+          // From the ones already placed, on every side's land.
+          for (const o of puestos) for (const [c, d] of giros) {
+            const q = Math.hypot(s.x - (o.x * c - o.z * d), s.z - (o.x * d + o.z * c)) - R - o.radioM;
+            if (q < HABITATS.entreM) cabe = false;
+            v = Math.min(v, q);
+          }
+          // Far from the others, and off the road if there is room.
+          v += Math.min(s.dv, MAPA.caminoM + R + cerca) - s.base * 0.001;
+          if (cabe && v > vm) (vm = v), (mejor = s);
+        }
+        if (!mejor) continue;
+        puestos.push({ lado: 0, hueco, x: mejor.x, z: mejor.z, radioM: R, nucleoM: h.nucleoM * e, ...(h.nucleo ? { nucleo: h.nucleo } : {}) });
+        caminos.push({ c: [mejor, mejor.a], m: HABITATS.sendaM });
+        return;
+      }
+    });
+    const senda = caminos.slice(-puestos.length);
+    return giros.flatMap(([c, d], lado) => {
+      const gira = (p: Punto): Punto => ({ x: p.x * c - p.z * d, z: p.x * d + p.z * c });
+      if (lado) for (const s of senda) caminos.push({ c: s.c.map(gira), m: s.m });
+      return puestos.map((h) => ({ ...h, lado, ...gira(h) }));
+    });
   }
 
   /** At each cell, how far inside the nearest road's edge it is (m; −99: far from any). */
@@ -237,7 +353,7 @@ export class Terreno {
     const pasos = Math.ceil(d / (MAPA.celdaM / 2));
     for (let i = 1; i <= pasos; i++) {
       const t = this.tipo(x0 + ((x1 - x0) * i) / pasos, z0 + ((z1 - z0) * i) / pasos);
-      if (t !== LIBRE && !(ver && t === COMANDANTE_AGUA)) return false;
+      if (t !== LIBRE && !(ver && seVeSobre(t))) return false;
     }
     return true;
   }
@@ -252,7 +368,34 @@ export class Terreno {
       this.campos.set(fin, ya);
       return ya;
     }
-    const { lado, celdas } = this;
+    const c = this.dial(fin, this.celdas.map((v) => +(v === LIBRE)));
+    this.campos.set(fin, c);
+    if (this.campos.size > CAMPOS_GUARDADOS) this.campos.delete(this.campos.keys().next().value!);
+    return c;
+  }
+
+  /**
+   * The ways of the animals to a place: they walk the woods too (no wall of ours holds them: Berón 2026-12-27, «se deben
+   * mover libremente por el mapa»), but keep off the mountains, the water, the bases and the plots of the key places.
+   */
+  campoFauna(x: number, z: number): Campo {
+    const fin = this.celda(x, z);
+    let c = this.camposFauna.get(fin);
+    if (!c) {
+      const abierto = this.celdas.map((v, k) => {
+        if (v !== LIBRE && v !== BOSQUE) return 0;
+        const [px, pz] = [this.medio(k % this.lado), this.medio(Math.floor(k / this.lado))];
+        return +(this.bases.every((b) => Math.hypot(px - b.x, pz - b.z) > MAPA.claroBaseM) && this.puntos.every((p) => Math.hypot(px - p.x, pz - p.z) > COMANDANTE.solaresM + 12));
+      });
+      abierto[fin] = 1;
+      this.camposFauna.set(fin, (c = this.dial(fin, abierto)));
+    }
+    return c;
+  }
+
+  /** The field of distances to a cell over the open ones (1). */
+  private dial(fin: number, abierto: Uint8Array): Campo {
+    const { lado } = this;
     const c = new Int32Array(lado * lado).fill(-1);
     // Dial's: one bag per distance, the steps cost 5 or 7.
     const sacos: number[][] = Array.from({ length: 8 }, () => []);
@@ -272,9 +415,9 @@ export class Terreno {
           const nj = j + b;
           if (ni < 0 || nj < 0 || ni >= lado || nj >= lado) continue;
           const nk = nj * lado + ni;
-          if (celdas[nk] !== LIBRE || (c[nk]! >= 0 && c[nk]! <= d + paso)) continue;
+          if (!abierto[nk] || (c[nk]! >= 0 && c[nk]! <= d + paso)) continue;
           // Never across a corner.
-          if (a && b && (celdas[j * lado + ni] !== LIBRE || celdas[nj * lado + i] !== LIBRE)) continue;
+          if (a && b && (!abierto[j * lado + ni] || !abierto[nj * lado + i])) continue;
           c[nk] = d + paso;
           sacos[(d + paso) % 8]!.push(nk);
           quedan++;
@@ -282,8 +425,6 @@ export class Terreno {
       }
       saco.length = 0;
     }
-    this.campos.set(fin, c);
-    if (this.campos.size > CAMPOS_GUARDADOS) this.campos.delete(this.campos.keys().next().value!);
     return c;
   }
 

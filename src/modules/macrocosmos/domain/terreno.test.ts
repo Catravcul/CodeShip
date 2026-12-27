@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { COMANDANTE, MAPA } from "../data/mapa";
+import { COMANDANTE, HABITATS, MAPA } from "../data/mapa";
 import { RADIO } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { FaunaCampo } from "./fauna-campo";
-import { BOSQUE, LIBRE, MONTANA, Terreno, solaresPunto } from "./terreno";
+import { AGUA, BOSQUE, LIBRE, MONTANA, Terreno, solaresPunto } from "./terreno";
 
 const CUANTOS = [2, 3, 4, 5, 6, 7, 8];
 const terrenos = new Map(CUANTOS.map((n) => [n, new Terreno(n)]));
@@ -35,7 +35,7 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
   it("a todo lo abierto se llega andando, y hay montes, bosques y campo de sobra", () => {
     cada((t, n) => {
       const c = t.campoA(t.bases[0]!.x, t.bases[0]!.z);
-      const cuenta = [0, 0, 0, 0];
+      const cuenta = [0, 0, 0, 0, 0];
       t.celdas.forEach((v, k) => {
         cuenta[v]!++;
         if (v === LIBRE) expect(c[k]).toBeGreaterThanOrEqual(0);
@@ -43,7 +43,7 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
       const total = (Math.PI * t.radio ** 2) / MAPA.celdaM ** 2;
       expect(cuenta[LIBRE]! / total, `${n}`).toBeGreaterThan(0.3);
       expect(cuenta[LIBRE]! / total, `${n}`).toBeLessThan(0.75);
-      expect(cuenta[BOSQUE]! / total, `${n}`).toBeGreaterThan(0.08);
+      expect(cuenta[BOSQUE]! / total, `${n}`).toBeGreaterThan(0.07);
     });
   });
   it("es el mismo para todos: cada bando tiene sus puntos clave igual de lejos", () => {
@@ -64,30 +64,110 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
       });
     });
   });
-  it("los animales: especies con figura, en grupos reales, siempre en campo abierto", () => {
-    for (const s of SANTUARIOS_GUERRA) for (const f of s.fauna) {
-      expect(figuraDeEspecie(f.especie), f.especie).toBeDefined();
-      const g = GRUPOS_REALES[f.especie]!;
-      expect(f.n, f.especie).toBeGreaterThanOrEqual(g.min);
-      expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
+});
+
+describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () => {
+  it("cada santuario recrea un hábitat por hueco del mapa, con sus especies en grupos reales", () => {
+    for (const s of SANTUARIOS_GUERRA) {
+      expect(s.habitats.length, s.escenario).toBe(HABITATS.huecos.length);
+      expect(new Set(s.habitats.map((h) => h.id)).size).toBe(s.habitats.length);
+      s.habitats.forEach((h, q) => {
+        const hueco = HABITATS.huecos[q]!;
+        expect(h.fauna.length, h.id).toBeGreaterThan(0);
+        expect(h.fuente, h.id).toMatch(/\.md/);
+        for (const f of h.fauna) {
+          expect(figuraDeEspecie(f.especie), f.especie).toBeDefined();
+          const g = GRUPOS_REALES[f.especie]!;
+          expect(f.n, f.especie).toBeGreaterThanOrEqual(g.min);
+          expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
+          expect(f.crias ?? 0, f.especie).toBeLessThan(f.n);
+          // In the water only where there is water; on a shore only where there is a core.
+          if (f.donde === "agua") expect(hueco.nucleo, h.id).toBe("agua");
+          if (f.donde === "orilla") expect(hueco.nucleo, h.id).toBeDefined();
+          if (f.visita) expect(s.habitats.some((o) => o.id === f.visita && o !== h), `${f.especie} → ${f.visita}`).toBe(true);
+        }
+      });
     }
+  });
+  it("en todo mapa, cada bando tiene en su tierra todos los hábitats, enteros, a los que se llega andando", () => {
+    cada((t, n) => {
+      expect(t.habitats.length, `${n}`).toBe(n * HABITATS.huecos.length);
+      const c = t.campoA(t.bases[0]!.x, t.bases[0]!.z);
+      t.habitats.forEach((h, q) => {
+        const hueco = HABITATS.huecos[h.hueco]!;
+        expect(h.radioM, `${n}`).toBeGreaterThanOrEqual(hueco.radioM * 0.7 - 0.01);
+        // Its own land, off every base and every key place.
+        t.bases.forEach((b, i) => {
+          if (i !== h.lado) expect(d(h, b), `${n}`).toBeGreaterThanOrEqual(d(h, t.bases[h.lado]!) - 0.01);
+          expect(d(h, b), `${n}`).toBeGreaterThan(MAPA.claroBaseM + MAPA.muroBaseM + h.radioM);
+        });
+        for (const p of t.puntos) expect(d(h, p), `${n}`).toBeGreaterThan(COMANDANTE.claroM + h.radioM);
+        for (const o of t.habitats.slice(q + 1)) expect(d(h, o), `${n}`).toBeGreaterThan(h.radioM + o.radioM);
+        // Open ground one walks to, most of it; and its pool or its rock in the middle.
+        let suyas = 0;
+        let abiertas = 0;
+        t.deHabitat.forEach((v, k) => {
+          if (v !== q + 1) return;
+          suyas++;
+          if (t.celdas[k] === LIBRE && c[k]! >= 0) abiertas++;
+        });
+        expect(suyas * MAPA.celdaM ** 2, `${n}`).toBeGreaterThan(Math.PI * h.radioM ** 2 * 0.7);
+        expect(abiertas / suyas, `${n}`).toBeGreaterThan(0.75);
+        expect(t.tipo(h.x, h.z), `${n}`).toBe(h.nucleo === "agua" ? AGUA : h.nucleo === "roca" ? MONTANA : LIBRE);
+      });
+      // The same for every side.
+      for (let q = 0; q < HABITATS.huecos.length; q++) {
+        const lejos = t.habitats.filter((h) => h.hueco === q).map((h) => d(h, t.bases[h.lado]!));
+        expect(Math.max(...lejos) - Math.min(...lejos), `${n}`).toBeLessThan(0.01);
+      }
+    });
+  });
+  it("se ve por encima del agua de una charca, y no se pisa", () => {
+    const t = terrenos.get(2)!;
+    const h = t.habitats.find((o) => o.nucleo === "agua")!;
+    expect(t.libre(h.x, h.z)).toBe(false);
+    expect(t.recto(h.x - h.nucleoM - 6, h.z, h.x + h.nucleoM + 6, h.z)).toBe(false);
+    expect(t.recto(h.x - h.nucleoM - 6, h.z, h.x + h.nucleoM + 6, h.z, true)).toBe(true);
+  });
+  it("cada hábitat está habitado por los suyos, que no salen de su suelo ni hacen caso a nadie", () => {
+    for (const n of [2, 5, 8]) {
+      const t = terrenos.get(n)!;
+      const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
+      const fauna = new FaunaCampo(t, santuarios);
+      for (const h of t.habitats) {
+        const def = SANTUARIOS_GUERRA.find((s) => s.escenario === santuarios[h.lado])!.habitats[h.hueco]!;
+        for (const f of def.fauna) {
+          const suyos = fauna.animales.filter((a) => a.manada.casa === h && a.especie === f.especie);
+          expect(suyos.length, `${n}: ${def.id} ${f.especie}`).toBe(f.n);
+          for (const a of suyos) {
+            expect(t.habitatEn(a.x, a.z), `${n}: ${def.id} ${f.especie}`).toBe(h);
+            expect(t.tipo(a.x, a.z), `${n}: ${def.id} ${f.especie}`).toBe(f.donde === "agua" ? AGUA : LIBRE);
+          }
+        }
+      }
+    }
+  });
+  it("las manadas que van a otro hábitat llegan, se quedan un rato y vuelven al suyo, por donde un animal puede andar", () => {
     const t = terrenos.get(2)!;
     const fauna = new FaunaCampo(t, ["sabana", "polo-dragon"]);
-    expect(new Set(fauna.animales.map((a) => a.especie)).size).toBeGreaterThan(5);
-    const [a] = fauna.animales;
-    const de = { x: a!.x + 3, z: a!.z };
-    for (let i = 0; i < 300; i++) {
-      fauna.avanza(0.1, [{ ...de, r: 1 }]);
-      for (const x of fauna.animales) expect(t.libre(x.x, x.z)).toBe(true);
+    const viajeras = fauna.manadas.filter((m) => m.visita);
+    expect(viajeras.length).toBeGreaterThan(3);
+    const fue = new Set<object>();
+    const volvio = new Set<object>();
+    for (let i = 0; i < 16000; i++) {
+      fauna.avanza(0.1);
+      for (const m of viajeras) {
+        if (m.viaje === "alli" && t.habitatEn(m.x, m.z) === m.visita) fue.add(m);
+        if (fue.has(m) && m.viaje === "casa" && d(m, m.hogar) < 8) volvio.add(m);
+      }
+      if (i % 20 === 0) for (const a of fauna.animales) {
+        const tipo = t.tipo(a.x, a.z);
+        expect(a.manada.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE, `${a.especie} en ${tipo}`).toBe(true);
+      }
     }
-    expect(d(a!, de)).toBeGreaterThan(8);
-    // Beside what stays there, it calms down: no turning back and forth.
-    let vueltas = 0;
-    for (let i = 0; i < 600; i++) {
-      const yaw = a!.yaw;
-      fauna.avanza(1 / 60, [{ ...de, r: 9 }]);
-      if (i > 300 && Math.cos(a!.yaw - yaw) < 0) vueltas++;
-    }
-    expect(vueltas).toBeLessThan(3);
+    expect(fue.size).toBe(viajeras.length);
+    expect(volvio.size).toBe(viajeras.length);
+    // Nobody is left behind on the way.
+    for (const a of fauna.animales) if (a.manada.viaje === "casa") expect(d(a, a.manada), a.especie).toBeLessThan(45);
   });
 });

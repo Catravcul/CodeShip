@@ -3,7 +3,7 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { santuarioGuerra, traeClave } from "../data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
 import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
@@ -442,6 +442,27 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(PARTIDA.reclutaS[3]! * 3 + 1);
     expect(suya(p).filter((u) => u.nivel === 3).map((u) => u.jefe)).toEqual([2, 0, 1]);
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 3 ? [s.jefe] : []))).toEqual([2, 0, 1]);
+  });
+  it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("el rival de %s llama a sus seis insignias, no siempre empezando por la primera (Berón 2026-12-27: «solo se generaba pangolín»)", (santuario) => {
+    const bandos = [santuario === "sabana" ? "polo-dragon" : "sabana", santuario];
+    const p = new Partida({ bandos: bandos.map((x) => ({ nombre: x, santuario: x, ia: true })), conJefes: conJefes(bandos) });
+    const r = new Rival(p, p.bandos[1]!, 3);
+    const casa = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
+    const entera = casa.solidez;
+    const salen: number[] = [];
+    while (p.tiempo < 1500 && new Set(salen).size < 6) {
+      p.avanza(0.5);
+      // The other side only holds out.
+      casa.solidez = entera;
+      r.piensa();
+      for (const s of p.sucesos.splice(0)) if (s.tipo === "llega" && s.nivel === 3 && s.bando === 1) salen.push(s.jefe!);
+    }
+    expect(salen[0]).toBe(4);
+    expect(new Set(salen).size).toBe(6);
+  }, 60_000);
+  it("de las que menos hay, la primera desde donde se le diga", () => {
+    const p = dos();
+    expect([0, 4, 5].map((d) => p.jefeQueFalta(p.bandos[0]!, 3, d))).toEqual([0, 4, 5]);
   });
   it("nadie se hace daño: a cero de energía se rinde, descansa en casa y vuelve entero", () => {
     const p = dos();

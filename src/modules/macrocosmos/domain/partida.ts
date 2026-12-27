@@ -1148,16 +1148,15 @@ export class Partida {
 
   /**
    * The final bosses' passive spell (`FORMA_LIBERADA`, the rule of jefes/domain/liberacion.ts): under its limit it frees
-   * itself, its energy whole again; once the fight is over it is a man or a woman again. Whether it has just freed itself.
+   * itself, its energy whole again; it is a man or a woman again once the fight is over and it has recovered (Berón 13:49). Whether it has just freed itself.
    */
   private liberacion(u: UnidadGuerra): boolean {
     if (!seLibera(u)) return false;
     const lleno = this.lleno(u);
-    const antes: EstadoJefe = { energia: Math.max(0, u.energia) / lleno, liberado: !!u.liberado, gastada: !!u.gastada };
+    const antes: EstadoJefe = { energia: u.energia >= lleno ? 1 : Math.max(0, u.energia) / lleno, liberado: !!u.liberado };
     const enCombate = u.calma < FORMA_LIBERADA.calmaS || this.tiempo < Math.max(u.proximo, u.conjura) + FORMA_LIBERADA.calmaS;
     const e = pasoLiberacion(antes, { enCombate });
     u.liberado = e.liberado;
-    u.gastada = !!e.gastada;
     if (!e.liberado || antes.liberado) return false;
     u.energia = lleno;
     // Freed, it stays so at least as long as a calm lasts.

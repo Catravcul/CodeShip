@@ -109,13 +109,13 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
  * The final bosses' passive spell (Berón 2026-12-27 12:11: «los wendigos deberían tener el hechizo pasivo de convertirse
  * en su forma liberada… solo lo hagan cuando baje del límite»): nobody casts it. Its rule, limit and power are those of
  * every final boss (modules/jefes/domain/liberacion.ts); here, what the war's panel says of it, and how long after its
- * last blow, given or taken, the fight is over and it is a man or a woman again (s).
+ * last blow, given or taken, the fight is over (s): then, once its energy is whole again, it is a man or a woman again.
  */
 export const FORMA_LIBERADA = {
   id: "forma-liberada",
   nombre: "Forma liberada",
   icono: "👹",
-  da: "Pasivo. Al bajar de la mitad de su energía se libera: la recobra entera y sus golpes y hechizos gastan el doble mientras dura el combate",
+  da: "Pasivo. Al bajar de la mitad de su energía se libera: la recobra entera y sus golpes y hechizos gastan el doble. No vuelve a su forma humana hasta recuperarse del todo, en paz",
   limite: MEDIA_ENERGIA,
   poder: PODER_LIBERADO,
   calmaS: 8,

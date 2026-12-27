@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ligero, materialGuerra, tela } from "../../src/adapters/three/guerra-modelos";
+import { aparte, ligero, materialGuerra, materialVidrio } from "../../src/adapters/three/guerra-modelos";
 import { MINI_PROPIO, MinisGuerra } from "../../src/adapters/three/solar-guerra";
 
 /** One look at a model: the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
@@ -16,7 +16,9 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   g.computeBoundingBox();
   const caja = g.boundingBox!;
   s.add(sol, new THREE.Mesh(g, materialGuerra()));
-  const paño = await tela(id);
+  const vidrio = await aparte(id, "vidrio");
+  if (vidrio) s.add(new THREE.Mesh(vidrio, materialVidrio()));
+  const paño = await aparte(id, "tela");
   if (paño) {
     const m = materialGuerra();
     m.color.set(0x0f4a86); // the plates' blue; in the war, its side's

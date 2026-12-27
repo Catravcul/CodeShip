@@ -22,10 +22,9 @@ describe("lo que cada santuario lleva a la guerra", () => {
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
     for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
   });
-  it("el Polo lleva los edificios de las láminas de Berón, y espera las del maestro y las residencias", () => {
+  it("el Polo lleva los seis edificios de las láminas de Berón", () => {
     const { modelos } = SANTUARIOS_GUERRA.find((q) => q.escenario === "polo-dragon")!;
-    expect(modelos).toMatchObject({ gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia" });
-    for (const e of ["principal", "residencias"]) expect(modelos[e], e).toBeDefined();
+    expect(modelos).toMatchObject({ principal: "polo-rts-maestro", residencias: "polo-rts-residencias", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia" });
   });
   it("sin jefe final en alguno, nadie juega el nivel 5", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);

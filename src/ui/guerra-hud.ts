@@ -1,5 +1,5 @@
 import { VirtualStick } from "../adapters/input/stick";
-import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -47,6 +47,8 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       maximo: "Al máximo",
       ocupado: "Ya hay algo en marcha aquí",
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
+      combate: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}» del ${edificio(investigacion(antes ?? "")?.edificio ?? "")?.nombre.toLowerCase() ?? "centro de entrenamiento"}`,
+      animales: `Antes, enfréntate a los animales del santuario: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
       requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       hecha: "Ya investigada",
       no: "No sabe ese hechizo",
@@ -291,10 +293,19 @@ export class GuerraHud {
     }
     // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
+    // What a master asks for, each with its mark: science, combat and the sanctuary's animals faced.
+    const pide = (n: Nivel, o: Profesion): string => {
+      const v = nivel(n);
+      const c = combateDe(n, o);
+      if (!c || !v.investigacion || !v.animales) return "";
+      const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
+      const saber = saberNivel(n);
+      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del santuario: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}</small>`;
+    };
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${no(r, saberNivel(n, p.comoBando(b).tropas[n]), v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n }))} de energía · ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n, p.comoBando(b).tropas[n]), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
@@ -304,7 +315,7 @@ export class GuerraHud {
         if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, "guerrero", g.nombre, i)).join("");
         if (v.nivel > 2) return carta(v.nivel, "guerrero", s.insignia.nombre);
         const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
-        return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, `Maestro ${PROFESIONES.find((x) => x.id === o)!.nombre.toLowerCase()}`)}`;
+        return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, nombreMaestro(o))}`;
       }),
     ];
     if (gente.length) html += `<h3 class="gu-titulo">Unidades</h3>${gente.join("")}`;
@@ -363,7 +374,7 @@ export class GuerraHud {
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
     const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
-    const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
+    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? nombreMaestro(uno.profesion) : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> ${uno?.heroe ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }

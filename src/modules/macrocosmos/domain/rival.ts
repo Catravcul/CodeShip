@@ -1,4 +1,4 @@
-import { GASTABLES, casaDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { GASTABLES, casaDe, combateDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
 import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
@@ -197,6 +197,11 @@ export class Rival {
     let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
     // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
     if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto", "constructor"] as const).find((o) => this.tiene(o)) ?? oficio;
+    // A master whose advance in combat is not researched yet: meanwhile, one of the other kind.
+    if (n === 2) {
+      const r = this.p.puedeUnirse(this.b, 2, oficio);
+      if (!r.ok && r.motivo === "combate") oficio = (["guerrero", "adepto"] as const).find((o) => combateDe(2, o) !== combateDe(2, oficio)) ?? oficio;
+    }
     const r = this.p.reclutar(this.b, n, oficio);
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.

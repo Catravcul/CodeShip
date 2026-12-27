@@ -111,6 +111,11 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "investigacion" });
     expect(p.investigar(b, "cuidado-animales")).toEqual({ ok: true });
     p.avanza(investigacion("cuidado-animales")!.s + 1);
+    // Science is not all a master asks for: an advance in combat and the sanctuary's animals faced.
+    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "combate" });
+    b.investigadas.push("yoga");
+    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "animales" });
+    b.vencidos.push("leon", "cebra", "nu");
     expect(p.reclutar(b, 2, "medico")).toEqual({ ok: true });
     expect(b.recursos.conocimiento).toBe(400);
     p.avanza(13);

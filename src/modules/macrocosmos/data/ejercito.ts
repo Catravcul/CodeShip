@@ -54,6 +54,13 @@ export interface NivelGuerrero {
   readonly edificio?: string;
   /** The research their building must have done first (data/investigaciones.ts id). */
   readonly investigacion?: string;
+  /**
+   * The advance in combat they ask for too (a training-centre research): one for the trades of the body, another for
+   * those of invocation (`PROFESIONES`.cuerpo, from a half up or below it).
+   */
+  readonly combate?: { readonly cuerpo: string; readonly invocacion: string };
+  /** How many of the sanctuary's species their side must have faced (`vencidos`). */
+  readonly animales?: number;
   /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;
   readonly conocimiento: number;
@@ -67,7 +74,7 @@ export interface NivelGuerrero {
 
 export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
-  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
+  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
   { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
   { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
   { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
@@ -179,6 +186,16 @@ export type Profesion = (typeof PROFESIONES)[number]["id"];
  * porque los demás se encuentran dentro de los edificios haciendo su trabajo»): the others work inside and are not units.
  */
 export const OFICIOS_DE_CAMPO: readonly { readonly id: Profesion; readonly edificio: string }[] = PROFESIONES.flatMap((p) => ("edificio" in p ? [{ id: p.id, edificio: p.edificio }] : []));
+/**
+ * What a master of that trade is called (Berón 2026-12-27 10:01: «maestros guerreros y maestros hechiceros, que tenemos
+ * documentado como unidad nivel2»): the adept, as a master, is the sorcerer.
+ */
+export const nombreMaestro = (o: Profesion): string => (o === "adepto" ? "Maestro hechicero" : `Maestro ${PROFESIONES.find((x) => x.id === o)!.nombre.toLowerCase()}`);
+/** The advance in combat one of that level and trade asks for (a research id), if any. */
+export function combateDe(n: Nivel, profesion: Profesion): string | undefined {
+  const c = nivel(n).combate;
+  return c && (PROFESIONES.find((x) => x.id === profesion)!.cuerpo >= 0.5 ? c.cuerpo : c.invocacion);
+}
 /** The building one of that level and trade comes out of: at level 1, the trade's; above, the level's. */
 export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
   return n === 1 ? OFICIOS_DE_CAMPO.find((o) => o.id === profesion)?.edificio : nivel(n).edificio;

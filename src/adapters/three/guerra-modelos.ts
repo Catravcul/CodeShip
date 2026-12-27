@@ -208,20 +208,43 @@ export async function heroe(id: string): Promise<Readonly<Record<PoseGente, THRE
 }
 
 const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];
+/**
+ * How tall a master stands on the field: nearly twice one of level 1 (Berón 2026-12-27 10:01: «se deben crear más
+ * grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las unidades por su
+ * tamaño y diseño»).
+ */
+export const MAESTRO_ALTO = 6.8;
+/** The masters drawn each in their own way; those of the other trades, as their animal alone. */
+export type OficioMaestro = "guerrero" | "adepto";
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
-export function maestro(id: string): THREE.BufferGeometry {
+export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
   const h = MAESTROS.find((m) => m.id === id)!.humana;
   const f = new CubeFigure(h.piel, h.ropa, h.piel);
-  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: 0.15, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
+  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: oficio === "guerrero" ? 0.75 : 0.15, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
   vestirAnimal(f, id);
   f.pose("stand");
-  return encaja(bakeFigure(f.root)!, { alto: 4.6 });
+  const g = encaja(bakeFigure(f.root)!, { alto: MAESTRO_ALTO });
+  if (!oficio) return g;
+  // What tells them apart from up there: the warrior's shoulder plates and round shield, the sorcerer's staff with
+  // the sphere of their sanctuary on top, and a cape of its colour.
+  g.computeBoundingBox();
+  const a = g.boundingBox!.max.x;
+  const H = MAESTRO_ALTO;
+  const ACERO = 0xc3c8d2;
+  const cuerpo = g.index ? g.toNonIndexed() : g;
+  for (const k of Object.keys(cuerpo.attributes)) if (k !== "position" && k !== "color") cuerpo.deleteAttribute(k);
+  const hombro = (s: number) => pieza(caja(a * 0.62, H * 0.075, H * 0.17), ACERO, [s * a * 0.74, H * 0.775, 0], [0, 0, -s * 0.22]);
+  const suyo =
+    oficio === "guerrero"
+      ? [hombro(1), hombro(-1), pieza(tubo(H * 0.17, H * 0.17, H * 0.03, 10), ACERO, [-a * 1.02, H * 0.52, H * 0.07], [Math.PI / 2, 0, 0]), pieza(tubo(H * 0.07, H * 0.07, H * 0.05, 8), h.ropa, [-a * 1.02, H * 0.52, H * 0.085], [Math.PI / 2, 0, 0])]
+      : [pieza(tubo(H * 0.014, H * 0.018, H * 1.02, 6), 0x6b4a2c, [a * 1.1, H * 0.51, H * 0.05]), pieza(bola(H * 0.085), esfera, [a * 1.1, H * 1.09, H * 0.05]), pieza(tubo(a * 0.6, a * 0.8, H * 0.045, 8), esfera, [0, H * 0.785, 0]), pieza(caja(a * 1.45, H * 0.42, H * 0.02), esfera, [0, H * 0.585, -H * 0.085], [-0.12, 0, 0])];
+  return une([cuerpo, ...suyo]);
 }
 
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
-  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 7.5 });
+  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 10.5 });
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */

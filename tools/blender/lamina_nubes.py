@@ -305,7 +305,7 @@ def corona(P, J, r):
 
 # ── The trunk ────────────────────────────────────────────────────────────────────────────────────
 
-def hombros(P, J, bv, r, mujer):
+def hombros(P, J, bvs, r, mujer):                                        # bvs: the body's and the top's (the top ends below the collarbones)
     """The pauldrons: plates of bone rimmed in silver one over the other, bone points up and out of them, a short fringe of
     feathers under them and a cloud behind; his, with the bearded vulture's skull on each; a chain from one to the other."""
     ton = N.NIEVE if mujer else N.PIZARRA
@@ -350,9 +350,14 @@ def hombros(P, J, bv, r, mujer):
             P.pon(W.llevar(J.coral, L_[3][0] + L_[3][1] * .006, None, .018, s), w)
     # the chains that hold them: over the breast from one to the other, and behind the neck
     c = P.fijo(Chest=1)
-    for x, z, cae, e in ((.128, 1.432, .085, .0230), (.135, 1.448, .045, .0190)):
-        P.pon(E.cadena([A.pega(bv, (x * u, -.24, z - cae * (1 - u * u)), .020)[0] for u in np.linspace(-1, 1, 13)], e, e * .15, HIERRO), c)
-    P.pon(E.cadena([A.pega(bv, (.125 * u, .24, 1.440 - .02 * (1 - u * u)), .014)[0] for u in np.linspace(-1, 1, 9)], .0165, .0025, HIERRO), c)
+
+    def en(x, z, lado, f):                                             # straight in at that height: the nearest point would slide down to the breast
+        q = [t[0] for t in (b.ray_cast(Vector((x, lado * .4, z)), Vector((0, -lado, 0)), .45) for b in bvs) if t[0] is not None]
+        return np.array((x, max(lado * t[1] for t in q) * lado + lado * f, z))
+    x0 = .184 if mujer else .172                                       # (under the plates' inner edge)
+    for x, z, cae, e in ((x0, 1.425, .085, .0230), (x0 - .006, 1.440, .055, .0190)):
+        P.pon(E.cadena([en(x * u, z - cae * (1 - u * u), -1, .012) for u in np.linspace(-1, 1, 15)], e, e * .15, HIERRO), c)
+    P.pon(E.cadena([en((x0 - .02) * u, 1.436 - .03 * (1 - u * u), 1, .010) for u in np.linspace(-1, 1, 11)], .0165, .0025, HIERRO), c)
 
 
 PLACA = (0x1f1a14, 0x94866c, 0xe6dac0)                                  # the plates: older bone than the rest, its cuts dark
@@ -642,7 +647,7 @@ def persona(mujer):
     pelo = peinado(P, J, r, mujer)
     (corona if mujer else casco)(P, J, r)
     sin = os.environ.get("WENDIGO_SIN", "").split(",")                 # to look at one part sooner: the pieces to leave out
-    for f, a in ((hombros, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), (pechera, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), *([] if mujer else [(manto, (P, bv, r))]), (collares, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), (alas, (P, J, bv, r, mujer)), (cola, (P, J, T, bv, r, mujer)), (cinto, (P, J, T, r, mujer)),
+    for f, a in ((hombros, (P, J, R.bvh_of([body, tela[1]]), r, mujer)), (pechera, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), *([] if mujer else [(manto, (P, bv, r))]), (collares, (P, J, R.bvh_of([body, tela[1]])[1], r, mujer)), (alas, (P, J, bv, r, mujer)), (cola, (P, J, T, bv, r, mujer)), (cinto, (P, J, T, r, mujer)),
                  (brazos, (P, J, bv, r, mujer)), (patas, (P, J, bv, r, mujer))):
         if f.__name__ not in sin:
             f(*a)

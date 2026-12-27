@@ -29,36 +29,36 @@ sin texturas ni transparencia, para dibujar muchos a la vez. Se igualan silueta,
 
 ## Polo: los edificios del santuario de hielo (láminas de Berón del 2026-12-27)
 
-Cuatro plantillas ortográficas (alzados y cenital), en `/mnt/project-files/laminas-polo-rts/`: `comparar.py` las lee de esa
+Seis plantillas ortográficas (alzados y cenital), en `/mnt/project-files/laminas-polo-rts/`: `comparar.py` las lee de esa
 carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los píxeles del alzado frontal de cada lámina.
 
 | Modelo | Vueltas | Aún difiere |
 |---|---|---|
-| `polo-rts-entrenamiento` | 7 | El cristal es opaco: la gente va pintada por fuera y no se ve el fondo de las salas. Las alas de los lados van unas detrás y otras delante, así que de perfil no se ven tan alineadas. |
-| `polo-rts-ciencias` | 7 | Los invernaderos enseñan menos plantas; el agua se ve menos desde los lados. |
-| `polo-rts-cultivo` | 7 | Las enredaderas son menos tupidas; el agua se ve menos desde los lados. |
-| `polo-rts-convivencia` | 7 | Las grandes hojas de los lados y del frente que salen en el cenital no están (en el alzado son solo dos); falta la cúpula de cristal que los perfiles ponen en el piso del foro y el alzado frontal no enseña. |
+| `polo-rts-maestro` | 4 | Las cúpulas de las terrazas son más pálidas; en el perfil, las alas de la copa se ven más finas. El árbol de luz del cenital es de bulto, así que desde arriba se ve su copa y no su dibujo. |
+| `polo-rts-residencias` | 4 | Desde arriba asoman menos cúpulas bajo la copa; las cuatro hojas de pie del alzado y las cuatro tumbadas del cenital están a la vez. |
+| `polo-rts-entrenamiento` | 8 | Las alas de los lados van unas detrás y otras delante, así que de perfil no se ven tan alineadas. |
+| `polo-rts-ciencias` | 9 | Las terrazas de un lado van hacia atrás y las del otro hacia delante, para que el agua se vea de perfil. |
+| `polo-rts-cultivo` | 8 | Las enredaderas son menos tupidas (peso). |
+| `polo-rts-convivencia` | 9 | Las casas de cristal del foro van a los lados, no en el centro, para dejar a la vista el escenario del alzado frontal. |
 
 - **Las láminas se contradicen** en parte: donde el alzado frontal enseña agua libre, los perfiles y el cenital ponen un ala
   delante. Manda el frontal, que es lo que se ve en la guerra: el ala de arriba lleva el agua pintada en su cristal y la de
   la altura del anillo no está.
 - **Estandartes** («Banderas de identidad RTS»): su tela es una malla aparte (`<id>-tela`), que la guerra tiñe del color del
   bando. Son cuatro, girados 38°, para que se vean de frente y de lado.
+- **Cristal**: va en otra malla (`<id>-vidrio`), transparente de verdad en la guerra (`materialVidrio`, `guerra-modelos.ts`), con las
+  plantas y las salas encendidas detrás.
+- **El cenital cuenta tanto como el alzado**: la guerra se mira desde arriba. En las residencias, el estanque con la beluga del
+  cenital es el techo de la sala encendida que enseña el alzado.
 - **Mini Comandante Solar** («energía principal» en las láminas): el del centro de entrenamiento va modelado en su burbuja; los de
-  los otros tres vuelan sobre su corona con su aurora (`MINI_PROPIO`, `solar-guerra.ts`).
-- **Las tres torres** son más altas que anchas y no se achatan: `TALLA_MODELO` en `guerra-vista.ts`.
+  los otros cinco vuelan sobre su corona con su aurora (`MINI_PROPIO`, `solar-guerra.ts`). La lámina del maestro trae también las
+  «formas del mini solar» (krill, medusa y capullo): el edificio solo usa la de krill.
+- **Las cinco torres** son más altas que anchas y no se achatan: `TALLA_MODELO` en `guerra-vista.ts`.
 
-### Lo que espera lámina: maestro y residencias
+- **Peso** (medido el 2026-12-27, iPhone 13 emulado, un bando con sus siete edificios a la vista): 587 000 triángulos y 116 llamadas
+  de dibujo por fotograma, frente a 472 000 y 102 en la misma escena de la Sabana.
 
-Berón los mandará. No se ha inventado nada: mientras, el edificio maestro sigue siendo `polo-servicios` y las residencias
-`polo-ciencias` (los del santuario, simplificados). Cuando lleguen:
-
-1. Sus funciones en `tools/blender/rts_polo.py`, en `EDIFICIOS_POLO`: `polo-rts-maestro` y `polo-rts-residencias`. Si son
-   torres, `torre()` y `terraza()` ya hacen la columna de agua, las costillas y las terrazas.
-2. Sus vistas en `VISTAS` de `tools/guerra/comparar.py`.
-3. En `santuarios-guerra.ts`, `principal` y `residencias` del Polo. Si es torre, su talla en `TALLA_MODELO`; si lleva un mini
-   sobre la corona, `MINI_PROPIO`.
-4. Borrar `polo-servicios` y `polo-ciencias` de `public/modelos/guerra/` y de `TODOS` en `tools/guerra/ligeros.mjs`.
+El taller del Polo no tiene lámina: sigue siendo `polo-produccion`, el de su escenario simplificado.
 
 ## Lo aprendido
 

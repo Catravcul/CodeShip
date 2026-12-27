@@ -85,6 +85,12 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   // The trench's (ours): the currents that meet there, and the ink of who hides in the dark.
   { id: "corriente", nombre: "Corriente del abismo", icono: "🌊", da: "Un remolino de agua que se queda 6 s: gasta cada segundo y arrastra a quien lo cruza, que apenas avanza", donde: "lugar", alcanceM: 28, radioM: 11, duraS: 6, cadaS: 1, enfriaS: 22, coste: { energia: 40 }, efecto: { fuerza: 0.3, frena: { s: 1.5, paso: 0.4 } }, color: 0x2f9fd0, forma: "ventisca" },
   { id: "tinta", nombre: "Nube de tinta", icono: "🦑", da: "Tinta que lo tapa todo: a quien alcanza lo deja 3 s sin golpear ni lanzar, y lento", donde: "lugar", alcanceM: 24, radioM: 8, enfriaS: 30, coste: { energia: 40 }, efecto: { calla: 3, frena: { s: 3, paso: 0.6 } }, color: 0x2a2348, forma: "esfera" },
+  // The sea floor's Wendigos: nets, teeth and the deep (ours). Lost nets do go on catching for years: ghost fishing.
+  { id: "red-perdida", nombre: "Red perdida", icono: "🕸️", da: "Una red a la deriva que se queda 5 s: enreda a quien coge, no lo deja andar y lo gasta cada segundo", donde: "lugar", alcanceM: 28, radioM: 9, duraS: 5, cadaS: 1, enfriaS: 24, coste: { energia: 45 }, efecto: { fuerza: 0.25, frena: { s: 1.2, paso: 0 } }, color: 0x4fb8a0, forma: "espinas" },
+  { id: "dentellada", nombre: "Dentellada", icono: "🦈", da: "Unas mandíbulas de tiburón se cierran sobre un sitio: gasta muchísimo a quien pilla", donde: "lugar", alcanceM: 24, radioM: 5, enfriaS: 22, coste: { energia: 45 }, efecto: { fuerza: 2.2 }, color: 0xeef4ea, forma: "esfera" },
+  { id: "peso-abismo", nombre: "Peso del abismo", icono: "⚓", da: "La presión del fondo cae a su alrededor: gasta, y nadie anda deprisa ni golpea por un momento", donde: "propio", radioM: 14, enfriaS: 28, coste: { energia: 50 }, efecto: { fuerza: 0.9, frena: { s: 4, paso: 0.4 }, calla: 1 }, color: 0x2f7f8f, forma: "onda" },
+  { id: "canto-dugongo", nombre: "Canto del dugongo", icono: "🎵", da: "Los suyos a su alrededor recobran un tercio de su energía", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.33 }, color: 0x7fffd0, forma: "onda" },
+  { id: "caparazon-carey", nombre: "Caparazón de carey", icono: "🐢", da: "Los suyos a su alrededor sienten solo la mitad de cada golpe durante 7 s", donde: "propio", radioM: 15, enfriaS: 35, coste: { energia: 50 }, efecto: { abriga: { s: 7, siente: 0.5 } }, color: 0xd9a04a, forma: "onda" },
   // The hero's, at its last level (ours): the four spheres in one.
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
@@ -104,6 +110,8 @@ export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
   "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
   "wendigo-nubes": ["esfera-aire", "mar-nubes", "lluvia-huesos", "aletazo"],
   "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas"],
+  "wendigo-mar": ["esfera-agua", "red-perdida", "dentellada", "peso-abismo"],
+  "wendigo-mar-ella": ["esfera-tierra", "red-perdida", "canto-dugongo", "caparazon-carey"],
 };
 
 /**

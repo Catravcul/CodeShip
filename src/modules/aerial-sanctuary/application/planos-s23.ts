@@ -2,6 +2,7 @@ import type { PlanoCosa, PlanoHuella } from "@modules/tasks/application/plano";
 import type { S3Layout } from "../data/layout";
 import { COLUMNA_LADO, EQUIPOS_PN, PUERTAS_PN, SALAS_PN, columnasPN } from "../data/planta-nuclear";
 import { FOSA, sitiosFondo } from "../data/fondo-hadal";
+import { lugaresJefesFondo } from "../data/jefes-fondo";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import type { TowersLayout } from "@modules/sanctuary-one/data/layout";
 
@@ -77,7 +78,7 @@ export function planosS23(L: Pick<S3Layout, "areas" | "fixtures" | "machines"> &
     out.set(`planta-nuclear:${s.id}`, { huella: { x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1 }, cosas });
   }
   // El fondo de la fosa: la cuenca con sus sitios; el de la fila, marcado.
-  const fondo = sitiosFondo();
+  const fondo = [...sitiosFondo(), ...lugaresJefesFondo()];
   for (const s of fondo)
     out.set(`fondo-hadal:${s.id}`, {
       huella: { x0: -FOSA.fondoHalfX, x1: FOSA.fondoHalfX, z0: -FOSA.fondoHalfZ, z1: FOSA.fondoHalfZ, redonda: true },

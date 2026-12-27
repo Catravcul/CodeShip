@@ -312,6 +312,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     },
     maestros: ["pez-caracol-hadal", "eurythenes-andhakarae", "bassozetus"],
     insignias: insigniasDe("fondo"),
+    // Provisional and ours (Berón 2026-12-27): docs/design/jefes-finales.md.
+    jefes: [{ nombre: "El Wendigo del Fondo Marino", modelo: "wendigo-mar", humano: "Mar hombre" }, { nombre: "La Wendigo del Fondo Marino", modelo: "wendigo-mar-ella", humano: "Mar mujer" }],
     // Each kind where its scene has it (`ESPECIES_HADAL`, `casas`). Sizes of the groups, ours within the real ones.
     habitats: [
       {

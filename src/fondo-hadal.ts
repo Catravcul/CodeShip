@@ -49,6 +49,13 @@ import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { caraDeFigura } from "./adapters/three/cara-expresiva";
 import { emocionDeRonda } from "@modules/fauna/domain/expresion";
+import { JefesEscena } from "./jefes-escena";
+import { CUERPO_MAR_EL, CUERPO_MAR_ELLA, Wendigo } from "./adapters/three/wendigo";
+import { ICON } from "./ui/icons";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { JEFES_FONDO, luzJuntoAJefe, sitiosJefesFondo, type SitioJefeFondo } from "@modules/aerial-sanctuary/data/jefes-fondo";
 import { LETRAS_NADO_FONDO, NadoFondo } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -97,6 +104,18 @@ const OLA_ANCHO = 110;
 const CAPAS_VISTAS = CAPAS_OLAS;
 /** La meseta de fuera de la fosa: celdas de 40 m alineadas con el borde de la malla fina (nuestro). */
 const MESETA_PASO = 40;
+
+/** The middle of a final boss, over the ground, m. */
+const ALTO_JEFE_M = 1.2;
+/** Where the submarine's headlights point, down from level, rad (adapters/three/limiting-factor.ts: 12 down, 30 ahead). */
+const PITCH_FOCOS = -Math.atan2(12, 30);
+/** The cold light of a final boss's spirits, before and over him or her. */
+function luzJefe(p: SitioJefeFondo): THREE.PointLight {
+  const { color, intensidad, alcanceM, altoM } = JEFES_FONDO.luz;
+  const l = new THREE.PointLight(color, intensidad, alcanceM, 1.4);
+  l.position.set(p.x + 3 * Math.sin(p.yaw), sueloFondo(p.x, p.z) + altoM, p.z + 3 * Math.cos(p.yaw));
+  return l;
+}
 
 const fmt = (n: number): string => Math.round(n).toLocaleString("es-ES");
 
@@ -185,7 +204,6 @@ class FondoHadal implements EscenaCompuerta {
   private readonly esquina = document.createElement("div");
   private esquinaS = 0;
   private t = 0;
-  private cerca = false;
   private prev = new THREE.Vector3();
   /** T108 (D138): the place of the ship's Mapa she is going to (until she arrives or takes the stick). */
   private hacia?: SitioFondo;
@@ -238,6 +256,23 @@ class FondoHadal implements EscenaCompuerta {
   /** J1: whether the toast explaining the giant crab was shown. */
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista; readonly nidoBorron: NidoBorron };
 
+  /** Its two final bosses, a man and a woman (jefes-escena.ts), before the hatch (data/jefes-fondo.ts). */
+  readonly jefes = new JefesEscena({
+    jefes: jefesDe("fondo"),
+    sitio: (i) => sitiosJefesFondo()[i]!,
+    libre: () => true,
+    suelo: sueloFondo,
+    say: (t, s) => this.say(t, s),
+    // Freed, beasts on the Wendigo's bones, standing in their place.
+    bestia: (j) => {
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, j.sexo === "mujer" ? CUERPO_MAR_ELLA : CUERPO_MAR_EL);
+      b.quieta = b.enTierra = true;
+      return b;
+    },
+  });
+  /** What the orange button offers now: the hatch, one of the bosses, or nothing. */
+  private boton = "";
+
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
     const s = this.scene;
     this.sub = limitingFactor(!host.aNado);
@@ -248,6 +283,7 @@ class FondoHadal implements EscenaCompuerta {
     s.add(this.pleno);
     s.add(this.fondo(), this.meseta(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo());
     s.add(this.guardian.root, this.borron.root, this.nidoBorron.root, this.cortejo.root);
+    s.add(this.jefes.root, ...sitiosJefesFondo().map(luzJefe));
     this.barreraVista = new BarreraVista(this.barrera.barrera, barreraDe("fondo").paleta);
     s.add(this.barreraVista.root);
     {
@@ -365,6 +401,7 @@ class FondoHadal implements EscenaCompuerta {
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» sale de tus ojos y «Ecovisión» ve por eco (en los hechizos, con sus ranges). Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
+    if (host.destino?.startsWith("jefe:")) this.ir(host.destino);
     // Revisión O11: by teleport if it was so when she chose it (the world map's «Entrar»: only for that moment).
     if (this.hacia && !this.teletransporte(host.salto)) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
     this.debug = { fondo: this, vida: this.vida, guardian: this.guardian, nidoBorron: this.nidoBorron };
@@ -824,6 +861,19 @@ class FondoHadal implements EscenaCompuerta {
 
 
   // ── Cada fotograma ──
+  /** How much is left of a light from `ojo`, ahead of her and at `pitch`, for the final bosses in its beam (data/jefes-fondo.ts). */
+  private anteJefes(ojo: { readonly x: number; readonly y: number; readonly z: number }, pitch: number): number {
+    const cp = Math.cos(pitch);
+    return Math.min(
+      ...this.jefes.todos.map(({ p, y }) => {
+        const [x, h, z] = [p.x - ojo.x, y + ALTO_JEFE_M - ojo.y, p.z - ojo.z];
+        const d = Math.hypot(x, h, z) || 1;
+        const cos = (-Math.sin(this.yaw) * cp * x + Math.sin(pitch) * h - Math.cos(this.yaw) * cp * z) / d;
+        return luzJuntoAJefe(d, Math.acos(Math.max(-1, Math.min(1, cos))));
+      }),
+    );
+  }
+
   /** H4: con «Fondo iluminado» la fosa se ve entera (luz plena, niebla 20 veces más clara, fondo azul oscuro). */
   private iluminar(on: boolean): void {
     if (this.pleno.visible === on) return;
@@ -927,7 +977,8 @@ class FondoHadal implements EscenaCompuerta {
     // mira, con la intensidad y el alcance de sus ranges (los focos del submarino por defecto).
     const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
     const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
-    this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: luz.intensidad ?? 1, alcanceM: luz.radioM, verOjos: !this.primera } : {});
+    this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: (luz.intensidad ?? 1) * this.anteJefes(ojos, this.pitch), alcanceM: luz.radioM, verOjos: !this.primera } : {});
+    if (!nado) this.sub.atenua(this.anteJefes(ojos, PITCH_FOCOS));
     // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.
     const eco = activos.find((h) => h.id === ECOVISION.id)?.efecto;
     this.eco.update(dt, eco?.tipo === "eco", nado ? ojos : sub.position, eco?.tipo === "eco" ? eco : { alcanceM: 150 }, { suelo: alturaFosa, seres: () => this.ecoSeres() });
@@ -1063,9 +1114,15 @@ class FondoHadal implements EscenaCompuerta {
     this.hud.innerHTML = `<b>Fosa de las Sandwich del Sur</b><br>${fmt(prof)} m · ${fmt(presionBar(prof))} bar · ${FOSA.aguaC.toLocaleString("es-ES")} °C<br>${nado ? "A nado" : "DSV Limiting Factor"} · compuerta a ${fmt(dg)} m`;
     // O16: only within its radius of the hatch's mouth, in 3D (domain/boton-compuerta.ts; before, on the plan and < 30 m up).
     const cerca = juntoACompuerta(sub.position, { x: FOSA.compuerta.x, y: alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z), z: FOSA.compuerta.z });
-    if (cerca !== this.cerca) {
-      this.cerca = cerca;
-      RootMenu.interact(cerca ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+    // (She swims: she is as near to the bosses as her body is to theirs, not to their feet.)
+    const ella = { x: sub.position.x, y: Math.max(sueloFondo(sub.position.x, sub.position.z), sub.position.y - 2), z: sub.position.z };
+    this.jefes.frame(dt, ella, false);
+    // (Within reach of one of them, never the hatch's, whose button reaches this far too: a second tap would take her out.)
+    const jefe = this.jefes.aqui(ella);
+    const boton = jefe?.label ?? (cerca && !this.jefes.junto(ella) ? "compuerta" : "");
+    if (boton !== this.boton) {
+      this.boton = boton;
+      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
     }
     if (this.esquinaS > 0) {
       this.esquinaS -= dt;
@@ -1196,6 +1253,14 @@ class FondoHadal implements EscenaCompuerta {
       this.poner(x, c.y, z, Math.atan2(-(c.x - x), -(c.z - z)), 0);
       this.siguiendo.empezar(i.nombre, () => ({ x: c.x, y: c.y, z: c.z }), this.yoAhora());
       this.say(`Junto ${`a ${i.nombre}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}, que va con el Ichthyotitan: vas a su lado hasta que muevas el joystick`, 5);
+      return true;
+    }
+    const j = this.jefes.anteEl(sitio);
+    if (j) {
+      // Before one of the final bosses, looking at them.
+      this.hacia = undefined;
+      this.siguiendo.parar();
+      this.poner(j.x, sueloFondo(j.x, j.z) + 1.4, j.z, j.yaw, 0);
       return true;
     }
     const q = sitiosFondo().find((x) => x.id === sitio);

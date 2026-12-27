@@ -73,12 +73,17 @@ export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendig
 /** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
 export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
 export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.81, alas: { abre: 0.22, mano: 0.16 } };
+/** The sea floor's (tools/blender/mar_liberados.py; Berón 2026-12-27): bent like the Polo's man, with a shark's skull, webbed feet and fins of bare bone. */
+export const CUERPO_MAR_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "mar-liberado", pelvisY: 1.975, altoEsculpido: 3.69, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x5dffa0 };
+/** (Hers are no fins but the lost net that hangs from her shoulders.) */
+export const CUERPO_MAR_ELLA: CuerpoWendigo = { ...CUERPO_MAR_EL, modelo: "mar-liberada", base: "mujer", altoEsculpido: 3.63, alas: { abre: 0.04, mano: 0.02 } };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */
 export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = {
   wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA,
   "nubes-hombre": CUERPO_NUBES_EL, "nubes-mujer": CUERPO_NUBES_ELLA,
+  "mar-hombre": CUERPO_MAR_EL, "mar-mujer": CUERPO_MAR_ELLA,
 };
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the

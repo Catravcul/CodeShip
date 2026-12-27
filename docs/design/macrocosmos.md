@@ -129,6 +129,8 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
 | **El Wendigo de las Nubes** (reino) | 🌪️ Esfera de aire · ☁️ **Mar de nubes** · 🦴 Lluvia de huesos · 🪽 Aletazo |
 | **La Wendigo de las Nubes** (reino) | 💧 Esfera de agua · ☁️ **Mar de nubes** · 🕊️ Danza de las grullas · 🪶 Manto de plumas |
+| **El Wendigo del Fondo Marino** (fondo) | 💧 Esfera de agua · 🕸️ **Red perdida** · 🦈 Dentellada · ⚓ Peso del abismo |
+| **La Wendigo del Fondo Marino** (fondo) | 🪨 Esfera de tierra · 🕸️ **Red perdida** · 🎵 Canto del dugongo · 🐢 Caparazón de carey |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
 | **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 
@@ -388,7 +390,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
   él y ella, con su forma humana y la liberada (§4.2; `jefes` en `santuarios-guerra.ts`, `modelo` y `humano`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
-  la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar: **solo uno de cada Wendigo**
+  la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes y los dos del Fondo Marino (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar: **solo uno de cada Wendigo**
   (Berón 2026-12-27 22:44; antes, 3 en total y se podía repetir); el rival llama al que le falta.
 - **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300.
 - **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);
@@ -610,7 +612,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   Comandante del Fuego Abisal como colosal (`colosal`: nombre y palabras propios, las reglas del Comandante del Agua). El
   Huerto solar, el Taller, la Gestión hídrica y el Hospital son burbujas de cristal y coral hechas por código (`CAMARAS`,
   `DENTRO` de `guerra-modelos.ts`). En sus puntos clave está el Comandante del Agua.
-- **Falta**: sus dos jefes finales, en marcha en otra rama; sin ellos nadie juega el nivel 5 en una guerra con el fondo.
+- **Sus dos jefes finales** (nivel 5): el Wendigo y la Wendigo del Fondo Marino, provisionales ([jefes-finales.md](jefes-finales.md)).
 
 ## 8. Lo que queda
 

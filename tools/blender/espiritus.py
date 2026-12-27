@@ -432,9 +432,110 @@ def quebrantahuesos():
     return ave(cab, cuerpo, 1.12, 6, cola, (*barba, garra)), [ojo(.060, -.455, .245, .021)], plumas_ala, 1.0
 
 
+# The sea's six (the Wendigos of its floor; ours, Berón 2026-12-27): beasts of the sea that nets and trade are ending. Why each one: docs/design/jefes-finales.md.
+def pez(linea, ancho, alto):
+    """A swimmer's trunk along `linea`, `ancho` and `alto` its half sizes."""
+    return B(linea, ancho, alto, (0, 0, 1), 110)
+
+
+def branquias(P, y0, n=5, paso=.055, z0=-.16, z1=.10):
+    """A shark's gill slits, on its flanks."""
+    y = (P[:, 1] - y0) / paso
+    return .8 * ss(.30, .12, np.abs(y - np.round(y))) * (np.round(y) >= 0) * (np.round(y) < n) * ss(z0, z0 + .04, P[:, 2]) * ss(z1, z1 - .04, P[:, 2]) * (np.abs(P[:, 0]) > .06)
+
+
+def martillo():
+    """The scalloped hammerhead, its brow notched in the middle."""
+    t = [(0, -.42, .10), (0, -.10, .08), (0, .35, .05), (0, .85, .06), (.02, 1.25, .08), (.06, 1.52, .10)]
+    cuerpo = pez(t, [.13, .19, .20, .14, .07, .035], [.11, .20, .23, .16, .08, .05])
+    ala = B([(-.52, -.44, .13), (-.38, -.62, .13), (-.20, -.71, .13), (-.09, -.735, .13), (0, -.69, .13), (.09, -.735, .13), (.20, -.71, .13), (.38, -.62, .13), (.52, -.44, .13)], [.060, .100, .115, .115, .110, .115, .115, .100, .060], [.036, .040, .046, .050, .052, .050, .046, .040, .036], (0, 0, 1), 130)
+    cab = U(.06, ala, EL((0, -.50, .11), (.15, .22, .085)), ESP(EL((.545, -.455, .13), (.040, .062, .046))))
+    dorso = B([(0, .06, .18), (0, .20, .46), (0, .40, .78)], [.150, .100, .012], [.018, .013, .005], (1, 0, 0), 44)
+    pecho = ESP(B([(.13, .02, -.04), (.36, .16, -.13), (.62, .36, -.24)], [.120, .085, .012], [.020, .015, .005], (0, 0, 1), 44))
+    vientre = ESP(B([(.07, .86, -.05), (.16, .96, -.13), (.24, 1.08, -.18)], [.065, .045, .008], [.013, .011, .005], (0, 0, 1), 30))
+    cola = U(.02, B([(.06, 1.48, .11), (.10, 1.70, .36), (.13, 1.98, .72)], [.090, .080, .010], [.022, .015, .005], (1, 0, 0), 44), B([(.06, 1.50, .08), (.08, 1.62, -.10), (.09, 1.72, -.26)], [.070, .055, .008], [.020, .013, .005], (1, 0, 0), 30), B([(.03, 1.16, .13), (.04, 1.26, .22), (.05, 1.36, .27)], [.045, .034, .006], [.012, .009, .004], (1, 0, 0), 24))
+    return U(.03, U(.08, cuerpo, cab), dorso, pecho, vientre, cola), [ojo(.575, -.470, .135, .028)], lambda P: branquias(P, -.30), 1.0
+
+
+def pez_sierra():
+    """The largetooth sawfish: its saw before it, flat wide wings and two high fins."""
+    cuerpo = pez([(0, -.44, .06), (0, -.10, .06), (0, .35, .06), (0, .85, .07), (.03, 1.25, .08), (.07, 1.52, .10)], [.16, .26, .22, .13, .07, .035], [.07, .13, .16, .12, .07, .045])
+    sierra = B([(0, -.44, .06), (0, -.85, .05), (0, -1.42, .04)], [.105, .074, .056], [.030, .020, .016], (0, 0, 1), 60)
+    dientes = ESP(U(.003, *[B([(.060 - .002 * i, -.60 - .072 * i, .05), (.165 - .003 * i, -.625 - .072 * i, .05)], [.017, .003], [.012, .003], (0, 0, 1), 8) for i in range(12)]))
+    pecho = ESP(U(.03, B([(.16, -.24, .03), (.38, -.04, -.01), (.60, .18, -.05)], [.17, .16, .014], [.026, .018, .006], (0, 0, 1), 44), B([(.12, .50, .02), (.26, .64, -.02), (.37, .80, -.05)], [.10, .08, .010], [.018, .013, .005], (0, 0, 1), 30)))
+    aletas = [B([(0, y, .16), (0, y + .13, .38), (0, y + .30, .62)], [.120, .090, .012], [.018, .013, .005], (1, 0, 0), 40) for y in (.36, .92)]
+    cola = U(.02, B([(.07, 1.46, .11), (.11, 1.68, .32), (.14, 1.92, .56)], [.095, .085, .012], [.020, .014, .005], (1, 0, 0), 40), B([(.07, 1.50, .08), (.09, 1.64, -.03), (.10, 1.76, -.13)], [.07, .05, .008], [.018, .012, .005], (1, 0, 0), 30))
+    return U(.012, U(.04, U(.05, cuerpo, sierra), pecho, *aletas, cola), dientes), [ojo(.125, -.400, .115, .026)], lambda P: np.maximum(.5 * ss(.020, .008, np.abs(P[:, 0])) * (P[:, 1] < -.55), .6 * ss(.4, .15, np.abs((P[:, 1] + .2) / .06 - np.round((P[:, 1] + .2) / .06))) * (np.abs(P[:, 1] + .08) < .15) * (P[:, 2] < .02)), 1.0
+
+
+def vaquita():
+    """The vaquita: small and round, no beak, a high fin, and the dark rings about its eyes and its mouth."""
+    cuerpo = pez([(0, -.62, .10), (0, -.42, .11), (0, -.05, .06), (0, .40, .03), (0, .85, .06), (0, 1.22, .14)], [.10, .185, .27, .26, .13, .045], [.10, .19, .29, .28, .16, .065])
+    cab = U(.05, EL((0, -.52, .13), (.165, .185, .165)), EL((0, -.67, .055), (.095, .060, .050)))
+    dorso = B([(0, .22, .28), (0, .36, .50), (0, .54, .68)], [.165, .110, .016], [.022, .015, .006], (1, 0, 0), 44)
+    pecho = ESP(B([(.18, -.10, -.08), (.34, .06, -.22), (.42, .26, -.34)], [.085, .078, .016], [.024, .017, .007], (0, 0, 1), 40))
+    cola = ESP(B([(.0, 1.20, .14), (.17, 1.34, .17), (.36, 1.52, .20)], [.095, .080, .012], [.026, .017, .006], (0, 0, 1), 40))
+
+    def lineas(P):
+        ax = np.abs(P[:, 0])
+        ojera = np.linalg.norm((np.c_[ax, P[:, 1], P[:, 2]] - (.150, -.555, .160)) * (.7, 1, 1.1), axis=1)
+        boca = np.abs(P[:, 2] - (.040 + .10 * ax)) + 2 * np.maximum(0, P[:, 1] + .60)
+        return np.maximum(.9 * ss(.085, .055, ojera), .9 * ss(.026, .008, boca) * (P[:, 1] < -.50))
+    return U(.03, U(.06, cuerpo, cab), dorso, pecho, cola), [ojo(.150, -.560, .160, .024)], lineas, 1.0
+
+
+def carey():
+    """The hawksbill: a hawk's beak, and the shell of overlapping plates it was hunted for."""
+    concha = EL((0, .30, .02), (.50, .66, .20))
+    borde = ESP(U(.004, *[EL((.485 * math.sin(a), .30 - .645 * math.cos(a), .0), (.085, .055, .022), E.eje((0, 0, 1), (math.cos(a), math.sin(a) * 1.3, 0))) for a in np.linspace(.30, 2.95, 11)]))
+    cab = U(.03, EL((0, -.62, .09), (.105, .135, .095)), B([(0, -.68, .085), (0, -.79, .065), (0, -.865, .020)], [.072, .046, .010], [.060, .044, .016], (0, -.3, 1), 40), B([(0, -.54, .07), (0, -.38, .04), (0, -.24, .02)], [.080, .098, .13]))
+    delante = ESP(B([(.28, -.18, .0), (.58, -.34, .05), (.86, -.20, .10), (1.06, .12, .10), (1.12, .34, .06)], [.105, .125, .115, .080, .012], [.036, .028, .020, .014, .006], (0, 0, 1), 80))
+    atras = ESP(B([(.26, .78, -.02), (.42, 1.00, -.04), (.50, 1.20, -.06)], [.085, .095, .020], [.026, .018, .007], (0, 0, 1), 40))
+
+    def lineas(P):
+        x, y, z = P.T
+        ax = np.abs(x)
+        placas = [(0, y0) for y0 in (-.14, .10, .35, .60, .82)] + [(.27, y0) for y0 in (-.02, .23, .49, .73)]      # the middle of each plate
+        D = np.sort(np.stack([np.hypot((ax - a) * 1.0, y - b) for a, b in placas]), 0)
+        c = (z > .03) * (np.hypot(x / .47, (y - .30) / .62) < 1)
+        aleta = np.hypot(ax - .0, y - .3) > .75
+        escamas = .55 * np.clip(-.2 + np.cos(ax * 60) * np.cos(y * 60), 0, 1) * aleta * (ax > .4)
+        return np.maximum(np.maximum(.95 * ss(.055, .015, D[1] - D[0]) * c, .5 * np.clip(-.3 + np.cos(np.arctan2(y - .3, ax) * 26), 0, 1) * c), escamas)
+    return U(.02, U(.012, concha, borde), cab, delante, atras), [ojo(.085, -.680, .115, .026)], lineas, .95
+
+
+def dugongo():
+    """The dugong: a wide muzzle turned down to the grass it eats, flippers like oars, and a whale's flukes."""
+    cuerpo = pez([(0, -.50, .16), (0, -.25, .12), (0, .15, .05), (0, .60, .03), (0, 1.05, .08), (0, 1.42, .16)], [.14, .21, .31, .30, .16, .06], [.15, .22, .32, .30, .17, .065])
+    cab = U(.05, EL((0, -.56, .17), (.155, .19, .155)), B([(0, -.60, .15), (0, -.70, .07), (0, -.745, -.03)], [.140, .150, .160], [.135, .115, .075], (0, -1, .5), 60))
+    labio = ESP(EL((.072, -.775, -.020), (.082, .050, .072)))
+    pecho = ESP(B([(.22, -.12, -.06), (.36, -.04, -.26), (.40, .12, -.44)], [.085, .090, .040], [.034, .026, .014], (1, 0, .4), 44))
+    cola = ESP(B([(.0, 1.40, .16), (.24, 1.54, .19), (.52, 1.76, .22)], [.125, .105, .014], [.032, .021, .007], (0, 0, 1), 44))
+    arrugas = lambda P: np.maximum(.6 * np.clip(-.35 + np.cos(P[:, 1] * 62 + 2 * R.noise3(P, 6, 3)), 0, 1) * ss(-.10, -.25, P[:, 1]) * ss(-.62, -.50, P[:, 1]), .5 * np.clip(-.5 + np.cos(P[:, 0] * 90), 0, 1) * (P[:, 1] < -.74))
+    return U(.02, U(.05, cuerpo, cab), labio, pecho, cola), [ojo(.128, -.640, .200, .022)], arrugas, .98
+
+
+def manta():
+    """The giant manta: wings of a bird, the two horns of its brow, the mouth wide open between them."""
+    disco = U(.05, EL((0, .06, .05), (.30, .52, .135)), ESP(B([(.10, .02, .05), (.46, .04, .11), (.86, .16, .26), (1.20, .40, .46)], [.42, .335, .190, .012], [.095, .058, .028, .006], (0, 0, 1), 90)))
+    cuerno = ESP(B([(.225, -.36, .05), (.235, -.54, .03), (.205, -.70, -.03)], [.030, .024, .012], [.085, .070, .026], (1, 0, .2), 44))
+    boca = EL((0, -.50, .030), (.195, .13, .050))
+    cola = B([(0, .50, .06), (0, .95, .05), (.04, 1.50, .10), (.10, 1.95, .18)], [.040, .018, .011, .004])
+    dorso = B([(0, .44, .11), (0, .54, .20), (0, .64, .24)], [.060, .042, .008], [.013, .010, .004], (1, 0, 0), 24)
+
+    def lineas(P):
+        x, y, z = P.T
+        ax = np.abs(x)
+        arriba = z > .05 + .32 * np.maximum(0, ax - .35) ** 1.1
+        hombro = .85 * ss(.05, .015, np.abs(y + .20 - .28 * np.maximum(0, ax - .10))) * (ax > .10) * (ax < .62) * arriba      # the white shoulders' edge
+        return np.maximum(hombro, .8 * ss(.30, .12, np.abs((y + .22) / .062 - np.round((y + .22) / .062))) * (np.abs(y + .10) < .15) * (ax > .09) * (ax < .22) * (z < .03))
+    return U(.02, U(.04, E.resta(.02, disco, boca), cuerno), cola, dorso), [ojo(.268, -.400, .070, .026)], lineas, 1.05
+
+
 ANIMALES = {"elefante": elefante, "jirafa": jirafa, "leon": leon, "rinoceronte": rinoceronte, "guepardo": guepardo, "chacal": chacal,
             "oso-polar": oso_polar, "reno": reno, "lobo": lobo, "cuervo": cuervo, "ballena": ballena, "pinguino": pinguino, "foca": foca_gris, "morsa": morsa,
-            "chiru": chiru, "almizclero": almizclero, "leopardo-nieves": leopardo_nieves, "yak": yak, "grulla": grulla, "quebrantahuesos": quebrantahuesos}
+            "chiru": chiru, "almizclero": almizclero, "leopardo-nieves": leopardo_nieves, "yak": yak, "grulla": grulla, "quebrantahuesos": quebrantahuesos,
+            "martillo": martillo, "pez-sierra": pez_sierra, "vaquita": vaquita, "carey": carey, "dugongo": dugongo, "manta": manta}
 
 
 def a_lo_largo(P, F, cabeza):

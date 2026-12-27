@@ -183,6 +183,16 @@ export function personOf(n: AreaNode): string | undefined {
   return n.id.startsWith(PERSON) ? n.id.slice(PERSON.length) : undefined;
 }
 
+/**
+ * «Ir» of a row: to the person where they are (`goPerson`), or to the place. A scene that lists its people among its own
+ * places (the savanna, the pole: «persona:» ids in its `sitios`) has no `goPerson`: its `go` takes her to them too.
+ */
+export function irAlNodo(n: AreaNode, map: AreaMap, d: { go(node: AreaNode, map: AreaMap): void; goPerson?(id: string): void }): void {
+  const who = personOf(n);
+  if (who !== undefined && d.goPerson) d.goPerson(who);
+  else d.go(n, map);
+}
+
 /** A6: the icon of a row of the Mapa, by its category (the same in every sanctuary). */
 export function iconoCategoria(c?: string): string {
   if (!c) return "📍";

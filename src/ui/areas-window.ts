@@ -1,4 +1,4 @@
-import { iconoCategoria, personOf, PEOPLE_CATEGORY, scopeOfNode, withPeople, type AreaMap, type AreaPerson, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
+import { iconoCategoria, irAlNodo, personOf, PEOPLE_CATEGORY, scopeOfNode, withPeople, type AreaMap, type AreaPerson, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
 import type { Vehicle } from "@modules/tasks/application/task-list";
 import { settings } from "./settings-store";
 import { onCloseRequest, windowState } from "./hud-windows";
@@ -279,10 +279,8 @@ export class AreasWindow {
     const node = area && this.shown?.nodes.find((n) => n.id === area.dataset.area);
     if (node && this.shown) {
       const map = this.shown;
-      const who = personOf(node);
       this.close();
-      if (who !== undefined) this.d.goPerson?.(who);
-      else this.d.go(node, map);
+      irAlNodo(node, map, this.d);
     }
   }
 

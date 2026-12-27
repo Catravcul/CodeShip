@@ -18,6 +18,7 @@ import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
 import { JefesEscena } from "./jefes-escena";
 import { jefesDe } from "@modules/jefes/data/jefes";
+import { juntoEnInterior, sitioJunto } from "@modules/sabana/domain/junto-persona";
 import { EDIFICIOS_JORNADA, PISOS_EDIFICIOS, enSalaDe } from "@modules/sabana/domain/pisos-edificios";
 import { ESFERA_PANGOLIN, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN } from "@modules/sabana/application/personajes";
@@ -641,18 +642,25 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     paseo.pitch = 0;
     antes = { x: paseo.x, z: paseo.z };
   }
-  /** A few steps from a human towards the middle of where they are, on their floor, looking at them. */
+  /**
+   * A few steps from a human, on their floor, looking at them (sabana/domain/junto-persona.ts). In a room with its inside
+   * apart, in that room: on the building's own floor there is only its shell.
+   */
   function juntoA(p: ReturnType<typeof personas.lista>[number]): void {
     const e = edificio(p.edificio)!;
-    const a = Math.hypot(p.mira.x - p.x, p.mira.z - p.z) > 0.1 ? Math.atan2(p.mira.x - p.x, p.mira.z - p.z) : 0;
-    // The first of these distances where there is floor at their height (not a shelf or a railing).
-    const k =
-      [3.5, 2.6, 4.5, 1.8].find((q) => {
-        const c = e.piso(p.x + Math.sin(a) * q, p.z + Math.cos(a) * q, p.y - e.y);
-        return typeof c === "number" && Math.abs(c + e.y - p.y) < 0.5;
-      }) ?? 1.6;
+    const s = juntoEnInterior(p.edificio, { ...p, y: p.y - e.y - 0.02 });
+    if (s) {
+      entrarEn(e, s.sala);
+      paseo.y = s.en.y; // first her storey: the floor under her is looked up from it
+      paseo.poner(s.en.x, s.en.z, Math.atan2(-(s.el.x - s.en.x), -(s.el.z - s.en.z)));
+      return;
+    }
     avisarCarga(e);
-    enElPiso(p.y, { x: p.x + Math.sin(a) * k, z: p.z + Math.cos(a) * k }, p);
+    const c = sitioJunto(p, (x, z) => {
+      const h = e.piso(x, z, p.y - e.y);
+      return typeof h === "number" ? h + e.y : undefined;
+    });
+    enElPiso(p.y, c, p);
   }
   const api = {
     /** The exterior, or the room she is in. */
@@ -767,7 +775,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       siguiendo.parar();
       if (id === "guardian" || id === "insignia") return volarHacia(id === "guardian" ? dragon.cabezaEn() : pangolin.en());
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
-      if (persona) return juntoA(persona);
+      if (persona) {
+        juntoA(persona);
+        if (persona.que.startsWith("de camino")) o.say(`${nombreHumano(persona.nombre)} va ${persona.que}`, 3);
+        return;
+      }
       const piso = PISOS_EDIFICIOS.find((q) => `piso:${q.id}` === id);
       if (piso) {
         const e = edificio(piso.edificio)!;

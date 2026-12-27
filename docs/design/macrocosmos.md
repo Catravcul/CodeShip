@@ -338,7 +338,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Qué | Dónde |
 |---|---|
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
-| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; sin elegir (el rival), la que menos hay. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
+| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; sin elegir, la ficha ofrece de la que menos hay, así que se van turnando; el rival también, empezando por donde diga el reloj (no siempre la primera). Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, sus seis insignias, guardianes y jefes finales | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Cuatro edificios del Polo (entrenamiento, ciencias, cultivo y convivencia), hechos desde las láminas de Berón (23 000 a 30 000 triángulos, 286 a 385 KB), con la tela de sus estandartes aparte, del color del bando | `tools/blender/rts_polo.py` → `public/modelos/guerra/`; [guerra-revision.md](../edificios-arbol/guerra-revision.md) «Polo» |

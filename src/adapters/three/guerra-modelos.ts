@@ -301,7 +301,9 @@ export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): 
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
-  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: TALLA_UNIDAD.insigniaAncho });
+  // (With the bees' see-through wings, solid here.)
+  const { root } = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
+  return encaja(bakeFigure(root, root, true)!, { ancho: TALLA_UNIDAD.insigniaAncho });
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */

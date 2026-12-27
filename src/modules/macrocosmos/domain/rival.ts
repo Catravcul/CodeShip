@@ -190,7 +190,10 @@ export class Rival {
     // People: the highest level it can; saving, only while it is short of them.
     const pocos = this.libres().length + this.cazan.length < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
     if (ahorra && !pocos) return;
-    for (const n of [5, 4, 3, 2, 1] as const) {
+    // Its first insignia comes between its first final boss and the second: a short match would end without any.
+    const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && u.nivel === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
+    const primero = suyos(5) > 0 && suyos(3) === 0;
+    for (const n of primero ? ([3, 5, 4, 2, 1] as const) : ([5, 4, 3, 2, 1] as const)) {
       if (this.une(n)) break;
       // Someone of more power is only a price away: it saves for them (unless it is short of people).
       const r = n > 1 && !pocos ? p.puedeUnirse(b, n) : undefined;
@@ -209,7 +212,8 @@ export class Rival {
       const r = this.p.puedeUnirse(this.b, 2, oficio);
       if (!r.ok && r.motivo === "combate") oficio = (["guerrero", "adepto"] as const).find((o) => combateDe(2, o) !== combateDe(2, oficio)) ?? oficio;
     }
-    const r = this.p.reclutar(this.b, n, oficio);
+    // Which insignia: one it lacks, starting where the clock says (each match goes its own way; the same one, the same).
+    const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, Math.floor(this.p.tiempo)) : undefined);
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.
       const menor = n >= 2 && r.motivo === "poblacion" ? this.libres().filter((u) => u.nivel < n && u.nivel < 3).sort((x, y) => x.nivel - y.nivel || x.energia - y.energia).slice(0, 2) : [];

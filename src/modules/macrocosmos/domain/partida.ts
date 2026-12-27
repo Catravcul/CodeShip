@@ -251,7 +251,7 @@ export class Partida {
     for (const u of this.unidades) if (u.bando === b.id && !u.heroe) tropas[u.nivel] = (tropas[u.nivel] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
-    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas };
+    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length };
   }
 
   /** What the side's researches multiply that by. */

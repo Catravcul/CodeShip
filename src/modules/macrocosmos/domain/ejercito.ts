@@ -1,4 +1,4 @@
-import { AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 import { investigacion, type Efecto } from "../data/investigaciones";
 
 /**
@@ -18,6 +18,8 @@ export interface Bando {
   readonly tropas: Readonly<Partial<Record<Nivel, number>>>;
   /** The researches it has done (data/investigaciones.ts ids). */
   readonly investigadas?: readonly string[];
+  /** How many of the sanctuary's species it has faced and defeated. */
+  readonly vencidos?: number;
 }
 
 export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "produce">;
@@ -75,7 +77,7 @@ export function falta(r: Recursos, p: Precio): Recurso | undefined {
   return GASTABLES.find((k) => r[k] < (p[k] ?? 0));
 }
 
-export type Motivo = "edificio" | "investigacion" | "grado" | "tope" | "poblacion" | Recurso;
+export type Motivo = "edificio" | "investigacion" | "combate" | "animales" | "grado" | "tope" | "poblacion" | Recurso;
 
 /** The conocimiento gathered that unlocks level n, for a side with this many of them (each final boss asks for more). */
 export function saberNivel(n: Nivel, tiene = 0): number {
@@ -97,6 +99,10 @@ export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerre
   const casa = casaDe(n, profesion);
   if (!casa || !casaDe(1, profesion) || !b.edificios.includes(casa)) return { ok: false, motivo: "edificio" };
   if (v.investigacion && !b.investigadas?.includes(v.investigacion)) return { ok: false, motivo: "investigacion" };
+  // The masters come of a symbiosis with the sanctuary's animals: science (above), combat and having faced them.
+  const combate = combateDe(n, profesion);
+  if (combate && !b.investigadas?.includes(combate)) return { ok: false, motivo: "combate" };
+  if ((b.vencidos ?? 0) < (v.animales ?? 0)) return { ok: false, motivo: "animales" };
   const tiene = b.tropas[n] ?? 0;
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };

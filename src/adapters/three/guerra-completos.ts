@@ -4,6 +4,7 @@ import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import { marchaDe, vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
 import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import type { Profesion } from "@modules/macrocosmos/data/ejercito";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { ROPA_OFICIO, type BaseCuerpo } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
@@ -13,9 +14,9 @@ import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
-import { TALLA_UNIDAD, figuraMaestro } from "./guerra-modelos";
+import { TALLA_UNIDAD, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
 import { FiguraMorfologica } from "./morfologia";
-import { Multitud, partesDeFigura, type Gesto } from "./multitud";
+import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
 import { CUERPO_ELLA, Wendigo } from "./wendigo";
@@ -206,7 +207,9 @@ export class Completos {
     if (!s) return false;
     if (u.nivel === 2) {
       const id = s.maestros[u.id % s.maestros.length]!;
-      return this.enGrupo(`2|${id}`, () => Promise.resolve(partesDeFigura(figuraMaestro(id))), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
+      const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
+      const esfera = hechizo(`esfera-${s.esfera}`)!.color;
+      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}`, async () => partesDeMaestro(id, oficio, esfera), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
     }
     if (u.nivel === 3) {
       const especie = s.insignias[u.jefe ?? 0]!.especie;
@@ -416,9 +419,21 @@ export class Completos {
   }
 }
 
+/** A master's whole figure, with what tells their trade. */
+function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: number): Cargado {
+  const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio)));
+  if (!oficio) return cuerpo;
+  const a = cuerpo.reduce((x, p) => (p.geometry.computeBoundingBox(), Math.max(x, p.geometry.boundingBox!.max.x)), 0);
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true });
+  return [...cuerpo, ...aviosMaestro(id, oficio, esfera, a, altoDe(cuerpo)).map((g) => rigida(AVIO, g, material, "Chest"))];
+}
+const AVIO = "avio";
+
+/** How tall someone is, not counting what they carry. */
 function altoDe(ps: Cargado): number {
   let alto = 0;
   for (const p of ps) {
+    if (p.nombre === AVIO) continue;
     if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
     alto = Math.max(alto, p.geometry.boundingBox!.max.y);
   }

@@ -77,7 +77,7 @@ números: todo lo de abajo es nuestro.
 | Nivel | Quiénes | Poder | De dónde sale | Pide | Tope |
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
-| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | la investigación «Cuidado de animales» (su refugio), grado 2 y 250 de conocimiento | población |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | población |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento, 3.º grado 3 y 900 | 3 |
@@ -163,6 +163,25 @@ demás, de 40 a 80 de energía del bando.
   (con «Cancelar»), y si el toque cae más lejos de su alcance, el hechizo llega hasta donde alcanza en esa dirección.
 - **En el campo**: el hechizo vuela en su color y se abre hasta donde abarca; la ventisca se queda girando con su nieve,
   las espinas se quedan clavadas; un aro bajo cada unidad dice lo que lleva encima (frenada, abrigada, en furia, callada).
+
+### 4.3 Los maestros: qué piden y cómo se ven (Berón 2026-12-27 10:01)
+
+> «se supone que los maestros nivel2 son el resultado de generar una simbiosis con los animales del santuario, por ende
+> para desbloquearlos sería necesarios enfrentar a los animales del santuario, sería uno de los requisitos, junto a los
+> de avances en ciencia y combate, para desbloquear a los maestros guerreros y maestros hechizeros… se deben crear mas
+> grandes y visibles que las unidades nivel1 no? en warcraft eso permitía visualizar fácilmente a las unidades por su
+> tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos pues los dragones si que están grandes».
+
+- **Tres requisitos** (`NIVELES[2]`, `puedeReclutar`), cada uno con su marca en la carta del maestro:
+  **ciencia** (la investigación «Cuidado de animales» y 250 de conocimiento), **combate** (una investigación del Centro
+  de entrenamiento: «Fuerza» para los oficios del cuerpo, como el guerrero; «Yoga» para los de invocación, como el
+  hechicero; `combateDe`) y **animales** (3 especies del santuario vencidas en duelo, §7.2). *Qué investigación de
+  combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple hacia el minuto 5 a 8.
+- **Nombres**: «Maestro guerrero», «Maestro hechicero» (el adepto, `nombreMaestro`); los demás oficios, «Maestro …».
+- **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 3,7; un maestro, 6,8 (casi el doble);
+  una insignia, 10,5 de largo; un Wendigo, 11,5 de alto; el dragón, 26 de envergadura. El aro del suelo crece igual.
+- **Diseño**: el maestro guerrero es ancho, con hombreras y escudo redondo; el hechicero lleva un bastón con la esfera
+  de su santuario encima y una capa de su color. Los maestros de los demás oficios llevan su figura sola.
 
 **Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
 encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
@@ -410,7 +429,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
   `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
 - **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
-  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro y de la insignia. **4**: el
+  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro (con las hombreras y el escudo del
+  guerrero, o el bastón y la capa del hechicero) y de la insignia. **4**: el
   dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario. El guardián catástrofe es el mismo en los dos
   modos, y también los edificios, el campo y los animales.
 - **El héroe** lleva el modelo de su persona, y crece con su nivel como en el modo ligero.

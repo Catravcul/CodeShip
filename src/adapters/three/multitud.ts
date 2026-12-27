@@ -222,6 +222,15 @@ function conSuLuz(p: Parte): Parte {
   return { ...p, material: new THREE.MeshStandardMaterial({ color: m.emissive }) };
 }
 
+/** Something hard, in the figure's place at rest, that goes whole with one joint. */
+export function rigida(nombre: string, g: THREE.BufferGeometry, material: Parte["material"], hueso: JointId): Parte {
+  const n = g.attributes.position!.count;
+  g.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint8Array(n * 4), 4));
+  g.setAttribute("skinWeight", new THREE.BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4));
+  if (!g.attributes.normal) g.computeVertexNormals();
+  return { nombre, geometry: g, material, huesos: [hueso] };
+}
+
 /** A figure built by code (a master in human form), as parts that follow its joints whole: what hangs from each joint moves with it. */
 export function partesDeFigura(f: CubeFigure): Cargado {
   f.root.updateMatrixWorld(true);
@@ -237,11 +246,7 @@ export function partesDeFigura(f: CubeFigure): Cargado {
     const r = REPOSO[j];
     m.copy(f.articulaciones[j].matrixWorld).invert().multiply(malla.matrixWorld).premultiply(new THREE.Matrix4().makeTranslation(r.x, r.y, r.z));
     const g = malla.geometry.clone().applyMatrix4(m);
-    const n = g.attributes.position!.count;
-    g.setAttribute("skinIndex", new THREE.BufferAttribute(new Uint8Array(n * 4), 4));
-    g.setAttribute("skinWeight", new THREE.BufferAttribute(Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 ? 0 : 1)), 4));
-    if (!g.attributes.normal) g.computeVertexNormals();
-    out.push({ nombre: malla.name || "pieza", geometry: g, material: malla.material, huesos: [j] });
+    out.push(rigida(malla.name || "pieza", g, malla.material, j));
   });
   return out;
 }

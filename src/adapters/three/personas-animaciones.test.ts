@@ -4,9 +4,11 @@ import { EXERCISE_MOTIONS } from "@modules/body/data/exercise-motions";
 import { POSTURAS } from "@modules/combate/data/posturas";
 import { MOTIONS } from "@modules/sanctuary-one/data/animaciones";
 import { UNIFORMES } from "@modules/sanctuary-one/domain/ropa";
+import { JEFES } from "@modules/jefes/data/jefes";
 import { STAFF } from "@modules/sanctuary-one/data/site";
+import { figuraWendigo } from "../../guardianes-catalogo";
 import { CubeFigure, POSES } from "./interior/figure";
-import { PERSONAS_MODELADAS } from "./persona-modelo";
+import { PERSONAS_MODELADAS, modeloDePersona } from "./persona-modelo";
 import { ANIMACIONES, PERSONAS_CATALOGO, ROPAS } from "./personas-animaciones";
 
 /** El catálogo de humanos no deja fuera nada del juego: personas, modelos, animaciones y uniformes. */
@@ -17,8 +19,9 @@ describe("catálogo de humanos", () => {
     for (const n of STAFF) expect(nombres).toContain(n);
   });
 
-  it("enseña cada modelo de Blender en alguien", () => {
-    const con = new Set(PERSONAS_CATALOGO.map((p) => p.modelo).filter(Boolean));
+  it("enseña cada modelo de Blender en alguien, aquí o en el catálogo de los Wendigos", () => {
+    const wendigos = JEFES.flatMap((j) => (["humana", "liberada"] as const).map((f) => figuraWendigo(j, f))).map((n) => n && modeloDePersona(n));
+    const con = new Set([...PERSONAS_CATALOGO.map((p) => p.modelo), ...wendigos].filter(Boolean));
     for (const id of PERSONAS_MODELADAS) expect(con, id).toContain(id);
   });
 

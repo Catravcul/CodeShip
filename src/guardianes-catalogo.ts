@@ -1,0 +1,456 @@
+import * as THREE from "three";
+import { columnasIsla } from "@modules/aerial-sanctuary/data/columnas-reino";
+import { TALLA_DRAGON, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
+import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
+import { TALLA_ICHTHYOTITAN, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
+import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
+import { ESCALA_QUETZAL, TALLA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
+import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
+import { TALLA_KRAKEN, avanceKraken, chorroKraken, enRonda } from "@modules/aerial-sanctuary/domain/kraken";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
+import { ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
+import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
+import { GESTO_NOMBRE, type GestoId, type Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { LARGO_PROTECTOR } from "@modules/fauna/domain/protector";
+import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
+import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
+import type { FormaJefe } from "@modules/jefes/domain/forma";
+import { ESCENARIOS } from "@modules/levels/data/escenarios";
+import { CAMBIO, FORMA, FORMAS, type Forma } from "@modules/macrocosmos/data/catastrofe";
+import { SANTUARIOS_GUERRA, type SantuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
+import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { CatastrofeVista, urlGigante } from "./adapters/three/catastrofe-guerra";
+import { DragonHieloVista } from "./adapters/three/dragon-hielo";
+import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-sabana";
+import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
+import { materialGuerra } from "./adapters/three/guerra-modelos";
+import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
+import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
+import { DragonVista } from "./adapters/three/s3-dragon";
+import { CUERPO_EL, CUERPO_ELLA, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
+import { ALTURA_FIGURA_M } from "./jefes-escena";
+import { KrakenS2 } from "./s2-kraken";
+
+/**
+ * THE CATALOGUE OF GUARDIANS, INSIGNIAS AND WENDIGOS (Berón 2026-12-27: «una sección que sea justo para ellos […] y en
+ * lugar de mostrar por separado las formas, serían parte de sus modos»): each of them once, with its shapes as modes one
+ * picks: a Wendigo, normal or unleashed; the natural catastrophe, giant or catastrophe; a guardian, on its round or at
+ * rest. Nobody is listed by hand who is already in the game's data: the catastrophes come from the wars' sanctuaries, the
+ * insignias from their list and the Wendigos from the final bosses (guardianes-catalogo.test.ts checks that no one is
+ * missing). Shown by src/guardianes-galeria.ts (`?guardianes`), each with the body it has in the game.
+ */
+export type Parte = "guardianes" | "insignias" | "wendigos";
+export const PARTES: readonly { readonly id: Parte; readonly nombre: string }[] = [
+  { id: "guardianes", nombre: "Guardianes" },
+  { id: "insignias", nombre: "Insignias" },
+  { id: "wendigos", nombre: "Wendigos" },
+];
+
+/** What the stage shows: a body at the catalogue's size, standing on y = 0 or (`vuela`) with its middle there. */
+export interface Sujeto {
+  readonly root: THREE.Object3D;
+  readonly vuela?: boolean;
+  /** The ball that holds it (m) and how high its middle is. */
+  readonly radio: number;
+  readonly centro: number;
+  /** Someone on the game's skeleton: with its clothes and its animations (persona-mandos.ts). */
+  readonly persona?: CubeFigure;
+  /** The files it waits for, while `esperando`. */
+  readonly archivos: readonly string[];
+  readonly esperando: boolean;
+  /** What it can do, if it is no person; `hace` starts one. */
+  readonly acciones?: readonly { readonly id: string; readonly nombre: string }[];
+  hace?(accion: string): void;
+  /** Changes to another of its modes by itself; without it, that mode is another body. */
+  cambia?(modo: string): void;
+  frame(dt: number): void;
+  dispose?(): void;
+}
+
+export interface ModoCatalogo {
+  readonly id: string;
+  readonly nombre: string;
+  /** What it is like in this mode. */
+  readonly que: string;
+  readonly datos: readonly (readonly [string, string])[];
+}
+
+export interface EntradaCatalogo {
+  readonly id: string;
+  readonly parte: Parte;
+  readonly nombre: string;
+  /** Its name in the strip and for the search, if it says more. */
+  readonly rotulo?: string;
+  /** What it is, over its data: «Guardián», «Catástrofe natural», «Insignia», «Wendigo». */
+  readonly clase: string;
+  readonly escenario: string;
+  /** Its shapes; one alone is not a choice. */
+  readonly modos: readonly ModoCatalogo[];
+  /** Its picture in the strip: a species' figure, or its own (public/portada/guardian-<id>.webp). */
+  readonly mini: { readonly especie: Morfologia } | { readonly imagen: string };
+  /** Its page in the animals' catalogue, with its behaviours. */
+  readonly animal?: string;
+  /** What humans did to it, and where that is from. */
+  readonly historia?: { readonly texto: string; readonly fuentes: readonly string[] };
+  crea(modo: string): Sujeto;
+}
+
+export const santuarioDe = (escenario: string): string => ESCENARIOS.find((e) => e.id === escenario)?.nombre ?? escenario;
+const metros = (v: number): string =>
+  v >= 1000 ? `${(v / 1000).toLocaleString("es", { maximumFractionDigits: 1 })} km` : v < 0.1 ? `${(v * 1000).toLocaleString("es", { maximumFractionDigits: 1 })} mm` : `${v.toLocaleString("es", { maximumFractionDigits: 2 })} m`;
+const veces = (v: number): string => `×${v.toLocaleString("es")}`;
+const NADA: readonly string[] = [];
+
+// ── The guardians ──
+/** How long the longest side of a guardian is on the stage (m). */
+const TALLA = 5;
+
+/** Takes a body that goes round its scene, kilometres away, to the middle of the stage at the catalogue's size. */
+class Traida {
+  readonly root = new THREE.Group();
+  private readonly quita = new THREE.Group();
+  constructor(readonly k: number, cuerpo: THREE.Object3D) {
+    this.root.scale.setScalar(k);
+    this.quita.matrixAutoUpdate = false;
+    this.quita.add(cuerpo);
+    this.root.add(this.quita);
+  }
+  /** `m`: where it is in its scene now. */
+  desde(m: THREE.Matrix4): void {
+    this.quita.matrix.copy(m).invert();
+    this.quita.matrixWorldNeedsUpdate = true;
+  }
+}
+
+const MODOS_VUELO = (descansa: string, datos: ModoCatalogo["datos"]): readonly ModoCatalogo[] => [
+  { id: "ronda", nombre: "De guardia", que: "En su ronda, como guarda su santuario.", datos },
+  { id: "descanso", nombre: "Descansando", que: descansa, datos },
+];
+
+/** One of those that go round on the dragon's round (aerial-sanctuary/domain/dragon.ts): its clock kept to the round or to the rest. */
+function enSuRonda(modo: string, R: RondaDragon, v: { readonly root: THREE.Object3D; readonly eje: THREE.Object3D; update(t: number, descansa: boolean): void; readonly archivos?: readonly string[]; esperando?(): boolean }): Sujeto {
+  const talla = Math.max(R.largo, R.envergadura);
+  const caja = new Traida(TALLA / talla, v.root);
+  // (The ice dragon takes 60 s down to its floe.)
+  const llega = Math.max(R.transicionS, 60);
+  let descansa = modo === "descanso";
+  let t = 0;
+  const m = new THREE.Matrix4();
+  const giro = new THREE.Matrix4();
+  return {
+    root: caja.root,
+    vuela: true,
+    radio: TALLA * 0.42,
+    centro: 0,
+    archivos: v.archivos ?? NADA,
+    get esperando() {
+      return !!v.esperando?.();
+    },
+    cambia(a) {
+      descansa = a === "descanso";
+      t = 0;
+    },
+    frame(dt) {
+      t += dt;
+      v.update(descansa ? R.rondaS + llega + (t % (R.descansoS - 2 * llega)) : R.transicionS + (t % (R.rondaS - 2 * R.transicionS)), descansa);
+      // Its place and its way are left behind; its banks and bows stay.
+      const { position: p, rotation: g } = v.eje;
+      caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)));
+    },
+  };
+}
+
+function kraken(modo: string): Sujeto {
+  const R = rondaKraken();
+  const k = new KrakenS2(R, 0);
+  const caja = new Traida(TALLA / TALLA_KRAKEN.total, k.root);
+  let acecha = modo === "descanso";
+  let t = 0;
+  let s = 0;
+  const m = new THREE.Matrix4();
+  const [x, y, z] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  return {
+    root: caja.root,
+    vuela: true,
+    radio: TALLA * 0.42,
+    centro: 0,
+    archivos: NADA,
+    esperando: false,
+    cambia: (a) => void (acecha = a === "descanso"),
+    frame(dt) {
+      t += dt;
+      if (!acecha) s += avanceKraken(dt, t);
+      k.update(dt, t, s, acecha ? "acecha" : "ronda", acecha ? 0 : 1, !acecha && chorroKraken(t));
+      // Seen from the middle of its body, the way it swims to the front and its back up.
+      const f = enRonda(R, s - TALLA_KRAKEN.total / 2);
+      m.makeBasis(x.set(-f.b.x, -f.b.y, -f.b.z), y.set(f.a.x, f.a.y, f.a.z), z.set(f.t.x, f.t.y, f.t.z)).setPosition(f.p.x, f.p.y, f.p.z);
+      caja.desde(m);
+    },
+  };
+}
+
+/** Each guardian, by the escenario of its law (levels/data/ley-santuarios.ts). */
+interface GuardianDef {
+  readonly escenario: string;
+  readonly id: string;
+  readonly nombre: string;
+  /** From end to end (m). */
+  readonly largo: number;
+  readonly que: string;
+  readonly descansa: string;
+  readonly crea: (modo: string) => Sujeto;
+}
+const volador = (R: RondaDragon, v: DragonVista) => ({ root: v.root, eje: v.root, update: (t: number) => v.update(t), ronda: R });
+const GUARDIANES: readonly GuardianDef[] = [
+  {
+    escenario: "sabana", id: "dragon-sabana", nombre: "El dragón de la Sabana", largo: LARGO_PROTECTOR,
+    que: "De piedra y corteza, vuela alrededor de la tormenta de polvo", descansa: "Planea dormido, con las alas quietas.",
+    crea: (modo) => {
+      const R = rondaDragonSabMap();
+      const d = new DragonSabana(R);
+      return enSuRonda(modo, R, { root: d.root, eje: d.root, update: (t) => d.update(t), archivos: [MODELO_DRAGON_SABANA], esperando: () => !d.montado });
+    },
+  },
+  {
+    escenario: "polo-dragon", id: "dragon-hielo", nombre: "El dragón de hielo", largo: TALLA_DRAGON.largo,
+    que: "De hielo y carámbanos, vuela por fuera de la ventisca", descansa: "Sentado en su témpano, mirando al polo.",
+    crea: (modo) => {
+      const R = rondaDragonPolo();
+      const d = new DragonHieloVista(R);
+      return enSuRonda(modo, R, { root: d.root, eje: d.vista.root, update(t, descansa) {
+        // Its floe waits for it on the sea, far below its round.
+        d.tempano.visible = descansa;
+        d.update(t);
+      } });
+    },
+  },
+  {
+    escenario: "nave", id: "kraken", nombre: "El kraken", largo: TALLA_KRAKEN.total,
+    que: "Un pulpo gigante de catorce brazos y cabeza enorme: nada a chorro por toda la nave", descansa: "De noche acecha quieto, oscuro y erizado.",
+    crea: kraken,
+  },
+  {
+    escenario: "fondo", id: "ichthyotitan", nombre: "El Ichthyotitan", largo: TALLA_ICHTHYOTITAN.largo,
+    que: "Un reptil marino del Triásico: el plancton que roza se enciende en su piel", descansa: "Avanza despacio, casi sin mover la cola.",
+    crea: (modo) => {
+      const R = rondaIchthyotitan();
+      const v = new IchthyotitanVista(R);
+      return enSuRonda(modo, R, { root: v.root, eje: v.root, update: (t) => v.update(t) });
+    },
+  },
+  {
+    escenario: "reino", id: "dragon", nombre: "El dragón de las nubes", largo: TALLA_DRAGON.largo,
+    que: "Su cuerpo es una nube con rayos por dentro: vuela alrededor de los molinos", descansa: "Planea dormido en lo alto, como la fragata.",
+    crea: (modo) => {
+      const R = rondaDragon(buildLayout(1.5, "nubes"), buildMolinos("reino", 1.5));
+      return enSuRonda(modo, R, volador(R, new DragonVista(R)));
+    },
+  },
+  {
+    escenario: "isla", id: "quetzalcoatlus", nombre: "El Quetzalcoatlus", largo: TALLA_QUETZAL.largo,
+    que: "El mayor animal que ha volado, un pterosaurio: ronda las columnas de los molinos", descansa: "Planea dormido, con las alas abiertas.",
+    crea: (modo) => {
+      const R = rondaQuetzal(buildMolinos("isla", 1.5, columnasIsla(1.5)));
+      return enSuRonda(modo, R, volador(R, new DragonVista(R, { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL })));
+    },
+  },
+];
+
+const guardian = (g: GuardianDef): EntradaCatalogo => ({
+  id: g.id,
+  parte: "guardianes",
+  nombre: g.nombre,
+  clase: "Guardián",
+  escenario: g.escenario,
+  modos: MODOS_VUELO(g.descansa, [["Largo", metros(g.largo)]]).map((m) => (m.id === "ronda" ? { ...m, que: `${g.que}.` } : m)),
+  mini: { imagen: g.id },
+  crea: g.crea,
+});
+
+// ── The guardians that are a natural catastrophe ──
+const NOMBRE_FORMA: Readonly<Record<Forma, string>> = { gigante: "Gigante", catastrofe: "Catástrofe" };
+const QUE_FORMA: Readonly<Record<Forma, string>> = {
+  gigante: "Golpea más fuerte, en poco sitio.",
+  catastrofe: "Alcanza a todos los que tiene alrededor, con menos fuerza.",
+};
+/** The storm is some 40 m across in the war: the stage's metres for each of them. */
+const K_CATASTROFE = 0.16;
+/** How often it strikes, struck again and again (s). */
+const GOLPE_S = 2.2;
+
+function catastrofe(s: SantuarioGuerra): EntradaCatalogo {
+  return {
+    id: `catastrofe-${s.escenario}`,
+    parte: "guardianes",
+    nombre: s.catastrofe.nombre,
+    rotulo: `${s.catastrofe.nombre} (catástrofe natural)`,
+    clase: "Guardián catástrofe natural",
+    escenario: s.escenario,
+    modos: FORMAS.map((f) => ({
+      id: f,
+      nombre: NOMBRE_FORMA[f],
+      que: QUE_FORMA[f],
+      datos: [
+        ["Fuerza de cada golpe", veces(FORMA[f].fuerza)],
+        ["Alcance del golpe", `${FORMA[f].radioM} m alrededor de ${FORMA[f].centro === "blanco" ? "a quien golpea" : "sí misma"}`],
+        ["Paso", `${veces(FORMA[f].paso)}, ${FORMA[f].vuela ? "por encima de montes y bosques" : "por los caminos"}`],
+      ],
+    })),
+    mini: { imagen: `catastrofe-${s.escenario}` },
+    crea(modo) {
+      const v = new CatastrofeVista(s.catastrofe.modelo, materialGuerra());
+      const root = new THREE.Group();
+      root.scale.setScalar(K_CATASTROFE);
+      root.add(v.root);
+      let forma = modo as Forma;
+      let cambia = 0;
+      let accion = "quieta";
+      let t = 0;
+      return {
+        root,
+        radio: 2.3,
+        centro: 1.7,
+        archivos: [urlGigante(s.catastrofe.modelo)],
+        get esperando() {
+          return !v.listo;
+        },
+        acciones: [{ id: "quieta", nombre: "Quieta" }, { id: "anda", nombre: "Andar" }, { id: "golpea", nombre: "Golpear" }],
+        hace(a) {
+          accion = a;
+          t = 0;
+        },
+        // Its own spell: one shape turns into the other.
+        cambia(a) {
+          if (a !== forma) cambia = CAMBIO.duraS - cambia;
+          forma = a as Forma;
+        },
+        frame(dt) {
+          t += dt;
+          cambia = Math.max(0, cambia - dt);
+          v.frame(dt, { x: 0, z: 0, yaw: 0, forma, cambia, andando: accion === "anda", golpe: accion === "golpea" ? t % GOLPE_S : Infinity });
+        },
+      };
+    },
+  };
+}
+
+// ── The insignias ──
+function insignia(i: InsigniaDef): EntradaCatalogo {
+  const m = figuraDeEspecie(i.especie)!;
+  return {
+    id: i.id,
+    parte: "insignias",
+    nombre: i.nombre,
+    clase: i.principal ? "Insignia principal" : "Insignia",
+    escenario: i.escenario,
+    modos: [{ id: "adulto", nombre: "Adulto", que: `Lo que le hemos hecho: ${i.explotada}.`, datos: [["Especie", `<i>${m.latin}</i>`], ["Tamaño real", metros(m.largo.valor)]] }],
+    mini: { especie: m },
+    animal: m.id,
+    historia: { texto: i.explotada, fuentes: i.fuentes.map((f) => f.texto) },
+    crea() {
+      const fig = new FiguraMorfologica(m, { escala: 2 / m.largo.valor });
+      const esc = ESCULTURAS_GALERIA[m.id];
+      const cuerpo = esc && new CuerpoEsculpido(fig, esc);
+      const { gestos } = m.movimiento;
+      let gesto: GestoId = gestos[0]!;
+      let t = 0;
+      animarEspecie(fig, gesto, 0);
+      cuerpo?.update();
+      const caja = new THREE.Box3().setFromObject(fig.root);
+      return {
+        root: fig.root,
+        radio: caja.getBoundingSphere(new THREE.Sphere()).radius,
+        centro: Math.max(0.45, caja.getCenter(new THREE.Vector3()).y),
+        archivos: NADA,
+        esperando: false,
+        acciones: gestos.map((g) => ({ id: g, nombre: GESTO_NOMBRE[g] })),
+        hace: (a) => void (gesto = a as GestoId),
+        frame(dt) {
+          t += dt;
+          animarEspecie(fig, gesto, t);
+          cuerpo?.update();
+        },
+        dispose: () => fig.dispose(),
+      };
+    },
+  };
+}
+
+// ── The Wendigos ──
+/** Those whose freed form is a beast with its own bones (adapters/three/wendigo.ts). */
+export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA };
+/** Who wears a Wendigo's form on the game's skeleton (personFigure's name), if someone does; the first, by his name alone. */
+export const figuraWendigo = (j: JefeFinal, forma: FormaJefe): string | undefined => (forma === "humana" ? (j.figuras?.humana ?? "Wendigo") : j.figuras?.liberada);
+
+const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
+function bestia(cuerpo: CuerpoWendigo, alto: number): Sujeto {
+  const w = new Wendigo(alto / WENDIGO.altoM.value, undefined, AQUI, { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, cuerpo);
+  w.quieta = w.enTierra = true;
+  void w.listo.then(() => w.root.traverse((o) => void ((o as THREE.Mesh).isMesh && (o.castShadow = true))));
+  return {
+    root: w.root,
+    radio: alto * 0.62,
+    centro: alto * 0.5,
+    archivos: [urlLiberado(cuerpo.modelo)],
+    get esperando() {
+      return !w.vestido;
+    },
+    acciones: [{ id: "de-pie", nombre: "De pie" }, { id: "andar", nombre: "Andar" }],
+    hace: (a) => void (w.quieta = a !== "andar"),
+    frame: (dt) => w.frame(dt),
+  };
+}
+
+function wendigo(j: JefeFinal): EntradaCatalogo {
+  const alto = (f: FormaJefe): ModoCatalogo["datos"] => [["Altura", metros(j.alto[f])]];
+  return {
+    id: j.id,
+    parte: "wendigos",
+    // (The pole's have no surname in the game; beside the savannah's, theirs.)
+    nombre: j.escenario === "polo-dragon" ? `${j.nombre} del Polo` : j.nombre,
+    clase: "Wendigo",
+    escenario: j.escenario,
+    modos: [
+      { id: "humana", nombre: "Normal", que: "Su forma humana, la de los tiempos de paz.", datos: alto("humana") },
+      { id: "liberada", nombre: "Desatada", que: "Su forma liberada: más grande y más poderosa.", datos: alto("liberada") },
+    ],
+    mini: { imagen: j.id },
+    crea(modo) {
+      const forma = modo as FormaJefe;
+      const quien = figuraWendigo(j, forma);
+      if (!quien) return bestia(BESTIAS[j.id]!, j.alto[forma]);
+      const fig = personFigure(quien, true);
+      // (As tall as in its sanctuary: src/jefes-escena.ts.)
+      const sitio = new THREE.Group();
+      sitio.scale.setScalar(j.alto[forma] / ALTURA_FIGURA_M);
+      sitio.add(fig.root);
+      return {
+        root: sitio,
+        radio: j.alto[forma] * 0.62,
+        centro: j.alto[forma] * 0.5,
+        persona: fig,
+        get archivos() {
+          return fig.archivos;
+        },
+        get esperando() {
+          return fig.esperando;
+        },
+        // (Moved by its own controls: persona-mandos.ts.)
+        frame() {},
+      };
+    },
+  };
+}
+
+export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
+  ...GUARDIANES.map(guardian),
+  ...SANTUARIOS_GUERRA.map(catastrofe),
+  ...INSIGNIAS.map(insignia),
+  ...JEFES.map(wendigo),
+];

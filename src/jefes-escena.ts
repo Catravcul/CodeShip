@@ -16,7 +16,8 @@ import type { SerEnEscena } from "./grimorio-jugadora";
  * libere, el botón naranja enseña su forma liberada, de muestra (no es la regla). Cada uno se carga solo cuando ella anda
  * cerca.
  */
-const ALTURA_FIGURA_M = 1.78;
+/** How tall the figures of personFigure stand, before their own height (m). */
+export const ALTURA_FIGURA_M = 1.78;
 const VER_M = 120;
 const VER_S = 0.4;
 /** From how far their spirits are drawn, m. */

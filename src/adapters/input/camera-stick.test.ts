@@ -29,9 +29,9 @@ describe("UI-07 the sticks direct her; the camera, by the finger in third person
   it("the map windows' 3D maps and sanctuary 1's challenge stage turn and zoom with a finger (map-gestures.ts)", () => {
     const users = files.filter(({ f, text }) => f !== "src/ui/map-gestures.ts" && /\bmapGestures\(/.test(text)).map(({ f }) => f).sort();
     // The challenge's stage (Berón 2026-11-23: «en el reto se debe poder hacer zoom y mover cámara como en la modal de áreas»).
-    // The morphology gallery (?morfologia, docs/design/morfologia.md), the people catalogue (?personas) and the buildings one (?edificios):
+    // The morphology gallery (?morfologia, docs/design/morfologia.md), the people and guardians catalogues' stage (?personas, ?guardianes) and the buildings one (?edificios):
     // viewers with no game pad, turned like the maps.
-    expect(users).toEqual(["src/edificios-galeria.ts", "src/morfologia-galeria.ts", "src/personas-galeria.ts", "src/polo-santuario.ts", "src/ui/map-window.ts"]);
+    expect(users).toEqual(["src/edificios-galeria.ts", "src/estudio-galeria.ts", "src/morfologia-galeria.ts", "src/polo-santuario.ts", "src/ui/map-window.ts"]);
     // The map windows: the start screen, Navigation, Áreas, sanctuary 3's island navigation (Berón, 2026-11-18: one model for all of them)
     // and the polo's Fauna globe (Berón 2026-12-17 16:53: «la idea era que el mapa se convirtiera en una esfera»).
     const windows = files.filter(({ f, text }) => f !== "src/ui/map-window.ts" && /\bnew MapWindow\(/.test(text)).map(({ f }) => f).sort();

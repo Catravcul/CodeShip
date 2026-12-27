@@ -434,8 +434,8 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
     crea(modo) {
       const forma = modo as FormaJefe;
       const quien = figuraWendigo(j, forma);
-      // (As in its sanctuary: adapters/three/jefe-final.ts.)
-      const espiritus = new EspiritusJefe({ animales: j.espiritus[forma], luz: j.luz, alto: j.alto[forma], hasta: MANIFIESTO[forma] });
+      // (As in its sanctuary, adapters/three/jefe-final.ts, with fewer strands of light: here one looks at the body.)
+      const espiritus = new EspiritusJefe({ animales: j.espiritus[forma], luz: j.luz, alto: j.alto[forma], hasta: MANIFIESTO[forma], hebras: 9 });
       if (!quien) return bestia(BESTIAS[j.id]!, j.alto[forma], espiritus);
       const fig = personFigure(quien, true);
       // (As tall as in its sanctuary: src/jefes-escena.ts.)

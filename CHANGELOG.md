@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Los Wendigos del reino de las nubes, provisionales** (Berón): un hombre y una mujer de las altas montañas, con alas, patas de ave y nubes, y su forma liberada, bestias aladas. El santuario de aire tiene ya nivel 5 en las guerras, con cinco hechizos nuevos. En Catálogos, Guardianes, todos los Wendigos salen con sus animales fantasma ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **La Wendigo del Polo, liberada, con la figura de él**: encorvada, con las patas dobladas, los brazos por delante y cola de hueso, más animal; también en la guerra.
 - **Guerras: los edificios del Polo, los de sus láminas** (Berón): los centros de entrenamiento, ciencias, cultivo y convivencia, torres flotantes en torno a una columna de agua de mar, con estandartes del color de cada bando y su Mini Comandante Solar. Un edificio se elige ya tocando cualquier parte de él, no solo su base. El edificio maestro y las residencias esperan sus láminas ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Polo»).
 - **Guerras: salen las seis insignias, no solo la primera** (Berón): en el Comandante se ven las seis a la vez, con cuántas tienes; si no eliges, se van turnando, y el rival ya no empieza siempre por la misma. La abeja y el abejorro llevan sus alas ([macrocosmos §7](docs/design/macrocosmos.md)).

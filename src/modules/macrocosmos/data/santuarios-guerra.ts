@@ -210,8 +210,8 @@ export function edificioDe(id: string, escenario: string): Edificio | undefined 
   const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
   return e && c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : e;
 }
-/** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water. */
-export const traeClave = (escenario: string): TraeClave => santuarioGuerra(escenario)?.comandante?.clave ?? { agua: COMANDANTE.agua, energia: 0 };
+/** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
+export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {
   const a = actividad(id);

@@ -52,6 +52,21 @@ describe("el mapa de la guerra (Berón 2026-12-27)", () => {
       expect(Math.max(...cerca) - Math.min(...cerca), `${n}`).toBeLessThan(16);
     });
   });
+  it("los puntos clave se reparten: dos en tierra de cada bando, con su claro entero, y el del centro de nadie", () => {
+    for (let n = 2; n <= 8; n++) {
+      const t = new Terreno(n);
+      expect(t.ladoPunto(0), `${n} bandos`).toBeUndefined();
+      const suyos = Array<number>(n).fill(0);
+      t.puntos.forEach((q, k) => {
+        if (!k) return;
+        const lado = t.ladoPunto(k)!;
+        suyos[lado]!++;
+        // The land says the same, at its middle and at its plots (what is drawn and what it brings go by it).
+        for (const s of [q, ...solaresPunto(q)]) expect(t.dueno(s.x, s.z), `${n} bandos, punto ${k}`).toBe(lado);
+      });
+      expect(suyos, `${n} bandos`).toEqual(Array<number>(n).fill(2));
+    }
+  });
   it("el comandante del agua es mayor que cualquier edificio, y sus solares caben a su alrededor sin pisarse", () => {
     expect(COMANDANTE.radioM).toBeGreaterThan(Math.max(...Object.values(RADIO)));
     const mayor = Math.max(...Object.entries(RADIO).filter(([k]) => k !== "principal").map(([, r]) => r));

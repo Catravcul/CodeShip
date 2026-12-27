@@ -254,7 +254,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     else {
       const c = partida.terreno.puntos.find((k) => Math.hypot(k.x - q.x, k.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, k.x, k.z));
       const trae = c && partida.traeEn(c.x, c.z);
-      if (c && trae) hud.aviso(`${comandanteClave(partida, c.x, c.z)?.nombre ?? COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${trae.agua} de agua${trae.energia ? ` y ${trae.energia} de energía` : ""} por minuto`);
+      if (c && trae) hud.aviso(`${comandanteClave(partida, c.x, c.z)?.nombre ?? COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${trae.agua} de agua${trae.energia ? ` y ${trae.energia * PARTIDA.ritmo} de energía` : ""} por minuto`);
     }
   };
   const recuadro = document.createElement("div");

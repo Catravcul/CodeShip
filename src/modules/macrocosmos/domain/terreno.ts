@@ -127,8 +127,16 @@ export class Terreno {
     const j = this.indice(z);
     return i < 0 || j < 0 || i >= this.lado || j >= this.lado ? -1 : j * this.lado + i;
   }
-  /** Whose land a point is: the nearest base's, the border between two crooked. */
+  /**
+   * Whose land key place `k` (of `puntos`) stands on: the one near a base, its side's; each of those between two bases,
+   * one side's (one each, so every side has two); the centre, nobody's.
+   */
+  ladoPunto(k: number): number | undefined {
+    return k === 0 ? undefined : (k - 1) % this.bases.length;
+  }
+  /** Whose land a point is: the nearest base's, the border between two crooked; the clearing of a key place, all its side's. */
   dueno(x: number, z: number): number {
+    for (let k = 1; k < this.puntos.length; k++) if (Math.hypot(x - this.puntos[k]!.x, z - this.puntos[k]!.z) < COMANDANTE.claroM) return this.ladoPunto(k)!;
     const dx = x + (ruido(x / 26, z / 26) - 0.5) * 60;
     const dz = z + (ruido(x / 26 + 40, z / 26) - 0.5) * 60;
     let mejor = 0;

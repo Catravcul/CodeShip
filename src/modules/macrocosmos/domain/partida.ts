@@ -321,9 +321,20 @@ export class Partida {
     return [...new Set(this.edificios.filter((e) => e.bando === b.id && e.obra >= 1 && e.solar >= PRIMER_SOLAR_PUNTO).map((e) => Math.floor((e.solar - PRIMER_SOLAR_PUNTO) / COMANDANTE.solares)))];
   }
 
-  /** What the commander of the key place here carries, as the sanctuary of its land has it (a Solar one, energy too). */
+  /**
+   * The sanctuary whose commander stands at the key place here: that of the side whose land it is (`Terreno.ladoPunto`).
+   * The centre is nobody's land: theirs if every side is of the same sanctuary, and otherwise none (BIO-001's of Water).
+   */
+  santuarioClave(x: number, z: number): string | undefined {
+    const lado = Math.hypot(x, z) < COMANDANTE.claroM ? undefined : this.terreno.dueno(x, z);
+    if (lado !== undefined) return this.bandos[lado]!.santuario;
+    const uno = this.bandos[0]!.santuario;
+    return this.bandos.every((b) => b.santuario === uno) ? uno : undefined;
+  }
+
+  /** What the commander of the key place here carries per minute (a Solar one, energy too). */
   traeEn(x: number, z: number): TraeClave {
-    return traeClave(this.bandos[this.terreno.dueno(x, z)]!.santuario);
+    return traeClave(this.santuarioClave(x, z));
   }
 
   /** What the commanders of its key places carry to it per minute, all together. */

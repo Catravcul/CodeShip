@@ -1361,7 +1361,7 @@ function jefesDelMapa(): AreaPerson[] {
   const desc = new Map(jefes?.sitios().map((s) => [s.id, s.desc]));
   return jefesDe("reino").map((j, i) => {
     const id = `jefe:${j.id}`;
-    return { id, name: j.nombre, desc: desc.get(id) ?? "Jefe final, nivel 5 · en el reino de las nubes, en la cima de Ciencias", at: mapPoint(sitiosJefes[i]!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "humano" as const, nombre: j.figuras!.humana } };
+    return { id, name: j.nombre, desc: desc.get(id) ?? "Jefe final, nivel 5 · en el reino de las nubes, en la cima de Ciencias", at: mapPoint(sitiosJefes[i]!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "imagen" as const, url: `${import.meta.env.BASE_URL}portada/guardian-${j.id}.webp`, nombre: j.nombre } };
   });
 }
 /** «Ir» to one of them: in front of them, looking at them; from the island, through the door to where she arrives. */
@@ -1378,6 +1378,7 @@ function irAlJefe(id: string): void {
   dejarDuelo();
   fade();
   endFlight();
+  walk.moved();
   mode = { kind: "libre" };
   body = b;
   yaw = walk.facing = q.yaw;

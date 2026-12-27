@@ -205,7 +205,8 @@ export class JefesEscena {
 
   /** What the orange button offers by one of them. */
   aqui(ella: Ella): AlAlcance | undefined {
-    const q = this.todos.find((w) => w.vista?.liberable && w.cerca && lejos(w, ella) < ALCANCE_M);
+    // (The nearest: two of them side by side are both within her reach.)
+    const q = this.todos.filter((w) => w.vista?.liberable && w.cerca && lejos(w, ella) < ALCANCE_M).sort((a, b) => lejos(a, ella) - lejos(b, ella))[0];
     return q?.vista && botonMuestra(q.j, q.vista, q, this.o.say);
   }
 

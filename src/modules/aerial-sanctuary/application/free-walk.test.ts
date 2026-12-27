@@ -40,6 +40,15 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     expect(run(w, at(0, 0, 20), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: false, boost: 1.5 }).z).toBeCloseTo(20 - 1.6 * 1.5, 1);
   });
 
+  it("llevada a otro sitio de golpe (el «Ir» del Mapa), ni la caída ni la trepada la devuelven", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    w.fallFrom(at(0, 30, 40));
+    expect(w.startClimb(at(0, 0, -3.4), 0)).toBe(true);
+    w.moved();
+    expect(w.falling || w.climbing).toBe(false);
+    expect(run(w, at(0, 0, 20), 1, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false })).toMatchObject({ x: 0, y: 0, z: 20 });
+  });
+
   it("salta solo con los pies en el suelo, y el salto acaba", () => {
     const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
     const b = at(0, 0, 20);

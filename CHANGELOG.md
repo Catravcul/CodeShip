@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **La Wendigo liberada, vuelta 6 de la bestia**: espinillas oscuras con grebas de púas hasta el tobillo y un corpiño de costillas que deja el vientre oscuro a la vista.
 - **La Wendigo liberada, vuelta 5 de la bestia**: la falda se abre hacia los lados al caer, por fuera de los muslos, y lleva dos colmillos largos al final del hocico.
 - **La Wendigo liberada, vuelta 4 de la bestia**: pies grandes y planos con tres dedos y su garra hacia delante, garras de las manos más largas y esquirlas de hueso entre las tiras de la falda.
 - **La Wendigo liberada, vuelta 3 de la bestia**: piernas más largas y rectas, astas que salen a nivel y suben en curva, huesecillos en los mechones junto al cráneo y hombros erizados de púas.

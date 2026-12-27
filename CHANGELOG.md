@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: un héroe por bando, a elegir entre los 34 humanos** (Berón): se escoge tocando el retrato en la página de Guerras, está desde el principio, empieza como los demás y sube hasta el nivel 6 formándose dentro de los edificios (17 actividades) y venciendo a los animales. El del rival también crece ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Guerras: duelos amistosos con los animales del santuario** (Berón): con gente elegida, se toca a un animal para retarlo; sin energía se tumba, descansa y vuelve. Cada bando guarda las especies vencidas, que abrirán a los maestros y darán experiencia al héroe ([macrocosmos §7.2](docs/design/macrocosmos.md)).
 - **Guerras: el guardián catástrofe natural** (Berón): la tormenta de polvo en la Sabana y la ventisca en el Polo, segundo guardián junto al dragón, nacen del Comandante del Agua y cambian de forma con un botón: gigante (golpea más fuerte) o catástrofe (alcanza a todos a su alrededor, quita menos y vuela) ([catastrofe-guardian.md](docs/design/catastrofe-guardian.md)).
 - **Guerras: el daño va con el nivel, y hay un nivel 6** (Berón): desde el nivel 4 el golpe cae en un área (el dragón, los Wendigos); el nivel 5 gasta además a quien le rodea sin golpear, y el nivel 6, al que solo llegará el héroe, hasta un tercio del mapa. El poder del 6 es el del 5 elevado a la octava ([macrocosmos §4.1](docs/design/macrocosmos.md), [decisiones](docs/canon/decisiones.md)).

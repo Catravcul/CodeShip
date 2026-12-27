@@ -76,6 +76,8 @@ const REPOSO: Readonly<Record<JointId, THREE.Vector3>> = (() => {
 
 /** The joints whose garments a beast does not wear: its own head, hands and feet show. */
 const DESNUDO = /^(Head|Hand|Foot)/;
+/** The stretch a bare joint's share of a kept point follows (a cuff's hem, a collar): the one it hangs from. */
+const sosten = (j: JointId): JointId => j.replace(/^Hand/, "Forearm").replace(/^Foot/, "Shin").replace(/^Head$/, "Neck") as JointId;
 
 /** The person's stretch a joint moves, on the mannequin the uniform was made on: its heights, middle and half sizes. */
 function tramoPersona(j: JointId, f: Figura): { arriba: number; abajo: number; cx: number; ancho: number; cz: number; fondo: number } {
@@ -144,6 +146,23 @@ function sinDesnudo(geo: THREE.BufferGeometry, fuera: readonly boolean[]): THREE
   return out;
 }
 
+/** A garment without the triangles that hang at all from a joint the pattern has no bone for (they would have nowhere to go). */
+function sinHueso(geo: THREE.BufferGeometry, falta: readonly boolean[]): THREE.BufferGeometry {
+  if (!falta.some(Boolean)) return geo;
+  const si = geo.getAttribute("skinIndex");
+  const sw = geo.getAttribute("skinWeight");
+  const mal = new Uint8Array(si.count);
+  for (let v = 0; v < si.count; v++) for (let k = 0; k < 4; k++) if (sw.getComponent(v, k) > 0 && falta[si.getComponent(v, k)]) mal[v] = 1;
+  const idx = geo.getIndex();
+  const n = idx ? idx.count : si.count;
+  const at = (i: number) => (idx ? idx.getX(i) : i);
+  const keep: number[] = [];
+  for (let t = 0; t < n; t += 3) if (!mal[at(t)] && !mal[at(t + 1)] && !mal[at(t + 2)]) keep.push(at(t), at(t + 1), at(t + 2));
+  const out = geo.clone();
+  out.setIndex(keep);
+  return out;
+}
+
 /**
  * The uniform `id` (made on the base body `base`) for a beast with this pattern: a group to add anywhere under the
  * beast (the garment follows the pattern's bones, wherever it hangs). Undefined if it cannot be fetched.
@@ -155,19 +174,19 @@ export async function uniformeSobreBestia(id: UniformeId, base: Base, patron: Pa
     if (!maniqui) return undefined;
     const grupo = new THREE.Group();
     grupo.name = `uniforme-${id}`;
-    const resto = new THREE.Object3D();                                  // (a joint without a bone: its triangles are left out)
+    const resto = new THREE.Object3D();                                  // (a joint the pattern has no bone for: no kept point hangs from it)
     for (const p of partes) {
       if (p.nombre === "piel") continue;                                 // (the beast has its own skin)
-      const fuera = p.huesos.map((h) => DESNUDO.test(h) || !patron[h]);
-      const geo = sinDesnudo(p.geometry, fuera);
+      const geo = sinDesnudo(sinHueso(p.geometry, p.huesos.map((h) => !patron[sosten(h)])), p.huesos.map((h) => DESNUDO.test(h)));
       if (!geo.getIndex()?.count) continue;
       const material = Array.isArray(p.material) ? p.material.map((m) => m.clone()) : p.material.clone();
       for (const m of Array.isArray(material) ? material : [material]) (m as THREE.MeshStandardMaterial).fog = false;   // (as the beasts: seen past the fog)
       const malla = new THREE.SkinnedMesh(geo, material);
       malla.name = p.nombre;
       malla.frustumCulled = false;
-      const huesos = p.huesos.map((h) => (patron[h]?.hueso ?? resto) as THREE.Bone);
-      const inversas = p.huesos.map((h) => (patron[h] ? aHueso(tramoPersona(h, maniqui), patron[h]) : new THREE.Matrix4()));
+      const tramos = p.huesos.map((h) => [sosten(h), patron[sosten(h)]] as const);
+      const huesos = tramos.map(([, t]) => (t?.hueso ?? resto) as THREE.Bone);
+      const inversas = tramos.map(([h, t]) => (t ? aHueso(tramoPersona(h, maniqui), t) : new THREE.Matrix4()));
       malla.bind(new THREE.Skeleton(huesos, inversas), new THREE.Matrix4());
       grupo.add(malla);
     }

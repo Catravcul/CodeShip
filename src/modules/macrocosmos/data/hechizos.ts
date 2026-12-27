@@ -32,7 +32,7 @@ export interface EfectoHechizo {
   readonly recobra?: number;
 }
 
-export interface Hechizo {
+export interface HechizoGuerra {
   readonly id: string;
   readonly nombre: string;
   readonly icono: string;
@@ -58,7 +58,7 @@ export interface Hechizo {
 
 export type Esfera = "fuego" | "agua" | "aire" | "tierra";
 
-export const HECHIZOS: readonly Hechizo[] = [
+export const HECHIZOS: readonly HechizoGuerra[] = [
   // The grimorio's four elementals, as projectiles: each opens where it lands.
   { id: "esfera-fuego", nombre: "Esfera de fuego", icono: "🔥", da: "Una bola que se abre en llamarada: la que más gasta", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.5 }, color: 0xff7a2e, forma: "esfera" },
   { id: "esfera-agua", nombre: "Esfera de agua", icono: "💧", da: "Se deshace en lluvia helada: gasta y deja lentos a quienes moja", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.1, frena: { s: 4, paso: 0.55 } }, color: 0x6fc4ff, forma: "esfera" },
@@ -80,7 +80,7 @@ export const HECHIZOS: readonly Hechizo[] = [
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
 
-export const hechizo = (id: string): Hechizo | undefined => HECHIZOS.find((h) => h.id === id);
+export const hechizo = (id: string): HechizoGuerra | undefined => HECHIZOS.find((h) => h.id === id);
 
 /**
  * Who carries what. The final bosses, four each, by their light model's id (santuarios-guerra.ts `jefes`.modelo): the

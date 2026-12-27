@@ -1,5 +1,5 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
-import { FORMA_LIBERADA, CONJURO, hechizo, type Hechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { FORMA, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
@@ -607,7 +607,7 @@ export class Partida {
    * A spell is felt there: by the rivals within its reach (people, and buildings if it spends), and by its side's own
    * (what it gives back, its shelter). `de`: its caster, who is among its own even when the spell reaches nobody else.
    */
-  private surte(bando: number, h: Hechizo, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
+  private surte(bando: number, h: HechizoGuerra, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
     const ef = h.efecto;
     if (ef.cura || ef.abriga) {
       const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => o.bando === bando) : [];

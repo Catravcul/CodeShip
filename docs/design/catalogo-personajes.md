@@ -802,5 +802,10 @@ tope. La lámina no está en el repo.
   hasta el tobillo, filas de hojas pequeñas alrededor y tiras rotas, en vez del hueso desnudo de él; el corpiño deja
   el vientre oscuro a la vista: placas más pequeñas en el pecho, una hoja de cada hombro al esternón, tres costillas
   finas que cierran la cintura y una hoja estrecha por el centro.
+- **Vuelta 7:** medido en su lámina, el cráneo es un sexto de la envergadura de las astas y estas, la mitad de su
+  altura; en el modelo eran un décimo y siete décimos. El cráneo, la mandíbula, la melena y los colmillos crecen
+  (`MAYOR` 1,15) y se estrechan menos (`ESTRECHA` 0,92), y las astas se cierran (`ASTAS_X` 0,85). La mandíbula cuelga
+  en el juego del mismo punto del hueso que la de él, así que lo que el cráneo mayor mueve ese punto va dentro de la
+  pieza (`mayor`); colmillos y mandíbula, a más de 1,4 cm entre 0,22 y 0,38.
 - **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; sin postura propia al andar (en
   el Polo siempre está de pie en su sitio).

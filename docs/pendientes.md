@@ -66,6 +66,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [x] LS21. Los edificios de guerra del Polo desde sus láminas: entrenamiento, ciencias, cultivo y convivencia (Berón 2026-12-27, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Polo»).
 - [x] LS22. El edificio maestro y las residencias del Polo, desde las láminas de Berón (mismo documento, «Polo»).
+- [x] LS23. El colosal y los seis edificios de guerra del fondo marino, desde la carpeta `abism` de Berón ([guerra-revision.md](edificios-arbol/guerra-revision.md) «Abismo»).
+- [ ] LS24. Ponerlos en `modelos` de la entrada del fondo (`santuarios-guerra.ts`), y rehacer Residencias, Ciencias, Convivencia y Entrenamiento cuando Berón dé sus láminas.
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).

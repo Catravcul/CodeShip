@@ -11,11 +11,35 @@ export interface SantuarioGuerra {
   /** The masters one sees (level 2, their species), its insignia (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   readonly insignia: { readonly especie: string; readonly nombre: string };
-  /** The herds that wander its land (`GRUPOS_REALES`: how many live together), of real length (m). */
-  readonly fauna: readonly { readonly especie: string; readonly n: number; readonly largoM: number }[];
+  /**
+   * Its habitats, recreated from its own scene: one per slot of the map (`HABITATS.huecos`, in that order: a pool, a
+   * meadow, another clearing, a rock, another clearing). A rule of every war map (reglas.md §6.5).
+   */
+  readonly habitats: readonly HabitatGuerra[];
   readonly guardian: { readonly nombre: string; readonly modelo: string };
   /** None: still to be designed with Berón (LS1); then nobody plays level 5 in that war. */
   readonly jefe?: { readonly nombre: string; readonly modelo: string };
+}
+
+/** A habitat of a sanctuary's scene, as a war map recreates it. */
+export interface HabitatGuerra {
+  readonly id: string;
+  readonly nombre: string;
+  /** Where it comes from in the sanctuary's own scene (its design document). */
+  readonly fuente: string;
+  readonly fauna: readonly FaunaHabitat[];
+}
+/** Who lives in a habitat: a group of real size (`GRUPOS_REALES`), of real length (m). */
+export interface FaunaHabitat {
+  readonly especie: string;
+  readonly n: number;
+  readonly largoM: number;
+  /** How many of them are young (drawn smaller). */
+  readonly crias?: number;
+  /** Where in the habitat: all over its clearing (default), on the shore of its core, or in its water. */
+  readonly donde?: "orilla" | "agua";
+  /** Another habitat of its land it walks to now and then, and back (`id`). */
+  readonly visita?: string;
 }
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
@@ -26,14 +50,49 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     modelos: { principal: "sab-003", residencias: "sab-004", biblioteca: "sab-002", gimnasio: "sab-001", acogida: "sab-005", campos: "sab-006" },
     maestros: ["leon", "elefante-africano", "cebra"],
     insignia: { especie: "pangolin-terrestre", nombre: "El pangolín" },
-    fauna: [
-      { especie: "nu", n: 11, largoM: 2 },
-      { especie: "cebra", n: 6, largoM: 2.3 },
-      { especie: "gacela-thomson", n: 7, largoM: 0.95 },
-      { especie: "elefante-africano", n: 4, largoM: 6.5 },
-      { especie: "jirafa", n: 3, largoM: 4.3 },
-      { especie: "avestruz", n: 5, largoM: 2.4 },
-      { especie: "facoquero", n: 4, largoM: 1.25 },
+    // The new savanna's «Fauna y hábitats» (docs/design/sabana-map.md): where each family lives there. Sizes of the groups, ours within the real ones.
+    habitats: [
+      {
+        id: "charca",
+        nombre: "La charca",
+        fuente: "sabana-map.md: los elefantes en la orilla de la charca de la llanura (FAU-002), los hipopótamos en su poza (FAU-003), los facóqueros en las madrigueras de la charca (FAU-020)",
+        fauna: [
+          { especie: "elefante-africano", n: 4, largoM: 6.5, crias: 1, donde: "orilla" },
+          { especie: "hipopotamo", n: 5, largoM: 3.5, donde: "agua" },
+          { especie: "facoquero", n: 4, largoM: 1.25, crias: 2 },
+        ],
+      },
+      {
+        id: "pradera",
+        nombre: "La pradera de hierba corta",
+        fuente: "sabana-map.md: los ñus en la pradera al sur del lago (FAU-004), las cebras en la del oeste (FAU-005), las gacelas en la hierba corta (FAU-013); real: pastan juntos y van al agua a diario (Wikipedia, Blue_wildebeest)",
+        fauna: [
+          { especie: "nu", n: 10, largoM: 2, visita: "charca" },
+          { especie: "cebra", n: 6, largoM: 2.3, visita: "charca" },
+          { especie: "gacela-thomson", n: 6, largoM: 0.95 },
+        ],
+      },
+      {
+        id: "acacias",
+        nombre: "El arbolado de acacias",
+        fuente: "sabana-map.md: las jirafas en el bosque de acacias al este del lago (FAU-008)",
+        fauna: [{ especie: "jirafa", n: 3, largoM: 4.3, visita: "charca" }],
+      },
+      {
+        id: "kopje",
+        nombre: "El kopje",
+        fuente: "sabana-map.md: los leones al pie sur del kopje del centro (FAU-001)",
+        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla" }],
+      },
+      {
+        id: "llano",
+        nombre: "El llano abierto",
+        fuente: "sabana-map.md: los avestruces en el llano abierto del oeste (FAU-022), el guepardo en el del sureste (FAU-011)",
+        fauna: [
+          { especie: "avestruz", n: 5, largoM: 2.4, crias: 2 },
+          { especie: "guepardo", n: 1, largoM: 1.25 },
+        ],
+      },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
   },
@@ -43,10 +102,41 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos" },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignia: { especie: "morsa", nombre: "La morsa" },
-    fauna: [
-      { especie: "reno", n: 7, largoM: 1.9 },
-      { especie: "zorro-artico", n: 3, largoM: 0.6 },
-      { especie: "oso-polar", n: 2, largoM: 2.5 },
+    // The pole's «Dónde vive cada animal» and «una familia por animal, en su hogar» (docs/design/polo.md).
+    habitats: [
+      {
+        id: "respiradero",
+        nombre: "El respiradero de la banquisa",
+        fuente: "polo.md: las focas anilladas junto a sus respiraderos; el oso caza al acecho junto a uno y da su vuelta por la banquisa (nómada)",
+        fauna: [
+          { especie: "foca-anillada", n: 3, largoM: 1.5, donde: "orilla" },
+          { especie: "oso-polar", n: 1, largoM: 2.5, visita: "playa" },
+        ],
+      },
+      {
+        id: "tundra",
+        nombre: "La tundra de musgo",
+        fuente: "polo.md: los renos en la tundra de musgo de Torellneset",
+        fauna: [{ especie: "reno", n: 6, largoM: 1.9, crias: 2 }],
+      },
+      {
+        id: "pedrera",
+        nombre: "La pedrera de las madrigueras",
+        fuente: "polo.md: la pareja de zorros con sus cachorros en su madriguera de la pedrera",
+        fauna: [{ especie: "zorro-artico", n: 4, largoM: 0.6, crias: 2 }],
+      },
+      {
+        id: "guarida",
+        nombre: "El ventisquero de la guarida",
+        fuente: "polo.md: la osa con dos oseznos a la puerta de su guarida de parto, en un ventisquero al pie del risco",
+        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla" }],
+      },
+      {
+        id: "playa",
+        nombre: "La playa de grava",
+        fuente: "polo.md: las morsas en la playa de grava de Torellneset",
+        fauna: [{ especie: "morsa", n: 6, largoM: 3 }],
+      },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
     jefe: { nombre: "El Wendigo", modelo: "wendigo" },

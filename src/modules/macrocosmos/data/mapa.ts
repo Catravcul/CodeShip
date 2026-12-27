@@ -10,7 +10,7 @@ export const MAPA = {
   /** Between two neighbouring main buildings: with few sides, and with four or more (the middle grows by itself). */
   entreBasesM: { pocos: 420, muchos: 380 },
   /** From a main building to the edge of the field, behind it. */
-  detrasM: 122,
+  detrasM: 150,
   /** The open ground of a base, and the wall round it. */
   claroBaseM: 76,
   muroBaseM: 24,
@@ -49,4 +49,28 @@ export const VISION = {
   guardianM: 72,
   edificioM: 44,
   principalM: 96,
+} as const;
+
+/**
+ * THE HABITATS (Berón 2026-12-27: «sería ideal que tuvieran sus hábitats recreados… como si fuesen la sabana original o
+ * polo original y sería regla para creación de futuros mapas»): each side's land has one of each of these slots, at the
+ * same place turned round, so nobody's ground differs. A clearing off the roads with its own path; some have a core one
+ * cannot walk on (water, rock). What each one is, and who lives there, its sanctuary says (`habitats` of
+ * santuarios-guerra.ts). The numbers are ours.
+ */
+export type Nucleo = "agua" | "roca";
+export const HABITATS = {
+  huecos: [
+    { nucleo: "agua", radioM: 42, nucleoM: 15 },
+    { radioM: 42, nucleoM: 0 },
+    { radioM: 36, nucleoM: 0 },
+    { nucleo: "roca", radioM: 38, nucleoM: 12 },
+    { radioM: 38, nucleoM: 0 },
+  ] as readonly { readonly nucleo?: Nucleo; readonly radioM: number; readonly nucleoM: number }[],
+  /** Half the width of the path from the nearest road. */
+  sendaM: 6,
+  /** Between a habitat's edge and the nearest road's: no less, no more. */
+  juntoM: [8, 170],
+  /** Between two habitats' edges, at least. */
+  entreM: 10,
 } as const;

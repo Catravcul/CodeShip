@@ -6,7 +6,7 @@ import { FaunaCampo } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { radioDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { comandanteAgua } from "./comandante-guerra";
-import { CampoGuerra } from "./guerra-campo";
+import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
@@ -301,14 +301,15 @@ export class GuerraVista {
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios, this.comandantes]) t.acaba();
   }
 
-  /** The herds, wherever one looks: they stroll, and make way for people and buildings. */
+  /** The animals, wherever one looks: each group in its habitat or on its way to another, heeding nobody. */
   private animales(dt: number): void {
-    const { p } = this;
-    if (dt > 0) this.fauna.avanza(Math.min(dt, 0.1), [...p.unidades.filter((u) => u.descansa === 0).map((u) => ({ x: u.x, z: u.z, r: 1 })), ...p.edificios.map((e) => ({ x: e.x, z: e.z, r: radioDe(e.tipo) }))]);
+    if (dt > 0) this.fauna.avanza(Math.min(dt, 0.1));
     this.fauna.animales.forEach((a, i) => {
       if (!this.veo(a.x, a.z)) return;
       const ritmo = this.t * 8 + i * 1.7;
-      this.manadas.get(a.especie)!.pon(a.x, a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0, a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), a.largoM * 2);
+      // Those of the water, up to their backs in it.
+      const y = a.manada.donde === "agua" ? HONDO - 0.44 * a.largoM : 0;
+      this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), a.largoM * 2);
     });
   }
 

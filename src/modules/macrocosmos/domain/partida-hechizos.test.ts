@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { nivel } from "../data/ejercito";
 import { HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
 import { PARTIDA } from "../data/partida";
@@ -115,6 +115,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     const cadenas = hechizo("cadenas-espinas")!;
     Object.assign(o, { x: 12, z: 32, energia: 1e6, frenada: undefined, callada: 1e9 });
     quieta(p);
+    const turnos = vi.spyOn(p as unknown as { surte: () => void }, "surte");
     expect(p.lanzar(b, w.id, cadenas.id, { x: 12, z: 32 })).toEqual({ ok: true });
     expect(p.zonas).toHaveLength(1);
     p.mandar(p.bandos[1]!, [o.id], { x: 12, z: -32 });
@@ -124,6 +125,8 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     expect(1e6 - o.energia).toBeGreaterThan((nivel(5).energia / 10) * 0.8 * cadenas.efecto.fuerza! * (cadenas.duraS! - 1.5));
     p.avanza(4);
     expect(p.zonas).toHaveLength(0);
+    // One turn a second while it stays, the one of its cast among them: none as it ends.
+    expect(turnos).toHaveBeenCalledTimes(cadenas.duraS! / cadenas.cadaS!);
     expect(Math.hypot(o.x - 12, o.z - 32)).toBeGreaterThan(5);
   });
 

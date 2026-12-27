@@ -219,8 +219,9 @@ export class GuerraVista {
   sucede(ss: readonly Suceso[]): void {
     for (const s of ss) {
       // Nothing is told of what happens in the dark.
-      const [x, z] = s.tipo === "hechizo" ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
-      if (!this.veo(x, z) && !(s.tipo === "hechizo" && this.veo(...s.de))) continue;
+      const vuela = s.tipo === "hechizo" || s.tipo === "conjuro";
+      const [x, z] = vuela ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
+      if (!this.veo(x, z) && !(vuela && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
         if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), t: 0 });
       } else if (s.tipo === "conjuro") {

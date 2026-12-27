@@ -665,7 +665,8 @@ export class Partida {
   /** What stays on the field is felt again at its turn, and goes when its time is up (or its side is out). */
   private pasoZonas(): void {
     for (const z of this.zonas) {
-      if (this.tiempo + 1e-9 < z.proximo || this.bandos[z.bando]!.fuera) continue;
+      // Its turns are the one of its cast and one every `cadaS` while it stays: none on its last instant.
+      if (this.tiempo + 1e-9 < z.proximo || z.proximo + 1e-9 >= z.hasta || this.bandos[z.bando]!.fuera) continue;
       const h = hechizo(z.hechizo)!;
       z.proximo += h.cadaS ?? h.duraS ?? 1;
       this.surte(z.bando, h, z.fuerza, z.x, z.z);

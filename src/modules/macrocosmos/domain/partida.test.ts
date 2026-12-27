@@ -85,14 +85,22 @@ describe("una partida de la guerra amistosa", () => {
     const energia = b.recursos.energia;
     expect(p.investigar(b, "fundamentos")).toEqual({ ok: true });
     expect(b.recursos.energia).toBe(energia - investigacion("fundamentos")!.coste.energia!);
-    // One at a time in each building, and in order.
+    // What is under way is not bought twice; the next one is paid now and waits its turn in the same building, in order.
+    const ciencias = p.edificios.find((e) => e.bando === 0 && e.tipo === "biblioteca")!;
     expect(p.puedeInvestigar(b, "fundamentos")).toEqual({ ok: false, motivo: "ocupado" });
-    expect(p.puedeInvestigar(b, "canalizacion")).toEqual({ ok: false, motivo: "requiere" });
+    expect(p.puedeInvestigar(b, "nucleo-explosivo")).toEqual({ ok: false, motivo: "requiere" });
+    expect(p.investigar(b, "canalizacion")).toEqual({ ok: true });
+    expect(b.recursos.energia).toBe(energia - investigacion("fundamentos")!.coste.energia! - investigacion("canalizacion")!.coste.energia!);
+    expect(ciencias.investiga?.id).toBe("fundamentos");
+    expect(ciencias.enCola).toEqual(["canalizacion"]);
+    expect(p.puedeInvestigar(b, "canalizacion")).toEqual({ ok: false, motivo: "ocupado" });
+    p.sucesos = [];
     p.avanza(13);
     expect(b.investigadas).toEqual(["fundamentos"]);
     expect(b.recursos.conocimiento).toBe(100);
+    expect(ciencias.investiga?.id).toBe("canalizacion");
+    expect(ciencias.enCola).toEqual([]);
     p.sucesos = [];
-    p.investigar(b, "canalizacion");
     p.avanza(15);
     expect(b.recursos.conocimiento).toBe(200);
     expect(p.sucesos.filter((s) => s.tipo === "desbloquea" && s.bando === 0)).toHaveLength(1);
@@ -110,6 +118,37 @@ describe("una partida de la guerra amistosa", () => {
     const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "convivencia")!;
     expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("convivencia") + 6);
   });
+  it("en cada edificio se encolan investigaciones, hasta el tope de su cola; si un agujero negro se lo lleva, se pierden (Berón 2026-12-27)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    p.construir(b, "gimnasio");
+    p.avanza(30);
+    const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "gimnasio")!;
+    // One that asks for another waits behind it, never before.
+    expect(p.puedeInvestigar(b, "tecnicas")).toEqual({ ok: false, motivo: "requiere" });
+    const ids = ["fuerza", "tecnicas", "yoga", "resistencia", "agilidad"];
+    expect(ids).toHaveLength(PARTIDA.cola);
+    for (const id of ids) expect(p.investigar(b, id), id).toEqual({ ok: true });
+    expect(centro.investiga?.id).toBe("fuerza");
+    expect(centro.enCola).toEqual(ids.slice(1));
+    expect(p.puedeInvestigar(b, "recuperacion")).toEqual({ ok: false, motivo: "maximo" });
+    // Another building's line is its own.
+    expect(p.investigar(b, "grimorio")).toEqual({ ok: false, motivo: "jefe" });
+    p.avanza(investigacion("fuerza")!.s + investigacion("tecnicas")!.s + 1);
+    expect(b.investigadas).toEqual(["fuerza", "tecnicas"]);
+    expect(centro.investiga?.id).toBe("yoga");
+    expect(p.puedeInvestigar(b, "recuperacion")).toEqual({ ok: true });
+    centro.solidez = 1;
+    const a = suya(p, 1).find((u) => u.profesion === "guerrero")!;
+    Object.assign(a, { x: centro.x + radioDe("gimnasio") + 1, z: centro.z, energia: 1e6 });
+    p.mandar(p.bandos[1]!, [a.id], { id: centro.id });
+    for (let i = 0; i < 100 && p.edificios.includes(centro); i++) p.avanza(0.1);
+    expect(p.edificios).not.toContain(centro);
+    p.avanza(120);
+    expect(b.investigadas).toEqual(["fuerza", "tecnicas"]);
+  });
   it("las mejoras del centro de entrenamiento se pagan y se notan: más fuerza y más energía", () => {
     const p = dos();
     const b = p.bandos[0]!;
@@ -120,8 +159,8 @@ describe("una partida de la guerra amistosa", () => {
     const u = suya(p).find((x) => x.profesion === "guerrero")!;
     expect(p.lleno(u)).toBe(100);
     expect(p.investigar(b, "resistencia")).toEqual({ ok: true });
-    // The yoga room is busy meanwhile: one research at a time.
-    expect(p.puedeInvestigar(b, "yoga")).toEqual({ ok: false, motivo: "ocupado" });
+    // One research at a time: another may be asked for meanwhile, and waits.
+    expect(p.puedeInvestigar(b, "yoga")).toEqual({ ok: true });
     p.avanza(investigacion("resistencia")!.s + 1);
     expect(p.lleno(u)).toBe(120);
     expect(p.lleno(suya(p, 1)[0]!)).toBe(100);

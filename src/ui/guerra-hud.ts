@@ -286,7 +286,7 @@ export class GuerraHud {
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
       const hechas = todas.filter((i) => b.investigadas.includes(i.id));
-      const enMarcha = new Set(p.edificios.flatMap((x) => (x.bando === b.id && x.investiga ? [x.investiga.id] : [])));
+      const enMarcha = new Set(p.edificios.flatMap((x) => (x.bando === b.id ? [...(x.investiga ? [x.investiga.id] : []), ...x.enCola] : [])));
       const quedan = todas.filter((i) => !hechas.includes(i) && !enMarcha.has(i.id));
       const encadenadas = quedan.filter((i) => i.efecto.conocimiento);
       const ver = quedan.filter((i) => !i.efecto.conocimiento || encadenadas.indexOf(i) < 2);
@@ -319,8 +319,9 @@ export class GuerraHud {
     let html = "";
     const m = b.mejora;
     if (m && e.tipo === "principal") html += barra(`Subiendo de grado: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
-    const { investiga, amplia } = e as EdificioGuerra;
+    const { investiga, amplia, enCola } = e as EdificioGuerra;
     if (investiga) html += barra(`Investigando «${esc(investigacion(investiga.id)!.nombre)}»: faltan ${Math.ceil(investiga.falta)} s`, 1 - investiga.falta / investiga.total);
+    if (enCola.length) html += `<p class="gu-texto gu-cola">En cola: ${enCola.map((id, i) => `${i + 1}. ${esc(investigacion(id)!.nombre)}`).join(" · ")}</p>`;
     if (amplia) html += barra(`Ampliando: faltan ${Math.ceil(amplia.falta)} s`, 1 - amplia.falta / amplia.total);
     const cola = b.colas.filter((c) => casaDe(c.nivel, c.profesion) === e.tipo);
     if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1));

@@ -58,8 +58,12 @@ export interface EdificioGuerra {
   /** The step it has grown to (1–3, ejercito.ts `EVOLUCION`), and the next one under way. */
   paso: number;
   amplia?: { falta: number; readonly total: number };
-  /** The research under way in it (data/investigaciones.ts): one at a time. */
+  /**
+   * The research under way in it (data/investigaciones.ts), one at a time, and those waiting behind it in order (Berón
+   * 2026-12-27: «me bloqueaba encolar investigaciones, eso se debe quitar»): paid on asking, lost with the building.
+   */
   investiga?: { readonly id: string; falta: number; readonly total: number };
+  enCola: string[];
 }
 
 /** The tester's tricks of a side (the pause's sheet; data/partida.ts `PARTIDA.trampas`). */
@@ -299,28 +303,51 @@ export class Partida {
     return SI;
   }
 
-  /** Whether that research may be bought now: its building up and free, the one before it done, the tier and the price. */
-  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
+  /**
+   * Whether that research may be bought now: its building up, the one before it done (or ahead of it in the same line),
+   * the tier and the price; not twice, and no more in one building's line than `PARTIDA.cola`.
+   */
+  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe"> {
     if (id === nivel(5).investigacion && !this.conJefes) return no("jefe");
-    const r = puedeInvestigar(this.comoBando(b), id);
+    if (this.edificios.some((e) => e.bando === b.id && (e.investiga?.id === id || e.enCola.includes(id)))) return no("ocupado");
+    const e = this.salaPara(b, id);
+    const r = puedeInvestigar(this.comoBando(b), id, e ? this.fila(e) : []);
     if (!r.ok) return r;
-    if (this.edificios.some((e) => e.bando === b.id && e.investiga?.id === id)) return no("ocupado");
-    return this.salaLibre(b, investigacion(id)!.edificio) ? SI : no("ocupado");
+    return e && this.fila(e).length < PARTIDA.cola ? SI : no("maximo");
   }
 
-  private salaLibre(b: BandoGuerra, tipo: string): EdificioGuerra | undefined {
-    return this.edificios.find((e) => e.bando === b.id && e.tipo === tipo && e.obra >= 1 && !e.investiga);
+  /** What a building has in hand, in order: the research under way and those waiting. */
+  private fila(e: EdificioGuerra): readonly string[] {
+    return [...(e.investiga ? [e.investiga.id] : []), ...e.enCola];
   }
 
-  /** Pays for a research and starts it in its building (lost, with what it cost, if a black hole takes it meanwhile). */
-  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "jefe"> {
+  /** The building of its own that research would go to: where the one it asks for waits, else the one with the shortest line. */
+  private salaPara(b: BandoGuerra, id: string): EdificioGuerra | undefined {
+    const i = investigacion(id);
+    const suyos = this.edificios.filter((e) => e.bando === b.id && e.tipo === i?.edificio && e.obra >= 1);
+    return suyos.find((e) => i?.requiere && this.fila(e).includes(i.requiere)) ?? suyos.sort((x, y) => this.fila(x).length - this.fila(y).length)[0];
+  }
+
+  /** Whether that research would start at once: its building has nothing in hand (the rival does not pay for a line). */
+  salaLibre(b: BandoGuerra, id: string): boolean {
+    const e = this.salaPara(b, id);
+    return !!e && !e.investiga;
+  }
+
+  /** Pays for a research: it starts in its building, or waits its turn there (lost, with what it cost, if a black hole takes it meanwhile). */
+  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe"> {
     const p = this.puedeInvestigar(b, id);
     if (!p.ok || b.fuera) return b.fuera ? no("edificio") : p;
-    const i = investigacion(id)!;
-    this.paga(b, i.coste);
-    const total = i.s * this.factor(b, "investiga");
-    this.salaLibre(b, i.edificio)!.investiga = { id, falta: total, total };
+    this.paga(b, investigacion(id)!.coste);
+    const e = this.salaPara(b, id)!;
+    if (e.investiga) e.enCola.push(id);
+    else this.empieza(b, e, id);
     return SI;
+  }
+
+  private empieza(b: BandoGuerra, e: EdificioGuerra, id: string): void {
+    const total = investigacion(id)!.s * this.factor(b, "investiga");
+    e.investiga = { id, falta: total, total };
   }
 
   /** Whether that building of its own may grow to its next step now (ejercito.ts `ampliacion`). */
@@ -504,6 +531,8 @@ export class Partida {
       for (const k of [...this.factores.keys()]) if (k.startsWith(`${b.id}|`)) this.factores.delete(k);
       this.aprende(b, investigacion(id)!.efecto.conocimiento ?? 0);
       this.sucesos.push({ tipo: "investigada", bando: b.id, id });
+      const sigue = e.enCola.shift();
+      if (sigue) this.empieza(b, e, sigue);
     }
     if (e.amplia && (e.amplia.falta -= obra) <= 0) {
       e.amplia = undefined;
@@ -844,7 +873,7 @@ export class Partida {
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): void {
     const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
-    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1 };
+    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1, enCola: [] };
     this.edificios.push(e);
     this.porId.set(e.id, { e });
   }

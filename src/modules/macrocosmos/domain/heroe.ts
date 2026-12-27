@@ -1,6 +1,12 @@
 import type { Grado, Nivel } from "../data/ejercito";
 import { HEROE, actividad } from "../data/heroes";
 
+/** A training asked for, and the building it is done in. */
+export interface Formacion {
+  readonly edificio: number;
+  readonly actividad: string;
+}
+
 /** What a unit that is a hero carries besides (partida.ts `UnidadGuerra.heroe`): who it is and what it has lived (data/heroes.ts). */
 export interface Heroe {
   /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`). */
@@ -10,10 +16,12 @@ export interface Heroe {
   readonly formadas: string[];
   readonly duelos: Map<string, number>;
   /** Inside a building, training: not on the field. */
+  /** The training it goes on with, one after another, whenever it is free (Berón 2026-12-27); told to do anything else, it is forgotten. */
+  cola: Formacion[];
   dentro?: { readonly edificio: number; readonly actividad: string; falta: number; readonly total: number };
 }
 
-export const nuevoHeroe = (id: string): Heroe => ({ id, experiencia: 0, formadas: [], duelos: new Map() });
+export const nuevoHeroe = (id: string): Heroe => ({ id, experiencia: 0, formadas: [], duelos: new Map(), cola: [] });
 
 /** The level that experience is worth. */
 export function nivelHeroe(experiencia: number): Nivel {
@@ -43,7 +51,7 @@ export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado):
   const a = actividad(id);
   if (!a || a.edificio !== tipo) return { ok: false, motivo: "edificio" };
   if (h.formadas.includes(id)) return { ok: false, motivo: "hecha" };
-  if (h.dentro) return { ok: false, motivo: "ocupado" };
+  if (h.dentro?.actividad === id || h.cola.some((c) => c.actividad === id)) return { ok: false, motivo: "ocupado" };
   if (grado < (a.grado ?? 1)) return { ok: false, motivo: "grado" };
   return { ok: true };
 }

@@ -42,10 +42,13 @@ const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
 const ABSORBE_S = 2.4;
 const GUARDIAN_ALTO = 13;
-/** How much bigger the hero is at each level: as the others at first; at the sixth it stands out among all, and still below a final boss. */
-const HEROE_TALLA = [0, 1, 1.12, 1.25, 1.42, 1.62, 1.9] as const;
+/**
+ * How many times bigger than at level 1 the hero stands at each (Berón 2026-12-27: «al llegar a niveles elevados deberían ser
+ * grandes y visibles»): as the others at first, as a master at the second, as a final boss at the fifth, over all at the sixth.
+ */
+const HEROE_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 8.3, 9.9, TALLA_UNIDAD.jefe, 14].map((m) => m / TALLA_UNIDAD.gente);
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
-const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel] : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
+const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel]! : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
 const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.8, 7, 4, 4][u.nivel]!);
 /** The masters with a figure of their own; the others wear their animal's alone. */
 /** How high over each level its energy bar goes (m). */
@@ -453,7 +456,7 @@ export class GuerraVista {
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
       { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, heroe: u.heroe?.id, receta },
-      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel] : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel]! : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
     );
   }
 
@@ -478,18 +481,20 @@ export class GuerraVista {
       this.catastrofe(u, s, dt);
       alto = 24;
     } else if (this.entero(u, s, lanza)) {
-      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : ALTO_BARRA[u.nivel]!;
-      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
+      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : ALTO_BARRA[u.nivel]!;
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
-      const k = HEROE_TALLA[u.nivel];
+      const k = HEROE_TALLA[u.nivel]!;
       this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
       // A gold ring round its side's: who the hero is, seen from up here.
-      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
-      alto = 4.6 * k;
+      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
+      alto = 3.7 * k + 0.9;
     } else if (u.nivel === 1 || u.heroe) {
-      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
-      this.gente.get(`${pose}-ropa`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, c);
-      this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
+      const k = u.heroe ? HEROE_TALLA[u.nivel]! : 1;
+      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y * k, u.z, u.yaw, k);
+      this.gente.get(`${pose}-ropa`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, c);
+      this.gente.get(`${pose}-gorro`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
+      if (u.heroe) alto = 3.7 * k + 0.9;
     } else {
       const ms = santuarioGuerra(s)!.maestros;
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);

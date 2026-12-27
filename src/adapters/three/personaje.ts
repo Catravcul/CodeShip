@@ -216,7 +216,9 @@ export async function peloDe(r: Receta): Promise<Cargado> {
   tinte.setRGB(tinte.r / GRIS_PELO.r, tinte.g / GRIS_PELO.g, tinte.b / GRIS_PELO.b);
   return (await cargarPartes(urlPelo(r.base, r.pelo))).map((p) => {
     const m = std(p).clone();
-    m.color.copy(tinte);
+    // (a painted lock is white under its picture; a plain one, the hair's grey)
+    if (m.map) m.color.copy(tinte);
+    else m.color.multiply(tinte);
     return { ...p, nombre: `pelo-${p.nombre}`, material: m };
   });
 }

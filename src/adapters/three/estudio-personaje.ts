@@ -64,22 +64,31 @@ export class EstudioPersonaje {
     while (this.pendiente && this.viva) {
       const r = this.pendiente;
       this.pendiente = undefined;
-      const clave = clavePiel(r);
-      const antes = this.piel;
-      const piel = antes?.clave === clave ? antes : { clave, mapa: pielDe(r) };
-      const partes = await partesDe(r, piel.mapa);
-      const nuevo = montarPartes("propio", partes, this.figura.articulaciones);
-      const viejo = this.modelo;
-      this.piel = piel;
-      this.modelo = nuevo;
-      this.receta = r;
-      if (viejo) this.suelta(viejo);
-      if (antes && antes !== piel) void antes.mapa.then((m) => m.dispose());
-      if (!this.viva) return void (this.suelta(nuevo), void piel.mapa.then((m) => m.dispose()));
-      this.figura.root.add(nuevo);
-      this.caja.scale.setScalar(escalaDe(r));
-      this.dibuja();
+      try {
+        await this.pon(r);
+      } catch (err) {
+        // One that fails does not take with it what was chosen meanwhile.
+        if (!this.pendiente) throw err;
+      }
     }
+  }
+
+  private async pon(r: Receta): Promise<void> {
+    const clave = clavePiel(r);
+    const antes = this.piel;
+    const piel = antes?.clave === clave ? antes : { clave, mapa: pielDe(r) };
+    const partes = await partesDe(r, piel.mapa);
+    const nuevo = montarPartes("propio", partes, this.figura.articulaciones);
+    const viejo = this.modelo;
+    this.piel = piel;
+    this.modelo = nuevo;
+    this.receta = r;
+    if (viejo) this.suelta(viejo);
+    if (antes && antes !== piel) void antes.mapa.then((m) => m.dispose());
+    if (!this.viva) return void (this.suelta(nuevo), void piel.mapa.then((m) => m.dispose()));
+    this.figura.root.add(nuevo);
+    this.caja.scale.setScalar(escalaDe(r));
+    this.dibuja();
   }
 
   /** The head's geometry and every material are this one's own; clothes, eyes and hair are shared with whoever wears them next. */

@@ -34,6 +34,8 @@ export class CreadorPersonaje {
   private hoja: Hoja = "cuerpo";
   private receta: Receta = normaliza(undefined);
   private id = "";
+  /** Changes each time somebody else is brought to the table. */
+  private mesa = 0;
   /** Changed since it was last kept. */
   private tocado = false;
   /** Waiting for a second tap to delete this one. */
@@ -78,14 +80,20 @@ export class CreadorPersonaje {
 
   open(): void {
     this.el.classList.remove("hidden");
-    this.estudio ??= new EstudioPersonaje(this.el.querySelector("canvas")!);
+    this.di("");
+    try {
+      this.estudio ??= new EstudioPersonaje(this.el.querySelector("canvas")!);
+    } catch (err) {
+      console.warn("creador-personaje:", err);
+      this.di("Este navegador no puede mostrar la vista en 3D.");
+    }
     const l = personajesGuardados();
     this.carga(l.find((p) => p.id === this.id) ?? l[0]);
   }
 
   hide(): void {
-    if (!this.estudio) return;
     this.el.classList.add("hidden");
+    if (!this.estudio) return;
     this.estudio.dispose();
     this.estudio = undefined;
     // A canvas whose context was let go does not give another.
@@ -95,6 +103,7 @@ export class CreadorPersonaje {
 
   /** One of the kept ones, or somebody new. */
   private carga(p?: PersonajeGuardado): void {
+    this.mesa++;
     this.id = p?.id ?? "";
     this.receta = p?.receta ?? alAzar(Math.random);
     this.nombre.value = p?.nombre ?? "";
@@ -176,15 +185,21 @@ export class CreadorPersonaje {
     const e = this.estudio;
     if (!e) return;
     this.guardar.disabled = true;
-    // Their picture is of what is being kept, not of what was on screen a moment ago.
-    const cara = await e.viste(this.receta).then(() => e.foto(), () => undefined);
-    if (this.estudio !== e) return;
+    // Whoever is on the table now: another may be picked while the pieces come.
+    const { receta, mesa } = this;
+    const nombre = this.nombre.value;
     const id = this.id || idLibre(personajesGuardados());
-    if (!guardaPersonaje({ id, nombre: this.nombre.value, receta: this.receta, ...(cara ? { cara } : {}) })) {
+    // Their picture is of what is being kept, not of what was on screen a moment ago.
+    const cara = await e.viste(receta).then(() => (this.receta === receta && this.estudio === e ? e.foto() : undefined), () => undefined);
+    if (!guardaPersonaje({ id, nombre, receta, ...(cara ? { cara } : {}) })) {
       this.pie();
       return this.di("No se ha podido guardar en este navegador.");
     }
+    // Somebody else is on the table now: the one asked for is kept, and that is all.
+    if (this.mesa !== mesa) return this.pie();
     this.id = id;
+    // Changed while it was being kept: those changes are still to be kept.
+    if (this.receta !== receta || this.nombre.value !== nombre) return this.pie();
     this.nombre.value = personajesGuardados().find((p) => p.id === id)?.nombre ?? this.nombre.value;
     this.tocado = this.borrando = false;
     this.pie();

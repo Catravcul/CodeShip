@@ -68,7 +68,12 @@ const DIEDRO_MODELO = 0.14;
 let carga: Promise<GLTF> | undefined;
 /** The model, fetched once. */
 function cargar(): Promise<GLTF> {
-  return (carga ??= new GLTFLoader().loadAsync(MODELO_DRAGON_SABANA));
+  if (!carga) {
+    carga = new GLTFLoader().loadAsync(MODELO_DRAGON_SABANA);
+    // One that failed is asked for again the next time.
+    carga.catch(() => (carga = undefined));
+  }
+  return carga;
 }
 
 interface Hueso {

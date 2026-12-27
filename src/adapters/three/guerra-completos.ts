@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
+import { vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
+import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import type { Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { ROPA_OFICIO, type BaseCuerpo } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
@@ -80,7 +83,9 @@ class Fotogramas {
       this.mallas.push(malla);
       this.root.add(malla);
     };
-    for (let i = 0; i < Fotogramas.PASOS; i++) marca("andar", (i / Fotogramas.PASOS) * PASO_ANIMAL_S);
+    // One whole round of its walk, so that the last frame leads to the first.
+    const vuelta = vueltaDe(m, "andar");
+    for (let i = 0; i < Fotogramas.PASOS; i++) marca("andar", (i / Fotogramas.PASOS) * vuelta);
     marca("calma", 0);
     marca("alerta", 0.6);
     f.dispose();
@@ -104,8 +109,6 @@ class Fotogramas {
     for (const m of this.mallas) m.geometry.dispose(), m.dispose();
   }
 }
-/** One round of an animal's walk in its own gestures (s). */
-const PASO_ANIMAL_S = 1;
 
 /** A body with a life of its own (a dragon, a Wendigo of bones): one object for each unit. */
 interface Cuerpo {
@@ -115,24 +118,31 @@ interface Cuerpo {
   readonly listo: Promise<void>;
   mueve(t: number, dt: number, gesto: Gesto): void;
 }
+/** A guardian's clock kept to its round: in a war it does not go to rest, however long it lasts. */
+const enRonda = (r: RondaDragon, t: number): number => r.transicionS + (t % (r.rondaS - 2 * r.transicionS));
+/** A Wendigo of the war goes on foot, at its hero's stride, and where its unit is. */
+const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
+const A_PIE = { vueloM: 0, zancadaS: ZANCADA_HEROE_S } as const;
 /** How each model of `santuarios-guerra.ts` is made whole: with bones of its own, or on the game's joints (a person's file). */
 const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
   dragon: () => {
     const d = new DragonSabana(rondaDragonSabMap());
-    return { root: d.root, eje: d.root, listo: d.listo, mueve: (t) => d.update(t) };
+    return { root: d.root, eje: d.root, listo: d.listo, mueve: (t) => d.update(enRonda(d.ronda, t)) };
   },
   "dragon-hielo": () => {
-    const d = new DragonHieloVista(rondaDragonPolo());
+    const ronda = rondaDragonPolo();
+    const d = new DragonHieloVista(ronda);
     // Over the war it flies: its floe stays in the pole.
     d.tempano.visible = false;
-    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(t) };
+    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(enRonda(ronda, t)) };
   },
-  wendigo: () => unWendigo(new Wendigo(1, undefined, () => ({ x: 0, z: 0, rumbo: 0 }))),
-  "wendigo-ella": () => unWendigo(new Wendigo(1, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), undefined, CUERPO_ELLA)),
+  wendigo: () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE)),
+  "wendigo-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_ELLA)),
 };
 const EN_PERSONA: Readonly<Record<string, PersonaModelada>> = { "wendigo-sabana": "sabanahombrelibre", "wendigo-sabana-ella": "sabanamujerlibre" };
 
 function unWendigo(w: Wendigo): Cuerpo {
+  w.enTierra = true;
   return {
     root: w.root,
     eje: w.root,
@@ -144,7 +154,7 @@ function unWendigo(w: Wendigo): Cuerpo {
   };
 }
 
-interface Unico { readonly c: Cuerpo; readonly caja: THREE.Group; readonly k: number; visto: boolean }
+interface Unico { readonly c: Cuerpo; readonly caja: THREE.Group; readonly k: number; readonly materiales: readonly THREE.Material[]; visto: boolean }
 type Grupo = Multitud | Fotogramas;
 
 export class Completos {
@@ -214,9 +224,14 @@ export class Completos {
   /** Those who are no longer in the match leave their body. */
   olvida(vivos: (id: number) => boolean): void {
     for (const [id, u] of this.unicos) if (!vivos(id)) {
-      if (typeof u === "object") u.caja.removeFromParent();
+      if (typeof u === "object") this.despide(u);
       this.unicos.delete(id);
     }
+  }
+
+  private despide(u: Unico): void {
+    u.caja.removeFromParent();
+    for (const m of u.materiales) m.dispose();
   }
 
   /** People of the first level: a face of their sanctuary's, its hair and the clothes of their trade, each drawn with those who share it. */
@@ -304,7 +319,18 @@ export class Completos {
     if (!q) {
       const haz = CUERPOS[modelo];
       this.unicos.set(u.id, (q = haz ? "viene" : "no"));
-      if (haz) void this.nace(u, haz()).then((x) => this.viva && this.unicos.has(u.id) && (this.unicos.set(u.id, x), this.root.add(x.caja)));
+      if (haz)
+        this.nace(u, haz()).then(
+          (x) => {
+            if (!this.viva || !this.unicos.has(u.id)) return this.despide(x);
+            this.unicos.set(u.id, x);
+            this.root.add(x.caja);
+          },
+          (err: unknown) => {
+            if (this.unicos.has(u.id)) this.unicos.set(u.id, "no");
+            console.warn("guerra-completos:", modelo, err);
+          },
+        );
     }
     if (typeof q !== "object") return false;
     if (!this.seVe(d, u.nivel === 4 ? TALLA_UNIDAD.guardianAncho : TALLA_UNIDAD.jefe)) return true;
@@ -314,9 +340,7 @@ export class Completos {
     const { eje } = q.c;
     eje.updateMatrix();
     const inv = new THREE.Matrix4().compose(eje.position, eje.quaternion, _s.set(1, 1, 1)).invert();
-    // A Wendigo's flight stays: it lifts it off the ground.
-    const vuela = u.nivel === 5 ? eje.position.y : 0;
-    q.caja.matrix.compose(_v.set(d.x, d.y + vuela * q.k, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(q.k * d.k)).multiply(inv);
+    q.caja.matrix.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(q.k * d.k)).multiply(inv);
     q.caja.matrixWorldNeedsUpdate = true;
     this.cuenta.unidades++;
     this.cuenta.triangulos += q.caja.userData.triangulos as number;
@@ -329,6 +353,8 @@ export class Completos {
     // (not `updateWorldMatrix`: a skinned mesh only follows its place through this one)
     c.root.updateMatrixWorld(true);
     const b = new THREE.Box3().setFromObject(c.eje, true);
+    // Its model did not come (they say so only in the console): the light one stays.
+    if (b.isEmpty()) throw new Error("sin modelo");
     const t = b.getSize(_v);
     const k = u.nivel === 4 ? TALLA_UNIDAD.guardianAncho / Math.max(t.x, t.z) : TALLA_UNIDAD.jefe / t.y;
     const caja = new THREE.Group();
@@ -336,13 +362,16 @@ export class Completos {
     caja.add(c.root);
     let triangulos = 0;
     const vistos = new Map<THREE.Material, THREE.Material>();
+    const materiales: THREE.Material[] = [];
     const suyo = (m: THREE.Material): THREE.Material => {
       let n = vistos.get(m);
       if (!n) {
-        // Those with a shader of their own (the clouds, the ice) keep it, and shine through the fog as they do.
-        n = m.onBeforeCompile === THREE.Material.prototype.onBeforeCompile && !(m as THREE.ShaderMaterial).isShaderMaterial ? m : undefined;
-        if (n) this.viste(n);
-        vistos.set(m, (n ??= m));
+        // A copy: the sanctuaries' own scenes share theirs, and this war's fog must not stay on them. Those with a shader
+        // of their own (the clouds, the ice) keep it, and shine through the fog as they do.
+        const suya = m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || (m as THREE.ShaderMaterial).isShaderMaterial;
+        n = suya ? m : m.clone();
+        if (!suya) this.viste(n), materiales.push(n);
+        vistos.set(m, n);
       }
       return n;
     };
@@ -356,7 +385,7 @@ export class Completos {
       m.material = Array.isArray(m.material) ? m.material.map(suyo) : suyo(m.material);
     });
     caja.userData.triangulos = triangulos;
-    return { c, caja, k, visto: false };
+    return { c, caja, k, materiales, visto: false };
   }
 
   /** Whether nothing asked for is still on its way (for the live checks). */
@@ -367,6 +396,7 @@ export class Completos {
   dispose(): void {
     this.viva = false;
     for (const g of this.grupos.values()) if (typeof g === "object") g.dispose();
+    for (const u of this.unicos.values()) if (typeof u === "object") this.despide(u);
     this.grupos.clear();
     this.unicos.clear();
     this.root.removeFromParent();

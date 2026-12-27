@@ -284,6 +284,10 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
 
 - **Simplificar el edificio real no sirve para la guerra**: a 15 000 triángulos sale a jirones. Un modelo propio hecho
   desde la lámina RTS, con piezas grandes, se lee mejor con los mismos triángulos (`rts_edificios.py`).
+- La luz de la guerra es cálida y su rebote, marrón: un blanco de lámina se pinta más frío y claro (`0xEEF2FC`), y lo que mira
+  hacia abajo, azulado, o sale beis y sucio (`rts_polo.py`).
+- Cristal sin transparencia: solo los paños que brillan y los marcos, con las plantas dentro a la vista; todo cerrado parece una piedra gris.
+- Lo que ha de tomar el color del bando va en su malla (`<id>-tela`) y `encaja` la pone con el molde del edificio, no con el suyo.
 - **La luz de la guerra es fuerte y aclara todo**: un color claro se va a blanco y un negro `0x1F1E28` sale gris morado.
   Los colores van más oscuros y saturados de lo que pide la lámina; el negro, casi cero (`0x050508`); el agua que brilla,
   azul medio (`0x0590D6`), no celeste.

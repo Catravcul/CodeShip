@@ -174,6 +174,9 @@ const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
 
+/** The cloth of a light model's banners, to be painted in its side's colour (`<id>-tela`, rts_polo.py), if it has any. */
+export const tela = async (id: string): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-tela`);
+
 /** A light model's meshes, by their names. */
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
   let c = cargas.get(id);
@@ -194,10 +197,10 @@ function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> 
 }
 
 /** Centres a geometry on its ground and fits it: `ancho` its larger side seen from above, `alto` at most (or its height, alone). */
-export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; readonly alto?: number }, suelo = true): THREE.BufferGeometry {
+export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; readonly alto?: number }, suelo = true, molde = g0): THREE.BufferGeometry {
   const g = g0.clone();
-  g.computeBoundingBox();
-  const b = g.boundingBox!;
+  molde.computeBoundingBox();
+  const b = molde.boundingBox!;
   const t = b.getSize(new THREE.Vector3());
   const k = a.ancho ? a.ancho / Math.max(t.x, t.z) : a.alto! / t.y;
   const ky = a.ancho && a.alto ? Math.min(k, a.alto / t.y) : k;

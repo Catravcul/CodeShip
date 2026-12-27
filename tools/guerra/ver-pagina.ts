@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { ligero, materialGuerra } from "../../src/adapters/three/guerra-modelos";
+import { ligero, materialGuerra, tela } from "../../src/adapters/three/guerra-modelos";
+import { MINI_PROPIO, MinisGuerra } from "../../src/adapters/three/solar-guerra";
 
 /** One look at a model: the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
 export interface Vista { readonly giro: number; readonly grados: number; readonly w: number; readonly h: number; readonly fondo?: number }
@@ -15,6 +16,19 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   g.computeBoundingBox();
   const caja = g.boundingBox!;
   s.add(sol, new THREE.Mesh(g, materialGuerra()));
+  const paño = await tela(id);
+  if (paño) {
+    const m = materialGuerra();
+    m.color.set(0x0f4a86); // the plates' blue; in the war, its side's
+    s.add(new THREE.Mesh(paño, m));
+  }
+  if (MINI_PROPIO[id]) {
+    const minis = new MinisGuerra(1);
+    minis.propio(1.2, 0, id, 0, 0, 0, 1);
+    minis.acaba();
+    s.add(minis.mesh, minis.estelas);
+    caja.expandByPoint(new THREE.Vector3(0, MINI_PROPIO[id].y + 5, 0)); // its Commander, over the dome
+  }
   const centro = caja.getCenter(new THREE.Vector3());
   const pos = g.attributes.position!;
   const fuera: string[] = [];
@@ -34,6 +48,7 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
       q.fromBufferAttribute(pos, i).applyMatrix4(c.matrixWorldInverse);
       caben.expandByPoint(new THREE.Vector2(q.x, q.y));
     }
+    if (MINI_PROPIO[id]) caben.expandByPoint(new THREE.Vector2(caben.getCenter(new THREE.Vector2()).x, new THREE.Vector3(0, MINI_PROPIO[id].y + 4, 0).applyMatrix4(c.matrixWorldInverse).y));
     const t = caben.getSize(new THREE.Vector2());
     const m = caben.getCenter(new THREE.Vector2());
     const k = Math.max(t.x / v.w, t.y / v.h) * 1.04;

@@ -68,14 +68,57 @@ const _e = new THREE.Euler();
 const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 
+/**
+ * The small Commander of its own that a building has in its plate («Mini Comandante Solar: energía principal», Berón
+ * 2026-12-27), by its light model, in that model's metres: how high it flies, how far from the middle (0: at rest on
+ * the dome) and how long it is. Only how the building looks: the energy is still the colossal's (`rinde`).
+ */
+export const MINI_PROPIO: Readonly<Record<string, { readonly y: number; readonly r: number; readonly largo: number }>> = {
+  "polo-rts-ciencias": { y: 87.5, r: 0, largo: 24 },
+  "polo-rts-cultivo": { y: 86, r: 17, largo: 18 },
+  "polo-rts-convivencia": { y: 86, r: 17, largo: 18 },
+};
+/** The aurora a mini leaves behind: a band 1 of radius that fades round `ESTELA_RAD`, from pink to green. */
+const ESTELA_RAD = 2.9;
+function estela(): THREE.BufferGeometry {
+  const n = 22;
+  const g = new THREE.BufferGeometry();
+  const p: number[] = [];
+  const c: number[] = [];
+  const f: number[] = [];
+  const k = new THREE.Color();
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const a = -t * ESTELA_RAD;
+    const ancho = 0.05 + 0.24 * Math.sin(Math.PI * Math.min(1, 0.15 + t * 0.7));
+    [-1, 0, 1].forEach((s) => {
+      p.push(Math.sin(a) * (1 + s * ancho * 0.5), s * ancho * 0.7 + t * 0.2, Math.cos(a) * (1 + s * ancho * 0.5));
+      k.setRGB(...arcoiris(1 - (0.15 + 0.6 * t + s * 0.12)), THREE.SRGBColorSpace);
+      c.push(k.r, k.g, k.b, (s ? 0 : 0.95) * Math.min(1, t * 5) * (1 - t) ** 0.7);
+    });
+    if (i < n) for (const s of [0, 1]) f.push(i * 3 + s, i * 3 + s + 1, i * 3 + s + 3, i * 3 + s + 1, i * 3 + s + 4, i * 3 + s + 3);
+  }
+  g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(c, 4));
+  g.setIndex(f);
+  return g;
+}
+
 /** The minis of the sides whose colossal stands: `ronda` for each building seen, then `acaba`. */
 export class MinisGuerra {
   readonly mesh: THREE.InstancedMesh;
   private readonly uT = { value: 0 };
   private readonly fase: THREE.InstancedBufferAttribute;
   private n = 0;
+  /** The auroras of the buildings' own minis. */
+  readonly estelas: THREE.InstancedMesh;
+  private ne = 0;
 
   constructor(private readonly cap = 64) {
+    this.estelas = new THREE.InstancedMesh(estela(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), cap);
+    this.estelas.name = "auroras-solares";
+    this.estelas.frustumCulled = false;
+    this.estelas.count = 0;
     const g = krill(false);
     this.fase = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
     g.setAttribute("aFase", this.fase);
@@ -108,13 +151,39 @@ export class MinisGuerra {
       this.mesh.setMatrixAt(this.n++, _m.compose(_v.set(x + Math.sin(a) * r, y + 1.8 * Math.sin(t * 0.8 + id + i * 1.7), z + Math.cos(a) * r), _q, _s.setScalar(largoM)));
     }
   }
+  /** The mini of its own of a building that stands at (x, y, z), its model drawn `escala` its size (`MINI_PROPIO`). */
+  propio(t: number, id: number, modelo: string, x: number, y: number, z: number, escala: number): void {
+    const m = MINI_PROPIO[modelo];
+    if (!m || this.n >= this.cap) return;
+    this.uT.value = t;
+    // (at rest it only sways, seen from its side)
+    const a = m.r ? id * 1.7 + t * 0.35 : Math.PI / 2 + 0.25 * Math.sin(t * 0.3 + id);
+    const r = m.r * escala;
+    const h = y + (m.y + 0.6 * Math.sin(t * 0.8 + id)) * escala;
+    _q.setFromEuler(_e.set(0, m.r ? a + Math.PI / 2 : a, 0));
+    this.fase.setX(this.n, (id * 0.618) % 1);
+    this.mesh.setMatrixAt(this.n++, _m.compose(_v.set(x + Math.sin(a) * r, h, z + Math.cos(a) * r), _q, _s.setScalar(m.largo * escala)));
+    // Its aurora: round the crown behind the one that flies, trailing from the tail of the one at rest.
+    const re = m.r ? r : m.largo * 0.55 * escala;
+    const ae = m.r ? a - (m.largo * 0.35) / m.r : a - Math.PI / 2 + 0.3;
+    const lejos = m.r ? 0 : m.largo * 0.3 * escala;
+    _q.setFromEuler(_e.set(0, ae, 0));
+    this.estelas.setMatrixAt(this.ne++, _m.compose(_v.set(x - Math.sin(a) * lejos, h, z - Math.cos(a) * lejos - (m.r ? 0 : re)), _q, _s.setScalar(re)));
+  }
   acaba(): void {
+    this.estelas.count = this.ne;
+    this.estelas.visible = this.ne > 0;
+    this.estelas.instanceMatrix.needsUpdate = true;
+    this.ne = 0;
     this.mesh.count = this.n;
     this.mesh.visible = this.n > 0;
     this.mesh.instanceMatrix.needsUpdate = this.fase.needsUpdate = true;
     this.n = 0;
   }
   dispose(): void {
+    this.estelas.geometry.dispose();
+    (this.estelas.material as THREE.Material).dispose();
+    this.estelas.dispose();
     this.mesh.geometry.dispose();
     (this.mesh.material as THREE.Material).dispose();
     this.mesh.dispose();

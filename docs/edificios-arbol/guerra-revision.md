@@ -1,4 +1,4 @@
-# Edificios de guerra (SAB-001…006, BIO-001 y su mini, y los del Polo): revisión contra las láminas RTS
+# Edificios de guerra (SAB-001…006, BIO-001 y su mini, los del Polo y los del abismo): revisión contra las láminas RTS
 
 Bucle de Berón (2026-12-27: «bucles de revisión y arreglo con iteración ilimitada»): modelar, pintar el modelo con la luz
 de la guerra desde el mismo lado que cada vista de la lámina, lista completa de diferencias, arreglar, repetir.
@@ -12,6 +12,9 @@ de la guerra desde el mismo lado que cada vista de la lámina, lista completa de
 edificio. Las vistas de cada lámina (su celda, el giro y la altura de la cámara) están en su tabla `VISTAS`.
 
 ## Vueltas y lo que aún difiere
+
+**A propósito**: los de la Sabana van sobre troncos más largos que en su lámina (`ELEVA`; [macrocosmos.md](../design/macrocosmos.md) §5.2b).
+Para compararlos con ella, hazlos antes sin esa tabla.
 
 Lo que no puede igualarse: las láminas son pintura con miles de hojas, corteza y brillo; el modelo va en color por vértice,
 sin texturas ni transparencia, para dibujar muchos a la vez. Se igualan silueta, alturas, piezas y colores.
@@ -59,6 +62,28 @@ carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los pí
   de dibujo por fotograma, frente a 472 000 y 102 en la misma escena de la Sabana.
 
 El taller del Polo no tiene lámina: sigue siendo `polo-produccion`, el de su escenario simplificado.
+
+## Abismo: el colosal y los edificios del fondo marino (carpeta `cast-love/water/abism` de Berón, 2026-12-27)
+
+Las funciones están en `tools/blender/rts_abismo.py`. Para comparar: `python3 tools/guerra/comparar.py <carpeta abism> <salida>
+abismo-comandante abismo-maestro abismo-cultivo`.
+
+| Modelo | De dónde sale | Aún difiere de su lámina |
+|---|---|---|
+| `abismo-comandante` | Sus tres láminas (cuerpo v02, esfera y tejido, raíces y núcleo) | La cúpula es más alta y las raíces mucho más cortas; el cuerpo es simétrico por delante y por detrás (de perfil, la lámina lo inclina); de lejos, la red de la esfera tapa algo la corona. |
+| `abismo-maestro` | Lámina v02 | Más alto y estrecho (medidas comunes); **sin apoyos en la roca**: el dossier los da por fallo, y ahora son zarcillos que acaban libres. El escudo y las telas son nuestros: la lámina no los trae. |
+| `abismo-cultivo` | Lámina v02 | Las trece salas van apiladas en tres alturas en vez de en dos anillos anchos; las telas toman el color del bando, no el lila. |
+| `abismo-residencias` | Dossier v0.2 (su boceto v01 está superado) | Racimo de quince casas con su concha y la sala común en medio. |
+| `abismo-ciencias` | Dossier y boceto v01 | Esponja mineral con poros abiertos, burbuja de observación y corona de miradores. |
+| `abismo-convivencia` | Dossier y boceto v01 | Concha abierta en torno a un vacío de agua, con su foro y cuatro burbujas. |
+| `abismo-entrenamiento` | **Propuesta nuestra**: no hay dossier | Ring en su burbuja entre garras, anillo de corriente para nadar y sala de fuerza. |
+| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante; ninguna escena lo usa todavía. |
+
+- **Entre plantillas que no concuerdan vale la más nueva**: la lámina del Comandante del Fuego Abisal (v02) sobre el boceto del
+  Comandante Abisal (v01), y los dossiers (sin tocar el lecho) sobre los apoyos de la lámina del Maestro.
+- **Flotan dentro del propio modelo**: y = 0 es el suelo, y debajo del edificio solo hay agua y burbujas. Solo el colosal lo toca.
+- **Proporción** (alto entre ancho): de 1 a 1,4 los edificios, y de 0,9 a 1,3 el Maestro y el colosal; `abismo-modelos.test.ts` la mide.
+- Cuando lleguen las láminas de residencias, ciencias, convivencia o entrenamiento, se rehace su función y su fila de `VISTAS`.
 
 ## Lo aprendido
 

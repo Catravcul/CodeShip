@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { materialVidrio } from "./guerra-modelos";
 
 /**
  * THE BLACK HOLE THAT TAKES A BUILDING (Berón 2026-12-27: «debería ser pequeño como un punto… y lo impactante es la
@@ -25,6 +26,8 @@ interface Hoyo {
   readonly uniforms: { readonly hoyoK: { value: number }; readonly hoyoY: { value: number }; readonly hoyoLejos: { value: number } };
   readonly root: THREE.Group;
   readonly edificio: THREE.Mesh;
+  /** Its panes, if it has any: they fall with it. */
+  readonly vidrio: THREE.Mesh;
   readonly migas: THREE.Mesh;
   readonly punto: THREE.Sprite;
   r: number;
@@ -36,8 +39,7 @@ const LUZ = new THREE.Color(0xfff2c0);
 const ASCUA = new THREE.Color(0xffa040);
 
 /** The building's own look (guerra-modelos.ts `materialGuerra`), its corners falling into the dot. */
-function material(u: Hoyo["uniforms"]): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+function material<M extends THREE.Material>(m: M, u: Hoyo["uniforms"]): M {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader
@@ -125,12 +127,12 @@ export class AgujerosGuerra {
   constructor() {
     this.root.name = "agujeros-guerra";
     // One already at its end, for the first frame to make the shader ready: the first building to fall does not stop the game.
-    this.traga(this.suelo, { x: 0, z: 0, r: 0.01, crece: 1, sube: 1 });
+    this.traga(this.suelo, { x: 0, z: 0, r: 0.01, crece: 1, sube: 1 }, this.suelo);
     this.activos[0]!.t = TRAGA_S;
   }
 
-  /** The building `g` (of radius `r`, drawn `crece` times as big and `sube` as tall) starts being swallowed. */
-  traga(g: THREE.BufferGeometry, e: { readonly x: number; readonly z: number; readonly r: number; readonly crece: number; readonly sube: number; readonly y?: number }): void {
+  /** The building `g` (of radius `r`, drawn `crece` times as big and `sube` as tall), with its panes `vidrio`, starts being swallowed. */
+  traga(g: THREE.BufferGeometry, e: { readonly x: number; readonly z: number; readonly r: number; readonly crece: number; readonly sube: number; readonly y?: number }, vidrio?: THREE.BufferGeometry): void {
     const h = this.libres.pop() ?? this.nuevo();
     g.computeBoundingBox();
     const b = g.boundingBox!;
@@ -139,6 +141,9 @@ export class AgujerosGuerra {
     const y = b.max.y * e.crece * e.sube + SOBRE_M;
     h.edificio.geometry = g;
     h.edificio.scale.set(e.crece, e.crece * e.sube, e.crece);
+    h.vidrio.visible = !!vidrio;
+    if (vidrio) h.vidrio.geometry = vidrio;
+    h.vidrio.scale.copy(h.edificio.scale);
     h.migas.scale.setScalar(e.r);
     h.punto.position.y = y;
     h.uniforms.hoyoY.value = y;
@@ -153,15 +158,16 @@ export class AgujerosGuerra {
 
   private nuevo(): Hoyo {
     const uniforms = { hoyoK: { value: 0 }, hoyoY: { value: 1 }, hoyoLejos: { value: 1 } };
-    const m = material(uniforms);
+    const m = material(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }), uniforms);
     const edificio = new THREE.Mesh(this.suelo, m);
+    const vidrio = new THREE.Mesh(this.suelo, material(materialVidrio(), uniforms));
     const suelo = new THREE.Mesh(this.suelo, m);
     // (always seen, even with the building in front)
     const punto = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, depthTest: false, transparent: true, fog: false }));
     punto.renderOrder = 7;
-    const root = new THREE.Group().add(edificio, suelo, punto);
+    const root = new THREE.Group().add(edificio, vidrio, suelo, punto);
     root.traverse((o) => (o.frustumCulled = false));
-    return { uniforms, root, edificio, migas: suelo, punto, r: 1, t: 0 };
+    return { uniforms, root, edificio, vidrio, migas: suelo, punto, r: 1, t: 0 };
   }
 
   frame(dt: number, onda: Onda): void {
@@ -185,7 +191,7 @@ export class AgujerosGuerra {
   }
 
   dispose(): void {
-    for (const h of [...this.activos, ...this.libres]) (h.edificio.material as THREE.Material).dispose(), h.punto.material.dispose();
+    for (const h of [...this.activos, ...this.libres]) (h.edificio.material as THREE.Material).dispose(), (h.vidrio.material as THREE.Material).dispose(), h.punto.material.dispose();
     this.suelo.dispose();
     this.tex.dispose();
   }

@@ -456,11 +456,12 @@ class Malla:
             k[i] = 1 - s[i] * fuerza * (1 - visto[key]) ** 1.15
         return v, f, np.clip(c * k[:, None], 0, 1)
 
-    tela = None  # another Malla, written apart as «<name>-tela»: the cloth that takes its side's colour in the war
+    # Other Mallas, written apart as «<name>-tela» and «<name>-vidrio»: the cloth that takes its side's colour in the war, and the glass one sees through.
+    tela = vidrio = None
 
     def guarda(self, ruta, nombre):
-        """One mesh (two with its `tela`, which goes first), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
-        partes = ([(f"{nombre}-tela", self.tela.cocida(rayos=8))] if self.tela and self.tela.n else []) + [(nombre, self.cocida())]
+        """One mesh (after its `tela` and its `vidrio`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
+        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio)) if m and m.n] + [(nombre, self.cocida())]
         trozos, vistas, accesos, o, total = [], [], [], 0, 0
         for v, f, c in (q for _, q in partes):
             a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)

@@ -1,13 +1,19 @@
 import * as THREE from "three";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
-import { radioDe, solaresDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { FaunaCampo } from "@modules/macrocosmos/domain/fauna-campo";
+import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
+import { radioDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra } from "./guerra-campo";
-import { POSES_GENTE, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { NieblaVista } from "./guerra-niebla";
+import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
- * for all the buildings of a kind, one for all the people of a kind in a pose. It decides nothing.
+ * for all the buildings of a kind, one for all the people of a kind in a pose. It decides nothing. It draws what ONE side
+ * (`yo`) knows: whoever it sees now, and the rivals' buildings as it last saw them (domain/niebla.ts).
  */
 export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
   constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b,
@@ -63,6 +69,10 @@ class Tanda {
 export class GuerraVista {
   readonly escena = new THREE.Scene();
   readonly campo: CampoGuerra;
+  readonly fauna: FaunaCampo;
+  private readonly niebla: NieblaVista;
+  private readonly manadas = new Map<string, Tanda>();
+  private readonly comandantes: Tanda;
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
   readonly listo: Promise<void>;
   /** The plots to choose from while one builds (side's plots; empty: none shown). */
@@ -94,12 +104,20 @@ export class GuerraVista {
   constructor(
     private readonly p: Partida,
     colores: readonly string[],
+    private readonly yo = 0,
   ) {
     this.colores = colores.map((c) => new THREE.Color(c));
-    this.campo = new CampoGuerra(p.bandos, p.radio);
+    const santuarios = p.bandos.map((b) => b.santuario);
+    this.niebla = new NieblaVista(p.niebla, yo);
+    this.niebla.viste(this.mat);
+    this.niebla.viste(this.matObra);
+    this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
-    this.escena.background = this.campo.niebla;
-    this.escena.fog = new THREE.Fog(this.campo.niebla, 220, 620);
+    this.escena.background = this.campo.fondo;
+    this.escena.fog = new THREE.Fog(this.campo.fondo, 330, 760);
+    this.fauna = new FaunaCampo(p.terreno, santuarios);
+    for (const a of this.fauna.animales) if (!this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
+    this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
     const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
     sol.position.set(-60, 120, 50);
@@ -112,7 +130,7 @@ export class GuerraVista {
     this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
-    this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55 }), 24));
+    this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh);
@@ -122,6 +140,10 @@ export class GuerraVista {
       this.gente.set(`${pose}-cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
       this.gente.set(`${pose}-ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
       this.gente.set(`${pose}-gorro`, this.nueva(new Tanda(g.gorro, this.mat, CAP_GENTE, true)));
+    }
+    if (COMANDANTE.modelo) {
+      const id = COMANDANTE.modelo;
+      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { alto: COMANDANTE.altoM })), (err: unknown) => console.warn("guerra:", id, err));
     }
     // The models that exist, meanwhile, one made here; each side's people of more power.
     const pedidos: Promise<unknown>[] = [];
@@ -172,6 +194,9 @@ export class GuerraVista {
   /** What just happened, as light: spells flying, buildings into their black hole. */
   sucede(ss: readonly Suceso[]): void {
     for (const s of ss) {
+      // Nothing is told of what happens in the dark.
+      const [x, z] = s.tipo === "hechizo" ? s.a : "x" in s ? [s.x, s.z] : [0, 0];
+      if (!this.veo(x, z) && !(s.tipo === "hechizo" && this.veo(...s.de))) continue;
       if (s.tipo === "hechizo") {
         if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando]!, r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", t: 0 });
       } else if (s.tipo === "absorbido") {
@@ -187,7 +212,19 @@ export class GuerraVista {
     }
   }
 
-  private emblema(e: EdificioGuerra): THREE.Sprite {
+  private veo(x: number, z: number): boolean {
+    return this.p.niebla.ve(this.yo, x, z);
+  }
+
+  /** The buildings this side knows of: its own, those in sight, and those it remembers. */
+  private sabidos(): readonly (Recuerdo & { readonly recuerdo?: boolean })[] {
+    return [
+      ...this.p.edificios.filter((e) => e.bando === this.yo || this.veo(e.x, e.z)),
+      ...[...this.p.niebla.recuerdos[this.yo]!.values()].filter((e) => !this.veo(e.x, e.z)).map((e) => ({ ...e, recuerdo: true })),
+    ];
+  }
+
+  private emblema(e: Recuerdo): THREE.Sprite {
     const k = `${e.tipo}|${e.bando}`;
     let tex = this.texturas.get(k);
     if (!tex) {
@@ -221,9 +258,10 @@ export class GuerraVista {
   frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number): void {
     this.t += dt;
     this.campo.frame(this.t);
+    this.niebla.frame(dt);
     const { p } = this;
     const vistos = new Set<number>();
-    for (const e of p.edificios) {
+    for (const e of this.sabidos()) {
       vistos.add(e.id);
       const b = p.bandos[e.bando]!;
       const k = `${b.santuario}|${e.tipo}`;
@@ -238,24 +276,39 @@ export class GuerraVista {
       let s = this.emblemas.get(e.id);
       if (!s) this.emblemas.set(e.id, (s = this.emblema(e)));
       s.position.set(e.x, alto, e.z);
-      s.material.opacity = b.fuera ? 0.25 : 1;
+      s.material.opacity = b.fuera ? 0.25 : e.recuerdo ? 0.5 : 1;
       const queda = e.obra < 1 ? e.obra : e.solidez / edificio(e.tipo)!.solidez;
-      if (queda < 0.999 && !b.fuera) this.barra(e.x, alto - (e.tipo === "principal" ? 6 : 4.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
+      if (queda < 0.999 && !b.fuera && !e.recuerdo) this.barra(e.x, alto - (e.tipo === "principal" ? 6 : 4.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
     }
     for (const [id, s] of this.emblemas) if (!vistos.has(id)) {
       s.removeFromParent();
       s.material.dispose();
       this.emblemas.delete(id);
     }
-    for (const u of p.unidades) if (u.descansa === 0) this.alguien(u, elegidas.has(u.id));
+    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id));
+    for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, Math.atan2(-q.x, -q.z), 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    this.animales(dt);
     if (this.solares.length) {
-      const todos = solaresDe(p.bandos[0]!);
       const late = 1 + 0.06 * Math.sin(this.t * 5);
-      for (const i of this.solares) this.sitios.pon(todos[i]!.x, 0.25, todos[i]!.z, 0, 7.5 * late);
+      for (const i of this.solares) {
+        const q = p.solar(p.bandos[this.yo]!, i);
+        this.sitios.pon(q.x, 0.25, q.z, 0, 7.5 * late);
+      }
     }
     this.luces(dt);
-    for (const m of [this.edificios, this.obras, this.gente, this.criaturas]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios]) t.acaba();
+    for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.manadas]) for (const t of m.values()) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.sitios, this.comandantes]) t.acaba();
+  }
+
+  /** The herds, wherever one looks: they stroll, and make way for people and buildings. */
+  private animales(dt: number): void {
+    const { p } = this;
+    if (dt > 0) this.fauna.avanza(Math.min(dt, 0.1), [...p.unidades.filter((u) => u.descansa === 0).map((u) => ({ x: u.x, z: u.z, r: 1 })), ...p.edificios.map((e) => ({ x: e.x, z: e.z, r: radioDe(e.tipo) }))]);
+    this.fauna.animales.forEach((a, i) => {
+      if (!this.veo(a.x, a.z)) return;
+      const ritmo = this.t * 8 + i * 1.7;
+      this.manadas.get(a.especie)!.pon(a.x, a.andando ? Math.abs(Math.sin(ritmo)) * 0.12 * a.largoM : 0, a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), a.largoM * 2);
+    });
   }
 
   private barra(x: number, y: number, z: number, ancho: number, k: number, color?: number): void {
@@ -333,14 +386,18 @@ export class GuerraVista {
     }
   }
 
-  /** What is under a point of the ground: a unit, a building, or nobody. */
-  bajo(x: number, z: number): UnidadGuerra | EdificioGuerra | undefined {
+  dispose(): void {
+    this.niebla.dispose();
+  }
+
+  /** What this side knows to be under a point of the ground: a unit, a building (or the memory of one), or nobody. */
+  bajo(x: number, z: number): UnidadGuerra | EdificioGuerra | Recuerdo | undefined {
     let mejor: UnidadGuerra | undefined;
     let dm = 9;
     for (const u of this.p.unidades) {
-      const d = u.descansa === 0 ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3][u.nivel]! : 99;
+      const d = u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - [0, 1, 1.6, 3, 7, 3][u.nivel]! : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
-    return mejor ?? this.p.edificios.find((e) => this.p.enPie(e) && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);
+    return mejor ?? this.sabidos().find((e) => !this.p.bandos[e.bando]!.fuera && Math.hypot(e.x - x, e.z - z) < radioDe(e.tipo) + 1);
   }
 }

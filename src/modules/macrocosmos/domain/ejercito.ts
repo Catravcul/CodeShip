@@ -28,9 +28,9 @@ export function manutencion(usado: number): number {
   return POBLACION.tramos[POBLACION.tramos.length - 1]!.ingreso;
 }
 
-/** Water, the secondary system: what the buildings supply and need, and the share every producer yields (1 = enough). */
-export function agua(edificios: readonly string[]): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
-  let oferta = 0;
+/** Water, the secondary system: what the buildings supply (and `traida`, what comes from outside them) and need, and the share every producer yields (1 = enough). */
+export function agua(edificios: readonly string[], traida = 0): { readonly oferta: number; readonly demanda: number; readonly cubre: number } {
+  let oferta = traida;
   let demanda = 0;
   for (const id of edificios) {
     const a = edificio(id)?.agua ?? 0;
@@ -42,8 +42,8 @@ export function agua(edificios: readonly string[]): { readonly oferta: number; r
 }
 
 /** What the side earns per minute: its producers, times the water they get, times the upkeep of its army. */
-export function ingreso(b: Bando): Recursos {
-  const factor = agua(b.edificios).cubre * manutencion(poblacion(b).usado);
+export function ingreso(b: Bando, traida = 0): Recursos {
+  const factor = agua(b.edificios, traida).cubre * manutencion(poblacion(b).usado);
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
   for (const id of b.edificios) {
     const p = edificio(id)?.produce;

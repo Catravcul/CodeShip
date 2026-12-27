@@ -1,38 +1,29 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
+import { BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, azar, ruido, type Terreno } from "@modules/macrocosmos/domain/terreno";
+import type { NieblaVista } from "./guerra-niebla";
 
 /**
- * THE WAR'S FIELD (docs/design/macrocosmos.md §7): one ground made of the sanctuaries that meet on it, each the biome of
- * its side (Berón's template: «el campo de batalla junta sus biomas solo»), what grows or stands on it, and round it the
- * natural catastrophe that closes every sanctuary: the savanna's storm, the pole's blizzard.
+ * THE WAR'S FIELD, DRAWN (docs/design/macrocosmos.md §7.1): the ground of the match's own terrain (terreno.ts), its
+ * mountains raised where one cannot walk, its woods grown where one cannot either, what grows on the open land, and round
+ * it all the natural catastrophe that closes every sanctuary. Each stretch wears the biome of the side whose land it is
+ * (Berón's template: «el campo de batalla junta sus biomas solo»). Cut in tiles: only those in view are drawn.
  */
 interface Bioma {
   readonly suelo: readonly [number, number, number];
   readonly claro: number;
+  readonly bosque: number;
+  /** The mountain's foot, its side and its top. */
+  readonly monte: readonly [number, number, number];
   readonly muro: number;
-  readonly niebla: number;
 }
 const BIOMAS: Readonly<Record<string, Bioma>> = {
-  sabana: { suelo: [0xc2a15b, 0xa98a48, 0x93994a], claro: 0xb08c5c, muro: 0x57506a, niebla: 0xd9c39a },
-  "polo-dragon": { suelo: [0xc9d8e2, 0xafcbdb, 0x82b4cd], claro: 0xa3bccb, muro: 0xdfeaf2, niebla: 0xdbe8f0 },
+  sabana: { suelo: [0xc2a15b, 0xa98a48, 0x93994a], claro: 0xb08c5c, bosque: 0x6f7a34, monte: [0x8a6a48, 0x9c7a5a, 0xcbb592], muro: 0x57506a },
+  "polo-dragon": { suelo: [0xc9d8e2, 0xafcbdb, 0x9db6a4], claro: 0xa3bccb, bosque: 0x8db9cf, monte: [0x57616e, 0x77869a, 0xf6fbff], muro: 0xdfeaf2 },
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
-
-/** A repeatable 0–1 for a pair of whole numbers. */
-const h01 = (a: number, b: number): number => {
-  const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
-  return s - Math.floor(s);
-};
-function ruido(x: number, z: number): number {
-  const i = Math.floor(x);
-  const j = Math.floor(z);
-  const u = (x - i) ** 2 * (3 - 2 * (x - i));
-  const v = (z - j) ** 2 * (3 - 2 * (z - j));
-  return (h01(i, j) * (1 - u) + h01(i + 1, j) * u) * (1 - v) + (h01(i, j + 1) * (1 - u) + h01(i + 1, j + 1) * u) * v;
-}
-
-export interface BaseCampo { readonly x: number; readonly z: number; readonly santuario: string }
 
 const pintada = (g: THREE.BufferGeometry, c: number): THREE.BufferGeometry => {
   const s = g.index ? g.toNonIndexed() : g;
@@ -47,120 +38,195 @@ const junta = (ps: THREE.BufferGeometry[]): THREE.BufferGeometry => {
   g.computeVertexNormals();
   return g;
 };
-/** What stands on each biome: [shape, how many per 100 × 100 m, smallest and largest scale]. */
-const COSAS: Readonly<Record<string, readonly (readonly [() => THREE.BufferGeometry, number, number, number])[]>> = {
+const tronco = (r1: number, r2: number, alto: number, c: number, lados = 4) => pintada(new THREE.CylinderGeometry(r1, r2, alto, lados, 1, true).translate(0, alto / 2, 0), c);
+const mata = (r: number, y: number, x: number, z: number, alto: number, c: number) => pintada(new THREE.IcosahedronGeometry(r, 0).rotateY(x + z).scale(1, alto, 1).translate(x, y, z), c);
+const aguja = (r: number, alto: number, x: number, z: number, giro: number, c: number) => pintada(new THREE.ConeGeometry(r, alto, 5, 1, true).translate(0, alto / 2, 0).rotateZ(giro).translate(x, -0.3, z), c);
+
+/** What stands on each kind of ground of a biome: its shape, how many per cell, and its smallest and largest scale. Few triangles: there are thousands. */
+interface Cosa { readonly en: number; readonly forma: () => THREE.BufferGeometry; readonly por: number; readonly min: number; readonly max: number }
+const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
   sabana: [
-    // An umbrella acacia.
-    [() => junta([
-      pintada(new THREE.CylinderGeometry(0.25, 0.5, 5, 5).translate(0, 2.5, 0), 0x5f4630),
-      pintada(new THREE.CylinderGeometry(0.15, 0.25, 3.4, 4).rotateZ(0.8).translate(-1.2, 5.4, 0), 0x5f4630),
-      pintada(new THREE.CylinderGeometry(0.15, 0.25, 3.4, 4).rotateZ(-0.8).translate(1.2, 5.4, 0.3), 0x5f4630),
-      pintada(new THREE.IcosahedronGeometry(3.6, 1).scale(1, 0.24, 1).translate(0, 6.9, 0), 0x7b8f35),
-      pintada(new THREE.IcosahedronGeometry(2.4, 1).scale(1, 0.26, 1).translate(1.8, 6.3, 1), 0x68802f),
-    ]), 0.9, 0.7, 1.3],
-    // A tuft of dry grass.
-    [() => junta(Array.from({ length: 5 }, (_, i) => pintada(new THREE.ConeGeometry(0.16, 1.5, 3).rotateX(0.35 * Math.cos(i * 1.3)).rotateZ(0.35 * Math.sin(i * 1.3)).translate(Math.sin(i * 1.3) * 0.35, 0.6, Math.cos(i * 1.3) * 0.35), i % 2 ? 0xd6b45e : 0xb4964a))), 26, 0.7, 1.5],
-    [() => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 0.8, 1), 0x8f7a62), 1.6, 0.5, 1.5],
+    // Umbrella acacias (Vachellia tortilis), the wood of the Serengeti.
+    { en: BOSQUE, por: 0.27, min: 1, max: 1.6, forma: () => junta([tronco(0.3, 0.55, 5.6, 0x5f4630), mata(3.9, 6.2, 0, 0, 0.3, 0x8a9440), mata(2.6, 5.4, 2, 1, 0.34, 0x5f7a2c)]) },
+    // Rounder trees and thickets between them (Commiphora, Balanites).
+    { en: BOSQUE, por: 0.16, min: 0.8, max: 1.5, forma: () => junta([tronco(0.35, 0.6, 3.4, 0x6b5138), mata(2.6, 4.4, 0, 0, 0.85, 0x66762f), mata(1.9, 3.4, -1.6, 0.9, 0.8, 0x74893a)]) },
+    // A baobab here and there.
+    { en: BOSQUE, por: 0.012, min: 1.1, max: 1.7, forma: () => junta([tronco(1.5, 2.3, 7.5, 0x9a7f66, 7), mata(2.4, 8.8, 2.6, 0, 0.5, 0x7d8d3e), mata(2.4, 9, -2, 1.8, 0.5, 0x6d8037), mata(2.1, 9.2, -0.8, -2.4, 0.5, 0x7d8d3e)]) },
+    { en: LIBRE, por: 0.16, min: 0.7, max: 1.5, forma: () => junta(Array.from({ length: 4 }, (_, i) => pintada(new THREE.ConeGeometry(0.17, 1.6, 3, 1, true).rotateX(0.35 * Math.cos(i * 1.6)).rotateZ(0.35 * Math.sin(i * 1.6)).translate(Math.sin(i * 1.6) * 0.4, 0.6, Math.cos(i * 1.6) * 0.4), i % 2 ? 0xd6b45e : 0xa9a04c))) },
+    // Low bushes, which do not stop anyone.
+    { en: LIBRE, por: 0.018, min: 0.6, max: 1.1, forma: () => junta([mata(1.1, 0.6, 0, 0, 0.8, 0x74863a), mata(0.8, 0.5, 1, 0.4, 0.8, 0x5f7a2c)]) },
+    { en: MONTANA, por: 0.05, min: 1.2, max: 3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 1, 1), 0x8f7a62) },
   ],
   "polo-dragon": [
-    // A hummock of pressed ice.
-    [() => junta([
-      pintada(new THREE.IcosahedronGeometry(1.6, 0).scale(1.2, 0.9, 1), 0xd8edf7),
-      pintada(new THREE.BoxGeometry(1.8, 2.4, 0.6).rotateZ(0.5).rotateY(0.6).translate(1, 0.9, 0.4), 0xa8d6ea),
-      pintada(new THREE.BoxGeometry(1.4, 2, 0.5).rotateZ(-0.6).rotateY(1.7).translate(-0.9, 0.7, 0.2), 0xf4fafd),
-    ]), 2.4, 0.5, 1.4],
-    // A pool of melt water.
-    [() => pintada(new THREE.CylinderGeometry(2.6, 2.6, 0.1, 9), 0x4aa3c9), 1.8, 0.5, 1.6],
+    // No tree grows at Hinlopen: what closes the way there is a wood of seracs, the needles of a broken glacier.
+    { en: BOSQUE, por: 0.3, min: 0.9, max: 1.8, forma: () => junta([aguja(1.5, 7.5, 0, 0, 0.08, 0xd8edf7), aguja(1.1, 5, 1.7, 0.6, -0.2, 0xa8d6ea), aguja(0.9, 4, -1.4, 1, 0.25, 0xf4fafd)]) },
+    { en: BOSQUE, por: 0.14, min: 0.8, max: 1.5, forma: () => junta([pintada(new THREE.BoxGeometry(2.4, 3.4, 1.6).rotateZ(0.3).rotateY(0.6).translate(0, 1.4, 0), 0xbfe2f1), aguja(0.9, 3.6, 1.6, -0.8, -0.3, 0x8fc7e0)]) },
+    // Tundra: cushions of moss and polar willow, and Svalbard poppies.
+    { en: LIBRE, por: 0.06, min: 0.6, max: 1.5, forma: () => junta([mata(1, 0.12, 0, 0, 0.3, 0x7f9a5a), mata(0.7, 0.1, 1, 0.5, 0.3, 0x9a8f4e)]) },
+    { en: LIBRE, por: 0.035, min: 0.8, max: 1.4, forma: () => junta([mata(0.6, 0.1, 0, 0, 0.3, 0x6f8f55), ...[0, 1, 2].map((i) => mata(0.24, 0.8 + i * 0.12, Math.sin(i * 2.1) * 0.5, Math.cos(i * 2.1) * 0.5, 0.6, i ? 0xf6e27a : 0xfdfbe8))]) },
+    { en: LIBRE, por: 0.012, min: 0.5, max: 1.1, forma: () => pintada(new THREE.IcosahedronGeometry(1.5, 0).scale(1.2, 0.8, 1), 0xd8edf7) },
+    { en: MONTANA, por: 0.05, min: 1.2, max: 3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.2, 1.1, 1), 0x66707e) },
   ],
 };
 
+/** Cells on a side of each tile, and of land beyond the field. */
+const LOSETA = 40;
+const FUERA = 14;
+
 export class CampoGuerra {
   readonly root = new THREE.Group();
-  readonly niebla: THREE.Color;
+  /** The dark beyond everything (the fog of war's). */
+  readonly fondo = new THREE.Color(0x05080b);
   private readonly muro: THREE.Mesh;
+  /** The ground's heights, a point per cell (and `FUERA` more all round). */
+  private readonly lado: number;
+  private readonly alturas: Float32Array;
 
   constructor(
-    private readonly bases: readonly BaseCampo[],
-    readonly radio: number,
+    private readonly t: Terreno,
+    private readonly santuarios: readonly string[],
+    private readonly niebla: NieblaVista,
   ) {
     this.root.name = "campo-guerra";
-    this.niebla = bases.reduce((c, b) => c.add(new THREE.Color(bioma(b.santuario).niebla)), new THREE.Color(0, 0, 0)).multiplyScalar(1 / bases.length);
-    this.root.add(this.suelo());
-    for (const s of new Set(bases.map((b) => b.santuario))) this.cosas(s);
+    this.lado = t.lado + FUERA * 2;
+    this.alturas = this.levanta();
+    this.suelo();
+    this.cosas();
     this.root.add((this.muro = this.pared()));
   }
 
-  /** Whose biome a point is: the nearest side's, the border between two crooked. */
   private de(x: number, z: number): string {
-    const dx = (ruido(x / 26, z / 26) - 0.5) * 60;
-    const dz = (ruido(x / 26 + 40, z / 26) - 0.5) * 60;
-    let mejor = this.bases[0]!;
-    let dm = Infinity;
-    for (const b of this.bases) {
-      const d = Math.hypot(x + dx - b.x, z + dz - b.z);
-      if (d < dm) (dm = d), (mejor = b);
-    }
-    return mejor.santuario;
+    return this.santuarios[this.t.dueno(x, z)]!;
+  }
+  /** The middle of a column or row of the ground, its margin included. */
+  private medio(i: number): number {
+    return this.t.medio(i - FUERA);
+  }
+  private tipo(i: number, j: number): number {
+    const [a, b] = [i - FUERA, j - FUERA];
+    return a < 0 || b < 0 || a >= this.t.lado || b >= this.t.lado ? MONTANA : this.t.celdas[b * this.t.lado + a]!;
   }
 
-  private suelo(): THREE.Mesh {
-    const lado = this.radio * 2 + 160;
-    const n = Math.min(200, Math.round(lado / 3.2));
-    const g = new THREE.PlaneGeometry(lado, lado, n, n).rotateX(-Math.PI / 2);
-    const p = g.attributes.position!;
-    const col = new Float32Array(p.count * 3);
+  /** The mountains: higher the farther in from where one walks. */
+  private levanta(): Float32Array {
+    const n = this.lado;
+    const d = new Float32Array(n * n).fill(99);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (this.tipo(i, j) !== MONTANA) d[j * n + i] = 0;
+    const baja = (k: number, q: number, c: number) => {
+      if (q >= 0 && q < d.length && d[q]! + c < d[k]!) d[k] = d[q]! + c;
+    };
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) for (const [a, c] of [[-1, 1], [-n, 1], [-n - 1, 1.41], [-n + 1, 1.41]] as const) baja(j * n + i, j * n + i + a, c);
+    for (let j = n - 2; j > 0; j--) for (let i = n - 2; i > 0; i--) for (const [a, c] of [[1, 1], [n, 1], [n + 1, 1.41], [n - 1, 1.41]] as const) baja(j * n + i, j * n + i + a, c);
+    const h = new Float32Array(n * n);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i;
+      const [x, z] = [this.medio(i), this.medio(j)];
+      if (d[k]! > 0) h[k] = (3.4 + Math.min(d[k]!, 7) * 3.1) * (0.55 + ruido(x / 13, z / 13) * 0.6 + azar(i, j) * 0.28);
+      else if (this.tipo(i, j) === BOSQUE) h[k] = ruido(x / 10, z / 10) * 1.2;
+    }
+    return h;
+  }
+
+  private suelo(): void {
+    const n = this.lado;
+    const M = MAPA.celdaM;
+    const mat = this.niebla.viste(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
     const c = new THREE.Color();
     const o = new THREE.Color();
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i);
-      const z = p.getZ(i);
-      const b = bioma(this.de(x, z));
-      const r = ruido(x / 18, z / 18) * 0.65 + ruido(x / 6, z / 6) * 0.35;
-      c.set(b.suelo[0]).lerp(o.set(b.suelo[1]), Math.min(1, r * 1.3)).lerp(o.set(b.suelo[2]), Math.max(0, ruido(x / 34 + 9, z / 34) - 0.5) * 1.5);
-      // Trodden earth round each main building.
-      const cerca = Math.min(...this.bases.map((q) => Math.hypot(x - q.x, z - q.z)));
-      c.lerp(o.set(b.claro), Math.max(0, Math.min(0.75, (ANILLOS.at(-1)![1] + 12 - cerca) / 30)) * (0.6 + r * 0.6));
-      c.multiplyScalar(0.94 + h01(i, 3) * 0.12);
-      col.set([c.r, c.g, c.b], i * 3);
-      // Flat to play on; past the edge the land rises.
-      const fuera = Math.hypot(x, z) - this.radio;
-      if (fuera > 0) p.setY(i, Math.min(1, fuera / 40) * (4 + 16 * ruido(x / 22, z / 22)));
+    const H = (i: number, j: number) => this.alturas[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))]!;
+    for (let bj = 0; bj < n - 1; bj += LOSETA) for (let bi = 0; bi < n - 1; bi += LOSETA) {
+      const w = Math.min(LOSETA, n - 1 - bi);
+      const a = Math.min(LOSETA, n - 1 - bj);
+      const v = (w + 1) * (a + 1);
+      const pos = new Float32Array(v * 3);
+      const nor = new Float32Array(v * 3);
+      const col = new Float32Array(v * 3);
+      const idx: number[] = [];
+      for (let j = 0; j <= a; j++) for (let i = 0; i <= w; i++) {
+        const k = j * (w + 1) + i;
+        const [gi, gj] = [bi + i, bj + j];
+        const [x, z, y] = [this.medio(gi), this.medio(gj), H(gi, gj)];
+        pos.set([x, y, z], k * 3);
+        const [nx, nz] = [H(gi - 1, gj) - H(gi + 1, gj), H(gi, gj - 1) - H(gi, gj + 1)];
+        const l = Math.hypot(nx, 2 * M, nz);
+        nor.set([nx / l, (2 * M) / l, nz / l], k * 3);
+        this.tinte(c, o, gi, gj, x, z, y);
+        col.set([c.r, c.g, c.b], k * 3);
+        if (i < w && j < a) idx.push(k, k + w + 1, k + 1, k + 1, k + w + 1, k + w + 2);
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+      g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      g.setIndex(idx);
+      const m = new THREE.Mesh(g, mat);
+      m.name = "suelo";
+      this.root.add(m);
     }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
-    m.name = "suelo";
-    return m;
   }
 
-  private cosas(s: string): void {
-    const R = this.radio + 30;
-    for (const [k, [forma, por, min, max]] of (COSAS[s] ?? COSAS.sabana!).entries()) {
-      const n = Math.min(1600, Math.round(((2 * R) / 100) ** 2 * por));
-      const sitios: THREE.Matrix4[] = [];
-      const q = new THREE.Quaternion();
-      for (let i = 0; i < n; i++) {
-        const x = (h01(i, k * 7 + 1) - 0.5) * 2 * R;
-        const z = (h01(i, k * 7 + 2) - 0.5) * 2 * R;
-        const d = Math.hypot(x, z);
-        const base = Math.min(...this.bases.map((b) => Math.hypot(x - b.x, z - b.z)));
-        // Tall things leave the bases and the middle of the field clear.
-        if (d > R || this.de(x, z) !== s || base < (k === 1 ? 30 : ANILLOS.at(-1)![1] + 16) || (k === 0 && d < 34)) continue;
-        const e = min + (max - min) * h01(i, k * 7 + 3);
-        sitios.push(new THREE.Matrix4().compose(new THREE.Vector3(x, d > this.radio ? 2 : 0, z), q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), h01(i, 5) * 6.28), new THREE.Vector3(e, e, e)));
-      }
-      const m = new THREE.InstancedMesh(forma(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), Math.max(1, sitios.length));
-      m.count = sitios.length;
-      sitios.forEach((x, i) => m.setMatrixAt(i, x));
-      m.frustumCulled = false;
-      m.name = `cosas-${s}-${k}`;
+  private tinte(c: THREE.Color, o: THREE.Color, i: number, j: number, x: number, z: number, y: number): void {
+    const b = bioma(this.de(x, z));
+    const r = ruido(x / 18, z / 18) * 0.65 + ruido(x / 6, z / 6) * 0.35;
+    const t = this.tipo(i, j);
+    if (t === MONTANA) {
+      const k = Math.min(1, y / 22) + (r - 0.5) * 0.3;
+      c.set(b.monte[0]).lerp(o.set(b.monte[1]), Math.max(0, Math.min(1, k * 2)));
+      c.lerp(o.set(b.monte[2]), Math.max(0, Math.min(1, k * 2.6 - 1.25)));
+    } else {
+      c.set(b.suelo[0]).lerp(o.set(b.suelo[1]), Math.min(1, r * 1.3)).lerp(o.set(b.suelo[2]), Math.max(0, ruido(x / 34 + 9, z / 34) - 0.45) * 1.7);
+      if (t === BOSQUE) c.lerp(o.set(b.bosque), 0.7);
+      // Trodden earth round each main building; damp ground round the water commanders.
+      const cerca = Math.min(...this.t.bases.map((q) => Math.hypot(x - q.x, z - q.z)));
+      c.lerp(o.set(b.claro), Math.max(0, Math.min(0.75, (ANILLOS.at(-1)![1] + 12 - cerca) / 30)) * (0.6 + r * 0.6));
+      const agua = Math.min(...this.t.puntos.map((q) => Math.hypot(x - q.x, z - q.z)));
+      c.lerp(o.set(0x5f9a6a), Math.max(0, Math.min(0.6, (46 - agua) / 30)));
+      if (t === COMANDANTE_AGUA) c.set(0x3f93b8);
+    }
+    c.multiplyScalar(0.94 + azar(i * this.lado + j, 3) * 0.12);
+  }
+
+  private cosas(): void {
+    const mat = this.niebla.viste(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const n = this.lado;
+    const q = new THREE.Quaternion();
+    const Y = new THREE.Vector3(0, 1, 0);
+    // [tile, thing] → where each one stands.
+    const sitios = new Map<string, THREE.Matrix4[]>();
+    for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
+      const t = this.tipo(i, j);
+      if (t === COMANDANTE_AGUA) continue;
+      const [x0, z0] = [this.medio(i), this.medio(j)];
+      const s = this.de(x0, z0);
+      const base = Math.min(...this.t.bases.map((b) => Math.hypot(x0 - b.x, z0 - b.z)));
+      (COSAS[s] ?? COSAS.sabana!).forEach((cosa, k) => {
+        if (cosa.en !== t || azar(i * n + j, k + 20) >= cosa.por || (t === LIBRE && base < 26)) return;
+        const x = x0 + (azar(i, j * 3 + k) - 0.5) * MAPA.celdaM;
+        const z = z0 + (azar(j, i * 3 + k) - 0.5) * MAPA.celdaM;
+        const e = cosa.min + (cosa.max - cosa.min) * azar(i + k, j + 5);
+        const clave = `${s}|${k}|${Math.floor(i / LOSETA)}|${Math.floor(j / LOSETA)}`;
+        const m = new THREE.Matrix4().compose(new THREE.Vector3(x, this.alturas[j * n + i]! - (t === MONTANA ? 0.6 : 0.1), z), q.setFromAxisAngle(Y, azar(i, j + 50) * 6.28), new THREE.Vector3(e, e * (0.85 + azar(j, i) * 0.3), e));
+        const l = sitios.get(clave);
+        if (l) l.push(m);
+        else sitios.set(clave, [m]);
+      });
+    }
+    const formas = new Map<string, THREE.BufferGeometry>();
+    for (const [clave, ms] of sitios) {
+      const [s, k] = clave.split("|") as [string, string];
+      const f = `${s}|${k}`;
+      if (!formas.has(f)) formas.set(f, (COSAS[s] ?? COSAS.sabana!)[Number(k)]!.forma());
+      const m = new THREE.InstancedMesh(formas.get(f)!, mat, ms.length);
+      ms.forEach((x, i) => m.setMatrixAt(i, x));
+      m.computeBoundingSphere();
+      m.name = `cosas-${f}`;
       this.root.add(m);
     }
   }
 
   /** The catastrophe on the edge: a wall of cloud, its biome's colour on each stretch, fading upwards. */
   private pared(): THREE.Mesh {
-    const g = new THREE.CylinderGeometry(this.radio + 46, this.radio + 26, 70, 72, 5, true).translate(0, 30, 0);
+    const g = new THREE.CylinderGeometry(this.t.radio + 30, this.t.radio + 6, 76, 96, 5, true).translate(0, 34, 0);
     const p = g.attributes.position!;
     const col = new Float32Array(p.count * 4);
     const c = new THREE.Color();
@@ -168,10 +234,10 @@ export class CampoGuerra {
       const x = p.getX(i);
       const z = p.getZ(i);
       c.set(bioma(this.de(x, z)).muro).multiplyScalar(0.8 + 0.4 * ruido(x / 14, z / 14 + p.getY(i) / 9));
-      col.set([c.r, c.g, c.b, Math.max(0, 0.85 - (p.getY(i) + 5) / 72) * (0.7 + 0.5 * ruido(x / 20, z / 20))], i * 4);
+      col.set([c.r, c.g, c.b, Math.max(0, 0.85 - (p.getY(i) + 5) / 78) * (0.7 + 0.5 * ruido(x / 20, z / 20))], i * 4);
     }
     g.setAttribute("color", new THREE.BufferAttribute(col, 4));
-    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.BackSide, depthWrite: false, fog: false }));
+    const m = new THREE.Mesh(g, this.niebla.viste(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.BackSide, depthWrite: false, fog: false })));
     m.name = "catastrofe";
     m.renderOrder = 2;
     return m;

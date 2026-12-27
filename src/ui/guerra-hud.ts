@@ -1,6 +1,7 @@
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, NIVELES, PROFESIONES, RECURSOS, edificio, nivel, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import type { BandoGuerra, EdificioGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
@@ -85,6 +86,9 @@ export class GuerraHud {
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
   private final = false;
+  /** The map's own pictures: the land (a dot per cell, drawn once) and the dark over it. */
+  private readonly tierra = document.createElement("canvas");
+  private readonly sombra = document.createElement("canvas");
 
   constructor(
     root: HTMLElement,
@@ -104,6 +108,7 @@ export class GuerraHud {
     root.appendChild(this.el);
     this.el.addEventListener("click", (e) => this.clic(e.target as HTMLElement));
     this.mapaTocado();
+    this.pintaTierra();
     this.mando = new VirtualStick(this.el, "gu-palanca", "");
     // Where the sheet and the end's screen, which come later, cover it.
     this.el.querySelector(".gu-zoom")!.before(this.mando.el);
@@ -188,7 +193,7 @@ export class GuerraHud {
   private htmlHoja(h: Hoja, us: readonly UnidadGuerra[]): string {
     const { partida: p, mio: b } = this.m;
     if (h.tipo === "construir") {
-      return `${this.cabeza("Construir", `${p.libres(b).length} solares libres`)}<div class="gu-lista">${EDIFICIOS.filter((e) => e.papel !== "principal")
+      return `${this.cabeza("Construir", `${p.libres(b).length} solares libres, contando los de los puntos clave donde tienes gente`)}<div class="gu-lista">${EDIFICIOS.filter((e) => e.papel !== "principal")
         .map((e) => {
           const r = p.puedeConstruir(b, e.id);
           const n = p.edificios.filter((x) => x.bando === b.id && x.tipo === e.id).length;
@@ -201,6 +206,8 @@ export class GuerraHud {
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
+        <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
+        <li><b>Los comandantes del agua</b> 💧 son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto.</li>
         <li><b>Toca un edificio</b> tuyo para reclutar o subir de grado.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: al juntar más, se desbloquean edificios y niveles (lista en la Sala de avances).</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
@@ -241,6 +248,7 @@ export class GuerraHud {
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
   private marcha(e: EdificioGuerra): void {
     const { mio: b } = this.m;
+    if (e.bando !== b.id && !this.m.partida.niebla.ve(b.id, e.x, e.z)) return this.pon("estado-edificio", "como lo viste la última vez");
     this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${edificio(e.tipo)!.solidez}`);
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
@@ -324,6 +332,26 @@ export class GuerraHud {
     c.addEventListener("pointermove", (e) => e.buttons && va(e));
   }
 
+  private pintaTierra(): void {
+    const { terreno: t } = this.m.partida;
+    this.tierra.width = this.tierra.height = t.lado;
+    const g = this.tierra.getContext("2d")!;
+    const img = g.createImageData(t.lado, t.lado);
+    const colores = [[150, 134, 88], [92, 84, 80], [62, 88, 44], [70, 160, 205]] as const;
+    t.celdas.forEach((v, i) => img.data.set([...colores[v]!, 255], i * 4));
+    g.putImageData(img, 0, 0);
+  }
+
+  private pintaSombra(): void {
+    const { niebla: n } = this.m.partida;
+    const yo = this.m.mio.id;
+    this.sombra.width = this.sombra.height = n.lado;
+    const g = this.sombra.getContext("2d")!;
+    const img = g.createImageData(n.lado, n.lado);
+    for (let i = 0; i < n.lado * n.lado; i++) img.data.set([8, 12, 14, n.visible[yo]![i] ? 0 : n.explorado[yo]![i] ? 130 : 255], i * 4);
+    g.putImageData(img, 0, 0);
+  }
+
   private mapa(): void {
     const c = this.el.querySelector<HTMLCanvasElement>(".gu-mapa")!;
     const g = c.getContext("2d")!;
@@ -331,17 +359,36 @@ export class GuerraHud {
     const k = c.width / 2 / p.radio;
     const X = (v: number) => c.width / 2 + v * k;
     g.clearRect(0, 0, c.width, c.height);
-    g.fillStyle = "#22301ed8";
+    g.save();
     g.beginPath();
     g.arc(X(0), X(0), c.width / 2 - 2, 0, 7);
-    g.fill();
-    for (const e of p.edificios) {
-      g.fillStyle = p.enPie(e) ? colores[e.bando]! : "#777";
-      const r = e.tipo === "principal" ? 9 : 4.5;
+    g.clip();
+    const capa = (l: HTMLCanvasElement, celdaM: number) => {
+      const w = l.width * celdaM * k;
+      g.drawImage(l, X(0) - w / 2, X(0) - w / 2, w, w);
+    };
+    capa(this.tierra, MAPA.celdaM);
+    this.pintaSombra();
+    capa(this.sombra, VISION.celdaM);
+    g.restore();
+    const { niebla } = p;
+    const yo = this.m.mio.id;
+    for (const q of p.terreno.puntos) if (niebla.conoce(yo, q.x, q.z)) {
+      g.fillStyle = "#6fd2f6";
+      g.strokeStyle = "#06222e";
+      g.beginPath();
+      g.arc(X(q.x), X(q.z), 5, 0, 7);
+      g.fill();
+      g.stroke();
+    }
+    const sabidos = [...p.edificios.filter((e) => e.bando === yo || niebla.ve(yo, e.x, e.z)), ...[...niebla.recuerdos[yo]!.values()].filter((e) => !niebla.ve(yo, e.x, e.z))];
+    for (const e of sabidos) {
+      g.fillStyle = p.bandos[e.bando]!.fuera ? "#777" : colores[e.bando]!;
+      const r = e.tipo === "principal" ? 7 : 3.2;
       g.fillRect(X(e.x) - r, X(e.z) - r, r * 2, r * 2);
     }
     for (const u of p.unidades) {
-      if (u.descansa > 0) continue;
+      if (u.descansa > 0 || (u.bando !== yo && !niebla.ve(yo, u.x, u.z))) continue;
       g.fillStyle = colores[u.bando]!;
       g.strokeStyle = "#0009";
       g.beginPath();

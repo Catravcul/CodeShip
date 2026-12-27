@@ -1,14 +1,18 @@
 import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, edificio, nivel, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
-import { ANILLOS, ENTRE_BASES_M, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { COMANDANTE, VISION } from "../data/mapa";
+import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { MARCAS, ataque, coste, desgaste, falta, inclinacion, ingreso, poblacion, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Motivo } from "./ejercito";
+import { Niebla, type Ojo } from "./niebla";
+import { Terreno, solaresPunto, type Punto } from "./terreno";
 
 /**
  * UNA GUERRA AMISTOSA, PASO A PASO (docs/design/macrocosmos.md §7): the pure simulation of a match of 2 to 8 sides on the
  * army's rules (ejercito.ts): what each side produces, builds, researches and recruits; its people walking, casting spells
  * and giving up (nobody is hurt: they go home to rest and come back); buildings worn down until a black hole takes them.
+ * They walk round the mountains and woods of the field (terreno.ts) and each side sees only round its own (niebla.ts).
  * A side is out when its main building goes; the last one standing wins. No drawing, no clock and no chance in here.
  */
-export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number } | { readonly tipo: "atacar"; readonly a: number };
+export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number };
 
 export interface UnidadGuerra {
   readonly id: number;
@@ -28,6 +32,8 @@ export interface UnidadGuerra {
   proximo: number;
   /** Seconds since it last felt a spell. */
   calma: number;
+  /** The next bend of its way, where that way ends, and when to look for it again (s of the match). */
+  via?: { readonly x: number; readonly z: number; readonly a: Punto; readonly hasta: number };
 }
 
 export interface EdificioGuerra {
@@ -36,7 +42,7 @@ export interface EdificioGuerra {
   readonly tipo: string;
   readonly x: number;
   readonly z: number;
-  /** Its plot (−1: the main building). */
+  /** Its plot (−1: the main building; from `PRIMER_SOLAR_PUNTO` on, those of the key places, everyone's). */
   readonly solar: number;
   solidez: number;
   /** How much of it is up (0–1): under way it neither gives nor trains. */
@@ -81,6 +87,9 @@ export type Suceso =
   | { readonly tipo: "ataque"; readonly bando: number; readonly x: number; readonly z: number }
   | { readonly tipo: "fuera"; readonly bando: number };
 
+/** The guardian (level 4) flies: no mountain stops it. */
+export const vuela = (u: { readonly nivel: Nivel }): boolean => u.nivel === 4;
+
 export type MotivoObra = "existe" | "sitio" | "grado" | "jefe" | "ocupado" | "maximo" | Recurso;
 export type Permiso<M> = { readonly ok: true } | { readonly ok: false; readonly motivo: M };
 const SI = { ok: true } as const;
@@ -92,18 +101,6 @@ export interface OpcionesPartida {
   readonly conJefes: boolean;
 }
 
-/** The main buildings' places: in a ring, neighbours `ENTRE_BASES_M` apart; the first one towards the camera (+z). */
-export function basesDe(n: number): readonly { readonly x: number; readonly z: number }[] {
-  const r = ENTRE_BASES_M / 2 / Math.sin(Math.PI / Math.max(2, n));
-  return Array.from({ length: n }, (_, i) => {
-    const a = Math.PI / 2 + (i / n) * Math.PI * 2;
-    return { x: Math.cos(a) * r, z: Math.sin(a) * r };
-  });
-}
-
-/** How far the field reaches from its middle (m). */
-export const radioCampo = (n: number): number => ENTRE_BASES_M / 2 / Math.sin(Math.PI / Math.max(2, n)) + ANILLOS.at(-1)![1] + 34;
-
 /** The plots of a side: rings around its main building, turned so none lies in line with the way to the middle. */
 export function solaresDe(b: { readonly x: number; readonly z: number }): readonly { readonly x: number; readonly z: number }[] {
   const frente = Math.atan2(-b.z, -b.x);
@@ -112,6 +109,9 @@ export function solaresDe(b: { readonly x: number; readonly z: number }): readon
     return { x: b.x + Math.cos(a) * r, z: b.z + Math.sin(a) * r };
   }));
 }
+
+/** The first plot of the key places: before it, those of one's own base. */
+export const PRIMER_SOLAR_PUNTO = ANILLOS.reduce((n, [k]) => n + k, 0);
 
 export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
 
@@ -123,25 +123,34 @@ export class Partida {
   readonly edificios: EdificioGuerra[] = [];
   readonly unidades: UnidadGuerra[] = [];
   readonly radio: number;
+  /** The mountains, woods and key places, and what each side sees. */
+  readonly terreno: Terreno;
+  readonly niebla: Niebla;
+  private readonly solaresPuntos: readonly Punto[];
   sucesos: Suceso[] = [];
   ganador: number | undefined;
   readonly conJefes: boolean;
   private siguiente = 1;
   private resto = 0;
+  private pasos = 0;
   private readonly avisado = new Map<number, number>();
   private readonly porId = new Map<number, Blanco>();
   /** Those on the field by 24 m cells, made anew each step. */
   private celdas = new Map<number, UnidadGuerra[]>();
 
   constructor(o: OpcionesPartida) {
-    const bases = basesDe(o.bandos.length);
+    this.terreno = new Terreno(o.bandos.length);
+    this.niebla = new Niebla(this.terreno, o.bandos.length);
+    this.solaresPuntos = this.terreno.puntos.flatMap(solaresPunto);
+    const { bases } = this.terreno;
     this.conJefes = o.conJefes;
-    this.radio = radioCampo(o.bandos.length);
+    this.radio = this.terreno.radio;
     this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], fuera: false, absorbidos: [] }));
     for (const b of this.bandos) {
       PARTIDA.inicio.edificios.forEach((tipo, i) => this.levantar(b, tipo, i - 1, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i));
     }
+    for (const b of this.bandos) this.mira(b);
   }
 
   /** The side as the army's rules see it: its finished buildings and its people (those in a queue already count). */
@@ -158,7 +167,7 @@ export class Partida {
 
   /** What the side makes per minute of the match, its workers at home included. */
   gana(b: BandoGuerra): Record<Recurso, number> {
-    const base = ingreso(this.comoBando(b));
+    const base = ingreso(this.comoBando(b), this.puntosDe(b).length * COMANDANTE.agua);
     const mas: Partial<Record<Recurso, number>> = {};
     const n: Partial<Record<Profesion, number>> = {};
     for (const u of this.unidades) {
@@ -170,13 +179,21 @@ export class Partida {
   }
 
   // ── What a side can ask for ────────────────────────────────────────────────────────────────────────────────────────
+  /** The plots it may build on now: those of its base, and those of the key places it sees (someone of its own is there). */
   libres(b: BandoGuerra): readonly number[] {
-    const usados = new Set(this.edificios.filter((e) => e.bando === b.id).map((e) => e.solar));
-    return solaresDe(b).map((_, i) => i).filter((i) => !usados.has(i));
+    const usados = new Set(this.edificios.filter((e) => e.bando === b.id || e.solar >= PRIMER_SOLAR_PUNTO).map((e) => e.solar));
+    const deCasa = Array.from({ length: PRIMER_SOLAR_PUNTO }, (_, i) => i);
+    const dePuntos = this.solaresPuntos.flatMap((q, i) => (this.niebla.ve(b.id, q.x, q.z) ? [PRIMER_SOLAR_PUNTO + i] : []));
+    return [...deCasa, ...dePuntos].filter((i) => !usados.has(i));
   }
 
-  solar(b: BandoGuerra, i: number): { readonly x: number; readonly z: number } {
-    return solaresDe(b)[i]!;
+  solar(b: BandoGuerra, i: number): Punto {
+    return i >= PRIMER_SOLAR_PUNTO ? this.solaresPuntos[i - PRIMER_SOLAR_PUNTO]! : solaresDe(b)[i]!;
+  }
+
+  /** The key places (their numbers) where it has a finished building: their commander carries water to it. */
+  puntosDe(b: BandoGuerra): readonly number[] {
+    return [...new Set(this.edificios.filter((e) => e.bando === b.id && e.obra >= 1 && e.solar >= PRIMER_SOLAR_PUNTO).map((e) => Math.floor((e.solar - PRIMER_SOLAR_PUNTO) / COMANDANTE.solares)))];
   }
 
   puedeConstruir(b: BandoGuerra, tipo: string): Permiso<MotivoObra> {
@@ -240,6 +257,13 @@ export class Partida {
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
   mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
     const us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0);
+    if ("id" in destino) {
+      // What one does not see, one goes to where it was.
+      const t = this.porId.get(destino.id);
+      const sabe = this.niebla.recuerdos[b.id]!.get(destino.id);
+      if (t?.u && !this.niebla.ve(b.id, t.u.x, t.u.z)) return this.mandar(b, ids, { x: t.u.x, z: t.u.z });
+      if (!t && sabe) return this.mandar(b, ids, { x: sabe.x, z: sabe.z });
+    } else destino = this.terreno.pisable(destino.x, destino.z);
     // A place inside a building is nobody's to stand on: beside it, on the troop's side.
     let fin = destino;
     if (!("id" in destino)) {
@@ -253,11 +277,14 @@ export class Partida {
     }
     us.forEach((u, i) => {
       u.rival = undefined;
+      u.via = undefined;
       if ("id" in fin) return void (u.orden = { tipo: "atacar", a: fin.id });
       // A sunflower's spiral: everyone has their place, without a grid.
       const r = 1.9 * Math.sqrt(i);
       const g = i * 2.39996;
-      u.orden = { tipo: "ir", ...this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r)) };
+      const q = this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r));
+      const grupo = { x: fin.x, z: fin.z };
+      u.orden = { tipo: "ir", ...(vuela(u) ? q : this.terreno.pisable(q.x, q.z)), grupo };
     });
   }
 
@@ -293,9 +320,20 @@ export class Partida {
       if (c) c.push(u);
       else this.celdas.set(k, [u]);
     }
+    this.pasos++;
+    // Each side looks at its own turn.
+    for (const b of this.bandos) if ((this.pasos + b.id) % VISION.cadaPasos === 0) this.mira(b);
     for (const b of this.bandos) if (!b.fuera) this.economia(b, dt);
     for (const e of [...this.edificios]) if (this.enPie(e)) this.pasoEdificio(e, dt);
     for (const u of [...this.unidades]) if (this.porId.has(u.id)) this.pasoUnidad(u, dt);
+  }
+
+  /** The side looks round through its people and its buildings. */
+  private mira(b: BandoGuerra): void {
+    const ojos: Ojo[] = [];
+    for (const u of this.unidades) if (u.bando === b.id && u.descansa === 0) ojos.push({ x: u.x, z: u.z, r: vuela(u) ? VISION.guardianM : VISION.unidadM * (u.profesion === "explorador" ? OFICIOS.explorador.vista : 1), vuela: vuela(u) });
+    if (!b.fuera) for (const e of this.edificios) if (e.bando === b.id) ojos.push({ x: e.x, z: e.z, r: e.tipo === "principal" ? VISION.principalM : VISION.edificioM, vuela: false });
+    this.niebla.mira(b.id, ojos, this.edificios.filter((e) => e.bando !== b.id));
   }
 
   private economia(b: BandoGuerra, dt: number): void {
@@ -338,7 +376,7 @@ export class Partida {
     const d = PARTIDA.defensas[e.tipo];
     if (!d || this.tiempo < e.proximo) return;
     const alcance = radioDe(e.tipo) + d.alcanceM;
-    const rival = this.masCerca(e.x, e.z, alcance, e.bando);
+    const rival = this.masCerca(e.x, e.z, alcance, e.bando, (u) => vuela(u) || this.terreno.recto(e.x, e.z, u.x, u.z, true));
     if (!rival) return;
     e.proximo = this.tiempo + PARTIDA.golpeS;
     this.sucesos.push({ tipo: "hechizo", bando: e.bando, modo: "invocacion", de: [e.x, e.z], a: [rival.x, rival.z], grande: true });
@@ -365,38 +403,48 @@ export class Partida {
     else if (u.orden.tipo === "ir") {
       const { x, z } = u.orden;
       if (Math.hypot(x - u.x, z - u.z) < 1) u.orden = { tipo: "quieto" };
-      else this.anda(u, x, z, dt);
-    } else if (u.profesion === "constructor") this.obrero(u, b, dt);
+      else this.anda(u, x, z, dt, u.orden.grupo);
+    } else if (u.profesion === "constructor") this.obrero(u, dt);
     this.aparta(u, quien);
   }
 
   /** On its way somewhere it takes on only who is on that way: told to leave, it leaves whoever is behind. */
   private alPaso(u: UnidadGuerra, x: number, z: number): boolean {
     const o = u.orden;
-    return o.tipo !== "ir" || Math.hypot(x - o.x, z - o.z) < Math.hypot(u.x - o.x, u.z - o.z);
+    if (o.tipo !== "ir") return true;
+    if (vuela(u)) return Math.hypot(x - o.x, z - o.z) < Math.hypot(u.x - o.x, u.z - o.z);
+    // Along the road, which may wind away from where it ends.
+    return this.terreno.distancia(x, z, o.grupo) < this.terreno.distancia(u.x, u.z, o.grupo);
+  }
+
+  /** Whether it can go for someone there without a mountain or a wood between. */
+  private alAlcance(u: UnidadGuerra, x: number, z: number, vuelaOtro = false): boolean {
+    return vuela(u) || vuelaOtro || this.terreno.recto(u.x, u.z, x, z, true);
   }
 
   /** Whom it takes on: the one it was told to, else the nearest rival in sight (people before buildings). */
   private elige(u: UnidadGuerra): Blanco | undefined {
     if (u.orden.tipo === "atacar") {
       const t = this.porId.get(u.orden.a);
-      if (t && this.vale(t, u.bando)) return t;
-      u.orden = { tipo: "quieto" };
+      if (t && this.vale(t, u.bando)) {
+        if (!t.u || this.niebla.ve(u.bando, t.u.x, t.u.z)) return t;
+        // Lost in the dark: on to where it was last seen.
+        const q = this.terreno.pisable(t.u.x, t.u.z);
+        u.orden = { tipo: "ir", ...q, grupo: q };
+      } else u.orden = { tipo: "quieto" };
     }
     // Looked for twice a second, each at their own turn.
     const ya = u.rival === undefined ? undefined : this.porId.get(u.rival);
-    const vale = ya && this.vale(ya, u.bando) && this.alPaso(u, (ya.u ?? ya.e).x, (ya.u ?? ya.e).z) ? ya : undefined;
-    const turno = Math.round(this.tiempo / PARTIDA.pasoS) % 5 === u.id % 5;
-    if (!turno) return vale;
+    if (this.pasos % 5 !== u.id % 5) return ya && this.vale(ya, u.bando) ? ya : undefined;
     const vista = PARTIDA.vistaM * (u.profesion === "explorador" ? OFICIOS.explorador.vista : 1);
-    const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z));
+    const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z) && this.alAlcance(u, o.x, o.z, vuela(o)));
     if (persona) return (u.rival = persona.id), { u: persona };
     let mejor: EdificioGuerra | undefined;
     let dm: number = vista;
     for (const e of this.edificios) {
       if (e.bando === u.bando || !this.enPie(e) || !this.alPaso(u, e.x, e.z)) continue;
       const d = Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo);
-      if (d < dm) (dm = d), (mejor = e);
+      if (d < dm && this.alAlcance(u, e.x, e.z)) (dm = d), (mejor = e);
     }
     u.rival = mejor?.id;
     return mejor && { e: mejor };
@@ -415,9 +463,9 @@ export class Partida {
     // Those of the body go up close, throwing what they can on the way; the others keep their distance.
     const cerca = inclinacion(u).cuerpo >= 0.5;
     const quiere = (cerca ? cuerpo.alcanceM : inv.alcanceM) * 0.9;
-    if (d > quiere) this.anda(u, x, z, dt);
+    if (d > quiere || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) this.anda(u, x, z, dt);
     else u.yaw = Math.atan2(x - u.x, z - u.z);
-    if (this.tiempo < u.proximo || d > inv.alcanceM) return;
+    if (this.tiempo < u.proximo || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
     let fuerza = modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza;
     if (this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length) fuerza *= OFICIOS.estratega.fuerza;
@@ -479,7 +527,7 @@ export class Partida {
   }
 
   /** A builder with nothing asked goes to the nearest work of its side: what goes up, then what is worn. */
-  private obrero(u: UnidadGuerra, b: BandoGuerra, dt: number): void {
+  private obrero(u: UnidadGuerra, dt: number): void {
     let mejor: EdificioGuerra | undefined;
     let dm = Infinity;
     for (const e of this.edificios) {
@@ -487,28 +535,50 @@ export class Partida {
       const d = Math.hypot(e.x - u.x, e.z - u.z) + (e.obra < 1 ? 0 : 60);
       if (d < dm) (dm = d), (mejor = e);
     }
-    if (!mejor || Math.hypot(u.x - b.x, u.z - b.z) > PARTIDA.casaM * 1.5) return;
+    // Those at home stay at home: to a far key place it goes when it is told.
+    if (!mejor || Math.hypot(u.x - mejor.x, u.z - mejor.z) > PARTIDA.casaM * 1.5) return;
     if (Math.hypot(mejor.x - u.x, mejor.z - u.z) > radioDe(mejor.tipo) + 4) return this.anda(u, mejor.x, mejor.z, dt);
     u.yaw = Math.atan2(mejor.x - u.x, mejor.z - u.z);
     if (mejor.obra >= 1 && mejor.calma > PARTIDA.calmaS) mejor.solidez = Math.min(edificio(mejor.tipo)!.solidez, mejor.solidez + PARTIDA.reparaS * dt);
   }
 
-  private anda(u: UnidadGuerra, x: number, z: number, dt: number): void {
-    const dx = x - u.x;
-    const dz = z - u.z;
+  /** One step towards a place, round what stands between (`grupo`: whose way it shares; none, its own). */
+  private anda(u: UnidadGuerra, x: number, z: number, dt: number, grupo: Punto = { x, z }): void {
+    let q: Punto = { x, z };
+    if (!vuela(u)) {
+      // A bend at a time: looked for again on reaching it, if the place moves, and now and then (the others push).
+      const v = u.via;
+      if (!v || Math.hypot(v.a.x - x, v.a.z - z) > 4 || this.tiempo >= v.hasta || Math.hypot(v.x - u.x, v.z - u.z) < 1.5) {
+        const s = this.terreno.recto(u.x, u.z, x, z) ? q : this.terreno.siguiente(u.x, u.z, grupo);
+        u.via = { x: s.x, z: s.z, a: q, hasta: this.tiempo + 0.8 + (u.id % 5) * 0.1 };
+      }
+      q = u.via!;
+    }
+    const dx = q.x - u.x;
+    const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
     let v: number = PARTIDA.andaMs * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1);
     if (this.cerca(u.x, u.z, OFICIOS.piloto.radioM, (o) => o.bando === u.bando && o.profesion === "piloto").length) v *= OFICIOS.piloto.paso;
     const p = Math.min(d, v * dt);
-    Object.assign(u, this.dentro(u.x + (dx / d) * p, u.z + (dz / d) * p));
+    this.mueve(u, u.x + (dx / d) * p, u.z + (dz / d) * p);
     u.yaw = Math.atan2(dx, dz);
     u.andando = true;
+  }
+
+  /** Takes it there, or as near as the mountains let it (along their edge); never into them. */
+  private mueve(u: UnidadGuerra, x: number, z: number): void {
+    const q = this.dentro(x, z);
+    if (vuela(u) || this.terreno.libre(q.x, q.z)) return void Object.assign(u, q);
+    if (!this.terreno.libre(u.x, u.z)) return void Object.assign(u, this.terreno.pisable(u.x, u.z));
+    if (this.terreno.libre(q.x, u.z)) u.x = q.x;
+    else if (this.terreno.libre(u.x, q.z)) u.z = q.z;
   }
 
   /** Out of each other's way, and round the buildings (sliding along their edge, to the side it was heading). */
   private aparta(u: UnidadGuerra, t: Blanco | undefined): void {
     const aire = 1.3 + u.nivel * 0.35;
+    const antes = { x: u.x, z: u.z };
     for (const o of this.cerca(u.x, u.z, aire, (o) => o !== u)) {
       const dx = u.x - o.x || (u.id - o.id) * 0.01;
       const dz = u.z - o.z;
@@ -530,6 +600,10 @@ export class Partida {
       u.x = e.x + nx * r - nz * giro * -1;
       u.z = e.z + nz * r + nx * giro * -1;
     }
+    if (vuela(u) || this.terreno.libre(u.x, u.z)) return;
+    const { x, z } = u;
+    Object.assign(u, antes);
+    this.mueve(u, x, z);
   }
 
   // ── Small things ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -581,7 +655,7 @@ export class Partida {
   }
 
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): void {
-    const en = solar < 0 ? b : solaresDe(b)[solar]!;
+    const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
     const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99 };
     this.edificios.push(e);

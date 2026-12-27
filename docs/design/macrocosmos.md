@@ -159,11 +159,14 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios, los dragones y el Wendigo reales | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
+| El mapa: montes, bosques, caminos y puntos clave, y por dónde se anda (§7.1) | `domain/terreno.ts`, números en `data/mapa.ts` |
+| La niebla de guerra de cada bando (§7.1) | `domain/niebla.ts`, dibujo `adapters/three/guerra-niebla.ts` |
+| Los animales del campo, en sus grupos reales | `domain/fauna-campo.ts`, especies en `fauna` de `santuarios-guerra.ts` |
 | El campo (un bioma por bando y la catástrofe en los límites), la vista y los mandos | `guerra-campo.ts`, `guerra-vista.ts`, `ui/guerra-hud.ts`, `src/guerra.ts` |
 
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
-  que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal.
+  que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
 - **Oficios** (`OFICIOS`): el constructor acelera y repara; agricultor, científico, ingeniero y simbiosis suben lo que se
   produce estando en casa; estratega, piloto, médico y explorador ayudan a los de alrededor o ven y andan más.
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana aún no (LS1), así que contra
@@ -173,6 +176,34 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   (maestros hacia el minuto 6, vivero hacia el 11), y ahora IA contra IA acaba.
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - El santuario SAB-006 hace de campos hasta que SAB-007 tenga modelo, y SAB-005, de acogida de animales.
+
+### 7.1 El mapa (Berón 2026-12-27)
+
+> «Se supone que deben ser como Warcraft, deberían ser más grandes y con vegetación y animales y quedar oscuro donde no
+> tenga unidades que me den visión, de modo que no sepa dónde está el enemigo ni lo que tiene a menos que envíe a una
+> unidad a explorar… construir edificaciones en varios puntos clave… de momento un mini comandante de agua que sea más
+> grande que cualquier edificio… montañas y árboles que obliguen a mover las unidades por diversas vías en lugar de ir
+> recto».
+
+- **Tamaño**: con dos bandos, 664 m de lado a lado (antes 374), más de tres veces el terreno; las bases, a 420 m (antes 190). Con cuatro o más
+  bandos, 380 m entre vecinas.
+- **Barreras**: cada base está rodeada de montaña y su frente está cerrado; tiene dos salidas. Montes y bosques no se
+  pisan ni dejan ver a través. Los caminos unen bases y puntos clave; cerrado cualquiera de ellos, queda otra vía. El
+  mapa es igual girado para cada bando, y siempre el mismo para un número de bandos. El guardián (nivel 4) vuela por encima.
+- **Andar**: un campo de distancias por destino, compartido por toda la tropa (`Terreno.campoA`), y tramos rectos entre recodos.
+- **Puntos clave**: uno en el centro, uno cerca de cada base y uno entre cada dos vecinas (5 con dos bandos, 17 con ocho).
+  En cada uno, un **mini comandante del agua** (20 m de radio y 42 de alto; el principal, 17 y 30) con 6 solares, de quien
+  llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
+  en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
+  haya un recurso propio de esos puntos, sustituye a esto. Modelo: `COMANDANTE.modelo`; mientras, `comandante-guerra.ts`.
+- **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
+  estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
+  el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.
+- **La rival, con la misma niebla** (*lectura nuestra*): manda a su explorador, solo va a por lo que ha visto, reúne cada
+  oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
+- **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
+  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales pasean, huyen de
+  la gente y no toman parte; se dibujan al doble de su largo real (reglas §6.3).
 
 ## 8. Lo que queda
 

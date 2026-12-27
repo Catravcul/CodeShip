@@ -108,4 +108,26 @@ describe("los edificios-árbol en el polo del dragón", () => {
       expect(T.techo(mx, mz), c.id).toBeLessThanOrEqual(c.y1);
     }
   });
+
+  it("quien bucea en el mar sigue buceando bajo un tronco, y un témpano no levanta su cámara", () => {
+    let y = 0;
+    const T = new TerrenoArboles({ suelo: () => 0.5, agua: () => 0, techo: () => undefined }, A.world, A.cajas, () => y);
+    const hondas = A.world.waters.filter((w) => w.yBottom < -4 && w.yTop > 2);
+    expect(hondas.length).toBeGreaterThan(0);
+    for (const w of hondas) {
+      const [x, z] = [(w.x0 + w.x1) / 2, (w.z0 + w.z1) / 2];
+      for (y = w.yBottom - 0.5; y < -1.6; y += 0.5) {
+        expect(T.buceo(x, z), `a ${y} m`).toBe(true);
+        expect(T.agua(x, z)).toBe(0);
+      }
+      // At the top of the sea and over it, the trunk's own water: she floats where she is.
+      y = 5;
+      expect(T.buceo(x, z)).toBe(false);
+      expect(T.agua(x, z)).toBeCloseTo(6.3);
+    }
+    y = -20;
+    expect(T.sueloCamara(-50, 36)).toBeUndefined();
+    y = 1;
+    expect(T.sueloCamara(-50, 36)).toBe(0.5);
+  });
 });

@@ -4,8 +4,7 @@ import type { Pose } from "@modules/fauna/data/morfologia/gestos";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { InsigniaDef } from "@modules/insignias/data/insignias";
 import { gestacionEn, type Gestacion, type GestacionAhora } from "@modules/insignias/domain/gestacion";
-import { COLOSAL, VIENTRES_MENORES, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
-import { esferaDe, formaFeto, gestaEn, poseEncogida, realDe, salidaDe, tallaVista, type Gesta } from "@modules/sabana/domain/gestacion-lago";
+import { CUNA_LAGO, type Cuna, esferaDe, formaDe, gestaEn, poseEncogida, realDe, salidaDe, tallaVista, type Gesta } from "@modules/sabana/domain/gestacion-lago";
 import { blastomeros } from "@modules/sanctuary-one/domain/cerdo-concepto";
 import { esqueletoFeto } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { fundirFeto } from "./feto-fundido";
@@ -167,7 +166,7 @@ class Cria {
       }
       return;
     }
-    const f = formaFeto(a);
+    const f = formaDe(m.esqueleto, a);
     this.cuerpo.geometry.dispose();
     const geo = id === "disco" ? this.disco(a.progreso) : fundirFeto(m, esqueletoFeto(m.esqueleto, f), poseEncogida(f), Math.min(1, a.pigmento * 1.05));
     this.cuerpo.geometry = geo;
@@ -240,11 +239,14 @@ export class VientresColosal {
   /** The scene dresses what is born with its clouds' shade, as it does its animals. */
   vestir: (o: THREE.Object3D) => void = () => undefined;
 
-  constructor(private readonly insignias: readonly (InsigniaDef & { readonly gestacion?: Gestacion })[]) {
+  constructor(
+    private readonly insignias: readonly (InsigniaDef & { readonly gestacion?: Gestacion })[],
+    private readonly cuna: Cuna = CUNA_LAGO,
+  ) {
     this.root.name = "vientres-colosal";
-    this.root.position.set(COLOSAL.x, COLOSAL.y, COLOSAL.z);
+    this.root.position.set(cuna.centro.x, cuna.centro.y, cuna.centro.z);
     const halo = typeof document === "undefined" ? null : brillo();
-    for (let i = 0; i <= VIENTRES_MENORES.length; i++) {
+    for (let i = 0; i <= cuna.menores.length; i++) {
       const g = new THREE.Group();
       g.name = `vientre-${i}`;
       const fuera = new THREE.Mesh(BOLA, membrana(0x7fe6ea, this.uT, this.uLuz, 0.006));
@@ -276,7 +278,7 @@ export class VientresColosal {
 
   /** `bajo`: the camera is under the water. */
   frame(t: number, cam: THREE.Vector3, bajo: boolean, dia: number): void {
-    const lejos = Math.hypot(cam.x - COLOSAL.x, cam.z - COLOSAL.z);
+    const lejos = Math.hypot(cam.x - this.cuna.centro.x, cam.z - this.cuna.centro.z);
     const nace = gestaEn(t)[0]!.donde === "nace";
     // From over the water they are not seen (it hides its bed), but for the one that comes out of it.
     this.root.visible = lejos < (nace ? 900 : ALCANCE);
@@ -286,7 +288,7 @@ export class VientresColosal {
     let hecha = false;
     this.hay(t).forEach(({ insignia, gesta, ahora }, i) => {
       const v = this.vientres[i === 0 ? 0 : 1 + gesta.hueco]!;
-      const e = esferaDe(gesta);
+      const e = esferaDe(gesta, this.cuna);
       const abre = gesta.donde === "nace" ? Math.min(1, gesta.paso * 5) : 0;
       v.g.visible = bajo && abre < 1;
       v.g.position.set(e.x, e.y, e.z);
@@ -323,7 +325,7 @@ export class VientresColosal {
     if (!n) {
       const m = figuraDeEspecie(id)!;
       // As born (big head, short snout, no horn, tusks nor mane yet), stretched as in a leap: it swims, then flies.
-      const e = esqueletoFeto(m.esqueleto, { ...formaFeto({ curvatura: 0, cabeza: 0.28, miembros: 1, parecido: 1 }), flexion: 0, parpados: 0 });
+      const e = esqueletoFeto(m.esqueleto, { ...formaDe(m.esqueleto, { curvatura: 0, cabeza: 0.28, miembros: 1, parecido: 1 }), flexion: 0, parpados: 0 });
       n = new THREE.Mesh(fundirFeto(m, e, SALTO, 1, 64), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
       n.name = `nacida-${id}`;
       n.frustumCulled = false;
@@ -332,10 +334,10 @@ export class VientresColosal {
       this.root.add(n);
       this.nacidas.set(id, n);
     }
-    const p = salidaDe(g.paso);
-    const q = salidaDe(Math.min(1, g.paso + 0.01));
+    const p = salidaDe(g.paso, this.cuna);
+    const q = salidaDe(Math.min(1, g.paso + 0.01), this.cuna);
     // It does not grow while it leaves (fauna/domain/vientre.ts); over the lake, yes: towards the size of the emblems.
-    n.scale.setScalar(VIENTRE_MAYOR.r * tallaVista(1) * (1 + 3 * Math.max(0, g.paso - 0.66)));
+    n.scale.setScalar(this.cuna.mayor.r * tallaVista(1) * (1 + 3 * Math.max(0, g.paso - 0.66)));
     n.position.set(p.x, p.y, p.z);
     const [dx, dy, dz] = [q.x - p.x, q.y - p.y, q.z - p.z];
     if (Math.hypot(dx, dy, dz) > 1e-6) n.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * 0.8, Math.atan2(dx, dz), 0, "YXZ");
@@ -358,8 +360,8 @@ export class VientresColosal {
   naciendo(t: number): { readonly insignia: InsigniaDef; readonly x: number; readonly y: number; readonly z: number; readonly paso: number } | undefined {
     const g = gestaEn(t)[0]!;
     if (g.donde !== "nace") return undefined;
-    const p = salidaDe(g.paso);
-    return { insignia: this.insignia(g), x: COLOSAL.x + p.x, y: COLOSAL.y + p.y, z: COLOSAL.z + p.z, paso: g.paso };
+    const p = salidaDe(g.paso, this.cuna);
+    return { insignia: this.insignia(g), x: this.cuna.centro.x + p.x, y: this.cuna.centro.y + p.y, z: this.cuna.centro.z + p.z, paso: g.paso };
   }
 }
 

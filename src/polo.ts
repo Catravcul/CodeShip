@@ -1,9 +1,14 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
-import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
+import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
+import { ComandanteSolar } from "./adapters/three/comandante-solar";
+import { VientresColosal } from "./adapters/three/vientres-colosal";
+import { BajoAgua } from "./adapters/three/bajo-agua";
+import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
+import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
 import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
 import { enGuaridaOso, guaridaOso } from "@modules/polo/domain/habitats";
 import { capacidad, hogaresPolo } from "@modules/polo/domain/hogares";
@@ -135,11 +140,13 @@ export function crearPolo(o: {
 
   // The pole of the dragon: its trees, each in a clearing of the strait (no floe under its base).
   const AP = arbolesPolo();
-  abrirClaros(AP.claros);
+  // And the open water under the Solar Commander.
+  abrirClaros([...AP.claros, CLARO_SOLAR]);
 
   // --- What is big and seen from everywhere: drawn once ---
   const agua = mar();
-  scene.add(agua.root, tempanosArte(), tempanosLejos(), icebergsArte(), glaciarArte(), playaArte(), lejosArte());
+  const montes = lejosArte();
+  scene.add(agua.root, tempanosArte(), tempanosLejos(), icebergsArte(), glaciarArte(), playaArte(), montes);
   let banquisa = banquisaArte(estacion.charcasLiquidas);
   let roca = alkefjelletArte(estacion.araosEnCornisa);
   let habitats = habitatsArte(estacion);
@@ -175,6 +182,19 @@ export function crearPolo(o: {
   const cristal = new PisosCristalVista(AP.cuartos);
   scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
+
+  // --- The Solar Commander (Berón 2026-12-27), the sanctuary's sun: the colossal over the strait, its minis round every
+  // tree, and under the sea, at the ends of its tentacles, the bubbles where the ice's insignias form. ---
+  const solar = new ComandanteSolar(servidos(AP.cajas, (id) => AP.TL.towers.find((q) => q.id === id)!.rootHeight));
+  scene.add(solar.root);
+  const vientres = new VientresColosal(insigniasDe("polo-dragon"), CUNA_POLO);
+  scene.add(vientres.root);
+  const bajoAgua = new BajoAgua(window.matchMedia("(pointer: coarse)").matches ? 350 : 800, new THREE.Color(0x1f7397), new THREE.Color(0x062a42), true);
+  scene.add(bajoAgua.root);
+  const ORO_SOLAR = new THREE.Color(0xffd9a0);
+  const camara = new THREE.Vector3();
+  let naciendo = false;
+  const lejosDelSolar = (): number => Math.hypot(paseo.x - SOLAR.x, paseo.z - SOLAR.z);
 
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -379,6 +399,8 @@ export function crearPolo(o: {
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
+    { id: "comandante-solar", label: "El Comandante Solar", desc: "La medusa colosal de luz que es el sol del santuario: sus flores en la cima, el reactor negro bajo la campana y las fresas a lo largo de los tentáculos; de ella salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
+    { id: "bajo-comandante", label: "Bajo el Comandante Solar", desc: "En el mar, al final de sus tentáculos: las burbujas donde se forman las insignias del hielo. Se bucea con X (bajar) y A (subir)", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
     { id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" },
     ...AP.estaciones
       .filter((q) => q.kind !== "copa")
@@ -474,6 +496,10 @@ export function crearPolo(o: {
         (scene.background as THREE.Color).lerp(new THREE.Color(0xe9eef2), blanco);
       }
       agua.frame(t);
+      // By night the Solar Commander lights the ice about it, gold.
+      const brilla = 0.75 * (1 - cielo.dia) * Math.exp(-((lejosDelSolar() / 300) ** 2));
+      hemi.intensity += brilla;
+      hemi.color.lerp(ORO_SOLAR, Math.min(0.8, brilla * 1.2));
       guardian.frame(dt);
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
@@ -548,11 +574,29 @@ export function crearPolo(o: {
         paseo.y = q.y;
       }
       if (!mundo.actuando) barrera(dt);
+      // Under the sea: its air is water, and the wombs are seen.
+      o.camera.getWorldPosition(camara);
+      const w = paseo.nada ? terreno.agua(camara.x, camara.z) : undefined;
+      const sumergida = bajoAgua.frame(t, camara, w === undefined || !terreno.buceo(paseo.x, paseo.z) ? 0 : w - camara.y, cielo.dia);
+      if (sumergida) {
+        f.color.copy(bajoAgua.color);
+        f.density = bajoAgua.densidad;
+        (scene.background as THREE.Color).copy(f.color);
+      }
+      cielo.tapar(sumergida);
+      // (what flies past the haze is drawn without it: not through the water)
+      for (const q of [dragon, morsa, cortejo]) q.root.visible = !sumergida;
+      montes.visible = !sumergida;
+      solar.frame(t, cielo.dia, camara, sumergida);
+      vientres.frame(t, camara, sumergida, cielo.dia);
+      const nace = vientres.naciendo(t);
+      if (nace && !naciendo && lejosDelSolar() < 420) o.say(`Nace ${nace.insignia.nombre.charAt(0).toLowerCase()}${nace.insignia.nombre.slice(1)}: sale del mar bajo el Comandante Solar`, 6);
+      naciendo = !!nace;
       alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
       cristal.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
         avisoFrio = true;
-        o.say(`Agua a ${String(HINLOPEN.aguaC.value).replace(".", ",")} °C: sin el grimorio, el choque del frío corta el aliento el primer minuto`, 5);
+        o.say(`Agua a ${String(HINLOPEN.aguaC.value).replace(".", ",")} °C: sin el grimorio, el choque del frío corta el aliento el primer minuto${lejosDelSolar() < 200 ? ". X para bucear, A para subir: bajo el Comandante Solar se forman las insignias" : ""}`, 6);
       }
       if (!paseo.nada) avisoFrio = false;
       const s = COMPARTIMENTOS_POLO.ahora(seccion, paseo.x, paseo.z);
@@ -563,7 +607,7 @@ export function crearPolo(o: {
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `Polo del dragón · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      `Polo del dragón · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
       ...maestros.sitios(),
@@ -583,7 +627,21 @@ export function crearPolo(o: {
       }
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
       const maestro = maestros.anteEl(id);
-      if (id === "dragon-hielo") {
+      if (id === "comandante-solar") {
+        // From the ice nearest it, looking up at its bell.
+        ponerJunto(SOLAR.x, SOLAR.z, CAMPANA.r * 2.4);
+        paseo.pitch = Math.atan2(75, lejosDelSolar());
+        o.say("El Comandante Solar: el sol del santuario del hielo", 4);
+      } else if (id === "bajo-comandante") {
+        // In the sea before the great womb, between two of the small ones.
+        const a = CUNA_POLO.salida[1]!;
+        const q = Math.hypot(a[0], a[2]);
+        const yaw = Math.atan2(a[0], a[2]);
+        paseo.poner(SOLAR.x + (a[0] / q) * 31, SOLAR.z + (a[2] / q) * 31, yaw);
+        paseo.sumergir(VIENTRE_MAYOR.y);
+        paseo.pitch = 0.05;
+        antes = { x: paseo.x, z: paseo.z };
+      } else if (id === "dragon-hielo") {
         mirarAlCielo(dragon.vista.estado.en);
         o.say("El dragón de hielo, guardián del polo: baila su ronda fuera de la ventisca", 4);
       } else if (id === "insignia") {
@@ -636,6 +694,12 @@ export function crearPolo(o: {
     },
     aqui: () => {
       if (viaje) return undefined;
+      // Beside a womb: what is forming in it, and how far it is.
+      const junto = paseo.bucea ? gestaJunto(gestaEn(t), paseo.x, paseo.y, paseo.z, 9, CUNA_POLO) : undefined;
+      if (junto) {
+        const v = vientres.hay(t).find((q) => q.gesta.orden === junto.orden)!;
+        return { label: `${v.insignia.nombre}: ${v.ahora.etapa.nombre.toLowerCase()}`, word: "Mirar", run: () => o.say(textoGesta(v), 12) };
+      }
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
       if (!st) return paseo.volando ? undefined : aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
       const b = alfombras.button(st);
@@ -663,6 +727,8 @@ export function crearPolo(o: {
       dragon,
       morsa,
       cortejo,
+      solar,
+      vientres,
       personas,
       maestros,
       arboles: AP,

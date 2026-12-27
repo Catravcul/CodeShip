@@ -6,7 +6,7 @@ import { esqueletoFeto, poseFeto } from "@modules/sanctuary-one/domain/cerdo-fet
 import { fundirFeto } from "./feto-fundido";
 
 describe("el feto fundido sobre el esqueleto de su especie", () => {
-  for (const id of ["pangolin-terrestre", "elefante-africano", "rinoceronte-negro", "leon", "licaon", "guepardo"])
+  for (const id of ["pangolin-terrestre", "elefante-africano", "rinoceronte-negro", "leon", "licaon", "guepardo", "morsa", "oso-polar", "ballena", "beluga", "reno", "zorro-artico"])
     it(`${id}: una sola piel cerrada, hacia fuera, de embrión a cría`, () => {
       const m = figuraDeEspecie(id)!;
       for (const p of [0, 0.5, 1]) {

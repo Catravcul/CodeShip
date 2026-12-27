@@ -3,8 +3,8 @@ import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
 import { MAESTROS_POLO } from "@modules/maestros/data/polo";
-import { EDIFICIOS } from "./ejercito";
-import { SANTUARIOS_GUERRA, conJefes } from "./santuarios-guerra";
+import { EDIFICIOS, edificio } from "./ejercito";
+import { SANTUARIOS_GUERRA, actividadDe, conJefes, edificioDe } from "./santuarios-guerra";
 
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
@@ -25,5 +25,17 @@ describe("lo que cada santuario lleva a la guerra", () => {
   it("sin jefe final en alguno, nadie juega el nivel 5", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
+  });
+  it("el Polo tiene su Comandante Solar y los demás el del Agua, con las mismas reglas", () => {
+    const agua = edificio("comandante")!;
+    const sol = edificioDe("comandante", "polo-dragon")!;
+    expect(sol.nombre).toBe("Comandante Solar");
+    expect(actividadDe("simbiosis", "polo-dragon")!.nombre).toContain("Comandante Solar");
+    // The same rules: only its name and its words are its own.
+    expect({ ...sol, nombre: agua.nombre, da: agua.da }).toEqual(agua);
+    expect(edificioDe("comandante", "sabana")).toBe(agua);
+    expect(edificioDe("biblioteca", "polo-dragon")).toBe(edificio("biblioteca"));
+    // Drawn by code: it names no light model.
+    for (const s of SANTUARIOS_GUERRA) if (s.comandante) expect(s.modelos.comandante, s.escenario).toBeUndefined();
   });
 });

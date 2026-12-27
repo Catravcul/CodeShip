@@ -9,6 +9,8 @@ import { bakeFigure } from "./figura-lejana";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { comandanteSolar } from "./solar-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -137,6 +139,7 @@ const nucleoSantuario = (t: Tonos) => [pieza(tubo(9, 10, 1.4, 18), t.suelo, [0, 
 
 /** A building made here: its plinth and its own signs. */
 export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
+  if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);

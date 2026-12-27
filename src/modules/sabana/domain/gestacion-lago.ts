@@ -16,6 +16,24 @@ export const SUBE_S = 7;
 export const NACE_S = 16;
 export const CUANTAS = VIENTRES_MENORES.length + 1;
 
+/** Where a colossal's young ones form: the lake of the Water's, or the sea under the Solar one (polo/domain/comandante-solar.ts). */
+export interface Cuna {
+  /** Its colossal's place: the other points are from it. */
+  readonly centro: { readonly x: number; readonly y: number; readonly z: number };
+  /** The great womb, of the one that will be born, and the small ones (always `CUANTAS - 1`). */
+  readonly mayor: Esfera;
+  readonly menores: readonly Esfera[];
+  /** The way out of the one that is born: from the great womb up through the water's top and away. */
+  readonly salida: readonly (readonly [number, number, number])[];
+}
+export const CUNA_LAGO: Cuna = {
+  centro: COLOSAL,
+  mayor: VIENTRE_MAYOR,
+  menores: VIENTRES_MENORES,
+  // Out by the widest gap of its cage of roots (`HUECO`), under a small womb, up through the top and away over the lake.
+  salida: [[0, VIENTRE_MAYOR.y, 0], [13, -40, 25], [15, -32, 72], [10, 8, 112], [30, 80, 170], [90, 260, 330]],
+};
+
 export interface Gesta {
   /** Its number in the line, from 0; which insignia it is: `orden % 6`. */
   readonly orden: number;
@@ -59,18 +77,19 @@ export function realDe(desde: readonly number[], s: number): number {
 export const HUECO = 0.48;
 
 const suave = (x: number): number => x * x * (3 - 2 * x);
-/** Its womb's sphere now, in the tree's space. */
-export function esferaDe(g: Gesta): Esfera {
-  const m = VIENTRES_MENORES[g.hueco]!;
+/** Its womb's sphere now, in the colossal's space. */
+export function esferaDe(g: Gesta, c: Cuna = CUNA_LAGO): Esfera {
+  const m = c.menores[g.hueco]!;
   if (g.donde === "menor") return m;
-  if (g.donde !== "sube") return VIENTRE_MAYOR;
+  const M = c.mayor;
+  if (g.donde !== "sube") return M;
   const k = suave(g.paso);
-  return { x: m.x + (VIENTRE_MAYOR.x - m.x) * k, y: m.y + (VIENTRE_MAYOR.y - m.y) * k - 6 * Math.sin(Math.PI * k), z: m.z + (VIENTRE_MAYOR.z - m.z) * k, r: m.r + (VIENTRE_MAYOR.r - m.r) * k };
+  return { x: m.x + (M.x - m.x) * k, y: m.y + (M.y - m.y) * k - 6 * Math.sin(Math.PI * k), z: m.z + (M.z - m.z) * k, r: m.r + (M.r - m.r) * k };
 }
 
-/** The way of the one that is born (0 … 1): out by the widest gap of its cage of roots (`HUECO`), under a small womb, up through the top and away over the lake. */
-export function salidaDe(paso: number): { readonly x: number; readonly y: number; readonly z: number } {
-  const P = [[0, VIENTRE_MAYOR.y, 0], [13, -40, 25], [15, -32, 72], [10, 8, 112], [30, 80, 170], [90, 260, 330]] as const;
+/** The way of the one that is born (0 … 1), smooth through its cradle's `salida`. */
+export function salidaDe(paso: number, cuna: Cuna = CUNA_LAGO): { readonly x: number; readonly y: number; readonly z: number } {
+  const P = cuna.salida;
   const q = Math.min(0.9999, Math.max(0, paso)) * (P.length - 1);
   const i = Math.floor(q);
   const f = q - i;
@@ -111,6 +130,14 @@ export function formaFeto(r: RasgosPrenatales): FetoForma {
   };
 }
 
+/** A whale's head is a quarter of it already when grown: its young one's is not made bigger as a beast's is. */
+const CABEZA_LARGA_M = 0.2;
+export function formaDe(esqueleto: readonly { readonly rol: string; readonly tam: readonly [number, number, number] }[], a: Parameters<typeof formaFeto>[0]): FetoForma {
+  const f = formaFeto(a);
+  const largo = esqueleto.find((h) => h.rol === "craneo")?.tam[2] ?? 0;
+  return largo > CABEZA_LARGA_M ? { ...f, cabeza: 1 + (f.cabeza - 1) * 0.3 } : f;
+}
+
 /** Curled in its womb: the pose of any mammal's fetus (`poseFeto`), with its ears laid back and its whole tail wound under it. */
 export function poseEncogida(f: FetoForma): Pose {
   const p = poseFeto(f);
@@ -125,13 +152,13 @@ export function poseEncogida(f: FetoForma): Pose {
 export const tallaVista = (largo: number): number => mezcla(0.2, 0.86, 1 + Math.log10(Math.max(1e-4, largo)) / 4);
 
 /** The womb she is beside (its surface within `margen` m of her), if any: feet at (x, y, z) in the world. */
-export function gestaJunto(gs: readonly Gesta[], x: number, y: number, z: number, margen = 9): Gesta | undefined {
+export function gestaJunto(gs: readonly Gesta[], x: number, y: number, z: number, margen = 9, c: Cuna = CUNA_LAGO): Gesta | undefined {
   let mejor: Gesta | undefined;
   let d = margen;
   for (const g of gs) {
     if (g.donde === "nace") continue; // its womb is empty: it is on its way out
-    const e = esferaDe(g);
-    const q = Math.hypot(x - COLOSAL.x - e.x, y + 1 - COLOSAL.y - e.y, z - COLOSAL.z - e.z) - e.r;
+    const e = esferaDe(g, c);
+    const q = Math.hypot(x - c.centro.x - e.x, y + 1 - c.centro.y - e.y, z - c.centro.z - e.z) - e.r;
     if (q < d) {
       d = q;
       mejor = g;

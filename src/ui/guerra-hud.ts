@@ -2,7 +2,7 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
@@ -28,8 +28,8 @@ export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonl
 const ORDEN: readonly Recurso[] = ["energia", "biomasa", "materiaTecnica", "alimentos", "conocimiento"];
 
 /** What a mark of conocimiento unlocks, in words. */
-export const desbloquea = (m: (typeof MARCAS)[number]): string =>
-  [...m.edificios.map((id) => edificio(id)!.nombre), ...m.niveles.map((n) => `${nivel(n).nombre} (nivel ${n})`)].join(" y ");
+export const desbloquea = (m: (typeof MARCAS)[number], santuario: string): string =>
+  [...m.edificios.map((id) => edificioDe(id, santuario)!.nombre), ...m.niveles.map((n) => `${nivel(n).nombre} (nivel ${n})`)].join(" y ");
 
 /** Why something cannot be done now, in words (`saber`: the conocimiento it asks for; `antes`: the research it asks for). */
 export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?: string): string {
@@ -246,6 +246,7 @@ export class GuerraHud {
     const { partida: p, mio: b } = this.m;
     if (h.tipo === "construir") {
       return `${this.cabeza("Construir", `${p.libres(b).length} solares libres, contando los de los puntos clave donde tienes gente`)}<div class="gu-lista">${EDIFICIOS.filter((e) => e.papel !== "principal")
+        .map((q) => edificioDe(q.id, b.santuario)!)
         .map((e) => {
           const r = p.puedeConstruir(b, e.id);
           const n = p.edificios.filter((x) => x.bando === b.id && x.tipo === e.id).length;
@@ -259,7 +260,7 @@ export class GuerraHud {
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
-        <li><b>Los comandantes del agua</b> 💧 son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto.</li>
+        <li><b>Los comandantes</b>, del Agua 💧 o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto.</li>
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
@@ -283,9 +284,9 @@ export class GuerraHud {
 
   private htmlEdificio(e: Recuerdo): string {
     const { partida: p, mio: b } = this.m;
-    const d = edificio(e.tipo)!;
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
+    const d = edificioDe(e.tipo, dueno.santuario)!;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
@@ -297,7 +298,7 @@ export class GuerraHud {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
       html += c
-        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : "Abre el Comandante del Agua, la segunda ampliación y las últimas investigaciones"}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
+        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre el ${edificioDe("comandante", b.santuario)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
         : `<p class="gu-texto">✓ Grado al máximo</p>`;
     }
     // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
@@ -351,7 +352,7 @@ export class GuerraHud {
       html += ver.map(una).join("");
       if (encadenadas.length > 2) html += `<p class="gu-texto">Y ${encadenadas.length - 2} paquetes más, cada uno tras el anterior.</p>`;
     }
-    if (e.tipo === "biblioteca") html += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m))}</li>`).join("")}</ul>`;
+    if (e.tipo === "biblioteca") html += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m, b.santuario))}</li>`).join("")}</ul>`;
     // One step more: it withstands, gives, houses and waters half as much again.
     const a = ampliacion(e.tipo, paso);
     if (a && !(e as EdificioGuerra).amplia) {
@@ -452,7 +453,7 @@ export class GuerraHud {
     this.abre(undefined);
     const obras = (x: BandoGuerra) => p.porReconstruir(x);
     const lista = (x: BandoGuerra) =>
-      `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificio(o.id)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
+      `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificioDe(o.id, x.santuario)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
     this.pon("final", `<div><p class="gu-ceja">GUERRA AMISTOSA · ${reloj(p.tiempo)}</p><h2>${gano ? "Has ganado" : "Esta vez, no"}</h2>
       <p>${gano ? "El edificio principal rival se lo llevó un agujero negro. Nadie se hizo daño: ahora se reconstruye juntos." : `Un agujero negro se llevó tu edificio principal. ${esc(b.nombre)} vuelve a casa a descansar y a reconstruir.`}</p>
       <h3>Por reconstruir</h3><ul>${p.bandos.map(lista).join("")}</ul>

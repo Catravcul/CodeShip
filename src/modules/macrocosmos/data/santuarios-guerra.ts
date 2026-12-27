@@ -1,4 +1,5 @@
 import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+import { catastrofeDe } from "./catastrofe";
 import { edificio, type Edificio } from "./ejercito";
 import type { Esfera } from "./hechizos";
 import { actividad, type Actividad } from "./heroes";
@@ -124,7 +125,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
-    catastrofe: { nombre: "La tormenta de polvo", modelo: "gigante-sabana" },
+    catastrofe: catastrofeDe("sabana"),
     // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
     jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana", humano: "Sabana hombre" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella", humano: "Sabana mujer" }],
   },
@@ -182,7 +183,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
-    catastrofe: { nombre: "La ventisca", modelo: "gigante-polo" },
+    catastrofe: catastrofeDe("polo-dragon"),
     jefes: [{ nombre: "El Wendigo", modelo: "wendigo", humano: "Wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella", humano: "Wendigo mujer" }],
   },
 ];

@@ -230,7 +230,7 @@ de entrenamiento (§5.1: «Fuerza» ×1,15 al cuerpo, «Yoga» ×1,15 a las invo
 `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
 
 **El segundo guardián (nivel 4)**, hecho el 2026-12-27: la catástrofe natural de cada santuario, que cambia entre su tormenta
-y su **gigante elemental**, formado de su estructura y de su tema ([catastrofe-guardian.md](catastrofe-guardian.md)).
+y su **gigante elemental**, formado de su estructura y de su tema ([catastrofe-guardian.md](catastrofe-guardian.md)). No sale de su base principal.
 
 **Jefes finales** ([jefes-finales.md](jefes-finales.md)): el primero es **el Wendigo** (abajo), el del santuario de hielo. Dos por santuario, un hombre y una mujer, por diseñar con
 Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).

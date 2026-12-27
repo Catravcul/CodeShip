@@ -18,8 +18,7 @@ import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
 import { ESCENARIOS } from "@modules/levels/data/escenarios";
-import { CAMBIO, FORMA, FORMAS, type Forma } from "@modules/macrocosmos/data/catastrofe";
-import { SANTUARIOS_GUERRA, type SantuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CAMBIO, CATASTROFES, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
@@ -41,7 +40,7 @@ import { KrakenS2 } from "./s2-kraken";
  * THE CATALOGUE OF GUARDIANS, INSIGNIAS AND WENDIGOS (Berón 2026-12-27: «una sección que sea justo para ellos […] y en
  * lugar de mostrar por separado las formas, serían parte de sus modos»): each of them once, with its shapes as modes one
  * picks: a Wendigo, normal or unleashed; the natural catastrophe, giant or catastrophe; a guardian, on its round or at
- * rest. Nobody is listed by hand who is already in the game's data: the catastrophes come from the wars' sanctuaries, the
+ * rest. Nobody is listed by hand who is already in the game's data: the catastrophes come from their list (macrocosmos/data/catastrofe.ts), the
  * insignias from their list and the Wendigos from the final bosses (guardianes-catalogo.test.ts checks that no one is
  * missing). Shown by src/guardianes-galeria.ts (`?guardianes`), each with the body it has in the game.
  */
@@ -286,27 +285,27 @@ const K_CATASTROFE = 0.16;
 /** How often it strikes, struck again and again (s). */
 const GOLPE_S = 2.2;
 
-function catastrofe(s: SantuarioGuerra): EntradaCatalogo {
+function catastrofe(s: CatastrofeDef): EntradaCatalogo {
   return {
     id: `catastrofe-${s.escenario}`,
     parte: "guardianes",
-    nombre: s.catastrofe.nombre,
-    rotulo: `${s.catastrofe.nombre} (catástrofe natural)`,
+    nombre: s.nombre,
+    rotulo: `${s.nombre} (catástrofe natural)`,
     clase: "Guardián catástrofe natural",
     escenario: s.escenario,
     modos: FORMAS.map((f) => ({
       id: f,
       nombre: NOMBRE_FORMA[f],
-      que: QUE_FORMA[f],
+      que: `${s.es[f]} ${QUE_FORMA[f]}`,
       datos: [
         ["Fuerza de cada golpe", veces(FORMA[f].fuerza)],
         ["Alcance del golpe", `${FORMA[f].radioM} m alrededor de ${FORMA[f].centro === "blanco" ? "a quien golpea" : "sí misma"}`],
-        ["Paso", `${veces(FORMA[f].paso)}, ${FORMA[f].vuela ? "por encima de montes y bosques" : "por los caminos"}`],
+        ["Paso", `${veces(FORMA[f].paso)}, sin salir de su base principal`],
       ],
     })),
     mini: { imagen: `catastrofe-${s.escenario}` },
     crea(modo) {
-      const v = new CatastrofeVista(s.catastrofe.modelo, materialGuerra());
+      const v = new CatastrofeVista(s.modelo, materialGuerra());
       const root = new THREE.Group();
       root.scale.setScalar(K_CATASTROFE);
       root.add(v.root);
@@ -316,9 +315,9 @@ function catastrofe(s: SantuarioGuerra): EntradaCatalogo {
       let t = 0;
       return {
         root,
-        radio: 2.3,
-        centro: 1.7,
-        archivos: [urlGigante(s.catastrofe.modelo)],
+        radio: 2.8,
+        centro: 1.5,
+        archivos: [urlGigante(s.modelo)],
         get esperando() {
           return !v.listo;
         },
@@ -455,7 +454,7 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
 
 export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   ...GUARDIANES.map(guardian),
-  ...SANTUARIOS_GUERRA.map(catastrofe),
+  ...CATASTROFES.map(catastrofe),
   ...INSIGNIAS.map(insignia),
   ...JEFES.map(wendigo),
 ];

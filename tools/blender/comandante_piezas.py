@@ -197,7 +197,7 @@ def fruto(lod=0):
     c = []
     for r, z in perfil:
         t = (z + 1.42) / 2.58
-        c.append([lin(0x8FE0CC) * (1 - t) + lin(0xB9C765) * t] * (n + 1))
+        c.append([lin(0x4FE0D0) * (1 - t) + lin(0x9DBB4A) * t] * (n + 1))
     o.rejilla("vidrio", vid, [[(a / TAU, z) for a in ang] for _, z in perfil], np.array(c))
     # The water inside: brightest at its point.
     agua = [p for p in perfil if p[1] < 0.0] + [(float(np.interp(0.0, [p[1] for p in perfil], [p[0] for p in perfil])), 0.0)]
@@ -205,7 +205,7 @@ def fruto(lod=0):
     c = []
     for r, z in agua:
         t = min(1, (z + 1.42) / 1.42)
-        k = np.array([np.interp(t, (0, 0.12, 0.36, 0.7, 1), w) for w in np.array([lin(0xFFFFFF) * 1.6, lin(0xB8FFF4), lin(0x1FC4B4), lin(0x0E7F76), lin(0x0B5F5A)]).T])
+        k = np.array([np.interp(t, (0, 0.12, 0.36, 0.7, 1), w) for w in np.array([lin(0xFFFFFF) * 2.2, lin(0xB8FFF4) * 1.6, lin(0x14D6C6) * 1.2, lin(0x0C8C86), lin(0x0A5F58)]).T])
         c.append([k] * (n + 1))
     c.append([lin(0x1E9C8E)] * (n + 1))
     o.rejilla("aguafruto", P, np.zeros((len(P), n + 1, 2)), np.array(c))
@@ -307,7 +307,7 @@ def corteza(n=1024):
     fina = np.clip(1 - m2 / 0.03, 0, 1) * np.clip(ancha * 0.6 - 0.1, 0, 1) * 0.5
     bomba = np.clip(m / 0.28, 0, 1) ** 0.5
     alto = bomba * 0.9 - raja * 0.9 - fina * 0.35 + 0.06 * fibra + 0.035 * grano
-    c = mezcla(lin(0xB48E68) * np.ones((n, n, 1)), lin(0xE6CCA6), 0.58 + 0.13 * tono + 0.17 * fibra + 0.07 * grano + 0.10 * ancha)
+    c = mezcla(lin(0xB4865C) * np.ones((n, n, 1)), lin(0xEACA9E), 0.58 + 0.13 * tono + 0.17 * fibra + 0.07 * grano + 0.10 * ancha)
     c = mezcla(c, lin(0x9A6C48), np.clip(1 - m / 0.16, 0, 1) ** 2 * 0.4)
     c = mezcla(c, lin(0x4A3020), np.clip(raja + fina * 0.7, 0, 1) * 0.92)
     return c, normal_de(alto, 5.0)

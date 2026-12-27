@@ -100,7 +100,7 @@ class Arbol:
             f = V(math.cos(a), math.sin(a), sube * (0.2 + 0.9 * capa) + self.az.uniform(-0.08, 0.1))
             roll = self.az.uniform(-0.3, 0.3)
             l = V(-math.sin(a), math.cos(a), 0)
-            self.pon(f"hoja{self.az.integers(0, 3)}", V(*p) + f * 0.8 + V(0, 0, 0.5 * capa), f, V(0, 0, 1) + l * roll, largo * (1.18 if clave else 1.42) * (1 - 0.28 * abs(t)) * self.az.uniform(0.86, 1.08))
+            self.pon(f"hoja{self.az.integers(0, 3)}", V(*p) + f * 0.8 + V(0, 0, 0.5 * capa), f, V(0, 0, 1) + l * roll, largo * (1.18 if clave else 1.62) * (1 - 0.28 * abs(t)) * self.az.uniform(0.86, 1.08))
 
     def mata(self, p, t=2.4, n=1, d=(0, 0, 1)):
         for _ in range(n):
@@ -268,7 +268,7 @@ def envolventes(A):
         for k in range(4):
             b = a + k / 4 * TAU + 0.6
             f = lambda q: (x + math.sin(b) * q, y - math.cos(b) * q)
-            A.tubo([(math.sin(a + (k - 1.5) * 0.14) * 21, -math.cos(a + (k - 1.5) * 0.14) * 21, 2.5, 1.0), (*f(r * 0.7), z + r * 1.75, 0.85), (*f(r * 1.12), z + r * 0.6, 0.7), (*f(r * 1.16), z - r * 0.35, 0.55), (*f(r * 0.62), z - r * 1.12, 0.35), (*f(-0.4), z - r * 1.5, 0.12)], 3)
+            A.tubo([(math.sin(a + (k - 1.5) * 0.14) * 21, -math.cos(a + (k - 1.5) * 0.14) * 21, 2.5, 1.0), (*f(r * 0.7), z + r * 1.75, 0.85), (*f(r * 1.12), z + r * 0.6, 0.7), (*f(r * 1.16), z - r * 0.35, 0.55), (*f(r * 0.74), z - r * 1.02, 0.38), (*f(r * 0.30), z - r * 1.42, 0.24), (*f(r * 0.22), z - r * 1.9, 0.08)], 3)
 
 
 def ramas(A):
@@ -337,7 +337,7 @@ def ramas(A):
     A.fruto((-21, 24, 39.5), 2.9, (-20, 21, 47.5))
 
 
-FLORES = [(-9, -29, 137, 9.2), (25, -14, 127, 6.0), (-6, -6, 148, 5.2), (-18, -22, 103, 6.8), (-8, -17, 97, 4.4), (-17, -31, 55, 6.4), (-8, -21, 51, 4.0), (-3.5, -30, 27, 8.6), (12, -19, 72.5, 6.0),
+FLORES = [(-10, -36, 138, 9.6), (25, -27, 127, 6.6), (-4, -27, 151, 6.0), (15, -24, 148, 5.0), (-26, -30, 134, 5.0), (24, 22, 146, 6.0), (-27, 8, 146, 6.0), (4, 32, 143, 6.4), (30, -10, 145, 5.0), (-18, -22, 103, 6.8), (-8, -17, 97, 4.4), (-17, -31, 55, 6.4), (-8, -21, 51, 4.0), (-3.5, -30, 27, 8.6), (12, -19, 72.5, 6.0),
           (27, 0, 104.5, 5.6), (59, -3, 78, 5.8), (53, 2, 77, 4.2), (-32, -12, 57, 3.6), (16, -11, 121, 3.6), (-17, -23, 116, 3.6), (-7, -18, 62, 3.4), (-18, 20, 116, 7.0), (22, 16, 103, 7.0), (33, 13, 77, 6.2),
           (-35, 0, 58, 6.0), (-9, 19, 39, 4.6), (-20, 10, 55, 5.0), (14, 30, 140, 6.4), (-34, 16, 139, 6.4), (34, 2, 141, 6.0), (6, -13, 111, 4.6), (28, -3, 49, 3.6), (-47, -3, 88, 3.6), (-24, -5, 31, 3.0), (11, -22, 26, 4.0)]
 
@@ -397,6 +397,10 @@ def monta():
         e = p[:3] + u * p[3] * 0.95
         A.mata(e, 2.8, 3, u)
         A.ramita(e, u + V(*A.az.uniform(-0.5, 0.5, 3)), 3.4, 0.4)
+    # The dome's heart, in front and over the trunk, so that no sky shows through it.
+    for x, y, z, dx, dy, n, l in ((4, -22, 147, 0.1, -1, 7, 18), (-13, -17, 147, -0.5, -1, 7, 18), (16, -14, 147, 0.6, -1, 7, 18), (0, -10, 150, 0, -1, 9, 18), (0, 12, 151, 0.2, 1, 9, 18), (-16, 8, 148, -1, 0.2, 7, 18), (18, 8, 148, 1, 0.2, 7, 18)):
+        A.rama([(3 + x * 0.12, -3 + y * 0.12, 126), (x * 0.55, y * 0.55, z - 6), (x, y, z - 1)], 1.6, 0.6, 1.2, 0.5)
+        A.penacho((x, y, z), (dx, dy, 0), n, l, 1.4, 0.34, True)
     return A
 
 
@@ -599,7 +603,7 @@ def piel(A, h=0.45):
             i0, i1 = np.maximum(0, ((i - 1.6) / h).astype(int)), np.minimum(F.shape, ((i + 1.6) / h).astype(int) + 2)
             g = np.meshgrid(*[lo[j] + h * np.arange(i0[j], i1[j]) for j in range(3)], indexing="ij")
             S = F[i0[0]:i1[0], i0[1]:i1[1], i0[2]:i1[2]]
-            S[...] = np.maximum(S, (r * 2.3 - np.sqrt((g[0] - x) ** 2 + (g[1] - y) ** 2 + (g[2] - z) ** 2)).astype(np.float32))
+            S[...] = np.maximum(S, (r * 2.9 - np.sqrt((g[0] - x) ** 2 + (g[1] - y) ** 2 + (g[2] - z) ** 2)).astype(np.float32))
     X, T, _, _ = marching_cubes(F, 0.0, spacing=(h, h, h), allow_degenerate=False)
     X = X + lo
     T = T[:, [0, 2, 1]] if np.einsum("ij,ij->", normales(X, T)[:2000], X[:2000] - X.mean(0)) < 0 else T
@@ -626,9 +630,9 @@ def vestir(X, T, F, lo, h, P, ids, V2, NU):
     # The tint over the bark's picture: pale on top, moss green in the folds near the water, teal light from the lake at its foot, darker under it.
     c = np.ones((len(X), 3)) * (0.42 + 0.58 * ao[:, None])
     verde = (1 - ao) * suave(60, 10, z) * 0.55
-    c *= 1 - verde[:, None] * (1 - V(0.55, 0.95, 0.62))
+    c *= 1 - verde[:, None] * (1 - V(0.66, 0.92, 0.60))
     agua = suave(9, -3, z) * 0.35
-    c *= 1 - agua[:, None] * (1 - V(0.55, 0.92, 0.9))
+    c *= 1 - agua[:, None] * (1 - V(0.66, 0.92, 0.9))
     c *= (0.9 + 0.1 * N[:, 2:3])
     return N, UV, c, negro
 
@@ -677,7 +681,7 @@ def canales(A, F, lo, h):
             L = np.stack([ex + np.sin(g) * q, ey - np.cos(g) * q, np.full(len(q), z)])
             f = map_coordinates(F, (L - lo[:, None]) / h, order=1, mode="nearest")
             d = np.where(f < 0)[0]
-            pts.append((*L[:, d[-1]], 0.27 + 0.09 * math.sin(z * 0.3 + i)) if len(d) else None)
+            pts.append((*L[:, d[-1]], 0.19 + 0.06 * math.sin(z * 0.3 + i)) if len(d) else None)
         pts = [p for p in pts if p]
         q = np.array(pts)
         for _ in range(4):
@@ -697,7 +701,7 @@ def canales(A, F, lo, h):
                     q[j, 2] += s[w[-1]]
             for _ in range(3):
                 q[1:-1, :3] = (q[:-2, :3] + 2 * q[1:-1, :3] + q[2:, :3]) / 4
-            q[:, 3] = 0.17 * np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 5 + 0.1)
+            q[:, 3] = 0.13 * np.minimum(1, np.minimum(np.arange(len(q)), np.arange(len(q))[::-1]) / 5 + 0.1)
             sal.append(q)
     limpio = []
     for q in sal:

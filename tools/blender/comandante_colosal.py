@@ -18,19 +18,21 @@ import comandante_piezas as Q  # noqa: E402
 from comandante_forma import V, uni  # noqa: E402
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-MADERA = {0: 300000, 1: 80000, 2: 16000}
+MADERA = {0: 300000, 1: 80000, 2: 16000}  # triangles of the wood by level: for its pictures and its .blend…
+JUEGO = {0: 150000, 1: 45000, 2: 11000}  # …and for the game (near, middle, far)
 CORTE = 0.8  # strands thinner than this are tubes apart, not melted into the skin
 
 
-def construir(niveles=(0,)):
+def construir(niveles=(0,), cuantos=MADERA):
     """{level: {material: (p, n, uv, c, tris)}} of the wood, and the tree's skeleton."""
     import fast_simplification
     A = F.monta()
     X, T, campo, lo, P, ids, V2, NU = F.piel(A)
     out = {}
     for l in niveles:
-        x, t = fast_simplification.simplify(X.astype(np.float32), T.astype(np.int32), target_count=MADERA[l], agg=3)
+        x, t = fast_simplification.simplify(X.astype(np.float32), T.astype(np.int32), target_count=cuantos[l], agg=5)
         x, t = np.asarray(x, float), np.asarray(t, np.int64)
+        print("PIEL", l, len(t), flush=True)
         N, UV, C, negro = F.vestir(x, t, campo, lo, 0.45, P, ids, V2, NU)
         d = {}
         for nombre, w in (("corteza", ~negro), ("mancha", negro)):
@@ -43,7 +45,7 @@ def construir(niveles=(0,)):
                 continue
             c = c[:: 1 + l] if len(c) > 5 else c
             a, b, u, q = F.tubo_malla(c, 6 - 2 * l, 1, i * 0.37)
-            X1.append(a), N1.append(b), U1.append(u), T1.append(q + n), C1.append(np.full((len(a), 3), 0.82) * V(0.95, 0.9, 0.78))
+            X1.append(a), N1.append(b), U1.append(u), T1.append(q + n), C1.append(np.full((len(a), 3), 0.82) * (V(0.95, 0.9, 0.78) if k == 4 else V(0.62, 0.56, 0.50)))
             n += len(a)
         if n:
             b = d["corteza"]
@@ -236,6 +238,82 @@ def pintar(ruta, vista, ancho=900, muestras=24, sumergido=False):
     bpy.ops.render.render(write_still=True)
 
 
+# ------------------------------------------------------------------------------------------------- for the game
+class Caja:
+    """The binary: every mesh's welded corners as steps (positions int16 of its own box, normals and colours a byte, UVs int16)."""
+
+    def __init__(self):
+        self.b = bytearray()
+
+    def mete(self, a):
+        while len(self.b) % 4:
+            self.b.append(0)
+        en = len(self.b)
+        self.b.extend(a.tobytes())
+        return en
+
+    def malla(self, p, n, uv, c, t, color_max):
+        # In the game +y is up and the front looks along +z.
+        eje = lambda a: np.column_stack([a[:, 0], a[:, 2], -a[:, 1]])
+        p, n = eje(np.asarray(p, float)), eje(np.asarray(n, float))
+        uv, t = np.asarray(uv, float), np.asarray(t, np.int64)
+        # Whole tiles off, strand by strand it does not matter: only what stays under the int16's reach.
+        paso_uv = max(1e-6, float(np.abs(uv).max())) / 32767
+        lo, hi = p.min(0), p.max(0)
+        centro, esc = (lo + hi) / 2, float((hi - lo).max() / 2) / 32767
+        q = np.column_stack([np.round((p - centro) / esc), np.round(uv / paso_uv), np.round(np.clip(n, -1, 1) * 127), np.round(np.clip(np.asarray(c)[:, :3] / color_max, 0, 1) * 255)]).astype(np.int32)
+        # Welding: corners in the same place with the same picture; their normals and shades are the first one's.
+        clave = np.column_stack([q[:, :3], np.round(uv * 96).astype(np.int32), q[:, 5:8] // 24])
+        _, primero, cual = np.unique(clave, axis=0, return_index=True, return_inverse=True)
+        t = cual.reshape(-1)[t]
+        t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+        # In the order they are used (the card's cache, and it packs better).
+        orden = np.full(len(primero), -1, np.int64)
+        usados, donde = np.unique(t.ravel(), return_index=True)
+        usados = usados[np.argsort(donde)]
+        orden[usados] = np.arange(len(usados))
+        q, t = q[primero[usados]], orden[t]
+        cuatro = lambda a, tipo: np.column_stack([a, np.zeros(len(a), np.int32)]).astype(tipo)
+        return {"n": len(q), "t": len(t), "centro": [round(float(x), 4) for x in centro], "esc": esc, "uv": paso_uv, "color": color_max,
+                "p": self.mete(cuatro(q[:, :3], np.int16)), "u": self.mete(q[:, 3:5].astype(np.int16)), "nn": self.mete(cuatro(q[:, 5:8], np.int8)),
+                "c": self.mete(cuatro(q[:, 8:11], np.uint8)), "i": self.mete(t.astype(np.uint32 if len(q) > 65535 else np.uint16)), "i32": len(q) > 65535}
+
+
+def exportar(carpeta=os.path.join(RAIZ, "public", "modelos", "comandante")):
+    """comandante.bin.gz (wood by level, pieces near and far), comandante.json (where everything goes) and its textures."""
+    import gzip
+    import json
+
+    from PIL import Image
+    os.makedirs(carpeta, exist_ok=True)
+    maderas, A = construir((0, 1, 2), JUEGO)
+    B = Caja()
+    doc = {"madera": [{k: B.malla(*v, 1.0) for k, v in maderas[l].items() if len(v[4])} for l in (0, 1, 2)], "piezas": {}}
+    for k, hacer in Q.PIEZAS.items():
+        doc["piezas"][k] = [{m: B.malla(*v, max(1.0, float(np.max(v[3])))) for m, v in hacer(l).cerrar().items()} for l in (0, 1)]
+    # Every piece: its place and its two directions, metres, in the game's axes.
+    j = lambda v, d=2: [round(float(v[0]), d), round(float(v[2]), d), round(float(-v[1]), d)]
+    doc["puestas"] = {}
+    for o in A.org:
+        R, p = colocar(o)
+        s = float(np.linalg.norm(R[:, 0]))
+        doc["puestas"].setdefault(o[0], []).append([*j(p), *j(R[:, 0] / s, 3), *j(R[:, 2] / s, 3), round(s, 2)])
+    doc["rios"] = [[*j(r[:3]), round(float(r[3]), 2)] for r in A.rios]
+    doc["nucleo"] = [*j(F.NUCLEO), F.NUCLEO[3]]
+    doc["vientres"] = [[*j(v), v[3]] for v in (F.VIENTRE, *F.VIENTRES)]
+    with open(os.path.join(carpeta, "comandante.json"), "w") as f:
+        json.dump(doc, f, separators=(",", ":"))
+    with open(os.path.join(carpeta, "comandante.bin.gz"), "wb") as f:
+        f.write(gzip.compress(bytes(B.b), 9, mtime=0))
+    for k, hacer in Q.TEXTURAS.items():
+        c, n = hacer()
+        c = np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0.0031308) ** (1 / 2.4) - 0.055)
+        for nombre, a, q in ((k, c, 82), (k + "-normal", n, 86)):
+            if a is not None:
+                Image.fromarray((np.clip(a[::-1], 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(carpeta, nombre + ".webp"), quality=q, method=6)
+    print({f: os.path.getsize(os.path.join(carpeta, f)) for f in sorted(os.listdir(carpeta))})
+
+
 if __name__ == "__main__":
     modo = sys.argv[1]
     if modo == "vistas":
@@ -244,6 +322,8 @@ if __name__ == "__main__":
         escena()
         for v in (sys.argv[3].split(",") if len(sys.argv) > 3 else CAMARAS):
             pintar(os.path.join(carpeta, v + ".png"), v, int(sys.argv[4]) if len(sys.argv) > 4 else 900)
+    elif modo == "exportar":
+        exportar()
     elif modo == "blend":
         escena()
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[2]), compress=True)

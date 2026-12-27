@@ -6,6 +6,7 @@ import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
@@ -23,10 +24,13 @@ export interface BandoSala {
   readonly ia: boolean;
 }
 
+/** A species by its name (the morphology library's). */
+const especie = (id: string): string => figuraDeEspecie(id)?.nombre ?? id;
+
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
 const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: 0.78, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
 
-/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.2). */
+/** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.3). */
 export interface OpcionesGuerra {
   readonly completos?: boolean;
 }
@@ -158,6 +162,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       elegidas.clear();
       return hud.abre({ tipo: "edificio", id: t.id });
     }
+    const animal = vista.animalBajo(q.x, q.z);
+    if (animal && mias.length) {
+      partida.mandar(mio, mias.map((u) => u.id), { id: animal.id });
+      return vista.senala(animal.x, animal.z, true);
+    }
+    if (animal && !hud.hoja)
+      return hud.aviso(`${especie(animal.especie)}${animal.cria ? ", cría: no juega" : animal.duelo?.descansa ? ": descansa del duelo" : `: ${Math.ceil(partida.duelos.energia(animal))} de energía. Elige a tu gente y tócalo para retarlo a un duelo amistoso`}`);
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);
@@ -242,6 +253,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificio(s.edificio)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
       else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);

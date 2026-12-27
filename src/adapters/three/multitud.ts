@@ -4,7 +4,7 @@ import { CubeFigure, P } from "./interior/figure";
 import type { Cargado, Parte } from "./persona-modelo";
 
 /**
- * MANY PEOPLE WITH THEIR WHOLE MODELS (docs/design/macrocosmos.md §7.2): the same rigged parts one person is made of
+ * MANY PEOPLE WITH THEIR WHOLE MODELS (docs/design/macrocosmos.md §7.3): the same rigged parts one person is made of
  * (persona-modelo.ts), drawn once for everybody who shares them. The poses are read once from the game's own figure
  * (standing, a stride, casting) into a small picture of joint matrices; each instance says which row it is in, so a
  * hundred people walk at their own step in one call for each material.

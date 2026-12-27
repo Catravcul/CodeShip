@@ -94,7 +94,7 @@ export function alAzar(r: () => number, fijo: Partial<Receta> = {}): Receta {
   });
 }
 
-/** How many different faces a sanctuary's troop has (docs, «Cuánto pesa»). */
+/** How many different faces a sanctuary's troop has (docs §4). */
 export const CARAS_TROPA = 6;
 
 /** The faces of a sanctuary's people, always the same for it: as many women as men, no hairstyle twice and every tone of skin far from its neighbour's. */

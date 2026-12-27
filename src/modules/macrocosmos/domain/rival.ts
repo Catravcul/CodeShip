@@ -18,6 +18,8 @@ export class Rival {
   private oficio: number;
   /** Those who hold a key place until something of its own stands there. */
   private guardia: number[] = [];
+  /** Those out for the animals. */
+  private cazan: number[] = [];
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
@@ -42,6 +44,7 @@ export class Rival {
     const punto = this.asienta();
     this.casa(punto);
     this.explora();
+    this.caza();
     this.tropa();
   }
 
@@ -64,6 +67,26 @@ export class Rival {
     const quien = p.unidades.find((u) => u.bando === b.id && u.profesion === "explorador" && u.descansa === 0);
     if (!quien || quien.orden.tipo !== "quieto") return;
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
+  }
+
+  /** A few of its people go for the animals of its own land, the smallest first, one species after another. */
+  private caza(): void {
+    const { p, b } = this;
+    const presa = p.tiempo < RIVAL.caza.desdeS || b.vencidos.length >= RIVAL.caza.especies || this.marcha ? undefined : p.fauna.animales
+      .filter((a) => a.manada.casa.lado === b.id && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .sort((x, y) => p.duelos.energia(x) - p.duelos.energia(y) || y.id - x.id)[0];
+    this.cazan = presa ? this.cazan.filter((id) => p.blanco(id)) : [];
+    if (!presa) return;
+    if (this.cazan.length < RIVAL.caza.van) this.cazan.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.caza.van - this.cazan.length).map((u) => u.id));
+    const listos = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => u.descansa === 0 && u.rival === undefined);
+    // Those who are worn out, home first.
+    const [van, vuelven] = [listos.filter((u) => u.energia >= p.lleno(u) * 0.6), listos.filter((u) => u.energia < p.lleno(u) * 0.6)];
+    if (vuelven.length) p.mandar(b, vuelven.filter((u) => u.orden.tipo !== "ir").map((u) => u.id), { x: b.x, z: b.z });
+    // Out of sight, to where that animal lives (its own land it knows); in sight, at it.
+    const ve = p.niebla.ve(b.id, presa.x, presa.z);
+    const parados = van.filter((u) => u.orden.tipo === "quieto");
+    if (ve && van.length) p.mandar(b, van.filter((u) => u.orden.tipo !== "atacar").map((u) => u.id), { id: presa.id });
+    else if (parados.length) p.mandar(b, parados.map((u) => u.id), presa.manada.viaje === "casa" ? presa : presa.manada.casa);
   }
 
   /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
@@ -137,7 +160,7 @@ export class Rival {
     const r = espera ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
     // People: the highest level it can; saving, only while it is short of them.
-    const pocos = this.libres().length < RIVAL.gente[0] + p.tiempo / RIVAL.gente[1];
+    const pocos = this.libres().length + this.cazan.length < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
     if (ahorra && !pocos) return;
     for (const n of [5, 4, 3, 2, 1] as const) {
       if (this.une(n)) break;
@@ -180,7 +203,7 @@ export class Rival {
 
   /** Its fighters on the field (builders and scouts stay at their work, and those who hold a key place, there). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && u.descansa === 0 && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (`formaQueConviene`). */
@@ -199,6 +222,9 @@ export class Rival {
     const suyos = p.edificios.filter((e) => e.bando === b.id);
     const visita = p.unidades.find((u) => u.bando !== b.id && u.descansa === 0 && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
+      // The hunters too.
+      const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && u.descansa === 0);
+      p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
       const cerca = tropa.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }

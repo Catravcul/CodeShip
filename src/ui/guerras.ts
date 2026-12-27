@@ -69,7 +69,7 @@ export class Guerras {
   ];
   private siguiente = 3;
   private aviso = "";
-  /** Every unit with its whole model (docs/design/macrocosmos.md §7.2). */
+  /** Every unit with its whole model (docs/design/macrocosmos.md §7.3). */
   private completos = false;
   /** The side whose colours are open. */
   private paleta: number | undefined;

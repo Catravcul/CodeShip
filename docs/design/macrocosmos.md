@@ -298,12 +298,40 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos |
   | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas |
 
-  Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente).
+  Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente), salvo que se les rete (§7.2).
   Algunos van cada varios minutos a otro hábitat y vuelven (ñus, cebras y jirafas a beber a la charca; el oso, de su
   respiradero a la playa), por bosques y caminos (`Terreno.campoFauna`): rodean montes, agua, bases y solares. Los
   tamaños de los grupos, los radios y los tiempos son nuestros; cada hábitat se pinta como en su escena (`PAISAJES` de
   `guerra-campo.ts`: barro y carrizos, acacias sueltas, bloques de granito, termiteros; hielo, saxífraga, piedras,
   nieve, grava).
+
+### 7.2 Los duelos con los animales del santuario (Berón 2026-12-27)
+
+> «Los maestros nivel 2 son el resultado de generar una simbiosis con los animales del santuario, por ende para
+> desbloquearlos sería necesario enfrentar a los animales del santuario».
+
+- Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: solo responde
+  el retado, donde está; a cero de energía se tumba, descansa 60 s y vuelve entero con los suyos. Las crías no juegan.
+  Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
+- Su energía va por su talla real (de 49 el zorro ártico a 240 el elefante) y su golpe es la décima parte: un león vale
+  por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
+- Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
+- El rival manda a tres de los suyos a los animales de su tierra, del más pequeño al más grande (`RIVAL.caza`).
+
+### 7.3 La guerra sin optimizar (Berón 2026-12-27)
+
+> «Vamos a crear el modo de guerras sin optimización, de momento ese modo muestra los modelos sin optimizar de las unidades».
+
+- Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
+  `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
+  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro y de la insignia. **4**: el
+  dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario. El guardián catástrofe es el mismo en los dos
+  modos, y también los edificios, el campo y los animales.
+- Cada modelo se pide cuando sale la primera unidad que lo lleva; mientras llega, o si falla, se ve el ligero.
+- La cámara baja hasta 9 m (en el modo ligero, 34).
+- Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
+  vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
 
 ## 8. Lo que queda
 

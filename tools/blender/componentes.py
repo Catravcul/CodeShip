@@ -35,7 +35,7 @@ BLEND, OUT = ARGS[0], ARGS[1]
 ONLY = ARGS[2].split(",") if len(ARGS) > 2 and ARGS[2] else None
 
 CARAS_LARGO = 44000                                      # (long wavy hair tears with less)
-CARAS_PELO = 16000                                       # a hairstyle's triangles: the locks keep their drawing (docs, «Cuánto pesa»)
+CARAS_PELO = 16000                                       # a hairstyle's triangles: the locks keep their drawing (docs §4)
 TONO_BASE = 0xE8BFA0
 GRIS_PELO = 0xB4B4B4
 

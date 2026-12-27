@@ -19,7 +19,7 @@ import { CUERPO_ELLA, Wendigo } from "./wendigo";
 
 /**
  * THE WAR WITH NOBODY SIMPLIFIED (Berón 2026-12-27: «vamos a crear el modo de guerras sin optimización, de momento ese modo
- * muestra los modelos sin optimizar de las unidades»; docs/design/macrocosmos.md §7.2): each unit with the model it has in
+ * muestra los modelos sin optimizar de las unidades»; docs/design/macrocosmos.md §7.3): each unit with the model it has in
  * its sanctuary. Level 1 is people made of pieces (personaje.ts): each sanctuary's six faces, dressed by their trade. A
  * model is asked for when its first unit steps on the field; until it arrives, or if there is none, `pon` says so and the
  * light one stands in.

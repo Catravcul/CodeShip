@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { conJefes, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { actividad } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
@@ -59,6 +60,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
 
   const elegidas = new Set<number>();
   let obra: string | undefined;
+  /** The spell waiting for a tap on the field to say where it goes, and who casts it. */
+  let apunta: { readonly u: number; readonly id: string } | undefined;
   let velocidad = 1;
   let acabada = false;
 
@@ -76,6 +79,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
     construir(tipo) {
       obra = tipo;
+      apunta = undefined;
+      vista.apunta(undefined);
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       elegidas.clear();
@@ -135,6 +140,22 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const u = mando.elegidas().find((x) => x.forma);
       if (u && !partida.cambiarForma(mio, u.id)) hud.aviso(`Podrá cambiar de forma en ${Math.ceil(u.recarga ?? 0)} s`);
     },
+    hechizo(id) {
+      const [u] = mando.elegidas();
+      const h = hechizo(id);
+      if (!u || !h) return;
+      mando.construir(undefined);
+      // What stops it now is said at once; where it lands, by the next tap.
+      const r = partida.puedeLanzar(mio, u.id, id);
+      if (!r.ok && r.motivo !== "lejos") return hud.aviso(`${h.nombre}: ${porque(r.motivo, partida, mio).toLowerCase()}`, "mal");
+      if (h.donde === "propio") {
+        partida.lanzar(mio, u.id, id);
+        return hud.aviso(`${h.icono} ${h.nombre}: ${h.da}`, "bien");
+      }
+      apunta = { u: u.id, id };
+      vista.apunta({ de: u.id, alcanceM: h.alcanceM!, radioM: h.radioM });
+      hud.pista(`${h.icono} ${h.nombre}: toca dónde lanzarlo. ${h.da}`, true);
+    },
     irA(x, z) {
       mira.x = x;
       mira.z = z;
@@ -163,6 +184,19 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       const r = partida.construir(mio, obra, solar);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
       return mando.construir(undefined);
+    }
+    if (apunta) {
+      const { u: de, id } = apunta;
+      const u = partida.blanco(de)?.u;
+      const h = hechizo(id)!;
+      mando.construir(undefined);
+      if (!u) return;
+      // Beyond its reach: as far that way as it gets.
+      const d = Math.hypot(q.x - u.x, q.z - u.z);
+      const k = Math.min(1, (h.alcanceM! - 0.01) / (d || 1));
+      const r = partida.lanzar(mio, de, id, { x: u.x + (q.x - u.x) * k, z: u.z + (q.z - u.z) * k });
+      if (!r.ok) hud.aviso(`${h.nombre}: ${porque(r.motivo, partida, mio).toLowerCase()}`, "mal");
+      return;
     }
     const t = vista.bajo(q.x, q.z);
     const mias = mando.elegidas();

@@ -8,8 +8,6 @@ import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
 import { Wendigo } from "../../src/adapters/three/wendigo";
 import { BESTIAS_GUERRA } from "../../src/adapters/three/guerra-completos";
-import { descargar, montarGlb } from "../../src/adapters/three/descarga";
-import { urlModeloPersona } from "../../src/adapters/three/persona-modelo";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
 
@@ -26,8 +24,8 @@ const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14
  * pale; and what glows on her is a thread too thin for a skin (it would spread into patches), so it is left out.
  */
 const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly claro?: number; readonly sinBrillo?: boolean }>> = {
-  "wendigo-sabana": { cubos: 120 },
-  "wendigo-sabana-ella": { cubos: 120 },
+  "wendigo-sabana": { cubos: 230 },
+  "wendigo-sabana-ella": { cubos: 230 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
 };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */

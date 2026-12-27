@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Los Wendigos de la Sabana, liberados, son bestias** (Berón: «la versión liberada debe ser más animal»): encorvados, con patas de animal, garras y cola como el del Polo, pero de corteza, raíces y brasas; él con hocico ganchudo, cuernos, melena de raíces y piedra, ella con astas de ramas, tiara dorada y falda de hojas. También en el catálogo y en la guerra ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Las formas liberadas pueden vestir uniformes**: el mismo uniforme de las personas se ajusta a los huesos y al grosor de la bestia, sin archivos nuevos; se prueba en el catálogo de guardianes con los dos Wendigos del Polo ([personajes](docs/design/personajes.md)).
 - **Guerras: los edificios del Polo, los de sus láminas** (Berón): los centros de entrenamiento, ciencias, cultivo y convivencia, torres flotantes en torno a una columna de agua de mar, con estandartes del color de cada bando y su Mini Comandante Solar. Un edificio se elige ya tocando cualquier parte de él, no solo su base. El edificio maestro y las residencias esperan sus láminas ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Polo»).
 - **La Wendigo del Polo, liberada, con la figura de él**: encorvada, con las patas dobladas, los brazos por delante y cola de hueso, más animal; también en la guerra.

@@ -66,8 +66,8 @@ export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liber
  * embers where the pole's have blue fire.
  */
 const BRASA = 0xffa040;
-export const CUERPO_SABANA_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberado", altoEsculpido: 4.02, brillo: BRASA };
-export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberada", base: "mujer", altoEsculpido: 4.37, brillo: BRASA };
+export const CUERPO_SABANA_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberado", altoEsculpido: 4.05, brillo: BRASA };
+export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberada", base: "mujer", altoEsculpido: 3.94, brillo: BRASA };
 /** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */
 export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA };
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to

@@ -46,8 +46,7 @@ def fichas():
     out = dict(pr.PERSONAS)
     out.update({k: v for k, v in L.CARAS.items() if k in out})          # (Josedrilo and Lale: their sheets' cards)
     out.update(wendigo=L.CARAS["wendigo"], wendigomujer=L.CARAS["wendigo-ella"],
-               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"],
-               sabanamujerlibre=L.CARAS["sabana-ella"], sabanahombrelibre=dict(L.CARAS["sabana-el"], **SL.EL_LIBRE))
+               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"])
     return out
 
 

@@ -152,7 +152,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
     catastrofe: catastrofeDe("sabana"),
-    // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
+    // Freed, beasts of bark and embers on the Wendigo's bones (adapters/three/guerra-completos.ts `BESTIAS_GUERRA`).
     jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana", humano: "Sabana hombre" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella", humano: "Sabana mujer" }],
   },
   {

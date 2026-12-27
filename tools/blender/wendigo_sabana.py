@@ -5,7 +5,7 @@ forma liberada más animal»). On the bones of the game's `Wendigo` (src/adapter
 (wendigo_liberado.py, whose limbs these keep), but of the savannah and of their own sheets «Sabana, forma liberada» (not
 in the repo): bark and roots where the pole's are bone, embers in their cracks, leaves at the neck and the belt.
 
-He: a carved mask with a hooked muzzle and great horns, a mane of roots, grey stone over his chest and shoulders, the
+Both have the pole's figure, stooped, long-armed, on an animal's legs. He: a carved mask with a hooked muzzle and great horns, a mane of roots, grey stone over his chest and shoulders, the
 star of embers on his back, a loincloth of splinters and a thick tail that ends in a brush of roots. She: a long narrow
 mask with her paint alight, antlers like bare branches over a tiara of gilded blades, roots for hair down her back,
 gilded bark over her chest, a skirt of long leaves open in front, and a thin tail with a tuft of leaves (the tail is
@@ -44,20 +44,12 @@ W.TELA = (0x1c0f08, 0x4f2f18)                                           # what h
 W.ASTA, W.ASTA_CARAS = (0x120a06, 0x4a2d18, 0xa57c4a), 7000
 W.AZUL = np.array((1.0, .56, .16))                                      # their fire is of embers
 DORADA = (0x1a0d06, 0x5a3418, 0xe0a85c)
+PELO = (0x0e0805, 0x3a2412)                                             # her hair: roots, darker than his mane
 CORTEZAS = (S.CORTEZA, S.HONDA, S.CLARA)
 HOJAS_SECAS = ((0x2a1a08, 0x7a5a24), (0x1c240e, 0x5f7232), (0x33200c, 0x94682c))
 
-# How each stands (the game's `CUERPO_SABANA_EL` and `CUERPO_SABANA_ELLA`).
-if ELLA:
-    W.ENCORVA, W.COLA, W.PECHO = .55, (1.05, 18, 10, -.05, .30), False
-    W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.35, -.10, (-.30, .30), -.45
-    W.CADERA, W.QUIETA = .16, True
-    W.PELVIS, W.PIERNA = 2.03, (-.18, .56, -.74)
-else:
-    W.ENCORVA, W.COLA, W.PECHO = .78, (1.0, 18, 10, -.05, .30), False
-    W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.40, -.22, (-.50, .22), -.5
-    W.CADERA, W.QUIETA = .12, True
-    W.PELVIS, W.PIERNA = 2.0, (-.25, .75, -.95)
+# Both stand as the pole's beast does (the game gives them his figure: `CUERPO_SABANA_EL` and `CUERPO_SABANA_ELLA`).
+W.PECHO, W.QUIETA = False, True
 
 
 def abajo_en(a):
@@ -217,7 +209,7 @@ def ramas_ella(r):
 def cabeza_ella(r):
     """Her mask become a skull: longer and narrower than his, its chin a point, brows like wings, and her paint alight (a
     dart on the brow, two strokes down each cheek, a line to the chin); antlers like bare branches, a tiara of gilded
-    blades, rings at its sides, and her hair: long roots from the crown and the nape down her back."""
+    blades, and locks of dark roots with rings of gold by her face."""
     craneo = E.une(.05, E.elipsoide((0, .02, .0), (.128, .17, .122)),
                    E.barrido([(0, -.06, -.01), (0, -.28, -.07), (0, -.48, -.15), (0, -.62, -.23), (0, -.68, -.30)], [.105, .078, .050, .026, .008], [.084, .066, .046, .026, .010], (0, -.3, 1)),
                    E.espejo(E.barrido([(.040, -.15, .082), (.105, -.11, .100), (.175, -.03, .100), (.26, .08, .16)], [.028, .034, .026, .008], [.020, .024, .018, .007], (0, 0, 1))),
@@ -231,12 +223,11 @@ def cabeza_ella(r):
     P += astillas(r, [((x, -.07 + .05 * abs(x) / .12, .13), (x * 1.6, .22, 1), l, .075, (0, -1, .35)) for x, l in ((0, .56), (.07, .40), (-.07, .40), (.13, .30), (-.13, .30))], ((0x3a1d0a, 0xb98042), (0x4a2810, 0xd9a552)), 1, .12)
     P += astillas(r, [((s * .14, .0, -.05), (s * .8, .7, -.6), .30, .05, (s * .6, -.6, .5)) for s in SX] + [((s * .12, .08, -.08), (s * .5, .9, -.9), .36, .05, (s * .6, -.5, .5)) for s in SX], (S.CLARA, S.CORTEZA), .9, .25)
     abajo, atras = abajo_en(W.ENCORVA + W.CUELLO + W.CABEZA)
-    nuca = [(.15 * math.sin(a), .10 + .08 * math.cos(a), .08 - .06 * abs(math.sin(a))) for a in np.linspace(-1.5, 1.5, 11)]
-    L_ = [(nuca[k % 11] + r.normal(0, .015, 3), abajo + atras * r.uniform(.15, .55) + (r.normal(0, .16), 0, 0), r.uniform(1.0, 1.9), r.uniform(.020, .030)) for k in range(46)]
-    L_ += [((s * .165, .03, .0), abajo + atras * .08 + (s * .12, 0, 0), l, .022) for s in SX for l in (.7, .95, 1.2)]
+    # (her long hair is on her neck and her back: from the head it would cross her shoulders as she stoops)
+    L_ = [((s * .165, .03, .0), abajo + atras * .08 + (s * .12, 0, 0), l, .022) for s in SX for l in (.45, .62, .80)]
     P += raices(r, L_, (0x0e0805, 0x3a2412), .12)
     for s in SX:                                                         # rings of gold on the locks by her face
-        for z in (-.30, -.52):
+        for z in (-.26, -.44):
             c = np.array((s * .19, .03, .0)) + (abajo + atras * .08 + (s * .12, 0, 0)) * -z
             P.append(talla(E.barrido([c + (.0, 0, .025), c - (.0, 0, .025)], [.034, .034]), .008, 120, (0x3a2408, 0xb98a3a, 0xf2d48a), radio=.03))
     B = [luz(*S.facetas(*_bola((s * .098, -.108, .012), (.016, .020, .014)))[:2]) for s in SX]
@@ -269,6 +260,9 @@ def cuello(r):
             L_.append((o, abajo * 1.0 + fuera * r.uniform(.5, 1.1) + atras * r.uniform(0, .5), r.uniform(.40, .95) * (.6 if abs(a) < .7 else 1), r.uniform(.022, .036)))
         P += raices(r, L_, S.CLARA, .22)
         P += astillas(r, [((.10 * math.sin(a), -.10 * math.cos(a) + .02, r.uniform(.0, .26)), np.array((math.sin(a), -math.cos(a), 0)) + abajo * .7, r.uniform(.3, .55), .06, (math.sin(a), -math.cos(a), .3)) for a in r.uniform(-math.pi, math.pi, 22)])
+    else:                                                               # her hair: dark roots from the nape, down the sides of her neck
+        P += raices(r, [((.09 * math.sin(a), .09 * abs(math.cos(a)) + .02, r.uniform(.05, .30)), abajo + atras * r.uniform(.1, .5) + (math.sin(a) * r.uniform(.2, .6), 0, 0), r.uniform(.55, 1.05), r.uniform(.020, .030))
+                        for a in r.uniform(-2.2, 2.2, 30)], PELO, .12)
     P += hojas(r, [((.13 * math.sin(a), -.11 * math.cos(a) + .02, -.02), (math.sin(a), -math.cos(a), .2)) for a in np.linspace(-math.pi, math.pi, 12 if ELLA else 16)[:-1]], 3, .15)
     return P, W.venas([(0, -.11, .0), (.02, -.115, .14), (-.01, -.12, .28)], 2, r, .005, .012)
 
@@ -309,8 +303,10 @@ def torso(r):
             L_.append((o, (s * r.uniform(.6, 1.2), math.sin(a) * .8, r.uniform(.2, .9)), r.uniform(.28, .56) * (1 if not ELLA else .75), .075, (s * .3, 0, 1)))
     P += astillas(r, L_)
     # what falls from the trunk: roots from the mane down the back and sides, strips of bark under the chest
-    if not ELLA:
-        P += raices(r, [((r.normal(0, .12), .22 + .05 * r.random(), r.uniform(.70, 1.06)), abajo * .8 + atras * r.uniform(.3, 1.0) + (r.normal(0, .3), 0, 0), r.uniform(.45, .95), r.uniform(.022, .034)) for _ in range(34)], S.CLARA, .22)
+    # (the mane lies along the back towards the hips, and falls at the sides)
+    P += raices(r, [((r.normal(0, .12), .24 + .04 * r.random(), r.uniform(.70, 1.06)), (r.normal(0, .35), r.uniform(-.05, .30), -1), r.uniform(.45, .95) * (1.25 if ELLA else 1), r.uniform(.022, .034)) for _ in range(30 if ELLA else 34)],
+                PELO if ELLA else S.CLARA, .12 if ELLA else .22)
+    P += raices(r, [((s * r.uniform(.24, .34), r.uniform(.05, .20), r.uniform(.78, 1.04)), abajo + (s * r.uniform(.1, .5), 0, 0), r.uniform(.45, .85), r.uniform(.020, .030)) for s in SX for _ in range(9)], PELO if ELLA else S.CLARA, .15)
     P += W.tiras(r, [(s * x, y, z) for s in SX for x, y, z in ((.26, -.12, .90), (.31, .02, .84), (.22, .17, .88), (.17, .17, .54))], abajo, 14 if not ELLA else 8, (.30, .75), .08)
     P += hojas(r, [((s * (.20 + .16 * u), .04 - .16 * math.cos(u * 3), 1.04 - .05 * u), (s * .5, -math.cos(u * 3), 1)) for s in SX for u in np.linspace(0, 1, 6)], 5, .24)
     # the embers: cracks up the trunk's middle and sides, and his star on the back
@@ -357,14 +353,14 @@ def pelvis(r):
     fuera = lambda a: np.array((math.sin(a), -math.cos(a), 0))                              # noqa: E731
     L_ = []
     if ELLA:
-        for a in np.r_[np.linspace(.95, math.pi, 24), np.linspace(-math.pi, -.95, 24)]:
+        for a in np.r_[np.linspace(.95, 2.72, 22), np.linspace(-2.72, -.95, 22)]:                 # (a gap behind, for the tail)
             a += r.normal(0, .04)
             L_.append((borde(a, -.02), fuera(a) * (.42 + .25 * abs(math.sin(a))) + (0, .10, -1), r.uniform(1.0, 1.7), r.uniform(.12, .19), fuera(a) + (0, 0, .5)))
         for a in np.linspace(-.20, .20, 5):
             L_.append((borde(a, -.02), fuera(a) * .10 + (0, 0, -1), r.uniform(.65, 1.1), .11, fuera(a) + (0, 0, .4)))
         P += astillas(r, L_, HOJAS_SECAS + CORTEZAS, .6, .30)
     else:
-        for a in np.r_[np.linspace(-.5, .5, 9), np.linspace(2.2, tau - 2.2, 14)]:
+        for a in np.r_[np.linspace(-.5, .5, 9), np.linspace(2.1, 2.72, 6), np.linspace(-2.72, -2.1, 6)]:      # (a gap behind, for the tail)
             a += r.normal(0, .05)
             L_.append((borde(a, -.02), fuera(a) * .22 + (0, 0, -1), r.uniform(.85, 1.5) * (1 if abs(a) < 1 else .85), r.uniform(.10, .16), fuera(a) + (0, 0, .4)))
         for a in np.r_[np.linspace(.6, 2.1, 9), np.linspace(-2.1, -.6, 9)]:

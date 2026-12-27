@@ -70,12 +70,38 @@ no es la regla, es para poder verla (`botonMuestra`).
 
     python3 tools/blender/lamina_sabana.py <human_base_meshes_bundle.blend> salida.glb             # ella, humana
     python3 tools/blender/lamina_sabana_el.py <bundle> salida.glb                                  # él, humano
-    python3 tools/blender/lamina_sabana_libre.py <bundle> salida.glb ella|el                       # liberados
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/<id>.glb
+    python3 tools/blender/wendigo_sabana.py salida.glb el|ella                                     # liberados: las piezas de la bestia
+    python3 tools/blender/aligerar_glb.py salida.glb public/modelos/wendigo-sabana-liberad<o|a>.glb
 
-Ids: `sabanamujer`, `sabanahombre`, `sabanamujerlibre`, `sabanahombrelibre` (también en el catálogo de personas). Las láminas no
-están en el repo. Para compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=3.2&pose=imponente" foto.png`
-(`pose`: la del juego; en paz `serena` y `firme`; liberados, ella `imponente` y él `acechante`: `poses` en `jefes.ts`).
+Ids de persona: `sabanamujer`, `sabanahombre` (también en el catálogo de personas). Las láminas no están en el repo. Para
+compararlos con ellas: `node tools/jefes/foto.mjs "modelo=/modelos/personas/<id>.glb&alto=1.92&pose=serena" foto.png`
+(`pose`: la del juego; en paz, ella `serena` y él `firme`: `poses` en `jefes.ts`).
+
+### Liberados: bestias (Berón, 2026-12-27)
+
+«La versión liberada debe ser más animal, ahora mismo nuestra versión liberada del wendigo hombre es la que mejor representa
+cómo debe verse… los de la sabana también hace falta que tengan una forma liberada más animal». Hasta entonces eran personas de
+corteza sobre el esqueleto humano (`lamina_sabana_libre.py`, que ya no da modelos al juego: quedan sus piezas).
+
+- **Sobre los huesos del Wendigo** (`adapters/three/wendigo.ts`: `CUERPO_SABANA_EL` y `CUERPO_SABANA_ELLA`, con la figura de él:
+  encorvados, brazos más largos que las piernas, patas de animal, garras y cola). `tools/blender/wendigo_sabana.py` importa
+  `wendigo_liberado` como en `wendigo_liberada.py`: cambia los tonos, sustituye la cabeza, el cuello, el tronco, la pelvis y la
+  cola, y eriza los miembros de él. Sin `figuras.liberada` en `jefes.ts`; la escena los pide con `bestia` (`src/sabana.ts`).
+- **Que no se parezcan a los del Polo**: corteza, raíces y astillas donde aquellos son hueso; **brasas** donde aquellos tienen fuego
+  azul (`brillo` del cuerpo); hojas en el cuello y en el cinto. De sus láminas: él, la máscara de hocico ganchudo hecha cráneo, los
+  cuernos, la piedra gris en pecho y hombros, la estrella de brasas en la espalda, el taparrabos de astillas y la cola gruesa
+  que acaba en un cepillo de raíces; ella, su máscara larga con la pintura encendida, las astas como ramas, la tiara de hojas
+  doradas, el pelo de raíces oscuras, la corteza dorada y la falda de hojas largas abierta por delante.
+- *Lectura nuestra*: la cola de ella (su lámina no la dibuja; fina, con un penacho de hojas) y la melena de raíces de él.
+- **Lo aprendido**: el pelo largo va en el cuello y el tronco (en la cabeza cruza los hombros al encorvarse); la falda y el
+  taparrabos dejan hueco detrás para la cola; todo lo que cuelga usa el abajo del mundo en su hueso (`abajo_en`).
+- **Para verlos**: `?guardianes=sabana-hombre&modo=liberada&accion=andar` (y `sabana-mujer`). En la guerra, los mismos cuerpos
+  (`BESTIAS_GUERRA` en `guerra-completos.ts`) y sus modelos ligeros (`node tools/guerra/ligeros.mjs wendigo-sabana wendigo-sabana-ella`).
+
+Lo que sigue es de sus formas humanas y de las piezas que heredan las bestias (`astilla`, `losa`, `raiz`, `hoja`). Las notas de
+«ella liberada», la cabeza, la melena, las manos y los pies son de las formas liberadas de persona, ya retiradas; la máscara
+que Berón pidió para ella sigue en la bestia, hecha cráneo.
 
 - **Astillas** (`astilla`): dos caras planas con quilla y un hilo de luz en el borde. Lisas o muy levantadas parecían plumas; con la línea quebrada
   (`quiebro`) y pegadas al músculo parecen madera. Las que se levantan son ramas (`rama`), no astillas.

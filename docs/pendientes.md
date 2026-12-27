@@ -66,6 +66,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).
+- [x] LS18. Guerras: sin constructores; los edificios se levantan y se reparan solos, reparar cuesta su parte del coste, y los Wendigos y el héroe ayudan (§5.3); la trampa de recursos da también conocimiento.
+- [ ] LS19. Guerras: la forma liberada de los Wendigos como hechizo pasivo, solo al bajar del límite de energía (Berón 2026-12-27 12:11).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo.
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).

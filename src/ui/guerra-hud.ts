@@ -5,7 +5,7 @@ import { investigacion, investigacionesDe, type Investigacion } from "@modules/m
 import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { MARCAS, ampliacion, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
+import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { formandose, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { enCampo, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
@@ -63,6 +63,8 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
 
 const precio = (c: Precio, r: BandoGuerra["recursos"]): string =>
   ORDEN.filter((k): k is Gastable => k !== "conocimiento" && !!c[k]).map((k) => `<span class="gu-precio${r[k] < c[k]! ? " falta" : ""}" title="${RECURSO[k].nombre}">${RECURSO[k].icono}${c[k]}</span>`).join("") || "<span class=\"gu-precio\">Gratis</span>";
+/** A price in whole numbers (never less than 1 of what it asks for). */
+const redondo = (c: Precio): Precio => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(1, Math.round(v))]));
 const reloj = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
@@ -360,7 +362,15 @@ export class GuerraHud {
   private marcha(e: Recuerdo): void {
     const { mio: b } = this.m;
     if (e.bando !== b.id && !this.m.partida.niebla.ve(b.id, e.x, e.z)) return this.pon("estado-edificio", "como lo viste la última vez");
-    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %` : `Solidez ${Math.ceil(e.solidez)} de ${solidezDe(e)}`);
+    // Its own: whether it mends itself, what the rest costs, and whether someone lends a hand.
+    const p = this.m.partida;
+    const mio = e.bando === b.id ? p.blanco(e.id)?.e : undefined;
+    const ayuda = mio && p.manos(mio) ? " · con ayuda" : "";
+    const total = solidezDe(e);
+    const r = mio ? p.repara(mio) : "no";
+    const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
+    const estado = r === "si" ? ` · se repara sola${ayuda}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : falta ? ` · se reparará cuando la dejen en paz ${falta}` : "";
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${ayuda}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";

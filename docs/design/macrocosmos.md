@@ -191,11 +191,11 @@ encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo 
 |---|---|
 | Guerrero (cuerpo a cuerpo) | Centro de entrenamiento (SAB-001) |
 | Adepto elemental (hechicero a distancia) | Centro de ciencias (SAB-002) |
-| Constructor y explorador | Edificio maestro (SAB-003) |
+| Explorador | Edificio maestro (SAB-003) |
 | Médico y estratega | Centro de convivencia (SAB-005) |
 | Piloto | Taller |
 
-Agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
+Constructor, agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
 de sus edificios y no son unidades. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales
 pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
 
@@ -228,7 +228,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 
 | Edificio | Código | Papel | Da | De él sale |
 |---|---|---|---|---|
-| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | constructores, exploradores y los Wendigos |
+| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | exploradores y los Wendigos |
 | Residencias | SAB-004 | población | +12 de población | nadie |
 | Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
 | Huerto solar | SAB-011 | recurso | energía | — |
@@ -268,6 +268,27 @@ Cada edificio (menos el maestro, que crece por sus grados) se amplía dos veces:
 edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción, de
 población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
 crece un 12 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
+
+### 5.3 Construir y reparar (Berón 2026-12-27 12:11)
+
+> «la reparación y construcción también debe costar recursos pero es mas barato que construir uno, para hacerlo lo que
+> se debe pensar es que se divide el coste del edificio para sus puntos de energía de modo que repararlo es pagar una
+> parte de lo que cuesta su construcción, hasta ahora me da la impresión de que los edificios se construían solos y eso
+> es correcto, los ciudadanos no se generan como unidades de modo que se debe retirar al constructor como unidad, sin
+> embargo los wendigo y el heroe si que pueden participar en reparaciones y construicciones disminuyendo el tiempo».
+
+- **Nadie construye en el campo**: el constructor ya no es una unidad (sigue en el canon, `PROFESIONES`, trabajando en
+  la obra). Un edificio se paga al pedirlo y **sube solo** (`PARTIDA.obraSolidezS`, al ritmo que antes daban dos
+  constructores). Cada bando empieza con tres guerreros, un explorador y su héroe.
+- **Reparar cuesta**: un edificio gastado **se repara solo** cuando lleva 6 s sin recibir hechizos (`reparaS` por
+  segundo), y va pagando **la parte de su coste que repara** (`reparacion` en `domain/ejercito.ts`: reparar la mitad
+  cuesta la mitad de lo que costó levantarlo). Sin recursos, espera (`Partida.repara`: «si», «no», «falta»). Su hoja lo
+  dice, con lo que cuesta lo que falta. *Lectura nuestra: se repara sin pedirlo, como se construye; el precio del
+  edificio entero es el de su primer paso, esté ampliado o no.*
+- **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
+  su borde) lo aceleran la mitad más cada uno, hasta 4 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
+  el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera el héroe según su
+  nivel y la experiencia que gana, en §7.3.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -312,7 +333,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
-- **Oficios** (`OFICIOS`): el constructor acelera y repara; estratega, piloto, médico y explorador ayudan a los de
+- **Oficios** (`OFICIOS`): estratega, piloto, médico y explorador ayudan a los de
   alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
@@ -326,7 +347,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   hacia el minuto 5, grado 3 hacia el 8, Comandante hacia el 9; las partidas acaban.
 - **Trampas para probar** (Berón 2026-12-27), en la hoja de la pausa, solo para el bando propio (`Partida.trampa`,
   `PARTIDA.trampas`): **ver todo el mapa** (sin niebla; al quitarla, lo visto queda conocido), **recursos sin límite** (los
-  cuatro que se gastan, siempre a 9 999; el conocimiento se sigue comprando) y **todo ultrarrápido** (obras, investigaciones,
+  cuatro que se gastan, siempre a 9 999, y también el conocimiento, con sus marcas, «de ese modo puedo probar cualquier
+  unidad fácilmente», Berón 2026-12-27 12:11) y **todo ultrarrápido** (obras, investigaciones,
   ampliaciones, grados y reclutas, 40 veces más rápido).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.

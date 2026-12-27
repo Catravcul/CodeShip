@@ -138,6 +138,15 @@ export function desgaste(solidez: number, fuerza: number): { readonly solidez: n
   return { solidez: s, absorbido: s === 0 };
 }
 
+/**
+ * What giving a building back that share of its strength costs (0–1): the same share of what building it cost (Berón
+ * 2026-12-27 12:11: «se divide el coste del edificio para sus puntos de energía de modo que repararlo es pagar una
+ * parte de lo que cuesta su construcción»). Grown or not, the price of the whole is that of its first step.
+ */
+export function reparacion(id: string, parte: number): Precio {
+  return Object.fromEntries(Object.entries(edificio(id)!.coste).map(([k, v]) => [k, v * parte]));
+}
+
 /** After a war: every absorbed building becomes a rebuilding mission, at its cost, the main building first. */
 export function reconstruccion(absorbidos: readonly string[]): readonly { readonly id: string; readonly coste: Precio }[] {
   const orden = (id: string) => (id === "principal" ? 0 : 1 + EDIFICIOS.findIndex((e) => e.id === id));

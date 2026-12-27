@@ -160,12 +160,14 @@ def pelvis(r):
 
 
 def torso(r):
-    """His trunk without what he wears down his front (`PECHO`), and over her chest a bodice of bone: two plates, blades
-    that close to a point down her front, and a round boss between them (her sheet)."""
+    """His trunk without what he wears down his front (`PECHO`), and over her chest a bodice of bone: two plates, a blade
+    from each shoulder to her breastbone with a round boss between them, thin ribs that close round her waist and a
+    narrow blade down her middle; between them her belly shows dark (her sheet)."""
     P, B = W.torso(r)
-    C = [E.elipsoide((.135, -.285, .80), (.115, .125, .05), E.eje((.25, -1, .15))),
-         W.punta((.25, -.25, .93), (.05, -.335, .50), .13, .022, .03, (.2, -1, .1), .35), W.punta((.30, -.16, .70), (.07, -.30, .36), .10, .020, .03, (.4, -1, .1), .35),
-         W.punta((.02, -.33, .60), (.0, -.30, .20), .09, .022, .02, (0, -1, .1), .3)]
+    C = [E.elipsoide((.135, -.285, .80), (.10, .11, .045), E.eje((.25, -1, .15))),
+         W.punta((.27, -.24, .95), (.04, -.335, .56), .10, .022, .03, (.2, -1, .1), .35),
+         *[W.punta((.31 - .015 * k, -.13, .76 - .13 * k), (.085, -.305 + .008 * k, .54 - .13 * k), .046, .016, .03, (.5, -1, .1), .4) for k in range(3)],
+         W.punta((.012, -.335, .62), (.0, -.30, .22), .05, .020, .02, (0, -1, .1), .3)]
     P.append(talla(E.rugosa(E.une(.01, E.espejo(E.une(.012, *C)), E.elipsoide((0, -.335, .93), (.055, .025, .055))), .004, 26, 62, (1, 0, 0)), .0085, 2600, W.HUESO, (1, 0, .3), 24, 62, .45, .05))
     # her shoulders bristle: thin spikes out and up from each, between his blades
     o = np.array((.36, .02, 1.04))
@@ -183,6 +185,22 @@ def muslo(r):
                    W.punta((0, -.12, -.50), (0, -.19, -.80), .085, .02, .03, (0, -1, .2), .35))
     P = [talla(E.rugosa(piel, .012, 10, 5, (0, 0, 1)), .013, 1400, W.TENDON, (0, 0, 1), 16, 5, .3, .06), talla(E.rugosa(placas, .004, 26, 19), .0085, 1500, W.HUESO, (0, 0, 1), 24, 19, .45, .05)]
     return P, W.venas([(-.10, -.11, -.10), (-.11, -.12, -.36), (-.07, -.08, -.66)], 3, r, .005, .014) + W.venas([(.07, -.15, -.08), (.04, -.165, -.40), (.05, -.12, -.70)], 2, r, .005, .014)
+
+
+def pierna(r):
+    """Her shin: dark, in a greave of blades with their points out, a blade down its front, small blades one row over
+    the next round it and torn strips from them (her sheet); not his bare bone."""
+    piel = E.barrido([(0, .03, -.02), (0, .07, -.27), (0, .02, -.76)], [.118, .140, .078], [.104, .124, .068], (0, 1, 0))
+    puas = [W.punta((x * .09, y, z), (x * .09 + x * l, y + dy, z + dz), .05, .014, .02, (0, -1, .3), .3)
+            for x, y, z, l, dy, dz in ((1, -.02, -.10, .19, -.02, .07), (1, .02, -.30, .17, .03, -.02), (1, -.03, -.50, .15, -.03, -.09), (-1, .0, -.18, .15, .0, .06), (-1, -.02, -.42, .13, -.02, -.07),
+                                       (.2, .13, -.14, .9, .16, .06), (.2, .12, -.40, .7, .14, -.04),
+                                       (1, -.02, -.64, .12, -.02, -.10), (-1, .0, -.61, .11, .0, -.09), (.2, .09, -.62, .6, .12, -.10), (-.2, -.10, -.60, .5, -.10, -.12))]       # (and round her ankle)
+    placas = E.une(.006, W.punta((0, -.08, -.04), (0, -.135, -.62), .105, .018, .035, (0, -1, .1)), *puas)
+    P = [talla(E.rugosa(piel, .010, 12, 6, (0, 0, 1)), .011, 1000, W.TENDON, (0, 0, 1), 18, 6, .3, .05),
+         talla(E.rugosa(placas, .004, 26, 23), .0085, 1700, W.HUESO, (0, 0, 1), 24, 23, .45, .05),
+         W.escamas(r, .78, .142, .086, 5, 5, -2.7, 2.7, .05, .24, 1500, 44, .04)]
+    P += W.tiras(r, [(.07, .0, -.10), (-.07, .03, -.16), (.0, .09, -.08), (.06, .05, -.36), (-.05, .06, -.44)], (0, .2, -1), 9, (.22, .5), .055)
+    return P, []
 
 
 def antebrazo(r):
@@ -228,7 +246,7 @@ def fino(kx, ky=None, cintura=None):
 
 W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
                 mano=fino(.90, 1.0), mandibula=fino(ESTRECHA, 1.0), una=lambda v: v * (1, 1, 1.22))               # (her claws, longer than his)
-W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo, "pie": pie}
+W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "pierna": pierna, "antebrazo": antebrazo, "pie": pie}
 
 if __name__ == "__main__":
     W.hacer(sys.argv[1:])

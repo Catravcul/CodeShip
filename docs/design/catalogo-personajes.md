@@ -798,5 +798,9 @@ tope. La lámina no está en el repo.
   (a plomo quedaban tapados por ella); dos colmillos largos al final del hocico y un par más corto detrás, por fuera
   de la mandíbula, que se mueve (comprobado con ella entre 0,22 y 0,38: más de 1 cm libre). Una tira que sube antes
   de caer se retuerce: `caida` nunca sube y la cara de la tira mira hacia arriba y hacia fuera.
+- **Vuelta 6:** la espinilla es suya (`pierna`): oscura, con una greba de hojas de hueso con las puntas hacia fuera
+  hasta el tobillo, filas de hojas pequeñas alrededor y tiras rotas, en vez del hueso desnudo de él; el corpiño deja
+  el vientre oscuro a la vista: placas más pequeñas en el pecho, una hoja de cada hombro al esternón, tres costillas
+  finas que cierran la cintura y una hoja estrecha por el centro.
 - **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; sin postura propia al andar (en
   el Polo siempre está de pie en su sitio).

@@ -874,4 +874,4 @@ export class Partida {
 
 /** Every building a side may raise, in the catalogue's order, and every level it may recruit. */
 export const OBRAS = EDIFICIOS.filter((e) => e.papel !== "principal").map((e) => e.id);
-export const NIVELES_GUERRA = NIVELES.map((n) => n.nivel);
+export const NIVELES_GUERRA = NIVELES.filter((n) => n.edificio).map((n) => n.nivel);

@@ -1,3 +1,5 @@
+import { SALAS_ANCHAS_CONVIVENCIA } from "../data/convivencia-obstaculos";
+import { SALAS_ANCHAS_RESIDENCIAS } from "../data/residencias-obstaculos";
 import { PLANTA_MATRIZ, PLANTA_SAB002, PLANTA_SAB006, type PlantaInterior } from "../data/interiores-planta";
 import { SALAS_INTERIORES, SALAS_INTERIOR_SAB002, SALAS_INTERIOR_SAB006, sueloSala, techoSala, type SalaInterior } from "./salas-interiores";
 
@@ -284,12 +286,22 @@ function conGaleria(id: string, salas: readonly SalaInterior[], x0: number, x1: 
   return new InteriorEdificio(id, puestas.map((p) => p.s), [galeria, vestibulo, ...puestas.map((p) => p.tramo)], { x: 0, y: -medio - 1.4, mira: { x: 0, y: 4 } }, true);
 }
 
+/** A doorway of a sheet, in its room made `k` times wider. */
+const ensanchado = (h: Hueco, k: number): Hueco => ({ ...h, desde: { x: h.desde.x * k, y: h.desde.y * k }, muro: h.muro * k, fuera: h.fuera * k });
+
 /** The Convivencia's rooms are one shell, their door at the end of its neck. */
 const CUELLO: Hueco = { desde: { x: 6.2, y: 0 }, dir: { x: 1, y: 0 }, muro: 1.55, fuera: 2.3 };
-const convivencia = (id: string, lado: EnGaleria["lado"], x?: number): EnGaleria => ({ sala: `convivencia:${id}`, hueco: CUELLO, fuera: 8.8, lado, ...(x === undefined ? {} : { x }) });
+const convivencia = (id: string, lado: EnGaleria["lado"], x?: number): EnGaleria => {
+  const k = SALAS_ANCHAS_CONVIVENCIA[id]!.ancha;
+  return { sala: `convivencia:${id}`, hueco: ensanchado(CUELLO, k), fuera: 8.8 * k, lado, ...(x === undefined ? {} : { x }) };
+};
 
-const residencia = (id: string, hueco: Hueco, fuera: number, lado: EnGaleria["lado"], x: number): EnGaleria => ({ sala: `residencias:${id}`, hueco, fuera, lado, x });
-const deResidencias = (id: string, grados: number, dentro: number, fuera: number): Hueco => radial(SALAS_INTERIORES.find((s) => s.id === `residencias:${id}`)!, grados, dentro, fuera);
+/** A room of the Residencias: its door, how far its model reaches (both as in its sheet) and where on the gallery. */
+const residencia = (id: string, puerta: Hueco | readonly [grados: number, dentro: number], fuera: number, lado: EnGaleria["lado"], x: number): EnGaleria => {
+  const k = SALAS_ANCHAS_RESIDENCIAS[id]!.ancha;
+  const s = SALAS_INTERIORES.find((q) => q.id === `residencias:${id}`)!;
+  return { sala: s.id, hueco: "desde" in puerta ? ensanchado(puerta, k) : radial(s, puerta[0], puerta[1] * k, fuera * k), fuera: fuera * k, lado, x };
+};
 
 /**
  * The interiors of the savanna's tree-buildings, by their site's id. (SAB-001 has none: all of it is walked in the open.)
@@ -299,19 +311,19 @@ const deResidencias = (id: string, grados: number, dentro: number, fuera: number
 export const INTERIORES: Readonly<Record<string, InteriorEdificio>> = {
   "SAB-002": conPasillos("SAB-002", "sab-002", SALAS_INTERIOR_SAB002, PLANTA_SAB002, "quimica"),
   "SAB-003": conPasillos("SAB-003", "matriz", SALAS_INTERIORES, PLANTA_MATRIZ, "A-n4"),
-  "SAB-004": conGaleria("SAB-004", SALAS_INTERIORES, -31, 34, 1.7, [
-    residencia("comedor", deResidencias("comedor", 285, 6.9, 9.4), 9.4, "norte", 0),
-    residencia("crianza", { desde: { x: 0, y: -6.9 }, dir: { x: 0, y: -1 }, muro: 1.2, fuera: 3.5 }, 14.5, "norte", 25),
-    residencia("huerto", deResidencias("huerto", 270, 6.6, 9.8), 9.8, "norte", -21),
-    residencia("cocina", deResidencias("cocina", 270, 3.6, 5.1), 5.1, "sur", -9),
-    residencia("salon", deResidencias("salon", 300, 2.9, 4.8), 4.8, "sur", 9),
-    residencia("bano", deResidencias("bano", 300, 2.9, 4.8), 4.8, "sur", 20),
-    residencia("vivienda", deResidencias("vivienda", 260, 3.1, 4.7), 4.7, "sur", 31),
-    residencia("dormitorio", { desde: { x: 0.2, y: 1.5 }, dir: { x: 0, y: 1 }, muro: 0.75, fuera: 1.4 }, 4.9, "sur", -21),
+  "SAB-004": conGaleria("SAB-004", SALAS_INTERIORES, -33, 46, 1.7, [
+    residencia("comedor", [285, 6.9], 9.4, "norte", 0),
+    residencia("crianza", { desde: { x: 0, y: -6.9 }, dir: { x: 0, y: -1 }, muro: 1.2, fuera: 3.5 }, 14.5, "norte", 33),
+    residencia("huerto", [270, 6.6], 9.8, "norte", -29),
+    residencia("cocina", [270, 3.6], 5.1, "sur", -10.5),
+    residencia("salon", [300, 2.9], 4.8, "sur", 10.5),
+    residencia("bano", [300, 2.9], 4.8, "sur", 26.5),
+    residencia("vivienda", [260, 3.1], 4.7, "sur", 42),
+    residencia("dormitorio", { desde: { x: 0.2, y: 1.5 }, dir: { x: 0, y: 1 }, muro: 0.75, fuera: 1.4 }, 4.9, "sur", -29),
   ]),
-  "SAB-005": conGaleria("SAB-005", SALAS_INTERIORES, -39.5, 39.5, 2.1, [
-    ...["S04-R01", "S04-R02", "S04-R03", "S04-R04", "S04-R05", "S05-R01", "S05-R02"].map((id, i) => convivencia(id, "norte", -33 + 11 * i)),
-    ...["S06-R03", "S06-R02", "S06-R01", "S05-R03", "S05-R04", "S07-R02"].map((id, i) => convivencia(id, "sur", [-33, -22, -11, 11, 22, 33][i])),
+  "SAB-005": conGaleria("SAB-005", SALAS_INTERIORES, -54, 54, 2.1, [
+    ...["S04-R01", "S04-R02", "S04-R03", "S04-R04", "S04-R05", "S05-R01", "S05-R02"].map((id, i) => convivencia(id, "norte", -45 + 15 * i)),
+    ...["S06-R03", "S06-R02", "S06-R01", "S05-R03", "S05-R04", "S07-R02"].map((id, i) => convivencia(id, "sur", [-45, -30, -15, 15, 30, 45][i])),
     convivencia("S07-R01", "oeste"),
     convivencia("S07-R03", "este"),
   ]),

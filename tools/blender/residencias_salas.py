@@ -10,6 +10,8 @@
 #
 #   python3 tools/blender/residencias_salas.py -- vista <out dir> [vivienda-planta,vivienda-interior,...]  (table VISTAS)
 #
+# For the game: salas_anchas.py (each room a scene apart, wider) and salas_en_sitio.py (its furniture on the building's decks).
+#
 # Each room is built round its own origin (floor at z = 0, +y away from the sheet's camera); the building places them.
 import os
 import sys
@@ -46,6 +48,17 @@ def dorada_tex():
     col = lerp(col, c255(108, 54, 12), 0.85 * oscuro)
     col = col * (1 + 0.07 * pnoise(n, 24, 6, 1, 13))[..., None]
     return np.clip(col, 0, 1), normal_de(claro * 0.25 - oscuro * 0.7, 3.0)
+
+
+def muebles(m, si=True):
+    """From here on what a room adds is its furniture (or, si False, its shell again): acomodar.py sets the furniture out
+    apart from the shell, in the room made wider or on the building's own floor. m.muebles: runs of faces."""
+    if not hasattr(m, "muebles"):
+        m.muebles = []
+    if si:
+        m.muebles.append([len(m.f), None])
+    elif m.muebles and m.muebles[-1][1] is None:
+        m.muebles[-1][1] = len(m.f)
 
 
 def tarima_tex():
@@ -467,6 +480,7 @@ def vivienda_n1(m):
         arco_n1(m, a_, b_)
     for x0, x1, y in ((-1.45, -0.42, 2.38), ):  # the plain wall between shelves and door: a slim branch of light
         brillo(m, [Vector((x0 + 0.1, y - 0.06, 0.2)), Vector(((x0 + x1) / 2, y - 0.06, 1.6)), Vector((x1 - 0.1, y - 0.06, 2.3))])
+    muebles(m)
     # 1: the bed, its nightstands with their ball lamps, the round rug
     # (0.25 m off the north wall more than the drawing: the way from the door round the bed's head to the desk)
     disco(m, (-0.26, -0.85, 0), 1.45, 0.015, TRENZADO, (0.78, 0.8, 0.85), 48)
@@ -516,6 +530,7 @@ def vivienda_n1(m):
         caja(m, (x, 2.12, 1.25), (0.04, 0.34, 1.6), ROBLE, (1.05, 1.0, 0.95))
     colgante(m, Vector((-2.0, 2.15, 2.25)), 1.3, 0.32)
     frondosa(m, (-2.3, 2.12, 1.87), 0.5, 18)
+    muebles(m, False)
     # the arched door with its glowing tree, the little niche of shelves beside it
     pd = Vector((0.27, 2.43, 0))
     arco_p = [pd + Vector((0.5 * math.cos(math.pi * i / 12), 0, 1.75 + 0.38 * math.sin(math.pi * i / 12))) for i in range(13)]
@@ -557,6 +572,7 @@ def vivienda_n1(m):
     barra(m, Vector((2.3, 1.0, 0.1)), Vector((2.3, 1.0, 2.05)), redondo(0.015, 5), METAL, (0.85, 0.85, 0.88), testa=False)
     torno(m, (2.3, 1.0, 1.98), [(0.12, 0), (0.12, 0.02), (0.0, 0.03)], 12, METAL, (0.85, 0.85, 0.88))
     frondosa(m, (2.7, 2.15, 2.2), 0.35, 16)
+    muebles(m)
     # the tree of water in its round basin (east, by the glass)
     pf = Vector((2.55, -0.72, 0))
     torno(m, pf, [(0.52, 0), (0.55, 0.32), (0.45, 0.35), (0.42, 0.25), (0.0, 0.25)], 24, ROBLE, (1.05, 1.0, 0.95))
@@ -581,6 +597,7 @@ def vivienda_n1(m):
     jardinera(m, (2.55, -1.55, 0), (-0.6, 1, 0), 0.9, plantas=2, flores=True)
     jardinera(m, (-3.0, -0.45, 0), (0, 1, 0), 0.0001, plantas=0)
     orquidea(m, (-2.3, -1.45, 0.45), 1.0)
+    muebles(m, False)
     # the ceiling: oak, a glass band along the curved wall, the tree of light (N1 «techo»)
     if CORTE is None:
         cc = Vector((0.1, 0.05, H_N1))
@@ -886,6 +903,7 @@ def cocina_n3(m):
     of water rising to the oculus, stools round it."""
     R, H = 5.0, 2.85
     sala_n(m, R, H, [(-90, "puerta"), (0, "ciega"), (90, "ventana"), (180, "ciega")], oculo=1.5, grande=1.0, sin_ventana=(57.5, 122.5, 147.5, 212.5))
+    muebles(m)
     for a0, an in ((-90 - 32.5, 25), (-90 + 32.5, 25), (0 - 32.5, 25), (0, 40), (90 - 32.5, 25), (90, 40), (90 + 32.5, 25), (180 - 32.5, 25), (180, 40), (180 + 32.5, 25), (45, 10), (135, 10), (225, 10), (-45, 10)):
         encimera(m, R, a0, an * 0.97)
     encimera(m, R, 32.5, 6)
@@ -1287,6 +1305,7 @@ def salon_n4(m):
     poufs, the round rug and table of fruit and flowers, cream vases of plants; the rosette in the ceiling."""
     R, H = 4.5, 3.3
     sala_arcos(m, R, H, N4_BAHIAS, N4_EJES.values())
+    muebles(m)
     # the round rug with its key border, the table of fruit and flowers
     disco(m, (0, 0, 0), 1.95, 0.015, TELA, (0.9, 0.82, 0.68), 64)
     for r_ in (1.62, 1.86):
@@ -1556,6 +1575,7 @@ def bano_n5(m):
         tubo(m, [polar(0.08, a - 0.4, 0.012), polar(0.55, a - 0.22, 0.012), polar(1.0, a, 0.012), polar(0.55, a + 0.22, 0.012), polar(0.08, a + 0.4, 0.012)], 0.016, LUZ_SUELO, 4)
         tubo(m, [polar(0.15, a, 0.012), polar(0.8, a, 0.012)], 0.008, LUZ_SUELO, 3)
     bola(m, (0, 0, 0.0), 0.08, 8, 4, mat=NUCLEO, col=(1, 1, 1))
+    muebles(m)
     lavabo_doble(m, R, 116, 168.5)  # it runs on into the niches' inner halves, as drawn
     ducha_n5(m, polar(R - 0.84, RAD(64.15)))
     inodoro(m, polar(R - 0.32, RAD(-2.8)), RAD(-2.8) + math.pi)
@@ -1639,6 +1659,7 @@ def comedor_s14(m):
     for i in range(10):  # the bar's stools
         a = TAU * i / 10
         silla_tonel(m, polar(2.75, a, 0), a + math.pi, (1.0, 0.92, 0.75))
+    muebles(m)
     # the round tables with their tub chairs, a pot of green on each; the front aisle stays clear
     for i in range(8):
         a = RAD(270 + 22.5 + 45 * i)
@@ -1886,6 +1907,7 @@ def huerto(m):
         b = TAU * i / 10
         torno(m, polar(1.45, b, 0.83), [(0.11, 0), (0.14, 0.2), (0.12, 0.21)], 10, COLOR, BLANCO)
         hojas_anchas(m, polar(1.45, b, 1.02), 0.6, 8)
+    muebles(m)
     # zone 2 (north): beds of greens either side of the walk, a tower at its end
     for a0, a1 in ((62, 75), (105, 118)):  # their edges stay off the walk
         cama_cultivo(m, RAD(a0), RAD(a1), 3.3, 6.6)
@@ -1923,6 +1945,7 @@ def huerto(m):
     # the tree stays open)
     for x in (2.6, -2.6):
         mesa_n(m, (x, -1.1, 0), 0.0 if x > 0 else math.pi, 1.2, 0.7, True, (("maceta", 0.0),), lados=(-1,) if x > 0 else (1,))
+    muebles(m, False)
     # lush green along the glass, the walks' ends kept clear; wisteria from the ribs
     for i in range(32):
         a = TAU * i / 32
@@ -2438,6 +2461,7 @@ def crianza(m):
         caja(m, (-0.05, 0, -0.65), (0.03, 0.9, 1.1), TELA, (0.18, 0.38, 0.88), bisel=0.0)
         tubo(m, [Vector((-0.07, -0.25, -0.5)), Vector((-0.07, 0, -0.85)), Vector((-0.07, 0.25, -0.5))], 0.03, DORADA, 4, col=ORO)
         tubo(m, [Vector((-0.05, -0.5, 0)), Vector((-0.05, 0.5, 0))], 0.03, DORADA, 4, col=ORO)
+    muebles(m)
     # 1 (south-west): upbringing and rest: three alcoves of canopy beds, nest beds, the spiral rug, lanterns, stools
     for t, w in ((210, 2.5), (229, 2.2), (248, 2.5)):
         k_alcoba(m, RAD(t), k_fondo(1, RAD(t), 0.35), w)
@@ -2775,6 +2799,7 @@ def vivienda(m):
         (helecho if k % 3 else frondosa)(m, polar(R - 0.45, a, 0.0), 0.85 + 0.3 * (k % 2))
     for a in (RAD(62), RAD(124), RAD(132)):  # S04 plan: big leaves either side of the bed's head
         frondosa(m, polar(R - 0.6, a, 0.0), 1.0, 30)
+    muebles(m)
     # 1 descanso: the big bed, its head to the north wall, bedside tables with warm lamps
     cama_s04(m, Vector((-0.4, 2.55, 0)))
     for x in (-2.0, 1.2):
@@ -2807,6 +2832,7 @@ def vivienda(m):
     # 5/6: storage by the door, a potted plant
     caja(m, (-0.75, -3.55, 0.9), (1.0, 0.4, 1.8), DORADA, MIEL_C)
     maceta(m, (-1.6, -3.0, 0), 0.75, 16)
+    muebles(m, False)
     for a in (RAD(0), RAD(90), RAD(180), RAD(270)):  # warm pendant lights under the mezzanine
         lampara(m, polar(2.4, a + RAD(45), 2.45), 0.12, 0.5)
         foco(polar(2.4, a + RAD(45), 2.0), 30)
@@ -3077,46 +3103,6 @@ def render_vista(vid, salida):
 
 if __name__ == "__main__":
     modo, *resto = sys.argv[sys.argv.index("--") + 1:]
-    if modo == "exportar":  # each room its own scene: the room near, the painted savanna round it (Berón 21:52)
-        os.makedirs(resto[0], exist_ok=True)
-        for nombre in (resto[1].split(",") if len(resto) > 1 else SALAS):
-            escena()
-            LUCES.clear()
-            hacer, R = SALAS[nombre]
-            m = Malla(nombre, 7)
-            hacer(m)
-            f = Malla("fondo", 3)
-            sabana(f, R)
-            ruta = os.path.join(resto[0], f"residencias-{nombre}.glb.gz")
-            escribir_glb(ruta, [(nombre, m.objeto(L=0)), ("sabana", f.objeto(L=1))])
-            print("GLB", nombre, m.tris(0), f.tris(1), os.path.getsize(ruta), flush=True)
-    if modo == "obstaculos":  # what stands between knee and head in each room, as cells of its plan (salas-interiores.ts)
-        from edificio_arbol import puntos_de
-        celda, filas, llegadas = 0.2, [], []
-        for nombre, (forma, llegada) in SUELOS.items():
-            escena()
-            LUCES.clear()
-            m = Malla(nombre, 7)
-            SALAS[nombre][0](m)
-            pts = puntos_de([m], techo=6)
-            pts = pts[(pts[:, 2] > 0.35) & (pts[:, 2] < 1.6)]
-            cs = []
-            for i, j in sorted({(int(math.floor(x / celda)), int(math.floor(y / celda))) for x, y, _ in pts}):
-                x, y = (i + 0.5) * celda, (j + 0.5) * celda
-                dentro = math.hypot(x, y) < forma[1] + 0.2 if forma[0] == "redonda" else (x / (forma[1] + 0.2)) ** 2 + (y / (forma[2] + 0.2)) ** 2 < 1
-                if dentro and math.hypot(x - llegada[0], y - llegada[1]) > 0.9:  # the arrival by the door kept clear
-                    cs.append(f"[{x:.2f}, {y:.2f}]")
-            filas.append(f'  {nombre}: [{", ".join(cs)}],')
-            llegadas.append(f"  {nombre}: {{ x: {llegada[0]:.2f}, y: {llegada[1]:.2f} }},")
-            print("OBST", nombre, len(cs), flush=True)
-        with open(resto[0], "w") as f:
-            f.write("// Generated by tools/blender/residencias_salas.py -- obstaculos: do not edit. The cells of each Residencias\n"
-                    "// room where something stands between knee and head height, in the room's plan; and where one arrives (its door).\n"
-                    f"export const CELDA_RESIDENCIAS = {celda};\n"
-                    "export const OBSTACULOS_RESIDENCIAS: Readonly<Record<string, readonly (readonly [number, number])[]>> = {\n"
-                    + "\n".join(filas) + "\n};\n"
-                    "export const LLEGADAS_RESIDENCIAS: Readonly<Record<string, { readonly x: number; readonly y: number }>> = {\n"
-                    + "\n".join(llegadas) + "\n};\n")
     if modo in ("sala", "vista"):
         os.makedirs(resto[0], exist_ok=True)
         for vid in (resto[1].split(",") if len(resto) > 1 else VISTAS):

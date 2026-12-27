@@ -135,6 +135,58 @@ describe("las salas interiores, escena aparte", () => {
     }
   });
 
+  // §2.15 (Berón 2026-12-27: «se me dificulta pasar por algunas salas… una cama cubriendo la entrada»): a body 2 m across,
+  // less what the cells of the furniture's plan (0,2 m) take of each side.
+  it("en las 23 de Convivencia y Residencias tres personas juntas entran por la puerta y recorren casi todo el suelo", () => {
+    const PASO = 0.2;
+    for (const s of SALAS_INTERIORES.filter((q) => /^(convivencia|residencias):/.test(q.id))) {
+      const R = s.forma.tipo === "redonda" ? s.forma.r : s.forma.a;
+      const n = Math.ceil((2 * R) / PASO);
+      const medio = (i: number): number => (i + 0.5) * PASO - R;
+      const en = (v: number): number => Math.floor((v + R) / PASO);
+      const llano = new Uint8Array(n * n);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) llano[j * n + i] = sueloSala(s, medio(i), medio(j)) === 0 ? 1 : 0;
+      /** The cells within r of (i, j) that `v` has. */
+      const cerca = (v: Uint8Array, i: number, j: number, r: number): { todas: boolean; alguna: boolean } => {
+        const k = Math.floor(r / PASO);
+        let [todas, alguna] = [true, false];
+        for (let dj = -k; dj <= k; dj++)
+          for (let di = -k; di <= k; di++) {
+            if (Math.hypot(di, dj) * PASO > r) continue;
+            const si = i + di >= 0 && j + dj >= 0 && i + di < n && j + dj < n && v[(j + dj) * n + i + di] === 1;
+            todas &&= si;
+            alguna ||= si;
+          }
+        return { todas, alguna };
+      };
+      const visto = new Uint8Array(n * n);
+      const cola: [number, number][] = [[en(s.llegada.x), en(s.llegada.y)]];
+      // (from the door inwards: at its very sill its frame is nearer)
+      while (cola.length === 1 && !cerca(llano, ...cola[0]!, 0.8).todas) {
+        const [i, j] = cola[0]!;
+        const d = Math.hypot(medio(i), medio(j));
+        expect(d, `${s.id}: la entrada`).toBeGreaterThan(R * 0.5);
+        cola[0] = [en(medio(i) * (1 - 0.3 / d)), en(medio(j) * (1 - 0.3 / d))];
+      }
+      visto[cola[0]![1] * n + cola[0]![0]] = 1;
+      for (let q = 0; q < cola.length; q++)
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const [i, j] = [cola[q]![0] + di, cola[q]![1] + dj];
+          if (i < 0 || j < 0 || i >= n || j >= n || visto[j * n + i] || !cerca(llano, i, j, 0.8).todas) continue;
+          visto[j * n + i] = 1;
+          cola.push([i, j]);
+        }
+      let [una, cubren] = [0, 0];
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          if (!cerca(llano, i, j, 0.35).todas) continue;
+          una++;
+          if (cerca(visto, i, j, 0.65).alguna) cubren++;
+        }
+      expect(cubren / una, s.id).toBeGreaterThan(0.8);
+    }
+  });
+
   it("se llega a un sitio libre del suelo, mirando dentro de la sala", () => {
     for (const s of SALAS_INTERIORES) {
       expect(libreEnSala(s, s.llegada.x, s.llegada.y, 0.2), s.id).toBe(true);
@@ -146,15 +198,15 @@ describe("las salas interiores, escena aparte", () => {
     const comedor = salaInterior("residencias:comedor")!;
     expect(sueloSala(comedor, 0, -7)).toBe(0);
     expect(sueloSala(comedor, 0, 0)).toBeUndefined(); // the bar round the tree of water
-    expect(sueloSala(comedor, 0, -9.5)).toBeUndefined(); // the glass
+    expect(sueloSala(comedor, 0, -12)).toBeUndefined(); // the glass
     const pintura = salaInterior("convivencia:S04-R01")!;
-    expect(sueloSala(pintura, 7.2, 0)).toBe(0); // the neck to the door
-    expect(sueloSala(pintura, 7.2, 2)).toBeUndefined();
-    expect(sueloSala(pintura, 0, 4.2)).toBeUndefined();
+    expect(sueloSala(pintura, 10.5, 0)).toBe(0); // the neck to the door
+    expect(sueloSala(pintura, 10.5, 2.5)).toBeUndefined();
+    expect(sueloSala(pintura, 0, 6.6)).toBeUndefined();
   });
 
   it("en las salas del Centro de Convivencia y las de las Residencias los muebles paran, pero desde la puerta se llega al fondo", () => {
-    for (const s of SALAS_INTERIORES.filter((q) => q.id.startsWith("convivencia:") || (q.id.startsWith("residencias:") && q.id !== "residencias:comedor"))) {
+    for (const s of SALAS_INTERIORES.filter((q) => q.id.startsWith("convivencia:") || q.id.startsWith("residencias:"))) {
       expect(s.obstaculos.length, s.id).toBeGreaterThan(20);
       const paso = 0.25;
       const libre = (i: number, j: number) => libreEnSala(s, i * paso, j * paso, 0.05);
@@ -185,7 +237,7 @@ describe("las salas interiores, escena aparte", () => {
   it("la cúpula baja hacia la pared", () => {
     const d = salaInterior("residencias:huerto")!;
     expect(techoSala(d, 0, 0)).toBeCloseTo(8.4, 5);
-    expect(techoSala(d, 7.6, 0)).toBeLessThan(3.5);
+    expect(techoSala(d, 9.8, 0)).toBeLessThan(3.5);
   });
 
   it("las nueve salas de cristal de la Matriz, cortadas de su modelo: sus galerías y escaleras se pisan, y la gente de su jornada se ve dentro", () => {

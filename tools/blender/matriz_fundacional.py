@@ -286,9 +286,9 @@ _ESCALERAS = [
     ("A-control", PISOS["A-control"]["c"], 83.0, 121.0, 1.0, 3.6, math.degrees(math.atan2(-44, -40)) + 90, 0.6),
     # B's and C's: from the bridge's landing round the trunk up into the hanging pod, and up its own post to the deck
     ("B-n2", EJE_ALTO["B"], 50.0, 71.0, 11.3, 14.3, ("fin", 298), 0.44),
-    ("B-n3", PISOS["B-n2"]["c"], 71.0, 86.0, 0.8, 2.6, ("fin", 118), 0.6),  # it comes out facing the trunk, inside the greenhouse
+    ("B-n3", PISOS["B-n2"]["c"], 71.0, 86.0, 0.8, 3.4, ("fin", 118), 0.6),  # it comes out facing the trunk, inside the greenhouse
     ("C-n2", EJE_ALTO["C"], 50.0, 71.0, 11.3, 14.3, ("fin", 242), 0.238),  # gentle, more than a turn: it starts past the bridge
-    ("C-n3", PISOS["C-n2"]["c"], 71.0, 86.0, 0.8, 2.6, ("fin", 62), 0.6),
+    ("C-n3", PISOS["C-n2"]["c"], 71.0, 86.0, 0.8, 3.4, ("fin", 62), 0.6),
 ]
 
 
@@ -305,7 +305,7 @@ def _cadena():
 CARACOLES = _cadena()
 CORTE_ARCO = RAD(40)  # how much of a stair's last turn its deck leaves open over it
 # The way into A's trunk from its ring, through the doorway the stems leave, to the foot of the stair up its middle.
-SENDAS = [("puerta-A", 2.2, [polar(10.6, PUERTA_A, Z_ANILLO + PISO_M), polar(7.1, PUERTA_A, Z_ANILLO + PISO_M)])]
+SENDAS = [("puerta-A", 3.0, [polar(10.6, PUERTA_A, Z_ANILLO + PISO_M), polar(7.1, PUERTA_A, Z_ANILLO + PISO_M)])]
 
 
 def centro_de(k):
@@ -437,7 +437,7 @@ def cubierta(m, k, verde=1.0):
     if len(run) > 1:
         pretil(m, run, 4)
     if P["tipo"] == "anillo":  # its inner railing, open where its stair comes up and at A's doorway
-        dentro = [(PUERTA_A, 1.6 / ri)] if k == "A-n1" else []
+        dentro = [(PUERTA_A, 1.9 / ri)] if k == "A-n1" else []
         if corte:
             dentro.append(((corte[2] + corte[3]) / 2, (corte[3] - corte[2]) / 2 + 0.02))
         run = []
@@ -1075,7 +1075,7 @@ G_LADO = 1.2  # its end where the stair arrives, this angle from the back
 def _galerias():
     P = PISOS["A-n4"]
     C = polar(21.5, ESCALERA_SALON)
-    CARACOLES.append(("A-n4-galeria", (C.x, C.y), P["z"], P["z"] + 11.0, 0.8, 2.6, 11.0 / (0.6 * TAU * 1.7), ESCALERA_SALON + RAD(100)))
+    CARACOLES.append(("A-n4-galeria", (C.x, C.y), P["z"], P["z"] + 11.0, 0.8, 3.4, 11.0 / (0.6 * TAU * 2.1), ESCALERA_SALON + RAD(100)))
     ro = radio_burbuja(P, 11.0) - 0.15
     # The well's inner arc through the middle of the stair's top step (it comes out inwards): drawn by its outermost corner
     # it would leave a strip between the step and the slab where she finds neither.
@@ -1447,13 +1447,19 @@ def invernadero(m, k):
         platanera(m, o + polar(r0 + 1.1 + 0.45 * (j % 2), RAD(-90) + b, z + 0.9), m.rng.uniform(4.2, 5.4) if abs(b) > 0.35 else m.rng.uniform(2.9, 3.7), 18, mata=True)  # (on the bed round the trunk; S05: lower in the middle, the glass over them)
     for b in (-0.62, -0.42, 0.42, 0.62):  # and by the glass either side of the way in
         platanera(m, o + polar(20.6, RAD(-90) + b, z), m.rng.uniform(4.4, 5.4), 11)
+    eje_, r_esc = next((Vector((*x[1], z)), x[5]) for x in CARACOLES if x[0] == k)  # the pod's stair, whose landing stays clear
+    llegada = lambda q: (q - eje_).to_2d().length < r_esc + 1.8
     for s_ in (-1, 1):  # S05: masses of great leaves either side of the round bed, in honey planters
         for j in range(5):
             q = o + polar(16.6 + 1.3 * (j % 2), RAD(-90) + s_ * (0.25 + 0.055 * j), z)
+            if llegada(q):
+                continue
             torno(m, q, [(0.5, 0), (0.6, 0.55), (0.52, 0.6), (0.01, 0.55)], 12, COLOR, (0.97, 0.78, 0.42))
             platanera(m, q + Z * 0.5, m.rng.uniform(3.6, 4.8), 22, mata=True)
         for j in range(3):  # (and nearer the way in)
             q = o + polar(19.6 + 0.7 * (j % 2), RAD(-90) + s_ * (0.2 + 0.06 * j), z)
+            if llegada(q):
+                continue
             torno(m, q, [(0.5, 0), (0.6, 0.55), (0.52, 0.6), (0.01, 0.55)], 12, COLOR, (0.97, 0.78, 0.42))
             platanera(m, q + Z * 0.5, m.rng.uniform(3.2, 4.0), 20, mata=True)
     for i in range(round(P["Rv"] * 1.4)):  # big-leaved plants by the glass
@@ -2306,8 +2312,10 @@ if __name__ == "__main__":
                 viejo, m.v = m.v, [v - o for v in m.v]
                 nodos.append((d["k"], m.objeto(L=0)))
                 m.v = viejo
-            # (the hall and the greenhouses are drawn whole, with no wood through them: S06, S05; por_dentro)
-            for g in () if aparte else (d["k"],) if d["k"] in SIN_ARBOL else (d["k"], "arbol" + d["k"][0]):
+            # (the hall and the greenhouses are drawn whole, with no wood through them: S06, S05; por_dentro. Of a room that is
+            # a scene apart, the pod's own inside, as large as it is: for the inside «unido», salas-sitio.ts)
+            propios = []
+            for g in (d["k"],) if aparte else (d["k"],) if d["k"] in SIN_ARBOL else (d["k"], "arbol" + d["k"][0]):
                 if g not in arboles:
                     arboles[g] = levantar(g)
                 m = arboles[g]
@@ -2320,10 +2328,14 @@ if __name__ == "__main__":
                 ix = [i for i in m.en_nivel(0) if en_sala(i)]
                 if ix:
                     viejo, m.v = m.v, V
-                    nodos.append((g, m.objeto(L=0, filtro=set(ix).__contains__)))
+                    propios.append((g, m.objeto(L=0, filtro=set(ix).__contains__)))
                     m.v = viejo
                 if g == d["k"]:
                     del arboles[g]
+            if aparte:
+                escribir_glb(os.path.join(resto[0], f"matriz-{d['k']}-sitio.glb.gz"), propios)
+            else:
+                nodos += propios
             f = Malla("fondo", 3)
             sabana(f, RADIO_SALA.get(d["k"], d["R"]))
             ruta = os.path.join(resto[0], f"matriz-{d['k']}.glb.gz")

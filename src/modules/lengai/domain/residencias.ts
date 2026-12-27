@@ -43,8 +43,8 @@ export const SITIOS_RESIDENCIAS: readonly SitioCentro[] = [
   sitio("reunion", "A01-N3", 7.5, 210, "La sala de reunión", "Sofás alrededor del tronco, entre viviendas, a 28,5 m"),
   sitio("biblioteca", "A01-N4", 8, 180, "La biblioteca de barrio", "Estanterías y mesas de estudio en la cubierta más alta, a 35,5 m"),
   sitio("despensa", "A02-N1", 7, 180, "La cocina auxiliar y despensa", "En el árbol oeste, junto a su invernadero, a 15 m"),
-  sitio("huerto", "A02-N2", 5.5, 295, "El huerto del árbol oeste", "Bancales junto a la pasarela al árbol mayor, a 21,5 m"),
-  sitio("mirador", "A02-N3", 6.5, 300, "Los miradores", "Bancos sobre la sabana, a 30 m"),
+  sitio("huerto", "A02-N2", 5.5, 250, "El huerto del árbol oeste", "Bancales junto a la pasarela al árbol mayor, a 21,5 m"),
+  sitio("mirador", "A02-N3", 6.5, 285, "Los miradores", "Bancos sobre la sabana, a 30 m"),
   sitio("salud", "A03-N1", 4.5, 90, "Salud y espacios infantiles", "El árbol pequeño de en medio, a 11,5 m"),
   sitio("crianza", "crianza", 3, 90, "La cúpula de crianza", "Juego, lectura y familia en el árbol mayor, a 28,5 m"),
 ];

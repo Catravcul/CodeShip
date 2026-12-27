@@ -55,6 +55,13 @@ export function libresOn(): boolean {
   return read().misionesLibres === true;
 }
 
+/** Berón 2026-12-27: «agrega una setting para realizar la separación o no»; on unless he turned it off. */
+export const INTERIORES_UNIDOS_TEXT = "Sabana: las salas de los edificios-árbol en sus propias terrazas y cúpulas, andando por puentes y escaleras. Si no, cada interior es una escena aparte, tras su puerta";
+
+export function unidosOn(): boolean {
+  return read().interioresUnidos !== false;
+}
+
 export function setLibres(on: boolean): void {
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...read(), misionesLibres: on }));
@@ -65,10 +72,10 @@ export function setLibres(on: boolean): void {
 
 /**
  * The start screen's settings that a kept game does not change (they are the start screen's: D35 and Berón
- * 2026-12-17, «revisa si hay otra que se deba agregar»): the three switches, and how many animals and giant insects
+ * 2026-12-17, «revisa si hay otra que se deba agregar»): the four switches, and how many animals and giant insects
  * live per person (asked before a sanctuary is built, so a small phone can ask for fewer).
  */
-export const PORTADA_KEYS = ["grimorioMagnate", "fondoIluminado", "misionesLibres", "animalsPerPerson", "insectsPerPerson"] as const;
+export const PORTADA_KEYS = ["grimorioMagnate", "fondoIluminado", "misionesLibres", "interioresUnidos", "animalsPerPerson", "insectsPerPerson"] as const;
 
 /** A kept game's settings (JSON) with the start screen's (PORTADA_KEYS) as they are now. */
 export function withMagnate(ajustes: string): string {
@@ -80,6 +87,7 @@ export function withMagnate(ajustes: string): string {
       grimorioMagnate: magnateOn(),
       fondoIluminado: fondoOn(),
       misionesLibres: libresOn(),
+      interioresUnidos: unidosOn(),
     };
     for (const k of ["animalsPerPerson", "insectsPerPerson"] as const) if (typeof now[k] === "string") keep[k] = now[k];
     return JSON.stringify({ ...(o as Record<string, unknown>), ...keep });
@@ -114,6 +122,7 @@ export function portadaRowsHtml(): string {
     sw("magnate", magnateOn(), "Grimorio magnate", MAGNATE_CORTO),
     sw("fondo", fondoOn(), "Fondo iluminado", FONDO_ILUMINADO_TEXT),
     sw("libres", libresOn(), "Misiones libres", MISIONES_LIBRES_TEXT),
+    sw("unidos", unidosOn(), "Interiores unidos", INTERIORES_UNIDOS_TEXT),
     cycle(
       "animales",
       pick("animalsPerPerson", ANIMALS_PER_PERSON, DEFAULT_SETTINGS.animalsPerPerson),
@@ -146,6 +155,7 @@ export async function portadaClick(t: HTMLElement): Promise<string | undefined> 
   if (d.magnate !== undefined) return (setMagnate(!magnateOn()), "magnate");
   if (d.fondo !== undefined) return (setFondo(!fondoOn()), "fondo");
   if (d.libres !== undefined) return (setLibres(!libresOn()), "libres");
+  if (d.unidos !== undefined) return (write("interioresUnidos", !unidosOn()), "unidos");
   if (d.animales !== undefined)
     return (write("animalsPerPerson", next(ANIMALS_PER_PERSON, pick("animalsPerPerson", ANIMALS_PER_PERSON, DEFAULT_SETTINGS.animalsPerPerson))), "animales");
   if (d.insectos !== undefined)

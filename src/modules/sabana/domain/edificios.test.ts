@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { INTERIORES } from "@modules/lengai/domain/interior-edificio";
 import { EDIFICIO_CONVIVENCIA } from "@modules/lengai/domain/convivencia";
 import { EDIFICIO_MATRIZ } from "@modules/lengai/domain/matriz";
 import { EDIFICIO_RESIDENCIAS } from "@modules/lengai/domain/residencias";
 import { EMPLAZAMIENTOS } from "../data/sab-map";
-import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, exteriorCerca, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn } from "./edificios";
+import { EDIFICIOS_SABANA, EDIFICIOS_TRAIDOS, exteriorCerca, PLANO_SAB002, PLANO_SAB006, PUERTAS_SAB002, PUERTAS_SAB006, PUERTA_PLANO_SAB002, SITIO_SAB002, SITIO_SAB006, TRONCOS_SAB006, pisoSab002, pisoSab006, puertaEn, unirInteriores } from "./edificios";
 import { PLANO_SAB002_MODELO } from "@modules/lengai/data/sab002-plano";
 import { SALAS_SAB002 } from "@modules/lengai/data/sab002-salas";
 import type { PisoPlano } from "@modules/lengai/domain/edificio-arbol";
@@ -184,6 +184,8 @@ describe("SAB-006, el Centro de Alimentación, en su sitio de la sabana", () => 
   });
 
   it("de terraza en terraza por sus pasarelas, y de N1 a los invernaderos y a la terraza alta por sus escaleras", () => {
+    unirInteriores(false); // (the rails alone)
+    onTestFinished(() => unirInteriores(true));
     // An end of a bridge on a winding stair (the one up to the high terrace hangs out past its rim, a bridge to its foot and
     // another from its head) goes no further: past it the floor climbs.
     const enCaracol = (x: number, y: number): boolean => PLANO_SAB006.plano.caracoles!.some((c) => Math.hypot(x - c.bx, y - c.by) < c.r1 + 0.2);
@@ -364,6 +366,8 @@ describe("la Matriz, las Residencias y la Convivencia, traídas de la sabana de 
   });
 
   it("se pisa lo mismo que en Lengai, movido a su sitio: cada cubierta, y el suelo con sus raíces y su agua", () => {
+    unirInteriores(false); // (without the rooms' furniture on the decks)
+    onTestFinished(() => unirInteriores(true));
     for (const { id, de } of TRES) {
       const t = traido(id);
       const igual = (bx: number, by: number, y: number): void => {

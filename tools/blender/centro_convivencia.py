@@ -71,7 +71,7 @@ LOBULOS = {
     "este": (N2, (30.0, 5.5), 8.5),
     "domo-este": (N2, (39.5, -1.0), 6.2),
     # the lower level (the water's lower ring, the walk to the amphitheatre, its stage)
-    "agua-bajo": (N1, AGUA_C, 6.4),
+    "agua-bajo": (N1, AGUA_C, 7.4),
     "paso-bajo": (N1, (-12.0, -3.5), 5.0),
     "paso-bajo2": (N1, (-4.0, -6.0), 5.0),
     "escenario": (N1, (16.0, -8.0), 17.5),
@@ -80,27 +80,28 @@ LOBULOS = {
     # the centre tree's higher decks
     "centro-3": (N3, (-3.5, 20.0), 11.0),
     "este-3": (20.5, (27.0, 13.0), 5.0),
-    "centro-4": (N4, (-7.0, 19.0), 7.5),
-    "centro-5": (N5, (4.0, 20.0), 4.2),
+    "centro-4": (N4, (-7.0, 19.0), 6.8),
+    "centro-5": (N5, (4.0, 20.0), 5.2),
 }
 ANFI = Vector((16.0, -8.0, 0.0))  # the amphitheatre's middle: the stage at N1, the tiers up to N2 on its north half
 ANFI_R = 17.5
 GRADAS = (10.0, 15.2)  # the tiers' inner and outer radius
-DOMO_R = 16.5  # the membrane's columns
+DOMO_R = 17.9  # the membrane's columns: at the outer rim of the walk behind the tiers, three abreast before them
 DOMO_H = 27.5  # its top (between the front view's 24 m and the picture's taller shell)
 # the walk round the amphitheatre's back at the main level (a ring sector)
 ANILLO_ANFI = (15.0, 18.5, RAD(-5), RAD(185))
 
+A_PASO = RAD(78.75)  # the flight up through the tiers, between two of the membrane's columns
+
 # Bridges between lobes at different heights or with sky between: (from, to, width, rise in the middle)
 PUENTES = [
-    ("centro-3", "este-3", 3.2, 1.4),
-    ("este-3", "este", 3.0, 0.6),
+    ("centro-3", "este-3", 4.0, 1.4),
 ]
 
 # Glass domes (S15 «cristal transparente»): lobe, centre, radius, height; and the pavilions with arched roofs.
 DOMOS = {
-    "domo-este": dict(c=(40.0, -1.0), z=N2, R=4.4, h=5.2),
-    "centro-5": dict(c=(4.0, 20.0), z=N5, R=3.2, h=3.8),
+    "domo-este": dict(c=(39.8, -1.0), z=N2, R=5.2, h=5.6, puerta=RAD(135), abre=RAD(22.5)),
+    "centro-5": dict(c=(4.0, 20.0), z=N5, R=3.2, h=3.8, puerta=RAD(157.5), abre=RAD(45)),
     "kiosco": dict(c=(-39.0, -0.5), z=N2, R=3.0, h=3.4, techo=True),
 }
 
@@ -111,9 +112,17 @@ DOMOS = {
 ESCALERAS = [
     ((-7.0, -31.0, 0.0), (-7.0, -6.2, N2)),
     ((-3.5, -0.5, N2), (-3.5, 9.4, N3)),
-    ((-1.0, 28.3, N3), (-7.0, 25.9, N4)),
+    ((3.1, 25.0, N3), (-1.0, 21.6, N4)),
+    # (Berón 2026-12-27, «navegar por el edificio completo»: every deck is walked up to. From the high east deck down to the
+    # main one; up through the amphitheatre's tiers from its stage; from the walk behind it, and from the centre, down to the
+    # two decks behind; from the pavilion's deck up to the glass dome's.)
+    ((26.6, 2.9, N2), (26.4, 8.2, 20.5)),
+    ((ANFI.x + 6.5 * math.cos(A_PASO), ANFI.y + 6.5 * math.sin(A_PASO), N1), (ANFI.x + 15.2 * math.cos(A_PASO), ANFI.y + 15.2 * math.sin(A_PASO), N2)),
+    ((9.0, 15.5, N1), (5.9, 7.1, N2)),
+    ((-19.0, 25.5, N1), (-11.6, 19.4, N2)),
+    ((-7.5, 22.5, N4), (-0.93, 21.3, N5)),
 ]
-ANCHO_ESC = 1.6
+ANCHO_ESC = 2.6  # three abreast (docs/design/reglas.md §2.15)
 
 
 def lob(k):
@@ -469,7 +478,7 @@ def soportes(m, k):
     if k == "escenario":
         return  # its own tree-pillar and column hold it (soporte_escenario)
     huecos = huecos_de(z, c, R)
-    bloqueado = lambda p: dentro_lago(p) or any((p - h).to_2d().length < hr + 1.5 for h, hr in huecos) or any(
+    bloqueado = lambda p: dentro_lago(p) or en_puente(p, suelo_bajo(p, z)) or any((p - h).to_2d().length < hr + 1.5 for h, hr in huecos) or any(
         math.hypot(p.x - A["c"][0], p.y - A["c"][1]) < A["rb"] * 1.6 for A in ARBOLES.values()) or gradas_en(p)
     for run in contorno(k):
         angs = [a for p, a in run]
@@ -600,8 +609,13 @@ def anfiteatro(m):
         r1 = GRADAS[0] + (GRADAS[1] - GRADAS[0]) * (j + 1) / filas
         zt = N1 + paso * (j + 1)
         with m.con(Matrix.Translation((c.x, c.y, 0))):
-            anillo(m, [(r0, N1), (r0, zt), (r1, zt), (r1, N1)], 48, COLOR, m.var((0.84, 0.64, 0.46), 0.03), 0.0, math.pi, nivel=(0, 1, 2))
-            anillo(m, [(r0 + 0.02, zt - 0.02), (r0 + 0.02, zt + 0.03), (r0 + 0.18, zt + 0.03), (r0 + 0.18, zt - 0.02)], 48, LUZ, DORADO, 0.0, math.pi, nivel=(0, 1))
+            medio = (ANCHO_ESC / 2 + 0.12) / r0  # open where the flight goes up, its cut ends closed
+            col = m.var((0.84, 0.64, 0.46), 0.03)
+            for b0, b1 in ((0.0, A_PASO - medio), (A_PASO + medio, math.pi)):
+                anillo(m, [(r0, N1), (r0, zt), (r1, zt), (r1, N1)], 24, COLOR, col, b0, b1, nivel=(0, 1, 2))
+                anillo(m, [(r0 + 0.02, zt - 0.02), (r0 + 0.02, zt + 0.03), (r0 + 0.18, zt + 0.03), (r0 + 0.18, zt - 0.02)], 24, LUZ, DORADO, b0, b1, nivel=(0, 1))
+            for b in (A_PASO - medio, A_PASO + medio):
+                m.add([polar(r0, b, N1), polar(r1, b, N1), polar(r1, b, zt), polar(r0, b, zt)], [(0, 1, 2, 3), (3, 2, 1, 0)], COLOR, col, fija=True, nivel=(0, 1, 2))
     # the stage: a flower of light inlaid in its floor (S11 «flor»), seen from above
     with m.con(Matrix.Translation((c.x, c.y - 1.2, N1 + PISO_M + 0.02))):
         anillo(m, [(4.6, 0.0), (4.8, 0.0), (4.8, 0.01), (4.6, 0.01)], 48, LUZ, DORADO)
@@ -645,7 +659,7 @@ def anfiteatro(m):
         tubo(m, [P(a, bahia(a) + (1 - bahia(a)) * j / 12) for j in range(13)], 0.08, METAL, 4, col=ORO)
     # lanterns on the columns' feet and plants between them
     for a in angs[1:-1:2]:
-        maceta(m, c + polar(DOMO_R - 1.2, a + 0.15, N2 + PISO_M), 1.0, 18)
+        maceta(m, c + polar(DOMO_R - 0.1, a + 0.055, N2 + PISO_M), 0.8, 18)
     # banners and lanterns along the stage's front rim; the stage's pillar-tree and its column
     for a in (RAD(-60), RAD(-120), RAD(-20), RAD(-160)):
         pendon_violeta(m, c + polar(ANFI_R + 0.4, a, N1 - 0.5), a)
@@ -719,7 +733,8 @@ def anillo_luz(m, c, r, z):
 
 
 def domo(m, k):
-    """A small glass dome (S15 «cristal transparente») with gold ribs and hoops; its warm fake interior painted inside."""
+    """A small glass dome (S15 «cristal transparente») with gold ribs and hoops, open by its door (`puerta`, a plan angle):
+    one walks in."""
     D = DOMOS[k]
     c = Vector((*D["c"], 0))
     z, R, h = D["z"] + PISO_M, D["R"], D["h"]
@@ -727,21 +742,32 @@ def domo(m, k):
     tt = [math.pi / 2 * j / 8 for j in range(9)]
     zb = 1.2  # the low drum
     P = lambda a, t: c + polar(R * math.cos(t), a, z + zb + (h - zb) * math.sin(t))
+    paso = lambda a, mas=0.0: abs((a - D["puerta"] + math.pi) % TAU - math.pi) < D["abre"] - mas
+    dintel = next(t for t in tt if zb + (h - zb) * math.sin(t) > 2.45)  # over the door the glass goes on
     for i in range(n):
         a0, a1 = TAU * i / n, TAU * (i + 1) / n
-        m.add([c + polar(R, a0, z), c + polar(R, a1, z), c + polar(R, a1, z + zb), c + polar(R, a0, z + zb)], [(0, 1, 2, 3)], VIDRIO, (0.9, 0.95, 1.0), fija=True)
+        abierto = paso((a0 + a1) / 2)
+        if not abierto:
+            m.add([c + polar(R, a0, z), c + polar(R, a1, z), c + polar(R, a1, z + zb), c + polar(R, a0, z + zb)], [(0, 1, 2, 3)], VIDRIO, (0.9, 0.95, 1.0), fija=True)
         for t0, t1 in zip(tt, tt[1:]):
+            if abierto and t0 < dintel - 1e-6:
+                continue
             m.add([P(a0, t0), P(a1, t0), P(a1, t1), P(a0, t1)], [(0, 1, 2, 3)], VIDRIO, m.var((0.85, 0.92, 1.0) if not D.get("techo") else (0.7, 0.6, 0.85), 0.05), fija=True)
     # its warm fake interior: a glowing room seen through the glass (Berón: «interiores ficticios»)
-    torno(m, c + Z * z, [(R * 0.92, 0.0), (R * 0.92, zb * 0.9), (R * 0.6, h * 0.75), (0.01, h * 0.85)], 16, CALIDA, (1.0, 0.75, 0.42))
+    farol_alto = c + Z * (z + h * 0.8)
+    torno(m, farol_alto, [(0.05, -0.3), (0.3, 0.0), (0.05, 0.3)], 12, LUZ, (1.0, 0.8, 0.5))
     for i in range(n):
         a = TAU * i / n
-        tubo(m, [c + polar(R, a, z)] + [P(a, t) for t in tt], 0.07, METAL, 4, col=ORO)
-    for f in (0.0, 0.45):
-        t = math.pi / 2 * f
-        tubo(m, [P(TAU * j / 48, t) for j in range(49)], 0.08, METAL, 4, col=ORO)
+        suelta = paso(a, 0.02)
+        tubo(m, ([] if suelta else [c + polar(R, a, z)]) + [P(a, t) for t in tt if not suelta or t > dintel - 1e-6], 0.07, METAL, 4, col=ORO)
+    g0, g1 = D["puerta"] + D["abre"], D["puerta"] - D["abre"] + TAU
+    for g in (g0, g1):  # the door's posts
+        tubo(m, [c + polar(R, g, z), P(g, 0.0), P(g, dintel)], 0.12, COLOR, 6, col=CANTO)
+    tubo(m, [P(g1 - TAU + (g0 - g1 + TAU) * j / 12, dintel) for j in range(13)], 0.1, COLOR, 6, col=CANTO)
+    tubo(m, [P(g0 + (g1 - g0) * j / 48, 0.0) for j in range(49)], 0.08, METAL, 4, col=ORO)
+    tubo(m, [P(TAU * j / 48, math.pi / 2 * 0.62) for j in range(49)], 0.08, METAL, 4, col=ORO)
     torno(m, c + Z * (z + h), [(0.3, 0), (0.2, 0.3), (0.01, 0.8)], 8, METAL, ORO)
-    tubo(m, [c + polar(R, TAU * j / 48, z + 0.1) for j in range(49)], 0.12, COLOR, 6, col=CANTO)
+    tubo(m, [c + polar(R, g0 + (g1 - g0) * j / 48, z + 0.1) for j in range(49)], 0.12, COLOR, 6, col=CANTO)
 
 
 def pabellon_arcos(m, c, z, R, h=4.0, n=8, a0=0.0, a1=TAU):
@@ -767,15 +793,13 @@ def pabellon_arcos(m, c, z, R, h=4.0, n=8, a0=0.0, a1=TAU):
 
 
 def salas_luz(m, c, z, R, h, a0, a1, n):
-    """A ring of rooms round a trunk: honey frames and big windows lit warm from inside (the picture's glowing rooms on
-    the centre tree); the fake interior is a warm wall behind the glass."""
+    """A curved glass front on a deck: honey frames and big windows under an eave (the picture's glowing rooms on the centre
+    tree). Nothing painted behind it: the deck it closes is a room one walks (until 2026-12-27, a warm wall stood there)."""
     c = Vector(c)
     for i in range(n):
         b0, b1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
         p0, p1 = c + polar(R, b0, z), c + polar(R, b1, z)
         m.add([p0, p1, p1 + Z * h, p0 + Z * h], [(0, 1, 2, 3)], VIDRIO, (0.95, 0.9, 0.8), fija=True)
-        q0, q1 = c + polar(R - 1.6, b0, z), c + polar(R - 1.6, b1, z)
-        m.add([q0, q1, q1 + Z * h, q0 + Z * h], [(0, 1, 2, 3)], CALIDA, m.var((1.0, 0.72, 0.4), 0.1), fija=True)
         tubo(m, [p0, p0 + Z * h], 0.14, COLOR, 5, col=CANTO)
         tubo(m, [p0 + Z * h * 0.62, p1 + Z * h * 0.62], 0.06, COLOR, 4, col=CANTO)
     tubo(m, [c + polar(R, a0 + (a1 - a0) * j / (n * 4), z + h) for j in range(n * 4 + 1)], 0.25, COLOR, 6, col=CANTO)
@@ -793,8 +817,9 @@ def kiosco(m):
     n = 8
     for i in range(n):
         a = TAU * i / n
-        tubo(m, [c + polar(R, a, z), c + polar(R, a, z + 2.6)], 0.12, COLOR, 5, col=CANTO)
-    salas_luz(m, c, z, R - 0.05, 2.6, 0.0, TAU, 8)
+        if i != 1:  # (the way in from the west deck, two bays wide)
+            tubo(m, [c + polar(R, a, z), c + polar(R, a, z + 2.6)], 0.12, COLOR, 5, col=CANTO)
+    salas_luz(m, c, z, R - 0.05, 2.6, RAD(90), TAU, 6)
     cubierta_tipo(m, (c.x, c.y), z + 2.9, R + 0.9, patas=0.0, alto=(R + 0.9) * 0.4)  # S09's petal roof
     tubo(m, [c + polar(R + 0.9, TAU * j / 32, z + 2.9) for j in range(33)], 0.08, LUZ, 4, col=DORADO)
 
@@ -804,7 +829,7 @@ def g_centro_alto(m):
     pavilion on its N4 deck with the glass saucer under it, and the small glass dome on top."""
     A = ARBOLES["centro"]
     z, c, R = lob("centro")
-    salas_luz(m, c, N2 + PISO_M, R - 0.6, 3.6, RAD(20), RAD(160), 7)
+    salas_luz(m, c, N2 + PISO_M, R - 0.6, 3.6, RAD(20), RAD(128), 5)
     z3, c3, R3 = lob("centro-3")
     salas_luz(m, c3, N3 + PISO_M, R3 - 0.8, 3.4, RAD(150), RAD(250), 4)
     z4, c4, R4 = lob("centro-4")
@@ -863,7 +888,7 @@ def anillo_anfi(m):
     outer = [c + polar(r1, a0 + (a1 - a0) * i / 90) for i in range(91)]
     runs, run = [], []
     for p in outer:
-        if not dentro_lobulo(p, N2, sin="anillo", margen=0.2):
+        if not dentro_lobulo(p, N2, sin="anillo", margen=0.2) and not en_puente(p, N2):
             run.append(p)
         elif run:
             runs.append(run)
@@ -901,7 +926,7 @@ def g_escaleras(m):
     """The flights, each on a pair of living pillars with gold lines (as the arcades)."""
     for a, b in ESCALERAS:
         a, b = Vector(a) + Z * PISO_M, Vector(b) + Z * PISO_M
-        escalera(m, a, b, ANCHO_ESC)
+        escalera(m, a, b, ANCHO_ESC, cerrada=True)
         for f in (0.35, 0.7):
             q = a.lerp(b, f)
             if q.z - suelo_bajo(q, q.z) > 3:
@@ -1094,12 +1119,12 @@ def puente_tipo(m, p, q, w, sube, pilas=2, bajo=None, pergolas=(0.3, 0.68), ese=
     for f in pergolas:
         pergola_paso(m, P(f), lado, u, w - 0.2, 2.7)
     for f in (0.02, 0.98):  # planters at both landings: a honey box of leaves and purple flowers
-        for sg in (-1, 1):
-            q = P(f) + lado * sg * (w / 2 + 0.55)
-            caja(m, q + Z * 0.22, (1.0, 0.8, 0.44), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), q) @ Matrix.Translation(-q))
-            mata(m, q + Z * 0.5, (0.55, 0.45, 0.4), 10, 0.6)
+        for sg in (-1, 1):  # (their own name: P goes on needing q, the far end)
+            jd = P(f) + lado * sg * (w / 2 + 0.55)
+            caja(m, jd + Z * 0.22, (1.0, 0.8, 0.44), COLOR, m.var(CANTO, 0.04), M=giro(math.atan2(u.y, u.x), jd) @ Matrix.Translation(-jd))
+            mata(m, jd + Z * 0.5, (0.55, 0.45, 0.4), 10, 0.6)
             for k in range(5):
-                ramo(m, q + Vector((m.rng.uniform(-0.35, 0.35), m.rng.uniform(-0.3, 0.3), 0.75)), (m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), 1), 0.3, mat=GLICINA)
+                ramo(m, jd + Vector((m.rng.uniform(-0.35, 0.35), m.rng.uniform(-0.3, 0.3), 0.75)), (m.rng.uniform(-0.4, 0.4), m.rng.uniform(-0.4, 0.4), 1), 0.3, mat=GLICINA)
     nivelar(m, b, (0, 1, 2))
 
 
@@ -1246,6 +1271,8 @@ def escribir_plano(ruta, mallas):
     L = ["// Generado por tools/blender/centro_convivencia.py al exportar el modelo: no se edita a mano. Metros del plano del",
          "// modelo (x al este, y al norte; el frente, al sur). `ocupado`: las celdas con algo sólido entre la rodilla y la cabeza, en bits (base64).",
          'import type { PlanoEdificio } from "../domain/edificio-arbol";', "", "export const PLANO_CONVIVENCIA = {", f"  celda: {CELDA},", "  pisos: ["]
+    r0, r1, a0, a1 = ANILLO_ANFI
+    L.append(f'    {{ id: "anillo", bx: {num(ANFI.x)}, by: {num(ANFI.y)}, r: {num(r1)}, z: {num(N2 + PISO_M)}, hueco: {num(r0)}, corte: [0, 99, {num(a1)}, {num(a0 + TAU)}], ocupado: "{ocupado(P, ANFI.x, ANFI.y, r1, N2, CELDA)}" }},')
     for k, (z, c, R_) in LOBULOS.items():
         L.append(f'    {{ id: "{k}", bx: {num(c[0])}, by: {num(c[1])}, r: {num(R_)}, z: {num(z + PISO_M)}, hueco: 0, ocupado: "{ocupado(P, c[0], c[1], R_, z + PISO_M - PISO_M, CELDA)}" }},')
     L += ["  ],", "  puentes: ["]

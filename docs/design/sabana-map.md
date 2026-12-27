@@ -88,7 +88,9 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
 
 - Su exterior (tres niveles de detalle, 4 + 5,5 MB) solo se trae al acercarse a menos de 1 500 m (el radio medio de la
   lámina 09); hasta entonces se ve su bulto de tres árboles.
-- Se anda por sus rampas y terrazas con el plano de la escuela, puesto en su sitio (`PLANO_SAB002`).
+- Se anda por sus rampas y terrazas con su plano (`PLANO_SAB002`).
+- **Interiores unidos (de serie) o aparte** (Berón 2026-12-27; ajuste «Interiores unidos», también en el Mapa): unidos, las
+  salas están amuebladas en las terrazas y cúpulas del edificio y no hay «Entrar»; aparte, vale lo que sigue.
 - **Una entrada y una salida por edificio** (Berón 2026-12-26: «solo hay una entrada y una salida»): la puerta del suelo,
   con el aro y la luz naranjas, es la única que ofrece «Entrar». Dentro solo hay un «Salir», donde se entró, que deja en
   esa misma puerta. En las cubiertas altas ya no hay puertas ni luces.

@@ -183,6 +183,12 @@ export class EdificioArbolArte {
     return [...this.lods.values()].map((l) => l.getCurrentLevel());
   }
 
+  /** The rooms painted on or behind its glass, seen or not: with the real ones on its decks they would hide them. */
+  ficcion(si: boolean): void {
+    if (this.pintado) this.pintado.visible = si;
+    for (const [nombre, m] of this.materiales) if (nombre.startsWith("ficcion-")) m.visible = si;
+  }
+
   /** The lanterns: soft by day, bright when the sun is low or down (its height in degrees). */
   frame(alturaSol: number): void {
     const noche = 1 - Math.min(1, Math.max(0, alturaSol / 14));

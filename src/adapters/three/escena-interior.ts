@@ -1,11 +1,12 @@
 import * as THREE from "three";
-import { enTramo, type InteriorEdificio, type SalaEnPlano } from "@modules/lengai/domain/interior-edificio";
+import { type InteriorEdificio, type SalaEnPlano } from "@modules/lengai/domain/interior-edificio";
 import type { SalaInterior } from "@modules/lengai/domain/salas-interiores";
 import { BalizaPaso } from "./baliza-paso";
 import { descomprimir } from "./centro-entrenamiento";
 import { descargar, montarGlb } from "./descarga";
 import { abrirHuecos } from "./huecos-sala";
 import { PasillosInterior } from "./pasillos-interior";
+import { urna, vidriera } from "./vidriera";
 
 /**
  * THE INTERIOR SCENE, apart from the exterior (Berón 2026-12-21: «una escena de solo interior con exterior ficticio para que
@@ -16,7 +17,9 @@ import { PasillosInterior } from "./pasillos-interior";
  *   and drawn (`cerca`, each frame); a room not yet here has its doors shut. One ring of light: the way out.
  * - `abrir`: one room alone, whole, as the buildings' catalogue shows it.
  *
- * The savanna painted round the rooms, the plain's ground under them and the sky of the hour.
+ * In the building whole nothing is seen of the outside (Berón 2026-12-27: «cristales tinteados para no ver el exterior»):
+ * round each room, whatever windows or gaps its walls have, a shell of tinted glass (vidriera.ts), and the same at the
+ * corridors' sides. The room alone has the savanna painted round it, the plain's ground and the sky of the hour.
  */
 
 /** How bright each glowing material of the rooms is (the Blender kit's emission strength, which glTF does not carry). */
@@ -40,7 +43,7 @@ interface Puesta {
   /** When she last had it near (or it failed), the scene's clock. */
   visto: number;
 }
-interface Brillo {
+export interface Brillo {
   readonly mat: THREE.MeshStandardMaterial;
   readonly k: number;
 }
@@ -54,7 +57,8 @@ export class EscenaInterior {
   private edificio?: InteriorEdificio;
   private pasillos?: PasillosInterior;
   private readonly puestas = new Map<string, Puesta>();
-  private fondo?: THREE.Object3D;
+  /** The tinted glass round the rooms. */
+  private readonly cristal = vidriera();
   private baliza?: BalizaPaso;
   /** The catalogue's room. */
   private suelta?: SalaInterior;
@@ -83,6 +87,7 @@ export class EscenaInterior {
     if (this.edificio === e) return;
     this.vaciar();
     this.edificio = e;
+    this.suelo.visible = false;
     this.pasillos = new PasillosInterior(e);
     this.baliza = new BalizaPaso(e.entrada.x, 0, -e.entrada.y, 0.7);
     this.scene.add(this.pasillos.g, this.baliza.g);
@@ -110,7 +115,7 @@ export class EscenaInterior {
     // The ones left longest ago go, past what is kept.
     const sobran = [...this.puestas].filter(([, p]) => p.estado === "lista" && !cercanas.includes(p.en)).sort((a, b) => a[1].visto - b[1].visto);
     for (const [id, p] of sobran.slice(0, Math.max(0, this.puestas.size - EN_MEMORIA))) {
-      if (p.modelo) dispose(p.modelo);
+      if (p.modelo) dispose(p.modelo, new Set([this.cristal]));
       p.modelo?.removeFromParent();
       this.puestas.delete(id);
     }
@@ -123,11 +128,10 @@ export class EscenaInterior {
     try {
       const m = await traerModelo(en.sala);
       if (this.edificio !== e || this.puestas.get(en.sala.id) !== p) return dispose(m); // she has left meanwhile
-      // The savanna painted round it: one for the whole building, from the first room that brings it.
       const campo = m.getObjectByName("sabana");
       campo?.removeFromParent();
-      if (campo && !this.fondo) this.ponerFondo(e, campo);
-      else if (campo) dispose(campo, materialesDe(m));
+      if (campo) dispose(campo, materialesDe(m));
+      m.add(urna(m, this.cristal, en.fuera + 1));
       abrirHuecos(m, en.huecos, en.fuera + 1);
       soloDesdeDentro(m);
       ({ brillos: p.brillos, mallas: p.mallas } = brillosDe(m));
@@ -142,40 +146,6 @@ export class EscenaInterior {
       p.estado = "fallo"; // tried again in a while, if she is still near
       p.visto = this.t;
     }
-  }
-
-  /** The painted savanna round the whole building: its acacias and grass where no room or corridor stands, as many patches as it takes. */
-  private ponerFondo(e: InteriorEdificio, campo: THREE.Object3D): void {
-    const r = new THREE.Group();
-    r.name = "fondo";
-    campo.updateMatrixWorld(true);
-    const xs = e.salas.flatMap((s) => [s.x - s.fuera, s.x + s.fuera]);
-    const ys = e.salas.flatMap((s) => [s.y - s.fuera, s.y + s.fuera]);
-    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    const [nx, ny] = [Math.max(1, Math.round((x1 - x0) / 130)), Math.max(1, Math.round((y1 - y0) / 130))];
-    const ocupado = (x: number, y: number): boolean => e.salas.some((s) => Math.hypot(x - s.x, y - s.y) < s.fuera + 5) || e.tramos.some((t) => enTramo(t, x, y, 6));
-    const piso = new THREE.Box3();
-    for (let i = 0; i < nx; i++)
-      for (let j = 0; j < ny; j++) {
-        const c = new THREE.Group();
-        c.add(campo.clone()); // (its own node carries its scale)
-        const giro = (i * 2 + j) * 1.3;
-        c.position.set(x0 + ((x1 - x0) * (i + 0.5)) / nx, 0, -(y0 + ((y1 - y0) * (j + 0.5)) / ny));
-        c.rotation.y = giro;
-        r.add(c);
-        c.updateMatrixWorld(true);
-        const troncos = piesDe(c);
-        c.traverse((o) => {
-          const m = o as THREE.Mesh;
-          if (m.isMesh) m.geometry = despejar(m, c.position, troncos, ocupado, i + j === 0);
-          if (m.isMesh && (m.material as THREE.Material).name === "corteza") piso.expandByObject(m);
-        });
-      }
-    campo.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
-    // The plain under its trees: a building up in the canopy sees it far below.
-    if (!piso.isEmpty()) this.suelo.position.y = Math.min(SUELO, piso.min.y - 0.1);
-    this.fondo = r;
-    this.scene.add(r);
   }
 
   /** Whether a room is here, its doors open. */
@@ -222,28 +192,30 @@ export class EscenaInterior {
   /** Empties the scene: she is outside. */
   vaciar(): void {
     this.pedidas++;
-    for (const p of this.puestas.values()) if (p.modelo) quitar(p.modelo);
+    for (const p of this.puestas.values()) if (p.modelo) quitar(p.modelo, new Set([this.cristal]));
     this.puestas.clear();
-    if (this.fondo) quitar(this.fondo);
     if (this.modelo) quitar(this.modelo);
     this.pasillos?.quitar();
     this.baliza?.quitar();
-    this.edificio = this.fondo = this.modelo = this.pasillos = this.baliza = this.suelta = undefined;
+    this.edificio = this.modelo = this.pasillos = this.baliza = this.suelta = undefined;
     this.brillos = [];
     this.sueltaLista = false;
     this.mallasSuelta = 0;
-    this.suelo.position.y = SUELO;
+    this.suelo.visible = true;
   }
 
   /** The hour's light through the glass (the sun's height in degrees): the sky, and the glow brighter by night. */
   frame(alturaSol: number, dt = 1 / 60): void {
     const dia = Math.min(1, Math.max(0, (alturaSol + 4) / 18));
-    this.cielo.setRGB(0.05 + 0.68 * dia, 0.08 + 0.75 * dia, 0.16 + 0.74 * dia);
+    // (the building whole is shut: past its glass, only its own dusk)
+    if (this.edificio) this.cielo.setRGB(0.03, 0.09, 0.09);
+    else this.cielo.setRGB(0.05 + 0.68 * dia, 0.08 + 0.75 * dia, 0.16 + 0.74 * dia);
     this.hemi.intensity = 0.55 + 1.0 * dia;
     this.sol.intensity = 0.15 + 1.4 * dia;
     const k = 1.35 - 0.35 * dia;
     for (const b of this.brillos) b.mat.emissiveIntensity = b.k * k;
     for (const p of this.puestas.values()) for (const b of p.brillos) b.mat.emissiveIntensity = b.k * k;
+    this.cristal.color.setScalar(0.35 + 0.65 * dia);
     this.pasillos?.frame(dia);
     this.t += dt;
     this.baliza?.frame(this.t);
@@ -255,14 +227,14 @@ const SUELO = -0.45;
 const traerModelo = (s: SalaInterior): Promise<THREE.Object3D> => descargar(urlSala(s), async (datos, texturas) => (await montarGlb(await descomprimir(datos), texturas)).scene);
 
 /** The night painted behind some rooms' windows is only for whoever is inside: from the gallery one sees in through them. */
-function soloDesdeDentro(m: THREE.Object3D): void {
+export function soloDesdeDentro(m: THREE.Object3D): void {
   m.traverse((o) => {
     const mat = (o as THREE.Mesh).material as THREE.Material | undefined;
     if (mat && !Array.isArray(mat) && (mat.name === "noche" || mat.name === "ventanan")) mat.side = THREE.FrontSide;
   });
 }
 
-function brillosDe(m: THREE.Object3D): { brillos: Brillo[]; mallas: number } {
+export function brillosDe(m: THREE.Object3D): { brillos: Brillo[]; mallas: number } {
   const brillos = new Map<THREE.Material, Brillo>();
   let mallas = 0;
   m.traverse((o) => {
@@ -276,57 +248,6 @@ function brillosDe(m: THREE.Object3D): { brillos: Brillo[]; mallas: number } {
   return { brillos: [...brillos.values()], mallas };
 }
 
-/** Where each tree of a patch of savanna stands: the feet of its trunks, near ones together (a trunk's own side). */
-function piesDe(campo: THREE.Object3D): readonly { readonly x: number; readonly y: number }[] {
-  const pies: { x: number; y: number }[] = [];
-  const v = new THREE.Vector3();
-  campo.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh || (m.material as THREE.Material).name !== "corteza") return;
-    const pos = m.geometry.getAttribute("position");
-    const pie = new THREE.Box3().setFromBufferAttribute(pos as THREE.BufferAttribute).applyMatrix4(m.matrixWorld).min.y + 0.8;
-    for (let i = 0; i < pos.count; i++) {
-      v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-      if (v.y < pie && !pies.some((p) => Math.hypot(p.x - v.x, p.y + v.z) < 3)) pies.push({ x: v.x, y: -v.z });
-    }
-  });
-  return pies;
-}
-
-/** A patch of savanna without the trees and grass where the building is, each tree whole or gone. lejos: whether its far hills stay. */
-function despejar(m: THREE.Mesh, centro: THREE.Vector3, troncos: readonly { readonly x: number; readonly y: number }[], ocupado: (x: number, y: number) => boolean, lejos: boolean): THREE.BufferGeometry {
-  const g = m.geometry.clone();
-  const [pos, idx] = [g.getAttribute("position"), g.index];
-  if (!idx) return g;
-  const arbol = ["corteza", "follaje"].includes((m.material as THREE.Material).name);
-  const v = new THREE.Vector3();
-  const libre = new Map<string, boolean>();
-  const quedan: number[] = [];
-  for (let t = 0; t < idx.count; t += 3) {
-    let [x, z] = [0, 0];
-    for (let k = 0; k < 3; k++) {
-      v.fromBufferAttribute(pos, idx.getX(t + k)).applyMatrix4(m.matrixWorld);
-      x += v.x / 3;
-      z += v.z / 3;
-    }
-    let queda = lejos;
-    if (Math.hypot(x - centro.x, z - centro.z) < 180) {
-      // By its tree, or (the grass) by the patch of two metres it is in.
-      let [i, j] = [Math.round(x / 2) * 2, Math.round(-z / 2) * 2];
-      if (arbol && troncos.length) {
-        const p = troncos.reduce((a, b) => (Math.hypot(b.x - x, b.y + z) < Math.hypot(a.x - x, a.y + z) ? b : a));
-        [i, j] = [p.x, p.y];
-      }
-      const c = `${i},${j}`;
-      queda = libre.get(c) ?? !ocupado(i, j);
-      libre.set(c, queda);
-    }
-    if (queda) quedan.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2));
-  }
-  g.setIndex(quedan);
-  return g;
-}
-
 function materialesDe(o: THREE.Object3D): ReadonlySet<THREE.Material> {
   const s = new Set<THREE.Material>();
   o.traverse((n) => {
@@ -335,13 +256,13 @@ function materialesDe(o: THREE.Object3D): ReadonlySet<THREE.Material> {
   return s;
 }
 
-function quitar(o: THREE.Object3D): void {
+function quitar(o: THREE.Object3D, menos?: ReadonlySet<THREE.Material>): void {
   o.removeFromParent();
-  dispose(o);
+  dispose(o, menos);
 }
 
 /** Frees it (but the materials another part of its file still wears). */
-function dispose(o: THREE.Object3D, menos?: ReadonlySet<THREE.Material>): void {
+export function dispose(o: THREE.Object3D, menos?: ReadonlySet<THREE.Material>): void {
   o.traverse((n) => {
     const m = n as THREE.Mesh;
     if (!m.isMesh) return;

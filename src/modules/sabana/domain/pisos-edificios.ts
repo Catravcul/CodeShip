@@ -27,13 +27,30 @@ export interface PisoEdificio extends SitioCentro {
   readonly edificio: string;
 }
 
+/** The clear spot of a floor nearest to a point of it (here the rooms' furniture stands on the decks too: salas-sitio.ts). */
+function junto(plano: EdificioArbol, bx: number, by: number, z: number): { readonly bx: number; readonly by: number } {
+  const libre = (x: number, y: number): boolean =>
+    [[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].every(([u, v]) => {
+      const p = plano.aEscena(x + u!, y + v!);
+      const h = plano.piso(p.x, p.z, z);
+      return typeof h === "number" && Math.abs(h - z) < 0.5;
+    });
+  for (let r = 0; r < 6; r += 0.3)
+    for (let k = 0; k < (r ? 16 : 1); k++) {
+      const q = { bx: bx + Math.cos((k * Math.PI) / 8) * r, by: by + Math.sin((k * Math.PI) / 8) * r };
+      if (libre(q.bx, q.by)) return q;
+    }
+  return { bx, by };
+}
+
 const mover = (edificio: string, de: EdificioArbol, a: EdificioArbol, sitios: readonly SitioCentro[]): PisoEdificio[] =>
   sitios
     .filter((s) => s.y > 0.5)
     .map((s) => {
       const p = de.aPlano(s.x, s.z);
       const m = de.aPlano(s.mira.x, s.mira.z);
-      return { ...s, edificio, ...a.aEscena(p.bx, p.by), mira: a.aEscena(m.bx, m.by) };
+      const { bx, by } = junto(a, p.bx, p.by, s.y);
+      return { ...s, edificio, ...a.aEscena(bx, by), mira: a.aEscena(m.bx, m.by) };
     });
 
 export const PISOS_EDIFICIOS: readonly PisoEdificio[] = [

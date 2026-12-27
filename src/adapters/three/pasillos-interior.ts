@@ -1,11 +1,13 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { vidriera } from "./vidriera";
 import { enPlano, enTramo, type Hueco, type InteriorEdificio, type Punto, type SalaEnPlano, type Tramo } from "@modules/lengai/domain/interior-edificio";
 
 /**
  * THE CORRIDORS between a building's rooms (Berón 2026-12-26: «caminos abiertos hacia las demás salas»): covered wooden
- * walkways among the trees, their boards, their parapets, a rib every couple of metres with its lantern and a roof of slats,
- * open to the savanna at the sides; and a gallery, the same, wider. At each doorway, a frame, and a door that is only shut
+ * walkways, their boards, their parapets, a rib every couple of metres with its lantern and a roof of slats, shut at the
+ * sides with tinted glass (Berón 2026-12-27: «cristales tinteados para no ver el exterior y los pasillos no deberían tener
+ * huecos»; vidriera.ts); and a gallery, the same, wider. At each doorway, a frame, and a door that is only shut
  * while its room is not here yet. All of it from the plan (interior-edificio.ts): few meshes, one per material.
  */
 const GROSOR = 0.14;
@@ -82,6 +84,7 @@ export class PasillosInterior {
   readonly g = new THREE.Group();
   private readonly puertas = new Map<string, THREE.Object3D[]>();
   private readonly luz = new THREE.MeshStandardMaterial({ name: "farol", color: 0xffe2ae, emissive: 0xffb860, emissiveIntensity: 1.4 });
+  private readonly cristal = vidriera();
   private readonly materiales: THREE.Material[] = [this.luz];
   private readonly texturas: THREE.Texture[] = [];
 
@@ -102,9 +105,15 @@ export class PasillosInterior {
     const [suelo, viga, techo] = [madera("tablas", 1), madera("vigas", 0.72), madera("techo", 0.86)];
     const hiedra = new THREE.MeshStandardMaterial({ name: "hiedra", map: foto("sab-002/hiedra.png"), color: 0x9fc46a, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 });
     this.materiales.push(hiedra);
+    this.materiales.push(this.cristal);
     const M = new Montaje();
     e.tramos.forEach((t, i) => this.tramo(M, e, t, i, { suelo, viga, techo, hiedra }));
     for (const s of e.salas) for (const h of s.huecos) this.puerta(M, s, h, viga, suelo);
+    for (const t of e.tramos)
+      for (const fin of [0, 1] as const) {
+        const p = fin ? t.eje.at(-1)! : t.eje[0]!;
+        if (!t.extremos[fin] && !e.tramos.some((q) => q !== t && enTramo(q, p.x, p.y, -0.3))) this.testero(M, t, fin, viga);
+      }
     this.rotulos(e);
     if (e.vestibulo) {
       // The street door, shut: the way out is the ring before it.
@@ -161,11 +170,19 @@ export class PasillosInterior {
       }
       for (const k of [-1, 1]) {
         const [p, q] = [lado(a, k * ancho), lado(b, k * ancho)];
-        if (!libre(p) || !libre(q)) continue;
+        if (!libre(p) || !libre(q)) {
+          // Over the mouth of a lower corridor, down to its roof.
+          const boca = Math.min(...otros.filter((o) => enTramo(o, p.x, p.y, HOLGURA) || enTramo(o, q.x, q.y, HOLGURA)).map((o) => o.alto));
+          if (boca < t.alto - 0.1) M.tabla(m.viga, p, q, GROSOR, boca - 0.42, t.alto - 0.34);
+          // A post where the wall breaks off, over the seam between the two.
+          if (libre(p) !== libre(q)) M.caja(m.viga, { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, Math.atan2(q.y - p.y, q.x - p.x), 0.5, 0.36, 0, t.alto - 0.34);
+          continue;
+        }
         if (cerrado((a.s + b.s) / 2)) M.tabla(m.suelo, p, q, GROSOR, 0, t.alto - 0.3);
         else {
           M.tabla(m.suelo, p, q, GROSOR * 0.7, 0, PRETIL - 0.06);
           M.tabla(m.viga, p, q, GROSOR * 1.5, PRETIL - 0.06, PRETIL + 0.02);
+          M.tabla(this.cristal, p, q, GROSOR * 0.4, PRETIL, t.alto - 0.5);
           M.tabla(m.viga, p, q, GROSOR * 1.3, t.alto - 0.52, t.alto - 0.34);
         }
       }
@@ -190,6 +207,17 @@ export class PasillosInterior {
           }
       }
     }
+  }
+
+  /** The blind end of a stretch, shut from side to side and up to its roof. */
+  private testero(M: Montaje, t: Tramo, fin: 0 | 1, viga: THREE.Material): void {
+    const ms = muestras(t.eje, 0.4);
+    const p = ms.at(-fin)!;
+    const k = t.medio + HOLGURA;
+    const [a, b] = [{ x: p.x - p.dy * k, y: p.y + p.dx * k }, { x: p.x + p.dy * k, y: p.y - p.dx * k }];
+    M.tabla(viga, a, b, GROSOR, 0, PRETIL);
+    M.tabla(this.cristal, a, b, GROSOR * 0.5, PRETIL, t.alto - 0.4);
+    M.tabla(viga, a, b, GROSOR, t.alto - 0.4, t.alto + 0.4);
   }
 
   /** A doorway: its frame, in the wall's thickness, and its two leaves, shut only while the room is not here. */
@@ -266,6 +294,7 @@ export class PasillosInterior {
 
   frame(dia: number): void {
     this.luz.emissiveIntensity = 1.7 - 0.7 * dia;
+    this.cristal.color.setScalar(0.35 + 0.65 * dia);
   }
 
   quitar(): void {

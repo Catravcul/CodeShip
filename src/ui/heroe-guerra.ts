@@ -1,0 +1,61 @@
+import { FORMACION, HEROE, actividad, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
+import { siguienteNivel } from "@modules/macrocosmos/domain/heroe";
+import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+
+/**
+ * THE HERO ON THE WAR'S SCREENS (docs/design/macrocosmos.md §7.3): whom one may choose (guerras.ts), and in the match their
+ * button, what their level lacks and each building's training (guerra-hud.ts).
+ */
+export interface OpcionHeroe {
+  /** `HUMANOS_HEROE`'s id, or `propio:<…>` for one the player made. */
+  readonly id: string;
+  readonly nombre: string;
+  /** Their face's picture. */
+  readonly cara?: string;
+}
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+/** One of the sanctuaries' humans, as an option. */
+export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
+  const h = humanoHeroe(id);
+  return h && { id, nombre: h.nombre, cara: `${import.meta.env.BASE_URL}portada/cara-${id}.webp` };
+};
+
+/** The hero's button: their face, their level and how far the next one is; what they are at, when they are not on the field. */
+export function htmlHeroe(o: OpcionHeroe, u: UnidadGuerra): string {
+  const h = u.heroe!;
+  const sig = siguienteNivel(h.experiencia);
+  const que = h.dentro ? `${Math.ceil(h.dentro.falta)} s` : u.descansa > 0 ? "💤" : "";
+  const dice = `${o.nombre}, nivel ${u.nivel}${sig ? `, ${Math.ceil(sig.falta)} de experiencia para el siguiente` : ""}`;
+  return `<button data-a="heroe" aria-label="${esc(dice)}" style="--k:${(sig?.k ?? 1).toFixed(2)}">${o.cara ? `<img src="${esc(o.cara)}" alt="" />` : `<span>${esc(o.nombre.slice(0, 1))}</span>`}<b>${u.nivel}</b>${que ? `<small>${que}</small>` : ""}</button>`;
+}
+
+/** What the hero has lived and lacks, in a line. */
+export function lineaHeroe(u: UnidadGuerra): string {
+  const h = u.heroe!;
+  const sig = siguienteNivel(h.experiencia);
+  return sig ? `Experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]} · formación ${h.formadas.length} de ${FORMACION.length}` : "Nivel máximo";
+}
+
+function porqueNo(m: string, grado: number): string {
+  return { edificio: "Aquí no puede formarse", hecha: "Ya la hizo", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya se está formando", descansa: "Descansa en casa" }[m] ?? m;
+}
+
+/** What the hero may train at in this building, a card each; what they have done, in one line. */
+export function htmlFormacion(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: number, tipo: string): string {
+  const h = p.heroeDe(b)?.heroe;
+  const todas = formacionDe(tipo);
+  if (!h || !todas.length) return "";
+  const hechas = todas.filter((a) => h.formadas.includes(a.id));
+  const cartas = todas.filter((a) => !hechas.includes(a) && h.dentro?.actividad !== a.id).map((a) => {
+    const r = p.puedeFormarse(b, id, a.id);
+    return `<button class="gu-carta" data-forma="${a.id}"${r.ok ? "" : " disabled"}><b>${esc(a.nombre)} <em>+${a.da} de experiencia</em></b><small>${esc(a.hace)} · ${a.s} s dentro</small>${r.ok ? "" : `<i>⊘ ${esc(porqueNo(r.motivo, a.grado ?? 1))}</i>`}</button>`;
+  });
+  return `<h3 class="gu-titulo">Formación de ${esc(o.nombre)} <em>${hechas.length} de ${todas.length}</em></h3>${hechas.length ? `<p class="gu-texto gu-hechas">✓ ${hechas.map((a) => esc(a.nombre)).join(" · ")}</p>` : ""}${cartas.join("")}`;
+}
+
+/** The bar of what the hero does inside this building now, if it is here. */
+export function formandose(p: Partida, b: BandoGuerra, id: number): { readonly texto: string; readonly k: number } | undefined {
+  const d = p.heroeDe(b)?.heroe?.dentro;
+  return d?.edificio === id ? { texto: `${esc(actividad(d.actividad)!.nombre)}: faltan ${Math.ceil(d.falta)} s`, k: 1 - d.falta / d.total } : undefined;
+}

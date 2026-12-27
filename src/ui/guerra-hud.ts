@@ -5,8 +5,9 @@ import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuar
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, saberNivel } from "@modules/macrocosmos/domain/ejercito";
+import { formandose, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
 
 /**
@@ -62,6 +63,8 @@ export interface MandoGuerra {
   readonly partida: Partida;
   readonly mio: BandoGuerra;
   readonly colores: readonly string[];
+  /** Who one's hero is, if one has any. */
+  readonly heroe?: OpcionHeroe;
   elegidas(): readonly UnidadGuerra[];
   /** Starts choosing a plot for this building (or stops, with none). */
   construir(tipo: string | undefined): void;
@@ -73,6 +76,10 @@ export interface MandoGuerra {
   ampliar(id: number): void;
   trampa(cual: Trampa, si: boolean): void;
   tropa(): void;
+  /** Chooses the hero and takes the camera to them; training, to their building. */
+  alHeroe(): void;
+  /** Sends the hero into that building to train. */
+  formar(id: number, actividad: string): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
   despedir(): void;
@@ -112,6 +119,7 @@ export class GuerraHud {
       <header class="gu-arriba"><div class="gu-recursos" data-p="recursos"></div><div class="gu-estado" data-p="estado"></div></header>
       <button class="gu-pausa" data-a="pausa" aria-label="Pausa y ayuda">❚❚</button>
       <canvas class="gu-mapa" width="208" height="208" role="img" aria-label="Mapa: toca para llevar la cámara"></canvas>
+      <div class="gu-heroe" data-p="heroe"></div>
       <div class="gu-avisos" role="status" aria-live="polite"></div>
       <div class="gu-pista" data-p="pista"></div>
       <div class="gu-zoom"><button data-zoom="1" aria-label="Acercar">+</button><button data-zoom="-1" aria-label="Alejar">−</button></div>
@@ -176,7 +184,7 @@ export class GuerraHud {
     const fila = el.querySelector(".gu-oficios");
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "vida-heroe"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -186,6 +194,8 @@ export class GuerraHud {
     this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join(""));
     const gente = p.gente(b);
     this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
+    const heroe = this.m.heroe && p.heroeDe(b);
+    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe));
     // What was chosen may have gone.
     if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();
@@ -234,6 +244,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6: toca un edificio para que se forme dentro, y rétalo con los animales.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -287,6 +298,7 @@ export class GuerraHud {
       }),
     ];
     if (gente.length) html += `<h3 class="gu-titulo">Unidades</h3>${gente.join("")}`;
+    if (this.m.heroe) html += htmlFormacion(p, b, this.m.heroe, e.id, e.tipo);
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
@@ -322,6 +334,8 @@ export class GuerraHud {
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";
+    const f = formandose(this.m.partida, b, e.id);
+    if (f) html += barra(f.texto, f.k);
     const m = b.mejora;
     if (m && e.tipo === "principal") html += barra(`Subiendo de grado: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
     const { investiga, amplia } = e as EdificioGuerra;
@@ -337,10 +351,10 @@ export class GuerraHud {
     const uno = us.length === 1 ? us[0]! : undefined;
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
-    const nombre = !uno ? "" : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
+    const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
     const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> Toca adónde van, a un rival o a un animal</p>
-      <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
+    return `<p><b>${quien}</b> ${uno?.heroe ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>
+      <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }
 
   /** The change of shape of the catastrophe, when it is among those chosen: which one it takes, or how long until it may. */
@@ -355,6 +369,7 @@ export class GuerraHud {
   /** What runs by the second about those chosen, apart from the buttons (so none is replaced under a finger). */
   private vivos(us: readonly UnidadGuerra[]): void {
     if (us.length === 1) this.pon("energia", `${Math.ceil(us[0]!.energia)} de ${Math.round(this.m.partida.lleno(us[0]!))} de energía`);
+    if (us.length === 1 && us[0]!.heroe) this.pon("vida-heroe", lineaHeroe(us[0]!));
     const u = us.find((x) => x.forma);
     if (!u) return;
     const s = Math.ceil(u.recarga ?? 0);
@@ -395,6 +410,8 @@ export class GuerraHud {
       m.construir(undefined);
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "tropa") m.tropa();
+    else if (d.a === "heroe") m.alHeroe();
+    else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma);
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();
     else if (d.a === "velocidad") m.cambiaVelocidad();
@@ -486,9 +503,9 @@ export class GuerraHud {
       g.fillRect(X(e.x) - r, X(e.z) - r, r * 2, r * 2);
     }
     for (const u of p.unidades) {
-      if (u.descansa > 0 || (u.bando !== yo && !niebla.ve(yo, u.x, u.z))) continue;
+      if (!enCampo(u) || (u.bando !== yo && !niebla.ve(yo, u.x, u.z))) continue;
       g.fillStyle = colores[u.bando]!;
-      g.strokeStyle = "#0009";
+      g.strokeStyle = u.heroe ? "#ffd257" : "#0009";
       g.beginPath();
       g.arc(X(u.x), X(u.z), 2.2 + u.nivel * 0.7, 0, 7);
       g.fill();

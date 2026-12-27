@@ -19,6 +19,14 @@
 .gu-pausa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 44px); width: 44px; height: 44px; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; }
 .gu-mapa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); width: 104px; height: 104px; pointer-events: auto; touch-action: none; border-radius: 50%; }
 
+/* The hero, under the map: their face, their level and what the next one lacks, round it. */
+.gu-heroe { position: absolute; right: 26px; top: calc(max(6px, env(safe-area-inset-top)) + 208px); }
+.gu-heroe:empty { display: none; }
+.gu-heroe button { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 5px; background: conic-gradient(var(--oro) calc(var(--k) * 360deg), #ffffff2b 0); border: 0; border-radius: 50%; }
+.gu-heroe :is(img, span) { width: 58px; height: 58px; display: grid; place-items: center; object-fit: cover; object-position: 50% 20%; background: #17242b; border-radius: 50%; font-size: 26px; }
+.gu-heroe b { position: absolute; left: -4px; bottom: -2px; min-width: 24px; height: 24px; line-height: 24px; color: #192016; background: var(--oro); border-radius: 12px; font-size: 14px; }
+.gu-heroe small { position: absolute; right: -6px; top: -4px; padding: 2px 6px; background: var(--panel); border: 1px solid var(--oro); border-radius: 10px; font-size: 11px; font-variant-numeric: tabular-nums; }
+
 .gu-avisos { position: absolute; left: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 132px); }
 .gu-aviso { margin: 0; padding: 7px 11px; text-align: left; background: var(--panel); border: 0; border-left: 3px solid var(--oro); border-radius: 4px; font-size: 13px; }
 button.gu-aviso { min-height: 44px; }
@@ -102,6 +110,8 @@ button.gu-aviso { min-height: 44px; }
   .gu-estado { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 402px; margin: 0; gap: 8px; }
   .gu-pausa { top: max(6px, env(safe-area-inset-top)); }
   .gu-mapa { top: calc(max(6px, env(safe-area-inset-top)) + 50px); }
+  .gu-heroe { top: calc(max(6px, env(safe-area-inset-top)) + 160px); }
+  .con-hoja .gu-heroe { visibility: hidden; }
   .gu-avisos { top: 52px; }
   .gu-pista { bottom: 14px; left: 200px; right: 190px; }
   .gu-hoja { left: auto; top: 0; width: min(380px, 52%); max-height: 100%; border-radius: 14px 0 0 14px; border-left: 1px solid #d7b76b66; }

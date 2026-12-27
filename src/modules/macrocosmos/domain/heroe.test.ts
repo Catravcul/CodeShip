@@ -114,10 +114,17 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(seis.da).toBeGreaterThan(uno.da);
     const { p, h } = uno;
     const otro = casa(p, "principal");
-    otro.solidez -= 500;
+    Object.assign(otro, { solidez: otro.solidez - 500, calma: 99 });
     h.orden = { tipo: "obrar", edificio: casa(p, "taller").id };
     p.avanza(0.2);
     expect(h.orden).toEqual({ tipo: "obrar", edificio: otro.id });
+    // Sent to help, its queue of training is forgotten too.
+    p.mandar(p.bandos[0]!, [h.id], h);
+    p.formar(p.bandos[0]!, otro.id, "acogida");
+    p.formar(p.bandos[0]!, casa(p, "taller").id, "componentes");
+    expect(h.heroe!.cola).toHaveLength(1);
+    p.mandar(p.bandos[0]!, [h.id], { id: otro.id });
+    expect([h.heroe!.cola, h.orden.tipo]).toEqual([[], "obrar"]);
   });
   it("mandado a otro sitio mientras se forma, sale y no gana nada; si el edificio cae, también sale", () => {
     const p = guerra();

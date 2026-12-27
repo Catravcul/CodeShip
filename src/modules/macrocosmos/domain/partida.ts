@@ -488,6 +488,7 @@ export class Partida {
           this.sale(u);
           u.rival = undefined;
           u.via = undefined;
+          if (u.heroe) u.heroe.cola = [];
           u.orden = { tipo: "obrar", edificio: e.id };
         }
         return;
@@ -1203,6 +1204,11 @@ export class Partida {
     return e.obra < 1 || e.solidez < solidezDe(e);
   }
 
+  /** Whether that work goes on now: a building worn under spells, or one its side cannot pay for, waits. */
+  adelanta(e: EdificioGuerra): boolean {
+    return e.obra < 1 || this.repara(e) === "si";
+  }
+
   /** Sent to lend a hand: to the building's side, and there until it is done (or gone). */
   private obra(u: UnidadGuerra, o: Extract<Orden, { tipo: "obrar" }>, dt: number): void {
     const e = this.porId.get(o.edificio)?.e;
@@ -1210,7 +1216,7 @@ export class Partida {
       u.orden = { tipo: "quieto" };
       // The hero goes on to the nearest one that needs it.
       const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
-      const [otro] = u.heroe ? this.edificios.filter((x) => x.bando === u.bando && this.pideManos(x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y)) : [];
+      const [otro] = u.heroe ? this.edificios.filter((x) => x.bando === u.bando && this.adelanta(x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y)) : [];
       if (otro) u.orden = { tipo: "obrar", edificio: otro.id };
       return;
     }

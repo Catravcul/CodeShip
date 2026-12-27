@@ -97,14 +97,17 @@ export class Rival {
   private heroe(): void {
     const { p, b } = this;
     const u = p.heroeDe(b);
+    // Lending a hand where the work has stopped, it is as good as free.
+    const taller = u?.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
+    const parada = !!taller && !p.adelanta(taller);
     if (u && u.descansa > 0) this.conLaOla = false;
-    if (!u?.heroe || this.conLaOla || !enCampo(u) || u.orden.tipo !== "quieto" || u.rival !== undefined || this.marcha) return;
+    if (!u?.heroe || this.conLaOla || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
     if (clase) return void p.formar(b, clase.e.id, clase.a.id);
     // With nothing to learn, it goes hunting; before the hunts begin, or tired from one, it lends a hand in the works near home.
     const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
-    const [obra] = p.edificios.filter((e) => e.bando === b.id && p.pideManos(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
+    const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
     if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
     const [presa] = p.fauna.animales
@@ -253,7 +256,7 @@ export class Rival {
       // The hunters too.
       const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));
       p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
-      const cerca = tropa.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
+      const cerca = tropa.filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);

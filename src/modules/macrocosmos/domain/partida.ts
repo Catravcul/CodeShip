@@ -1,4 +1,5 @@
 import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
+import { CONJURO, hechizo, type Hechizo } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { FORMA, type Forma } from "../data/catastrofe";
 import { CATASTROFE, guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
@@ -8,6 +9,7 @@ import { DuelosFauna } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
+import { abriga, callada, embruja, furiaDe, hechizosDe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -20,7 +22,7 @@ import { Terreno, solaresPunto, type Punto } from "./terreno";
  */
 export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number };
 
-export interface UnidadGuerra extends Cambiante {
+export interface UnidadGuerra extends Cambiante, Hechizado {
   readonly id: number;
   readonly bando: number;
   /** It may grow: the hero climbs from 1 to 6. What it strikes with, how far and how much it withstands go by it. */
@@ -43,6 +45,26 @@ export interface UnidadGuerra extends Cambiante {
   calma: number;
   /** The next bend of its way, where that way ends, and when to look for it again (s of the match). */
   via?: { readonly x: number; readonly z: number; readonly a: Punto; readonly hasta: number };
+  /**
+   * The spells it carries (data/hechizos.ts ids, in its panel's order; whoever grows may be given more), the second of
+   * the match each one is ready again, and the second it may cast any.
+   */
+  hechizos: readonly string[];
+  listos: Record<string, number>;
+  conjura: number;
+}
+
+/** A spell that stays on the field: felt by those inside each time its turn comes, until it ends (s of the match). */
+export interface ZonaGuerra {
+  readonly hechizo: string;
+  readonly bando: number;
+  readonly x: number;
+  readonly z: number;
+  /** The caster's strongest blow when it cast it. */
+  readonly fuerza: number;
+  readonly desde: number;
+  readonly hasta: number;
+  proximo: number;
 }
 
 export interface EdificioGuerra {
@@ -107,6 +129,8 @@ export interface BandoGuerra {
 export type Suceso =
   /** `radio`: the blow lands on all within that of where it falls (from level 4 on). */
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean; readonly radio?: number }
+  /** A spell of the catalogue (data/hechizos.ts) cast from there to there (the same place: round its caster). */
+  | { readonly tipo: "conjuro"; readonly bando: number; readonly hechizo: string; readonly de: readonly [number, number]; readonly a: readonly [number, number] }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
@@ -166,6 +190,8 @@ export class Partida {
   readonly bandos: BandoGuerra[];
   readonly edificios: EdificioGuerra[] = [];
   readonly unidades: UnidadGuerra[] = [];
+  /** The spells that stay on the field. */
+  readonly zonas: ZonaGuerra[] = [];
   readonly radio: number;
   /** The mountains, woods and key places, and what each side sees. */
   readonly terreno: Terreno;
@@ -489,6 +515,110 @@ export class Partida {
     return formaMejor(t ? todos.filter((o) => Math.hypot(o.x - t.x, o.z - t.z) - o.r <= FORMA.gigante.radioM).length : 0, todos.length);
   }
 
+  /**
+   * Whether that one of the side may cast that spell of its own now, there (`en`: for those thrown at a place): awake,
+   * not silenced, the spell and its caster ready, its price in hand, and the place within its reach.
+   */
+  puedeLanzar(b: BandoGuerra, id: number, cual: string, en?: Punto): Permiso<MotivoHechizo> {
+    const u = this.porId.get(id)?.u;
+    const h = hechizo(cual);
+    if (!u || !h || u.bando !== b.id || !u.hechizos.includes(cual) || b.fuera) return no("no");
+    if (u.descansa > 0 || cambiando(u)) return no("descansa");
+    if (callada(u, this.tiempo)) return no("calla");
+    if (this.tiempo < u.conjura || this.tiempo < (u.listos[cual] ?? 0)) return no("enfria");
+    const k = falta(b.recursos, h.coste);
+    if (k) return no(k);
+    if (h.donde === "lugar" && (!en || Math.hypot(en.x - u.x, en.z - u.z) > h.alcanceM! + 1e-6)) return no("lejos");
+    return SI;
+  }
+
+  /** Casts it: paid, and felt at once where it lands (or round its caster); one that stays is felt again each turn of its own. */
+  lanzar(b: BandoGuerra, id: number, cual: string, en?: Punto): Permiso<MotivoHechizo> {
+    const p = this.puedeLanzar(b, id, cual, en);
+    if (!p.ok) return p;
+    const u = this.porId.get(id)!.u!;
+    const h = hechizo(cual)!;
+    this.paga(b, h.coste);
+    u.listos[cual] = this.tiempo + h.enfriaS;
+    u.conjura = this.tiempo + CONJURO.entreS;
+    const { x, z } = h.donde === "lugar" ? en! : u;
+    if (h.donde === "lugar") u.yaw = Math.atan2(x - u.x, z - u.z);
+    const fuerza = this.fuerzaDe(u, b);
+    this.sucesos.push({ tipo: "conjuro", bando: b.id, hechizo: cual, de: [u.x, u.z], a: [x, z] });
+    // On itself: what it gets back, and its fury (after this spell's own blow is weighed).
+    const lleno = this.lleno(u);
+    if (h.efecto.recobra) u.energia = Math.min(lleno, u.energia + lleno * h.efecto.recobra);
+    if (h.efecto.furia) u.furia = { hasta: this.tiempo + h.efecto.furia.s, fuerza: h.efecto.furia.fuerza };
+    if (h.duraS) this.zonas.push({ hechizo: cual, bando: b.id, x, z, fuerza, desde: this.tiempo, hasta: this.tiempo + h.duraS, proximo: this.tiempo + (h.cadaS ?? h.duraS) });
+    this.surte(b.id, h, fuerza, x, z, u);
+    return SI;
+  }
+
+  /** The strongest blow of that unit now: what its spells are measured in. */
+  private fuerzaDe(u: UnidadGuerra, b: BandoGuerra): number {
+    const bando = this.comoBandoRapido(b);
+    return Math.max(ataque(bando, u, "cuerpo").fuerza, ataque(bando, u, "invocacion").fuerza) * furiaDe(u, this.tiempo);
+  }
+
+  /**
+   * A spell is felt there: by the rivals within its reach (people, and buildings if it spends), and by its side's own
+   * (what it gives back, its shelter). `de`: its caster, who is among its own even when the spell reaches nobody else.
+   */
+  private surte(bando: number, h: Hechizo, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
+    const ef = h.efecto;
+    if (ef.cura || ef.abriga) {
+      const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => o.bando === bando) : [];
+      if (de && !suyos.includes(de)) suyos.push(de);
+      for (const o of suyos) {
+        const lleno = this.lleno(o);
+        if (ef.cura) o.energia = Math.max(o.energia, Math.min(lleno, o.energia + lleno * ef.cura));
+        abriga(o, ef, this.tiempo);
+      }
+    }
+    if (!h.radioM || !(ef.fuerza || ef.frena || ef.calla)) return;
+    for (const o of this.cerca(x, z, h.radioM, (o) => o.bando !== bando)) {
+      embruja(o, ef, this.tiempo);
+      if (ef.fuerza) this.siente(o, fuerza * ef.fuerza);
+    }
+    if (ef.fuerza) this.estalla(bando, { x, z, radioM: h.radioM, fuerza: fuerza * ef.fuerza }, undefined, 1, false);
+  }
+
+  /**
+   * Who casts by itself: the rival's people, and on every side those below the final bosses (the master sorcerers are
+   * too many to tell one by one). A player's final bosses wait for the word (the panel).
+   */
+  private solo(u: UnidadGuerra, b: BandoGuerra): boolean {
+    return b.ia || u.nivel < 5;
+  }
+
+  /** By itself, at its turn: the first of its spells that is ready and has something to do now. */
+  private conjuraSolo(u: UnidadGuerra, b: BandoGuerra, t: Blanco | undefined): void {
+    const cada = Math.round(CONJURO.piensaS / PARTIDA.pasoS);
+    if (!u.hechizos.length || this.pasos % cada !== u.id % cada || !this.solo(u, b)) return;
+    for (const id of u.hechizos) {
+      const h = hechizo(id)!;
+      const ef = h.efecto;
+      let en: Punto | undefined;
+      if (h.donde === "lugar") {
+        // At whom it is fighting: a rival, or the wall of a building if the spell wears it.
+        const o = t?.u ?? (ef.fuerza ? t?.e : undefined);
+        if (!o) continue;
+        const lejos = Math.hypot(o.x - u.x, o.z - u.z);
+        const k = t?.e && lejos > 0 ? Math.max(0, lejos - radioDe(t.e.tipo)) / lejos : 1;
+        en = { x: u.x + (o.x - u.x) * k, z: u.z + (o.z - u.z) * k };
+        if (h.duraS && this.zonas.some((q) => q.hechizo === id && q.bando === b.id && Math.hypot(q.x - en!.x, q.z - en!.z) < h.radioM)) continue;
+      } else if (ef.cura) {
+        const bajo = (o: UnidadGuerra) => o.energia < this.lleno(o) * CONJURO.curaBajo;
+        if (!bajo(u) && !this.cerca(u.x, u.z, h.radioM, (o) => o.bando === b.id).some(bajo)) continue;
+      } else if (ef.fuerza || ef.frena || ef.calla) {
+        const alguien = this.cerca(u.x, u.z, h.radioM, (o) => o.bando !== b.id).length > 0;
+        const algo = !!ef.fuerza && this.edificios.some((e) => e.bando !== b.id && this.enPie(e) && Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo) <= h.radioM);
+        if (!alguien && !algo) continue;
+      } else if (!t || t.a || (ef.recobra && u.energia >= this.lleno(u) * CONJURO.curaBajo)) continue;
+      if (this.lanzar(b, u.id, id, en).ok) return;
+    }
+  }
+
   /** Thanks someone and lets them go home for good: their place in the population is free for another. */
   despide(b: BandoGuerra, id: number): void {
     const u = this.porId.get(id)?.u;
@@ -529,6 +659,19 @@ export class Partida {
     this.duelos.avanza(dt);
     for (const e of [...this.edificios]) if (this.enPie(e)) this.pasoEdificio(e, dt);
     for (const u of [...this.unidades]) if (this.porId.has(u.id)) this.pasoUnidad(u, dt);
+    this.pasoZonas();
+  }
+
+  /** What stays on the field is felt again at its turn, and goes when its time is up (or its side is out). */
+  private pasoZonas(): void {
+    for (const z of this.zonas) {
+      if (this.tiempo + 1e-9 < z.proximo || this.bandos[z.bando]!.fuera) continue;
+      const h = hechizo(z.hechizo)!;
+      z.proximo += h.cadaS ?? h.duraS ?? 1;
+      this.surte(z.bando, h, z.fuerza, z.x, z.z);
+    }
+    const quedan = this.zonas.filter((z) => this.tiempo + 1e-9 < z.hasta && !this.bandos[z.bando]!.fuera);
+    if (quedan.length < this.zonas.length) this.zonas.splice(0, this.zonas.length, ...quedan);
   }
 
   /** The side looks round through its people and its buildings. */
@@ -643,6 +786,7 @@ export class Partida {
 
     this.rodea(u);
     const quien = this.elige(u);
+    this.conjuraSolo(u, b, quien);
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {
       const { x, z } = u.orden;
@@ -740,7 +884,7 @@ export class Partida {
       this.anda(u, q.x, q.z, dt);
     }
     else u.yaw = Math.atan2(x - u.x, z - u.z);
-    if (this.tiempo < u.proximo || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
+    if (this.tiempo < u.proximo || callada(u, this.tiempo) || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
     const g = this.golpe(u, modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza, x, z);
     u.proximo = this.tiempo + PARTIDA.golpeS;
@@ -756,18 +900,19 @@ export class Partida {
   private golpe(u: UnidadGuerra, fuerza: number, x: number, z: number): Golpe {
     const estratega = this.cerca(u.x, u.z, OFICIOS.estratega.radioM, (o) => o.bando === u.bando && o.profesion === "estratega" && o !== u).length > 0;
     const f = u.forma && FORMA[u.forma];
-    return { x, z, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza : 1) * (estratega ? OFICIOS.estratega.fuerza : 1) };
+    return { x, z, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza : 1) * (estratega ? OFICIOS.estratega.fuerza : 1) * furiaDe(u, this.tiempo) };
   }
 
   /**
    * A blow lands: whole on its target (`t`, if it has one) and, when it reaches round, a share of it (`salpica`) on every
    * other rival of that side within its radius, people and buildings (these feel `contraEdificio` of it, as ever).
    */
-  private estalla(bando: number, g: Golpe, t?: Blanco, salpica: number = COMBATE.salpica): void {
+  private estalla(bando: number, g: Golpe, t?: Blanco, salpica: number = COMBATE.salpica, gente = true): void {
     if (t?.u) this.siente(t.u, g.fuerza);
     else if (t?.e) this.gasta(t.e, g.fuerza * PARTIDA.contraEdificio);
     if (!g.radioM) return;
-    for (const o of this.cerca(g.x, g.z, g.radioM, (o) => o.bando !== bando && o !== t?.u)) this.siente(o, g.fuerza * salpica);
+    // `gente`: false when only the buildings are left to feel it (a spell has already been felt by the people).
+    if (gente) for (const o of this.cerca(g.x, g.z, g.radioM, (o) => o.bando !== bando && o !== t?.u)) this.siente(o, g.fuerza * salpica);
     for (const e of [...this.edificios]) {
       if (e.bando === bando || e === t?.e || !this.enPie(e) || !this.porId.has(e.id) || Math.hypot(e.x - g.x, e.z - g.z) - radioDe(e.tipo) > g.radioM) continue;
       this.gasta(e, g.fuerza * PARTIDA.contraEdificio * salpica);
@@ -800,7 +945,7 @@ export class Partida {
     const llega = this.alAlcance(u, x, z, !!t.u && vuela(t.u));
     if (d > f.alcanceM * 0.9 || !llega) this.anda(u, x, z, dt);
     else u.yaw = Math.atan2(x - u.x, z - u.z);
-    if (this.tiempo < u.proximo || d > f.alcanceM || !llega) return;
+    if (this.tiempo < u.proximo || callada(u, this.tiempo) || d > f.alcanceM || !llega) return;
     const bando = this.comoBandoRapido(b);
     u.proximo = this.tiempo + PARTIDA.golpeS;
     // On a building the fist falls on its wall, not on its middle.
@@ -821,7 +966,7 @@ export class Partida {
 
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
   private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
-    const r = soplo(u, fuerza);
+    const r = soplo(u, fuerza * sienteDe(u, this.tiempo));
     u.energia = r.energia;
     u.calma = 0;
     if (avisa) this.avisa(u.bando, u.x, u.z);
@@ -834,6 +979,7 @@ export class Partida {
     u.rival = undefined;
     u.andando = false;
     if (u.forma) Object.assign(u, { forma: NACE, cambia: 0, recarga: 0 });
+    limpia(u);
     Object.assign(u, this.puerta(b, casaDe(u.nivel, u.profesion), u.id));
   }
 
@@ -893,6 +1039,8 @@ export class Partida {
 
   /** One step towards a place, round what stands between (`grupo`: whose way it shares; none, its own). */
   private anda(u: UnidadGuerra, x: number, z: number, dt: number, grupo: Punto = { x, z }): void {
+    // Held where it stands by a spell.
+    if (pasoDe(u, this.tiempo) === 0) return;
     let q: Punto = { x, z };
     if (!vuela(u)) {
       // A bend at a time: looked for again on reaching it, if the place moves, and now and then (the others push).
@@ -907,7 +1055,7 @@ export class Partida {
     const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
-    let v: number = PARTIDA.andaMs * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
+    let v: number = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * (u.profesion === "explorador" ? OFICIOS.explorador.paso : 1) * this.factor(this.bandos[u.bando]!, "paso");
     if (this.cerca(u.x, u.z, OFICIOS.piloto.radioM, (o) => o.bando === u.bando && o.profesion === "piloto").length) v *= OFICIOS.piloto.paso;
     const p = Math.min(d, v * dt);
     this.mueve(u, u.x + (dx / d) * p, u.z + (dz / d) * p);
@@ -1022,7 +1170,7 @@ export class Partida {
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number): UnidadGuerra {
     const en = this.puerta(b, casaDe(n, profesion), i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, ...(jefe === undefined ? {} : { jefe }), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion, jefe), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     this.unidades.push(u);
     this.porId.set(u.id, { u });
     return u;

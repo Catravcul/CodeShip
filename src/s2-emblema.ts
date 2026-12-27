@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { cabezaDelKraken } from "@modules/insignias/application/cortejos";
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
@@ -78,6 +80,8 @@ export class S2Emblema {
   private salidaLargo = 0;
   /** T120: the kraken's body now (world m), for those who keep out of it; worked out at most every `CADA_KRAKEN` s. */
   private krakenK?: KrakenEnNave;
+  /** The ship's other five insignias, with the kraken (modules/insignias/application/cortejos.ts). */
+  readonly cortejo = new CortejoVista("nave", 0.35);
   private krakenBolasK: BolaKraken[] = [];
   private krakenVivo = 0.35;
   private krakenDesde = -Infinity;
@@ -99,7 +103,7 @@ export class S2Emblema {
     this.crab = new FiguraMorfologica(lim);
     this.crabTelson = this.crab.nodo("telson");
     this.crabCuerpo = new CuerpoEsculpido(this.crab, ESCULTURA_LIMULO);
-    this.root.add(this.crab.root);
+    this.root.add(this.crab.root, this.cortejo.root);
     this.conKraken = new FiguraMorfologica(lim);
     this.conKraken.root.name = "emblema-s2-con-kraken";
     this.conKraken.root.scale.setScalar(adultoLimulo());
@@ -282,6 +286,9 @@ export class S2Emblema {
     const enEstela = ahora.lugar === "con-kraken" ? ahora.largo : ahora.anterior ? adultoLimulo() : 0;
     const apr = R && enEstela > 0 ? this.pintaConKraken(enEstela, tr.nada) : undefined;
     if (!apr) this.conKraken.root.visible = false;
+    // Its other insignias, round its mantle, giving way to its arms and to the crab.
+    const K = krakenEnRonda(this.ronda, this.krakenS, this.t, this.krakenVivo);
+    this.cortejo.update(this.t, cabezaDelKraken(K), [...bolasKraken(K), ...(apr ? juntoAlKraken(K, enEstela) : [])]);
     const cab = this.kraken.cabezaEn(this.krakenCabeza);
     const lomo = { x: cab.x, y: cab.y, z: cab.z };
     const p = ahora.lugar === "con-kraken" && apr ? apr : this.crab.root.position;
@@ -469,7 +476,7 @@ export class S2Emblema {
   /** Where the kraken is along its round (m; the live checks can move it). */
   /** 2026-12-16: los cuerpos que oye la «Ecovisión» (el kraken, el cangrejo y el que va con el kraken). */
   get cuerposEco(): readonly THREE.Object3D[] {
-    return [this.kraken.root, this.crab.root, this.conKraken.root];
+    return [this.kraken.root, this.crab.root, this.conKraken.root, ...this.cortejo.cuerpos];
   }
 
   get krakenEn(): number {

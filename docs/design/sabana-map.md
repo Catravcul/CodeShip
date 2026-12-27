@@ -318,6 +318,8 @@ cocodrilos e hipopótamos en las aguas del este. Aquí cada familia tiene su sit
   encima de las montañas de fuera.
 - **Insignia** (*propuesta nuestra*): el pangolín, el mamífero salvaje más traficado del mundo, junto a la cabeza del dragón
   (`adapters/three/insignia-vuelo.ts`, pareja en `fauna/application/guardias.ts`); la cría siguiente, en su esfera al norte.
+  Con él van las otras cinco (elefante, rinoceronte negro, león, licaón, guepardo), de hasta 700 m:
+  [emblemas-y-protectores.md](emblemas-y-protectores.md) «Seis insignias por santuario».
 - **Jefes finales** (`src/jefes-escena.ts`, [jefes-finales.md](jefes-finales.md)): la mujer y el hombre, juntos entre la
   llegada y el kopje de los leones, a unos 120 m de su hogar; en paz, humanos; ante una amenaza o si se les pide, liberados.
 

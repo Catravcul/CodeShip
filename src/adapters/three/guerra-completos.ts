@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
-import { vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
+import { marchaDe, vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
 import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import type { Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -84,8 +84,9 @@ class Fotogramas {
       this.root.add(malla);
     };
     // One whole round of its walk, so that the last frame leads to the first.
-    const vuelta = vueltaDe(m, "andar");
-    for (let i = 0; i < Fotogramas.PASOS; i++) marca("andar", (i / Fotogramas.PASOS) * vuelta);
+    const marcha = marchaDe(m);
+    const vuelta = vueltaDe(m, marcha);
+    for (let i = 0; i < Fotogramas.PASOS; i++) marca(marcha, (i / Fotogramas.PASOS) * vuelta);
     marca("calma", 0);
     marca("alerta", 0.6);
     f.dispose();
@@ -208,8 +209,9 @@ export class Completos {
       return this.enGrupo(`2|${id}`, () => Promise.resolve(partesDeFigura(figuraMaestro(id))), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
     }
     if (u.nivel === 3) {
-      const k = `3|${s.insignia.especie}`;
-      if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(s.insignia.especie, TALLA_UNIDAD.insigniaAncho, CAP.insignia, this.viste));
+      const especie = s.insignias[u.jefe ?? 0]!.especie;
+      const k = `3|${especie}`;
+      if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(especie, TALLA_UNIDAD.insigniaAncho, CAP.insignia, this.viste));
       return this.dibuja(k, d, fase, d.k, TALLA_UNIDAD.insigniaAncho);
     }
     const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;

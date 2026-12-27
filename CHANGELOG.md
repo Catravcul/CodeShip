@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Seis insignias en cada santuario, y en las guerras** (Berón): 42 animales de los más dañados por los humanos, cada uno con lo que se le hizo y su fuente. En los siete escenarios van junto a la cabeza de su guardián y salen en el Mapa; en la guerra se elige en el Comandante del Agua cuál nace ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md) «Seis insignias por santuario»).
 - **Guerras: el héroe aprende un hechizo con cada nivel** (Berón): del 2 al 6, los de su santuario, y en el último los cuatro elementos a la vez ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Crea tu propio personaje** (Berón): desde Guerras, con su cuerpo, 12 rasgos de la cara, peinado, barba, colores y ropa, visto en 3D mientras lo cambias; se guardan hasta seis ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **Guerras sin optimizar** (Berón): al preparar la partida se puede elegir que cada unidad salga con su modelo completo. Los guerreros de nivel 1 son personas distintas, mezcladas de piezas al azar, seis caras por santuario; se midió y un modelo estándar no pesaría menos ([macrocosmos §7.4](docs/design/macrocosmos.md)).

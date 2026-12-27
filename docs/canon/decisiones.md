@@ -155,3 +155,13 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - *Lectura nuestra:* «la tercera parte del mapa» es un tercio del ancho del campo (su diámetro); «por proximidad» es
   que gasta más cuanto más cerca y nada en el borde; el daño pasivo gasta a la gente, no a los edificios. Aplicado en
   `COMBATE.porNivel` (`data/ejercito.ts`) y en [../design/macrocosmos.md](../design/macrocosmos.md) §4.1.
+
+## 2026-12-27 10:01 — seis insignias por santuario
+
+> «todos los santuarios deben llegar a tener 6 insignias, y todas son animales que han sido afectados por los humanos,
+> los mas afectados en la historia de la humanidad, se deben agregar a los santuarios que tenemos en el modo simulación
+> y en el rts».
+
+- **Cada santuario tiene seis insignias**, de los animales más dañados por los humanos; en la simulación y en la guerra.
+- *Lectura nuestra:* «cada santuario» es cada escenario de la ley (siete), y cuáles son es propuesta nuestra
+  ([../design/emblemas-y-protectores.md](../design/emblemas-y-protectores.md) «Seis insignias por santuario»).

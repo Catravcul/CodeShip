@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { personFigure } from "./adapters/three/interior/figure";
@@ -415,6 +417,9 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   // She swims the Solimões (widened so she fits) and rises over the várzea (modules/selva/domain/guardiana.ts).
   const guardiana = new AnacondaVoladora(undefined, { en: rutaGuardiana, velocidadMs: RONDA_GUARDIANA.velocidadMs, inicioS: PERIMETRO_GUARDIANA * 0.38 });
   scene.add(guardiana.root);
+  // With her go the selva's six insignias (modules/insignias/application/cortejos.ts).
+  const cortejo = new CortejoVista("selva");
+  scene.add(cortejo.root);
   scene.add(lejos());
   // --- The barrier: the forest that turns her round (protecciones.ts LIMITE_SELVA, domain/bosque-en-circulos.ts) ---
   const textosBarrera = PROTECCIONES_SANTUARIOS.find((q) => q.id === "selva")!.textos!.lado;
@@ -448,6 +453,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     { id: "ceiba", label: "La sumaúma más alta", desc: `La ceiba emergente más alta: ${Math.round(ceiba.alto)} m, con sus contrafuertes`, x: ceiba.x, z: ceiba.z, r: 6, cat: "Selva" },
     { id: "anaconda", label: "La anaconda del lago", desc: "Nada en el lago con los ojos y el lomo fuera", x: SELVA.lago.x, z: SELVA.lago.z, r: 4, cat: "Personajes" },
     { id: "guardiana", label: "La anaconda guardiana (vuela)", desc: "La protectora del 1 a su tamaño, 3,6 km: nada en el Solimões y vuela sobre la várzea con el grimorio de la magnate", x: SELVA.lago.x, z: SELVA.lago.z, r: 30, cat: "Personajes" },
+    ...companerasDe("selva").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza de la anaconda guardiana"), x: SELVA.lago.x, z: SELVA.lago.z, r: 30, cat: "Personajes" })),
   ];
   return {
     scene,
@@ -457,6 +463,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       cielo.update(hora, o.camera);
       anaconda.frame(t, anacondaEn);
       guardiana.frame(dt);
+      cortejo.update(guardiana.reloj);
       paseo.frame(dt, m);
       barrera(dt);
       // Past the line into another section: its compartment opens (this one goes).
@@ -474,13 +481,15 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         const a = anacondaEn(t * 0.05 + 0.3);
         const s = { x: SELVA.lago.x + (a.x - SELVA.lago.x) * 1.9, z: SELVA.lago.z + (a.z - SELVA.lago.z) * 1.9 };
         paseo.poner(s.x, s.z, Math.atan2(-(a.x - s.x), -(a.z - s.z)));
-      } else if (id === "guardiana") {
+      } else if (id === "guardiana" || cortejo.en(id)) {
         // Flying over the lake's open sky, where she crosses over the várzea: looking east, up to her way.
         paseo.despegar();
-        const c = guardiana.cabezaEn;
+        const c = cortejo.en(id) ?? guardiana.cabezaEn;
         paseo.poner(SELVA.lago.x, SELVA.lago.z, Math.atan2(SELVA.lago.x - c.x, SELVA.lago.z - c.z));
         paseo.y = 60;
         paseo.pitch = Math.atan2(c.y - 60, Math.hypot(c.x - SELVA.lago.x, c.z - SELVA.lago.z));
+        const i = insigniaPorId(id);
+        if (i) o.say(`${i.nombre}, insignia de la selva, junto a la cabeza de la anaconda`, 4);
       } else {
         const s = SITIOS.find((q) => q.id === id);
         if (!s) return;

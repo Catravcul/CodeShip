@@ -2,6 +2,9 @@ import { poseAccion } from "./conductas-poses";
 import type { Accion } from "./conductas";
 import type { Morfologia } from "./tipos";
 
+/** How this animal goes from one place to another: on its feet, or swimming if it does not walk (a whale). */
+export const marchaDe = (m: Morfologia): Accion => (m.movimiento.gestos.includes("andar") ? "andar" : "nadar");
+
 const MUESTRAS = 8;
 const PASO_S = 0.01;
 
@@ -14,9 +17,9 @@ function numeros(m: Morfologia, a: Accion, t: number): readonly number[] {
 /**
  * How long one round of an action lasts for this animal (s): the shortest time after which it is back where it was, or
  * the closest it gets to it in `hastaS`. Whoever draws an action from a few kept frames keeps exactly one round, and it
- * joins with its beginning without a jerk.
+ * joins with its beginning without a jerk (the slowest, a humpback's swim, takes 8 s).
  */
-export function vueltaDe(m: Morfologia, a: Accion, hastaS = 4): number {
+export function vueltaDe(m: Morfologia, a: Accion, hastaS = 9): number {
   const donde = Array.from({ length: MUESTRAS }, (_, i) => i * 0.23);
   const de = donde.map((t) => numeros(m, a, t));
   const lejos = (T: number) => Math.max(...donde.map((t, i) => numeros(m, a, t + T).reduce((s, x, k) => Math.max(s, Math.abs(x - de[i]![k]!)), 0)));

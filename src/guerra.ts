@@ -318,7 +318,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   };
   const quien = (b: BandoGuerra, n: Nivel, jefe = 0): string => {
     const s = santuarioGuerra(b.santuario)!;
-    return (n === 3 ? s.insignia.nombre : n === 4 ? guardianesDe(s)[jefe]!.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
+    return (n === 3 ? s.insignias[jefe]!.nombre : n === 4 ? guardianesDe(s)[jefe]!.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
   };
 
   /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */

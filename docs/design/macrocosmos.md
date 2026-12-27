@@ -279,8 +279,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Qué | Dónde |
 |---|---|
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
+| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; sin elegir (el rival), la que menos hay. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
-| Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
+| Lo que lleva cada santuario: modelos, maestros, sus seis insignias, guardianes y jefes finales | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Los edificios de la Sabana (SAB-001…006), el Comandante del Agua (`bio-001`) y su mini (`bio-001-mini`), hechos desde las láminas RTS de Berón (2 000 a 25 000 triángulos, 21 a 313 KB) | `tools/blender/rts_edificios.py` → `public/modelos/guerra/`; lo que traen los paquetes (unidades, investigaciones) y en qué no casan con estas reglas: [guerra-paquetes-rts.md](guerra-paquetes-rts.md) |
 | Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y los cuatro Wendigos reales (los de la Sabana y la del Polo, envueltos en una sola piel, `envolver`: sus cuerpos son miles de placas sueltas; en la del Polo cada cubo toma su color inclinado hacia lo claro, `claro`, para que el hueso pálido no se ahogue en el hierro oscuro, y va sin sus hilos de brillo) | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |

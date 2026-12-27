@@ -98,6 +98,19 @@ export class MinisGuerra {
     this.fase.setX(this.n, (id * 0.618) % 1);
     this.mesh.setMatrixAt(this.n++, _m.compose(_v.set(x + Math.sin(a) * r, y + 1.6 * Math.sin(t * 0.9 + id), z + Math.cos(a) * r), _q, _s.setScalar(MINI_GUERRA_M)));
   }
+  /**
+   * A ring of them flying round (x, z), `r` from it and at about `y`, all the same way (`giro`: 1 or −1), each `largoM`
+   * long: the Solar's key places (Berón 2026-12-27: «los krill arcoíris que vuelan en círculos sobre el área de construcción»).
+   */
+  corro(t: number, id: number, x: number, z: number, r: number, y: number, cuantos: number, giro: number, largoM: number): void {
+    this.uT.value = t;
+    for (let i = 0; i < cuantos && this.n < this.cap; i++) {
+      const a = id * 1.3 + (i / cuantos) * Math.PI * 2 + giro * t * 0.32;
+      _q.setFromEuler(_e.set(0, a + (giro * Math.PI) / 2, 0));
+      this.fase.setX(this.n, ((id + i) * 0.618) % 1);
+      this.mesh.setMatrixAt(this.n++, _m.compose(_v.set(x + Math.sin(a) * r, y + 1.8 * Math.sin(t * 0.8 + id + i * 1.7), z + Math.cos(a) * r), _q, _s.setScalar(largoM)));
+    }
+  }
   acaba(): void {
     this.mesh.count = this.n;
     this.mesh.visible = this.n > 0;

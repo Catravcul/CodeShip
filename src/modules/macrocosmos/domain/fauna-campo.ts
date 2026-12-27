@@ -45,6 +45,8 @@ export interface Manada {
   /** Its spot at home, to come back to. */
   readonly hogar: Punto;
   readonly visita?: HabitatCampo;
+  /** How hard it is (`nivel` of its entry in santuarios-guerra.ts). */
+  readonly nivel: number;
   readonly semilla: number;
   x: number;
   z: number;
@@ -81,7 +83,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const paso = (f.donde === "agua" ? 0.9 : 2) + f.largoM * (f.donde === "agua" ? 1.1 : 1.9);
         for (let j = 0; j < f.n; j++) {
@@ -170,6 +172,11 @@ export class FaunaCampo {
     const pasos = Math.ceil(Math.hypot(q.x - x0, q.z - z0) / 2);
     for (let i = 1; i < pasos; i++) if ((c[this.t.celda(x0 + ((q.x - x0) * i) / pasos, z0 + ((q.z - z0) * i) / pasos)] ?? -1) < 0) return false;
     return true;
+  }
+
+  /** How hard a habitat is: its hardest group's level (0: nobody lives there). */
+  nivel(h: HabitatCampo): number {
+    return this.manadas.reduce((n, m) => (m.casa === h ? Math.max(n, m.nivel) : n), 0);
   }
 
   avanza(dt: number): void {

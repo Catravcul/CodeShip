@@ -49,7 +49,7 @@ export const PERSONAS_CATALOGO: readonly PersonaCatalogo[] = [
   // The pole's other final boss (Berón 2026-12-26: «en cada santuario tendremos 2 jefes-finales, un hombre y una mujer»), from her sheet.
   { nombre: "Wendigo mujer", rotulo: "La Wendigo (forma humana)", modelo: modeloDePersona("Wendigo mujer"), altura: lookOf("Wendigo mujer").height },
   // The Savannah's two final bosses, in both their forms.
-  ...([["Sabana mujer", "Sabana, la jefa final (forma humana)"], ["Sabana mujer libre", "Sabana, la jefa final (forma liberada)"], ["Sabana hombre", "Sabana, el jefe final (forma humana)"], ["Sabana hombre libre", "Sabana, el jefe final (forma liberada)"]] as const).map(
+  ...([["Sabana mujer", "La Wendigo de la Sabana (forma humana)"], ["Sabana mujer libre", "La Wendigo de la Sabana (forma liberada)"], ["Sabana hombre", "El Wendigo de la Sabana (forma humana)"], ["Sabana hombre libre", "El Wendigo de la Sabana (forma liberada)"]] as const).map(
     ([nombre, rotulo]) => ({ nombre, rotulo, modelo: modeloDePersona(nombre), altura: lookOf(nombre).height }),
   ),
 ];

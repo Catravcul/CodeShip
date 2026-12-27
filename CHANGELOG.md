@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: duelos amistosos con los animales del santuario** (Berón): con gente elegida, se toca a un animal para retarlo; sin energía se tumba, descansa y vuelve. Cada bando guarda las especies vencidas, que abrirán a los maestros y darán experiencia al héroe ([macrocosmos §7.2](docs/design/macrocosmos.md)).
 - **Tres edificios de la Sabana, más grandes y con todos sus muebles** (Berón): Convivencia y Alimentación miden el doble y las Residencias 1,4 veces, con la misma forma; los muebles, las barandillas y los escalones siguen a su tamaño, y no falta ninguno en ninguna sala ([README](docs/edificios-arbol/README.md)).
 - **Guerras: la Wendigo del Polo deja ver su hueso claro** (Berón): su versión ligera salía casi negra; ahora se lee el cráneo pálido y el hierro gris de sus astas y placas, como en su modelo grande ([macrocosmos §7](docs/design/macrocosmos.md)).
 - **Guerras: cada santuario lleva a sus dos Wendigos** (Berón): en el Edificio maestro se elige a cuál llamar, él o ella; entran la Wendigo de la Sabana y la Wendigo del Polo, en su forma liberada ([macrocosmos.md](docs/design/macrocosmos.md) §7).

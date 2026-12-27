@@ -4,6 +4,8 @@ import { santuarioGuerra } from "../data/santuarios-guerra";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { DuelosFauna } from "./duelos-fauna";
+import { FaunaCampo, type Animal } from "./fauna-campo";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -86,6 +88,8 @@ export interface BandoGuerra {
   mejora?: { falta: number; readonly total: number };
   /** The researches it has done. */
   investigadas: string[];
+  /** The species of the field's animals its people have beaten in a friendly duel, in order (duelos-fauna.ts). */
+  vencidos: string[];
   trampas: Record<Trampa, boolean>;
   fuera: boolean;
   /** The buildings the black holes took, in order (the rebuilding missions after the war). */
@@ -98,6 +102,8 @@ export type Suceso =
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
+  /** An animal gave up a duel and lies down to rest (`primera`: the side had not beaten its species before). */
+  | { readonly tipo: "vencido"; readonly bando: number; readonly x: number; readonly z: number; readonly especie: string; readonly primera: boolean }
   | { readonly tipo: "mejora"; readonly bando: number; readonly n: number }
   /** The conocimiento gathered reached one of its marks (ejercito.ts `MARCAS`). */
   | { readonly tipo: "desbloquea"; readonly bando: number; readonly marca: number }
@@ -134,7 +140,10 @@ export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
 /** What a building at its step withstands whole. */
 export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso);
 
-type Blanco = { readonly u: UnidadGuerra; readonly e?: undefined } | { readonly e: EdificioGuerra; readonly u?: undefined };
+type Blanco =
+  | { readonly u: UnidadGuerra; readonly e?: undefined; readonly a?: undefined }
+  | { readonly e: EdificioGuerra; readonly u?: undefined; readonly a?: undefined }
+  | { readonly a: Animal; readonly u?: undefined; readonly e?: undefined };
 
 export class Partida {
   tiempo = 0;
@@ -145,6 +154,9 @@ export class Partida {
   /** The mountains, woods and key places, and what each side sees. */
   readonly terreno: Terreno;
   readonly niebla: Niebla;
+  /** The animals of the field, each group in its habitat, and the friendly duels with them. */
+  readonly fauna: FaunaCampo;
+  readonly duelos: DuelosFauna;
   private readonly solaresPuntos: readonly Punto[];
   sucesos: Suceso[] = [];
   ganador: number | undefined;
@@ -166,7 +178,10 @@ export class Partida {
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
+    this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.santuario));
+    this.duelos = new DuelosFauna(this.fauna, this);
+    for (const a of this.fauna.animales) this.porId.set(a.id, { a });
     for (const b of this.bandos) {
       PARTIDA.inicio.edificios.forEach((tipo, i) => this.levantar(b, tipo, i - 1, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i));
@@ -194,6 +209,18 @@ export class Partida {
   /** The energy one of the side has when whole. */
   lleno(u: { readonly bando: number; readonly nivel: Nivel }): number {
     return nivel(u.nivel).energia * this.factor(this.bandos[u.bando]!, "energia");
+  }
+
+  /** Where that person is, while they are on the field. */
+  donde(id: number): Punto | undefined {
+    const u = this.porId.get(id)?.u;
+    return u && u.descansa === 0 ? u : undefined;
+  }
+
+  /** An animal's blow on whoever challenged it: play, and no alarm. */
+  responde(id: number, fuerza: number): void {
+    const u = this.porId.get(id)?.u;
+    if (u) this.siente(u, fuerza, false);
   }
 
   blanco(id: number): Blanco | undefined {
@@ -350,6 +377,12 @@ export class Partida {
       const t = this.porId.get(destino.id);
       const sabe = this.niebla.recuerdos[b.id]!.get(destino.id);
       if (t?.u && !this.niebla.ve(b.id, t.u.x, t.u.z)) return this.mandar(b, ids, { x: t.u.x, z: t.u.z });
+      if (t?.a) {
+        // A young one, or one lying down: another of its group; none, or out of sight: to where it is.
+        const a = this.duelos.siguiente(t.a);
+        if (!a || !this.niebla.ve(b.id, a.x, a.z)) return this.mandar(b, ids, { x: t.a.x, z: t.a.z });
+        destino = { id: a.id };
+      }
       if (!t && sabe) return this.mandar(b, ids, { x: sabe.x, z: sabe.z });
     } else destino = this.terreno.pisable(destino.x, destino.z);
     // A place inside a building is nobody's to stand on: beside it, on the troop's side.
@@ -418,6 +451,8 @@ export class Partida {
     // Each side looks at its own turn.
     for (const b of this.bandos) if ((this.pasos + b.id) % VISION.cadaPasos === 0) this.mira(b);
     for (const b of this.bandos) if (!b.fuera) this.economia(b, dt);
+    this.fauna.avanza(dt);
+    this.duelos.avanza(dt);
     for (const e of [...this.edificios]) if (this.enPie(e)) this.pasoEdificio(e, dt);
     for (const u of [...this.unidades]) if (this.porId.has(u.id)) this.pasoUnidad(u, dt);
   }
@@ -557,6 +592,7 @@ export class Partida {
   private elige(u: UnidadGuerra): Blanco | undefined {
     if (u.orden.tipo === "atacar") {
       const t = this.porId.get(u.orden.a);
+      if (t?.a) return this.eligeAnimal(u, t.a);
       if (t && this.vale(t, u.bando)) {
         if (!t.u || this.niebla.ve(u.bando, t.u.x, t.u.z)) return t;
         // Lost in the dark: on to where it was last seen.
@@ -586,12 +622,26 @@ export class Partida {
     return mejor && { e: mejor };
   }
 
+  /** The animal it was sent to, then the others of its group, while it sees them; then it stays there. */
+  private eligeAnimal(u: UnidadGuerra, de: Animal): Blanco | undefined {
+    const a = this.duelos.siguiente(de);
+    if (a && this.niebla.ve(u.bando, a.x, a.z)) {
+      if (a !== de) u.orden = { tipo: "atacar", a: a.id };
+      // In a wood or behind a wall, where nobody can go: from as near as one gets, it is let be.
+      const q = this.terreno.pisable(a.x, a.z);
+      if (Math.hypot(q.x - u.x, q.z - u.z) > 2 || this.alAlcance(u, a.x, a.z)) return { a };
+    }
+    u.orden = { tipo: "quieto" };
+    return undefined;
+  }
+
   private vale(t: Blanco, bando: number): boolean {
+    if (t.a) return this.duelos.puede(t.a);
     return t.u ? t.u.bando !== bando && t.u.descansa === 0 : t.e.bando !== bando && this.enPie(t.e);
   }
 
   private pelea(u: UnidadGuerra, b: BandoGuerra, t: Blanco, dt: number): void {
-    const { x, z } = t.u ?? t.e;
+    const { x, z } = t.u ?? t.e ?? t.a;
     const d = Math.max(0, Math.hypot(x - u.x, z - u.z) - (t.e ? radioDe(t.e.tipo) : 0));
     const bando = this.comoBandoRapido(b);
     const cuerpo = ataque(bando, u, "cuerpo");
@@ -599,7 +649,10 @@ export class Partida {
     // Those of the body go up close, throwing what they can on the way; the others keep their distance.
     const cerca = inclinacion(u).cuerpo >= 0.5;
     const quiere = (cerca ? cuerpo.alcanceM : inv.alcanceM) * 0.9;
-    if (d > quiere || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) this.anda(u, x, z, dt);
+    if (d > quiere || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) {
+      const q = t.a && !vuela(u) ? this.terreno.pisable(x, z) : { x, z };
+      this.anda(u, q.x, q.z, dt);
+    }
     else u.yaw = Math.atan2(x - u.x, z - u.z);
     if (this.tiempo < u.proximo || d > inv.alcanceM || !this.alAlcance(u, x, z, !!t.u && vuela(t.u))) return;
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
@@ -608,7 +661,16 @@ export class Partida {
     u.proximo = this.tiempo + PARTIDA.golpeS;
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3 });
     if (t.u) this.siente(t.u, fuerza);
+    else if (t.a) this.reta(b, u, t.a, fuerza);
     else this.gasta(t.e, fuerza * PARTIDA.contraEdificio);
+  }
+
+  /** A spell on an animal: when it gives up, its species counts for the side. */
+  private reta(b: BandoGuerra, u: UnidadGuerra, a: Animal, fuerza: number): void {
+    if (!this.duelos.siente(a, u.id, fuerza)) return;
+    const primera = !b.vencidos.includes(a.especie);
+    if (primera) b.vencidos.push(a.especie);
+    this.sucesos.push({ tipo: "vencido", bando: b.id, x: a.x, z: a.z, especie: a.especie, primera });
   }
 
   /** `ataque` and `reposo` only ask which buildings stand and what was researched: without counting the people each time. */
@@ -617,11 +679,11 @@ export class Partida {
   }
 
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
-  private siente(u: UnidadGuerra, fuerza: number): void {
+  private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
     const r = soplo(u, fuerza);
     u.energia = r.energia;
     u.calma = 0;
-    this.avisa(u.bando, u.x, u.z);
+    if (avisa) this.avisa(u.bando, u.x, u.z);
     if (!r.rendido) return;
     this.sucesos.push({ tipo: "rendido", bando: u.bando, x: u.x, z: u.z, nivel: u.nivel });
     const b = this.bandos[u.bando]!;

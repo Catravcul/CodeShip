@@ -778,7 +778,7 @@ tope. La lámina no está en el repo.
   cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`, `PIERNA`, `PELVIS`) es la misma de `CUERPO_ELLA`; al armarla
   de pie el script dice su alto (`ALTO`), que es `altoEsculpido`, y a cuánto del suelo le quedan los pies (`SUELO pie`:
   0 cuando `PELVIS` está bien).
-- **Peso:** 118.000 triángulos y 2,4 MB (la persona de antes, 218.000 y 5,9 MB).
+- **Peso:** 116.000 triángulos y 2,4 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
@@ -790,6 +790,7 @@ tope. La lámina no está en el repo.
   huesecillos colgados de los mechones junto al cráneo; púas finas que erizan los hombros.
 - **Vuelta 4:** pies propios (`pie`): tres dedos más largos y gruesos, tumbados en el suelo (los de él suben con el
   hueso del pie; los de ella bajan lo que su pie se inclina, `PIE_CAE`), con la garra hacia delante; las garras de las
-  manos, un 22 % más largas (`AJUSTE["una"]`); diez esquirlas largas de hueso cuelgan entre las tiras de la falda.
+  manos, un 22 % más largas (`AJUSTE["una"]`); ocho esquirlas largas de hueso cuelgan entre las tiras de la falda, por detrás (a los
+  lados quedarían dentro de los muslos).
 - **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; el cráneo de su lámina tiene
   colmillos más largos hacia abajo; sin postura propia al andar (en el Polo siempre está de pie en su sitio).

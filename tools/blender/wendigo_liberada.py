@@ -124,11 +124,14 @@ def pelvis(r):
         P.append(E.cadena([o, o + (0, 0, -l)], .030, .0042, W.HUESO))
         P.append(llevar(g, o + (0, 0, -l), None, .16 + .05 * (k % 3)))
     h = talla(garra(1, .14), .03, 220, W.VIEJO, radio=.1)
-    for k, a in enumerate(np.r_[np.linspace(1.35, 2.9, 5), np.linspace(-2.9, -1.35, 5)]):     # and long shards of bone among the strips of her skirt, lower down
-        o = np.array((.29 * math.sin(a), -.19 * math.cos(a), .0))
+    # and long shards of bone among the strips of her skirt, lower down: behind her, where they hang clear of her thighs
+    # (at her sides they would hang inside them: each leg's bone runs down from x .26, opening outwards)
+    for k, a in enumerate(np.r_[np.linspace(2.3, 2.95, 4), np.linspace(-2.95, -2.3, 4)]):
+        o = np.array((.31 * math.sin(a), -.22 * math.cos(a), .0))
         l = .55 + .40 * ((k * 3) % 5) / 4
-        P.append(E.cadena([o, o + (.04 * math.sin(a), -.03 * math.cos(a), -l)], .034, .0046, W.HUESO))
-        P.append(llevar(h, o + (.04 * math.sin(a), -.03 * math.cos(a), -l), None, .30 + .06 * (k % 3)))
+        b = o + np.array((.05 * math.sin(a), -.14 * math.cos(a), -1)) * l
+        P.append(E.cadena([o, b], .034, .0046, W.HUESO))
+        P.append(llevar(h, b, None, .30 + .06 * (k % 3)))
     lados = [(.27 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.r_[np.linspace(1.25, tau / 2, 9), np.linspace(-tau / 2, -1.25, 9)]]
     P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
     P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)

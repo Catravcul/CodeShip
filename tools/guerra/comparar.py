@@ -19,6 +19,11 @@ S4, S5, S6 = "SAB-004-Residencias Comunitarias/SAB-004_RTS/01_Plantillas_RTS/", 
 BIO = "BIO-001A_Plantillas_Iconos_Dossier_RTS_V1.2/03_RTS/RTS-01_Vistas_generales_moviles.png"
 
 
+def celda(lamina, *vistas):
+    """Views of a plate of 1536 × 1024 by their pixels: (name, (x0, y0, x1, y1), turn, height)…"""
+    return [(n, lamina, (x0 / 1536, y0 / 1024, x1 / 1536, y1 / 1024), g, h) for n, (x0, y0, x1, y1), g, h in vistas]
+
+
 def rejilla(lamina, nombres, columnas, filas, margen=0.0):
     """The cells of a plate drawn as a grid: [(name, turn, height)…] in reading order (None: a cell not looked at)."""
     out = []
@@ -46,12 +51,29 @@ VISTAS = {
     "sab-006": rejilla(S6 + "RTS-00_Modelo_general.png", [("frente-izquierda", -14, 14), ("frente-derecha", 16, 14), ("espalda-derecha", 165, 14), ("espalda-izquierda", -165, 14)], 2, 2, 0.01),
     "bio-001-mini": [("referencia: el de SAB-005", S5 + "RTS-00_Isometricas.png", (0.05, 0.02, 0.24, 0.5), -24, 27)],
     "bio-001": rejilla(BIO, [("frente", 0, 8), ("espalda", 180, 8), ("derecha", 90, 8), ("izquierda", -90, 8), ("cenital", 0, 89), ("elevada", 15, 32)], 3, 2, 0.004),
+    # The Polo's (tools/blender/rts_polo.py): its four plates, in one folder.
+    "polo-rts-entrenamiento": celda(
+        "Centro-Entrenamiento-Polar_plantilla-ortografica_01.png",
+        ("frente", (12, 2, 526, 428), 0, 3), ("izquierda", (600, 2, 938, 428), -90, 3), ("espalda", (1008, 2, 1530, 428), 180, 3), ("derecha", (54, 470, 420, 952), 90, 3), ("cenital", (472, 478, 928, 988), 0, 89),
+    ),
+    "polo-rts-ciencias": celda(
+        "Centro-de-Ciencias-Polar_plantilla-ortografica_v01.png",
+        ("frente", (28, 122, 320, 578), 0, 3), ("izquierda", (680, 122, 912, 578), -90, 3), ("derecha", (952, 122, 1190, 578), 90, 3), ("cenital", (1248, 120, 1522, 334), 0, 89), ("corona", (846, 640, 1270, 1010), 0, 3),
+    ),
+    "polo-rts-cultivo": celda(
+        "Centro-de-Cultivo-Polar_plantilla-ortografica_v01.png",
+        ("frente", (32, 122, 326, 562), 0, 3), ("izquierda", (678, 122, 914, 562), -90, 3), ("derecha", (956, 122, 1188, 562), 90, 3), ("cenital", (1240, 118, 1526, 330), 0, 89),
+    ),
+    "polo-rts-convivencia": celda(
+        "Centro-de-Convivencia-Polar_plantilla-ortografica_v01.png",
+        ("frente", (24, 122, 334, 558), 0, 3), ("izquierda", (666, 122, 922, 558), -90, 3), ("derecha", (944, 122, 1204, 558), 90, 3), ("cenital", (1238, 118, 1530, 336), 0, 89), ("foro", (708, 596, 1192, 976), 0, 12),
+    ),
 }
 
 if __name__ == "__main__":
     laminas, destino, *ids = sys.argv[1:]
     destino = os.path.abspath(destino)  # ver.mjs runs from the repository's root
-    ids = ids or list(VISTAS)
+    ids = ids or [k for k, v in VISTAS.items() if os.path.exists(os.path.join(laminas, v[0][1]))]
     aqui = os.path.dirname(os.path.abspath(__file__))
     recortes, pedidas = {}, {}
     for k in ids:
@@ -61,7 +83,7 @@ if __name__ == "__main__":
             im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
             im = im.resize((round(im.width * 520 / im.height), 520))
             recortes[k].append((nombre, im))
-            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0x8F8F93})
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x8F8F93})
     os.makedirs(destino, exist_ok=True)
     js = os.path.join(destino, "vistas.json")
     with open(js, "w") as h:

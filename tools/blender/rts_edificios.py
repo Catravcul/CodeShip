@@ -4,7 +4,7 @@ camera, keeping what its plate says cannot be lost (its trees, their heights, it
     pip install bpy
     python3 tools/blender/rts_edificios.py [sab-001 … bio-001] [--glb <folder>]
 
-writes public/modelos/guerra/<id>.glb.gz (and, with --glb, <id>.glb to open in Blender). See them: node tools/guerra/ver.mjs.
+The Polo's (polo-rts-…) are in rts_polo.py. It writes public/modelos/guerra/<id>.glb.gz (and, with --glb, <id>.glb to open in Blender). See them: node tools/guerra/ver.mjs.
 """
 import math
 import os
@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rts_piezas import TAU, Malla, V, lin, mezcla, uni  # noqa: E402
+from rts_polo import EDIFICIOS_POLO  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 ORO = 0xF0B93A
@@ -730,7 +731,7 @@ def bio001_mini():
     return M
 
 
-EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini}
+EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

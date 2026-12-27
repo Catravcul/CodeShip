@@ -456,32 +456,39 @@ class Malla:
             k[i] = 1 - s[i] * fuerza * (1 - visto[key]) ** 1.15
         return v, f, np.clip(c * k[:, None], 0, 1)
 
+    tela = None  # another Malla, written apart as «<name>-tela»: the cloth that takes its side's colour in the war
+
     def guarda(self, ruta, nombre):
-        """One mesh, colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
-        v, f, c = self.cocida()
-        a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)
-        u, inv = np.unique(a, axis=0, return_inverse=True)
-        f = inv.reshape(-1)[f]
-        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
-        pos = u[:, :3].astype("<f4")
-        col = np.concatenate([u[:, 3:].astype("u1"), np.full((len(u), 1), 255, "u1")], 1)
-        corto = len(u) < 65536
-        ind = f.reshape(-1).astype("<u2" if corto else "<u4").tobytes()
-        trozos = [pos.tobytes(), col.tobytes(), ind + b"\0" * (-len(ind) % 4)]
-        vistas, o = [], 0
-        for i, t in enumerate(trozos):
-            vistas.append({"buffer": 0, "byteOffset": o, "byteLength": len(ind) if i == 2 else len(t), "target": 34963 if i == 2 else 34962})
-            o += len(t)
+        """One mesh (two with its `tela`, which goes first), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
+        partes = ([(f"{nombre}-tela", self.tela.cocida(rayos=8))] if self.tela and self.tela.n else []) + [(nombre, self.cocida())]
+        trozos, vistas, accesos, o, total = [], [], [], 0, 0
+        for v, f, c in (q for _, q in partes):
+            a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)
+            u, inv = np.unique(a, axis=0, return_inverse=True)
+            f = inv.reshape(-1)[f]
+            f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+            pos = u[:, :3].astype("<f4")
+            col = np.concatenate([u[:, 3:].astype("u1"), np.full((len(u), 1), 255, "u1")], 1)
+            corto = len(u) < 65536
+            ind = f.reshape(-1).astype("<u2" if corto else "<u4").tobytes()
+            k = len(vistas)
+            for i, t in enumerate((pos.tobytes(), col.tobytes(), ind + b"\0" * (-len(ind) % 4))):
+                vistas.append({"buffer": 0, "byteOffset": o, "byteLength": len(ind) if i == 2 else len(t), "target": 34963 if i == 2 else 34962})
+                trozos.append(t)
+                o += len(t)
+            accesos += [
+                {"bufferView": k, "componentType": 5126, "count": len(u), "type": "VEC3", "min": [float(x) for x in pos.min(0)], "max": [float(x) for x in pos.max(0)]},
+                {"bufferView": k + 1, "componentType": 5121, "normalized": True, "count": len(u), "type": "VEC4"},
+                {"bufferView": k + 2, "componentType": 5123 if corto else 5125, "count": f.size, "type": "SCALAR"},
+            ]
+            total += len(f)
+        n = range(len(partes))
         j = {
             "asset": {"version": "2.0", "generator": "codeship tools/blender/rts_edificios.py"},
-            "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"mesh": 0, "name": nombre}],
+            "scene": 0, "scenes": [{"nodes": [*n]}], "nodes": [{"mesh": i, "name": partes[i][0]} for i in n],
             "materials": [{"name": nombre, "doubleSided": True, "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.85}}],
-            "meshes": [{"name": nombre, "primitives": [{"attributes": {"POSITION": 0, "COLOR_0": 1}, "indices": 2, "material": 0}]}],
-            "accessors": [
-                {"bufferView": 0, "componentType": 5126, "count": len(u), "type": "VEC3", "min": [float(x) for x in pos.min(0)], "max": [float(x) for x in pos.max(0)]},
-                {"bufferView": 1, "componentType": 5121, "normalized": True, "count": len(u), "type": "VEC4"},
-                {"bufferView": 2, "componentType": 5123 if corto else 5125, "count": f.size, "type": "SCALAR"},
-            ],
+            "meshes": [{"name": partes[i][0], "primitives": [{"attributes": {"POSITION": i * 3, "COLOR_0": i * 3 + 1}, "indices": i * 3 + 2, "material": 0}]} for i in n],
+            "accessors": accesos,
             "bufferViews": vistas, "buffers": [{"byteLength": o}],
         }
         js = json.dumps(j, separators=(",", ":")).encode()
@@ -491,4 +498,4 @@ class Malla:
         datos = gzip.compress(glb, 9, mtime=0) if ruta.endswith(".gz") else glb
         with open(ruta, "wb") as h:
             h.write(datos)
-        return len(f), len(datos), v.max(0) - v.min(0)
+        return total, len(datos), v.max(0) - v.min(0)

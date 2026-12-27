@@ -165,10 +165,10 @@ export class GuerraVista {
       }
       sg.maestros.forEach((m) => this.criaturas.set(`2|${m}`, this.nueva(new Tanda(maestro(m), this.mat, 120))));
       this.criaturas.set(`3|${s}`, this.nueva(new Tanda(insignia(sg.insignia.especie), this.mat, 120)));
-      const grande = (n: 4 | 5, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
-        pedidos.push(ligero(id).then((g) => void this.criaturas.set(`${n}|${s}`, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
-      grande(4, sg.guardian.modelo, { ancho: 26 }, false);
-      if (sg.jefe) grande(5, sg.jefe.modelo, { alto: 9 }, true);
+      const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
+        pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
+      grande(`4|${s}`, sg.guardian.modelo, { ancho: 26 }, false);
+      sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: 9 }, true));
     }
     this.listo = Promise.all(pedidos).then(() => undefined);
   }
@@ -358,14 +358,14 @@ export class GuerraVista {
       this.gente.get(`${pose}-gorro`)!.pon(u.x, y, u.z, u.yaw, 1, 1, 1, _c.set(COLOR_PROFESION[u.profesion]));
     } else {
       const ms = santuarioGuerra(s)!.maestros;
-      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : `${u.nivel}|${s}`);
+      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : u.nivel === 5 ? `5|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const vuela = u.nivel === 4;
       const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11][u.nivel]!;
     }
-    const lleno = nivel(u.nivel).energia;
+    const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
   }
 

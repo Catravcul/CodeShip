@@ -203,6 +203,24 @@ describe("una partida de la guerra amistosa", () => {
     const jefe = suya(p).find((u) => u.nivel === 5)!;
     expect(Math.hypot(jefe.x - b.x, jefe.z - b.z)).toBeLessThan(radioDe("principal") + 6);
   });
+  it("cada santuario lleva a sus dos Wendigos: se elige a cuál llamar y, sin elegir, viene de quien menos hay", () => {
+    const p = dos([false, false], true);
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    b.investigadas.push("grimorio");
+    expect(p.puedeUnirse(b, 5, "guerrero", 2)).toEqual({ ok: false, motivo: "jefe" });
+    expect(p.reclutar(b, 5, "guerrero", 1)).toEqual({ ok: true });
+    expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
+    expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
+    expect(b.colas.map((c) => c.jefe)).toEqual([1, 0, 0]);
+    p.sucesos = [];
+    p.avanza(PARTIDA.reclutaS[5] * 3 + 1);
+    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0, 0]);
+    expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
+    // Nobody else carries one.
+    for (const u of suya(p).filter((x) => x.nivel < 5)) expect(u.jefe).toBeUndefined();
+  });
   it("las insignias y el guardián nacen del Comandante del Agua colosal, que además da agua y se defiende", () => {
     const p = dos();
     const b = p.bandos[0]!;

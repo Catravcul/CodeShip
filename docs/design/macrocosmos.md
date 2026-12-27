@@ -203,7 +203,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, insignia, guardián y jefe final | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Los edificios de la Sabana (SAB-001…006), el Comandante del Agua (`bio-001`) y su mini (`bio-001-mini`), hechos desde las láminas RTS de Berón (2 000 a 25 000 triángulos, 21 a 313 KB) | `tools/blender/rts_edificios.py` → `public/modelos/guerra/`; lo que traen los paquetes (unidades, investigaciones) y en qué no casan con estas reglas: [guerra-paquetes-rts.md](guerra-paquetes-rts.md) |
-| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y los dos Wendigos reales (el de la Sabana, envuelto en una sola piel: su corteza son miles de placas sueltas) | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
+| Versiones ligeras (4 000 a 17 000 triángulos, unos 100 KB) de los edificios del Polo, los dragones y los cuatro Wendigos reales (los de la Sabana y la del Polo, envueltos en una sola piel, `envolver`: sus cuerpos son miles de placas sueltas) | `tools/guerra/ligeros.mjs` → `public/modelos/guerra/` (volver a correrlo si cambia un modelo) |
 | Los edificios que aún no tienen modelo, hechos por código con su seña vista desde arriba | `adapters/three/guerra-modelos.ts` `SENAS` |
 | El mapa: montes, bosques, caminos y puntos clave, y por dónde se anda (§7.1) | `domain/terreno.ts`, números en `data/mapa.ts` |
 | La niebla de guerra de cada bando (§7.1) | `domain/niebla.ts`, dibujo `adapters/three/guerra-niebla.ts` |
@@ -217,8 +217,10 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
-- **Nivel 5**: solo juega si todos los santuarios de la guerra tienen su jefe final. La Sabana lleva al Wendigo de la
-  Sabana (su forma liberada, `wendigo-sabana`) y el Polo, al Wendigo.
+- **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
+  él y ella, en su forma liberada (`jefes` en `santuarios-guerra.ts`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
+  la Wendigo del Polo. En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar (tope, 3 en total); el
+  rival llama a quien menos tiene.
 - **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300 y el 3.º, 900.
 - **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);
   ahorra para lo que no puede pagar aún, y para alguien de más poder cuando solo le falta el precio. IA contra IA: grado 2

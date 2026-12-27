@@ -75,8 +75,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       hud.pista(`${edificio(tipo)!.nombre}: toca un solar amarillo`, true);
     },
-    reclutar(n: Nivel, p: Profesion) {
-      const r = partida.reclutar(mio, n, p);
+    reclutar(n: Nivel, p: Profesion, jefe?: number) {
+      const r = partida.reclutar(mio, n, p, jefe);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
     },
     mejorar() {
@@ -233,12 +233,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "ampliado") hud.aviso(`${edificio(s.edificio)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!)}`, "bien");
-      else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel)}`, "bien", s);
+      else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
     }
   };
-  const quien = (b: BandoGuerra, n: Nivel): string => {
+  const quien = (b: BandoGuerra, n: Nivel, jefe = 0): string => {
     const s = santuarioGuerra(b.santuario)!;
-    return (n === 3 ? s.insignia.nombre : n === 4 ? s.guardian.nombre : (s.jefe?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
+    return (n === 3 ? s.insignia.nombre : n === 4 ? s.guardian.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
   };
 
   /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */

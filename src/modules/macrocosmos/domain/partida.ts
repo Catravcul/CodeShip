@@ -1,5 +1,6 @@
 import { EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso } from "../data/ejercito";
 import { investigacion } from "../data/investigaciones";
+import { santuarioGuerra } from "../data/santuarios-guerra";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { MARCAS, ampliacion, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
@@ -20,6 +21,8 @@ export interface UnidadGuerra {
   readonly bando: number;
   readonly nivel: Nivel;
   readonly profesion: Profesion;
+  /** At level 5: which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`). */
+  readonly jefe?: number;
   x: number;
   z: number;
   yaw: number;
@@ -64,6 +67,7 @@ export type Trampa = "vision" | "recursos" | "prisa";
 export interface Recluta {
   readonly nivel: Nivel;
   readonly profesion: Profesion;
+  readonly jefe?: number;
   falta: number;
 }
 
@@ -91,7 +95,7 @@ export interface BandoGuerra {
 /** What just happened, for the view and the notices (emptied by whoever reads them). */
 export type Suceso =
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean }
-  | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel }
+  | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
   | { readonly tipo: "mejora"; readonly bando: number; readonly n: number }
@@ -242,19 +246,25 @@ export class Partida {
   }
 
   /** Whether one of that level and trade may join now: each comes out of its own building (`casaDe`). */
-  puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero"): Permiso<Motivo | "jefe" | "maximo"> {
-    if (n === 5 && !this.conJefes) return no("jefe");
+  puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero", jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
+    if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
     const casa = casaDe(n, profesion);
     if (b.colas.filter((c) => casaDe(c.nivel, c.profesion) === casa).length >= PARTIDA.cola) return no("maximo");
     return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
-  reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion): Permiso<Motivo | "jefe" | "maximo"> {
-    const p = this.puedeUnirse(b, n, profesion);
+  /** `jefe`: at level 5, which of its two final bosses is called; none said, the one it has fewest of. */
+  reclutar(b: BandoGuerra, n: Nivel, profesion: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
+    const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
-    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n] });
+    b.colas.push({ nivel: n, profesion, falta: PARTIDA.reclutaS[n], ...(n === 5 ? { jefe: jefe ?? this.jefeQueFalta(b) } : {}) });
     return SI;
+  }
+
+  private jefeQueFalta(b: BandoGuerra): number {
+    const hay = (santuarioGuerra(b.santuario)?.jefes ?? [0]).map((_, i) => this.unidades.filter((u) => u.bando === b.id && u.jefe === i).length + b.colas.filter((c) => c.jefe === i).length);
+    return hay.indexOf(Math.min(...hay));
   }
 
   /** What the main building's next tier costs; none when it is at the top. */
@@ -445,8 +455,8 @@ export class Partida {
       if (!this.edificios.some((e) => e.bando === b.id && e.tipo === ed && e.obra >= 1)) continue;
       if ((c.falta -= dt) > 0) continue;
       b.colas.splice(b.colas.indexOf(c), 1);
-      const u = this.nace(b, c.nivel, c.profesion, this.siguiente);
-      this.sucesos.push({ tipo: "llega", bando: b.id, x: u.x, z: u.z, nivel: u.nivel });
+      const u = this.nace(b, c.nivel, c.profesion, this.siguiente, c.jefe);
+      this.sucesos.push({ tipo: "llega", bando: b.id, x: u.x, z: u.z, nivel: u.nivel, ...(u.jefe === undefined ? {} : { jefe: u.jefe }) });
     }
   }
 
@@ -806,9 +816,9 @@ export class Partida {
     return { x: en.x + Math.cos(a) * r, z: en.z + Math.sin(a) * r };
   }
 
-  private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number): UnidadGuerra {
+  private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number): UnidadGuerra {
     const en = this.puerta(b, casaDe(n, profesion), i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99 };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: this.lleno({ bando: b.id, nivel: n }), orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, ...(jefe === undefined ? {} : { jefe }) };
     this.unidades.push(u);
     this.porId.set(u.id, { u });
     return u;

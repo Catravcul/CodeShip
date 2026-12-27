@@ -189,12 +189,15 @@ export function energiaDe(b: Pick<Bando, "investigadas">, n: Nivel): number {
 }
 
 export type MotivoInvestiga = "edificio" | "hecha" | "requiere" | "grado" | Recurso;
-/** Whether the side may buy that research now (its building up, the one before it done, the tier, the price). */
-export function puedeInvestigar(b: Bando, id: string): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoInvestiga } {
+/**
+ * Whether the side may buy that research now (its building up, the one before it done, the tier, the price). `antes`:
+ * those already waiting in the line it would join, which count as done for what it asks first.
+ */
+export function puedeInvestigar(b: Bando, id: string, antes: readonly string[] = []): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoInvestiga } {
   const i = investigacion(id);
   if (!i || !b.edificios.includes(i.edificio)) return { ok: false, motivo: "edificio" };
   if (b.investigadas?.includes(id)) return { ok: false, motivo: "hecha" };
-  if (i.requiere && !b.investigadas?.includes(i.requiere)) return { ok: false, motivo: "requiere" };
+  if (i.requiere && !b.investigadas?.includes(i.requiere) && !antes.includes(i.requiere)) return { ok: false, motivo: "requiere" };
   if (b.grado < (i.grado ?? 1)) return { ok: false, motivo: "grado" };
   const k = falta(b.recursos, i.coste);
   return k ? { ok: false, motivo: k } : { ok: true };

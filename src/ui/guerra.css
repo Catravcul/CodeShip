@@ -19,6 +19,15 @@
 .gu-pausa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 44px); width: 44px; height: 44px; background: var(--panel); border: 1px solid var(--linea); border-radius: 10px; }
 .gu-mapa { position: absolute; right: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); width: 104px; height: 104px; pointer-events: auto; touch-action: none; border-radius: 50%; }
 
+/* The hero, under the map: their face, their level and what the next one lacks, round it. */
+.gu-heroe { position: absolute; right: 26px; top: calc(max(6px, env(safe-area-inset-top)) + 208px); }
+.gu-heroe:empty { display: none; }
+.gu-heroe button { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 5px; background: conic-gradient(var(--oro) calc(var(--k) * 360deg), #ffffff2b 0); border: 0; border-radius: 50%; }
+.gu-heroe :is(img, span) { width: 58px; height: 58px; display: grid; place-items: center; object-fit: cover; object-position: 50% 20%; background: #17242b; border-radius: 50%; font-size: 26px; }
+.gu-heroe b { position: absolute; left: -4px; bottom: -2px; min-width: 24px; height: 24px; line-height: 24px; color: #192016; background: var(--oro); border-radius: 12px; font-size: 14px; }
+.gu-heroe small:empty { display: none; }
+.gu-heroe small { position: absolute; right: -6px; top: -4px; padding: 2px 6px; background: var(--panel); border: 1px solid var(--oro); border-radius: 10px; font-size: 11px; font-variant-numeric: tabular-nums; }
+
 .gu-avisos { position: absolute; left: 8px; top: calc(max(6px, env(safe-area-inset-top)) + 96px); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; max-width: calc(100% - 132px); }
 .gu-aviso { margin: 0; padding: 7px 11px; text-align: left; background: var(--panel); border: 0; border-left: 3px solid var(--oro); border-radius: 4px; font-size: 13px; }
 button.gu-aviso { min-height: 44px; }
@@ -27,6 +36,8 @@ button.gu-aviso { min-height: 44px; }
 
 .gu-pista { position: absolute; left: 8px; right: 8px; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 132px); display: flex; justify-content: center; align-items: center; gap: 8px; text-align: center; }
 .gu-pista span { padding: 8px 12px; background: var(--panel); border-radius: 18px; font-size: 13px; }
+/* With the troop's bar open, what to do next goes above the field, clear of it. */
+.con-barra .gu-pista { bottom: auto; top: calc(max(6px, env(safe-area-inset-top)) + 162px); }
 .gu-pista button { min-height: 44px; padding: 0 14px; background: #7c2f24; border: 1px solid #ff9a88; border-radius: 22px; }
 
 .vstick.gu-palanca { display: block; z-index: auto; left: 14px; bottom: max(14px, env(safe-area-inset-bottom)); background: #0c141066; border: 2px solid #ffffff55; pointer-events: auto; }
@@ -65,6 +76,13 @@ button.gu-aviso { min-height: 44px; }
 .gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma.espera { opacity: 0.6; }
+/* The spells of the one chosen: up to four across, each with its sign over its name; what it still cools, on its corner. */
+.gu-hoja.barra .gu-hechizos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; overflow: visible; }
+.gu-fila .gu-hechizo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 3px; border-radius: 12px; border-color: var(--tono, var(--oro)); background: color-mix(in srgb, var(--tono, #fff) 16%, transparent); font-weight: 700; }
+.gu-fila .gu-hechizo i { font-style: normal; font-size: 21px; line-height: 1; }
+.gu-fila .gu-hechizo span { font-size: 10.5px; line-height: 1.1; text-align: center; text-wrap: balance; }
+.gu-fila .gu-hechizo b { position: absolute; top: 2px; right: 5px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--oro); }
+.gu-fila .gu-hechizo.espera { opacity: 0.5; }
 .gu-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .gu-progreso { margin: 8px 0; font-size: 13px; }
 .gu-progreso i { display: block; height: 8px; margin-top: 4px; background: linear-gradient(90deg, var(--oro) calc(var(--k) * 100%), #ffffff1f 0); border-radius: 4px; }
@@ -102,6 +120,8 @@ button.gu-aviso { min-height: 44px; }
   .gu-estado { position: absolute; top: max(6px, env(safe-area-inset-top)); left: 402px; margin: 0; gap: 8px; }
   .gu-pausa { top: max(6px, env(safe-area-inset-top)); }
   .gu-mapa { top: calc(max(6px, env(safe-area-inset-top)) + 50px); }
+  .gu-heroe { top: calc(max(6px, env(safe-area-inset-top)) + 160px); }
+  .con-hoja .gu-heroe { visibility: hidden; }
   .gu-avisos { top: 52px; }
   .gu-pista { bottom: 14px; left: 200px; right: 190px; }
   .gu-hoja { left: auto; top: 0; width: min(380px, 52%); max-height: 100%; border-radius: 14px 0 0 14px; border-left: 1px solid #d7b76b66; }

@@ -1195,7 +1195,7 @@ class FondoHadal implements EscenaCompuerta {
       this.hacia = undefined;
       this.poner(x, c.y, z, Math.atan2(-(c.x - x), -(c.z - z)), 0);
       this.siguiendo.empezar(i.nombre, () => ({ x: c.x, y: c.y, z: c.z }), this.yoAhora());
-      this.say(`Junto a ${i.nombre.replace(/^El /, "el ").replace(/^La /, "la ")}, que va con el Ichthyotitan: vas a su lado hasta que muevas el joystick`, 5);
+      this.say(`Junto ${`a ${i.nombre}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}, que va con el Ichthyotitan: vas a su lado hasta que muevas el joystick`, 5);
       return true;
     }
     const q = sitiosFondo().find((x) => x.id === sitio);

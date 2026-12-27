@@ -1135,7 +1135,7 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
     pitch = 0;
     siguiendo.empezar(label, donde, dondeSigo());
     refreshPad();
-    return say(`Junto a ${label.replace(/^El /, "el ").replace(/^La /, "la ")}: vas con él hasta que muevas el joystick`, 5);
+    return say(`Junto ${`a ${label}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}: vas con él hasta que muevas el joystick`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }

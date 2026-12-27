@@ -108,6 +108,60 @@ mapa» sea un tercio de su ancho). Va por el nivel de la unidad, sea quien sea: 
 fuerza, `estalla` lo reparte y `rodea` es el daño pasivo. En la vista, la onda de un golpe de área se abre hasta donde
 alcanza. Los números son nuestros.
 
+### 4.2 Hechizos (Berón 2026-12-27 10:01)
+
+> «a los wendigos se les debe mostrar una UI con hechizos, quizás podemos comenzar con las esferas elementales que tenemos
+> definidas en el grimorio, esta sería la implementación del hechizo proyectil para afectar a individuos golpeados…
+> quizás este hechizo se podría colocar también en los maestros nivel2 pero sería muy diferente el poder del hechizo y
+> luego ya crearíamos hechizos propios de los wendigos, quizás los de hielo pueden usar ventisca y los de sabana pueden
+> utilizar ataques de planta como encadenamiento con espinas o similar… podemos darle unos 4 a cada wendigo de momento».
+
+Un hechizo es un dato (`HECHIZOS` en `data/hechizos.ts`): si se lanza a un sitio a su alcance o alrededor de quien lo
+lanza, cuánto abarca, si se queda un rato, cuánto tarda en volver a estar listo, qué cuesta al bando (energía) y qué
+hace. Lo que gasta se mide en **veces el golpe más fuerte de quien lo lanza**: por eso la misma esfera, en un maestro
+hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: como todo golpe de la guerra, gasta energía.
+
+| Quién | Sus hechizos |
+|---|---|
+| **El Wendigo** (Polo) | 💧 Esfera de agua · ❄️ **Ventisca** · 💀 Aullido del hambre · 🩸 Hambre sin fondo |
+| **La Wendigo** (Polo) | 🌪️ Esfera de aire · ❄️ **Ventisca** · 🧊 Manto de escarcha · 🦌 Astas de hielo |
+| **El Wendigo de la Sabana** | 🪨 Esfera de tierra · 🌿 **Cadenas de espinas** · 🌳 Temblor de raíces · 🛡️ Corteza viva |
+| **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
+| **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
+
+| Hechizo | Dónde | Qué hace | Listo cada |
+|---|---|---|---|
+| Esfera de fuego | a 30 m, abarca 6 | gasta ×1,5 | 8 s |
+| Esfera de agua | a 30 m, abarca 6 | gasta ×1,1 y deja lentos (55 % del paso, 4 s) | 8 s |
+| Esfera de aire | a 30 m, abarca 8 | gasta ×0,9 y deja 1,5 s sin golpear | 8 s |
+| Esfera de tierra | a 28 m, abarca 4,5 | gasta ×1,6 y aturde 2 s | 8 s |
+| Ventisca | a 28 m, abarca 12, se queda 6 s | cada segundo gasta ×0,35 y frena a la mitad | 22 s |
+| Aullido del hambre | a su alrededor, 16 m | gasta ×0,5 y nadie puede golpear ni lanzar durante 3 s | 30 s |
+| Hambre sin fondo | él mismo | recobra el 35 % de su energía y golpea ×1,5 durante 10 s | 45 s |
+| Manto de escarcha | los suyos a 16 m | sienten la mitad de cada golpe durante 8 s | 35 s |
+| Astas de hielo | a 24 m, abarca 7 | gasta ×1,4 y clava en el sitio 4 s | 25 s |
+| Cadenas de espinas | a 26 m, abarca 9, se queda 5 s | ata al sitio a quien coge y cada segundo gasta ×0,3 | 22 s |
+| Temblor de raíces | a su alrededor, 14 m | gasta ×1 a gente y edificios y deja lentos 4 s | 28 s |
+| Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
+| Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
+| Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
+
+Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
+de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
+demás, de 40 a 60 de energía del bando.
+
+- **Reglas** (`domain/partida.ts`): `puedeLanzar` y `lanzar(bando, unidad, hechizo, sitio?)`; cada unidad lleva su lista
+  (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
+  cada uno (`listos`). Lo que se queda en el campo son `zonas`. Lo que un hechizo deja en alguien (frenado o atado,
+  callado, abrigado, en furia) son cuatro campos de la unidad (`Hechizado`), cada uno con su hora de fin.
+- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, quien está por debajo del nivel 5 (los
+  maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos y el héroe de un jugador esperan la orden.
+- **El panel**: al elegir a una sola unidad con hechizos, la barra de la tropa muestra sus botones (signo, nombre y los
+  segundos que le faltan). Tocar uno que va sobre uno mismo lo lanza; uno que va a un sitio pide un toque en el campo
+  (con «Cancelar»), y si el toque cae más lejos de su alcance, el hechizo llega hasta donde alcanza en esa dirección.
+- **En el campo**: el hechizo vuela en su color y se abre hasta donde abarca; la ventisca se queda girando con su nieve,
+  las espinas se quedan clavadas; un aro bajo cada unidad dice lo que lleva encima (frenada, abrigada, en furia, callada).
+
 **Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
 encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
 `casaDe` en `data/ejercito.ts`); de las Residencias y del Centro de alimentación no sale nadie:
@@ -172,9 +226,11 @@ salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejer
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
 `INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
-precios, tiempos y efectos, nuestros). Cada una se compra una vez, tarda, y su edificio hace una a la vez; si un agujero
-negro se lleva el edificio mientras, se pierde con lo pagado. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e
-`investigar` (`domain/partida.ts`).
+precios, tiempos y efectos, nuestros). Cada una se compra una vez y tarda; su edificio hace una a la vez y **las demás
+esperan en cola** (Berón 2026-12-27: «me bloqueaba encolar investigaciones, eso se debe quitar»): se pagan al pedirlas,
+hasta 5 por edificio (`PARTIDA.cola`, contando la que está en marcha), y una que pide otra antes puede ir detrás de ella
+en la misma cola. Si un agujero negro se lleva el edificio, se pierden con lo pagado. El rival no hace cola: paga una a
+la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola` de cada edificio (`domain/partida.ts`).
 
 | Edificio | Investigaciones |
 |---|---|
@@ -318,6 +374,30 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
 - El rival manda a tres de los suyos a los animales de su tierra, del más pequeño al más grande (`RIVAL.caza`).
+
+### 7.3 El héroe de cada bando (Berón 2026-12-27)
+
+> «Podemos agregar a cada santuario un héroe que suba niveles, podemos ofrecer a todos los humanos que tenemos… el héroe
+> aparecería desde el principio del juego con las demás unidades y puede subir 6 niveles y desbloquear hechizos… debe
+> entrar en los edificios y realizar las actividades de formación, también debe enfrentarse a los animales del santuario…
+> en nivel 1 el héroe tendría el mismo poder que los demás individuos de nivel 1».
+
+- **Se elige en la página de Guerras**, tocando el retrato de cada jugador: los 34 humanos de los santuarios
+  (`data/heroes.ts` `HUMANOS_HEROE`), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
+  `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
+- **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le manda a casa. En nivel 1 es un
+  guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
+- **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
+  entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
+  sin ella. Dos piden el edificio principal de grado 2 o 3.
+- **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
+- **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
+  animales. Al subir queda con la energía llena. Números nuestros.
+- **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
+  cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
+  aro dorado, su retrato encima y más grande con cada nivel.
+- **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
+- Quedan sus hechizos por nivel.
 
 ## 8. Lo que queda
 

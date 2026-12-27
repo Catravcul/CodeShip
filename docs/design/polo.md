@@ -217,6 +217,11 @@ alfombras voladoras puedan salir de un piso a otro». Foto: [referencias/dragon-
 - **Jefe final: el Wendigo**, en su ronda por la banquisa: de hombre, ande o vuele (Berón 2026-12-27); su forma liberada, con el botón naranja (de muestra).
 - **La otra jefa final: la Wendigo** (dos por santuario, un hombre y una mujer; Berón 2026-12-26): de pie en el centro de la ronda del Wendigo, con sus espíritus; enseña su forma liberada si se lo pides. Los dos cambian de forma con el sistema común ([jefes-finales.md](jefes-finales.md) «En el Polo»). En el Mapa, Personajes.
 
+## El Comandante Solar (2026-12-27)
+
+La medusa colosal de luz que hace de sol del santuario, en el agua abierta del centro del estrecho; bajo ella se forman
+las insignias, y sus mini dan vueltas a los edificios-árbol: [comandante-solar.md](comandante-solar.md).
+
 ## La vida del santuario: tareas, duelos y partida (2026-12-26)
 
 Berón: «borra los polos antiguos… sin perder misiones ni lo que usen otros niveles». Lo que solo se jugaba en el glaciar

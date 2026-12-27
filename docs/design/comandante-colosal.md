@@ -27,7 +27,8 @@ base, sumergida entera). Escenario: [sabana-map.md](sabana-map.md).
 ## Las seis protecciones
 
 - Una mayor, bajo el núcleo y dentro de la jaula de raíces, con la insignia que va a nacer; cinco menores entre las
-  raíces, con las siguientes (`domain/gestacion-lago.ts`). Se turnan las seis insignias de la Sabana.
+  raíces, con las siguientes (`domain/gestacion-lago.ts`). Se turnan las seis insignias de la Sabana. El sitio de las
+  protecciones es una `Cuna`: el Polo tiene la suya, bajo el [Comandante Solar](comandante-solar.md).
 - Las etapas, los días y las medidas son las del catálogo de insignias (`modules/insignias`), con su fuente. El reloj es
   **ficción**: cada etapa dura lo mismo en pantalla, y cada 100 s nace una. El tamaño dibujado también: un cigoto a escala
   no se vería. «Mirar» dice la etapa, el día y la medida reales.

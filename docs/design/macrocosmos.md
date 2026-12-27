@@ -244,6 +244,8 @@ Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entre
 de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
 salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejercito.test.ts`).
 
+En el Polo, el comandante es el **Solar**, con las mismas reglas y otro cuerpo ([comandante-solar.md](comandante-solar.md) «En la guerra»).
+
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
 `INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
@@ -372,6 +374,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
+  En la tierra de un bando del Polo es el Comandante Solar ([comandante-solar.md](comandante-solar.md)).
 - **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
   estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.

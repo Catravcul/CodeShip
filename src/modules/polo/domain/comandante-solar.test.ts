@@ -3,7 +3,7 @@ import { arbolesPolo } from "@modules/polo/data/arboles-polo";
 import { CUANTAS, esferaDe, gestaEn, gestaJunto, salidaDe, SUBE_S } from "@modules/sabana/domain/gestacion-lago";
 import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { along, route } from "@modules/sanctuary-one/domain/motion";
-import { altoCampana, CAMPANA, CLARO_SOLAR, CUNA_POLO, FLORES, FONDO, FRESAS, minisEn, POR_EDIFICIO, REACTOR, RONDA_MINI, servidos, SOLAR, TENTACULOS, VIENTRE_MAYOR, VIENTRES_MENORES } from "./comandante-solar";
+import { altoCampana, CAMPANA, CLARO_SOLAR, CUNA_POLO, FLORES, FONDO, FRESAS, HILOS, minisEn, POR_EDIFICIO, REACTOR, RONDA_MINI, servidos, SOLAR, TENTACULOS, VIENTRE_MAYOR, VIENTRES_MENORES } from "./comandante-solar";
 import { abrirClaros, lugar, suelo } from "./hielo";
 
 const AP = arbolesPolo();
@@ -121,6 +121,15 @@ describe("los mini", () => {
         for (const c of AP.cajas) expect(m.x > c.x0 && m.x < c.x1 && m.z > c.z0 && m.z < c.z1, `${c.id} a los ${t} s`).toBe(false);
       });
       antes = ahora;
+    }
+  });
+});
+
+describe("los hilos y las fresas", () => {
+  it("ningún hilo ni tentáculo atraviesa una fresa, y todos nacen de la campana", () => {
+    for (const t of [...TENTACULOS, ...HILOS]) {
+      for (const f of FRESAS) expect(Math.hypot(f.x - t.x, f.z - t.z)).toBeGreaterThan(f.r + t.r);
+      if (t.a !== "mayor") expect(altoCampana(Math.hypot(t.x, t.z)) - t.arriba).toBeLessThan(5);
     }
   });
 });

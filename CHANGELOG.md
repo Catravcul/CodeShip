@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **El Comandante Solar, el sol del Polo** (Berón): una medusa colosal de luz en medio del estrecho, con flores en la cima, campana de arcoíris, reactor negro y fresas a lo largo de los tentáculos, que bajan rectos al mar hasta las burbujas donde se forman las insignias del hielo (se bucea hasta ellas). Sus mini, krill de luz, vuelan alrededor de los edificios. En las guerras sustituye al del Agua en el Polo ([comandante-solar.md](docs/design/comandante-solar.md)).
 - **Guerras: los edificios se levantan y se reparan solos, y reparar cuesta** (Berón): ya no hay constructores en el campo; un edificio gastado se repara cuando lo dejan en paz y paga la parte de su coste que repara. Los Wendigos y el héroe, a su lado, lo aceleran (se les manda tocando el edificio). La trampa de recursos da también todo el conocimiento ([macrocosmos §5.3](docs/design/macrocosmos.md)).
 - **Guerras: el Comandante del Agua es el de su diseño** (Berón): el mismo árbol del mundo abierto, con su tronco de vetas turquesa, sus raíces, ramas, flores y frutos-río, aligerado parte por parte ([guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md)).
 - **Guerras: un punto negro se traga el edificio entero** (Berón): se abre sobre el tejado y el edificio se estira hacia él en hilos que giran, del tejado a la base, hasta desaparecer ([macrocosmos §7.5](docs/design/macrocosmos.md)).

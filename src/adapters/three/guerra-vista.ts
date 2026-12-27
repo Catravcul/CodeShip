@@ -12,6 +12,7 @@ import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
+import { MinisGuerra, comandanteSolar } from "./solar-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
@@ -36,6 +37,9 @@ export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
   principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
   comandante: "🌳", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
 };
+
+/** The picture of a building, as its sanctuary has it. */
+const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandante" ? santuarioGuerra(santuario)?.comandante?.icono : undefined) ?? ICONO_EDIFICIO[tipo] ?? "•";
 
 /** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
 const CAP_GENTE = 480;
@@ -63,6 +67,9 @@ const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const _c = new THREE.Color();
 const Y = new THREE.Vector3(0, 1, 0);
+
+/** The commander of the sanctuary on whose land a key place is, if it is not the Water's. */
+export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.bandos[p.terreno.dueno(x, z)]!.santuario)?.comandante;
 
 /** An instanced mesh filled anew each frame. */
 class Tanda {
@@ -95,7 +102,10 @@ export class GuerraVista {
   private readonly niebla: NieblaVista;
   readonly completos: Completos | undefined;
   private readonly manadas = new Map<string, Tanda>();
+  /** The key places' commanders: of water, and solar on the land of a side that has the Solar one. */
   private readonly comandantes: Tanda;
+  private readonly solaresClave: Tanda;
+  private readonly minis = new MinisGuerra();
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
   readonly listo: Promise<void>;
   /** The plots to choose from while one builds (side's plots; empty: none shown). */
@@ -154,6 +164,8 @@ export class GuerraVista {
     this.escena.fog = new THREE.Fog(this.campo.fondo, 330, 760);
     for (const a of p.fauna.animales) if (!this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
     this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
+    this.solaresClave = this.nueva(new Tanda(encaja(comandanteSolar(), { ancho: COMANDANTE.radioM * 2, alto: COMANDANTE.altoM }), this.mat, p.terreno.puntos.length));
+    this.escena.add(this.minis.mesh);
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
     const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
     sol.position.set(-60, 120, 50);
@@ -191,9 +203,11 @@ export class GuerraVista {
       for (const e of EDIFICIOS) {
         const k = `${s}|${e.id}`;
         const r = radioDe(e.id);
-        this.geo.set(k, encaja(edificioHecho(e.id, s), { ancho: r * (TALLA[e.id] ? TALLA[e.id]!.ancho * 0.7 : 1.96) }));
         const id = sg.modelos[e.id];
         const t = TALLA[e.id] ?? TALLA_EDIFICIO;
+        // (the Solar Commander is made here for good; the rest, until their model arrives)
+        const propio = e.id === "comandante" && !!sg.comandante;
+        this.geo.set(k, encaja(edificioHecho(e.id, s), propio ? { ancho: r * t.ancho, alto: r * t.alto } : { ancho: r * (TALLA[e.id] ? TALLA[e.id]!.ancho * 0.7 : 1.96) }));
         if (id) pedidos.push(ligero(id).then((g) => this.cambia(k, encaja(g, { ancho: r * t.ancho, alto: r * t.alto })), (err: unknown) => console.warn("guerra:", id, err)));
       }
       const esfera = hechizo(`esfera-${sg.esfera}`)!.color;
@@ -313,6 +327,7 @@ export class GuerraVista {
   private emblema(e: Recuerdo): THREE.Sprite {
     const paso = e.paso ?? 1;
     const k = `${e.tipo}|${e.bando}|${paso}`;
+    const icono = iconoDe(e.tipo, this.p.bandos[e.bando]!.santuario);
     let tex = this.texturas.get(k);
     if (!tex) {
       const c = document.createElement("canvas");
@@ -329,7 +344,7 @@ export class GuerraVista {
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillStyle = "#1c241f";
-      g.fillText(ICONO_EDIFICIO[e.tipo] ?? "•", 48, paso > 1 ? 44 : 52);
+      g.fillText(icono, 48, paso > 1 ? 44 : 52);
       // A star for each step it has grown.
       if (paso > 1) {
         g.font = "bold 24px system-ui, sans-serif";
@@ -356,6 +371,7 @@ export class GuerraVista {
     this.niebla.frame(dt);
     const { p } = this;
     const vistos = new Set<number>();
+    const solar = new Set(p.edificios.filter((e) => e.tipo === "comandante" && e.obra >= 1 && santuarioGuerra(p.bandos[e.bando]!.santuario)?.comandante).map((e) => e.bando));
     for (const e of this.sabidos()) {
       vistos.add(e.id);
       const b = p.bandos[e.bando]!;
@@ -370,6 +386,11 @@ export class GuerraVista {
       this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, crece, sube * crece, crece);
       this.erguidos.set(`${e.x}|${e.z}`, { crece, sube });
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
+      // With its side's Solar Commander standing, one of its minis goes round it, giving it light.
+      if (e.obra >= 1 && !e.recuerdo && solar.has(e.bando)) {
+        const grande = e.tipo === "comandante";
+        this.minis.ronda(this.t, e.id, e.x, e.z, r * (grande ? 2.1 : 1.25) + 3, r * (grande ? 2 : 1.1) * crece);
+      }
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
       const alto = r * (TALLA[e.tipo] ?? TALLA_EDIFICIO).alto * crece * Math.max(0.4, sube) + 5;
       let s = this.emblemas.get(e.id);
@@ -396,7 +417,7 @@ export class GuerraVista {
       c.dispose();
       this.catastrofes.delete(id);
     }
-    for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    for (const q of p.terreno.puntos) (this.deSolar(q.x, q.z) ? this.solaresClave : this.comandantes).pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0);
@@ -410,7 +431,13 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.edificios, this.obras, this.gente, this.criaturas, this.heroes, this.manadas]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.solaresClave]) t.acaba();
+    this.minis.acaba();
+  }
+
+  /** Whether a key place stands on the land of a side with the Solar Commander. */
+  private deSolar(x: number, z: number): boolean {
+    return !!comandanteClave(this.p, x, z);
   }
 
   /** The animals, wherever one looks: each group in its habitat or on its way to another; one that gave up a duel, lying down. */
@@ -579,6 +606,7 @@ export class GuerraVista {
     for (const c of this.catastrofes.values()) c.dispose();
     for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
     this.agujeros.dispose();
+    this.minis.dispose();
     this.niebla.dispose();
   }
 

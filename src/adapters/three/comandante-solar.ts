@@ -103,7 +103,8 @@ const TENTACULO_F = /* glsl */ `
   c = mix(c, vec3(1.0, 0.89, 0.58), 0.75 * pulso);
   // Where it meets the sea it burns gold.
   c = mix(c, vec3(1.0, 0.93, 0.68), 0.9 * exp(-abs(y) * 0.28));
-  a = vParte.x > 0.5 ? 0.96 : 0.8;`;
+  // (it melts into the bell where it is born)
+  a = (vParte.x > 0.5 ? 0.96 : 0.8) * smoothstep(0.0, 7.0, vUv.x);`;
 /** «En vertical recta»: they only just give, and not at all at their two ends. */
 const TENTACULO_V = /* glsl */ `
   float alto = uv.y;
@@ -204,7 +205,7 @@ export class ComandanteSolar {
       fresas.setMatrixAt(i, _m.compose(_v.set(f.x, f.y, f.z), _q, _s.set(f.r, f.r, f.r)));
       halos.setMatrixAt(i, _m.makeScale(f.r * 4.4, f.r * 4.4, f.r * 4.4).setPosition(f.x, f.y, f.z));
     });
-    FLORES.forEach((f, i) => halos.setMatrixAt(FRESAS.length + i, _m.makeScale(f.r * 2.6, f.r * 2.6, f.r * 2.6).setPosition(f.x, f.y + f.r * 0.4, f.z)));
+    FLORES.forEach((f, i) => halos.setMatrixAt(FRESAS.length + i, _m.makeScale(f.r * 2.6, f.r * 3.8, f.r * 2.6).setPosition(f.x, f.y + f.r * 0.4, f.z)));
     // (and the white fire of their hearts)
     FLORES.forEach((f, i) => halos.setMatrixAt(FRESAS.length + FLORES.length + i, _m.makeScale(f.r * 1.3, f.r * 1.3, f.r * 1.3).setPosition(f.x, f.y + f.r * 0.32, f.z)));
     // The sun it is: its glow about the whole bell.

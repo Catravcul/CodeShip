@@ -1,5 +1,7 @@
 import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+import { edificio, type Edificio } from "./ejercito";
 import type { Esfera } from "./hechizos";
+import { actividad, type Actividad } from "./heroes";
 
 /**
  * WHAT EACH SANCTUARY BRINGS TO A WAR (docs/design/macrocosmos.md §7, the canon's D-C4 «cada santuario con su propio
@@ -13,6 +15,11 @@ export interface SantuarioGuerra {
   readonly esfera: Esfera;
   /** Building of the army (`EDIFICIOS` id) → its light model (public/modelos/guerra/<id>.glb.gz). */
   readonly modelos: Readonly<Record<string, string>>;
+  /**
+   * Its own colossal commander, where it is not BIO-001's of Water (`EDIFICIOS` «comandante»: the same rules, another
+   * body); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
+   */
+  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -115,7 +122,14 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "polo-dragon",
     nombre: "El Polo del dragón",
     esfera: "agua",
-    modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos", comandante: "bio-001" },
+    modelos: { principal: "polo-servicios", residencias: "polo-ciencias", taller: "polo-produccion", gimnasio: "polo-entrenamiento", campos: "polo-campos" },
+    // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).
+    comandante: {
+      nombre: "Comandante Solar",
+      icono: "🪼",
+      da: "La medusa colosal, el sol del santuario: derrite hielo y da agua, se defiende sola, sus mini alumbran tus edificios y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante Solar", hace: "Bucea hasta las burbujas y coopera con la medusa" },
+    },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignias: insigniasDe("polo-dragon"),
     // The pole's «Dónde vive cada animal» and «una familia por animal, en su hogar» (docs/design/polo.md).
@@ -165,5 +179,17 @@ export const guardianesDe = (s: SantuarioGuerra): readonly { readonly nombre: st
 export const CATASTROFE = 1;
 
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
+/** A building as a sanctuary has it: the same rules for all, its commander's own name and words. */
+export function edificioDe(id: string, escenario: string): Edificio | undefined {
+  const e = edificio(id);
+  const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
+  return e && c ? { ...e, nombre: c.nombre, da: c.da } : e;
+}
+/** What the hero trains at, as their sanctuary has it. */
+export function actividadDe(id: string, escenario: string): Actividad | undefined {
+  const a = actividad(id);
+  const c = a?.id === "simbiosis" ? santuarioGuerra(escenario)?.comandante : undefined;
+  return a && c ? { ...a, ...c.simbiosis } : a;
+}
 /** Level 5 plays only when every sanctuary in the war has its final boss. */
 export const conJefes = (escenarios: readonly string[]): boolean => escenarios.every((e) => !!santuarioGuerra(e)?.jefes?.length);

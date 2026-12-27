@@ -10,7 +10,9 @@ const r = new THREE.WebGLRenderer({ canvas: c, antialias: true, preserveDrawingB
 const colosal = new ComandanteSolar();
 colosal.root.position.set(-SOLAR.x, 0, -SOLAR.z);
 const uT = { value: 0 };
-const mini = new THREE.InstancedMesh(krill(), materialKrill(uT), 1);
+const uno = krill();
+uno.setAttribute("aFase", new THREE.InstancedBufferAttribute(new Float32Array(1), 1));
+const mini = new THREE.InstancedMesh(uno, materialKrill(uT), 1);
 mini.setMatrixAt(0, new THREE.Matrix4());
 mini.frustumCulled = false;
 

@@ -32,7 +32,7 @@ const PINTA = /* glsl */ `
     c = mix(vec3(0.76, 0.77, 0.90), iris, 0.15 + 0.85 * llama);
     a = 0.16 + 0.60 * llama + 0.35 * borde + 0.2 * dorso;
     // The white line where each ring ends, and round its outline.
-    blanco = smoothstep(vParte.y < 0.5 ? 0.975 : 0.93, vParte.y < 0.5 ? 0.99 : 0.975, vUv.y) + 0.95 * smoothstep(0.42, 0.8, borde);
+    blanco = (vParte.y < 7.5 ? smoothstep(vParte.y < 0.5 ? 0.975 : 0.93, vParte.y < 0.5 ? 0.99 : 0.975, vUv.y) : 0.0) + 0.95 * smoothstep(0.42, 0.8, borde);
     // Its belly, gold.
     float vientre = smoothstep(0.35, 0.95, -cos(vUv.x * 6.2832));
     c = mix(c, vec3(1.0, 0.80, 0.42), 0.75 * vientre);
@@ -64,22 +64,32 @@ const PINTA = /* glsl */ `
     blanco = smoothstep(0.70, 0.92, orilla) + smoothstep(0.955, 0.985, vUv.y);
     a = 0.35 + 0.45 * smoothstep(0.25, 0.7, ruidoL(vP * 14.0));
   }
-  c = mix(c, vec3(1.0, 0.99, 0.96), clamp(blanco, 0.0, 1.0) * 0.9);
+  c = mix(c, vec3(1.0, 0.985, 0.92), clamp(blanco, 0.0, 1.0) * 0.9);
   a = max(a, clamp(blanco, 0.0, 1.0));`;
 
-export const materialKrill = (uT: THREE.IUniform<number>): THREE.ShaderMaterial => materialLuz({ uT, mueve: NADA, pinta: PINTA, corazon: CORAZON_KRILL, transparente: true, escribe: true });
+/** Each instance's own turn, for what moves about (`materialLuz` `fase`). */
+const conFase = (g: THREE.BufferGeometry, n: number): THREE.InstancedBufferAttribute => {
+  const f = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  for (let i = 0; i < n; i++) f.setX(i, (i * 0.618) % 1);
+  g.setAttribute("aFase", f);
+  return f;
+};
+/** Its material: its geometry needs `aFase`, each one's turn (0 … 1). */
+export const materialKrill = (uT: THREE.IUniform<number>): THREE.ShaderMaterial => materialLuz({ uT, mueve: NADA, pinta: PINTA, corazon: CORAZON_KRILL, fase: true, transparente: true, escribe: true });
 
 /** A soft round light, facing the camera (instanced: its size is its matrix's). */
-export function destello(uT: THREE.IUniform<number>, cuantos: number, color: string, fuerza: number): THREE.InstancedMesh {
+export function destello(uT: THREE.IUniform<number>, cuantos: number, color: string, fuerza: number, fase = false): THREE.InstancedMesh {
   const m = materialLuz({
     uT,
+    fase,
     parte: false,
     transparente: true,
     suma: true,
     pinta: `float r = length(vUv - 0.5) * 2.0; float g = max(0.0, 1.0 - r); c = ${color}; a = ${fuerza.toFixed(3)} * g * g * (0.9 + 0.1 * sin(uT * 2.0 + vI * 30.0));`,
   });
-  // (turned to the camera whatever its instance's turn)
-  m.vertexShader = m.vertexShader.replace("vec4 mvPosition = modelViewMatrix * q;", "vec4 mvPosition = modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0); mvPosition.xy += position.xy * length(instanceMatrix[0].xyz);");
+  // (turned to the camera whatever its instance's turn; what its height has over its width brings it that much nearer,
+  // on the same line of sight, so that what it lights does not cut it)
+  m.vertexShader = m.vertexShader.replace("vec4 mvPosition = modelViewMatrix * q;", "vec4 mvPosition = modelViewMatrix * vec4(instanceMatrix[3].xyz, 1.0); float ancho = length(instanceMatrix[0].xyz); mvPosition.xy += position.xy * ancho; mvPosition.xyz *= 1.0 - min(0.9, max(0.0, length(instanceMatrix[1].xyz) - ancho - 0.001) / length(mvPosition.xyz));");
   const i = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), m, cuantos);
   i.frustumCulled = false;
   i.renderOrder = 6;
@@ -103,6 +113,7 @@ export class MinisSolares {
   /** Near, whole; from afar, a light one (`CERCA_M`). */
   private readonly cuerpos: THREE.InstancedMesh;
   private readonly lejos: THREE.InstancedMesh;
+  private readonly fases: readonly [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
   private readonly halos: THREE.InstancedMesh;
   private readonly chispas: THREE.InstancedMesh;
 
@@ -115,12 +126,15 @@ export class MinisSolares {
     const m = materialKrill(uT);
     this.cuerpos = new THREE.InstancedMesh(krill(), m, n);
     this.lejos = new THREE.InstancedMesh(krill(false), m, n);
+    this.fases = [this.cuerpos, this.lejos].map((c) => conFase(c.geometry, n)) as [THREE.InstancedBufferAttribute, THREE.InstancedBufferAttribute];
     for (const c of [this.cuerpos, this.lejos]) {
       c.frustumCulled = false;
       c.renderOrder = 5;
     }
-    this.halos = destello(uT, n, "vec3(1.0, 0.80, 0.45)", 0.5);
-    this.chispas = destello(uT, n * CHISPAS, "vec3(1.0, 0.86, 0.5)", 1);
+    this.halos = destello(uT, n, "vec3(1.0, 0.80, 0.45)", 0.5, true);
+    this.chispas = destello(uT, n * CHISPAS, "vec3(1.0, 0.86, 0.5)", 1, true);
+    conFase(this.halos.geometry, n);
+    conFase(this.chispas.geometry, n * CHISPAS);
     this.root.add(this.cuerpos, this.lejos, this.halos, this.chispas);
   }
 
@@ -131,7 +145,9 @@ export class MinisSolares {
     this.ahora.forEach((a, i) => {
       _q.setFromEuler(_e.set(-a.pitch, a.yaw, 0, "YXZ"));
       const k = Math.max(0.001, a.k) * MINI_M;
-      const cual = Math.hypot(a.x - cam.x, a.y - cam.y, a.z - cam.z) < CERCA_M ? this.cuerpos : this.lejos;
+      const cerca = Math.hypot(a.x - cam.x, a.y - cam.y, a.z - cam.z) < CERCA_M;
+      const cual = cerca ? this.cuerpos : this.lejos;
+      this.fases[cerca ? 0 : 1].setX(cual.count, (i * 0.618) % 1);
       cual.setMatrixAt(cual.count++, _m.compose(_v.set(a.x, a.y, a.z), _q, _s.set(k, k, k)));
       this.halos.setMatrixAt(i, _m.makeScale(k * 1.5, k * 1.5, k * 1.5).setPosition(a.x, a.y, a.z));
       // Its light, in sparks that go in to the trunk of its tree, sinking a little.
@@ -145,5 +161,6 @@ export class MinisSolares {
       }
     });
     for (const m of [this.cuerpos, this.lejos, this.halos, this.chispas]) m.instanceMatrix.needsUpdate = true;
+    for (const f of this.fases) f.needsUpdate = true;
   }
 }

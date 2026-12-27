@@ -637,7 +637,7 @@ export function crearPolo(o: {
         const a = CUNA_POLO.salida[1]!;
         const q = Math.hypot(a[0], a[2]);
         const yaw = Math.atan2(a[0], a[2]);
-        paseo.poner(SOLAR.x + (a[0] / q) * 21, SOLAR.z + (a[2] / q) * 21, yaw);
+        paseo.poner(SOLAR.x + (a[0] / q) * 31, SOLAR.z + (a[2] / q) * 31, yaw);
         paseo.sumergir(VIENTRE_MAYOR.y);
         paseo.pitch = 0.05;
         antes = { x: paseo.x, z: paseo.z };

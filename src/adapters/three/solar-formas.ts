@@ -96,15 +96,19 @@ export function falda(nu = 384, nv = 16): THREE.BufferGeometry {
 /** A petal: its middle line rises `sube` and curls in at its end; `f` its length, `w` half its width. Its foot at the middle. */
 function petalo(a: number, f: number, w: number, sube: number, curva: number, nu: number, nv: number, parte: number = PARTE.petalo): THREE.BufferGeometry {
   // The way of its middle line, from its foot out: turning up as it goes.
-  const paso = f / nv;
+  const N = 60;
+  const paso = f / N;
   const linea = [[0.05, 0]];
-  for (let j = 0; j < nv; j++) {
-    const g = sube + curva * (j / nv) ** 1.4;
+  for (let j = 0; j < N; j++) {
+    const g = sube + curva * (j / N) ** 1.4;
     linea.push([linea[j]![0]! + Math.cos(g) * paso, linea[j]![1]! + Math.sin(g) * paso]);
   }
   const [sa, ca] = [Math.sin(a), Math.cos(a)];
-  return lamina(nu, nv, parte, (u, v) => {
-    const j = Math.round(v * nv);
+  // (its rows closer together towards its tip, where it turns round)
+  const fila = (v0: number): number => 1 - (1 - v0) ** 1.8;
+  const h = lamina(nu, nv, parte, (u, v0) => {
+    const v = fila(v0);
+    const j = Math.round(v * N);
     const s = u * 2 - 1;
     // Widest past its half, and its tip round with a point.
     const ancho = w * (0.28 + 0.72 * Math.sin(Math.min(1, v * 1.08) * Math.PI * 0.62) ** 0.9) * Math.sqrt(Math.max(0.0004, 1 - Math.max(0, (v - 0.55) / 0.45) ** 2.6));
@@ -116,10 +120,13 @@ function petalo(a: number, f: number, w: number, sube: number, curva: number, nu
     const lado = s * ancho;
     return [sa * r + ca * lado, y + Math.cos(g) * copa, ca * r - sa * lado];
   });
+  const uv = h.attributes.uv as THREE.BufferAttribute;
+  for (let k = 0; k < uv.count; k++) uv.setY(k, fila(uv.getY(k)));
+  return h;
 }
 /** A great flower of light, a lotus one unit of radius: three rounds of petals, its crown of golden threads and its small leaves under it. */
 export function flor(fina = true): THREE.BufferGeometry {
-  const [nu, nv] = fina ? [8, 12] : [2, 3];
+  const [nu, nv] = fina ? [10, 17] : [2, 3];
   const l: THREE.BufferGeometry[] = [];
   const ronda = (n: number, giro: number, f: number, w: number, sube: number, curva: number) => {
     for (let i = 0; i < n; i++) l.push(petalo(((i + giro) / n) * TAU, f * (1 - 0.05 * (i % 2)), w, sube + 0.05 * (i % 2), curva, nu, nv));
@@ -134,7 +141,7 @@ export function flor(fina = true): THREE.BufferGeometry {
     const q = 0.05 + 0.22 * Math.sqrt(i / nE);
     const alto = 0.8 - 0.26 * (i / nE) + 0.05 * Math.sin(i * 5);
     const c = new THREE.QuadraticBezierCurve3(V(Math.sin(a) * q * 0.5, 0.03, Math.cos(a) * q * 0.5), V(Math.sin(a) * q, alto * 0.6, Math.cos(a) * q), V(Math.sin(a) * q * 1.35, alto, Math.cos(a) * q * 1.35));
-    l.push(tubo(c, fina ? 5 : 1, fina ? 5 : 3, (v) => (fina ? (v > 0.85 ? 0.021 : 0.0055) : 0.022), PARTE.estambre));
+    l.push(tubo(c, fina ? 14 : 1, fina ? 6 : 3, (v) => (fina ? 0.0055 + 0.019 * Math.sqrt(Math.max(0, 1 - ((v - 0.93) / 0.07) ** 2)) - 0.005 * suave(0.98, 1, v) : 0.022), PARTE.estambre));
   }
   const g = marca(new THREE.SphereGeometry(0.13, fina ? 16 : 6, fina ? 10 : 4).scale(1, 0.75, 1).translate(0, 0.07, 0), PARTE.corazon);
   l.push(g);
@@ -219,11 +226,11 @@ export function tentaculos(l: readonly Tentaculo[], lados = 8, paso = 3): THREE.
         const a = u * TAU;
         const y = t.arriba - alto * v;
         // Wider where it is born from the bell, fine at its end if it hangs loose.
-        const r = t.r * (1 + 1.6 * Math.exp(-(t.arriba - y) / 4)) * (t.a === "suelto" ? 1 - 0.8 * suave(0.7, 1, v) : 1);
+        const r = t.r * (1 + 1.1 * Math.exp(-(t.arriba - y) / 4)) * (t.a === "suelto" ? 1 - 0.8 * suave(0.7, 1, v) : 1);
         return [t.x + Math.sin(a) * r, y, t.z + Math.cos(a) * r];
       }, i * 1.7);
       const uv = g.attributes.uv as THREE.BufferAttribute;
-      for (let k = 0; k < uv.count; k++) uv.setY(k, t.arriba - alto * uv.getY(k));
+      for (let k = 0; k < uv.count; k++) uv.setXY(k, alto * uv.getY(k), t.arriba - alto * uv.getY(k));
       return g;
     }),
   );
@@ -319,20 +326,20 @@ export function krill(fina = true): THREE.BufferGeometry {
       }, 7),
     );
   };
-  hoja(0, 0.2, 0.034, 0.3);
+  hoja(0, 0.23, 0.042, 0.3);
   for (const s of [1, -1]) {
-    hoja(s * 0.3, 0.25, 0.042, 0.02);
-    hoja(s * 0.56, 0.24, 0.044, 0.62);
+    hoja(s * 0.3, 0.29, 0.053, 0.02);
+    hoja(s * 0.58, 0.28, 0.056, 0.62);
   }
   // Its legs: seven pairs, each with its knee, reaching down and back.
   for (let i = 0; i < 7; i++)
     for (const s of [1, -1]) {
       const z0 = 0.262 - i * 0.047;
       const cadera = V(s * 0.03, -0.072, z0);
-      const abre = 0.092 + 0.014 * Math.sin(i * 1.3);
-      const rodilla = V(s * abre, -0.142, z0 + 0.052 - i * 0.02);
-      const pie = V(s * (abre + 0.045), -0.3 + 0.01 * Math.abs(i - 3), z0 + 0.07 - i * 0.043);
-      const c = new THREE.CatmullRomCurve3([cadera, rodilla, rodilla.clone().lerp(pie, 0.5).add(V(s * 0.022, 0, 0.006)), pie]);
+      const abre = 0.118 + 0.014 * Math.sin(i * 1.3);
+      const rodilla = V(s * abre, -0.128, z0 + 0.052 - i * 0.02);
+      const pie = V(s * (abre + 0.05), -0.3 + 0.01 * Math.abs(i - 3), z0 + 0.07 - i * 0.043);
+      const c = new THREE.CatmullRomCurve3([cadera, rodilla, rodilla.clone().lerp(pie, 0.5).add(V(s * 0.03, 0.006, 0.006)), pie]);
       l.push(tubo(c, fina ? 26 : 2, fina ? 8 : 3, (v) => (fina ? 1 : 1.5) * (0.0008 + 0.0145 * (1 - v) ** 0.62 + 0.0035 * Math.exp(-(((v - 0.33) / 0.05) ** 2)) - 0.004 * Math.exp(-(((v - 0.42) / 0.05) ** 2))), PARTE.pata, i + (s > 0 ? 0 : 0.5)));
     }
   // Its swimmerets, under its rings.

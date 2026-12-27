@@ -8,7 +8,9 @@ import { STAFF } from "@modules/sanctuary-one/data/site";
 import { lookOf, DOMENICA_LOOK } from "@modules/sanctuary-one/data/looks";
 import { POSES, type CubeFigure, type PoseAngles } from "./interior/figure";
 import { gesture, motion, STEP_SECONDS } from "./interior/step-show";
+import { JEFES } from "@modules/jefes/data/jefes";
 import { modeloDePersona, type PersonaModelada } from "./persona-modelo";
+import { CUERPO_EL, CUERPO_ELLA, type CuerpoWendigo } from "./wendigo";
 
 /**
  * EL CATÁLOGO DE HUMANOS (Berón 2026-12-23: «puedes agregar otro catálogo de humanos como el que tenemos de animales, así
@@ -32,22 +34,33 @@ export interface PersonaCatalogo {
   /** Su modelo de Blender (public/modelos/personas/<id>.glb), si lo tiene. */
   readonly modelo?: PersonaModelada;
   readonly altura: number;
+  /**
+   * A final boss's freed form that is no person on the game's skeleton but a beast with its own bones
+   * (adapters/three/wendigo.ts): whose body it is. It stands as in its sanctuary, with neither clothes nor a person's
+   * animations.
+   */
+  readonly bestia?: CuerpoWendigo;
 }
+
+/** How tall a final boss stands freed (modules/jefes/data/jefes.ts). */
+const altoLiberado = (id: string): number => JEFES.find((j) => j.id === id)!.alto.liberada;
 
 /** Los nombres del juego que se leen de otro modo (el GameObject de Tote en Cold Sanctuary; Julian es «Yulito» para Berón). */
 const ROTULO: Readonly<Record<string, string>> = { JefeConstruccion: "Tote (jefe de construcción)", Julian: "Julian (Yulito)" };
 
-/** Doménica primero, luego el personal del santuario 1 por orden alfabético, y los dos Wendigos en su forma humana. */
 /** Doménica primero, luego el personal del santuario 1 por orden alfabético, y los jefes finales. */
 export const PERSONAS_CATALOGO: readonly PersonaCatalogo[] = [
   { nombre: "Doménica", rotulo: "Doménica", modelo: modeloDePersona("Doménica"), altura: DOMENICA_LOOK.height },
   ...[...STAFF]
     .sort((a, b) => (ROTULO[a] ?? a).localeCompare(ROTULO[b] ?? b, "es"))
     .map((n) => ({ nombre: n, rotulo: ROTULO[n] ?? n, modelo: modeloDePersona(n), altura: lookOf(n).height })),
-  // The pole's guardian as a man (his sheet, Berón 2026-12-26); freed, he is in the animals' catalogue.
+  // The pole's guardian as a man (his sheet, Berón 2026-12-26), and freed: a beast of bone (Berón 2026-12-27: «en el
+  // catálogo de humanos debes agregar sus formas liberadas, ahora mismo puedo ver de los sabana»).
   { nombre: "Wendigo", rotulo: "El Wendigo (forma humana)", modelo: modeloDePersona("Wendigo"), altura: lookOf("Wendigo").height },
+  { nombre: "Wendigo libre", rotulo: "El Wendigo (forma liberada)", altura: altoLiberado("wendigo"), bestia: CUERPO_EL },
   // The pole's other final boss (Berón 2026-12-26: «en cada santuario tendremos 2 jefes-finales, un hombre y una mujer»), from her sheet.
   { nombre: "Wendigo mujer", rotulo: "La Wendigo (forma humana)", modelo: modeloDePersona("Wendigo mujer"), altura: lookOf("Wendigo mujer").height },
+  { nombre: "Wendigo mujer libre", rotulo: "La Wendigo (forma liberada)", altura: altoLiberado("wendigo-mujer"), bestia: CUERPO_ELLA },
   // The Savannah's two final bosses, in both their forms.
   ...([["Sabana mujer", "Sabana, la jefa final (forma humana)"], ["Sabana mujer libre", "Sabana, la jefa final (forma liberada)"], ["Sabana hombre", "Sabana, el jefe final (forma humana)"], ["Sabana hombre libre", "Sabana, el jefe final (forma liberada)"]] as const).map(
     ([nombre, rotulo]) => ({ nombre, rotulo, modelo: modeloDePersona(nombre), altura: lookOf(nombre).height }),

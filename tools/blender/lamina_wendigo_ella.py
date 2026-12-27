@@ -33,6 +33,7 @@ HUESO, CUERO, ORO = W.HUESO, W.CUERO, W.ORO
 ASTA = (0x0d0907, 0x3a3029, 0x8c7f70)                                  # her antlers: weathered, pale only where the light catches
 PIEL = (0x0b090c, 0x211c20, 0x4a4046)                                  # hide, almost black
 LUZ = 0xb9d2f2                                                         # what is painted on her skin
+ESPINAZO_FUERA = .050                                                  # how far off her skin her spine of bone is worn (over her hair)
 CY = -.050                                                             # the trunk's axis (the base woman stands a little forward)
 LADO = {1: "Left", -1: "Right"}
 
@@ -590,6 +591,35 @@ def garras(P, body, B):
                 P.pon(W.llevar(W.talla(E.barrido([p + (0, 0, .010), p + (0, 0, -.010), p + (-.004 * s, 0, -.026)], [.0048, .0040, .0008]), .0014, 90, (0x050406, 0x17141a, 0x3a3440), radio=.006)), H_)
 
 
+def espinazo(P, T, bv, pelo):
+    """As the man's (Berón 2026-12-27: «a la wendigo polar le debes agregar la columna de hueso y cola en su forma
+    humana»): a spine of bone worn down her back, over her hair, that goes on as a tail to her shins, a little to her left
+    (his, to his right). Smaller than his, as she is slimmer."""
+    ver = [W.talla(E.rugosa(E.vertebra(a), .012, 9, k), .026, 450, HUESO, f=6, semilla=k, radio=.13) for k, a in enumerate((.9, 1.05, 1.2))]
+    y0 = pega(bv, (0, .5, 1.00), 0)[0][1] + ESPINAZO_FUERA               # behind her hips, clear of the strips of her skirt
+    hebras = R.bvh_of(pelo)
+
+    def sobre(p):                                                      # p, or behind it where her hair lies over it (the outermost lock in a hand's width)
+        y = [h[0][1] for b in hebras for x in np.linspace(-.04, .04, 9) for h in [b.ray_cast(Vector((p[0] + x, .6, p[2])), Vector((0, -1, 0)))] if h[0] is not None]
+        return np.array((p[0], max([p[1]] + [q + .022 for q in y]), p[2]))
+    c = [sobre(pega(bv, (0, .5, 1.50), ESPINAZO_FUERA)[0])] + [sobre(T.en(math.pi, z, ESPINAZO_FUERA, CY)[0]) for z in (1.44, 1.36, 1.27, 1.18, 1.09)] + \
+        [(x, y0 + y, z) for x, y, z in ((0, 0, 1.00), (.002, .030, .92), (.006, .065, .82), (.024, .105, .70), (.062, .150, .57), (.110, .185, .44), (.140, .205, .33))]
+    C, s = E.curva(c, 240)
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+    x, k = 0.0, 0
+    while x < d[-1] - .02:
+        u = x / d[-1]
+        e = .88 * np.interp(u, (0, .12, .30, .52, .75, 1), (.056, .068, .078, .088, .072, .030))
+        i = int(np.searchsorted(d, x + e * .5).clip(1, 238))
+        p = C[i]
+        w = P.piel(p) if p[2] > .98 else P.fijo(Hips=1)
+        P.pon(W.llevar(ver[k % 3], p, E.eje(C[i - 1] - C[i + 1], (1, 0, 0)), e * 1.10 * (1 + .10 * math.sin(k * 2.3))), w)
+        x += e * .98
+        k += 1
+    P.pon(W.llevar(W.talla(W.garra(1, .2), .03, 180, HUESO, radio=.1), C[-1], E.eje((-.3, -.4, 1)), .065), P.fijo(Hips=1))
+    print("ESPINAZO", k, "vertebras; atras de la cadera", round(y0, 3), flush=True)
+
+
 def ella():
     """The whole figure on the game's skeleton. Needs persona_realista's base bundle open."""
     import persona_realista as Q
@@ -613,7 +643,7 @@ def ella():
                 g.add([int(i)], float(w[i]), "REPLACE")
     sin = os.environ.get("WENDIGO_SIN", "").split(",")                 # to look at one part sooner: the pieces to leave out
     S = R.Skull()
-    for f, a in ((corona, (P, S, B, r)), (collar, (P, T, bv, B, r)), (corpino, (P, T, bv, B, r)), (hombreras, (P, bv, B, r)), (brazales, (P, bv, B, r)), (cadera, (P, T, bv, B, r)), (polainas, (P, bv, B, r)), (garras, (P, body, B)), (huesos_del_pelo, (P, B, r))):
+    for f, a in ((corona, (P, S, B, r)), (collar, (P, T, bv, B, r)), (corpino, (P, T, bv, B, r)), (hombreras, (P, bv, B, r)), (brazales, (P, bv, B, r)), (cadera, (P, T, bv, B, r)), (polainas, (P, bv, B, r)), (garras, (P, body, B)), (huesos_del_pelo, (P, B, r)), (espinazo, (P, T, bv, pelo))):
         if f.__name__ not in sin:
             f(*a)
     print("TRI por parte", P.cuenta)

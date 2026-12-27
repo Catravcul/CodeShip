@@ -4,6 +4,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **La Wendigo del Polo, forma humana**: lleva la columna de hueso por la espalda, por encima de la melena, y sigue como cola hasta las espinillas, como él.
+- **Catálogo de humanos**: salen también las formas liberadas de los dos Wendigos del Polo (las bestias de hueso), de pie como en su santuario.
 - **La Wendigo liberada, vuelta 8 de la bestia**: la pierna es gruesa hasta el pie, con el hueso largo del pie vestido de púas y tiras como la espinilla.
 - **La Wendigo liberada, vuelta 7 de la bestia**: el cráneo es más grande y ancho y las astas se abren menos, con las proporciones medidas en su lámina.
 - **La Wendigo liberada, vuelta 6 de la bestia**: espinillas oscuras con grebas de púas hasta el tobillo y un corpiño de costillas que deja el vientre oscuro a la vista.

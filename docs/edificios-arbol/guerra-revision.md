@@ -13,6 +13,9 @@ edificio. Las vistas de cada lámina (su celda, el giro y la altura de la cámar
 
 ## Vueltas y lo que aún difiere
 
+**A propósito**: los de la Sabana van sobre troncos más largos que en su lámina (`ELEVA`; [macrocosmos.md](../design/macrocosmos.md) §5.2b).
+Para compararlos con ella, hazlos antes sin esa tabla.
+
 Lo que no puede igualarse: las láminas son pintura con miles de hojas, corteza y brillo; el modelo va en color por vértice,
 sin texturas ni transparencia, para dibujar muchos a la vez. Se igualan silueta, alturas, piezas y colores.
 

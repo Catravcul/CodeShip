@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: todos los edificios, a la misma medida** (Berón): 20 m de alto y hasta 19 de ancho en todos los santuarios; el maestro y el comandante colosal, 26 y 28. Los de la Sabana suben sobre troncos más largos hasta la altura de los del Polo, y los comandantes ya no tapan a sus vecinos ([macrocosmos.md](docs/design/macrocosmos.md) §5.2b).
 - **Los dos Wendigos de las Nubes, en el mundo abierto del reino** (Berón): junto a donde llega Doménica, en la cima de Ciencias, con sus animales fantasma, su forma liberada con el botón naranja y su «Ir» en «Personajes» ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Los Wendigos del reino de las nubes, provisionales** (Berón): un hombre y una mujer de las altas montañas, con alas, patas de ave y nubes, y su forma liberada, bestias aladas. El santuario de aire tiene ya nivel 5 en las guerras, con cinco hechizos nuevos. En Catálogos, Guardianes, todos los Wendigos salen con sus animales fantasma ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Guerras, el Wendigo del Polo de lejos**: su modelo ligero es ya su bestia de la lámina, con las patas dobladas y los pies en el suelo (antes, el Wendigo antiguo con las patas rectas).

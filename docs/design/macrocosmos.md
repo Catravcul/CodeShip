@@ -294,7 +294,27 @@ la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola
 Cada edificio (menos el maestro, que crece por sus grados) se amplía dos veces: **Mejorado** (grado 2, cuesta lo que el
 edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción, de
 población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
-crece un 12 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
+crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
+
+### 5.2b Las medidas, iguales para todos los santuarios (Berón 2026-12-27)
+
+> «cada edificio se deben revisar en medidas de creación, lo ideal es que no exista tanta diferencias notoria entre
+> edificios ni el área que ocupan… los comandantes ocupan mucho espacio y se pierde integridad… parece que los de hielo
+> son mucho más altos… para rts se tendrían que elevar [los de la sabana] para que sean más altos y así igualarlos».
+
+| Edificio | Alto | Ancho, como mucho | Suelo que ocupa (radio) |
+|---|---|---|---|
+| Todos | 20 m | 19 m | 9,5 m |
+| Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
+| Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
+
+- `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
+  deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
+- Un modelo bajo para su ancho se **eleva**: los seis de la Sabana, sobre troncos más largos que en su lámina (`ELEVA` en
+  `tools/blender/rts_edificios.py`; lo colgado conserva su largo). Los hechos por código se suben solos a un gran tronco
+  (`alzado`).
+- Antes: la Sabana medía de 10 a 15 m y el Polo de 16 a 24; el colosal ocupaba 43 m de ancho y tapaba a sus vecinos.
+- Lo vigila `guerra-medidas.test.ts`: 10 % de margen en el alto, y al menos 0,7 del ancho. Los números son nuestros.
 
 ### 5.3 Construir y reparar (Berón 2026-12-27 12:11)
 
@@ -395,7 +415,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   mapa es igual girado para cada bando, y siempre el mismo para un número de bandos. El guardián (nivel 4) vuela por encima.
 - **Andar**: un campo de distancias por destino, compartido por toda la tropa (`Terreno.campoA`), y tramos rectos entre recodos.
 - **Puntos clave**: uno en el centro, uno cerca de cada base y uno entre cada dos vecinas (5 con dos bandos, 17 con ocho).
-  En cada uno, un **mini comandante del agua** (20 m de radio y 48 de alto; el principal, 17 y 30) con 6 solares, de quien
+  En cada uno, un **mini comandante del agua** (15 m de radio y 40 de alto; el principal, 14 y 26) con 6 solares, de quien
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.

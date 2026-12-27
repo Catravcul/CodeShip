@@ -2,9 +2,11 @@ import * as THREE from "three";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { FaunaCampo } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { CatastrofeVista } from "./catastrofe-guerra";
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
@@ -90,6 +92,8 @@ export class GuerraVista {
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
+  /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
+  private readonly catastrofes = new Map<number, CatastrofeVista>();
   private readonly discos: Tanda;
   private readonly elegidos: Tanda;
   private readonly barras: Tanda;
@@ -308,7 +312,12 @@ export class GuerraVista {
       s.material.dispose();
       this.emblemas.delete(id);
     }
-    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id));
+    for (const c of this.catastrofes.values()) c.root.visible = false;
+    for (const u of p.unidades) if (u.descansa === 0 && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
+    for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
+      c.dispose();
+      this.catastrofes.delete(id);
+    }
     for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
     this.animales(dt);
     if (this.solares.length) {
@@ -341,7 +350,18 @@ export class GuerraVista {
     this.barras.pon(x - (ancho * (1 - k)) / 2, y, z + 0.12, 0, ancho * k, 0.8, 1, _c.set(color ?? (k > 0.6 ? 0x6ee06a : k > 0.3 ? 0xffc23a : 0xff5a46)));
   }
 
-  private alguien(u: UnidadGuerra, elegida: boolean): void {
+  /** The guardian that changes shape: a giant that walks, or its storm. */
+  private catastrofe(u: UnidadGuerra, santuario: string, dt: number): void {
+    let c = this.catastrofes.get(u.id);
+    if (!c) {
+      this.catastrofes.set(u.id, (c = new CatastrofeVista(santuarioGuerra(santuario)!.catastrofe.modelo, this.mat)));
+      this.escena.add(c.root);
+    }
+    c.root.visible = true;
+    c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
+  }
+
+  private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
     const r = [0, 1.1, 1.7, 3.4, 6, 3.6][u.nivel]!;
@@ -350,7 +370,10 @@ export class GuerraVista {
     const lanza = u.proximo - this.p.tiempo > 0.75;
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
-    if (u.nivel === 1) {
+    if (u.forma) {
+      this.catastrofe(u, s, dt);
+      alto = 24;
+    } else if (u.nivel === 1) {
       const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
       const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y, u.z, u.yaw, 1);
@@ -411,6 +434,7 @@ export class GuerraVista {
   }
 
   dispose(): void {
+    for (const c of this.catastrofes.values()) c.dispose();
     this.niebla.dispose();
   }
 

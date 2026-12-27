@@ -81,7 +81,9 @@ def astas(r):
 W.astas = astas
 
 
-ESTRECHA = .80                                                          # how much narrower her skull is than his, and her jaw with it
+ESTRECHA = .92                                                          # how much narrower her skull is than his, and her jaw with it
+MAYOR = 1.15                                                            # and how much larger: her sheet's skull is a sixth of her antlers' span
+ASTAS_X = .85                                                           # (which is half her height: not as wide as they were drawn first)
 
 
 def cabeza(r):
@@ -107,7 +109,8 @@ def cabeza(r):
             b = a + (abajo + .05 * atras) * l
             P.append(E.cadena([a, b], .030, .0042, W.HUESO))
             P.append(llevar(g, b, None, .15 + .03 * k))
-    return P, []
+    # all of it but the antlers, larger about the head's bone; the antlers, closer in
+    return [(np.asarray(q[0], float) * ((ASTAS_X, 1, 1) if k == 1 else MAYOR), *q[1:]) for k, q in enumerate(P)], []
 
 
 def caida(a, l, r=None):
@@ -244,8 +247,18 @@ def fino(kx, ky=None, cintura=None):
     return f
 
 
+def mayor(v):
+    """Her jaw with her skull: as narrow and as much larger. The game hangs it from the same point of the head's bone as his
+    (src/adapters/three/wendigo.ts: 0,12 under it and 0,05 ahead, turned 0,3), so what the larger skull moves that point
+    is put in the piece."""
+    c, s = math.cos(.3), math.sin(.3)
+    y, z = -.12 * (MAYOR - 1), .05 * (MAYOR - 1)                         # (in the game's space: y up, z ahead)
+    y, z = c * y + s * z, -s * y + c * z                                 # (in the jaw's, turned)
+    return v * (ESTRECHA * MAYOR, MAYOR, MAYOR) + (0, -z, y)             # (the piece's: -y ahead, z up)
+
+
 W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
-                mano=fino(.90, 1.0), mandibula=fino(ESTRECHA, 1.0), una=lambda v: v * (1, 1, 1.22))               # (her claws, longer than his)
+                mano=fino(.90, 1.0), mandibula=mayor, una=lambda v: v * (1, 1, 1.22))               # (her claws, longer than his)
 W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "pierna": pierna, "antebrazo": antebrazo, "pie": pie}
 
 if __name__ == "__main__":

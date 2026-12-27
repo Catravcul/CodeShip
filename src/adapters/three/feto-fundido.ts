@@ -11,7 +11,12 @@ import type { Pose } from "@modules/fauna/data/morfologia/gestos";
 /** What a young one does not have yet: tusks, horn, mane, tail tuft; and what does not show with its mouth shut. */
 const SIN = /^(brillo|lengua|boca|colmillo|cuerno|melena|mechon|arrugas|panza|cerdas|rizo|mama|labio|espolon)/;
 /** What is only colour on the skin, not shape. */
-const PINTA = /^(mancha|escama|calcetin|pecho|oreja-dentro|lagrima|cola-negra|cola-blanca|parpado)/;
+const PINTA = /^(mancha|escama|calcetin|pecho|oreja-dentro|lagrima|cola-negra|cola-blanca|parpado|ocre|blanco|raya|negro)/;
+
+/** The bones that hang one from another: the trunk, the neck and the head, the limbs and the tail. */
+const UNIDOS = new Set<string>(["columna", "pelvis", "cuello", "craneo", "escapula", "humero", "radio-cubito", "mano", "femur-v", "tibia-v", "pie", "cola"]);
+/** And, on the head, its snout, its nose and its trunk. */
+const CARA = /^(hocico|nariz|trompa)/;
 
 interface Pieza {
   readonly inv: THREE.Matrix4;
@@ -20,15 +25,26 @@ interface Pieza {
   readonly h: THREE.Vector3;
   readonly r: number;
   readonly pinta: boolean;
+  /** Its half sizes, if it is an oval (an ear), not a rounded block. */
+  readonly oval?: THREE.Vector3;
   readonly ojo: boolean;
   readonly color: THREE.Color;
 }
+
+/** An ear still small, with its base where it is born from the head (not where the grown one would have its middle). */
+const pegada = (h: Hueso): [number, number, number] => {
+  const k = (i: 0 | 1 | 2): number => Math.sign(h.centro[i]) * Math.min(Math.abs(h.centro[i]), h.tam[i] / 2);
+  return [k(0), k(1), k(2)];
+};
+
+/** An elephant's great ears lie on the sides of its head, over its neck. */
+const AL_LADO = new THREE.Vector3(1.4, 0.75, 1);
 
 const PIEL = new THREE.Color(0xe79a86);
 const OJO = new THREE.Color(0x1a1016);
 
 /** `pigmento`: 0 its skin still bare … 1 its species' colours. The body comes centred, its farthest point at 1. */
-export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pose, pigmento: number, celdas = 44): THREE.BufferGeometry {
+export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pose, pigmento: number, celdas = 54): THREE.BufferGeometry {
   const mundo = new Map<string, THREE.Matrix4>();
   const piezas: Pieza[] = [];
   const e = new THREE.Euler();
@@ -36,24 +52,9 @@ export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pos
   const lo = new THREE.Vector3(Infinity, Infinity, Infinity);
   const hi = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
   const quieto = new Set<string>();
-  for (const h of esqueleto) {
-    const g = pose.giro[h.id];
-    e.set(h.reposo[0] + (g?.[0] ?? 0), h.reposo[1] + (g?.[1] ?? 0), h.reposo[2] + (g?.[2] ?? 0));
-    const M = new THREE.Matrix4().compose(new THREE.Vector3(...h.en), new THREE.Quaternion().setFromEuler(e), uno);
-    if (h.padre) M.premultiply(mundo.get(h.padre)!);
-    mundo.set(h.id, M);
-    if (SIN.test(h.id) || (h.padre && quieto.has(h.padre))) {
-      quieto.add(h.id);
-      continue;
-    }
-    const pinta = PINTA.test(h.id);
-    if (pinta && pigmento < 0.05) continue;
-    const c = M.clone().multiply(new THREE.Matrix4().makeTranslation(...h.centro));
-    const mitad = new THREE.Vector3(...h.tam).multiplyScalar(0.5);
-    // (a block's corners rounded away, it looks thinner than it is)
-    const menor = Math.min(mitad.x, mitad.y, mitad.z);
-    if (menor < 0.0015) mitad.max(new THREE.Vector3(0.0015, 0.0015, 0.0015));
-    const r = Math.max(0.0015, menor) * 0.96;
+  const centros = new Map<string, { readonly en: THREE.Vector3; readonly x: number; readonly y: number }>();
+  const poner = (c: THREE.Matrix4, mitad: THREE.Vector3, pinta: boolean, ojo: boolean, color: THREE.Color, oval = false): void => {
+    const r = Math.min(mitad.x, mitad.y, mitad.z) * 0.96;
     const a = c.elements;
     const ext = new THREE.Vector3(
       Math.abs(a[0]!) * mitad.x + Math.abs(a[4]!) * mitad.y + Math.abs(a[8]!) * mitad.z,
@@ -61,16 +62,61 @@ export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pos
       Math.abs(a[2]!) * mitad.x + Math.abs(a[6]!) * mitad.y + Math.abs(a[10]!) * mitad.z,
     );
     const p = new THREE.Vector3().setFromMatrixPosition(c);
-    const pz: Pieza = { inv: c.clone().invert(), lo: p.clone().sub(ext), hi: p.clone().add(ext), h: mitad.clone().subScalar(r), r, pinta, ojo: h.rol === "ojo", color: h.rol === "ojo" ? OJO : new THREE.Color(m.paleta[h.color] ?? 0xe0a090) };
+    const pz: Pieza = { inv: c.clone().invert(), lo: p.clone().sub(ext), hi: p.clone().add(ext), h: mitad.clone().subScalar(r), r, pinta, ojo, color, ...(oval ? { oval: mitad.clone() } : {}) };
     piezas.push(pz);
-    if (!pinta) {
-      lo.min(pz.lo);
-      hi.max(pz.hi);
+    if (pinta) return;
+    lo.min(pz.lo);
+    hi.max(pz.hi);
+  };
+  // (with a trunk, the snout is the trunk's root: no muzzle of its own)
+  const conTrompa = esqueleto.some((h) => h.id === "trompa-0");
+  for (const h of esqueleto) {
+    const g = pose.giro[h.id];
+    e.set(h.reposo[0] + (g?.[0] ?? 0), h.reposo[1] + (g?.[1] ?? 0), h.reposo[2] + (g?.[2] ?? 0));
+    const M = new THREE.Matrix4().compose(new THREE.Vector3(...h.en).multiply(conTrompa && h.rol === "oreja" ? AL_LADO : uno), new THREE.Quaternion().setFromEuler(e), uno);
+    if (h.padre) M.premultiply(mundo.get(h.padre)!);
+    mundo.set(h.id, M);
+    if (SIN.test(h.id) || (h.padre && quieto.has(h.padre))) {
+      quieto.add(h.id);
+      continue;
     }
+    if (conTrompa && (h.id === "hocico" || h.id === "nariz")) {
+      const craneo = centros.get("craneo");
+      if (craneo) centros.set(h.id, craneo);
+      continue;
+    }
+    const pinta = PINTA.test(h.id);
+    if (pinta && pigmento < 0.05) continue;
+    const c = M.clone().multiply(new THREE.Matrix4().makeTranslation(...(h.rol === "oreja" ? pegada(h) : h.centro)));
+    const mitad = new THREE.Vector3(...h.tam).multiplyScalar(0.5);
+    // (nothing thinner than the grid can hold: a young one's legs would come apart)
+    const fino = pinta ? 0.0015 : h.rol === "ojo" || h.rol === "adorno" ? 0.008 : 0.017;
+    mitad.max(new THREE.Vector3(fino, fino, fino));
+    const color = h.rol === "ojo" ? OJO : new THREE.Color(m.paleta[h.color] ?? 0xe0a090);
+    if (UNIDOS.has(h.rol) || CARA.test(h.id)) {
+      // What joins it to the bone before it: flesh from the middle of one to the middle of the other.
+      const p1 = new THREE.Vector3().setFromMatrixPosition(c);
+      const antes = h.padre ? centros.get(h.padre) : undefined;
+      centros.set(h.id, { en: p1, x: mitad.x, y: Math.min(mitad.y, h.rol === "cuello" || h.rol === "columna" || h.rol === "pelvis" ? Infinity : mitad.z) });
+      if (antes) {
+        const z = new THREE.Vector3().subVectors(p1, antes.en);
+        const l = z.length();
+        if (l > 1e-4) {
+          z.divideScalar(l);
+          const lado = new THREE.Vector3(1, 0, 0);
+          lado.addScaledVector(z, -lado.dot(z)).normalize();
+          const G = new THREE.Matrix4().makeBasis(lado, new THREE.Vector3().crossVectors(z, lado), z).setPosition(p1.clone().add(antes.en).multiplyScalar(0.5));
+          const mio = centros.get(h.id)!;
+          const menorQue = (a: number, b: number): number => Math.min((a + b) / 2, 1.5 * Math.min(a, b)) * 0.94;
+          poner(G, new THREE.Vector3(menorQue(antes.x, mio.x), menorQue(antes.y, mio.y), l / 2 + 0.01), false, false, color);
+        }
+      }
+    }
+    poner(c, mitad, pinta, h.rol === "ojo", color, h.rol === "oreja");
   }
   const talla = new THREE.Vector3().subVectors(hi, lo);
   const paso = Math.max(talla.x, talla.y, talla.z) / celdas;
-  const K = Math.max(0.022, paso * 1.6);
+  const K = Math.max(0.034, paso * 1.6);
   lo.addScalar(-2.5 * paso - K * 0.3);
   hi.addScalar(2.5 * paso + K * 0.3);
   const [nx, ny, nz] = (["x", "y", "z"] as const).map((k) => Math.ceil((hi[k] - lo[k]) / paso) + 1) as [number, number, number];
@@ -78,6 +124,11 @@ export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pos
   const q = new THREE.Vector3();
   const dist = (p: Pieza, x: number, y: number, z: number): number => {
     q.set(x, y, z).applyMatrix4(p.inv);
+    if (p.oval) {
+      const { x: a, y: b, z: c } = p.oval;
+      const k = Math.hypot(q.x / a, q.y / b, q.z / c);
+      return k < 1e-6 ? -Math.min(a, b, c) : (k * (k - 1)) / Math.hypot(q.x / (a * a), q.y / (b * b), q.z / (c * c));
+    }
     const ax = Math.abs(q.x) - p.h.x;
     const ay = Math.abs(q.y) - p.h.y;
     const az = Math.abs(q.z) - p.h.z;
@@ -154,14 +205,14 @@ export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pos
     suma.setRGB(0, 0, 0);
     const [x, y, z] = [pos[v]!, pos[v + 1]!, pos[v + 2]!];
     for (const p of piezas) {
-      const m1 = p.pinta ? 0.012 : 0.05;
+      const m1 = p.pinta ? 0.03 : 0.05;
       if (x < p.lo.x - m1 || x > p.hi.x + m1 || y < p.lo.y - m1 || y > p.hi.y + m1 || z < p.lo.z - m1 || z > p.hi.z + m1) continue;
       const d = Math.max(0, dist(p, x, y, z));
       if (p.ojo) {
         ojo = Math.max(ojo, 1 - d / 0.012);
         continue;
       }
-      const k = p.pinta ? 30 * Math.max(0, 1 - d / 0.01) : 1 / (1e-3 + d * d * 900);
+      const k = p.pinta ? 30 * Math.max(0, 1 - d / 0.028) : 1 / (1e-3 + d * d * 900);
       w += k;
       suma.r += p.color.r * k;
       suma.g += p.color.g * k;

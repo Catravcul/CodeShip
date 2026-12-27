@@ -48,7 +48,7 @@ describe("los turnos de las protecciones del lago", () => {
     expect(e.patas).toBeLessThan(c.patas * 0.3);
     expect(e.flexion).toBeGreaterThan(c.flexion);
     expect(tallaVista(0.0001)).toBeCloseTo(0.2, 6);
-    expect(tallaVista(1)).toBeCloseTo(0.74, 6);
+    expect(tallaVista(1)).toBeCloseTo(0.86, 6);
   });
   it("cuenta la etapa con su día y su talla reales", () => {
     expect([medida(0.0001), medida(0.018), medida(1.3)]).toEqual(["0,1 mm", "1,8 cm", "1,3 m"]);

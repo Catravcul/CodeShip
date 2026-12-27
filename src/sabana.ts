@@ -42,7 +42,7 @@ import { SALAS_EN_SITIO } from "@modules/lengai/domain/salas-sitio";
 import { settings } from "./ui/settings-store";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { VientresColosal } from "./adapters/three/vientres-colosal";
-import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
+import { HUECO, gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
 import { ComandanteColosal } from "./adapters/three/comandante-colosal";
 import { COLOSAL, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
 import { BalizaPaso } from "./adapters/three/baliza-paso";
@@ -890,9 +890,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       salirDe(); // anywhere else is outside
       siguiendo.parar();
       if (id === "lugar:bajo-comandante") {
-        // In the water before the great womb, through the opening of the cage of roots that looks south.
+        // In the water before the great womb, by the widest gap of its cage of roots.
         if (paseo.volando) paseo.aterrizar();
-        paseo.poner(COLOSAL.x + 2, COLOSAL.z + 27, 0);
+        paseo.poner(COLOSAL.x + Math.sin(HUECO) * 23, COLOSAL.z + Math.cos(HUECO) * 23, HUECO);
         paseo.y = COLOSAL.y + VIENTRE_MAYOR.y;
         paseo.bucea = paseo.nada = true;
         paseo.pitch = 0.05;

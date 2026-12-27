@@ -1,16 +1,14 @@
 import * as THREE from "three";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
-import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
+import type { Pose } from "@modules/fauna/data/morfologia/gestos";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { InsigniaDef } from "@modules/insignias/data/insignias";
 import { gestacionEn, type Gestacion, type GestacionAhora } from "@modules/insignias/domain/gestacion";
 import { COLOSAL, VIENTRES_MENORES, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
-import { esferaDe, formaFeto, gestaEn, realDe, salidaDe, tallaVista, type Gesta } from "@modules/sabana/domain/gestacion-lago";
+import { esferaDe, formaFeto, gestaEn, poseEncogida, realDe, salidaDe, tallaVista, type Gesta } from "@modules/sabana/domain/gestacion-lago";
 import { blastomeros } from "@modules/sanctuary-one/domain/cerdo-concepto";
-import { esqueletoFeto, poseFeto } from "@modules/sanctuary-one/domain/cerdo-feto";
-import { CuerpoEsculpido } from "./esculpido";
+import { esqueletoFeto } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { fundirFeto } from "./feto-fundido";
-import { FiguraMorfologica } from "./morfologia";
 
 /**
  * LAS PROTECCIONES DEL LAGO DEL COMANDANTE: seis esferas transparentes de agua entre las raíces, la mayor bajo el núcleo,
@@ -19,9 +17,16 @@ import { FiguraMorfologica } from "./morfologia";
  * sabana/domain/gestacion-lago.ts; cómo es cada etapa, la gestación real de su especie (insignias/data/gestaciones.ts).
  */
 /** Redrawn when it has changed this much (of the screen's clock): a new skin each time costs some milliseconds. */
-const PASO_PIEL = 0.006;
+const PASO_PIEL = 0.012;
 /** From how far they are drawn, m. */
 const ALCANCE = 170;
+
+/** Forelegs reaching ahead, hind legs thrown back. */
+const SALTO: Pose = {
+  giro: Object.fromEntries(["izq", "der"].flatMap((l) => [[`humero-${l}`, [-0.95, 0, 0]], [`radio-cubito-${l}`, [-0.25, 0, 0]], [`femur-v-${l}`, [0.95, 0, 0]], [`tibia-v-${l}`, [0.35, 0, 0]]] as const)),
+  escala: {},
+  cuerpo: { y: 0, pitch: 0, roll: 0 },
+};
 
 const MEMBRANA_V = /* glsl */ `
 varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vLejos;
@@ -164,7 +169,7 @@ class Cria {
     }
     const f = formaFeto(a);
     this.cuerpo.geometry.dispose();
-    const geo = id === "disco" ? this.disco(a.progreso) : fundirFeto(m, esqueletoFeto(m.esqueleto, f), poseFeto(f), Math.min(1, a.pigmento * 1.05));
+    const geo = id === "disco" ? this.disco(a.progreso) : fundirFeto(m, esqueletoFeto(m.esqueleto, f), poseEncogida(f), Math.min(1, a.pigmento * 1.05));
     this.cuerpo.geometry = geo;
     this.cuerpo.scale.setScalar(R);
     (this.cuerpo.material.userData.uFino as { value: number }).value = 1 - 0.85 * a.pigmento;
@@ -231,7 +236,7 @@ export class VientresColosal {
   private readonly uT = { value: 0 };
   private readonly uLuz = { value: 1 };
   private readonly vientres: Vientre[] = [];
-  private readonly nacidas = new Map<string, { readonly f: FiguraMorfologica; readonly c?: CuerpoEsculpido }>();
+  private readonly nacidas = new Map<string, THREE.Mesh>();
   /** The scene dresses what is born with its clouds' shade, as it does its animals. */
   vestir: (o: THREE.Object3D) => void = () => undefined;
 
@@ -290,7 +295,7 @@ export class VientresColosal {
       v.g.scale.setScalar(e.r * Math.max(0.05, brota) * (1 + 0.012 * Math.sin(t * 0.8 + i)));
       v.fuera.material.uniforms.uAlfa!.value = 0.85 * (1 - abre);
       v.fuera.scale.setScalar(1 + 0.25 * abre);
-      const am = Math.min(0.9, tallaVista(ahora.largo) * 1.22 + 0.06);
+      const am = Math.min(0.95, tallaVista(ahora.largo) * 1.15 + 0.08);
       v.amnios.visible = ahora.etapa.desde > 0 && !["segmentacion", "blastocisto"].includes(ahora.etapa.id);
       v.amnios.scale.setScalar(am);
       v.amnios.material.uniforms.uAlfa!.value = 0.6 * (1 - abre);
@@ -312,31 +317,38 @@ export class VientresColosal {
   private nacer(t: number): void {
     const g = gestaEn(t)[0]!;
     const id = this.insignia(g).especie;
-    for (const [k, n] of this.nacidas) n.f.root.visible = g.donde === "nace" && k === id;
+    for (const [k, n] of this.nacidas) n.visible = g.donde === "nace" && k === id;
     if (g.donde !== "nace") return;
     let n = this.nacidas.get(id);
     if (!n) {
       const m = figuraDeEspecie(id)!;
-      const f = new FiguraMorfologica(m);
-      // As born: big head, short snout, no horn, tusks nor mane yet.
-      f.remodelar(esqueletoFeto(m.esqueleto, { ...formaFeto({ curvatura: 0, cabeza: 0.28, miembros: 1, parecido: 1 }), flexion: 0, parpados: 0 }).map((h) => (/^(colmillo|cuerno|melena)/.test(h.id) ? { ...h, tam: [0.001, 0.001, 0.001] as const } : h)));
-      const esc = ESCULTURAS_GALERIA[m.id];
-      n = { f, ...(esc ? { c: new CuerpoEsculpido(f, esc, { sombras: false }) } : {}) };
-      this.vestir(f.root);
-      this.root.add(f.root);
+      // As born (big head, short snout, no horn, tusks nor mane yet), stretched as in a leap: it swims, then flies.
+      const e = esqueletoFeto(m.esqueleto, { ...formaFeto({ curvatura: 0, cabeza: 0.28, miembros: 1, parecido: 1 }), flexion: 0, parpados: 0 });
+      n = new THREE.Mesh(fundirFeto(m, e, SALTO, 1, 64), this.pielNacida());
+      n.name = `nacida-${id}`;
+      n.frustumCulled = false;
+      this.vestir(n);
+      this.root.add(n);
       this.nacidas.set(id, n);
-      f.root.visible = true;
     }
     const p = salidaDe(g.paso);
     const q = salidaDe(Math.min(1, g.paso + 0.01));
-    const r = n.f.root;
     // It does not grow while it leaves (fauna/domain/vientre.ts); over the lake, yes: towards the size of the emblems.
-    r.scale.setScalar(VIENTRE_MAYOR.r * 1.25 * (1 + 3 * Math.max(0, g.paso - 0.66)));
-    r.position.set(p.x, p.y - 0.3 * r.scale.x, p.z);
+    n.scale.setScalar(VIENTRE_MAYOR.r * tallaVista(1) * (1 + 3 * Math.max(0, g.paso - 0.66)));
+    n.position.set(p.x, p.y, p.z);
     const [dx, dy, dz] = [q.x - p.x, q.y - p.y, q.z - p.z];
-    r.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * 0.8, Math.atan2(dx, dz), 0, "YXZ");
-    n.f.animar("andar", t, 1.6);
-    n.c?.update();
+    if (Math.hypot(dx, dy, dz) > 1e-6) n.rotation.set(-Math.atan2(dy, Math.hypot(dx, dz)) * 0.8, Math.atan2(dx, dz), 0, "YXZ");
+  }
+
+  /** Its skin, with its body waving as it swims (one skin, no bones: the wave runs from its head to its tail). */
+  private pielNacida(): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uTn = this.uT;
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTn;").replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y += 0.09 * sin(position.z * 2.6 + uTn * 4.5) * (0.35 + abs(position.z));");
+    };
+    m.customProgramCacheKey = () => "nacida-colosal";
+    return m;
   }
 
   /** Where the one being born is (the world), if any is. */

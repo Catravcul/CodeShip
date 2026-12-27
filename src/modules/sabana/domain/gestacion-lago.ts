@@ -1,4 +1,5 @@
-import type { FetoForma } from "@modules/sanctuary-one/domain/cerdo-feto";
+import type { Pose } from "@modules/fauna/data/morfologia/gestos";
+import { poseFeto, type FetoForma } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { COLOSAL, VIENTRES_MENORES, VIENTRE_MAYOR, type Esfera } from "./comandante-colosal";
 
 /**
@@ -54,6 +55,9 @@ export function realDe(desde: readonly number[], s: number): number {
   return a + ((desde[i + 1] ?? 1) - a) * (q - i);
 }
 
+/** Where the cage of roots about the great womb is widest open (radians from its front, towards +x), by the turns the tool gives them. */
+export const HUECO = 0.48;
+
 const suave = (x: number): number => x * x * (3 - 2 * x);
 /** Its womb's sphere now, in the tree's space. */
 export function esferaDe(g: Gesta): Esfera {
@@ -64,9 +68,9 @@ export function esferaDe(g: Gesta): Esfera {
   return { x: m.x + (VIENTRE_MAYOR.x - m.x) * k, y: m.y + (VIENTRE_MAYOR.y - m.y) * k - 6 * Math.sin(Math.PI * k), z: m.z + (VIENTRE_MAYOR.z - m.z) * k, r: m.r + (VIENTRE_MAYOR.r - m.r) * k };
 }
 
-/** The way of the one that is born (0 … 1): out between the roots towards the portal's side, up through the top and away over the lake. */
+/** The way of the one that is born (0 … 1): out by the widest gap of its cage of roots (`HUECO`), under a small womb, up through the top and away over the lake. */
 export function salidaDe(paso: number): { readonly x: number; readonly y: number; readonly z: number } {
-  const P = [[0, VIENTRE_MAYOR.y, 0], [0, -35, 30], [2, -24, 82], [6, 8, 112], [30, 80, 170], [90, 260, 330]] as const;
+  const P = [[0, VIENTRE_MAYOR.y, 0], [13, -40, 25], [15, -32, 72], [10, 8, 112], [30, 80, 170], [90, 260, 330]] as const;
   const q = Math.min(0.9999, Math.max(0, paso)) * (P.length - 1);
   const i = Math.floor(q);
   const f = q - i;
@@ -103,15 +107,22 @@ export function formaFeto(r: RasgosPrenatales): FetoForma {
     mamas: 0,
     cola: mezcla(1, 0.9, p),
     rizo: 0,
-    flexion: mezcla(0.4, 1, r.curvatura),
+    flexion: mezcla(0.7, 1, r.curvatura),
   };
+}
+
+/** Curled in its womb: the pose of any mammal's fetus (`poseFeto`), with its ears laid back and its whole tail wound under it. */
+export function poseEncogida(f: FetoForma): Pose {
+  const p = poseFeto(f);
+  const c = f.flexion;
+  return { ...p, giro: { ...p.giro, "oreja-izq": [-2.4 * c, 0, 0], "oreja-der": [-2.4 * c, 0, 0], cuello: [1.25 * c, 0, 0], craneo: [0.75 * c, 0, 0], "columna-1": [-0.95 * c, 0, 0], pelvis: [-0.85 * c, 0, 0], "cola-0": [0.9 * c, 0, 0], "cola-1": [0.8 * c, 0, 0], "cola-2": [0.75 * c, 0, 0], "cola-3": [0.7 * c, 0, 0], "cola-4": [0.6 * c, 0, 0] } };
 }
 
 /**
  * How big it is drawn, of its womb's radius: true to what grows, not to how much (a zygote of 0.1 mm beside a newborn of
  * a metre would not be seen): the tenfolds are drawn as even steps. `largo`: of the newborn's length.
  */
-export const tallaVista = (largo: number): number => mezcla(0.2, 0.74, 1 + Math.log10(Math.max(1e-4, largo)) / 4);
+export const tallaVista = (largo: number): number => mezcla(0.2, 0.86, 1 + Math.log10(Math.max(1e-4, largo)) / 4);
 
 /** The womb she is beside (its surface within `margen` m of her), if any: feet at (x, y, z) in the world. */
 export function gestaJunto(gs: readonly Gesta[], x: number, y: number, z: number, margen = 9): Gesta | undefined {

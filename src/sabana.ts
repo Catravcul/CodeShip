@@ -1,3 +1,5 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
@@ -387,6 +389,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_PANGOLIN, pose: (s) => posePangolin(0.12 * s, s) });
   scene.add(dragon.root, pangolin.root);
   pangolin.update(0);
+  // And the other five insignias, round its head (modules/insignias/application/cortejos.ts).
+  const cortejo = new CortejoVista("sabana");
+  scene.add(cortejo.root);
   const solV = new THREE.Vector3();
 
   // --- The barrier: the dust storm at the edge (protecciones.ts LIMITE_SAB_MAP), a square of round corners so that the
@@ -460,6 +465,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const SITIOS: Sitio[] = [
     { id: "guardian", label: "El dragón guardián", desc: "El guardián de la Sabana, a la talla de los protectores (3,6 km del morro a la cola, 4,6 km de alas): melena de placas, cuernos y colmillos de marfil, armadura de piedra cuarteada y alas ámbar que se encienden a contraluz. Baila su ronda por fuera de la tormenta de polvo", x: 0, z: 0, r: 1, cat: "Personajes" },
     { id: "insignia", label: "El pangolín, la insignia", desc: `El pangolín terrestre: ${EXPLOTADA_PANGOLIN}. El santuario lo defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...companerasDe("sabana").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón"), x: 0, z: 0, r: 1, cat: "Personajes" })),
     ...PISOS_EDIFICIOS.map((q) => ({ id: `piso:${q.id}`, label: `${q.edificio} · ${q.nombre}`, desc: q.desc, x: q.x, z: q.z, r: 5, cat: "Pisos" })),
     ...EMPLAZAMIENTOS.map((e) => ({
       id: `edificio:${e.id}`,
@@ -753,6 +759,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, fauna.amenaza);
       dragon.update(t, solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z), cam);
       pangolin.update(t);
+      cortejo.update(t);
       for (const e of edificios) {
         const cerca = e.sitio.id === dibujado;
         if (!e.exterior && cerca) {
@@ -825,6 +832,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       salirDe(); // anywhere else is outside
       siguiendo.parar();
       if (id === "guardian" || id === "insignia") return volarHacia(id === "guardian" ? dragon.cabezaEn() : pangolin.en());
+      if (cortejo.en(id)) {
+        volarHacia(cortejo.en(id)!);
+        return o.say(`${insigniaPorId(id)!.nombre}, insignia de la Sabana, junto a la cabeza del dragón`, 4);
+      }
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
       if (persona) {
         juntoA(persona);
@@ -945,6 +956,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       fauna,
       dragon,
       pangolin,
+      cortejo,
       personas,
       maestros,
       jefes,

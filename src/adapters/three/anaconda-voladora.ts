@@ -89,6 +89,11 @@ export class AnacondaVoladora {
     return this.cabeza.position;
   }
 
+  /** The clock of her way, s (for who goes with her). */
+  get reloj(): number {
+    return this.t;
+  }
+
   frame(dt: number): void {
     this.t += dt;
     const t = this.t;

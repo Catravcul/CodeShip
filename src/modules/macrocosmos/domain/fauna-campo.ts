@@ -45,6 +45,8 @@ export interface Manada {
   /** Its spot at home, to come back to. */
   readonly hogar: Punto;
   readonly visita?: HabitatCampo;
+  /** How hard it is (`nivel` of its entry in santuarios-guerra.ts). */
+  readonly nivel: number;
   readonly semilla: number;
   x: number;
   z: number;
@@ -81,7 +83,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const paso = (f.donde === "agua" ? 0.9 : 2) + f.largoM * (f.donde === "agua" ? 1.1 : 1.9);
         for (let j = 0; j < f.n; j++) {
@@ -172,6 +174,11 @@ export class FaunaCampo {
     return true;
   }
 
+  /** How hard a habitat is: its hardest group's level (0: nobody lives there). */
+  nivel(h: HabitatCampo): number {
+    return this.manadas.reduce((n, m) => (m.casa === h ? Math.max(n, m.nivel) : n), 0);
+  }
+
   avanza(dt: number): void {
     // A group waits for whoever of it is in a duel or resting from one.
     const esperan = new Set(this.animales.filter((a) => a.duelo).map((a) => a.manada));
@@ -249,8 +256,9 @@ export class FaunaCampo {
     const viaja = m.viaje === "ida" || m.viaje === "regreso";
     // On the way, closer together.
     const junto = viaja ? 0.55 : 1;
-    let meta = { x: m.x + a.dx * junto, z: m.z + a.dz * junto };
-    if (!this.pisa(m, meta.x, meta.z)) meta = viaja ? { x: m.x, z: m.z } : { x: a.x, z: a.z };
+    // Its own spot in the group; with no room there, or outside the habitat the group is in, nearer its middle.
+    const en = viaja ? undefined : m.viaje === "alli" ? m.visita : m.casa;
+    const meta = [junto, junto / 2, 0].map((k) => ({ x: m.x + a.dx * k, z: m.z + a.dz * k })).find((q) => this.pisa(m, q.x, q.z) && (!en || this.t.habitatEn(q.x, q.z) === en)) ?? { x: m.x, z: m.z };
     let dx = meta.x - a.x;
     let dz = meta.z - a.z;
     let d = Math.hypot(dx, dz);
@@ -270,9 +278,12 @@ export class FaunaCampo {
       }
     }
     const [ux, uz] = [(dx / d) * s, (dz / d) * s];
-    if (this.pisa(m, a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
-    else if (this.pisa(m, a.x + ux, a.z)) a.x += ux;
-    else if (this.pisa(m, a.x, a.z + uz)) a.z += uz;
+    // Once in the habitat its group is in, it does not step out of it (its edge is crooked).
+    const dentro = en && this.t.habitatEn(a.x, a.z) === en;
+    const paso = (x: number, z: number): boolean => this.pisa(m, x, z) && (!dentro || this.t.habitatEn(x, z) === en);
+    if (paso(a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
+    else if (paso(a.x + ux, a.z)) a.x += ux;
+    else if (paso(a.x, a.z + uz)) a.z += uz;
     else a.andando = false;
     a.yaw = Math.atan2(dx, dz);
   }

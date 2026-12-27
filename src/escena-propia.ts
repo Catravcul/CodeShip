@@ -169,6 +169,12 @@ export class Paseo {
     this.posando = true;
     return undefined;
   }
+  /** Taken straight under the water (the Mapa), out of the air if she was in it. */
+  sumergir(y: number): void {
+    this.volando = this.posando = false;
+    this.bucea = this.nada = true;
+    this.y = y;
+  }
 
   frame(dt: number, m0: Mando): void {
     const caida = this.derribada > 0;

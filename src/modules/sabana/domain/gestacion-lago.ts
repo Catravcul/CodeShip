@@ -129,6 +129,7 @@ export function gestaJunto(gs: readonly Gesta[], x: number, y: number, z: number
   let mejor: Gesta | undefined;
   let d = margen;
   for (const g of gs) {
+    if (g.donde === "nace") continue; // its womb is empty: it is on its way out
     const e = esferaDe(g);
     const q = Math.hypot(x - COLOSAL.x - e.x, y + 1 - COLOSAL.y - e.y, z - COLOSAL.z - e.z) - e.r;
     if (q < d) {

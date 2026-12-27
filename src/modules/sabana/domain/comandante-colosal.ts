@@ -25,7 +25,7 @@ export const VIENTRES_MENORES: readonly Esfera[] = ([[0.63, -23], [1.885, -27], 
 export const LECHO = -HONDO_COMANDANTE;
 
 /** How high she steps up onto wood, and how tall she is (m). */
-const PASO = 0.6;
+export const PASO = 0.6;
 const TALLA = 1.7;
 
 /** The tree's wood as she meets it: round cones in a grid. */

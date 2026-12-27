@@ -23,7 +23,8 @@ export interface Horneado {
 }
 
 const MAGIA = 0x52424153; // «SABR»
-const VERSION = 1;
+/** Raised with each new bake: a browser that keeps the old file fetches it again. 2: the Comandante's lake. */
+const VERSION = 2;
 
 /** The fine grid gives way to the far one between these distances from the middle (the larger of |x| and |z|), m. */
 export const FUNDE = { desde: 3800, hasta: 3990 } as const;

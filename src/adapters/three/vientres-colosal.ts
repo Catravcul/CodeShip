@@ -236,7 +236,7 @@ export class VientresColosal {
   private readonly uT = { value: 0 };
   private readonly uLuz = { value: 1 };
   private readonly vientres: Vientre[] = [];
-  private readonly nacidas = new Map<string, THREE.Mesh>();
+  private readonly nacidas = new Map<string, THREE.Mesh<THREE.BufferGeometry, THREE.Material>>();
   /** The scene dresses what is born with its clouds' shade, as it does its animals. */
   vestir: (o: THREE.Object3D) => void = () => undefined;
 
@@ -324,10 +324,11 @@ export class VientresColosal {
       const m = figuraDeEspecie(id)!;
       // As born (big head, short snout, no horn, tusks nor mane yet), stretched as in a leap: it swims, then flies.
       const e = esqueletoFeto(m.esqueleto, { ...formaFeto({ curvatura: 0, cabeza: 0.28, miembros: 1, parecido: 1 }), flexion: 0, parpados: 0 });
-      n = new THREE.Mesh(fundirFeto(m, e, SALTO, 1, 64), this.pielNacida());
+      n = new THREE.Mesh(fundirFeto(m, e, SALTO, 1, 64), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 }));
       n.name = `nacida-${id}`;
       n.frustumCulled = false;
       this.vestir(n);
+      this.ondular(n.material); // (after: dressing it changes its material for a copy, without its hooks)
       this.root.add(n);
       this.nacidas.set(id, n);
     }
@@ -341,14 +342,16 @@ export class VientresColosal {
   }
 
   /** Its skin, with its body waving as it swims (one skin, no bones: the wave runs from its head to its tail). */
-  private pielNacida(): THREE.MeshStandardMaterial {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
-    m.onBeforeCompile = (s) => {
+  private ondular(m: THREE.Material): void {
+    const antes = m.onBeforeCompile;
+    const clave = m.customProgramCacheKey();
+    m.onBeforeCompile = (s, r) => {
+      antes.call(m, s, r);
       s.uniforms.uTn = this.uT;
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uTn;").replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed.y += 0.09 * sin(position.z * 2.6 + uTn * 4.5) * (0.35 + abs(position.z));");
     };
-    m.customProgramCacheKey = () => "nacida-colosal";
-    return m;
+    m.customProgramCacheKey = () => `nacida-colosal|${clave}`;
+    m.needsUpdate = true;
   }
 
   /** Where the one being born is (the world), if any is. */

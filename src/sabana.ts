@@ -2,7 +2,7 @@ import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure } from "./adapters/three/interior/figure";
-import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna, SALIR_AGUA_M } from "./escena-propia";
 import { EMPLAZAMIENTOS, LLEGADA, ESTACIONES_SABANA, SAB_MAP, SECTORES, centroSector, sectorDe, type EstacionSabana } from "@modules/sabana/data/sab-map";
 import { CANAL, alturaEn, leerHorneado, mascaraEn, pendienteEn, type Horneado } from "@modules/sabana/domain/horneado";
 import { KOPJES, MESETAS, VALLE_COLGADO, cascada, enCordillera, enKopje, hidro } from "@modules/sabana/domain/relieve";
@@ -44,7 +44,7 @@ import { BajoAgua } from "./adapters/three/bajo-agua";
 import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { HUECO, gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
 import { ComandanteColosal } from "./adapters/three/comandante-colosal";
-import { COLOSAL, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
+import { COLOSAL, PASO, VIENTRE_MAYOR } from "@modules/sabana/domain/comandante-colosal";
 import { BalizaPaso } from "./adapters/three/baliza-paso";
 import { CATALOGO_EDIFICIOS, type ExteriorEdificio } from "./adapters/three/catalogo-edificios";
 import { descomprimir } from "./adapters/three/centro-entrenamiento";
@@ -315,7 +315,10 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // ground; a trunk is a wall to her, unless she flies over the tree.
   const pisa = (x: number, z: number): number | undefined => {
     // The colossal tree: its wood is a wall, a root or a bough to stand on, and she swims between its roots.
-    const m = colosal?.madera?.pisa(x - COLOSAL.x, paseo.y - COLOSAL.y, z - COLOSAL.z);
+    const madera = colosal?.madera;
+    let m = madera?.pisa(x - COLOSAL.x, paseo.y - COLOSAL.y, z - COLOSAL.z);
+    // Swimming at the top, a root she can haul herself out onto is not a wall.
+    if (m === "pared" && paseo.nada && !paseo.bucea && !paseo.volando) m = madera!.pisa(x - COLOSAL.x, SALIR_AGUA_M - PASO, z - COLOSAL.z);
     if (m === "pared") return undefined;
     if (m !== undefined) return Math.max(m + COLOSAL.y, suelo(x, z));
     for (const e of edificios) {
@@ -677,7 +680,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     for (let k = 1; k <= PASOS; k++) {
       const t = k / PASOS;
       const [px, py, pz] = [ex + (c.x - ex) * t, ey + (c.y - ey) * t, ez + (c.z - ez) * t];
-      const enMadera = colosal?.madera?.dentro(px - COLOSAL.x, py - COLOSAL.y, pz - COLOSAL.z, 0.3);
+      const enMadera = colosal?.madera?.dentro(px - COLOSAL.x, py - COLOSAL.y, pz - COLOSAL.z, 0.3 * t); // (beside the wood, not for being near it)
       const top = enMadera ? Infinity : sobre(ex + (c.x - ex) * t, ez + (c.z - ez) * t);
       if (top === undefined || ey + (c.y - ey) * t > top + 0.25) continue;
       const u = Math.max(0.5, k - 1.5) / PASOS;
@@ -694,6 +697,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     const d = Math.hypot(c.x, c.z);
     const x = (c.x / d) * 3200;
     const z = (c.z / d) * 3200;
+    paseo.bucea = false; // (from under the water too)
     paseo.despegar();
     paseo.poner(x, z, Math.atan2(-(c.x - x), -(c.z - z)));
     paseo.y = Math.max(700, suelo(x, z) + 250);
@@ -797,11 +801,17 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       dragon.update(t, solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z), cam);
       pangolin.update(t);
       if (!colosal && Math.hypot(cam.x - COLOSAL.x, cam.z - COLOSAL.z) < CARGA_COLOSAL) {
-        colosal = new ComandanteColosal();
-        scene.add(colosal.root);
-        void colosal.listo.then(() => {
-          if (!colosal?.cargado) return;
-          nublar(colosal.root);
+        const este = (colosal = new ComandanteColosal());
+        scene.add(este.root);
+        void este.listo.then(() => {
+          if (!este.cargado) {
+            // The network failed: told, and tried again in a while.
+            scene.remove(este.root);
+            o.say("No se pudo cargar el Comandante del Agua: se vuelve a intentar", 5);
+            window.setTimeout(() => (colosal = undefined), 15000);
+            return;
+          }
+          nublar(este.root);
           hitos.bultos["BIO-001"]!.visible = false;
         });
       }
@@ -891,10 +901,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       siguiendo.parar();
       if (id === "lugar:bajo-comandante") {
         // In the water before the great womb, by the widest gap of its cage of roots.
-        if (paseo.volando) paseo.aterrizar();
         paseo.poner(COLOSAL.x + Math.sin(HUECO) * 23, COLOSAL.z + Math.cos(HUECO) * 23, HUECO);
-        paseo.y = COLOSAL.y + VIENTRE_MAYOR.y;
-        paseo.bucea = paseo.nada = true;
+        paseo.sumergir(COLOSAL.y + VIENTRE_MAYOR.y);
         paseo.pitch = 0.05;
         antes = { x: paseo.x, z: paseo.z };
         return;

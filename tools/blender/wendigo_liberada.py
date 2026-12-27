@@ -56,7 +56,7 @@ def astas(r):
             d /= np.linalg.norm(d)
             t = np.array((r.uniform(-.5, .5), r.uniform(-.4, .4), 0)) * l
             a, b = o + d * l * .5 - t * .25, o + d * l + t
-            g0 = np.interp(u, (0, 1), (g[0], g[-2])) * .72
+            g0 = np.interp(u, (0, 1), (g[0], g[-2])) * .60
             P.append(E.barrido([o, a, b], [g0, g0 * .7, .004]))
             if l > .28 and r.random() < .6:                              # a fork, half way up
                 e = d + (r.uniform(-.6, .6), r.uniform(-.5, .5), 0)
@@ -79,14 +79,17 @@ W.astas = astas
 
 
 def cabeza(r):
-    """His deer's skull under her antlers, and her hair: long black strips from the crown and the nape, down her back and
-    by her face."""
-    P, B = W.cabeza(r)
+    """His deer's skull, narrower, under her antlers: a tall blade of bone up from its brow and dark sockets (her sheet
+    puts no light in them); and her hair: long black strips from the crown and the nape, down her back and by her face."""
+    P, _ = W.cabeza(r)
+    P[0] = (np.asarray(P[0][0], float) * (.80, 1, 1), *P[0][1:])                                   # (the first piece is the skull)
+    hoja = E.une(.01, W.punta((0, -.10, .10), (0, -.04, .47), .058, .020, .03, (0, -1, .25), .3), E.espejo(W.punta((.05, -.09, .10), (.10, -.02, .30), .05, .016, .02, (.3, -1, .2), .3)))
+    P.append(talla(E.rugosa(hoja, .004, 28, 61), .0075, 900, W.CRANEO, (0, 0, 1), 26, 61, .45, .05))
     abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
     nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
     P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
     P += W.tiras(r, [(s * .165, .04, .0) for s in SX], abajo + .05 * atras, 10, (.75, 1.25), .055)
-    return P, B
+    return P, []
 
 
 def pelvis(r):
@@ -110,6 +113,17 @@ def pelvis(r):
     P += W.tiras(r, lados, (0, .04, -1), 46, (1.1, 1.72), .12)
     P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
     return P, []
+
+
+def torso(r):
+    """His trunk, and over her chest a bodice of bone: two plates, blades that close to a point down her front, and a
+    round boss between them (her sheet)."""
+    P, B = W.torso(r)
+    C = [E.elipsoide((.135, -.285, .80), (.115, .125, .05), E.eje((.25, -1, .15))),
+         W.punta((.25, -.25, .93), (.05, -.335, .50), .13, .022, .03, (.2, -1, .1), .35), W.punta((.30, -.16, .70), (.07, -.30, .36), .10, .020, .03, (.4, -1, .1), .35),
+         W.punta((.02, -.33, .60), (.0, -.30, .20), .09, .022, .02, (0, -1, .1), .3)]
+    P.append(talla(E.rugosa(E.une(.01, E.espejo(E.une(.012, *C)), E.elipsoide((0, -.335, .93), (.055, .025, .055))), .004, 26, 62, (1, 0, 0)), .0085, 2600, W.HUESO, (1, 0, .3), 24, 62, .45, .05))
+    return P, B
 
 
 def muslo(r):
@@ -149,7 +163,7 @@ def fino(kx, ky=None, cintura=None):
 
 W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
                 mano=fino(.90, 1.0), cabeza=fino(1.0, 1.0))
-W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo}
+W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "antebrazo": antebrazo}
 
 if __name__ == "__main__":
     W.hacer(sys.argv[1:])

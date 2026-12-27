@@ -777,8 +777,12 @@ tope. La lámina no está en el repo.
   `cabeza` (el pelo), `pelvis`, `muslo`, `antebrazo`, y `AJUSTE` (`fino`: estrecha cada pieza alrededor de su hueso, y la
   cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`) es la misma de `CUERPO_ELLA`; al armarla
   de pie el script dice su alto (`ALTO`), que es `altoEsculpido`.
-- **Peso:** 99.000 triángulos y 2,1 MB (la persona de antes, 218.000 y 5,9 MB).
+- **Peso:** 102.000 triángulos y 2,1 MB (la persona de antes, 218.000 y 5,9 MB).
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
-- **Pendiente de las vueltas:** cráneo más estrecho con la hoja alta de su lámina; corpiño de hueso en vez de costillas
-  abiertas; piernas más largas y rectas; astas de puntas más finas.
+- **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
+  lámina no les pone luz); sobre el pecho, un corpiño de hueso (`torso`: dos placas, hojas que cierran en punta hacia
+  abajo y un broche); las puntas de las astas, más finas.
+- **Pendiente de las vueltas:** piernas más largas y rectas (los pies de la bestia están hechos para su ángulo: habría
+  que esculpirle otros); las vigas de las astas suben menos en curva que en su lámina; huesecillos en la melena;
+  hombreras más erizadas.

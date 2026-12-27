@@ -334,10 +334,10 @@ export function crearPolo(o: {
     if (!v?.liberable || Math.hypot(guardian.root.position.x - paseo.x, guardian.root.position.z - paseo.z) > ALCANCE_M) return undefined;
     return botonMuestra(jefeWendigo, v, muestraGuardian, (tx, s) => o.say(tx, s));
   };
-  /** The man on his round: walking on the ice, flying (the grimorio) off it. */
+  /** The man on his round: walking on the ice, flying (the grimorio) as soon as he is off it (the figure eases from one to the other). */
   const moverGuardianHumano = (dt: number): void => {
     zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3;
-    if (guardian.enVuelo > 0.15) guardianHumano.f.fly(zancadaGuardian, true, { climb: 0, superhero: true });
+    if (guardian.enVuelo > 0) guardianHumano.f.fly(zancadaGuardian, true, { climb: 0, superhero: true });
     else guardianHumano.f.walk(zancadaGuardian, 1);
     guardianHumano.f.update(dt);
   };

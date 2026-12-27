@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { MARGEN_AGUA, RIBERA, type Hidro } from "@modules/sabana/domain/hidro";
+import { bajaCon, MARGEN_AGUA, RIBERA, type Hidro } from "@modules/sabana/domain/hidro";
 import { alturaEn, type Horneado } from "@modules/sabana/domain/horneado";
 import type { EstacionSabana } from "@modules/sabana/data/sab-map";
 import { glslAltura, type TexturasSabana } from "./sabana-terreno";
@@ -58,7 +58,7 @@ export class AguaSabana {
       const tp = c.tipo === "lago" ? 0 : c.tipo === "humedal" ? 1 : 2;
       const en = (i: number, j: number): number => {
         const k = j * (nx + 1) + i;
-        if (ids[k]! < 0) ids[k] = vert(x0 + i * g, c.nivel, z0 + j * g, tp, c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0, 0, x0 + i * g, z0 + j * g, 0.12, sd[k]!, 1);
+        if (ids[k]! < 0) ids[k] = vert(x0 + i * g, c.nivel, z0 + j * g, tp, bajaCon(c), 0, x0 + i * g, z0 + j * g, 0.12, sd[k]!, 1);
         return ids[k]!;
       };
       for (let j = 0; j < nz; j++)
@@ -211,6 +211,18 @@ export class AguaSabana {
             // Ripples at three sizes, each turned (one noise repeated is seen from the air); the finest only near.
             float dCam = distance(cameraPosition, vW);
             float cerca = 1.0 - smoothstep(50.0, 240.0, dCam);
+            // From under it: the bright window right overhead (Snell: 48.6° each side), all about it the lake's own dark.
+            if (V.y < 0.0) {
+              vec2 o = (texture2D(uRuido, q / 61.0 + uT * 0.004).rg + texture2D(uRuido, q / 17.3 - uT * 0.02).ba - 1.0) * 0.16;
+              float arriba = length(vec3(V.x + o.x, 0.0, V.z + o.y));
+              float ventana = smoothstep(0.86, 0.6, arriba);
+              vec3 agua = mix(vec3(0.04, 0.28, 0.30), vec3(0.09, 0.42, 0.43), clamp(0.5 + 3.0 * o.x, 0.0, 1.0)) * uLuz;
+              float chispa = pow(max(dot(normalize(vec3(-V.x + o.x, -V.y, -V.z + o.y)), uSol), 0.0), 60.0);
+              gl_FragColor = vec4(mix(agua, mix(mix(uHorizonte, uCenit, 0.35), vec3(0.35, 0.8, 0.8), 0.45) * (0.35 + 0.65 * uLuz), ventana) + uSolColor * chispa * uLuz, 0.94 * vBorde.y);
+              #include <colorspace_fragment>
+              #include <fog_fragment>
+              return;
+            }
             // From afar the small ripples are below a pixel (and their repeat would show as a grid): only a broad swell is left.
             float media = 1.0 - 0.9 * smoothstep(140.0, 650.0, dCam);
             vec2 n0 = texture2D(uRuido, mat2(0.94, 0.34, -0.34, 0.94) * q / 523.0 + vec2(uT * 0.0015, 0.0)).ar - 0.5;

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { estadoDragon, puntosDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { aLaPar } from "@modules/fauna/domain/protector";
 import { DRAGON_SABANA_REAL, TALLA_DRAGON_SABANA } from "@modules/lengai/data/dragon-sabana";
-import { ESFERA_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "./guardian";
+import { ENCUENTRO_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "./guardian";
 import { alturaEn, leerHorneado } from "./horneado";
 
 describe("el dragón guardián en la sabana nueva", () => {
@@ -43,8 +43,8 @@ describe("el dragón guardián en la sabana nueva", () => {
     expect(estados.some((e) => e.fase === "descanso")).toBe(true);
   });
 
-  it("no atraviesa la esfera del pangolín", () => {
-    const E = ESFERA_PANGOLIN;
+  it("no atraviesa el sitio donde recibe al pangolín", () => {
+    const E = ENCUENTRO_PANGOLIN;
     for (const ps of cuerpos) for (const p of ps) expect(Math.hypot(p.x - E.x, p.y - E.y, p.z - E.z)).toBeGreaterThan(E.r + 100);
   });
 });

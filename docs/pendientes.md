@@ -25,7 +25,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
 
 - [ ] CN1. Catálogo de edificios con los 26 códigos SAB del maestro (Sabana §05): los que aún no existen, como fichas
   vacías con su zona (A–F) y su papel RTS / mundo abierto, para que el catálogo `?edificios` y el Mapa los listen.
-- [ ] CN2. BIO-001, el Comandante del Agua (bio-001.md): modelo colosal según la referencia V0.9 y las plantillas 01–24
+- [x] CN2. BIO-001, el Comandante del Agua (bio-001.md): modelo colosal según la referencia V0.9 y las plantillas 01–24
   cuando lleguen; su sitio en el mapa (lámina 06: E2, lámina 11: cuenca central, sin decidir, SM5).
   Hecho ya: su modelo de guerra y el mini (`bio-001`, `bio-001-mini`; [guerra-paquetes-rts.md](design/guerra-paquetes-rts.md)).
 - [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,

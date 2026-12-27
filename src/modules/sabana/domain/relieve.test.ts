@@ -86,7 +86,7 @@ describe("el agua (lámina 10)", () => {
     expect(H.agua(-350, 550, fondo, ESTACIONES_SABANA[0])).toBe(NIVEL_LAGO - ESTACIONES_SABANA[0]!.bajaLago);
   });
   it("cada río solo baja, y su cauce queda bajo su agua", () => {
-    expect(H.rios.map((r) => r.def.id).sort()).toEqual(["afluente-norte", "arroyo-alto", "arroyo-este", "cascada", "desague", "principal"]);
+    expect(H.rios.map((r) => r.def.id).sort()).toEqual(["afluente-norte", "arroyo-alto", "arroyo-comandante", "arroyo-este", "cascada", "desague", "principal"]);
     for (const r of H.rios) {
       for (let i = 1; i < r.nivel.length; i++) expect(r.nivel[i]!).toBeLessThanOrEqual(r.nivel[i - 1]!);
       for (let i = 3; i < r.x.length - 3; i += 7) {
@@ -167,8 +167,10 @@ describe("el agua (lámina 10)", () => {
 
 describe("los emplazamientos (lámina 11)", () => {
   const H = hidro();
-  it("cada edificio tiene su claro llano y seco", () => {
+  it("cada edificio tiene su claro llano y seco (el Comandante colosal, su lago: comandante-colosal.test.ts)", () => {
     for (const e of EMPLAZAMIENTOS) {
+      expect(sectorDe(e.x, e.z)).toBe(e.sector);
+      if (e.enLago) continue;
       const c = altura(e.x, e.z);
       expect(H.agua(e.x, e.z, c), e.id).toBeUndefined();
       for (let a = 0; a < 6.28; a += 0.7) {

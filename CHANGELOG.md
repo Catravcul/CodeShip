@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **El Comandante del Agua colosal y su gran lago, en la Sabana** (Berón): 150 m modelados en Blender desde sus láminas, en un lago de 430 m en el que se bucea. Bajo su núcleo, entre las ramas, se forma en una protección transparente la insignia que va a nacer, y en otras cinco, las siguientes, cada una en su etapa prenatal; al nacer sale del agua ([comandante-colosal.md](docs/design/comandante-colosal.md)).
 - **Guerras: los maestros (nivel 2) se ganan y se ven** (Berón): piden ciencia, un avance de combate (Fuerza o Yoga) y tres especies de animales del santuario vencidas, con su marca en la carta; miden casi el doble que un iniciado, el guerrero con hombreras y escudo y el hechicero con bastón, esfera y capa. Las insignias y los Wendigos también crecen ([macrocosmos §4.3](docs/design/macrocosmos.md)).
 - **Seis insignias en cada santuario, y en las guerras** (Berón): 42 animales de los más dañados por los humanos, cada uno con lo que se le hizo y su fuente. En los siete escenarios van junto a la cabeza de su guardián y salen en el Mapa; en la guerra se elige en el Comandante del Agua cuál nace ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md) «Seis insignias por santuario»).
 - **Guerras: el héroe aprende un hechizo con cada nivel** (Berón): del 2 al 6, los de su santuario, y en el último los cuatro elementos a la vez ([macrocosmos §7.3](docs/design/macrocosmos.md)).

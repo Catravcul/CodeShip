@@ -25,6 +25,10 @@ export interface DefCuerpo {
   readonly alcance: number;
   /** Dry in the dry season. */
   readonly estacional?: boolean;
+  /** Fed all year by its own spring (the lake the Commander of Water makes): the dry season does not lower it. */
+  readonly perenne?: boolean;
+  /** How much its shore wanders, of what a lake's does (1): a small lake, less. */
+  readonly lobulos?: number;
   readonly semilla: number;
 }
 
@@ -51,6 +55,12 @@ export interface DefRio {
 }
 
 export const NIVEL_LAGO = 16;
+/**
+ * The lake of the Commander of Water (BIO-001-A, 150 m tall, roots 125 m across): made by the water of its river-fruits,
+ * so it never goes down; as deep as the cage of roots under its core, that stands on the bed (46.5 m).
+ */
+export const NIVEL_COMANDANTE = 18;
+export const HONDO_COMANDANTE = 47;
 
 export const CUERPOS: readonly DefCuerpo[] = [
   {
@@ -70,6 +80,19 @@ export const CUERPOS: readonly DefCuerpo[] = [
     orilla: 260,
     alcance: 260,
     semilla: 101,
+  },
+  {
+    id: "lago-comandante",
+    nombre: "El lago del Comandante",
+    tipo: "lago",
+    circulos: [[-150, -420, 215]],
+    nivel: NIVEL_COMANDANTE,
+    hondo: HONDO_COMANDANTE,
+    orilla: 118,
+    alcance: 85,
+    perenne: true,
+    lobulos: 0.3,
+    semilla: 109,
   },
   { id: "humedal-norte", nombre: "Los humedales del este (norte)", tipo: "humedal", circulos: [[2600, -450, 150], [2830, -300, 110], [2420, -260, 95], [2700, -700, 90], [2950, -560, 70], [2500, -640, 80], [2240, -420, 60], [2760, -80, 75]], hondo: 0.9, orilla: 70, alcance: 150, semilla: 102 },
   { id: "humedal-sur", nombre: "Los humedales del este (sur)", tipo: "humedal", circulos: [[2500, 1550, 150], [2760, 1700, 105], [2330, 1760, 90], [2620, 1340, 85], [2880, 1500, 70], [2420, 1960, 75], [2180, 1600, 60], [2700, 1950, 70]], hondo: 0.9, orilla: 70, alcance: 150, semilla: 103 },
@@ -104,6 +127,17 @@ const RIOS_FIJOS: readonly DefRio[] = [
     vega: 200,
     inicioNivel: NIVEL_LAGO,
     semilla: 202,
+  },
+  {
+    id: "arroyo-comandante",
+    nombre: "El arroyo del Comandante",
+    puntos: [[-140, -232], [-190, -170], [-140, -100], [-170, -40], [-190, 40]],
+    ancho: 5,
+    hondo: 1.2,
+    vega: 50,
+    inicioNivel: NIVEL_COMANDANTE,
+    finNivel: NIVEL_LAGO,
+    semilla: 207,
   },
   {
     id: "arroyo-este",
@@ -280,6 +314,9 @@ const smin = (a: number, b: number, k: number): number => {
   return Math.min(a, b) - h * h * k * 0.25;
 };
 
+/** How much of the season's drop of the lake a body takes: a lake all of it, a marsh half, a pan or a perennial lake none. */
+export const bajaCon = (c: DefCuerpo): number => (c.perenne ? 0 : c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0);
+
 const CELDA = 80;
 
 export function crearHidro(natural: (x: number, z: number) => number, rios: readonly DefRio[]): Hidro {
@@ -321,7 +358,8 @@ export function crearHidro(natural: (x: number, z: number) => number, rios: read
     let d = Infinity;
     const k = c.tipo === "lago" ? 150 : 50;
     for (const [cx, cz, r] of c.circulos) d = d === Infinity ? Math.hypot(x - cx, z - cz) - r : smin(d, Math.hypot(x - cx, z - cz) - r, k);
-    if (c.tipo === "lago") return d + 85 * fbm(x / 600, z / 600, 3, c.semilla) + 22 * fbm(x / 120, z / 120, 2, c.semilla + 1);
+    const l = c.lobulos ?? 1;
+    if (c.tipo === "lago") return d + l * (85 * fbm(x / 600, z / 600, 3, c.semilla) + 22 * fbm(x / 120, z / 120, 2, c.semilla + 1));
     return d + 38 * fbm(x / 230, z / 230, 3, c.semilla) + 10 * fbm(x / 60, z / 60, 2, c.semilla + 1);
   }
 
@@ -446,7 +484,7 @@ export function crearHidro(natural: (x: number, z: number) => number, rios: read
     for (const c of cuerpos) {
       if (x < c.caja[0] || x > c.caja[1] || z < c.caja[2] || z > c.caja[3]) continue;
       if (c.estacional && e && !e.charcas) continue;
-      const niv = c.nivel - (e ? (c.tipo === "lago" ? e.bajaLago : c.tipo === "humedal" ? e.bajaLago * 0.5 : 0) : 0);
+      const niv = c.nivel - (e ? e.bajaLago * bajaCon(c) : 0);
       if (suelo >= niv || sdf(c, x, z) > MARGEN_AGUA) continue;
       if (top === undefined || niv > top) top = niv;
     }
@@ -481,7 +519,7 @@ export function crearHidro(natural: (x: number, z: number) => number, rios: read
       if (x < c.caja[0] || x > c.caja[1] || z < c.caja[2] || z > c.caja[3]) continue;
       const antes = c.estacional ? temporal : fija;
       if ((antes && c.nivel <= antes.nivel) || sdf(c, x, z) > margen) continue;
-      const n = { nivel: c.nivel, kLago: c.tipo === "lago" ? 1 : c.tipo === "humedal" ? 0.5 : 0, kRio: 0, estacional: !!c.estacional };
+      const n = { nivel: c.nivel, kLago: bajaCon(c), kRio: 0, estacional: !!c.estacional };
       if (c.estacional) temporal = n;
       else fija = n;
     }

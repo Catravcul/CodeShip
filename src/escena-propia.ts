@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { CubeFigure } from "./adapters/three/interior/figure";
 import type { SerEnEscena } from "./grimorio-jugadora";
+import { BUCEO_MS, FLOTA_M, bucear } from "@modules/sabana/domain/buceo";
 
 /**
  * AN ESCENARIO OF ITS OWN, opened by the standalone page (src/escena-suelta.ts) with its host: the selva and the fight
@@ -99,6 +100,8 @@ export interface Terreno {
   suelo(x: number, z: number): number | undefined;
   /** The water's surface over a point (she swims where it is over her waist). */
   agua?(x: number, z: number): number | undefined;
+  /** Its water can be dived in: X goes down, A up, and forward goes where she looks (sabana/domain/buceo.ts). */
+  readonly buceo?: boolean;
   /** Indoors: the ceiling's height over a point (her flight stops 0,3 m under it). */
   techo?(x: number, z: number): number | undefined;
   /**
@@ -121,6 +124,8 @@ export class Paseo {
   nada = false;
   /** «Volar» (the grimorio): in the air, A climbs and X goes down (MANDO_VUELO); `aterrizar` sets her down. */
   volando = false;
+  /** Under the water (a `Terreno` with `buceo`): she stays at her depth until she comes up to the top. */
+  bucea = false;
   subir = false;
   bajar = false;
   private posando = false;
@@ -142,17 +147,19 @@ export class Paseo {
     this.z = z;
     this.yaw = yaw;
     this.y = this.terreno.suelo(x, z) ?? this.y;
+    this.bucea = false;
   }
 
   /** Thrown to the ground for `s` seconds (out of the air too: she falls). */
   derribar(s = 3): void {
     this.derribada = Math.max(this.derribada, s);
-    this.volando = this.posando = false;
+    this.volando = this.posando = this.bucea = false;
     this.subir = this.bajar = false;
   }
 
   despegar(): string | undefined {
     if (this.derribada > 0) return "Estás en el suelo: levántate antes de volar";
+    if (this.bucea) return "Estás bajo el agua: sube a la superficie para volar";
     this.volando = true;
     this.posando = false;
     this.y += 0.6;
@@ -161,6 +168,12 @@ export class Paseo {
   aterrizar(): string | undefined {
     this.posando = true;
     return undefined;
+  }
+  /** Taken straight under the water (the Mapa), out of the air if she was in it. */
+  sumergir(y: number): void {
+    this.volando = this.posando = false;
+    this.bucea = this.nada = true;
+    this.y = y;
   }
 
   frame(dt: number, m0: Mando): void {
@@ -173,14 +186,16 @@ export class Paseo {
     const sp = m.velocidad * (this.nada && !this.volando ? 0.45 : 1);
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
-    const dx = (fx * m.forward + Math.cos(this.yaw) * m.right) * sp * dt;
-    const dz = (fz * m.forward - Math.sin(this.yaw) * m.right) * sp * dt;
+    // Under the water forward goes where she looks: level only as much as her look is.
+    const llano = this.bucea ? Math.cos(this.pitch) : 1;
+    const dx = (fx * m.forward * llano + Math.cos(this.yaw) * m.right) * sp * dt;
+    const dz = (fz * m.forward * llano - Math.sin(this.yaw) * m.right) * sp * dt;
     const mov = Math.hypot(dx, dz);
     // Each axis on its own: she slides along a wall. In the air she passes over whatever is lower than her.
-    const sube = this.volando ? 0.05 : 0.45;
+    const sube = this.volando ? 0.05 : this.bucea ? 1 : 0.45;
     // Swimming she hauls herself out over an edge up to SALIR_AGUA_M above the water (a floe, the pack, a bank):
     // Berón 2026-12-17 «he caído al agua y no he podido volver a subir».
-    const aguaAqui = this.nada && !this.volando ? this.terreno.agua?.(this.x, this.z) : undefined;
+    const aguaAqui = this.nada && !this.volando && !this.bucea ? this.terreno.agua?.(this.x, this.z) : undefined;
     const desde = aguaAqui !== undefined ? Math.max(this.y, aguaAqui + SALIR_AGUA_M - sube) : this.y;
     for (const [nx, nz] of [
       [this.x + dx, this.z + dz],
@@ -201,10 +216,17 @@ export class Paseo {
       const v = this.posando ? -6 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * Math.max(4, m.velocidad);
       this.y = Math.min(techo, Math.max(base, this.y + v * dt));
       if (this.posando && this.y <= base + 0.01) this.volando = this.posando = false;
-      this.nada = false;
+      this.nada = this.bucea = false;
+    } else if (this.terreno.buceo && w !== undefined && w - g > 1.1 && !caida && (this.bucea || this.bajar)) {
+      const v = (this.subir ? 1 : 0) - (this.bajar ? 1 : 0);
+      const b = bucear({ y: this.y, fondo: g, agua: w, techo: this.terreno.techo?.(this.x, this.z) }, (v * BUCEO_MS + Math.sin(this.pitch) * m.forward * sp) * dt);
+      this.nada = true;
+      this.bucea = b.bucea;
+      this.y = b.y;
     } else {
+      this.bucea = false;
       this.nada = w !== undefined && w - g > 1.1;
-      const target = this.nada ? w! - 1.3 : g;
+      const target = this.nada ? w! - FLOTA_M : g;
       this.y += (target - this.y) * Math.min(1, dt * 10);
     }
     const eye = new THREE.Vector3(this.x, this.y + (caida ? 0.35 : EYE), this.z);
@@ -229,6 +251,9 @@ export class Paseo {
       this.camera.position.copy(eye).add(back).add(new THREE.Vector3(0, 0.5, 0));
       // Called on the terreno (not as a detached function): a class's `suelo` (the polo's TerrenoArboles) needs its `this`.
       const { x: cx, z: cz } = this.camera.position;
+      // Under the water the camera is under it too.
+      const w1 = this.bucea ? this.terreno.agua?.(cx, cz) : undefined;
+      if (w1 !== undefined && this.camera.position.y > w1 - 0.4) this.camera.position.y = w1 - 0.4;
       const floor = this.terreno.sueloCamara ? this.terreno.sueloCamara(cx, cz) : this.terreno.suelo(cx, cz);
       if (floor !== undefined && this.camera.position.y < floor + 0.3) this.camera.position.y = floor + 0.3;
       this.camera.lookAt(eye);

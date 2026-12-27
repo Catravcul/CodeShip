@@ -2,6 +2,7 @@
 # builders add, the green rims, the banners, what makes a room cosy, and the reading of the floors off the finished mesh.
 # Nothing here knows a building's measures: those are in its own script (centro_arbol.py, centro_intelectual.py).
 import base64
+import contextlib
 import os
 import sys
 
@@ -210,16 +211,27 @@ def emblema_luz(m, p, a, d):
 SEGUIDAS = {"madera", "testa", "tallado", "piedra", "musgo", "corteza", "ficus", "tela", "losa", "oro", "acero", "laguna"}
 
 
+def _seguidas():
+    return {i for i, n in enumerate(MATS) if n in SEGUIDAS}
+
+
+@contextlib.contextmanager
 def a_medida(m, E, p=(0, 0, 0)):
     """What is added inside keeps its own size about p when the building grows E times: furniture, railings, steps. About
     the origin (without p), what is inside is given in the grown building's own metres."""
     p = Vector(p)
-    return m.con(Matrix.Translation(p) @ Matrix.Scale(1 / E, 4) @ Matrix.Translation(-p))
+    n = len(m.f)
+    with m.con(Matrix.Translation(p) @ Matrix.Scale(1 / E, 4) @ Matrix.Translation(-p)):
+        yield
+    seguidas = _seguidas()  # (and its grain: `agrandar` makes it E times finer again)
+    for i in range(n, len(m.f)):
+        if m.mat[i] in seguidas:
+            m.uv[i] = [(u / E, w / E) for u, w in m.uv[i]]
 
 
 def agrandar(mallas, E):
     """The building as it stands: every mesh E times larger, about the plan's origin."""
-    seguidas = {i for i, n in enumerate(MATS) if n in SEGUIDAS}
+    seguidas = _seguidas()
     for m in mallas:
         m.v = [v * E for v in m.v]
         m.uv = [[(u * E, w * E) for u, w in q] if mat in seguidas else q for q, mat in zip(m.uv, m.mat)]

@@ -173,9 +173,9 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
   liberada, 11,5 m). Todos sus hechizos los lanza así.
 - **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
-- **Sigue liberado mientras dure el combate** (8 s sin golpear ni recibir, `calmaS`) y vuelve a su forma humana. Si
-  vuelve aún bajo la mitad queda agotado y no se libera de nuevo hasta descansar por encima de ella. Liberado y a cero,
-  se rinde como cualquiera.
+- **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
+  golpear ni recibir, `calmaS`) y su energía está entera otra vez (se recobra en paz, como la de todos: de vacía, unos
+  33 s). Liberado y a cero, se rinde como cualquiera.
 - **El héroe no la tiene**, tampoco en el nivel 5 (`seLibera`): es de los Wendigos.
 - **Se ve**: el cambio dura 2,4 s (la persona crece y deja paso a la bestia, con un aro del color de su bando) y su
   panel lleva al final un quinto botón, «Forma liberada», de borde discontinuo: no se lanza (tocarlo lo explica) y se

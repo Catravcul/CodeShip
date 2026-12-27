@@ -16,10 +16,10 @@ export interface SantuarioGuerra {
   /** Building of the army (`EDIFICIOS` id) → its light model (public/modelos/guerra/<id>.glb.gz). */
   readonly modelos: Readonly<Record<string, string>>;
   /**
-   * Its own colossal commander, where it is not BIO-001's of Water (`EDIFICIOS` «comandante»: the same rules, another
-   * body); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
+   * Its own colossal commander, where it is not BIO-001's of Water (`EDIFICIOS` «comandante»: the same cost and rules, but
+   * for what it gives, `rinde`); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
    */
-  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
+  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number } };
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -129,8 +129,11 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     comandante: {
       nombre: "Comandante Solar",
       icono: "🪼",
-      da: "La medusa colosal, el sol del santuario: derrite hielo y da agua, se defiende sola, sus mini alumbran tus edificios y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      da: "La medusa colosal, el sol del santuario: derrite hielo y da algo de agua, sus mini dan energía por cada edificio tuyo que rondan (hasta diez), se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
       simbiosis: { nombre: "Simbiosis con el Comandante Solar", hace: "Bucea hasta las burbujas y coopera con la medusa" },
+      // Half BIO-001's water (60); the other 30 in energy, at what each costs to get from its own building: the Gestión
+      // hídrica gives 40 of water for 200, the Huerto solar 60 of energy for 180 (and 2 of water). Ours; the test looks.
+      rinde: { agua: 30, energia: 5, hasta: 10 },
     },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignias: insigniasDe("polo-dragon"),
@@ -181,11 +184,11 @@ export const guardianesDe = (s: SantuarioGuerra): readonly { readonly nombre: st
 export const CATASTROFE = 1;
 
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
-/** A building as a sanctuary has it: the same rules for all, its commander's own name and words. */
+/** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */
 export function edificioDe(id: string, escenario: string): Edificio | undefined {
   const e = edificio(id);
   const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
-  return e && c ? { ...e, nombre: c.nombre, da: c.da } : e;
+  return e && c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : e;
 }
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {

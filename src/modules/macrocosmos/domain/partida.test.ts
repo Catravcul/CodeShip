@@ -3,7 +3,8 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { MARCAS, agua, ampliacion, aura, impacto, reparacion } from "./ejercito";
+import { santuarioGuerra } from "../data/santuarios-guerra";
+import { MARCAS, agua, ampliacion, aura, impacto, ingreso, reparacion } from "./ejercito";
 import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
@@ -344,6 +345,27 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
     // Nobody of the first levels carries one.
     for (const u of suya(p).filter((x) => x.nivel < 3)) expect(u.jefe).toBeUndefined();
+  });
+  it("los mini del Comandante Solar dan energía por cada edificio que rondan, solo con él en pie y hasta su alcance", () => {
+    const p = new Partida({ bandos: ["polo-dragon", "sabana"].map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });
+    const b = p.bandos[0]!;
+    const { rinde } = santuarioGuerra("polo-dragon")!.comandante!;
+    const [sin, sabana] = [p.gana(b).energia, p.gana(p.bandos[1]!).energia];
+    expect(sin).toBe(sabana);
+    rica(p);
+    b.grado = 3;
+    const otros = p.edificios.filter((e) => e.bando === 0).length;
+    expect(p.construir(b, "comandante")).toEqual({ ok: true });
+    expect(p.gana(b).energia).toBe(sin);
+    p.avanza(60);
+    // (against the same side with no minis: its water makes its other producers yield more too)
+    const aOscuras = ingreso({ ...p.comoBando(b), solar: { ...rinde, energia: 0 } }).energia * PARTIDA.ritmo;
+    expect(p.gana(b).energia - aOscuras).toBeCloseTo(otros * rinde.energia * PARTIDA.ritmo);
+    // Past its reach, no more.
+    const lleno = { ...p.comoBando(b), edificios: ["comandante", ...Array<string>(rinde.hasta + 4).fill("hospital")], pasos: [], tropas: {} };
+    expect(ingreso(lleno).energia).toBe(rinde.hasta * rinde.energia);
+    // With people of the other side's sanctuary, none: theirs is of water.
+    expect(p.comoBando(p.bandos[1]!).solar).toBeUndefined();
   });
   it("las insignias y el guardián nacen del Comandante del Agua colosal, que además da agua y se defiende", () => {
     const p = dos();

@@ -379,7 +379,17 @@ export class GuerraVista {
     this.niebla.frame(dt);
     const { p } = this;
     const vistos = new Set<number>();
-    const solar = new Set(p.edificios.filter((e) => e.tipo === "comandante" && e.obra >= 1 && santuarioGuerra(p.bandos[e.bando]!.santuario)?.comandante).map((e) => e.bando));
+    // The buildings the minis of a Solar Commander feed (ejercito.ts `alumbrados`), and itself.
+    const rondados = new Set<number>();
+    for (const b of p.bandos) {
+      const s = santuarioGuerra(b.santuario)?.comandante?.rinde;
+      if (!s) continue;
+      const suyos = p.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
+      const sol = suyos.find((e) => e.tipo === "comandante");
+      if (!sol) continue;
+      rondados.add(sol.id);
+      for (const e of suyos.filter((q) => q !== sol).slice(0, s.hasta)) rondados.add(e.id);
+    }
     for (const e of this.sabidos()) {
       vistos.add(e.id);
       const b = p.bandos[e.bando]!;
@@ -394,8 +404,8 @@ export class GuerraVista {
       this.tanda(this.edificios, k, this.mat).pon(e.x, 0, e.z, yaw, crece, sube * crece, crece);
       this.erguidos.set(`${e.x}|${e.z}`, { crece, sube });
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
-      // With its side's Solar Commander standing, one of its minis goes round it, giving it light.
-      if (e.obra >= 1 && !e.recuerdo && solar.has(e.bando)) {
+      // With its side's Solar Commander standing, one of its minis goes round it, giving it energy.
+      if (!e.recuerdo && rondados.has(e.id)) {
         const grande = e.tipo === "comandante";
         this.minis.ronda(this.t, e.id, e.x, e.z, r * (grande ? 2.1 : 1.25) + 3, r * (grande ? 2 : 1.1) * crece);
       }

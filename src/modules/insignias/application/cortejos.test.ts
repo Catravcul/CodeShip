@@ -48,6 +48,15 @@ describe("el cortejo de cada guardián: sus insignias, además de la principal",
       expect([...mal]).toEqual([]);
     }, 60_000);
 
+  it("en la selva la cabeza es siempre la de la anaconda, no su cola: es tan larga que a ratos la cola va por delante", () => {
+    const c = cortejoDe("selva")!;
+    const g = guardiaDeCortejo(c);
+    for (let i = 0; i < 360; i++) {
+      const t = (g.cicloS * i) / 360;
+      expect(d(cabezaDe(c, t).en as Bola, g.linea!(t)), `${t}`).toBeLessThan(1);
+    }
+  });
+
   it("en la nave, también con el kraken como lo tiene su escena, a medio crecer o esperando junto a la cuna", () => {
     const c = cortejoDe("nave");
     const R = rondaKraken();

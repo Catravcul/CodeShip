@@ -82,8 +82,9 @@ export function cabezaDe(c: Cortejo, t: number): Cabeza {
     const b = g.linea ? g.linea(t - dt) : g.cuerpo(t - dt)[0]!;
     rumbo = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z };
   }
+  // The foremost ball; the selva's anaconda is so long that her tail may be further on: her body starts at her head.
   let en: Bola = B[0]!;
-  for (const b of B) if (b.x * rumbo.x + b.z * rumbo.z > en.x * rumbo.x + en.z * rumbo.z) en = b;
+  if (c.protector) for (const b of B) if (b.x * rumbo.x + b.z * rumbo.z > en.x * rumbo.x + en.z * rumbo.z) en = b;
   return cabezaNivelada(en, rumbo);
 }
 /** The kraken's as its scene has it now (it also waits by the cradle). */

@@ -241,11 +241,11 @@ class Falda:
         self.P.pon(q, self.pesos(q[0]))
 
 
-def cinturon(P, T, H, r, filas, tonos, bulto=.012):
-    """A bulky sash: several twisted turns of cloth over one another round the hips."""
+def cinturon(P, T, H, r, filas, tonos, bulto=.004):
+    """The sash: several twisted turns of cloth over one another, tight round the hips (Berón: «el cinturón debe ir ajustado»)."""
     M = type("M", (), {"en": staticmethod(lambda t, z, f: T.en(t, z - .012 * math.cos(t), f))})
     for k, (z0, z1, w, f) in enumerate(filas):
-        q = venda(M, z0, z1, r.uniform(0, 6), 1.04, w, tonos[k % len(tonos)], r, f + bulto * .3, arruga=.45, paso=.10, ladea=.004 + .012 * r.random())
+        q = venda(M, z0, z1, r.uniform(0, 6), 1.04, w, tonos[k % len(tonos)], r, f + bulto * .3, arruga=.45, paso=.10, ladea=.002 + .005 * r.random())
         P.pon(q, H)                                                    # (by the skin's weights the hands beside it pulled it out)
 
 
@@ -317,7 +317,7 @@ def musculos(x, y, z, over, k):
 
 L.CARAS["sabana-ella"] = dict(
     base="mujer", craneo=.93, armX=R.ARM_X, skin=0x5b392a, eyes=0xc9943c, eyeTex=True, eyeScale=1.02, eyeBack=.0008, lidsOver=True, gazeUp=0.0, irisDeg=29, pupilDeg=9, eyeWhite=(.72, .66, .60), lidShade=.5, nostril=.5,
-    robust=-.016, muscle=.001, shoulderDrop=.016, neckSlim=.20, waistIn=.13, hipsOut=.0, smile=0, lamina=True, lipCurve=.0004, lipW=.0245, lipUp=.0165, lipLo=.0190, lipColor=0x7c4538, lipAlpha=.80, mouthLine=.55, lowerFace=0,
+    robust=-.014, muscle=.001, shoulderDrop=.016, neckSlim=.20, waistIn=.06, hipsOut=.0, smile=0, lamina=True, lipCurve=.0004, lipW=.0245, lipUp=.0165, lipLo=.0190, lipColor=0x7c4538, lipAlpha=.80, mouthLine=.55, lowerFace=0,
     browColor=0x0a0706, browArch=.55, browPeak=1.7, browY=.0165, browThick=.0044, browIn=.0125, browOut=.0640, browTail=.0010, browSlope=.0070, browInner=-.0014, browNoise=.15, browHairs=.2, browFade=.006, browSoft=.0013, browAlpha=.97, lashW=.0036, lashOut=.6, creaseA=.6,
     eyeShadow=.5, shadowColor=0x1c0f0b, blush=.06, blushColor=0x9a5a3a, shadows=[("eye", -.013, .009, .008, .007, .30), ("nose_tip", .0120, .012, .0045, .016, .22), ("mouth", 0, -.0200, .015, .0040, .32), ("cheek", .012, -.026, .012, .022, .34)],
     molde=dict(ojo=(0, .004, 0), ojera=(.028,), perfil=[(1.688, 1.688, -.1385), (1.657, 1.657, -.1440), (1.645, 1.641, -.1400), (1.628, 1.628, -.1490), (1.612, 1.615, -.1625), (1.598, 1.600, -.1535),
@@ -506,39 +506,39 @@ def collares(P, T, J, r):
 def cadera_ella(P, T, J, r):
     """The sash with its great medal, the smaller ones at its sides, and the torn skirt open over the thighs."""
     H = P.fijo(Hips=1)
-    cinturon(P, T, H, r, ((.958, .966, .024, .018), (.985, .975, .022, .026), (1.006, 1.002, .018, .020), (1.026, 1.018, .014, .012), (.985, 1.020, .013, .036), (1.015, .968, .015, .034)), (PARDO, ROJIZO, PARDO, OSCURO, CREMA, ROJIZO))
+    cinturon(P, T, H, r, ((.958, .966, .024, .004), (.985, .975, .022, .008), (1.006, 1.002, .018, .006), (1.026, 1.018, .014, .004), (.985, 1.020, .013, .011), (1.015, .968, .015, .010)), (PARDO, ROJIZO, PARDO, OSCURO, CREMA, ROJIZO))
     F = Falda(P, T, .962)
-    p, d = F.en(0, .980, .046)
+    p, d = F.en(0, .980, .017)
     P.pon(W.llevar(J.medalla, p, cara_a(d), .074), H)
     P.pon(W.llevar(J.aro, p + (0, -.004, -.004), cara_a(d), .094), H)
-    for t, z, e, f in ((.50, .998, .046, .044), (-.50, .998, .046, .044), (1.25, .990, .040, .040), (-1.25, .990, .040, .040), (math.pi, .985, .080, .046), (2.6, .996, .040, .042), (-2.6, .996, .040, .042)):
+    for t, z, e, f in ((.50, .998, .046, .016), (-.50, .998, .046, .016), (1.25, .990, .040, .015), (-1.25, .990, .040, .015), (math.pi, .985, .080, .017), (2.6, .996, .040, .015), (-2.6, .996, .040, .015)):
         p, d = F.en(t, z, f)
         P.pon(W.llevar(J.medalla if e > .06 else J.moneda, p, cara_a(d), e), H)
-    p, d = F.en(0, .905, .058)
+    p, d = F.en(0, .905, .030)
     P.pon(W.llevar(J.medalla, p, cara_a(d), .050), H)
     colgante(P, J, p - (0, 0, .026), d, lambda V: H, r, .055, 3, .012)
     ch = lambda a, b, cae: np.array([np.array(a) * (1 - u) + np.array(b) * u - np.array((0, 0, cae * 4 * u * (1 - u))) + np.array((0, -.012 * math.sin(math.pi * u), 0)) for u in np.linspace(0, 1, 24)])
     for t0, t1, cae in ((-.50, 0, .040), (0, .50, .040), (-1.2, -.5, .035), (.5, 1.2, .035), (2.6, math.pi, .035), (-math.pi, -2.6, .035)):
-        P.pon(E.cadena(ch(F.en(t0, .975, .046)[0], F.en(t1, .975, .046)[0], cae), .0130, .0018, ORO), H)
+        P.pon(E.cadena(ch(F.en(t0, .975, .019)[0], F.en(t1, .975, .019)[0], cae), .0130, .0018, ORO), H)
     faldon(P, F, r)
     # cloth: (angle, length, half width, tones, out, opens)
     ps = [(0, .66, .062, OSCURO, .012, .02), (-.16, .56, .050, OSCURO, .018, .02), (.17, .72, .050, OSCURO, .020, .03), (.08, .48, .040, PARDO, .024, .02), (.30, .46, .026, PARDO, .024, .03), (-.30, .50, .026, ROJIZO, .024, .03), (-.05, .36, .024, PARDO, .030, .03),
           (.27, .26, .020, CREMA, .036, .02), (-.27, .30, .021, CREMA, .036, .02), (.40, .20, .020, CREMA, .034, .02), (-.42, .17, .020, ROJO, .036, .02),
           (math.pi, .66, .075, OSCURO, .014, .05), (2.88, .58, .062, OSCURO, .020, .06), (-2.88, .62, .062, OSCURO, .020, .06), (2.72, .48, .034, PARDO, .026, .06), (-2.70, .44, .034, ROJO, .026, .06), (3.05, .36, .026, CREMA, .034, .06), (-3.0, .30, .026, OLIVA, .034, .06)]
     for t, l, w, tn, f, ab in ps:
-        c, d = F.baja(t, l, f, ab)
+        c, d = F.baja(t, l, f * .5, ab)
         F.pon(pano(c, w, d, tn, r, 15, 5, filo=None))
     tn = (PARDO, ROJO, ROJIZO, OSCURO, OLIVA, PARDO, CREMA)
     for s in SX:
         for i in range(17):                                            # short overlapping rags round each hip
             t = r.uniform(.62, 2.6)
-            c, d = F.baja(s * t, r.uniform(.12, .22), .018 + .001 * i, .020 + .03 * r.random(), .02)
+            c, d = F.baja(s * t, r.uniform(.12, .22), .008 + .0006 * i, .020 + .03 * r.random(), .02)
             F.pon(pano(c, r.uniform(.022, .036), d, tn[i % 7], r, 8, 5, cola=.5, filo=FILO if i % 4 == 0 else None))
         for t, l, w, q in ((.80, .40, .030, PARDO), (.92, .36, .028, ROJIZO), (1.12, .52, .034, OSCURO), (1.35, .60, .030, ROJO), (1.55, .48, .034, PARDO), (1.80, .58, .034, OSCURO), (2.1, .54, .036, PARDO), (2.4, .56, .036, ROJIZO)):
-            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .024, .11, .03)                # and the long ones that fly out
+            c, d = F.baja(s * t, l * r.uniform(.9, 1.08), .012, .11, .03)                # and the long ones that fly out
             F.pon(pano(c, w, d, q, r, 14, 4, .30, .3, .4, FILO if q in (ROJIZO, OSCURO) else None))
         for t, l in ((.36, .20), (.75, .11), (1.05, .16), (1.7, .13), (2.5, .15)):
-            c, d = F.baja(s * t, .03, .040, .01, .01)
+            c, d = F.baja(s * t, .03, .018, .01, .01)
             colgante(P, J, c[-1], d, F.pesos, r, l * .6, 1 + int(r.random() < .5), .011, (PARDO, CREMA, ROJIZO), .020 * (r.random() < .6))
 
 

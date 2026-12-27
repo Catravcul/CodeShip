@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-27
+- **Jefes de la Sabana, correcciones de Berón**: ella con la cintura más ancha, los cinturones de los dos ajustados al cuerpo, y la liberada lleva ahora placas (hombros, corpiño, vientre, brazos y piernas) y una máscara propia de corteza con sus marcas encendidas (`docs/design/jefes-finales.md`).
+
 ## 2026-12-26
 - **El Wendigo en forma humana, vuelta 9**: sombra ahumada en los ojos, astas más oscuras y colmillos atados a los mechones junto a la cara.
 - **La Wendigo liberada, vuelta 7**: la falda se abre sobre los muslos y cae hasta las espinillas por los costados y por detrás.

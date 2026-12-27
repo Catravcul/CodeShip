@@ -18,7 +18,7 @@ const CAE = 0.35;
 export const FLOTA_BURBUJA = 5.5;
 
 /** The mask of the water at each cell, softened, 0 to 1. */
-function suaviza(t: Terreno): Float32Array {
+export function suaviza(t: Terreno): Float32Array {
   const n = t.lado;
   let a = Float32Array.from(t.mar);
   for (let v = 0; v < 3; v++) {

@@ -381,6 +381,7 @@ export class Terreno {
       mar[k] = +(this.aguas.has(suyo) && (!this.barrera || Math.hypot(x, z) >= seco));
     }
     if (!this.barrera) return;
+    this.sinCharcos();
     const r = MAPA.arrecifeCeldas;
     for (let j = r; j < lado - r; j++) for (let i = r; i < lado - r; i++) {
       const k = j * lado + i;
@@ -388,6 +389,25 @@ export class Terreno {
       let junto = false;
       for (let b = -r; b <= r && !junto; b++) for (let a = -r; a <= r; a++) if (mar[k + b * lado + a] !== mar[k]) junto = true;
       if (junto) celdas[k] = MONTANA;
+    }
+  }
+
+  /** The border is crooked: a pocket of one medium cut off inside the other, too small for a barrier of its own, joins what is round it. */
+  private sinCharcos(): void {
+    const { lado, mar } = this;
+    const visto = new Uint8Array(mar.length);
+    for (let k0 = 0; k0 < mar.length; k0++) {
+      if (visto[k0]) continue;
+      const trozo = [k0];
+      visto[k0] = 1;
+      for (const k of trozo) for (const [a, b] of VECINOS.slice(0, 4)) {
+        const [i, j] = [(k % lado) + a, Math.floor(k / lado) + b];
+        const q = j * lado + i;
+        if (i < 0 || j < 0 || i >= lado || j >= lado || visto[q] || mar[q] !== mar[k0]) continue;
+        visto[q] = 1;
+        trozo.push(q);
+      }
+      if (trozo.length < MAPA.charcoCeldas) for (const k of trozo) mar[k] = 1 - mar[k]!;
     }
   }
 

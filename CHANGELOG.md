@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: el fondo de la fosa, bajo el agua** (Berón): se elige ya en las guerras, con sus edificios, el Comandante del Fuego Abisal y el Ichthyotitan. Una cortina de agua lo separa de las tierras secas y se cruza en los dos sentidos; en el medio ajeno se construye en burbujas, de aire en el lecho o de agua flotando sobre la tierra ([macrocosmos §7.7](docs/design/macrocosmos.md)).
 - **Guerras: el colosal y los edificios del fondo marino, modelados** (Berón): el Comandante del Fuego Abisal en su burbuja, con sus raíces hasta el núcleo, y seis edificios que flotan sin tocar el lecho, con las telas del color de su bando. El Maestro y Cultivo salen de sus láminas; Entrenamiento es propuesta nuestra. Se verán en la guerra cuando entre el mapa de agua ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Abismo»).
 - **Guerras: solo una de cada insignia y uno de cada Wendigo** (Berón): cada bando tiene como mucho sus seis insignias, una de cada, y sus dos Wendigos; el que ya está contigo o en camino lleva su ✓ y no se llama otra vez ([macrocosmos §4](docs/design/macrocosmos.md)).
 - **Los dos Wendigos de las Nubes, en el mundo abierto del reino** (Berón): junto a donde llega Doménica, en la cima de Ciencias, con sus animales fantasma, su forma liberada con el botón naranja y su «Ir» en «Personajes» ([jefes-finales.md](docs/design/jefes-finales.md)).

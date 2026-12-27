@@ -217,3 +217,14 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - *Elección nuestra:* la garganta de Hunza–Nagar como tierra, y las dos aves nuevas. Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §7.6 y
   [../design/emblemas-y-protectores.md](../design/emblemas-y-protectores.md).
+
+## El fondo de la fosa en las guerras (Berón, 2026-12-27 22:44)
+
+> «crear una barrera natural entre el mapa de agua y los demás en caso que no sean del mismo tipo […] los terrestres crearán
+> burbujas y dentro irán sus edificios, los de agua también crearán sus burbujas en la superficie y flotarán, pues sus
+> edificios son burbujas en sí».
+
+- **La barrera se cruza en los dos sentidos**, y solo existe entre medios distintos.
+- **Cada civilización lleva su medio consigo**: aire bajo el agua, agua sobre la tierra.
+- *Elección nuestra:* la burbuja no cuesta nada, el centro del mapa queda en seco y la gente fuera de su medio lleva una
+  pequeña. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.7.

@@ -5,7 +5,7 @@ import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
 import { SANTUARIOS_GUERRA, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
-import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
 
@@ -565,6 +565,28 @@ describe("una partida de la guerra amistosa", () => {
       expect(r.vecino, `${n}`).toBeLessThan(r.blanco);
       if (n === 4) expect(r.lejos).toBe(0);
     }
+  });
+  it("en el medio ajeno se construye dentro de una burbuja: de aire bajo el agua, de agua en la superficie; en el propio, sin ella, y cuesta lo mismo (Berón 2026-12-27)", () => {
+    const p = new Partida({ bandos: ["fondo", "sabana"].map((santuario) => ({ nombre: santuario, santuario, ia: false })), conJefes: false });
+    const [mar, tierra] = p.bandos as [BandoGuerra, BandoGuerra];
+    for (const e of p.edificios) expect(p.burbuja(e), e.tipo).toBeUndefined();
+    const en = (lado: number | undefined) => PRIMER_SOLAR_PUNTO + p.terreno.puntos.findIndex((_, k) => p.terreno.ladoPunto(k) === lado) * COMANDANTE.solares;
+    p.niebla.despeja(0);
+    p.niebla.despeja(1);
+    const alza = (b: BandoGuerra, solar: number) => {
+      const { energia, biomasa } = Object.assign(b.recursos, { biomasa: 1e4, materiaTecnica: 1e4, energia: 1e4 });
+      expect(p.construir(b, "campos", solar)).toEqual({ ok: true });
+      return { e: p.edificios.at(-1)!, gasta: [energia - b.recursos.energia, biomasa - b.recursos.biomasa] };
+    };
+    const [enTierra, enCasa] = [alza(mar, en(1)), alza(mar, en(0))];
+    expect([p.burbuja(enTierra.e), p.burbuja(enCasa.e)]).toEqual(["agua", undefined]);
+    expect(enTierra.gasta).toEqual(enCasa.gasta);
+    // (each plot, one building: the next one's)
+    expect(p.burbuja(alza(tierra, en(0) + 1).e)).toBe("aire");
+    expect(p.burbuja(alza(tierra, en(1) + 1).e)).toBeUndefined();
+    // The middle is dry: there it is those of the water who need one.
+    expect(p.burbuja(alza(mar, en(undefined)).e)).toBe("agua");
+    expect(p.burbuja(alza(tierra, en(undefined) + 1).e)).toBeUndefined();
   });
   it("los edificios que flotan se atacan como los demás: los gasta también quien pelea cuerpo a cuerpo, y ocupan el mismo suelo (Berón 2026-12-27)", () => {
     const gasta = (santuario: string, profesion: "guerrero" | "adepto") => {

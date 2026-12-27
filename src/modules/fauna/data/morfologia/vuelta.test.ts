@@ -5,7 +5,8 @@ import { figuraDeEspecie } from "./index";
 import { marchaDe, vueltaDe } from "./vuelta";
 
 describe("una vuelta de una acción", () => {
-  it.each(SANTUARIOS_GUERRA.flatMap((s) => s.insignias.map((i) => i.especie)))("al andar, %s acaba donde empezó", (especie) => {
+  // (the corals are colonies fixed to the rock, with no gait: in a war they glide as they are)
+  it.each(SANTUARIOS_GUERRA.flatMap((s) => s.insignias.map((i) => i.especie)).filter((e) => e !== "keratoisis" && e !== "bathypathes"))("al andar, %s acaba donde empezó", (especie) => {
     const m = figuraDeEspecie(especie)!;
     const marcha = marchaDe(m);
     const T = vueltaDe(m, marcha);
@@ -15,8 +16,7 @@ describe("una vuelta de una acción", () => {
       for (const [id, g] of Object.entries(a)) g.forEach((x, k) => (salto = Math.max(salto, Math.abs(x - b[id]![k]!))));
     }
     const quieto = poseAccion(m, marcha, 0).giro;
-    // (the corals are colonies fixed to the rock: in a war they glide as they are)
-    if (!["keratoisis", "bathypathes"].includes(especie)) expect(Object.entries(poseAccion(m, marcha, T / 4).giro).some(([id, g]) => g.some((x, k) => Math.abs(x - (quieto[id]?.[k] ?? 0)) > 0.02)), `${especie} se mueve`).toBe(true);
+    expect(Object.entries(poseAccion(m, marcha, T / 4).giro).some(([id, g]) => g.some((x, k) => Math.abs(x - (quieto[id]?.[k] ?? 0)) > 0.02)), `${especie} se mueve`).toBe(true);
     expect(T).toBeGreaterThan(0.3);
     expect(salto, `${especie}: ${T.toFixed(2)} s`).toBeLessThan(0.1);
   });

@@ -50,7 +50,7 @@ export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
 };
 
 /** The picture of a building, as its sanctuary has it. */
-const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandante" ? santuarioGuerra(santuario)?.comandante?.icono : undefined) ?? ICONO_EDIFICIO[tipo] ?? "•";
+const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandante" ? (santuarioGuerra(santuario)?.comandante ?? santuarioGuerra(santuario)?.colosal)?.icono : undefined) ?? ICONO_EDIFICIO[tipo] ?? "•";
 
 /** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
 const CAP_GENTE = 480;

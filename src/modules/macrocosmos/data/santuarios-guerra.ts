@@ -28,6 +28,8 @@ export interface SantuarioGuerra {
    * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
   readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
+  /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does. */
+  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -300,8 +302,14 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El fondo de la fosa",
     esfera: "agua",
     medio: "agua",
-    // Its own are bubbles drawn by code until each has its model; BIO-001's is the same everywhere.
-    modelos: { comandante: "bio-001" },
+    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py), which already hang over the seabed; the rest, bubbles drawn by code.
+    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
+    colosal: {
+      nombre: "Comandante del Fuego Abisal",
+      icono: "🌋",
+      da: "El colosal del fuego de la tierra, en su burbuja, arraigado al lecho: destila y da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante del Fuego Abisal", hace: "Entra en su burbuja y coopera con el colosal" },
+    },
     maestros: ["pez-caracol-hadal", "eurythenes-andhakarae", "bassozetus"],
     insignias: insigniasDe("fondo"),
     // Each kind where its scene has it (`ESPECIES_HADAL`, `casas`). Sizes of the groups, ours within the real ones.
@@ -366,15 +374,17 @@ export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined 
 /** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */
 export function edificioDe(id: string, escenario: string): Edificio | undefined {
   const e = edificio(id);
-  const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
-  return e && c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : e;
+  if (!e || id !== "comandante") return e;
+  const { comandante: c, colosal } = santuarioGuerra(escenario) ?? {};
+  return c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : colosal ? { ...e, nombre: colosal.nombre, da: colosal.da } : e;
 }
 /** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
 export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {
   const a = actividad(id);
-  const c = a?.id === "simbiosis" ? santuarioGuerra(escenario)?.comandante : undefined;
+  const s = a?.id === "simbiosis" ? santuarioGuerra(escenario) : undefined;
+  const c = s?.comandante ?? s?.colosal;
   return a && c ? { ...a, ...c.simbiosis } : a;
 }
 /** Level 5 plays only when every sanctuary in the war has its final boss. */

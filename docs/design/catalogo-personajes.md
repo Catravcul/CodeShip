@@ -779,16 +779,24 @@ tope. La lámina no está en el repo.
   similares en las dos formas»): hasta entonces era una persona sobre el esqueleto del juego (2,75 m; siete vueltas, en
   git: `lamina_wendigo_ella.py … libre`, modelo `wendigomujerlibre`), que no daba los brazos ni las garras de su lámina.
   Ahora es la misma bestia de él, con sus huesos (`Wendigo` con `CUERPO_ELLA` en `adapters/three/wendigo.ts`), 3,50 m con las astas.
-- **Lleva** (de su lámina): erguida, con las garras lejos del cuerpo y los pies separados; cintura y miembros más finos;
-  el hueso, hierro viejo; astas como un árbol seco, que abren la mitad de su altura antes de subir; melena negra por la
-  espalda y dos mechones junto al cráneo; muslos de piel oscura con vetas de luz; cinto de cadena con huesecillos; falda de
-  tiras negras a los lados y por detrás, abierta delante; tiras que cuelgan de los antebrazos; sin cola.
+- **La figura es la de él** (Berón 2026-12-27, por la tarde: «la versión liberada debe ser más animal, ahora mismo
+  nuestra versión liberada del wendigo hombre es la que mejor representa cómo debe verse… a la mujer se la debe arreglar
+  para que tenga una figura más parecida a la del hombre en modo liberada»): encorvada, las patas dobladas como las de
+  una bestia, los brazos colgando por delante y su cola de hueso. `CUERPO_ELLA` es `CUERPO_EL` con su modelo y su alto,
+  y `wendigo_liberada.py` ya no cambia la postura. Hasta entonces (vueltas 1 a 8, abajo) estaba erguida, con las
+  piernas rectas, más fina y sin cola, como la figura de su lámina.
+- **Lleva** (de su lámina): el hueso, hierro viejo; astas como un árbol seco; cráneo mayor con colmillos largos; melena
+  negra desde la coronilla por el cuello y el lomo; corpiño de hueso; cinto de cadena con huesecillos; falda corta de
+  tiras negras a los lados y por detrás, abierta delante y en el centro por detrás, por donde sale la cola; tiras que
+  cuelgan de los antebrazos; grebas de púas hasta el pie. Un poco más fina que él (`fino` 0,90 a 0,95).
 - **Cómo está hecho:** `wendigo_liberada.py` toma las piezas de `wendigo_liberado.py` y cambia lo suyo: tonos, `astas`,
   `cabeza` (el pelo), `pelvis`, `muslo`, `antebrazo`, y `AJUSTE` (`fino`: estrecha cada pieza alrededor de su hueso, y la
   cintura). La postura (`ENCORVA`, `CUELLO`, `CABEZA`, `HOMBRO`, `CODO`, `CADERA`, `PIERNA`, `PELVIS`) es la misma de `CUERPO_ELLA`; al armarla
   de pie el script dice su alto (`ALTO`), que es `altoEsculpido`, y a cuánto del suelo le quedan los pies (`SUELO pie`:
   0 cuando `PELVIS` está bien).
-- **Peso:** 127.000 triángulos y 2,6 MB (la persona de antes, 218.000 y 5,9 MB).
+- **Peso:** 130.000 triángulos y 2,7 MB (la persona de antes, 218.000 y 5,9 MB).
+- **En las guerras:** el cuerpo entero es la misma clase `Wendigo` con `CUERPO_ELLA`; el ligero se rehace con
+  `node tools/guerra/ligeros.mjs wendigo-ella` (con `npx vite --port 5199` en marcha) cada vez que cambia su modelo.
 - **En el juego:** en el Polo, de pie en su sitio (`quieta`), al pedir la muestra con el botón naranja o cuando su regla
   la libere ([jefes-finales.md](jefes-finales.md)). No está en el catálogo de personas: no es una persona.
 - **Vuelta 2:** el cráneo es más estrecho, lleva una hoja alta de hueso sobre la frente y las cuencas oscuras (su
@@ -820,5 +828,10 @@ tope. La lámina no está en el repo.
 - **Vuelta 8:** el hueso largo del pie va vestido como la espinilla (piel oscura, púas hacia fuera, filas de hojas
   pequeñas y tiras), porque en su lámina la pierna es igual de gruesa hasta el pie; lo que cuelga se queda por encima
   del suelo (el guion lo imprime: `SUELO pie`).
-- **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos; sin postura propia al andar (en
-  el Polo siempre está de pie en su sitio).
+- **Vuelta 9 (la figura de él):** postura y cola de él; el muslo vuelve a ser el de él (hueso y tendón; el de piel
+  oscura era de la figura erguida); cuerpo menos fino; la melena larga ya no cuelga de la cabeza (encorvada, atravesaba
+  los hombros): mechones cortos en la cabeza y `melena` por los lados del cuello y del lomo, que salen por el costado y
+  caen según el abajo del mundo en ese hueso; falda más corta (las patas se doblan debajo) y abierta por detrás para la
+  cola (`COLA_A`); garras a 1,08 de las de él (a 1,22 se metían 2 cm en el suelo con sus brazos: `SUELO una`). Anda
+  como él (antes no tenía postura al andar).
+- **Pendiente de las vueltas:** plumas entre las tiras de la falda y de los antebrazos.

@@ -1,10 +1,14 @@
 """
 THE WENDIGO WOMAN, FREED, as a beast of bone like the man's (Berón 2026-12-27: «a la mujer dale también una forma
-liberada parecida al hombre, sus tamaños son similares en las dos formas»). His pieces (wendigo_liberado.py), on the same
-bones of the game's `Wendigo` (src/adapters/three/wendigo.ts, `ELLA`), with what her sheet «Wendigo Guardian Character
-Sheet» (not in the repo) gives her freed form: she stands upright, slimmer of waist and limbs, her bone the dark iron of
-her sheet over dark skin, antlers like a dead tree that reach out wider than her shoulders before they turn up, long
-black hair down her back and by her face, a skirt of torn black strips with small bones hung from her belt, and no tail.
+liberada parecida al hombre, sus tamaños son similares en las dos formas»; and later that day: «la versión liberada debe
+ser más animal, ahora mismo nuestra versión liberada del wendigo hombre es la que mejor representa cómo debe verse… a la
+mujer se la debe arreglar para que tenga una figura más parecida a la del hombre en modo liberada»). His pieces
+(wendigo_liberado.py), on the same bones of the game's `Wendigo` (src/adapters/three/wendigo.ts, `CUERPO_ELLA`) and
+standing as he does: bent forward, the legs folded like a beast's, the arms hanging ahead, his tail of bone. What is hers
+comes from her sheet «Wendigo Guardian Character Sheet» (not in the repo): a little slimmer than him, her bone the dark
+iron of her sheet over dark skin, antlers like a dead tree, a larger skull with long fangs, a black mane from her crown
+down her back, a bodice of bone, a short skirt of torn black strips with small bones hung from her belt, and greaves of
+blades down to her feet.
 
     python3 tools/blender/wendigo_liberada.py salida.glb          # the pieces, for the game (pip install bpy scipy scikit-image)
     python3 tools/blender/wendigo_liberada.py salida.blend        # the same, standing as in the game, to look at it
@@ -34,11 +38,9 @@ W.GARRA = (0x050506, 0x26262c, 0x74767f)
 W.ASTA, W.ASTA_CARAS = (0x050506, 0x1f2026, 0x62646f), 9000
 W.TENDON = (0x0b090c, 0x2a2328, 0x51464d)                               # what shows between her bones is her dark skin, not black sinew
 
-# How she stands (the game's `ELLA`): nearly upright, the arms hanging away from her sides.
-W.ENCORVA, W.COLA, W.PECHO = .30, None, False
-W.CUELLO, W.CABEZA, W.HOMBRO, W.CODO = -.25, .12, (.0, .38), -.35
-W.CADERA, W.QUIETA = .20, True
-W.PELVIS, W.PIERNA = 2.06, (-.12, .38, -.52)                             # her legs, longer and straighter than his (her sheet); PELVIS, by the SUELO the script prints
+# How she stands: as he does (his ENCORVA, CUELLO, HOMBRO, PIERNA, COLA…; the game's `CUERPO_ELLA` has his numbers). Only
+# what he wears down his front is not hers: she has her bodice.
+W.PECHO = False
 PIE_CAE = -sum(W.PIERNA)                                                # how far her foot's bone leans from upright, standing
 CABEZA_CAE = W.ENCORVA + W.CUELLO + W.CABEZA                            # how far her head leans forward, standing
 
@@ -100,17 +102,21 @@ def cabeza(r):
     P.append(talla(colmillos, .0055, 500, W.CRANEO, (0, 0, 1), 26, 64, .4, .03))
     abajo, atras = np.array((0, -math.sin(CABEZA_CAE), -math.cos(CABEZA_CAE))), np.array((0, math.cos(CABEZA_CAE), -math.sin(CABEZA_CAE)))   # the world's, in her head's space
     nuca = [(.15 * math.sin(a), .11 + .08 * math.cos(a), .07 - .05 * abs(math.sin(a))) for a in np.linspace(-1.35, 1.35, 9)]
-    P += W.tiras(r, nuca, abajo + .16 * atras, 40, (1.0, 1.7), .075)
-    P += W.tiras(r, [(s * .165, .04, .0) for s in SX], abajo + .05 * atras, 10, (.75, 1.25), .055)
+    # (short: bent forward as she stands, long locks would hang through her shoulders; her mane goes on down her neck and her back)
+    P += W.tiras(r, nuca, abajo + .16 * atras, 26, (.30, .55), .075)
+    P += W.tiras(r, [(s * .165, .04, .0) for s in SX], abajo + .05 * atras, 10, (.35, .60), .055)
     g = talla(garra(1, .14), .03, 180, W.HUESO, radio=.1)
     for s in SX:                                                         # small bones tied in the locks by her face
-        for k, (y, l) in enumerate(((.0, .42), (.05, .66), (.09, .90))):
+        for k, (y, l) in enumerate(((.0, .26), (.05, .38), (.09, .50))):
             a = np.array((s * (.175 + .012 * k), y, -.02))
             b = a + (abajo + .05 * atras) * l
             P.append(E.cadena([a, b], .030, .0042, W.HUESO))
             P.append(llevar(g, b, None, .15 + .03 * k))
     # all of it but the antlers, larger about the head's bone; the antlers, closer in
     return [(np.asarray(q[0], float) * ((ASTAS_X, 1, 1) if k == 1 else MAYOR), *q[1:]) for k, q in enumerate(P)], []
+
+
+COLA_A = 2.72                                                           # the skirt's last strip at each side behind (0 her front): between them, her tail
 
 
 def caida(a, l, r=None):
@@ -125,8 +131,9 @@ def caida(a, l, r=None):
 
 
 def pelvis(r):
-    """Her hip bones, a belt of chain with small bones hung from it, and her skirt: long torn strips at her sides and
-    behind, to her shins; in front only a narrow fall between her thighs, which show."""
+    """Her hip bones, a belt of chain with small bones hung from it, and her skirt: torn strips at her sides and behind,
+    short of her knees (her legs fold under it as a beast's) and open in the middle behind, where her tail comes out; in
+    front only a narrow fall between her thighs, which show."""
     ala = E.espejo(E.une(.03, E.barrido([(.04, .10, .06), (.17, .06, .10), (.27, -.04, .03), (.20, -.13, -.07)], [.07, .09, .075, .03], [.022, .024, .022, .016], (1, 0, 0)),
                          E.barrido([(.20, -.13, -.07), (.08, -.16, -.13), (.0, -.15, -.16)], [.03, .026, .03], [.016, .016, .02], (0, -1, 0))))
     sacro = E.barrido([(0, .14, .10), (0, .17, -.02), (0, .15, -.14)], [.075, .06, .02], [.03, .03, .014], (0, 1, 0))
@@ -152,13 +159,13 @@ def pelvis(r):
         o = np.array((.285 * math.sin(a), -.185 * math.cos(a), .02 - .05 * math.cos(a) ** 2))
         P.append(E.cadena([o, o + (0, 0, -l)], .030, .0042, W.HUESO))
         P.append(llevar(g, o + (0, 0, -l), None, .16 + .05 * (k % 3)))
-    for k, a in enumerate(np.r_[np.linspace(1.6, 2.95, 5), np.linspace(-2.95, -1.6, 5)]):     # and long shards of bone lower down, among its strips
-        colgante(a, (.55 + .40 * ((k * 3) % 5) / 4) / .4, h, .30 + .06 * (k % 3))
+    for k, a in enumerate(np.r_[np.linspace(1.6, COLA_A - .05, 5), np.linspace(-COLA_A + .05, -1.6, 5)]):     # and long shards of bone lower down, among its strips
+        colgante(a, (.34 + .26 * ((k * 3) % 5) / 4) / .4, h, .26 + .05 * (k % 3))
     for lado in SX:
-        for a in lado * np.linspace(1.25, tau / 2, 23):
+        for a in lado * np.linspace(1.25, COLA_A, 21):
             # (its face looks up and out: level with the strip's first stretch over the hip, its frame would turn over)
-            P.append(tira(caida(a + r.normal(0, .03), r.uniform(1.0, 1.6), r), .12 * r.uniform(.6, 1.3), (math.sin(a), -math.cos(a), 1.2), W.TELA, r, 12, 3, .6))
-    P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.6, 1.05), .09)
+            P.append(tira(caida(a + r.normal(0, .03), r.uniform(.65, 1.05), r), .12 * r.uniform(.6, 1.3), (math.sin(a), -math.cos(a), 1.2), W.TELA, r, 12, 3, .6))
+    P += W.tiras(r, [(.26 * math.sin(a), -.17 * math.cos(a) + .01, -.02) for a in np.linspace(-.22, .22, 3)], (0, -.04, -1), 6, (.5, .8), .09)
     return P, []
 
 
@@ -177,17 +184,32 @@ def torso(r):
     S = [W.punta(o + d * .04, o + d * l, .034, .012, .01, np.cross(d, (0, 1, .3)), .3) for d, l in
          ((np.array(d) / np.linalg.norm(d), l) for d, l in (((1, 0, .55), .52), ((1, -.5, .35), .44), ((1, .55, .4), .46), ((.6, 0, 1), .50), ((.5, -.5, .9), .40), ((.5, .6, .9), .42), ((1, -.2, .0), .40), ((1, .3, -.1), .38)))]
     P.append(talla(E.rugosa(E.espejo(E.une(.004, *S)), .003, 30, 63), .007, 1500, W.HUESO, (1, 0, .4), 26, 63, .45, .04))
+    P += melena(r, [(.07, .27 + .07 * math.sin((z - .0) / 1.05 * math.pi), z) for z in np.linspace(.26, .80, 12)], (.45, .95), 3)
     return P, B
 
 
-def muslo(r):
-    """Her thigh: bare dark skin, as her sheet shows it between the strips of her skirt, with lines of light; only a blade
-    at her hip, one down its side and one over the knee."""
-    piel = E.barrido([(0, .03, .04), (0, .05, -.34), (0, .03, -.76)], [.165, .180, .115], [.15, .162, .105], (0, 1, 0))
-    placas = E.une(.006, W.punta((.14, .02, .06), (.25, .0, -.28), .12, .02, .04, (1, 0, .3)), W.punta((.12, -.02, -.20), (.20, -.03, -.60), .08, .018, .03, (1, 0, .3)),
-                   W.punta((0, -.12, -.50), (0, -.19, -.80), .085, .02, .03, (0, -1, .2), .35))
-    P = [talla(E.rugosa(piel, .012, 10, 5, (0, 0, 1)), .013, 1400, W.TENDON, (0, 0, 1), 16, 5, .3, .06), talla(E.rugosa(placas, .004, 26, 19), .0085, 1500, W.HUESO, (0, 0, 1), 24, 19, .45, .05)]
-    return P, W.venas([(-.10, -.11, -.10), (-.11, -.12, -.36), (-.07, -.08, -.66)], 3, r, .005, .014) + W.venas([(.07, -.15, -.08), (.04, -.165, -.40), (.05, -.12, -.70)], 2, r, .005, .014)
+def melena(r, raices, largos, n, abre=.24):
+    """Her mane on a bone that is bent forward as her trunk is: black locks from each side of its ridge (`raices`, her left
+    side's; mirrored for her right), out over its side and then down as the world's down is there. A lock never rises: it
+    would twist (`caida`)."""
+    abajo = np.array((0, -math.sin(W.ENCORVA), -math.cos(W.ENCORVA)))
+    P = []
+    for s in SX:
+        for p in raices:
+            for _ in range(n):
+                p0 = np.array((s * p[0], p[1], p[2])) + r.normal(0, .015, 3)
+                p1 = p0 + (s * abre * .55, -.02, -.02)
+                p2 = p0 + (s * abre, -.10, -.11)
+                l = r.uniform(*largos)
+                c = [p0, p1, p2, p2 + abajo * l * .5 + r.normal(0, .02, 3), p2 + abajo * l + (s * .04, 0, 0) + r.normal(0, .04, 3)]
+                P.append(tira(c, .075 * r.uniform(.6, 1.3), (s, .5, .6), W.TELA, r, 12, 3, .6))
+    return P
+
+
+def cuello(r):
+    """His neck, and her mane down both its sides."""
+    P, B = W.cuello(r)
+    return P + melena(r, [(.05, .06 - .028 * k * .5, z) for k, z in enumerate((.04, .13, .22))], (.30, .55), 3, .12), B
 
 
 def pierna(r):
@@ -265,9 +287,10 @@ def mayor(v):
     return v * (ESTRECHA * MAYOR, MAYOR, MAYOR) + (0, -z, y)             # (the piece's: -y ahead, z up)
 
 
-W.AJUSTE = dict(torso=fino(.90, .88, (.12, .62, .74)), pelvis=fino(.90, .92), cuello=fino(.82), brazo=fino(.78), antebrazo=fino(.78), muslo=fino(.80), pierna=fino(.80), pie=fino(.86, 1.0),
-                mano=fino(.90, 1.0), mandibula=mayor, una=lambda v: v * (1, 1, 1.22))               # (her claws, longer than his)
-W.PIEZAS = {**{n: f for n, f in W.PIEZAS.items() if not n.startswith("cola")}, "cabeza": cabeza, "torso": torso, "pelvis": pelvis, "muslo": muslo, "pierna": pierna, "antebrazo": antebrazo, "pie": pie}
+# (a little slimmer than him: her figure is his)
+W.AJUSTE = dict(torso=fino(.95, .95, (.12, .62, .88)), pelvis=fino(.95, .96), cuello=fino(.92), brazo=fino(.90), antebrazo=fino(.90), muslo=fino(.90), pierna=fino(.90), pie=fino(.92, 1.0),
+                mano=fino(.94, 1.0), mandibula=mayor, una=lambda v: v * (1, 1, 1.08))               # (her claws, a little longer than his: as he stands, longer ones go into the ground)
+W.PIEZAS = {**W.PIEZAS, "cabeza": cabeza, "cuello": cuello, "torso": torso, "pelvis": pelvis, "pierna": pierna, "antebrazo": antebrazo, "pie": pie}
 
 if __name__ == "__main__":
     W.hacer(sys.argv[1:])

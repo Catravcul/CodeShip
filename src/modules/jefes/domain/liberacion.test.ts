@@ -27,21 +27,18 @@ describe("cuándo se libera un jefe final (Berón 2026-12-27 12:11: solo al baja
     expect(pasoLiberacion(libre, { enCombate: true }).energia).toBeCloseTo(0.3);
     expect(pasoLiberacion(libre, { enCombate: true }).liberado).toBe(true);
   });
-  it("sigue liberado mientras dure el combate, y vuelve a la forma humana después", () => {
+  it("liberado, no vuelve a la forma humana hasta recuperarse: acabado el combate y con la energía entera otra vez (Berón 13:49)", () => {
     const libre = pasoLiberacion(cansado, { enCombate: true });
+    // Whole, but still fighting: freed.
     expect(pasoLiberacion(libre, { enCombate: true }).liberado).toBe(true);
-    expect(pasoLiberacion(libre, { enCombate: false }).liberado).toBe(false);
-  });
-  it("de vuelta a la forma humana con la energía baja no se libera otra vez: antes ha de recobrarse sobre el límite", () => {
-    const gastado = pasoLiberacion(gastar(pasoLiberacion(cansado, { enCombate: true }), 0.8), { enCombate: false });
-    expect(gastado).toMatchObject({ liberado: false, gastada: true });
-    expect(gastado.energia).toBeCloseTo(0.2);
-    expect(debeLiberarse(gastado)).toBe(false);
-    expect(pasoLiberacion(gastado, { enCombate: true }).liberado).toBe(false);
-    // Rested over the limit, it is ready again; and under it once more, it frees itself.
-    const repuesto = pasoLiberacion(recobrar(gastado, 0.5), { enCombate: false });
-    expect(repuesto.gastada).toBe(false);
-    expect(pasoLiberacion(gastar(repuesto, 0.3), { enCombate: true })).toMatchObject({ liberado: true, energia: 1 });
+    // The fight over, but what it spent has not come back: freed still, however long it takes.
+    const gastado = gastar(libre, 0.8);
+    expect(pasoLiberacion(gastado, { enCombate: false }).liberado).toBe(true);
+    expect(pasoLiberacion(recobrar(gastado, 0.7), { enCombate: false }).liberado).toBe(true);
+    // Whole again and in peace: a man or a woman, ready for the next time.
+    const repuesto = pasoLiberacion(recobrar(gastado, 0.8), { enCombate: false });
+    expect(repuesto).toEqual({ energia: 1, liberado: false });
+    expect(pasoLiberacion(gastar(repuesto, 0.6), { enCombate: true })).toEqual({ energia: 1, liberado: true });
   });
   it("gastar no baja de cero ni recobrar pasa de entero", () => {
     expect(gastar(cansado, 2).energia).toBe(0);

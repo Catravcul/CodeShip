@@ -175,8 +175,10 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 
 - **Se liberan solo al bajar del límite de energía** (la mitad, la de la regla anterior). El nivel del enemigo no cuenta.
 - Sigue lo demás de la regla: recobra la energía, sus poderes valen el doble y todos los hechizos se hacen de forma humana.
-- *Lecturas nuestras:* dura mientras dura el combate; al volver a humano con poca energía no puede liberarse de nuevo
-  hasta descansar por encima del límite; el héroe no tiene este pasivo. Aplicado en
+- **13:49, la vuelta:** «el wendigo liberado no puede volver a su forma normal hasta recuperarse, esto se debe a que al
+  liberarse se vuelve a rellenar su energía entonces para volver a humano debe primero recuperarse». Sigue liberado
+  hasta que acaba el combate y su energía está entera otra vez (*lectura nuestra*: «recuperarse» es tenerla entera).
+- *Lectura nuestra:* el héroe no tiene este pasivo. Aplicado en
   [../design/jefes-finales.md](../design/jefes-finales.md) y [../design/macrocosmos.md](../design/macrocosmos.md) §4.2.
 
 ## 2026-12-27 12:11 — construir, reparar y quién ayuda

@@ -32,9 +32,10 @@ puede hacer de forma humana». Está en `jefes/domain/liberacion.ts` (pura, con 
 santuarios (*lectura nuestra*: Berón la dio hablando de los Wendigos):
 
 - `debeLiberarse`: solo con la energía bajo la mitad (`MEDIA_ENERGIA`). **Quién tenga delante ya no cuenta.**
-- `pasoLiberacion`: al liberarse recobra toda la energía; sigue liberado mientras dure el combate y después vuelve a la
-  forma humana. Si vuelve con la energía aún bajo la mitad queda **agotado** (`gastada`) y no puede liberarse otra vez
-  hasta descansar por encima de ella (*lectura nuestra*: sin eso, su energía no se acabaría nunca).
+- `pasoLiberacion`: al liberarse recobra toda la energía. **No vuelve a la forma humana hasta recuperarse** (Berón
+  13:49: «al liberarse se vuelve a rellenar su energía entonces para volver a humano debe primero recuperarse»): sigue
+  liberado hasta que acaba el combate y su energía está entera otra vez (*lectura nuestra*: «recuperarse» es tenerla
+  entera). Así vuelve siempre descansado y puede liberarse la próxima vez.
 - `poder`: liberado, sus poderes valen el doble (`PODER_LIBERADO`). `gastar`: lo que le cuesta un hechizo o un golpe.
 - **Ningún hechizo pide la forma liberada**: volar con el grimorio o guardar a alguien lo hacen de hombre o de mujer.
 - **En las guerras** ya se cumple ([macrocosmos.md](macrocosmos.md) §4.2 «La forma liberada»).

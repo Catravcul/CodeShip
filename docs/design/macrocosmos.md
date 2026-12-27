@@ -42,7 +42,7 @@ números: todo lo de abajo es nuestro.
   amistoso, [duelo-amistoso.md](duelo-amistoso.md)): a cero, se tumba riendo y **se rinde**; vuelve a su edificio a
   **descansar** (`reposoS` de su nivel; la mitad si el bando tiene hospital) y luego vuelve a la partida.
 - **Los edificios sí caen**: los hechizos fuertes gastan su **solidez**; a cero, el edificio emana luz y un agujero negro
-  lo absorbe (canon §4 de Cold Sanctuary). Repararlo a tiempo lo salva.
+  lo absorbe (canon §4 de Cold Sanctuary; cómo se ve, §7.5). Repararlo a tiempo lo salva.
 - **Tras la guerra, se reconstruye**: cada edificio absorbido es una misión de reconstrucción, el edificio principal
   primero (`reconstruccion`). Los edificios nuevos pueden salir más modernos (avance de época, canon §4).
 - Gana quien deja al otro sin edificio principal (fase 2: también por territorio y por acuerdos).
@@ -438,6 +438,17 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - La cámara baja hasta 9 m (en el modo ligero, 34).
 - Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
   vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
+
+### 7.5 El agujero negro que se traga un edificio (Berón 2026-12-27)
+
+> «Debería ser pequeño como un punto imagino y lo impactante es la animación de como ese punto se traga todo el edificio».
+
+- Un punto negro de 0,8 m de radio, igual para todos los edificios, se abre sobre el tejado. El edificio emana luz, tiembla
+  y se estira hacia él en hilos que giran y se ponen al rojo: primero el tejado, al final la base, con piedras del suelo. Al
+  acabar, el punto se cierra. Dura 3,6 s (`TRAGA_S`), y la hoja del final de la guerra espera a que termine.
+- Cada esquina del modelo cae más tarde cuanto más lejos está del punto; por eso lo que las une se estira, como hace la
+  marea de un agujero negro real («espaguetización»). Lo calcula la tarjeta gráfica: sirve para cualquier edificio, sin preparar nada.
+- Código: `adapters/three/agujero-guerra.ts`.
 
 ## 8. Lo que queda
 

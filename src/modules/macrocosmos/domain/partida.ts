@@ -11,7 +11,7 @@ import { DuelosFauna } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, formaMejor, pasaTiempo, vuelaForma, type Cambiante } from "./catastrofe";
-import { abriga, callada, embruja, furiaDe, hechizosDe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
+import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
@@ -1009,6 +1009,7 @@ export class Partida {
     const n = nivelHeroe(h.experiencia);
     if (n <= u.nivel) return;
     u.nivel = n;
+    u.hechizos = hechizosDeHeroe(this.bandos[u.bando]!.santuario, n);
     if (u.descansa === 0) u.energia = this.lleno(u);
     this.sucesos.push({ tipo: "sube", bando: u.bando, x: u.x, z: u.z, nivel: n });
   }

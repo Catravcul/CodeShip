@@ -128,6 +128,7 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **El Wendigo de la Sabana** | 🪨 Esfera de tierra · 🌿 **Cadenas de espinas** · 🌳 Temblor de raíces · 🛡️ Corteza viva |
 | **La Wendigo de la Sabana** | 🔥 Esfera de fuego · 🌿 **Cadenas de espinas** · 🍃 Savia · 🌼 Polen dormidero |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
+| **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 
 | Hechizo | Dónde | Qué hace | Listo cada |
 |---|---|---|---|
@@ -145,10 +146,11 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Corteza viva | él mismo | siente el 40 % de cada golpe durante 10 s | 40 s |
 | Savia | los suyos a 16 m | recobran el 35 % de su energía | 35 s |
 | Polen dormidero | a 24 m, abarca 8 | 4 s sin golpear ni lanzar | 30 s |
+| Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
 de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
-demás, de 40 a 60 de energía del bando.
+demás, de 40 a 80 de energía del bando.
 
 - **Reglas** (`domain/partida.ts`): `puedeLanzar` y `lanzar(bando, unidad, hechizo, sitio?)`; cada unidad lleva su lista
   (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
@@ -396,7 +398,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel.
 - **El del rival** también se forma y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
-- Quedan sus hechizos por nivel.
+- **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
+  Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
+  agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
 
 ## 8. Lo que queda
 

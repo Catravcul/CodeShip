@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: el héroe aprende un hechizo con cada nivel** (Berón): del 2 al 6, los de su santuario, y en el último los cuatro elementos a la vez ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Guerras: los Wendigos lanzan hechizos, y las investigaciones se encolan** (Berón): al elegir a un Wendigo aparecen sus cuatro hechizos (una esfera elemental, la ventisca o las cadenas de espinas y dos propios); los maestros hechiceros lanzan solos la esfera de su santuario, mucho más floja. En cada edificio se pueden pedir hasta 5 investigaciones seguidas ([macrocosmos §4.2 y §5.1](docs/design/macrocosmos.md)).
 - **Guerras: un héroe por bando, a elegir entre los 34 humanos** (Berón): se escoge tocando el retrato en la página de Guerras, está desde el principio, empieza como los demás y sube hasta el nivel 6 formándose dentro de los edificios (17 actividades) y venciendo a los animales. El del rival también crece ([macrocosmos §7.3](docs/design/macrocosmos.md)).
 - **Guerras: duelos amistosos con los animales del santuario** (Berón): con gente elegida, se toca a un animal para retarlo; sin energía se tumba, descansa y vuelve. Cada bando guarda las especies vencidas, que abrirán a los maestros y darán experiencia al héroe ([macrocosmos §7.2](docs/design/macrocosmos.md)).

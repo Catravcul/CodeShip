@@ -28,7 +28,11 @@ let figuras: Promise<Figuras | undefined> | undefined;
 const cargarFiguras = (): Promise<Figuras | undefined> =>
   (figuras ??= fetch(`${import.meta.env.BASE_URL}modelos/uniformes/figuras.json`)
     .then((r) => (r.ok ? (r.json() as Promise<Figuras>) : undefined))
-    .catch(() => undefined));
+    .catch(() => undefined)
+    .then((f) => {
+      if (!f) figuras = undefined;                                      // (the next uniform asks again)
+      return f;
+    }));
 
 export const urlUniforme = (id: UniformeId, base: Base): string => `${import.meta.env.BASE_URL}modelos/uniformes/${id}-${base}.glb`;
 

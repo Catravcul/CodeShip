@@ -47,7 +47,7 @@ describe("los modelos de Blender de las personas", () => {
   it("un uniforme toma la figura real de quien lo lleva, altura por altura: cintura, cadera y glúteos", () => {
     const y = [0.9, 1.0, 1.1];
     const fila = (v: number) => [v, v, v];
-    const maniqui: Figura = { entrepierna: 0.5, y, y1: y, w: fila(0.2), f: fila(0.1), b: fila(0.1), px: fila(0.1), pw: fila(0.1), pf: fila(0.1), pb: fila(0.1), ax: fila(0.3), aw: fila(0.05), az: fila(0), ad: fila(0.05) };
+    const maniqui: Figura = { entrepierna: 0.5, y, y1: y, w: fila(0.2), f: fila(0.1), b: fila(0.1), px: fila(0.1), pw: fila(0.1), pf: fila(0.1), pb: fila(0.1), brazo: [0.9, 1.1], ax: fila(0.3), aw: fila(0.05), az: fila(0), ad: fila(0.05) };
     const suya: Figura = { ...maniqui, y1: [0.9, 1.05, 1.1], w: [0.2, 0.15, 0.1], b: [0.12, 0.1, 0.05], ax: fila(0.2), aw: fila(0.04), az: fila(-0.01) };
     const talle = { hombro: 0.14, tronco: 0.75, brazo: 1, abre: 0, cabeza: 1 };
     const geo = new THREE.BufferGeometry();
@@ -62,7 +62,7 @@ describe("los modelos de Blender de las personas", () => {
 
   it("la manga de un uniforme va adonde cuelga su brazo y toma su grosor, sin regla por persona", () => {
     const fila = (v: number) => [v, v, v];
-    const maniqui: Figura = { entrepierna: 0.5, y: [0.9, 1.0, 1.1], y1: [0.9, 1.0, 1.1], w: fila(0.2), f: fila(0.1), b: fila(0.1), px: fila(0.1), pw: fila(0.1), pf: fila(0.1), pb: fila(0.1), ax: fila(0.3), aw: fila(0.05), az: fila(0), ad: fila(0.05) };
+    const maniqui: Figura = { entrepierna: 0.5, y: [0.9, 1.0, 1.1], y1: [0.9, 1.0, 1.1], w: fila(0.2), f: fila(0.1), b: fila(0.1), px: fila(0.1), pw: fila(0.1), pf: fila(0.1), pb: fila(0.1), brazo: [0.9, 1.1], ax: fila(0.3), aw: fila(0.05), az: fila(0), ad: fila(0.05) };
     const suya: Figura = { ...maniqui, ax: fila(0.2), aw: fila(0.04), az: fila(-0.01), ad: fila(0.03) };
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute([0.35, 1.0, 0.05, -0.35, 1.0, 0.05], 3));
@@ -81,6 +81,7 @@ describe("los modelos de Blender de las personas", () => {
       expect(f, id).toBeDefined();
       for (const k of ["y1", "w", "f", "b", "px", "pw", "pf", "pb", "ax", "aw", "az", "ad"] as const) expect(f![k].length, `${id} ${k}`).toBe(f!.y.length);
       expect(Math.min(...f!.w, ...f!.f, ...f!.b, ...f!.pw, ...f!.aw, ...f!.ad), id).toBeGreaterThan(0);
+      expect(f!.brazo[1] - f!.brazo[0], id).toBeGreaterThan(0.4);
     }
   });
 

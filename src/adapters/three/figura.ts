@@ -19,7 +19,8 @@ export interface Figura {
   readonly pw: readonly number[];
   readonly pf: readonly number[];
   readonly pb: readonly number[];
-  /** One arm, hanging: its middle and its half size, across (x) and in depth (z). */
+  /** One arm, hanging: between which heights it was measured, its middle and its half size, across (x) and in depth (z). */
+  readonly brazo: readonly [number, number];
   readonly ax: readonly number[];
   readonly aw: readonly number[];
   readonly az: readonly number[];
@@ -72,7 +73,8 @@ export function aFigura(de: Figura, a: Figura, x: number, y: number, z: number):
  * across and in depth it keeps its share of the arm's size about the arm's own middle, which goes where theirs hangs.
  */
 export function aBrazo(de: Figura, a: Figura, x: number, y: number, z: number): [number, number] {
-  const en = fila(de, y);
+  // (only where both arms were measured: beyond, the nearest measured height's rule holds)
+  const en = fila(de, entre(y, Math.max(de.brazo[0], a.brazo[0]), Math.min(de.brazo[1], a.brazo[1])));
   const lado = Math.sign(x) || 1;
   const kx = entre(en(a.aw) / en(de.aw), CEDE_MIN, CEDE_MAX);
   const kz = entre(en(a.ad) / en(de.ad), CEDE_MIN, CEDE_MAX);

@@ -12,7 +12,8 @@ new person (src/adapters/three/persona-modelo.test.ts fails if someone the game 
 
 Each row is a height of the base body (`y`, every 2 cm) and says, for that person, where that height is (`y1`), the
 trunk's half width and its depth in front of and behind the axis (`w`, `f`, `b`), one leg's middle, half width and
-depths (`px`, `pw`, `pf`, `pb`), and one arm's middle and half size across and in depth (`ax`, `aw`, `az`, `ad`).
+depths (`px`, `pw`, `pf`, `pb`), and one arm's middle and half size across and in depth (`ax`, `aw`, `az`, `ad`);
+`brazo` says between which heights the arm was measured (outside them the rows only repeat the nearest one).
 Below the crotch (`entrepierna`) the legs count; above it, the trunk. Metres, in the game's space (z forwards).
 """
 import json
@@ -102,12 +103,13 @@ def medir(ficha, maniqui=False):
         filas["pf"].append(-y[pi].min() if ok else np.nan)
         filas["pb"].append(y[pi].max() if ok else np.nan)
         br = (np.abs(z - h) < 0.012) & (x > 0) & (brazo > 0.5)          # (the arms keep their heights)
-        ok = br.any()
+        ok = br.sum() >= 12                                             # (a sliver of the shoulder's top is not a measure)
         filas["ax"].append((x[br].min() + x[br].max()) / 2 if ok else np.nan)
         filas["aw"].append((x[br].max() - x[br].min()) / 2 if ok else np.nan)
         filas["az"].append(-(y[br].min() + y[br].max()) / 2 if ok else np.nan)
         filas["ad"].append((y[br].max() - y[br].min()) / 2 if ok else np.nan)
-    out = {"y": ALTURAS.tolist(), "entrepierna": round(entre, 3)}
+    medido = np.flatnonzero(~np.isnan(np.array(filas["aw"], float)))    # (its ends, where the arm thins out, are left out)
+    out = {"y": ALTURAS.tolist(), "entrepierna": round(entre, 3), "brazo": [float(ALTURAS[medido[0] + 1]), float(ALTURAS[medido[-1] - 1])]}
     for k in CAMPOS:
         v = np.array(filas[k], float)
         hay = ~np.isnan(v)

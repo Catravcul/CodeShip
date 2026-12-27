@@ -54,8 +54,10 @@ const TINTAS: Readonly<Record<BaseCuerpo, readonly string[]>> = {
 };
 export const tintasDe = (base: BaseCuerpo): readonly string[] => TINTAS[base];
 
+/** What of a recipe its skin's picture depends on: the same, the same picture. */
+export const clavePiel = (r: Receta): string => [r.base, r.tono, r.labios, r.cejas, r.barba, r.pelo, r.colorPelo].join("|");
 /** The skin's picture: its base at a tone, and over it the brows, the lips, the beard and the hair's roots. */
-async function pielDe(r: Receta): Promise<THREE.Texture> {
+export async function pielDe(r: Receta): Promise<THREE.Texture> {
   const capa = async (id: string, color: THREE.Color, fuerza = 1) => {
     const n = TINTAS[r.base].indexOf(id);
     return { d: (await pintura(`tinta-${r.base}-${Math.floor(n / 3)}.webp`)).data, canal: n % 3, color, fuerza };
@@ -196,9 +198,9 @@ export function figuraDe(maniqui: Figura, base: BaseCuerpo, cuerpo: Cuerpo): Fig
 export const esPiel = (p: Parte): boolean => p.nombre === "piel" || (Array.isArray(p.material) ? p.material[0] : p.material)?.name === "piel";
 const std = (p: Parte): THREE.MeshStandardMaterial => (Array.isArray(p.material) ? p.material[0] : p.material) as THREE.MeshStandardMaterial;
 
-/** Someone's skin and eyes: the head of their base, its features moved. */
-export async function cabezaDe(r: Receta): Promise<Cargado> {
-  const [cabeza, mapa] = await Promise.all([cargarPartes(urlCabeza(r.base)), pielDe(r)]);
+/** Someone's skin and eyes: the head of their base, its features moved; `piel`, their skin's picture if it is already painted. */
+export async function cabezaDe(r: Receta, piel: THREE.Texture | Promise<THREE.Texture> = pielDe(r)): Promise<Cargado> {
+  const [cabeza, mapa] = await Promise.all([cargarPartes(urlCabeza(r.base)), piel]);
   return cabeza.map((p) => {
     const m = std(p).clone();
     m.color.set(0xffffff);
@@ -250,8 +252,8 @@ export async function ropaDe(ropa: UniformeId, base: BaseCuerpo, cuerpo: Cuerpo,
 export const tapaPelo = (ropa: UniformeId): boolean => CUBRE_PELO.has(ropa);
 
 /** Everything a recipe wears and is, ready for `montarPartes` on a figure's joints. */
-export async function partesDe(r: Receta): Promise<Cargado> {
-  const [cabeza, pelo] = await Promise.all([cabezaDe(r), tapaPelo(r.ropa) ? [] : peloDe(r)]);
+export async function partesDe(r: Receta, piel?: THREE.Texture | Promise<THREE.Texture>): Promise<Cargado> {
+  const [cabeza, pelo] = await Promise.all([cabezaDe(r, piel), tapaPelo(r.ropa) ? [] : peloDe(r)]);
   return [...cabeza, ...pelo, ...(await ropaDe(r.ropa, r.base, r.cuerpo, std(cabeza.find(esPiel)!)))];
 }
 /** How much a figure of the game (1.78 m) is scaled for this one's height. */

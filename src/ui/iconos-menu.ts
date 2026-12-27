@@ -31,6 +31,7 @@ export const GLIFO = {
   sol: linea('<g stroke="#ffc83d" stroke-width="2"><circle cx="12" cy="12" r="4.6" fill="#ffc83d"/><path d="M12 1.800v2.700M12 19.500v2.700M1.8 12h2.700M19.5 12h2.700M4.8 4.800l1.9 1.900M17.3 17.300l1.9 1.900M19.2 4.800l-1.9 1.900M6.7 17.300l-1.9 1.9"/></g>'),
   // The catalogues.
   huella: relleno('<ellipse cx="5" cy="11" rx="2.2" ry="2.9" transform="rotate(-18 5 11)"/><ellipse cx="9.3" cy="6.5" rx="2.2" ry="3.1"/><ellipse cx="14.7" cy="6.5" rx="2.2" ry="3.1"/><ellipse cx="19" cy="11" rx="2.2" ry="2.9" transform="rotate(18 19 11)"/><path d="M12 11.500c2.7 0 6 3.6 6 6.3 0 1.9-1.3 2.7-2.9 2.7-1.3 0-2-.6-3.1-.6s-1.8.6-3.1.6c-1.6 0-2.9-.8-2.9-2.7 0-2.7 3.3-6.3 6-6.300z"/>'),
+  dado: relleno('<path fill-rule="evenodd" d="M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm2 3.300a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm8 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm-4 4a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm-4 4a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zm8 0a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400z"/>'),
   persona: relleno('<circle cx="12" cy="7.2" r="4.7"/><path d="M3.5 21.500c0-5 3.3-8 8.5-8s8.5 3 8.5 8z"/>'),
   edificio: relleno('<path d="M12 2l10 5v2H2V7zM4 10.500h3V18H4zm4.5 0h3V18h-3zm4.2 0h3V18h-3zm4.3 0h3V18h-3zM2 19.300h20V22H2z"/>'),
   // Guerras.

@@ -69,6 +69,8 @@ export class Guerras {
   ];
   private siguiente = 3;
   private aviso = "";
+  /** Every unit with its whole model (docs/design/macrocosmos.md §7.2). */
+  private completos = false;
   /** The side whose colours are open. */
   private paleta: number | undefined;
   /** The biomes the map was last drawn with: it is only drawn again when they change. */
@@ -80,7 +82,8 @@ export class Guerras {
   constructor(
     root: HTMLElement,
     ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
-    private readonly crear: (sala: SalaGuerra) => void,
+    private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean }) => void,
+    private readonly personaje: () => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
@@ -176,6 +179,8 @@ export class Guerras {
           <label class="gr-campo"><span>Jugadores</span><span class="gr-caja">${GLIFO.grupo}<select data-campo="cuantos" aria-label="Número de jugadores">${Array.from({ length: MAXIMO - 1 }, (_, i) => `<option${i + 2 === n ? " selected" : ""}>${i + 2}</option>`).join("")}</select></span></label>
           <div class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<span>Generado<span class="gr-largo"> automáticamente</span></span></span></div>
         </div>
+        <label class="gr-campo gr-modelos"><span>Modelos de las unidades</span><span class="gr-caja">${GLIFO.cubo}<select data-campo="modelos"><option value="ligeros"${this.completos ? "" : " selected"}>Ligeros</option><option value="completos"${this.completos ? " selected" : ""}>Completos, sin optimizar</option></select></span></label>
+        ${this.completos ? `<p class="pg-ayuda">Cada unidad con el modelo de su santuario. Pesa mucho: baja varias decenas de MB y puede ir lento con ejércitos grandes, sobre todo en el móvil.</p>` : ""}
         <h2 class="gr-sub">Jugadores</h2>
         <div class="gr-bandos">${this.bandos.map((b, i) => this.tarjeta(b, i)).join("")}${lleno ? "" : `<button class="gr-hueco" data-anadir>${GLIFO.mas}<span>Añadir jugador</span></button>`}</div>
         ${lleno ? `<p class="pg-ayuda">Máximo de 8 jugadores.</p>` : ""}
@@ -187,8 +192,13 @@ export class Guerras {
       </section>
       <section class="gr-resumen mc-panel" aria-labelledby="gr-resumen-t">
         <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
-        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${biomas.length}</li><li>${GLIFO.reloj}Modo: Estándar</li></ul>
+        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${biomas.length}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
         <p class="pg-ayuda">Gana quien derribe el edificio principal rival, todos contra todos.</p>
+      </section>
+      <section class="gr-personaje mc-panel" aria-labelledby="gr-personaje-t">
+        <h2 class="pg-seccion" id="gr-personaje-t">Tu personaje</h2>
+        <p class="pg-ayuda">Elige su cara, su cuerpo, su peinado y su ropa.</p>
+        <button class="gr-hueco" data-personaje>${GLIFO.persona}<span>Crear personaje</span></button>
       </section>
       <div class="gr-crear">
         ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
@@ -225,8 +235,9 @@ export class Guerras {
       const sala = [...this.bandos].sort((x, y) => Number(x.tipo === "ia") - Number(y.tipo === "ia"));
       b.disabled = true;
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
-      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })));
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia" })), { completos: this.completos });
     }
+    if (b.dataset.personaje !== undefined) return this.personaje();
     const suyo = this.bando(b);
     if (b.dataset.anadir !== undefined && this.bandos.length < MAXIMO) {
       this.anadir();
@@ -252,6 +263,10 @@ export class Guerras {
       while (this.bandos.length < n) this.anadir();
       this.bandos.length = n;
       return this.repinta('[data-campo="cuantos"]');
+    }
+    if (s.dataset.campo === "modelos") {
+      this.completos = s.value === "completos";
+      return this.repinta('[data-campo="modelos"]');
     }
     const b = this.bando(s);
     if (!b) return;

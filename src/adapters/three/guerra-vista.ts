@@ -3,16 +3,18 @@ import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
+import type { Receta } from "@modules/personajes/domain/receta";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { enCampo, radioDe, solidezDe, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, radioDe, solidezDe, vuela, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
-import { POSES_GENTE, animalCampo, edificioHecho, encaja, gente, heroe, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
+import { Completos } from "./guerra-completos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, ligero, maestro, materialGuerra } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -85,6 +87,7 @@ export class GuerraVista {
   readonly escena = new THREE.Scene();
   readonly campo: CampoGuerra;
   private readonly niebla: NieblaVista;
+  readonly completos: Completos | undefined;
   private readonly manadas = new Map<string, Tanda>();
   private readonly comandantes: Tanda;
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
@@ -130,12 +133,15 @@ export class GuerraVista {
     private readonly yo = 0,
     /** The face of each side's hero (a picture's address), by side: seen over them even behind a building. */
     caras: readonly (string | undefined)[] = [],
+    /** Who is drawn with their whole model (guerra-completos.ts): everybody, or only the heroes the player made (by id). */
+    private readonly modelos: { readonly todos?: boolean; readonly propios?: ReadonlyMap<string, Receta> } = {},
   ) {
     this.colores = colores.map((c) => new THREE.Color(c));
     const santuarios = p.bandos.map((b) => b.santuario);
     this.niebla = new NieblaVista(p.niebla, yo);
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matObra);
+    if (modelos.todos || modelos.propios?.size) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
     this.escena.background = this.campo.fondo;
@@ -190,10 +196,11 @@ export class GuerraVista {
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
         pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
       pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
-      grande(`4|${s}`, sg.guardian.modelo, { ancho: 26 }, false);
-      sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: 9 }, true));
+      grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
+      sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
     }
-    for (const id of new Set(p.unidades.flatMap((u) => (u.heroe ? [u.heroe.id] : []))))
+    // (one the player made has no light model: they are drawn whole, `entero`)
+    for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
       pedidos.push(heroe(id).then((g) => POSES_GENTE.forEach((k) => this.heroes.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, 8)))), (err: unknown) => console.warn("guerra:", id, err)));
     caras.forEach((c, i) => c && this.retratos.set(i, this.retrato(c, this.colores[i]!)));
     this.listo = Promise.all(pedidos).then(() => undefined);
@@ -336,8 +343,9 @@ export class GuerraVista {
   }
 
   /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
-  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number): void {
+  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera): void {
     this.t += dt;
+    this.completos?.empieza(dt, camara);
     this.campo.frame(this.t);
     this.niebla.frame(dt);
     const { p } = this;
@@ -382,6 +390,8 @@ export class GuerraVista {
       this.catastrofes.delete(id);
     }
     for (const q of p.terreno.puntos) this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+    this.completos?.acaba();
+    this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
@@ -429,6 +439,16 @@ export class GuerraVista {
     c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
   }
 
+  /** Someone with their whole model; false: draw the light one. */
+  private entero(u: UnidadGuerra, santuario: string, lanza: boolean): boolean {
+    const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
+    if (!this.completos || !(this.modelos.todos || receta)) return false;
+    return this.completos.pon(
+      { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, heroe: u.heroe?.id, receta },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k: u.heroe ? HEROE_TALLA[u.nivel] : 1, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+    );
+  }
+
   private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
@@ -449,6 +469,9 @@ export class GuerraVista {
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
+    } else if (this.entero(u, s, lanza)) {
+      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : [0, 4.6, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
     } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
       const k = HEROE_TALLA[u.nivel];
       this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
@@ -462,10 +485,10 @@ export class GuerraVista {
     } else {
       const ms = santuarioGuerra(s)!.maestros;
       const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
-      const vuela = u.nivel === 4;
-      const y = vuela ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
+      const enAire = vuela(u);
+      const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
-      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, vuela ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = [0, 0, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
     }
     const cara = u.heroe && this.retratos.get(u.bando);
@@ -561,6 +584,7 @@ export class GuerraVista {
   }
 
   dispose(): void {
+    this.completos?.dispose();
     for (const c of this.catastrofes.values()) c.dispose();
     for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
     this.niebla.dispose();

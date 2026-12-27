@@ -63,7 +63,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
-- [ ] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
+- [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo.
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
@@ -210,6 +210,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
+- [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).
+- [x] M8b. «Tu personaje» como héroe en las Guerras: sale el primero al elegirlo.
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).

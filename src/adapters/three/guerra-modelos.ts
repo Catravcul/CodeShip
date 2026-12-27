@@ -178,6 +178,9 @@ export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; r
   return g;
 }
 
+/** How big each kind of unit is drawn (m): the light models and the whole ones (guerra-completos.ts) alike. */
+export const TALLA_UNIDAD = { gente: 3.45, maestro: 4.6, insigniaAncho: 7.5, guardianAncho: 26, jefe: 9 } as const;
+
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
 export type PoseGente = (typeof POSES_GENTE)[number];
@@ -209,19 +212,20 @@ export async function heroe(id: string): Promise<Readonly<Record<PoseGente, THRE
 
 const MAESTROS = [...MAESTROS_SABANA, ...MAESTROS_POLO];
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
-export function maestro(id: string): THREE.BufferGeometry {
+export function figuraMaestro(id: string): CubeFigure {
   const h = MAESTROS.find((m) => m.id === id)!.humana;
   const f = new CubeFigure(h.piel, h.ropa, h.piel);
   f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: 0.15, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
   vestirAnimal(f, id);
   f.pose("stand");
-  return encaja(bakeFigure(f.root)!, { alto: 4.6 });
+  return f;
 }
+export const maestro = (id: string): THREE.BufferGeometry => encaja(bakeFigure(figuraMaestro(id).root)!, { alto: TALLA_UNIDAD.maestro });
 
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
-  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 7.5 });
+  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: TALLA_UNIDAD.insigniaAncho });
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */

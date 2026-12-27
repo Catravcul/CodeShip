@@ -723,6 +723,11 @@ export class CubeFigure {
 
   // --- Asanas: the skeleton's joints on the figure's groups -------------------------------------
 
+  /** Its joints' groups, to hang a model of one's own on them (personaje.ts) or read a pose from them (multitud.ts). */
+  get articulaciones(): Readonly<Record<JointId, THREE.Group>> {
+    return (this.jointMap ??= this.joints());
+  }
+
   private joints(): Record<JointId, THREE.Group> {
     const [l, r] = [0, 1] as const;
     return {

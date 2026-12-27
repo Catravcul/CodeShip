@@ -75,6 +75,8 @@ export const HECHIZOS: readonly Hechizo[] = [
   { id: "corteza", nombre: "Corteza viva", icono: "🛡️", da: "Se cubre de corteza: siente solo un 40 % de cada golpe durante 10 s", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 10, siente: 0.4 } }, color: 0xa9793f, forma: "onda" },
   { id: "savia", nombre: "Savia", icono: "🍃", da: "Los suyos a su alrededor recobran un tercio de su energía", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.35 }, color: 0x9be36a, forma: "onda" },
   { id: "polen", nombre: "Polen dormidero", icono: "🌼", da: "Una nube de polen: a quien alcanza lo deja 4 s sin golpear ni lanzar", donde: "lugar", alcanceM: 24, radioM: 8, enfriaS: 30, coste: { energia: 40 }, efecto: { calla: 4 }, color: 0xf2d24a, forma: "esfera" },
+  // The hero's, at its last level (ours): the four spheres in one.
+  { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
 
 export const hechizo = (id: string): Hechizo | undefined => HECHIZOS.find((h) => h.id === id);
@@ -90,6 +92,16 @@ export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
   "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo"],
   "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"],
   "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
+};
+
+/**
+ * What the hero learns, one with each level from the second (Berón 2026-12-27: «puede subir 6 niveles y desbloquear
+ * hechizos»), by its sanctuary: its sphere, something for its own, its land's, another of its land, and the four spheres
+ * together. Which and when is ours. At level 1 it has none: it is one more.
+ */
+export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
+  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
+  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
 };
 
 export const CONJURO = {

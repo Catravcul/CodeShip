@@ -4,7 +4,7 @@ camera, keeping what its plate says cannot be lost (its trees, their heights, it
     pip install bpy
     python3 tools/blender/rts_edificios.py [sab-001 … bio-001] [--glb <folder>]
 
-The Polo's (polo-rts-…) are in rts_polo.py. It writes public/modelos/guerra/<id>.glb.gz (and, with --glb, <id>.glb to open in Blender). See them: node tools/guerra/ver.mjs.
+The Polo's (polo-rts-…) are in rts_polo.py and the sea bed's (abismo-…) in rts_abismo.py. It writes public/modelos/guerra/<id>.glb.gz (and, with --glb, <id>.glb to open in Blender). See them: node tools/guerra/ver.mjs.
 """
 import math
 import os
@@ -15,6 +15,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rts_piezas import TAU, Malla, V, lin, mezcla, uni  # noqa: E402
+from rts_abismo import EDIFICIOS_ABISMO  # noqa: E402
 from rts_polo import EDIFICIOS_POLO  # noqa: E402
 
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
@@ -731,7 +732,19 @@ def bio001_mini():
     return M
 
 
-EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO}
+# Berón 2026-12-27: «entonces para rts se tendrían que elevar para que sean más altos y así igualarlos»: each one of the Sabana's on
+# longer trunks than its plate's (from, to: where they are bare; how much more; the whole, a little taller).
+ELEVA = {
+    "sab-001": (3, 15, 27, 1.14),
+    "sab-002": (2, 7.5, 27, 1.14),
+    "sab-003": (3, 8, 23, 1.12),
+    "sab-004": (3, 10.5, 24, 1.14),
+    "sab-005": (2.5, 7.5, 30, 1.14),
+    "sab-006": (4, 14, 11, 1.06),
+    "polo-rts-entrenamiento": (0, 1, 0, 1.22),  # the only wide one of the Polo's: only stretched
+}
+
+EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO, **EDIFICIOS_ABISMO}
 
 if __name__ == "__main__":
     args = sys.argv[1:]
@@ -743,6 +756,10 @@ if __name__ == "__main__":
         del args[i : i + 2]
     for k in args or EDIFICIOS:
         M = EDIFICIOS[k]()
+        if k in ELEVA:
+            for m in (M, M.tela, M.vidrio):
+                if m and m.n:
+                    m.eleva(*ELEVA[k])
         n, b, t = M.guarda(os.path.join(RAIZ, "public", "modelos", "guerra", f"{k}.glb.gz"), k)
         if glb:
             M.guarda(os.path.join(glb, f"{k}.glb"), k)

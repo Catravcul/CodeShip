@@ -77,6 +77,8 @@ export const MINI_PROPIO: Readonly<Record<string, { readonly y: number; readonly
   "polo-rts-ciencias": { y: 87.5, r: 0, largo: 24 },
   "polo-rts-cultivo": { y: 86, r: 17, largo: 18 },
   "polo-rts-convivencia": { y: 86, r: 17, largo: 18 },
+  "polo-rts-maestro": { y: 84.5, r: 0, largo: 18 },
+  "polo-rts-residencias": { y: 82, r: 7, largo: 16 },
 };
 /** The aurora a mini leaves behind: a band 1 of radius that fades round `ESTELA_RAD`, from pink to green. */
 const ESTELA_RAD = 2.9;

@@ -51,7 +51,15 @@ VISTAS = {
     "sab-006": rejilla(S6 + "RTS-00_Modelo_general.png", [("frente-izquierda", -14, 14), ("frente-derecha", 16, 14), ("espalda-derecha", 165, 14), ("espalda-izquierda", -165, 14)], 2, 2, 0.01),
     "bio-001-mini": [("referencia: el de SAB-005", S5 + "RTS-00_Isometricas.png", (0.05, 0.02, 0.24, 0.5), -24, 27)],
     "bio-001": rejilla(BIO, [("frente", 0, 8), ("espalda", 180, 8), ("derecha", 90, 8), ("izquierda", -90, 8), ("cenital", 0, 89), ("elevada", 15, 32)], 3, 2, 0.004),
-    # The Polo's (tools/blender/rts_polo.py): its four plates, in one folder.
+    # The Polo's (tools/blender/rts_polo.py): its six plates, in one folder.
+    "polo-rts-maestro": celda(
+        "Edificio-Maestro-Polar_plantilla-ortografica_v01.png",
+        ("frente", (20, 122, 342, 550), 0, 3), ("izquierda", (668, 122, 930, 550), -90, 3), ("derecha", (944, 122, 1212, 550), 90, 3), ("cenital", (1244, 118, 1528, 338), 0, 89),
+    ),
+    "polo-rts-residencias": celda(
+        "Residencia-Polar_plantilla-ortografica_v01.png",
+        ("frente", (22, 122, 338, 552), 0, 3), ("izquierda", (668, 122, 922, 552), -90, 3), ("derecha", (936, 122, 1212, 552), 90, 3), ("cenital", (1246, 118, 1524, 338), 0, 89),
+    ),
     "polo-rts-entrenamiento": celda(
         "Centro-Entrenamiento-Polar_plantilla-ortografica_01.png",
         ("frente", (12, 2, 526, 428), 0, 3), ("izquierda", (600, 2, 938, 428), -90, 3), ("espalda", (1008, 2, 1530, 428), 180, 3), ("derecha", (54, 470, 420, 952), 90, 3), ("cenital", (472, 478, 928, 988), 0, 89),

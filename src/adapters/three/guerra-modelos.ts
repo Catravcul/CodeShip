@@ -174,8 +174,8 @@ const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
 
-/** The cloth of a light model's banners, to be painted in its side's colour (`<id>-tela`, rts_polo.py), if it has any. */
-export const tela = async (id: string): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-tela`);
+/** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, and its glass. */
+export const aparte = async (id: string, que: "tela" | "vidrio"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
 
 /** A light model's meshes, by their names. */
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
@@ -307,6 +307,8 @@ export function insignia(especie: string): THREE.BufferGeometry {
 }
 
 /** The material everything wears: its corners' colours, both faces (leaves and wings are open shells). */
+/** The glass of the buildings that have it: what is behind it, a little paler and bluer (it writes no depth: the order of its panes does not show). */
+export const materialVidrio = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false });
 export const materialGuerra = (): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
 
 /** An animal of the field, one unit long: its real length is its scale. */

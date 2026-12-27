@@ -1,4 +1,5 @@
 import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+import { catastrofeDe } from "./catastrofe";
 import { edificio, type Edificio } from "./ejercito";
 import type { Esfera } from "./hechizos";
 import { actividad, type Actividad } from "./heroes";
@@ -37,8 +38,8 @@ export interface SantuarioGuerra {
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
   readonly guardian: { readonly nombre: string; readonly modelo: string };
-  /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant, or another sanctuary's until it has its own (`prestado`: out of the catalogue). */
-  readonly catastrofe: { readonly nombre: string; readonly modelo: string; readonly prestado?: true };
+  /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
+  readonly catastrofe: { readonly nombre: string; readonly modelo: string };
   /**
    * Its final bosses, a man and a woman (modules/jefes/data/jefes.ts): `modelo`, their freed form's light model;
    * `humano`, the person they are in peace (interior/figure's name), whose light model in the field's poses is
@@ -67,7 +68,15 @@ export interface FaunaHabitat {
   readonly donde?: "orilla" | "agua";
   /** Another habitat of its land it walks to now and then, and back (`id`). */
   readonly visita?: string;
+  /**
+   * How hard the group is, 1 to `NIVELES_FAUNA` (Berón 2026-12-27: «en el mapa deberían ser visibles como los puntos clave
+   * de construcción con el color que represente su nivel de dificultad, ahora mismo imagino que todos son nivel 1 pero se
+   * planteará agregar de niveles más altos a futuro»). None: 1.
+   */
+  readonly nivel?: number;
 }
+/** The levels of difficulty a group of animals may have (the map has a colour for each). */
+export const NIVELES_FAUNA = 5;
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -123,7 +132,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
-    catastrofe: { nombre: "La tormenta de polvo", modelo: "gigante-sabana" },
+    catastrofe: catastrofeDe("sabana"),
     // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
     jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana", humano: "Sabana hombre" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella", humano: "Sabana mujer" }],
   },
@@ -151,7 +160,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El respiradero de la banquisa",
         fuente: "polo.md: las focas anilladas junto a sus respiraderos; el oso caza al acecho junto a uno y da su vuelta por la banquisa (nómada)",
         fauna: [
-          { especie: "foca-anillada", n: 3, largoM: 1.5, donde: "orilla" },
+          { especie: "foca-anillada", n: 4, largoM: 1.5, donde: "orilla" },
           { especie: "oso-polar", n: 1, largoM: 2.5, visita: "playa" },
         ],
       },
@@ -159,7 +168,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "tundra",
         nombre: "La tundra de musgo",
         fuente: "polo.md: los renos en la tundra de musgo de Torellneset",
-        fauna: [{ especie: "reno", n: 6, largoM: 1.9, crias: 2 }],
+        fauna: [{ especie: "reno", n: 8, largoM: 1.9, crias: 2 }],
       },
       {
         id: "pedrera",
@@ -177,11 +186,11 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "playa",
         nombre: "La playa de grava",
         fuente: "polo.md: las morsas en la playa de grava de Torellneset",
-        fauna: [{ especie: "morsa", n: 6, largoM: 3 }],
+        fauna: [{ especie: "morsa", n: 9, largoM: 3, crias: 2 }],
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
-    catastrofe: { nombre: "La ventisca", modelo: "gigante-polo" },
+    catastrofe: catastrofeDe("polo-dragon"),
     jefes: [{ nombre: "El Wendigo", modelo: "wendigo", humano: "Wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella", humano: "Wendigo mujer" }],
   },
   {
@@ -243,7 +252,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón", modelo: "dragon" },
-    catastrofe: { nombre: "La tormenta eléctrica", modelo: "gigante-polo", prestado: true },
+    catastrofe: catastrofeDe("reino"),
   },
 ];
 

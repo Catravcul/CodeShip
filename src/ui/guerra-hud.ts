@@ -16,6 +16,8 @@ import "./guerra.css";
  * camera there; a joystick for the camera (reglas.md §5.7) and its zoom; the troop; and one sheet at the foot with what
  * was asked for: what may be built, a building's own, or those chosen. Every thing one cannot do says why.
  */
+/** The colour of each level of difficulty of the animals (`NIVELES_FAUNA`), from the easiest: green, yellow, orange, red, purple. */
+const COLOR_NIVEL_FAUNA = ["#6ee06a", "#ffd23a", "#ff9a3a", "#ff5a46", "#c06bff"] as const;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
@@ -264,7 +266,7 @@ export class GuerraHud {
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
-        <li><b>Los animales</b> no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
+        <li><b>Los animales</b> viven en sus hábitats, los rombos del mapa (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
@@ -418,7 +420,7 @@ export class GuerraHud {
     const u = us.find((x) => x.forma);
     if (!u) return "";
     const texto = u.forma === "gigante" ? "🌪 Volverse catástrofe" : "🗿 Volverse gigante";
-    const que = u.forma === "gigante" ? "Alcanza a todos a su alrededor y vuela, pero quita menos a cada uno" : "Golpea más fuerte, en menos sitio, y anda por los caminos";
+    const que = u.forma === "gigante" ? "Alcanza a todos a su alrededor y es más rápida, pero quita menos a cada uno. No sale de tu base principal" : "Golpea más fuerte, en menos sitio. No sale de tu base principal";
     return `<button class="gu-forma" data-a="forma" title="${que}">${texto} <b data-p="recarga"></b></button>`;
   }
 
@@ -566,6 +568,21 @@ export class GuerraHud {
       g.strokeStyle = "#06222e";
       g.beginPath();
       g.arc(X(q.x), X(q.z), 5, 0, 7);
+      g.fill();
+      g.stroke();
+    }
+    // The habitats, each a diamond the colour of how hard its animals are; seen from the start, so one knows where to look.
+    for (const h of p.terreno.habitats) {
+      const nivel = p.fauna.nivel(h);
+      if (!nivel) continue;
+      g.fillStyle = COLOR_NIVEL_FAUNA[Math.min(nivel, COLOR_NIVEL_FAUNA.length) - 1]!;
+      g.strokeStyle = "#10181c";
+      g.beginPath();
+      g.moveTo(X(h.x), X(h.z) - 4.6);
+      g.lineTo(X(h.x) + 4.6, X(h.z));
+      g.lineTo(X(h.x), X(h.z) + 4.6);
+      g.lineTo(X(h.x) - 4.6, X(h.z));
+      g.closePath();
       g.fill();
       g.stroke();
     }

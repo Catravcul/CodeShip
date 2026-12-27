@@ -132,7 +132,7 @@ function insecto(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, escal
         put(`${base}-femur`, [0, 0, 0.3 * sube]);
         put(`${base}-tibia`, [0, 0, -0.15 * sube]);
       }
-      antenas(-0.1, 0.12 * Math.sin(TAU * 0.9 * t));
+      antenas(-0.1, 0.12 * Math.sin(TAU * t));
       put("cabeza", [0, 0.08 * Math.sin(TAU * 0.5 * t), 0]);
       abdomen(0.03, paso, 0);
       cuerpo.y = 0.012 * Math.sin(2 * TAU * paso * t);

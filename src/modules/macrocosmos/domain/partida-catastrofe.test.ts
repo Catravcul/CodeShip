@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CAMBIO, FORMA } from "../data/catastrofe";
-import { MAPA } from "../data/mapa";
+import { BASE_CATASTROFE, CAMBIO, FORMA } from "../data/catastrofe";
 import { CATASTROFE } from "../data/santuarios-guerra";
-import { MONTANA } from "./terreno";
 import { Partida, vuela, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -20,6 +18,8 @@ function conTormenta(): { readonly p: Partida; readonly c: UnidadGuerra; readonl
   expect(p.puedeUnirse(b, 4, "guerrero", CATASTROFE)).toEqual({ ok: false, motivo: "tope" });
   p.avanza(3);
   const c = p.unidades.find((u) => u.nivel === 4)!;
+  // Its buildings do not defend themselves: only the catastrophe strikes here.
+  for (const e of p.edificios) e.proximo = 1e9;
   return { p, c, otros: p.unidades.filter((u) => u.bando === 1) };
 }
 
@@ -50,7 +50,7 @@ describe("la catástrofe natural en la partida", () => {
     const quita = (tormenta: boolean): readonly number[] => {
       const { p, c, otros } = conTormenta();
       if (tormenta) p.cambiarForma(p.bandos[0]!, c.id), p.avanza(CAMBIO.duraS + 0.1);
-      const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 88);
+      const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
       Object.assign(c, { x, z, orden: { tipo: "quieto" }, proximo: 0, rival: undefined });
       pon(otros, x, z, [3, -12, 15]);
       p.avanza(1);
@@ -63,7 +63,7 @@ describe("la catástrofe natural en la partida", () => {
     expect(t[0]!).toBeGreaterThan(0);
     expect(t[0]! / g[0]!).toBeCloseTo(FORMA.catastrofe.fuerza / FORMA.gigante.fuerza, 5);
   });
-  it("mientras cambia ni anda ni golpea; en tormenta pasa por encima de los montes y, gigante otra vez, baja a donde se pisa", () => {
+  it("mientras cambia ni anda ni golpea", () => {
     const { p, c } = conTormenta();
     const b = p.bandos[0]!;
     expect(p.cambiarForma(b, c.id)).toBe(true);
@@ -73,18 +73,102 @@ describe("la catástrofe natural en la partida", () => {
     expect([c.x, c.z]).toEqual([x, z]);
     p.avanza(1);
     expect(Math.hypot(c.x - x, c.z - z)).toBeGreaterThan(1);
-    p.avanza(CAMBIO.recargaS);
-    const k = p.terreno.celdas.findIndex((v) => v === MONTANA);
-    const { lado } = p.terreno;
-    const centro = (i: number) => (i + 0.5 - lado / 2) * MAPA.celdaM;
-    Object.assign(c, { x: centro(k % lado), z: centro(Math.floor(k / lado)), orden: { tipo: "quieto" } });
-    expect(p.cambiarForma(b, c.id)).toBe(true);
-    expect(p.terreno.libre(c.x, c.z)).toBe(true);
+  });
+  it("no sale de su base principal en ninguna de sus formas, la manden donde la manden", () => {
+    const { p, c, otros } = conTormenta();
+    const b = p.bandos[0]!;
+    const suya = p.edificios.find((e) => e.bando === 1)!;
+    const lejos = () => Math.hypot(c.x - b.x, c.z - b.z);
+    for (const forma of ["gigante", "catastrofe"] as const) {
+      Object.assign(c, { forma, cambia: 0, recarga: 0 });
+      for (const a of [{ x: 0, z: 0 }, { id: suya.id }, { id: otros[0]!.id }]) {
+        p.mandar(b, [c.id], a);
+        for (let i = 0; i < 40; i++) p.avanza(1), expect(lejos()).toBeLessThanOrEqual(BASE_CATASTROFE.radioM + 1e-6);
+      }
+      // It gets to its edge, and stands there.
+      p.mandar(b, [c.id], { x: 0, z: 0 });
+      p.avanza(25);
+      expect(lejos()).toBeGreaterThan(BASE_CATASTROFE.radioM - 3);
+      expect([c.orden.tipo, c.andando]).toEqual(["quieto", false]);
+    }
+  });
+  it("con un edificio en su borde se para antes, sin quedarse andando contra él", () => {
+    const { p, c } = conTormenta();
+    const b = p.bandos[0]!;
+    const e = p.edificios.find((x) => x.bando === 0 && x.tipo !== "principal")!;
+    Object.assign(e, { x: b.x + 58, z: b.z });
+    p.mandar(b, [c.id], { x: b.x + 90, z: b.z });
+    p.avanza(30);
+    expect([c.orden.tipo, c.andando]).toEqual(["quieto", false]);
+  });
+  it("en su borde, en catástrofe responde a quien la ataca de lejos, y la máquina lo sabe", () => {
+    const { p, c, otros } = conTormenta();
+    const b = p.bandos[0]!;
+    const x = b.x + BASE_CATASTROFE.radioM;
+    Object.assign(c, { x, z: b.z, forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
+    pon(otros, x, b.z, [12.6]);
+    p.avanza(0.5);
+    expect(p.formaQueConviene(c)).toBe("catastrofe");
+    p.cambiarForma(b, c.id);
+    p.avanza(CAMBIO.duraS + 2);
+    expect(otros[0]!.energia).toBeLessThan(1e6);
+  });
+  it("la máquina no se la lleva en sus oleadas, y la llama si alguien entra en su base", () => {
+    const { p, c, otros } = conTormenta();
+    const b = p.bandos[0]!;
+    const r = new Rival(p, b);
+    const libres = () => (r as unknown as { libres(): readonly UnidadGuerra[] }).libres();
+    expect(p.unidades).toContain(c);
+    expect(libres()).not.toContain(c);
+    Object.assign(c, { x: b.x + 40, z: b.z, orden: { tipo: "quieto" }, rival: undefined });
+    pon(otros, b.x - 40, b.z, [0]);
+    p.avanza(0.5);
+    r.piensa();
+    expect(c.orden.tipo).toBe("ir");
+  });
+  it("se la ataca igual en sus dos formas, también quien no vuela", () => {
+    const { p, c, otros } = conTormenta();
+    const u = otros.find((o) => !vuela(o))!;
+    for (const forma of ["gigante", "catastrofe"] as const) {
+      const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
+      Object.assign(c, { x, z, forma, cambia: 0, energia: p.lleno(c), calma: 0, proximo: 1e9, orden: { tipo: "quieto" } });
+      Object.assign(u, { x: x + 4, z, energia: 1e6, calma: 0, proximo: 0, orden: { tipo: "atacar", a: c.id } });
+      p.avanza(2);
+      expect(c.energia, forma).toBeLessThan(p.lleno(c));
+    }
+  });
+  it("la niebla de la Amazonía hace andar en círculos y agota a quien intenta salir; a los suyos y a quien está quieto, no", () => {
+    const sale = (santuario: string) => {
+      const { p, c, otros } = conTormenta();
+      // (The Amazon has no war of its own yet: only its fog.)
+      Object.assign(p.bandos[0]!, { santuario });
+      const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
+      Object.assign(c, { x, z, forma: "catastrofe", proximo: 1e9, orden: { tipo: "quieto" } });
+      const u = otros[0]!;
+      pon(otros, x, z, [2]);
+      const q = p.terreno.pisable(x, z - 60);
+      Object.assign(u, { energia: p.lleno(u), orden: { tipo: "quieto" } });
+      const quieta = u.energia;
+      let anduvo = 0;
+      let s = 0;
+      for (; s < 60 && Math.hypot(u.x - x, u.z - z) < 20 && u.descansa === 0; s += 0.1) {
+        Object.assign(u, { orden: { tipo: "ir", ...q, grupo: q }, rival: undefined });
+        const a = { x: u.x, z: u.z };
+        p.avanza(0.1);
+        anduvo += Math.hypot(u.x - a.x, u.z - a.z);
+      }
+      return { s, anduvo, gastada: 1 - u.energia / quieta };
+    };
+    const [polvo, niebla] = [sale("sabana"), sale("selva")];
+    expect(polvo.gastada).toBe(0);
+    expect(niebla.s).toBeGreaterThan(polvo.s * 2.5);
+    expect(niebla.s).toBeLessThan(60);
+    expect(niebla.gastada).toBeGreaterThan(0.1);
   });
   it("la máquina se vuelve tormenta contra muchos y gigante contra uno", () => {
     const { p, c, otros } = conTormenta();
     const r = new Rival(p, p.bandos[0]!);
-    const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 88);
+    const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
     const vez = (lejos: readonly number[]) => {
       Object.assign(c, { x, z, recarga: 0, cambia: 0 });
       for (const u of otros) u.descansa = 0;

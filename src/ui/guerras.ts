@@ -239,7 +239,9 @@ export class Guerras {
   private anadir(): void {
     const usados = new Set(this.bandos.map((x) => x.color));
     const color = PALETA.find((p) => !usados.has(p.id))!.id;
-    const escenario = SANTUARIOS_GUERRA[this.bandos.length % SANTUARIOS_GUERRA.length]!.escenario;
+    // (of those with final bosses: one without them would take level 5 from everybody, and that is to be chosen)
+    const con = SANTUARIOS_GUERRA.filter((s) => s.jefes);
+    const escenario = con[this.bandos.length % con.length]!.escenario;
     const heroe = HEROES.find((h) => !this.bandos.some((b) => b.heroe.id === h.id))!;
     this.bandos.push({ id: this.siguiente, nombre: heroe.nombre, tipo: "ia", escenario, color, heroe });
     this.siguiente++;

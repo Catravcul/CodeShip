@@ -232,12 +232,12 @@ export class Rival {
     return RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
   }
 
-  /** Its fighters on the field (scouts stay at their work, and those who hold a key place, there). */
+  /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, and the catastrophe, in its base). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && (!u.heroe || u.nivel >= RIVAL.heroe.sale) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && (!u.heroe || u.nivel >= RIVAL.heroe.sale) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
-  /** Its catastrophe takes the shape that takes most from who is near; with nobody, on a journey, the storm (`formaQueConviene`). */
+  /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */
   private formas(): void {
     for (const u of this.p.unidades) {
       if (u.bando !== this.b.id || !u.forma || u.descansa > 0) continue;
@@ -256,14 +256,14 @@ export class Rival {
       // The hunters too.
       const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));
       p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
-      const cerca = tropa.filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
+      const cerca = [...tropa, ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
     const espera = p.tiempo - this.ultima;
     if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
-    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
+    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;

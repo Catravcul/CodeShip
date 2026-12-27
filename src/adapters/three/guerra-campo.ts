@@ -63,10 +63,10 @@ const PAISAJES: Readonly<Record<string, Paisaje>> = {
   kopje: { suelo: 0xb39263, orilla: 0x9a8062 },
   llano: { suelo: 0xd2b76c },
   // The pole (polo.md): the pack ice with its breathing hole, the moss tundra, the scree, the snowdrift, the gravel beach.
-  respiradero: { suelo: 0xe9f3f8, orilla: 0xbcdcea, agua: 0x17394b, pelado: true },
+  respiradero: { suelo: 0xd3e4ee, orilla: 0xb3d6e6, agua: 0x17394b, pelado: true },
   tundra: { suelo: 0x87975a },
   pedrera: { suelo: 0x8b8d90, pelado: true },
-  guarida: { suelo: 0xf4f8fb, orilla: 0xe3edf3, pelado: true },
+  guarida: { suelo: 0xd9e6ee, orilla: 0xc6d8e3, pelado: true },
   playa: { suelo: 0x8d8576, pelado: true },
   // The gorge (bioma-s3.md, its first scene): the river's milky pool, the alpine meadow, the pine wood, the cliff, the scree.
   remanso: { suelo: 0x8f9c5e, orilla: 0xa9a08c, agua: 0x4fa3a5 },
@@ -120,8 +120,8 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     // The scree's stones, and a green mound over the foxes' den.
     { en: LIBRE, habitat: "pedrera", por: 0.4, min: 0.5, max: 1.5, forma: () => pintada(new THREE.IcosahedronGeometry(0.8, 0).scale(1.2, 0.7, 1), 0x74787d) },
     { en: LIBRE, habitat: "pedrera", cerca: 9, por: 0.3, min: 1, max: 1.6, forma: () => mata(2.2, 0.2, 0, 0, 0.45, 0x7f9a5a) },
-    // Drifted snow by the den.
-    { en: LIBRE, habitat: "guarida", por: 0.1, min: 0.8, max: 1.8, forma: () => pintada(new THREE.IcosahedronGeometry(1.4, 0).scale(1.4, 0.45, 1), 0xffffff) },
+    // Drifted snow by the den (little, and low: a white heap looks like a bear).
+    { en: LIBRE, habitat: "guarida", por: 0.03, min: 0.6, max: 1.1, forma: () => pintada(new THREE.IcosahedronGeometry(1.4, 0).scale(1.4, 0.45, 1), 0xffffff) },
     // Pebbles and driftwood on the beach.
     { en: LIBRE, habitat: "playa", por: 0.3, min: 0.5, max: 1.2, forma: () => pintada(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.6, 1), 0x6f6a60) },
     { en: LIBRE, habitat: "playa", por: 0.02, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.3, 4.5, 0xb9ab96).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },

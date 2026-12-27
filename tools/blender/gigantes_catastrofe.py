@@ -1,11 +1,12 @@
 """THE GIANT FORM OF THE GUARDIANS THAT ARE A NATURAL CATASTROPHE (docs/design/catastrofe-guardian.md): the savanna's dust storm, a colossus
-of its kopjes' granite with an acacia on its shoulder, and the pole's blizzard, one of ice and snow. Made for the war's high camera.
+of its kopjes' granite with an acacia on its shoulder; the pole's blizzard, one of ice and snow; the air's thunderstorm, one of cloud
+with the lightning inside; the sea's clashing currents, a triton; and the Amazon's fog, a puppeteer of leaves. Made for the war's high camera.
 
     pip install bpy
-    python3 tools/blender/gigantes_catastrofe.py [gigante-sabana gigante-polo]
+    python3 tools/blender/gigantes_catastrofe.py [gigante-sabana …]
 
 writes public/modelos/guerra/<id>.glb.gz: five meshes, `cuerpo`, `brazo-i`, `brazo-d`, `pierna-i` and `pierna-d`, each at its joint
-(shoulder or hip), so the game makes it walk and strike. Metres of the match, y up, the front towards +z.
+(shoulder or hip; the triton's, the two halves of its fluke), so the game makes it walk and strike. Metres of the match, y up, the front towards +z.
 """
 import gzip
 import json
@@ -300,10 +301,319 @@ def polo():
     return G
 
 
-GIGANTES = {"gigante-sabana": sabana, "gigante-polo": polo}
+class Nube(Gigante):
+    """The same body, of cloud: every stone a cluster of billows."""
+
+    def bloque(self, p, r, d=(0, 1, 0), puntas=16, piel=None, chato=0.0):
+        r = np.broadcast_to(np.asarray(r, float), 3)
+        E = ejes(d)
+        n = 3 if r.max() > 1.2 else 1
+        for i in range(n):
+            y = 0.75 - 1.5 * (i + 0.5) / n if n > 1 else 0
+            a = i * 2.39996 + self.az.random() * 2
+            q = V(*p) + (V(math.cos(a) * 0.45, y, math.sin(a) * 0.45) * r * (n > 1)) @ E
+            k = np.abs((r * (0.78 if n > 1 else 1.1)) @ np.abs(E))
+            self.billow(q, k * self.az.uniform(0.9, 1.1), piel)
+
+    def billow(self, q, r, piel=None):
+        """A ball with bumps, its colour at each corner: the game shades it smooth (`liso`)."""
+        r = np.broadcast_to(np.asarray(r, float), 3)
+        n, m = 8, 5
+        g = self.az.random() * TAU
+        filas, c = [], []
+        for i in range(m + 1):
+            b = i / m * math.pi
+            u = [V(math.sin(b) * math.sin(j / n * TAU + g), -math.cos(b), math.sin(b) * math.cos(j / n * TAU + g)) for j in range(n)]
+            filas.append([q + x * r * (1 + 0.1 * math.sin(math.atan2(x[0], x[2]) * 3 + b * 4 + g * 5) * math.sin(b)) for x in u])
+            c.append([(piel or self.piel)(x, q + x * r, self.az) for x in u])
+        self.malla(filas, np.array(c))
+
+
+def rayo(G, a, b, r, c=0xFFF6B0, quiebros=5, abre=0.9, ramas=1):
+    """A bolt from `a` to `b`: broken, thinner at its end, with a fork."""
+    a, b = V(*a), V(*b)
+    ps = [a + (b - a) * i / quiebros + (V(*(G.az.uniform(-abre, abre) for _ in range(3))) if 0 < i < quiebros else 0) for i in range(quiebros + 1)]
+    for i, (p, q) in enumerate(zip(ps, ps[1:])):
+        G.tubo([p, q], [r * (1 - 0.75 * i / quiebros), r * (1 - 0.75 * (i + 1) / quiebros)], c, 4, 1, 0.0)
+    if ramas:
+        k = G.az.randrange(1, quiebros - 1)
+        rayo(G, ps[k], ps[k] + (b - a) * 0.4 + V(*(G.az.uniform(-1.6, 1.6) for _ in range(3))), r * 0.55, c, 3, abre * 0.6, 0)
+
+
+def aire():
+    """The thunderstorm: billows dark below and lit above, the lightning between them, bolts for horns and rags of cloud at its feet."""
+    def piel(n, p, az):
+        t = mezcla(0x27315C, 0x6474AC, min(1, p[1] / 16))
+        return mezcla(t, 0xFAFCFF, min(1, max(0, n[1] + 0.1) ** 1.3 * (0.4 + 0.45 * min(1, p[1] / 15))))
+
+    G = Nube(5, piel)
+    cuerpo(G, 0xFFE24A, 0xFFFFFF)
+    G.parte = "cuerpo"
+    # An anvil for shoulders: the flat top of its cloud, spread behind its head.
+    for i in range(9):
+        a = (i - 4) / 4
+        G.billow(V(a * 5.0, 16.9 + 0.35 * math.cos(i * 2.1), -2.6 + 0.8 * abs(a)), V(1.75, 0.75, 1.7 - 0.4 * abs(a)))
+    for s in (-1, 1):
+        rayo(G, (s * 0.9, 16.4, 2.2), (s * 3.4, 21.6, 1.0), 0.34, quiebros=4, abre=0.7)
+        rayo(G, (s * 0.5, 13.9, 3.3), (s * 1.5, 9.2, 2.7), 0.2, quiebros=5, abre=0.45, ramas=1)
+    rayo(G, (0, 13.6, -3.4), (0.4, 8.0, -2.5), 0.22, abre=0.6)
+    for s, l in ((1, "d"), (-1, "i")):
+        G.parte = f"brazo-{l}"
+        h, m = V(s * 5.9, 15.4, 0.2), V(s * 7.0, 4.2, 2.6)
+        rayo(G, h + V(0, 0.6, 1.6), (s * 8.4, 9.6, 1.6), 0.2, abre=0.5)
+        # The bolt it holds in its fist, down to the ground's height.
+        rayo(G, m + V(0, 1.2, 1.9), m + V(s * 0.9, -3.6, 3.4), 0.3, quiebros=4, abre=0.6)
+        rayo(G, m + V(0, 1.2, 1.9), m + V(-s * 0.6, 5.2, 3.0), 0.3, quiebros=4, abre=0.6)
+        polvo(G, V(s * 7.25, 7.6, 1.2), 2.7, 3.4, (0xE6ECFA, 0x7F8BAA))
+        G.parte = f"pierna-{l}"
+        for i in range(6):
+            a = i / 6 * TAU
+            G.billow(V(s * 3.1 + math.sin(a) * 1.9, 0.75, 0.5 + math.cos(a) * 2.1), V(1.1, 0.75, 1.1))
+        polvo(G, V(s * 3.1, 2.2, 0.4), 2.8, 2.2, (0xE6ECFA, 0x7F8BAA))
+    return G
+
+
+COLA = V(-2.6, 1.7, -9.2)
+
+
+def agua():
+    """The clashing currents: a triton, a man down to his hips and a fish from there, his tail in a coil and its fluke up behind;
+    his father's trident in one hand, his conch in the other."""
+    def piel(n, p, az):
+        t = mezcla(0x1C7F8E, 0x3DB6B0, az.random() * 0.5 + 0.5 * max(0, n[1]))
+        return mezcla(t, 0xC4F2DF, max(0, n[2]) * 0.28 if p[1] > 7 else 0) * az.uniform(0.95, 1.05)
+
+    def escama(n, p, az):
+        return mezcla(0x0E4F78, 0x23A4B8, 0.5 + 0.5 * math.sin(p[1] * 3.1 + p[2] * 2.7 + p[0] * 1.3)) * az.uniform(0.85, 1.15)
+
+    ALETA, CORAL, ALGA = (0x0F6F9A, 0x8FF3E6), 0xFF7A5C, [0x2F8F5B, 0x57B36A, 0x1F6E57]
+    G = Gigante(7, piel)
+
+    def aleta(p, d, lado, largo, ancho, n=5):
+        """A fin: rays that open like a fan, and the skin between them."""
+        p, d, l = V(*p), uni(V(*d)), uni(V(*lado))
+        puntas = [p + (d * math.cos(a) + l * math.sin(a)) * largo * (0.75 + 0.25 * math.cos(a * 2)) for a in np.linspace(-ancho, ancho, n)]
+        for q in puntas:
+            G.tubo([p, q], [largo * 0.05, 0.03], 0x0B4668, 4, 1, 0.6)
+        for a, b in zip(puntas, puntas[1:]):
+            v = (a + b) / 2 * 0.88 + p * 0.12
+            G.pon([p, a, v, b], [(0, 1, 2), (0, 2, 3)], np.array([lin(ALETA[0]), lin(ALETA[1]), mezcla(*ALETA, 0.6), lin(ALETA[1])]), 0.5)
+
+    G.parte = "cuerpo"
+    # The tail: from his hips down, round on the ground and away behind him.
+    eje = [V(0, 8.6, 0), V(0, 5.6, 0.7), V(0.6, 2.6, 1.0), V(3.4, 1.7, 0.2), V(4.4, 1.5, -3.2), V(1.6, 1.4, -6.2), V(-1.4, 1.5, -7.6), COLA]
+    G.tubo(eje, [2.5, 2.6, 2.4, 1.95, 1.6, 1.25, 0.95, 0.6], 0x176C8C, 12, 34, 0.9, 0x2BB3BE, 0.05)
+    P = np.array([(eje[int(t)] * (1 - t % 1) + eje[min(7, int(t) + 1)] * (t % 1)) for t in np.linspace(0, 6.6, 26)])
+    for i, q in enumerate(P):
+        k = 1 - i / 34
+        for j in range(7):
+            a = (j + 0.5 * (i % 2)) / 7 * TAU
+            t = uni(P[min(25, i + 1)] - P[max(0, i - 1)])
+            E = ejes(t)
+            o = (E[0] * math.cos(a) + E[2] * math.sin(a))
+            G.hoja(q + o * 2.35 * k, t + o * 0.25, 1.7 * k + 0.3, 1.5 * k + 0.2, mezcla(0x0E4F78, 0x1E90A8, G.az.random()), 0x7FF0DC, 0.1, o, 0.8)
+    for i in (9, 13, 17):
+        aleta(P[i] + V(0, 1.7 - i * 0.05, 0), (0, 1, -0.3), P[i + 1] - P[i - 1], 1.9, 0.7, 4)
+    # The trunk of a man: hips, belly, chest and back.
+    G.bloque((0, 8.6, 0.1), (2.7, 1.3, 2.1), puntas=30, piel=escama)
+    for i, y in enumerate((9.5, 10.6, 11.7)):
+        for s in (-1, 1):
+            G.bloque((s * 0.75, y, 1.5 + 0.12 * i), (0.85, 0.66, 0.7), puntas=22)
+            G.bloque((s * 1.9, y + 0.2, 0.3), (0.95, 0.9, 1.45), puntas=20)
+    G.bloque((0, 11.2, -0.7), (2.3, 2.6, 1.6), puntas=30)
+    for s in (-1, 1):
+        G.bloque((s * 1.65, 13.2, 1.25), (1.85, 1.35, 1.25), (s * 0.2, 1, 0), 34)
+        G.bloque((s * 2.2, 14.0, -0.6), (2.1, 1.5, 1.7), (s * 0.4, 1, 0), 30)
+        aleta((s * 1.2, 13.6, -2.0), (s * 0.4, 0.75, -1), (s, 0.4, 0), 3.4, 0.55, 5)
+    G.tubo([(0, 14.4, 0), (0, 16.4, 0.7)], [1.35, 1.15], 0x2A98A0, 10, 2)
+    # His head: brow, nose, ears like fins, a beard and hair of weed, and a crown of coral.
+    G.bloque((0, 17.4, 0.9), (1.3, 1.65, 1.35), puntas=36)
+    G.bloque((0, 17.95, 1.95), (1.15, 0.28, 0.45), (0, 1, 0.3), 16)
+    G.bloque((0, 17.3, 2.25), (0.26, 0.55, 0.36), (0, 1, 0.4), 12)
+    for s in (-1, 1):
+        G.bola((s * 0.5, 17.6, 2.12), (0.34, 0.22, 0.24), 0xE9FFF4, None, 6, 4, 0.0)
+        aleta((s * 1.2, 17.4, 0.7), (s, 0.45, -0.4), (0, 1, 0), 1.7, 0.7, 4)
+    for i in range(15):
+        a = (i - 7) / 7
+        G.cuelga((a * 1.15, 16.75 - 0.25 * math.cos(a * 2), 2.15 - abs(a) * 0.95), 3.7 - abs(a) * 1.9 + G.az.uniform(-0.3, 0.3), G.az.choice(ALGA), 0x9BE08A, 0.62)
+    for i in range(16):
+        a = math.pi / 2 + (i + 0.5) / 16 * math.pi
+        G.cuelga((math.sin(a) * 1.3, 18.2, 0.8 + math.cos(a) * 1.35), G.az.uniform(3.4, 4.8), G.az.choice(ALGA), 0x7CCB7E, 0.75)
+    G.bola((0, 18.1, 0.7), (1.3, 0.95, 1.4), 0x1F6E57, 0x3FA06A, 9, 5)
+    G.aro(0, 18.35, 0.85, 1.42, 0.45, 0xF2C14E, 14, 0.5, 0.2)
+    for i in range(9):
+        a = i / 9 * TAU
+        p = V(math.sin(a) * 1.4, 18.7, 0.85 + math.cos(a) * 1.4)
+        d = V(math.sin(a) * 0.35, 1, math.cos(a) * 0.35)
+        l = 1.7 + 0.8 * (math.cos(a) > 0.3)
+        G.tubo([p, p + d * l], [0.2, 0.09], CORAL, 5, 2, 0.7, 0xFFC2A6)
+        for s in (-1, 1):
+            G.tubo([p + d * l * 0.45, p + d * l * 0.85 + V(math.cos(a), 0, -math.sin(a)) * s * 0.5], [0.13, 0.05], CORAL, 4, 1, 0.7, 0xFFC2A6)
+    for s, l in ((1, "d"), (-1, "i")):
+        G.parte = f"brazo-{l}"
+        h, c, m = V(s * 4.3, 14.2, 0.0), V(s * 6.3, 10.6, 0.3), V(s * 6.6, 8.0, 3.6)
+        G.bloque(h, (1.7, 1.6, 1.6), puntas=34)
+        G.bloque((h + c) / 2 + V(s * 0.1, 0, 0), (1.15, 2.4, 1.15), c - h, 32)
+        G.bloque(c, (0.95, 0.95, 0.95), puntas=20)
+        G.bloque((c + m) / 2, (1.1, 2.3, 1.1), m - c, 32)
+        G.bloque(m, (1.0, 1.0, 1.05), puntas=24)
+        aleta(c + V(0, -0.2, -0.7), (s * 0.3, -0.2, -1), (0, 1, 0), 2.6, 0.65, 5)
+        # Gold round his wrists.
+        q, d = m + (c - m) * 0.28, uni(c - m)
+        G.tubo([q - d * 0.35, q + d * 0.35], [1.02, 1.08], 0xF2C14E, 10, 1, 0.5)
+        for i in range(4):
+            G.bloque(m + V(s * (0.55 if l == "d" else 0.35), 0.75 - i * 0.48, 0.75), (0.5, 0.25, 0.42), puntas=10)
+        if l == "d":
+            ORO = 0xF2C14E
+            x, z = m[0], m[2] + 0.3
+            G.tubo([(x, 0.6, z), (x, 19.0, z)], [0.26, 0.26], ORO, 7, 1, 0.5)
+            G.tubo([(x - 1.9, 20.0, z), (x - 1.5, 18.8, z), (x, 18.4, z), (x + 1.5, 18.8, z), (x + 1.9, 20.0, z)], [0.28, 0.32, 0.36, 0.32, 0.28], ORO, 6, 10, 0.5)
+            for dx, y in ((-1.9, 22.6), (0, 24.0), (1.9, 22.6)):
+                G.tubo([(x + dx, 18.6 if dx == 0 else 19.8, z), (x + dx, y - 1.6, z)], [0.28, 0.24], ORO, 6, 1, 0.5)
+                G.cristal((x + dx, y - 1.9, z), (0, 1, 0), 2.1, 0.5, lambda n, p, az: mezcla(0xF2C14E, 0xFFF3B8, az.random()), 4, 0.8)
+            G.bola((x, 18.4, z), 0.62, 0x35D6F7, 0xD8FFFF, 8, 5, 0.0)
+        else:
+            # The conch: whorls that shrink to its point, and its pink mouth.
+            o, d = m + V(-0.3, 0.6, 1.0), uni(V(-0.35, 0.75, 0.55))
+            E = ejes(d)
+            filas, col = [], []
+            for i in range(27):
+                k = i / 26
+                giro = [(k * 5 + j / 12) % 1 for j in range(12)]
+                filas.append([o + d * (k * 5.6 - 1.2) + (E[0] * math.cos(j / 12 * TAU) - E[2] * math.sin(j / 12 * TAU)) * (1.75 * math.sin(min(1, k * 5 + 0.25) * math.pi / 2) * (1 - k) ** 0.85 * (0.72 + 0.42 * w) + 0.05) for j, w in enumerate(giro)])
+                col.append([mezcla(0xB8683E, 0xFFEBD0, w) for w in giro])
+            G.malla(filas, np.array(col), 0.8)
+            G.bola(o - d * 1.1 + V(0.5, 0.3, 1.0), (0.95, 1.3, 0.7), 0xFF9FA8, 0xFFD6D0, 8, 5, 0.6)
+        # Half of his fluke.
+        G.parte = f"pierna-{l}"
+        aleta(COLA, (s * 0.9, 0.95, -0.75), (s * 0.4, -0.9, -0.5), 6.0, 0.55, 7)
+    return G
+
+
+def selva():
+    """The fog that leads in circles: a puppeteer of leaves, tall and thin under a hat of one great leaf, whose lianas move the puppets
+    one takes for the way out."""
+    HOJAS = [0x3F7F2C, 0x5B9A35, 0x2F6A2A, 0x86B23E]
+    LIANA, LUZ = 0x6E5A2E, 0xD9FF8A
+
+    def piel(n, p, az):
+        return mezcla(0xA9824E, 0xD9B679, az.random())
+
+    G = Gigante(13, piel)
+
+    def ramaje(ps, r, n, largo, cae=0.7):
+        """A limb: a braid of lianas clad in leaves that lie down along it."""
+        P = np.array([V(*p) for p in ps])
+        G.tubo(P, [x * 0.55 for x in r], LIANA, 6, None, 1.0, 0x4A3A20)
+        L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        for i in range(n):
+            k = (i + 0.5) / n
+            u = k * L[-1]
+            j = min(len(P) - 2, int(np.searchsorted(L, u) - 1))
+            j = max(0, j)
+            q = P[j] + (P[j + 1] - P[j]) * (u - L[j]) / (L[j + 1] - L[j])
+            t = uni(P[j + 1] - P[j])
+            E = ejes(t)
+            a = i * 2.39996
+            o = E[0] * math.cos(a) + E[2] * math.sin(a)
+            w = np.interp(k, np.linspace(0, 1, len(r)), r)
+            c = G.az.choice(HOJAS)
+            G.hoja(q + o * w * 0.6, t * cae + o * 0.75, largo * G.az.uniform(0.8, 1.2), largo * 0.5, mezcla(c, 0x1E4415, 0.45), c, 0.2, o)
+
+    G.parte = "cuerpo"
+    ramaje([(0, 8.2, 0), (0, 11.5, -0.5), (0, 15.2, 0.1)], [1.5, 1.35, 2.1], 90, 2.0, -0.5)
+    G.tubo([(0, 9.0, 0.1), (0, 14.6, 0.0)], [0.55, 0.9], LUZ, 6, 4, 0.0)
+    # His cloak: rows of long leaves from the shoulders to the back of his knees, the lowest ragged and dry.
+    for fila in range(6):
+        y, r = 15.6 - fila * 2.0, 2.4 + fila * 0.62
+        for i in range(15):
+            a = math.pi * 0.5 + (i + 0.5 * (fila % 2)) / 14.5 * math.pi
+            o = V(math.sin(a), 0, math.cos(a))
+            c = mezcla(G.az.choice(HOJAS), 0xB0702E, max(0, fila - 3) * 0.3 * G.az.random())
+            G.hoja(V(0, y, 0) + o * r, o * 0.42 + V(0, -1, 0), 3.7, 1.8, mezcla(c, 0x16330F, 0.5), c, 0.1, o)
+    # A collar of ferns, his face a mask of bark with two lights, and his hat.
+    for i in range(22):
+        a = i / 22 * TAU
+        o = V(math.sin(a), 0, math.cos(a))
+        G.hoja(V(0, 15.7, 0.2) + o * 0.9, o + V(0, 0.3, 0), 2.7, 0.85, 0x2F6A2A, 0xA9CF52, 0.5)
+    G.bloque((0, 17.6, 0.8), (1.05, 1.75, 1.0), puntas=30, chato=0.1)
+    G.bloque((0, 17.3, 1.75), (0.22, 0.75, 0.42), (0, 1, 0.35), 12)
+    for s in (-1, 1):
+        G.bola((s * 0.46, 17.85, 1.66), (0.36, 0.26, 0.24), LUZ, 0xF6FFD8, 6, 4, 0.0)
+        G.tubo([(s * 0.85, 18.25, 1.45), (s * 0.15, 18.0, 1.85)], [0.16, 0.12], 0x2A1E12, 4, 1)
+    G.tubo([(-0.55, 16.75, 1.5), (0, 16.5, 1.75), (0.55, 16.75, 1.5)], [0.05, 0.13, 0.05], LUZ, 4, 6, 0.0)
+    for i in range(11):
+        a = i / 11 * TAU
+        o = V(math.sin(a), 0, math.cos(a))
+        G.hoja(V(0, 19.8, 0.3) + o * 0.3, o + V(0, 0.16, 0), 3.5 - 0.5 * math.cos(a), 2.1, 0x2C6B28, 0x8FBE45, 0.3)
+    G.tubo([(0, 19.2, 0.6), (0.3, 21.4, 0.1), (-0.5, 23.2, -0.9)], [1.0, 0.55, 0.1], 0x3F7F2C, 7, 6, 1.0, 0x9CCB4A)
+    for p, c in (((1.3, 19.9, 1.6), 0xE8478C), ((0.6, 20.1, 2.0), 0xF7B23B), ((1.8, 19.8, 0.8), 0x9A5BD6)):
+        G.roseta(V(*p), V(0.3, 1, 0.5), 0.85, [c], 6)
+
+    def muneco(p, clase, giro):
+        """A puppet hung from its threads: a person, a bird or a jaguar, of leaves and seeds."""
+        p = V(*p)
+        d, l = V(math.sin(giro), 0, math.cos(giro)), V(math.cos(giro), 0, -math.sin(giro))
+        y = V(0, 1, 0)
+        if clase == "persona":
+            G.bola(p + y * 2.0, 0.46, 0xC98B4A, 0xF0C27A, 7, 5, 0.6)
+            G.bola(p + y * 1.0, (0.42, 0.72, 0.42), 0xC2482E, 0xEE8A4A, 7, 5, 0.6)
+            for s in (-1, 1):
+                G.tubo([p + y * 1.4 + l * s * 0.3, p + y * (1.2 + 0.5 * (s > 0)) + l * s * 1.1], [0.15, 0.12], 0xE0A050, 4, 1, 0.6)
+                G.tubo([p + y * 0.5 + l * s * 0.2, p - y * 0.7 + l * s * 0.35 + d * s * 0.4], [0.17, 0.13], 0xE0A050, 4, 1, 0.6)
+        elif clase == "ave":
+            G.bola(p + y, (0.55, 0.55, 0.95), 0xD23A2E, 0xFF7A4A, 7, 5, 0.6)
+            G.bola(p + y * 1.6 + d * 0.8, 0.4, 0xD23A2E, 0xFF9A5A, 6, 4, 0.6)
+            for s in (-1, 1):
+                G.hoja(p + y * 1.2, l * s + y * 0.35, 2.2, 1.0, 0x2A6FD0, 0xF7D23B, 0.1)
+            G.hoja(p + y * 0.9 - d * 0.8, -d - y * 0.3, 2.0, 0.6, 0x2A6FD0, 0xD23A2E, 0.1)
+        else:
+            G.bola(p + y * 0.9, (0.6, 0.55, 1.2), 0xC98220, 0xF2B84A, 8, 5, 0.6)
+            G.bola(p + y * 1.35 + d * 1.35, 0.5, 0xC98220, 0xF2B84A, 7, 5, 0.6)
+            for s in (-1, 1):
+                for f in (-0.7, 0.7):
+                    G.tubo([p + y * 0.7 + l * s * 0.4 + d * f, p - y * 0.5 + l * s * 0.45 + d * (f + 0.3)], [0.17, 0.12], 0xD9942C, 4, 1, 0.6)
+            G.tubo([p + y * 1.0 - d * 1.1, p + y * 2.0 - d * 2.0], [0.13, 0.08], 0xD9942C, 4, 2, 0.6)
+
+    for s, l in ((1, "d"), (-1, "i")):
+        G.parte = f"brazo-{l}"
+        h, c, m = V(s * 2.4, 15.0, 0.2), V(s * 5.6, 13.2, 1.0), V(s * 7.4, 14.6, 5.2)
+        ramaje([h, c, m], [1.1, 0.8, 0.55], 60, 1.6)
+        # A sleeve that hangs from his forearm.
+        for i in range(9):
+            q = c + (m - c) * (i / 9)
+            G.hoja(q, V(s * 0.2, -1, -0.1), 3.4 - i * 0.22, 1.3, 0x2A5E22, G.az.choice(HOJAS), 0.1, V(0, 0, 1))
+        # A hand of twigs, and the cross the threads hang from.
+        for i in range(5):
+            a = (i - 2) * 0.42
+            q = m + V(math.sin(a) * 1.3, 0.35 - abs(i - 2) * 0.12, 1.2 + math.cos(a) * 0.6)
+            G.tubo([m, q, q + V(math.sin(a) * 0.4, -1.1, 0.5)], [0.3, 0.2, 0.07], 0x4A3A20, 5, 4)
+        o = m + V(0, -0.8, 1.4)
+        G.tubo([o - V(2.2, 0, 0), o + V(2.2, 0, 0)], 0.2, 0x8A5A2B, 5, 1)
+        G.tubo([o - V(0, 0, 1.7), o + V(0, 0, 1.7)], 0.2, 0x8A5A2B, 5, 1)
+        for x, z, y, clase in ((s * 2.0, 0, 5.4, "persona"), (-s * 2.0, 0.2, 7.4, "ave" if s > 0 else "persona"), (0, 1.6, 3.2, "jaguar" if s > 0 else "ave")):
+            p = o + V(x, 0, z)
+            for e in (-0.55, 0.55):
+                G.tubo([p + V(e * 0.2, 0, 0), V(p[0] + e, y + 1.6, p[2])], 0.06, 0xE8F0B0, 3, 1, 0.3)
+            muneco((p[0], y, p[2]), clase, s * 0.5 + x * 0.2)
+        G.parte = f"pierna-{l}"
+        k, t = V(s * 1.7, 4.6, 0.8), V(s * 1.9, 0.7, 0)
+        ramaje([(s * 1.1, 8.3, 0), k, t], [1.05, 0.75, 0.6], 60, 1.7)
+        for i in range(6):
+            a = (i - 2.5) * 0.5
+            G.hoja(t, V(math.sin(a), 0.12, math.cos(a)), 2.5, 0.9, 0x4A3A20, 0x8FBE45, 0.2)
+    return G
+
+
+GIGANTES = {"gigante-sabana": sabana, "gigante-polo": polo, "gigante-aire": aire, "gigante-agua": agua, "gigante-selva": selva}
+# The joints of those who have others.
+SUYOS = {
+    "gigante-agua": {"brazo-d": V(4.3, 14.2, 0), "brazo-i": V(-4.3, 14.2, 0), "pierna-d": COLA, "pierna-i": COLA},
+    "gigante-selva": {"brazo-d": V(2.4, 15.0, 0.2), "brazo-i": V(-2.4, 15.0, 0.2), "pierna-d": V(1.1, 8.3, 0), "pierna-i": V(-1.1, 8.3, 0)},
+}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or GIGANTES:
         G = GIGANTES[k]()
-        n, b, t = G.guarda_partes(os.path.join(RAIZ, "public", "modelos", "guerra", f"{k}.glb.gz"), k, GIROS)
+        n, b, t = G.guarda_partes(os.path.join(RAIZ, "public", "modelos", "guerra", f"{k}.glb.gz"), k, {**GIROS, **SUYOS.get(k, {})})
         print(f"{k}: {n} triángulos, {b / 1024:.0f} KB, {t[0]:.1f} × {t[1]:.1f} × {t[2]:.1f} m", flush=True)

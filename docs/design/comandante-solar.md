@@ -39,8 +39,9 @@ medidas, nuestras.
 - **Lo que da** (`rinde`; números nuestros): 30 de agua, la mitad que BIO-001, y 5 de energía por cada edificio que rondan
   sus mini, hasta 10. Vale lo mismo que los 60 de agua, a lo que cuesta sacar cada cosa de su edificio. La energía no
   depende del agua, crece al ampliar el colosal y con las investigaciones de energía, y cesa si él cae.
-- `adapters/three/solar-guerra.ts`: el mismo colosal en una malla ligera. También es solar el de los puntos clave que
-  caen en tierra de un bando del Polo (`comandanteClave`).
+- `adapters/three/solar-guerra.ts`: el mismo colosal en una malla ligera. También son suyos los puntos clave que
+  caen en tierra de un bando del Polo (`comandanteClave`): allí no se dibuja el colosal, sino sus krill arcoíris volando
+  en círculos sobre el área de construcción (`MinisGuerra.corro`; macrocosmos.md §7.1).
 - Con el Comandante Solar en pie, un mini da vueltas a cada edificio al que da energía.
 
 ## Pruebas

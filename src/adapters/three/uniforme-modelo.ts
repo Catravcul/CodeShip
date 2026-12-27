@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import type { JointId } from "@modules/body/domain/skeleton";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
-import { FIGURAS } from "./figuras";
-import { cargarPartes, estrechar, MANIQUI, montarPartes, TALLE, type PersonaModelada } from "./persona-modelo";
+import type { Figuras } from "./figura";
+import { cargarPartes, estrechar, montarPartes, TALLE, type PersonaModelada } from "./persona-modelo";
 
 /**
  * WORK UNIFORMS AS GARMENTS OF THEIR OWN (Berón 2026-12-20: «crear los uniformes de manera que sea fácil colocarlos
@@ -13,12 +13,22 @@ import { cargarPartes, estrechar, MANIQUI, montarPartes, TALLE, type PersonaMode
  * Put on a person's Blender model (persona-modelo.ts), it shows their own head (face, eyes, teeth, earrings and, unless
  * the uniform covers it, hair) over the uniform's body; the rest of the person (their own clothes and body) hides. The
  * uniform's skin takes the person's own skin material: both bodies come from the same base mesh, with the same UVs.
+ * The uniform is made on a mannequin, so it is FITTED to whoever wears it (Berón 2026-12-27: «las ropas deben hacerse
+ * para que se peguen a los cuerpos de los personajes y no cambiarles el cuerpo»): figuras.json has everyone's build,
+ * measured on their bare body, and the garment goes from the mannequin's to theirs (figura.ts, `estrechar`).
  * Only the realistic models (fase 3) can wear one; the older ones keep the sculpted figure's outfit.
  */
 export type Base = "hombre" | "mujer";
 
 /** The uniforms that cover the hair (a hard hat, a surgeon's cap, the nuclear helmet): the person's hair hides under them. */
 const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "electricista", "nuclear"]);
+
+/** Everyone's build and the mannequins' (tools/blender/figura.py), fetched once; undefined if it cannot be. */
+let figuras: Promise<Figuras | undefined> | undefined;
+const cargarFiguras = (): Promise<Figuras | undefined> =>
+  (figuras ??= fetch(`${import.meta.env.BASE_URL}modelos/uniformes/figuras.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Figuras>) : undefined))
+    .catch(() => undefined));
 
 export const urlUniforme = (id: UniformeId, base: Base): string => `${import.meta.env.BASE_URL}modelos/uniformes/${id}-${base}.glb`;
 
@@ -84,12 +94,12 @@ export async function uniformeSobre(
     const persona = modelo.userData.persona as PersonaModelada | undefined;
     const t = persona && TALLE[persona];
     const base = baseDe(cuerpo);
-    const enteras = await cargarPartes(urlUniforme(id, base));
-    // their real figure, from the mannequin's the uniform was made on: the same rule for everyone with a build of their own
-    const de = FIGURAS[MANIQUI[base]];
-    const a = persona && FIGURAS[persona];
+    const [enteras, F] = await Promise.all([cargarPartes(urlUniforme(id, base)), cargarFiguras()]);
+    // their own body, from the mannequin's the uniform was made on: the same rule for everyone
+    const de = F?.maniquies[base];
+    const a = persona && F?.personas[persona];
     const figura = de && a ? { de, a } : undefined;
-    const partes = t ? enteras.map((p) => ({ ...p, geometry: estrechar(p.geometry, p.huesos, t, figura) })) : enteras;
+    const partes = enteras.map((p) => ({ ...p, geometry: estrechar(p.geometry, p.huesos, t, figura) }));
     const grupo = montarPartes(`uniforme-${id}`, partes, articulaciones, (p) => (p.nombre === "piel" ? cuerpo.material : undefined), persona);
     const piel = cuerpoDe(grupo);
     if (piel) piel.geometry = sinCabeza(piel.geometry, (piel.userData as { huesos?: readonly JointId[] }).huesos ?? []);
@@ -101,27 +111,41 @@ export async function uniformeSobre(
 
 /**
  * Show or hide the person's own parts for a uniform: with `id`, only their head (and their hair if the uniform leaves
- * it out); without, all of them again.
+ * it out); without, all of them again. What is partly their head (a bark mask, the antlers of a headdress) keeps that
+ * share: someone whose face is not skin would lose their head otherwise.
  */
 export function vestirModelo(modelo: THREE.Object3D, id: UniformeId | undefined): void {
   const cuerpo = cuerpoDe(modelo);
   if (!cuerpo) return;
-  const ud = cuerpo.userData as { entero?: THREE.BufferGeometry; cabeza?: THREE.BufferGeometry; huesos?: readonly JointId[] };
-  ud.entero ??= cuerpo.geometry;
-  if (id) ud.cabeza ??= soloCabeza(ud.entero, ud.huesos ?? []);
-  cuerpo.geometry = id ? ud.cabeza! : ud.entero;
+  type Partes = { entero?: THREE.BufferGeometry; cabeza?: THREE.BufferGeometry; huesos?: readonly JointId[] };
+  const soloSuCabeza = (m: THREE.Mesh): THREE.BufferGeometry => {
+    const ud = m.userData as Partes;
+    ud.entero ??= m.geometry;
+    return (ud.cabeza ??= soloCabeza(ud.entero, ud.huesos ?? []));
+  };
+  const hay = (g: THREE.BufferGeometry): boolean => (g.getIndex()?.count ?? 0) > 0;
+  const suCabeza = soloSuCabeza(cuerpo);
+  cuerpo.geometry = id ? suCabeza : (cuerpo.userData as Partes).entero!;
   const pelo = !id || !CUBRE_PELO.has(id);
   for (const o of modelo.children) {
     if (o === cuerpo) continue;
+    const m = o as THREE.Mesh;
+    const ud = o.userData as Partes;
+    if (ud.entero) m.geometry = ud.entero;
     const nombre = String(o.userData.parte ?? o.name);
     if (!id || /ojo|eye|diente|pestana/i.test(nombre)) o.visible = true;
     else if (/pelo|hair|rizo|mech/i.test(nombre)) o.visible = pelo;
     else {
       // what hangs only from the head (earrings, a headband, a flower) stays; a headband or flower goes under a cap
-      const g = (o as THREE.Mesh).geometry;
+      const g = m.geometry;
       if (g && !g.boundingBox) g.computeBoundingBox();
-      const cabeza = !!g?.boundingBox && g.boundingBox.min.y > 1.45;
-      o.visible = cabeza && (pelo || /pendiente|gota|aro/i.test(nombre));
+      if (!g?.boundingBox) o.visible = false;
+      else if (g.boundingBox.min.y > 1.45) o.visible = pelo || /pendiente|gota|aro/i.test(nombre);
+      else {
+        const suya = g.getAttribute("skinIndex") ? soloSuCabeza(m) : undefined;
+        o.visible = !!suya && hay(suya) && (pelo || !hay(suCabeza));
+        if (o.visible) m.geometry = suya!;
+      }
     }
   }
 }

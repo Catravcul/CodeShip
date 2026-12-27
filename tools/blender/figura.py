@@ -1,19 +1,21 @@
-"""The figure of a person, measured on their bare body, for the game to take a uniform in to it.
+"""The figure of each person, measured on their bare body, for the game to fit a uniform to it.
 
-A uniform is made once on a mannequin (uniformes.py `MANIQUI`) and worn by anyone. A person drawn on a design sheet has
-a build of their own (`talle`): for the uniform to show that same build, the game needs to know it, height by height,
-and the mannequin's too. This tool measures both the same way, so no person needs a rule of their own.
+A uniform is made once on a mannequin (uniformes.py `MANIQUI`) and worn by anyone. For it to keep to the body of whoever
+wears it instead of bringing the mannequin's, the game needs to know both builds, height by height. This tool measures
+them all the same way, so nobody needs a rule of their own.
 
     blender -b --factory-startup <bundle>/human_base_meshes_bundle.blend --python tools/blender/figura.py -- \
-        src/adapters/three/figuras.ts
+        public/modelos/uniformes/figuras.json            # pip install scipy scikit-image (the sheets' people need them)
 
-It always measures everyone (the mannequins and whoever has a `talle`): the file is written whole. Run it again whenever a `talle` or a body's sculpt changes
-(src/adapters/three/persona-modelo.test.ts fails if someone with a `talle` has no figure).
+It always measures everyone: the file is written whole. Run it again whenever a body changes: a `talle`, a sculpt, a
+new person (src/adapters/three/persona-modelo.test.ts fails if someone the game has a model of has no figure).
 
 Each row is a height of the base body (`y`, every 2 cm) and says, for that person, where that height is (`y1`), the
-trunk's half width and its depth in front of and behind the axis (`w`, `f`, `b`), and one leg's middle, half width and
-depths (`px`, `pw`, `pf`, `pb`). Below the crotch (`entrepierna`) the legs count; above it, the trunk.
+trunk's half width and its depth in front of and behind the axis (`w`, `f`, `b`), one leg's middle, half width and
+depths (`px`, `pw`, `pf`, `pb`), and one arm's middle and half size across and in depth (`ax`, `aw`, `az`, `ad`).
+Below the crotch (`entrepierna`) the legs count; above it, the trunk. Metres, in the game's space (z forwards).
 """
+import json
 import os
 import sys
 
@@ -31,12 +33,26 @@ sys.argv = _argv
 pr, MANIQUI, ROPA = uniformes.pr, uniformes.MANIQUI, uniformes.ROPA
 
 ALTURAS = np.round(np.arange(0.02, 1.5001, 0.02), 2)
-CAMPOS = ("y1", "w", "f", "b", "px", "pw", "pf", "pb")
+CAMPOS = ("y1", "w", "f", "b", "px", "pw", "pf", "pb", "ax", "aw", "az", "ad")
+CENTROS = ("px", "ax", "az")                          # (places, not sizes: they may be zero or negative)
 
 
-def cuerpo(pid, maniqui):
+def fichas():
+    """Each person the game has a model of (persona-modelo.ts `PERSONAS_MODELADAS`) and the card their body is sculpted from."""
+    import lamina_sabana_libre as SL                     # (it brings the sheets' people: personas_lamina and the Sabana's)
+    import lamina_wendigo_ella  # noqa: F401
+    L = SL.L
+    out = dict(pr.PERSONAS)
+    out.update({k: v for k, v in L.CARAS.items() if k in out})          # (Josedrilo and Lale: their sheets' cards)
+    out.update(wendigo=L.CARAS["wendigo"], wendigomujer=L.CARAS["wendigo-ella"],
+               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"],
+               sabanamujerlibre=L.CARAS["sabana-ella"], sabanahombrelibre=dict(L.CARAS["sabana-el"], **SL.EL_LIBRE))
+    return out
+
+
+def cuerpo(P, maniqui):
     """Their bare body in its final build: (points, weights by joint)."""
-    P = dict(pr.PERSONAS[pid])
+    P = dict(P)
     if maniqui:                                          # (as uniformes.py makes it: without their own clothes or build)
         for k in ROPA + ("talle",):
             P.pop(k, None)
@@ -56,8 +72,8 @@ def suave(v):
     return v
 
 
-def medir(pid, maniqui=False):
-    c, W, P = cuerpo(pid, maniqui)
+def medir(ficha, maniqui=False):
+    c, W, P = cuerpo(ficha, maniqui)
     x, y, z = c.T
     brazo = sum(W[j] for j in pr.JOINTS if j.startswith(("Shoulder", "Forearm", "Hand")))
     pierna = sum(W[j] for j in pr.JOINTS if j.startswith(("Thigh", "Shin", "Foot")))
@@ -85,40 +101,38 @@ def medir(pid, maniqui=False):
         filas["pw"].append((x[pi].max() - x[pi].min()) / 2 if ok else np.nan)
         filas["pf"].append(-y[pi].min() if ok else np.nan)
         filas["pb"].append(y[pi].max() if ok else np.nan)
+        br = (np.abs(z - h) < 0.012) & (x > 0) & (brazo > 0.5)          # (the arms keep their heights)
+        ok = br.any()
+        filas["ax"].append((x[br].min() + x[br].max()) / 2 if ok else np.nan)
+        filas["aw"].append((x[br].max() - x[br].min()) / 2 if ok else np.nan)
+        filas["az"].append(-(y[br].min() + y[br].max()) / 2 if ok else np.nan)
+        filas["ad"].append((y[br].max() - y[br].min()) / 2 if ok else np.nan)
     out = {"y": ALTURAS.tolist(), "entrepierna": round(entre, 3)}
     for k in CAMPOS:
         v = np.array(filas[k], float)
         hay = ~np.isnan(v)
         v = np.interp(ALTURAS, ALTURAS[hay], v[hay])     # (a height without points, or a leg above the crotch: its neighbour's)
-        out[k] = np.round(v if k == "y1" else np.maximum(suave(v), 0.01 if k != "px" else 0), 4).tolist()
+        out[k] = np.round(v if k == "y1" else suave(v) if k in CENTROS else np.maximum(suave(v), 0.01), 3).tolist()
     return out
 
 
 def main():
     salida = ARGS[0]
-    maniquies = sorted(set(MANIQUI.values()))
-    quienes = maniquies + sorted(p for p, P in pr.PERSONAS.items() if P.get("talle"))
+    F = fichas()
+    quienes = [("maniquies", base, pr.PERSONAS[pid], True) for base, pid in sorted(MANIQUI.items())]
+    quienes += [("personas", pid, F[pid], False) for pid in sorted(F)]
     blend = bpy.data.filepath
-    figuras = {}
-    for n, pid in enumerate(quienes):
+    figuras = {"maniquies": {}, "personas": {}}
+    for n, (grupo, pid, ficha, maniqui) in enumerate(quienes):
         if n:
             bpy.ops.wm.open_mainfile(filepath=blend)
-        figuras[pid] = medir(pid, pid in maniquies)
-        print("FIGURA", pid, "entrepierna", figuras[pid]["entrepierna"])
-    lineas = ["// Made by tools/blender/figura.py: do not edit by hand, run it again (see its header).",
-              "import type { Figura } from \"./figura\";", "",
-              "/** The build of the mannequins the uniforms are made on and of everyone with a build of their own, height by height. */",
-              "export const FIGURAS: Readonly<Record<string, Figura>> = {"]
-    for pid, f in figuras.items():
-        lineas.append(f"  {pid}: {{")
-        lineas.append(f"    entrepierna: {f['entrepierna']},")
-        for k in ("y",) + CAMPOS:
-            lineas.append(f"    {k}: [{', '.join(f'{v:g}' for v in f[k])}],")
-        lineas.append("  },")
-    lineas += ["};", ""]
-    with open(salida, "w", encoding="utf8") as fh:
-        fh.write("\n".join(lineas))
-    print("FIGURAS", salida, len(figuras))
+        figuras[grupo][pid] = medir(ficha, maniqui)
+        print("FIGURA", grupo, pid, "entrepierna", figuras[grupo][pid]["entrepierna"], flush=True)
+    with open(salida, "w", encoding="utf8") as fh:                      # one person a line: a change shows who changed
+        fh.write('{\n' + ',\n'.join(
+            f'"{g}": {{\n' + ',\n'.join(f'"{p}": ' + json.dumps(f, separators=(",", ":")) for p, f in figuras[g].items()) + '\n}'
+            for g in figuras) + '\n}\n')
+    print("FIGURAS", salida, len(figuras["personas"]))
 
 
 main()

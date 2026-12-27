@@ -967,5 +967,8 @@ Lo que todavía se aparta de la lámina, por lo que más se nota:
 - [x] Decimotercera ronda (Berón, 2026-12-26): cuello de Nevaeh más corto, pecho junto y pantalón ceñido hasta el bombacho.
 - [x] Decimocuarta ronda (Berón, 2026-12-26): glúteos de Nevaeh también con uniforme (`gluteo` en `TALLE`) y pantalón propio ceñido a la figura.
 - [x] Decimoquinta ronda (Berón, 2026-12-27): fuera `gluteo`; cualquier uniforme toma la figura medida de quien lo viste (`figura.py`, `FIGURAS`); glúteos y cadera de Nevaeh un poco mayores.
+- [x] Decimosexta ronda (Berón, 2026-12-27): cualquier uniforme se pega al cuerpo de cualquiera de los 34 personajes con modelo (`figuras.json`, con brazos); cabeza, máscara y astas se quedan; los tres de lámina, más gruesos (`grosor`).
+- [ ] **Gohageneis no puede vestir uniformes**: su modelo (hecho a mano) no lleva material «piel» y con uniforme sale la figura esculpida. Ya pasaba antes de la ronda 16.
+- [ ] **La cola y el espinazo de los Wendigos se esconden con uniforme**: van dentro de su malla «traje». Para que se queden, tendrían que ser una parte propia (p. ej. «cola») que `vestirModelo` deje visible.
 - No se corrige, y por qué: la pose, la cabeza ladeada de Nevaeh y la agachada de Kushal (el esqueleto y la pose neutra son los mismos para todos).
 - [ ] **Doménica** pesa 7,0 MB (Kushal 4,5; Nevaeh 4,0): lo que más ocupa es la melena y la falda.

@@ -195,6 +195,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - *Lectura nuestra:* la reparación empieza sola, como la obra, y va pagando según repara. Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §5.3.
 
+## 2026-12-27 22:44 — solo uno de cada insignia y de cada Wendigo
+
+> «solo se puede crear uno de cada insignia y de igual manera solo se puede crear uno de cada wendigo».
+
+- En las guerras, cada bando tiene como mucho **una de cada una de sus seis insignias y uno de cada Wendigo** (él y
+  ella): antes las insignias no tenían tope y los Wendigos eran 3 en total, repetidos. Los guardianes ya eran uno de cada.
+- *Lectura nuestra:* cuenta el que está en el campo, descansando o en camino; si se le despide, se le puede llamar de
+  nuevo. El héroe no cuenta. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §4 y §7.
+
 ## 2026-12-27 13:49 — el santuario de aire en las guerras
 
 > «agrega el santuario de aire a las guerras, recuerda agregarle sus insignias […] puedes buscar otros voladores que

@@ -374,8 +374,9 @@ export class Partida {
   puedeUnirse(b: BandoGuerra, n: Nivel, profesion: Profesion = "guerrero", jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
     if (n === 3 && jefe !== undefined && !santuarioGuerra(b.santuario)?.insignias[jefe]) return no("jefe");
-    // One of each guardian.
-    if (n === 4 && jefe !== undefined && this.cuantos(b, 4, jefe) > 0) return no("tope");
+    // Only one of each insignia, of each guardian and of each Wendigo (Berón 2026-12-27 22:44: «solo se puede crear uno de
+    // cada insignia y de igual manera solo se puede crear uno de cada wendigo»): on the field, resting or on its way.
+    if ((n === 3 || n === 4 || n === 5) && this.cuantos(b, n, jefe ?? this.jefeQueFalta(b, n)) > 0) return no("tope");
     const casa = casaDe(n, profesion);
     if (b.colas.filter((c) => casaDe(c.nivel, c.profesion) === casa).length >= PARTIDA.cola) return no("maximo");
     return puedeReclutar(this.comoBando(b), n, profesion);

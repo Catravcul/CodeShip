@@ -78,9 +78,9 @@ números: todo lo de abajo es nuestro.
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
-| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | población |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | 6, una de cada |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
-| 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento, 3.º grado 3 y 900 | 3 |
+| 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento | 2, uno de cada |
 | 6 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
@@ -365,7 +365,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Qué | Dónde |
 |---|---|
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
-| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; sin elegir, la ficha ofrece de la que menos hay, así que se van turnando; el rival también, empezando por una al azar en cada partida, y la primera le llega tras su primer jefe final o guardián. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
+| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; **solo una de cada** (Berón 2026-12-27 22:44: la que ya está, en camino o descansando, lleva su ✓ y no se llama otra vez; si se despide, su sitio queda libre); sin elegir, la ficha ofrece la primera que falta; el rival también, empezando por una al azar en cada partida, y la primera le llega tras su primer jefe final o guardián. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, sus seis insignias, guardianes y jefes finales | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Seis edificios del Polo (maestro, residencias, entrenamiento, ciencias, cultivo y convivencia), hechos desde las láminas de Berón (22 000 a 34 000 triángulos, 280 a 517 KB), con la tela de sus estandartes aparte, del color del bando, y su cristal aparte, transparente | `tools/blender/rts_polo.py` → `public/modelos/guerra/`; [guerra-revision.md](../edificios-arbol/guerra-revision.md) «Polo» |
@@ -386,9 +386,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
   él y ella, con su forma humana y la liberada (§4.2; `jefes` en `santuarios-guerra.ts`, `modelo` y `humano`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
-  la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar (tope, 3 en total); el
-  rival llama a quien menos tiene.
-- **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300 y el 3.º, 900.
+  la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar: **solo uno de cada Wendigo**
+  (Berón 2026-12-27 22:44; antes, 3 en total y se podía repetir); el rival llama al que le falta.
+- **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300.
 - **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);
   ahorra para lo que no puede pagar aún, y para alguien de más poder cuando solo le falta el precio. IA contra IA: grado 2
   hacia el minuto 5, grado 3 hacia el 8, Comandante hacia el 9; las partidas acaban.

@@ -337,14 +337,42 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.puedeUnirse(b, 5, "guerrero", 2)).toEqual({ ok: false, motivo: "jefe" });
     expect(p.reclutar(b, 5, "guerrero", 1)).toEqual({ ok: true });
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
-    expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
-    expect(b.colas.map((c) => c.jefe)).toEqual([1, 0, 0]);
+    expect(b.colas.map((c) => c.jefe)).toEqual([1, 0]);
     p.sucesos = [];
-    p.avanza(PARTIDA.reclutaS[5]! * 3 + 1);
-    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0, 0]);
-    expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
+    p.avanza(PARTIDA.reclutaS[5]! * 2 + 1);
+    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0]);
+    expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0]);
     // Nobody of the first levels carries one.
     for (const u of suya(p).filter((x) => x.nivel < 3)) expect(u.jefe).toBeUndefined();
+  });
+  it("solo uno de cada Wendigo (Berón 2026-12-27 22:44): en camino o en el campo, no se llama al mismo otra vez; si se va, sí", () => {
+    const p = dos([false, false], true);
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    b.investigadas.push("grimorio");
+    expect(p.reclutar(b, 5, "guerrero", 0)).toEqual({ ok: true });
+    // On its way: not again.
+    expect(p.puedeUnirse(b, 5, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
+    expect(p.reclutar(b, 5, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
+    expect(p.puedeUnirse(b, 5, "guerrero", 1)).toEqual({ ok: true });
+    expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
+    expect(b.colas.map((c) => c.jefe)).toEqual([0, 1]);
+    // Both called: nobody else, chosen or not.
+    for (const j of [undefined, 0, 1]) expect(p.puedeUnirse(b, 5, "guerrero", j), `${j}`).toEqual({ ok: false, motivo: "tope" });
+    const antes = { ...b.recursos };
+    expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: false, motivo: "tope" });
+    expect(b.recursos).toEqual(antes);
+    p.avanza(PARTIDA.reclutaS[5]! * 2 + 1);
+    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([0, 1]);
+    expect(p.puedeUnirse(b, 5, "guerrero", 1)).toEqual({ ok: false, motivo: "tope" });
+    // Resting at home it is still its side's; sent away, its place is free again.
+    const ella = suya(p).find((u) => u.nivel === 5 && u.jefe === 1)!;
+    p.despide(b, ella.id);
+    expect(p.puedeUnirse(b, 5, "guerrero", 1)).toEqual({ ok: true });
+    expect(p.puedeUnirse(b, 5, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
+    // The hero that reaches their level is not one of them.
+    expect(p.cuantos(b, 5, 0)).toBe(1);
   });
   it("un punto clave en tierra del Polo es del Comandante Solar: a quien construye a su lado le trae energía además de agua", () => {
     const con = (...santuarios: string[]) => new Partida({ bandos: santuarios.map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });
@@ -436,6 +464,9 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(60);
     expect(p.puedeUnirse(b, 3, "guerrero", 6)).toEqual({ ok: false, motivo: "jefe" });
     expect(p.reclutar(b, 3, "guerrero", 2)).toEqual({ ok: true });
+    // Only one of each insignia (Berón 2026-12-27 22:44): that one is on its way.
+    expect(p.puedeUnirse(b, 3, "guerrero", 2)).toEqual({ ok: false, motivo: "tope" });
+    expect(p.reclutar(b, 3, "guerrero", 2)).toEqual({ ok: false, motivo: "tope" });
     for (let i = 0; i < 2; i++) expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: true });
     expect(b.colas.map((c) => c.jefe)).toEqual([2, 0, 1]);
     p.sucesos = [];
@@ -460,6 +491,29 @@ describe("una partida de la guerra amistosa", () => {
     expect(salen[0]).toBe(4);
     expect(new Set(salen).size).toBe(6);
   }, 60_000);
+  it("solo una de cada insignia (Berón 2026-12-27 22:44): con las seis, el colosal no da más", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    expect(p.construir(b, "comandante")).toEqual({ ok: true });
+    // Six of them are more than its first houses hold.
+    for (let i = 0; i < 2; i++) expect(p.construir(b, "residencias")).toEqual({ ok: true });
+    p.avanza(60);
+    for (let i = 0; i < 6; i++) {
+      expect(p.reclutar(b, 3, "guerrero"), `${i}`).toEqual({ ok: true });
+      p.avanza(PARTIDA.reclutaS[3]! + 1);
+      rica(p);
+    }
+    expect(suya(p).filter((u) => u.nivel === 3).map((u) => u.jefe).sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    for (const j of [undefined, 0, 3, 5]) expect(p.puedeUnirse(b, 3, "guerrero", j), `${j}`).toEqual({ ok: false, motivo: "tope" });
+    expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: false, motivo: "tope" });
+    // One goes home for good: only its place is free.
+    p.despide(b, suya(p).find((u) => u.nivel === 3 && u.jefe === 4)!.id);
+    expect(p.puedeUnirse(b, 3, "guerrero", 4)).toEqual({ ok: true });
+    expect(p.puedeUnirse(b, 3, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
+    expect(p.jefeQueFalta(b, 3)).toBe(4);
+  });
   it("de las que menos hay, la primera desde donde se le diga", () => {
     const p = dos();
     expect([0, 4, 5].map((d) => p.jefeQueFalta(p.bandos[0]!, 3, d))).toEqual([0, 4, 5]);

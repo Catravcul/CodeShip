@@ -769,10 +769,11 @@ export class GuerraVista {
       const d = enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - alcanza(u) : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
-    // (what stands up, or floats, is seen further from the camera than the ground it takes up: anywhere on it is it)
+    // (what stands up, or floats, is seen further from the camera than the ground it takes up: anywhere on it is it; but the
+    // colossal is so wide that its whole height would take the taps meant for the plots behind)
     const lejos = (e: Recuerdo) => {
       const { crece, sube } = this.erguidos.get(`${e.x}|${e.z}`) ?? { crece: 1, sube: 1 };
-      const alto = this.altoDe(`${this.p.bandos[e.bando]!.santuario}|${e.tipo}`) * crece * sube * 0.85;
+      const alto = this.altoDe(`${this.p.bandos[e.bando]!.santuario}|${e.tipo}`) * crece * sube * (e.tipo === "comandante" ? 0.4 : 0.85);
       const dz = Math.max(e.z - (this.flota(e.bando) + alto) * CAMARA_FUGA, Math.min(e.z, z));
       return Math.hypot(e.x - x, dz - z);
     };

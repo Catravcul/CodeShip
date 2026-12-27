@@ -48,6 +48,8 @@ const HEROE_TALLA = [0, 1, 1.12, 1.25, 1.42, 1.62, 1.9] as const;
 const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel] : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
 const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.8, 7, 4, 4][u.nivel]!);
 /** The masters with a figure of their own; the others wear their animal's alone. */
+/** How high over each level its energy bar goes (m). */
+const ALTO_BARRA = [0, 4.6, TALLA_UNIDAD.maestro + 1.6, 8.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2] as const;
 const oficioMaestro = (u: UnidadGuerra): string => (u.profesion === "guerrero" || u.profesion === "adepto" ? `|${u.profesion}` : "");
 
 interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; t: number }
@@ -476,7 +478,7 @@ export class GuerraVista {
       this.catastrofe(u, s, dt);
       alto = 24;
     } else if (this.entero(u, s, lanza)) {
-      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : [0, 4.6, 5.6, 6.5, GUARDIAN_ALTO + 7, 11, 11][u.nivel]!;
+      alto = u.heroe ? 4.6 * HEROE_TALLA[u.nivel] : ALTO_BARRA[u.nivel]!;
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.45, 1, r * 1.45, _c.set(0xffd257));
     } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
       const k = HEROE_TALLA[u.nivel];
@@ -495,7 +497,7 @@ export class GuerraVista {
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
       const k = lanza ? 1.1 : 1;
       t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
-      alto = [0, 0, TALLA_UNIDAD.maestro + 1.6, 8.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2][u.nivel]!;
+      alto = ALTO_BARRA[u.nivel]!;
     }
     const cara = u.heroe && this.retratos.get(u.bando);
     if (cara) {

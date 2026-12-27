@@ -227,25 +227,41 @@ export function figuraMaestro(id: string, ancho = 0.15): CubeFigure {
   f.pose("stand");
   return f;
 }
+/** How stout each master is: the warrior, broad. */
+export const anchoMaestro = (oficio?: OficioMaestro): number => (oficio === "guerrero" ? 0.75 : 0.15);
+/**
+ * What tells the masters apart from up there, for a figure `H` tall whose arms reach `a` from its middle: the
+ * warrior's shoulder plates and round shield, the sorcerer's staff with the sphere of their
+ * sanctuary on top, and a cape of its colour. All of it goes with the chest: in a hand, the arm that casts would lay the
+ * staff flat.
+ */
+export function aviosMaestro(id: string, oficio: OficioMaestro, esfera: number, a: number, H: number): readonly THREE.BufferGeometry[] {
+  const { ropa } = MAESTROS.find((m) => m.id === id)!.humana;
+  const ACERO = 0xc3c8d2;
+  const hombro = (s: number) => pieza(caja(a * 0.62, H * 0.075, H * 0.17), ACERO, [s * a * 0.74, H * 0.775, 0], [0, 0, -s * 0.22]);
+  return oficio === "guerrero"
+    ? [
+        hombro(1),
+        hombro(-1),
+        pieza(tubo(H * 0.17, H * 0.17, H * 0.03, 10), ACERO, [-a * 1.02, H * 0.52, H * 0.07], [Math.PI / 2, 0, 0]),
+        pieza(tubo(H * 0.07, H * 0.07, H * 0.05, 8), ropa, [-a * 1.02, H * 0.52, H * 0.085], [Math.PI / 2, 0, 0]),
+      ]
+    : [
+        pieza(tubo(H * 0.014, H * 0.018, H * 1.02, 6), 0x6b4a2c, [a * 1.1, H * 0.51, H * 0.05]),
+        pieza(bola(H * 0.085), esfera, [a * 1.1, H * 1.09, H * 0.05]),
+        pieza(tubo(a * 0.6, a * 0.8, H * 0.045, 8), esfera, [0, H * 0.785, 0]),
+        pieza(caja(a * 1.45, H * 0.42, H * 0.02), esfera, [0, H * 0.585, -H * 0.085], [-0.12, 0, 0]),
+      ];
+}
 /** A master on the field: the warrior and the sorcerer each in their own way, the other trades as their figure alone. */
 export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
-  const h = MAESTROS.find((m) => m.id === id)!.humana;
   const H = TALLA_UNIDAD.maestro;
-  const g = encaja(bakeFigure(figuraMaestro(id, oficio === "guerrero" ? 0.75 : 0.15).root)!, { alto: H });
+  const g = encaja(bakeFigure(figuraMaestro(id, anchoMaestro(oficio)).root)!, { alto: H });
   if (!oficio) return g;
-  // What tells them apart from up there: the warrior's shoulder plates and round shield, the sorcerer's staff with
-  // the sphere of their sanctuary on top, and a cape of its colour.
   g.computeBoundingBox();
-  const a = g.boundingBox!.max.x;
-  const ACERO = 0xc3c8d2;
   const cuerpo = g.index ? g.toNonIndexed() : g;
   for (const k of Object.keys(cuerpo.attributes)) if (k !== "position" && k !== "color") cuerpo.deleteAttribute(k);
-  const hombro = (s: number) => pieza(caja(a * 0.62, H * 0.075, H * 0.17), ACERO, [s * a * 0.74, H * 0.775, 0], [0, 0, -s * 0.22]);
-  const suyo =
-    oficio === "guerrero"
-      ? [hombro(1), hombro(-1), pieza(tubo(H * 0.17, H * 0.17, H * 0.03, 10), ACERO, [-a * 1.02, H * 0.52, H * 0.07], [Math.PI / 2, 0, 0]), pieza(tubo(H * 0.07, H * 0.07, H * 0.05, 8), h.ropa, [-a * 1.02, H * 0.52, H * 0.085], [Math.PI / 2, 0, 0])]
-      : [pieza(tubo(H * 0.014, H * 0.018, H * 1.02, 6), 0x6b4a2c, [a * 1.1, H * 0.51, H * 0.05]), pieza(bola(H * 0.085), esfera, [a * 1.1, H * 1.09, H * 0.05]), pieza(tubo(a * 0.6, a * 0.8, H * 0.045, 8), esfera, [0, H * 0.785, 0]), pieza(caja(a * 1.45, H * 0.42, H * 0.02), esfera, [0, H * 0.585, -H * 0.085], [-0.12, 0, 0])];
-  return une([cuerpo, ...suyo]);
+  return une([cuerpo, ...aviosMaestro(id, oficio, esfera, g.boundingBox!.max.x, H)]);
 }
 
 /** An insignia, in its animal's form. */

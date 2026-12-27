@@ -6,9 +6,11 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 | Santuario | Hombre | Mujer |
 |---|---|---|
 | Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,92 m; liberada, 3,50 m: las de él, «sus tamaños son similares en las dos formas», Berón 2026-12-27) |
-| Sabana | «Sabana, el jefe final» (1,92 m; 3,20 m) | «Sabana, la jefa final» (1,92 m; 3,20 m) |
+| Sabana | el Wendigo de la Sabana (1,92 m; 3,20 m) | la Wendigo de la Sabana (1,92 m; 3,20 m) |
 
-Los nombres de la Sabana son provisionales: sus láminas solo dicen «Sabana».
+**Su nombre** (Berón, 2026-12-27): «de momento todos se llamarán wendigo», uno solo para los jefes finales de todos los
+santuarios, con variaciones para cada uno. Que los de fuera del Polo lleven el de su santuario («de la Sabana») para
+distinguirse es lectura nuestra; lo vigila `jefes/domain/jefes.test.ts`.
 
 ## Cómo está hecho
 

@@ -746,7 +746,12 @@ tope. La lámina no está en el repo.
   perpendiculares a él.
 - **Lección:** las tiras de la falda que bajan rectas desde el cinturón atraviesan los glúteos (se veían dos huecos de
   piel por detrás): `baja` abulta el arranque, más por detrás.
-- **Peso:** 226.000 triángulos y 5,2 MB.
+- **Columna y cola (Berón 2026-12-27: «a la wendigo polar le debes agregar la columna de hueso y cola en su forma
+  humana»):** `espinazo`, como el de él: 22 vértebras desde la nuca, por encima de la melena (cada punto se lleva detrás
+  del mechón más saliente, con rayos contra el pelo: pegada a la piel quedaba tapada), y sigue como cola hasta las
+  espinillas, un poco hacia su izquierda (la de él, hacia su derecha) y por fuera de las tiras de la falda; vértebras
+  a 0,88 de las de él. Por encima de la cadera sigue a la piel; la cola va fija a la cadera, como la de él.
+- **Peso:** 236.000 triángulos y 5,4 MB.
 - **En el juego:** persona `Wendigo mujer` del catálogo (`?personas=Wendigo mujer`); la clave de su look y de su
   modelo es `wendigomujer` (antes que `wendigo`, porque `lookKey` toma la primera clave que el nombre contiene). Mide
   1,80 m: estimación sobre las figuras de la lámina frente al hombre (su cifra no se lee). En el Polo, en el centro de

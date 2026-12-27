@@ -122,3 +122,11 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   combate, la liberación le restaura la energía y le multiplica sus poderes x2, todos los hechizos los puede hacer de
   forma humana» (`jefes/domain/liberacion.ts`). Que valga para los jefes de todos los santuarios es lectura nuestra.
 - Los dos Wendigos: ella tiene también una forma liberada parecida a la de él, y sus tamaños son similares en las dos formas.
+
+## 2026-12-27 — los jefes finales se llaman Wendigo
+
+> «pensaba tener un solo nombre para todos y ya me había familiarizado con wendigo además se parecen mucho y se crearán
+> variaciones para cada santuario, de momento todos se llamarán wendigo».
+
+- Los dos jefes finales de cada santuario se llaman **Wendigo** (él, el Wendigo; ella, la Wendigo). Para distinguirlos,
+  los de fuera del Polo llevan el nombre de su santuario: el Wendigo y la Wendigo **de la Sabana** (lectura nuestra).

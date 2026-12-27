@@ -108,7 +108,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void):
       elige([]);
     },
     forma() {
-      for (const u of mando.elegidas()) if (u.forma) partida.cambiarForma(mio, u.id);
+      const u = mando.elegidas().find((x) => x.forma);
+      if (u && !partida.cambiarForma(mio, u.id)) hud.aviso(`Podrá cambiar de forma en ${Math.ceil(u.recarga ?? 0)} s`);
     },
     irA(x, z) {
       mira.x = x;

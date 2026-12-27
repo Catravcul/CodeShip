@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: el guardián catástrofe natural** (Berón): la tormenta de polvo en la Sabana y la ventisca en el Polo, segundo guardián junto al dragón, nacen del Comandante del Agua y cambian de forma con un botón: gigante (golpea más fuerte) o catástrofe (alcanza a todos a su alrededor, quita menos y vuela) ([catastrofe-guardian.md](docs/design/catastrofe-guardian.md)).
 - **Tres edificios de la Sabana, más grandes y con todos sus muebles** (Berón): Convivencia y Alimentación miden el doble y las Residencias 1,4 veces, con la misma forma; los muebles, las barandillas y los escalones siguen a su tamaño, y no falta ninguno en ninguna sala ([README](docs/edificios-arbol/README.md)).
 - **Guerras: la Wendigo del Polo deja ver su hueso claro** (Berón): su versión ligera salía casi negra; ahora se lee el cráneo pálido y el hierro gris de sus astas y placas, como en su modelo grande ([macrocosmos §7](docs/design/macrocosmos.md)).
 - **Guerras: cada santuario lleva a sus dos Wendigos** (Berón): en el Edificio maestro se elige a cuál llamar, él o ella; entran la Wendigo de la Sabana y la Wendigo del Polo, en su forma liberada ([macrocosmos.md](docs/design/macrocosmos.md) §7).

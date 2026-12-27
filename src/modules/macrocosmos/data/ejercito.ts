@@ -141,7 +141,7 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. De él salen los adeptos (hechiceros a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
   { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "De él salen médicos y estrategas y, con el refugio de animales, los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
-  { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", conocimiento: 500, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y el guardián (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
+  { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", conocimiento: 500, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;

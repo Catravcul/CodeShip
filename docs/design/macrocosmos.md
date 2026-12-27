@@ -79,7 +79,7 @@ números: todo lo de abajo es nuestro.
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | la investigación «Cuidado de animales» (su refugio), grado 2 y 250 de conocimiento | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | población |
-| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 1 |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento, 3.º grado 3 y 900 | 3 |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
@@ -116,8 +116,8 @@ La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %�
 de entrenamiento (§5.1: «Fuerza» ×1,15 al cuerpo, «Yoga» ×1,15 a las invocaciones…): `PROFESIONES` y `COMBATE` en
 `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
 
-**Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
-montaña, de la lava, del agua…). Fase 2.
+**El segundo guardián (nivel 4)**, hecho el 2026-12-27: la catástrofe natural de cada santuario, que cambia entre su tormenta
+y su **gigante elemental**, formado de su estructura y de su tema ([catastrofe-guardian.md](catastrofe-guardian.md)).
 
 **Jefes finales** ([jefes-finales.md](jefes-finales.md)): el primero es **el Wendigo** (abajo), el del santuario de hielo. Dos por santuario, un hombre y una mujer, por diseñar con
 Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
@@ -142,7 +142,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
 | Centro de convivencia | SAB-005 | apoyo | sus salas: mejoras de apoyo y el refugio de animales | médicos, estrategas y los maestros |
 | Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
-| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y el guardián |
+| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y los dos guardianes |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
 de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
@@ -289,4 +289,4 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - Los demás santuarios en la guerra (selva, nave, reino…), cada uno con sus edificios.
 - Los edificios reales que falten (hoy los de `SENAS`), y guerras entre personas.
 - Que lo absorbido se reconstruya de verdad en el santuario (hoy, la lista al final), territorio y acuerdos.
-- La primera guerra guionizada (canon §6), más dificultades del rival y los gigantes elementales.
+- La primera guerra guionizada (canon §6), más dificultades del rival.

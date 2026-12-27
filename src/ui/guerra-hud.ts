@@ -176,7 +176,7 @@ export class GuerraHud {
     const fila = el.querySelector(".gu-oficios");
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -198,6 +198,7 @@ export class GuerraHud {
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
     this.arriba();
+    if (this.hoja?.tipo === "tropa") this.vivos(us);
     if (this.hoja?.tipo === "edificio") this.marcha(p.sabe(b, this.hoja.id)!);
     this.mapa();
   }
@@ -336,7 +337,7 @@ export class GuerraHud {
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
     const nombre = !uno ? "" : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignia.nombre : undefined;
-    const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · ${Math.ceil(uno.energia)} de ${Math.round(this.m.partida.lleno(uno))} de energía` : `${us.length} elegidos`;
+    const quien = uno ? `${esc(nombre ?? PROFESIONES.find((o) => o.id === uno.profesion)!.nombre)}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> Toca adónde van, o a un rival</p>
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button></div>`;
   }
@@ -345,10 +346,19 @@ export class GuerraHud {
   private htmlForma(us: readonly UnidadGuerra[]): string {
     const u = us.find((x) => x.forma);
     if (!u) return "";
-    const s = Math.ceil(u.recarga ?? 0);
     const texto = u.forma === "gigante" ? "🌪 Volverse catástrofe" : "🗿 Volverse gigante";
     const que = u.forma === "gigante" ? "Alcanza a todos a su alrededor y vuela, pero quita menos a cada uno" : "Golpea más fuerte, en menos sitio, y anda por los caminos";
-    return `<button class="gu-forma" data-a="forma" title="${que}"${s ? " disabled" : ""}>${texto}${s ? ` <b>${s} s</b>` : ""}</button>`;
+    return `<button class="gu-forma" data-a="forma" title="${que}">${texto} <b data-p="recarga"></b></button>`;
+  }
+
+  /** What runs by the second about those chosen, apart from the buttons (so none is replaced under a finger). */
+  private vivos(us: readonly UnidadGuerra[]): void {
+    if (us.length === 1) this.pon("energia", `${Math.ceil(us[0]!.energia)} de ${Math.round(this.m.partida.lleno(us[0]!))} de energía`);
+    const u = us.find((x) => x.forma);
+    if (!u) return;
+    const s = Math.ceil(u.recarga ?? 0);
+    this.pon("recarga", s ? `${s} s` : "");
+    this.el.querySelector(".gu-forma")!.classList.toggle("espera", s > 0);
   }
 
   /** The end: who won, and what each side has to rebuild. */

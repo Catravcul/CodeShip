@@ -67,14 +67,12 @@ export function materialLuz(o: {
     vertexShader: /* glsl */ `
       ${o.fase ? "attribute float aFase;" : ""}
       ${parte ? "attribute vec2 aParte;" : "const vec2 aParte = vec2(0.0);"}
-      ${o.cabecera?.includes("aBar") ? "attribute vec3 aBar; varying vec3 vBar;" : ""}
       varying vec3 vP; varying vec2 vUv; varying vec2 vParte; varying vec3 vN; varying vec3 vV; varying float vI; ${corazon}
       uniform float uT;
       #include <fog_pars_vertex>
       ${GLSL_LUZ}
       void main() {
         vec3 p = position; vec3 n = normal; vUv = uv; vParte = aParte; vP = position; vI = 0.0;
-        ${o.cabecera?.includes("aBar") ? "vBar = aBar;" : ""}
         #ifdef USE_INSTANCING
           vI = ${o.fase ? "aFase" : "fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.071 + instanceMatrix[3].y * 0.031)"};
         #endif

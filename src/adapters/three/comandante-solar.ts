@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { CAMPANA, FLORES, FRESAS, HILOS, REACTOR, SOLAR, TENTACULOS, type Servido } from "@modules/polo/domain/comandante-solar";
 import { MinisSolares, destello } from "./krill-solar";
-import { LOBULOS, cubierta, falda, flor, fresa, reactor, tentaculos, velos } from "./solar-formas";
+import { LOBULOS, cubierta, falda, flor, fresa, tentaculos, velos } from "./solar-formas";
 import { materialLuz } from "./solar-luz";
 
 /**
@@ -144,26 +144,9 @@ export class ComandanteSolar {
     pone(falda(), materialLuz({ uT, mueve: LATE, pinta: CAMPANA_F(0.8, true), transparente: true, escribe: false }), 3, "falda");
     pone(tapa, materialLuz({ uT, mueve: LATE, pinta: CAMPANA_F(1, false), transparente: true, escribe: true, lado: THREE.FrontSide }), 4, "campana");
 
-    // The reactor, black, with its lattice of frost and a spark of gold at each of its joints.
-    const nucleo = materialLuz({
-      uT,
-      parte: false,
-      cabecera: "varying vec3 vBar; // aBar",
-      pinta: /* glsl */ `
-        float lado = min(vBar.x, min(vBar.y, vBar.z));
-        float nudo = max(vBar.x, max(vBar.y, vBar.z));
-        float borde = pow(1.0 - cara, 3.0);
-        c = vec3(0.022, 0.020, 0.030) + vec3(0.16, 0.14, 0.24) * borde;
-        c += vec3(1.0, 0.62, 0.22) * 0.55 * smoothstep(0.55, 1.0, nudo);
-        float hilo = 1.0 - smoothstep(0.022, 0.045, lado);
-        c = mix(c, mix(vec3(0.95, 0.90, 0.86), vec3(1.0, 0.86, 0.55), smoothstep(0.7, 1.0, nudo)), hilo * 0.95);
-        float chispa = smoothstep(0.86, 0.95, nudo);
-        c = mix(c, vec3(1.0, 0.93, 0.70), chispa * (0.9 + 0.1 * sin(uT * 2.2)));`,
-    });
-    const bola = pone(reactor(), nucleo, 0, "reactor");
+    // The reactor: all black, nothing on it (Berón 2026-12-27).
+    const bola = pone(new THREE.SphereGeometry(REACTOR.r, 48, 32), materialLuz({ uT, parte: false, pinta: "c = vec3(0.0);" }), 0, "reactor");
     bola.position.set(REACTOR.x, REACTOR.y, REACTOR.z);
-    // One of its joints straight down and one to the front, as in the plate.
-    bola.rotation.set(1.02, 0, 0);
 
     pone(tentaculos(TENTACULOS), materialLuz({ uT, mueve: TENTACULO_V, pinta: TENTACULO_F, transparente: true, escribe: true }), 2, "tentaculos");
     pone(tentaculos(HILOS, 5, 4), materialLuz({ uT, mueve: TENTACULO_V, pinta: TENTACULO_F, transparente: true, escribe: true }), 2, "hilos");
@@ -231,6 +214,9 @@ export class ComandanteSolar {
     this.uT.value = t;
     this.uDia.value = dia;
     this.root.getObjectByName("charcos")!.visible = !bajo;
+    // From under the bell its inside goes over the auroras; from anywhere else they go over it.
+    const debajo = CAMPANA.borde - (cam.y - SOLAR.y) > 0.6 * Math.hypot(cam.x - SOLAR.x, cam.z - SOLAR.z);
+    this.root.getObjectByName("auroras")!.renderOrder = debajo ? 1 : 7;
     this.minis?.frame(t, cam);
   }
 }

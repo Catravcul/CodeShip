@@ -12,9 +12,12 @@ medidas, nuestras.
 
 ## El colosal
 
-- De la v01: las flores de luz con su aurora, solo en la cima (una grande y tres alrededor), y las fresas.
-- De la v02: la campana de arcoíris y el reactor, una esfera negra de la que solo asoma la parte baja.
-- De Berón: los tentáculos en vertical recta, y las fresas **a lo largo** de ellos, grandes y encendidas. Primero pidió
+- De la v01: las flores de luz con su aurora, seis, separadas: una en la cima y cinco alrededor sobre la
+  campana; y las fresas.
+- De la v02: la campana de arcoíris y el reactor, una esfera negra de la que solo asoma la parte baja. Es negro del todo, sin red ni
+  chispas (Berón, 2026-12-27).
+- De Berón: los tentáculos en vertical recta, y las fresas **a lo largo** de ellos, encendidas y pequeñas (de 2,5 a 3,6 m
+  de ancho: la tercera parte que al principio, Berón). Primero pidió
   también flores en los tentáculos; vale lo último que dijo («que solo tenga las flores en la cima»).
 - 141 m de alto y 128 de ancho. Medidas y sitio en `polo/domain/comandante-solar.ts`; formas, en
   `adapters/three/solar-formas.ts`; luz, en `solar-luz.ts`; montaje, en `comandante-solar.ts`. Todo por código: nada que descargar.

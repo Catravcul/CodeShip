@@ -48,15 +48,12 @@ export function comandanteSolar(): THREE.BufferGeometry {
     // The bell, its colours from its top to its white hem.
     pinta(cubierta(96, 12), (u, v) => (v > 0.96 ? BLANCO : mezcla(arcoiris(v ** 1.5), BLANCO, 0.1 + 0.3 * Math.max(0, Math.cos(u * Math.PI * 2 * 20))))),
     pinta(falda(64, 4), (_u, v) => (v > 0.9 ? BLANCO : mezcla(arcoiris(0.72 + 0.28 * v), BLANCO, 0.3))),
-    // The reactor, black, its lattice in gold.
-    pinta(new THREE.IcosahedronGeometry(REACTOR.r, 2).translate(0, REACTOR.y, 0), liso([0.07, 0.06, 0.1])),
-    pinta(new THREE.TorusGeometry(REACTOR.r * 0.86, 0.8, 4, 18).rotateX(Math.PI / 2).translate(0, REACTOR.y - REACTOR.r * 0.52, 0), liso([1, 0.86, 0.5])),
-    pinta(new THREE.TorusGeometry(REACTOR.r * 1.005, 0.8, 4, 20).translate(0, REACTOR.y, 0), liso([1, 0.9, 0.7])),
-    pinta(new THREE.TorusGeometry(REACTOR.r * 1.005, 0.8, 4, 20).rotateY(Math.PI / 2).translate(0, REACTOR.y, 0), liso([1, 0.9, 0.7])),
+    // The reactor, all black.
+    pinta(new THREE.IcosahedronGeometry(REACTOR.r, 2).translate(0, REACTOR.y, 0), liso([0, 0, 0])),
     // Its tentacles, straight down to the sea (seen from so far, a little thicker).
-    pinta(tentaculos(TENTACULOS.map((t) => ({ ...t, r: t.r * 1.9, abajo: 0 })), 4, 12), (_u, _v, _p, y) => mezcla(arcoiris(((y * 0.02) % 1 + 1) % 1), BLANCO, 0.5)),
+    pinta(tentaculos(TENTACULOS.map((t) => ({ ...t, r: t.r * 1.3, abajo: 0 })), 4, 12), (_u, _v, _p, y) => mezcla(arcoiris(((y * 0.02) % 1 + 1) % 1), BLANCO, 0.5)),
     ...FLORES.map((f) => puesta(pinta(flor(false), (_u, v, p) => (p === PARTE.estambre || p === PARTE.corazon ? [1, 0.84, 0.4] : mezcla([1, 0.88, 0.62], [0.99, 0.9, 0.98], Math.min(1, v * 2)))), f.x, f.y, f.z, f.r, f.yaw, f.inclina)),
-    ...FRESAS.map((f) => puesta(pinta(fresa(false), (_u, _v, p) => (p === PARTE.fresa ? [0.93, 0.08, 0.1] : [0.35, 0.68, 0.24])), f.x, f.y, f.z, f.r * 1.15, f.yaw)),
+    ...FRESAS.map((f) => puesta(pinta(fresa(false), (_u, _v, p) => (p === PARTE.fresa ? [0.93, 0.08, 0.1] : [0.35, 0.68, 0.24])), f.x, f.y, f.z, f.r, f.yaw)),
   ];
   const g = mergeGeometries(l)!;
   for (const q of l) q.dispose();

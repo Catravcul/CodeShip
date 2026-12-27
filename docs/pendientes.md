@@ -62,6 +62,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 
 - [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo).
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
+- [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo.
+- [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
 - [ ] LS3. Catástrofe en la nave del 2.
 - [ ] LS4. Insignias donde faltan (la sabana ya tiene el pangolín y el polo la morsa, *propuestas nuestras*).

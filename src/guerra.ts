@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { edificio, type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
-import { conJefes, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { conJefes, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
@@ -113,6 +113,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     despedir() {
       for (const u of mando.elegidas()) partida.despide(mio, u.id);
       elige([]);
+    },
+    forma() {
+      const u = mando.elegidas().find((x) => x.forma);
+      if (u && !partida.cambiarForma(mio, u.id)) hud.aviso(`Podrá cambiar de forma en ${Math.ceil(u.recarga ?? 0)} s`);
     },
     irA(x, z) {
       mira.x = x;
@@ -245,7 +249,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   };
   const quien = (b: BandoGuerra, n: Nivel, jefe = 0): string => {
     const s = santuarioGuerra(b.santuario)!;
-    return (n === 3 ? s.insignia.nombre : n === 4 ? s.guardian.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
+    return (n === 3 ? s.insignia.nombre : n === 4 ? guardianesDe(s)[jefe]!.nombre : (s.jefes?.[jefe]?.nombre ?? "")).replace(/^El /, "el ").replace(/^La /, "la ");
   };
 
   /** Stopped while its sheet (or the help) is open: whatever closes it goes on. */

@@ -197,7 +197,7 @@ export class Completos {
       if (!this.grupos.has(k)) this.pide(k, async () => new Fotogramas(s.insignia.especie, TALLA_UNIDAD.insigniaAncho, CAP.insignia, this.viste));
       return this.dibuja(k, d, fase, d.k, TALLA_UNIDAD.insigniaAncho);
     }
-    const modelo = u.nivel === 4 ? s.guardian.modelo : s.jefes?.[u.jefe ?? 0]?.modelo;
+    const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;
     if (!modelo) return false;
     const persona = EN_PERSONA[modelo];
     if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.unico, d, fase, TALLA_UNIDAD.jefe);

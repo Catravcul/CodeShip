@@ -28,8 +28,9 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-sabana": { cubos: 120 },
   "wendigo-sabana-ella": { cubos: 120 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
-  // (his sculpted body is loose plates too: simplified as one mesh, it came out in tatters)
-  wendigo: { cubos: 230, claro: 2, sinBrillo: true },
+  // (his sculpted body is loose plates too: simplified as one mesh, it came out in tatters; his fire is wide enough to
+  // stay in the skin: his eyes and the light down his chest and limbs)
+  wendigo: { cubos: 230, claro: 2 },
 };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;

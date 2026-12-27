@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-27
+- **Guerras: los seis edificios de la Sabana, hechos desde las láminas RTS de Berón** (cast-love-rts), y dos modelos nuevos, el Comandante del Agua colosal y su mini para los puntos clave del mapa; revisados vista a vista contra cada lámina ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)). Las unidades e investigaciones que propone cada paquete y en qué no casan con las reglas de hoy: [guerra-paquetes-rts.md](docs/design/guerra-paquetes-rts.md).
 - **La Wendigo del Polo, forma humana**: lleva la columna de hueso por la espalda, por encima de la melena, y sigue como cola hasta las espinillas, como él.
 - **Catálogo de humanos**: salen también las formas liberadas de los dos Wendigos del Polo (las bestias de hueso), de pie como en su santuario.
 - **Los jefes de la Sabana se llaman Wendigo**: «el Wendigo de la Sabana» y «la Wendigo de la Sabana» en el botón, el Mapa y el catálogo de personas; todos los jefes finales llevan ese nombre, con variaciones por santuario (Berón; [jefes-finales.md](docs/design/jefes-finales.md)).

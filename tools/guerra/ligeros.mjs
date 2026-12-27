@@ -2,14 +2,15 @@
  * THE WAR'S LIGHT MODELS (docs/design/macrocosmos.md «La vista»): simplifies the real tree-buildings of the savanna and
  * the pole and their guardians to a few thousand triangles each, in vertex colours, and leaves them in public/modelos/guerra/<id>.glb.gz.
  * Run it again when a building's real model changes:
- *   npx vite --port 5199 &   then   node tools/guerra/ligeros.mjs [SAB-001 …]
+ *   npx vite --port 5199 &   then   node tools/guerra/ligeros.mjs [dragon …]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const TODOS = ["SAB-001", "SAB-002", "SAB-003", "SAB-004", "SAB-005", "SAB-006", "dragon", "dragon-hielo", "wendigo", "polo-servicios", "polo-entrenamiento", "polo-ciencias", "polo-produccion", "polo-campos"];
+// The Sabana's six buildings are not here: theirs are made from the RTS plates (tools/blender/rts_edificios.py), not simplified.
+const TODOS = ["dragon", "dragon-hielo", "wendigo", "polo-servicios", "polo-entrenamiento", "polo-ciencias", "polo-produccion", "polo-campos"];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : TODOS;
 const DESTINO = new URL("../../public/modelos/guerra/", import.meta.url);
 mkdirSync(DESTINO, { recursive: true });

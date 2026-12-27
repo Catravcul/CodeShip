@@ -9,8 +9,13 @@ export const JEFES_FONDO = {
   delanteM: 22,
   ladoM: 5,
   /** La luz fría que dan sus espíritus: sin ella, a 7 434 m no se les ve (nuestro). */
-  luz: { color: 0xbff5dc, intensidad: 60, alcanceM: 18, altoM: 4.5 },
+  luz: { color: 0xbff5dc, intensidad: 16, alcanceM: 18, altoM: 4.5 },
+  /** Desde aquí hacia ellos, «Luz» se atenúa sola: de cerca los quemaría (nuestro). */
+  atenuaM: 24,
 } as const;
+
+/** Lo que queda de «Luz» a `d` metros del más cercano de los dos (1: entera). */
+export const luzJuntoAJefe = (d: number): number => Math.min(1, (d / JEFES_FONDO.atenuaM) ** 1.5);
 
 export interface SitioJefeFondo {
   readonly x: number;

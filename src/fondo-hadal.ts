@@ -55,7 +55,7 @@ import { ICON } from "./ui/icons";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { jefesDe } from "@modules/jefes/data/jefes";
-import { JEFES_FONDO, sitiosJefesFondo, type SitioJefeFondo } from "@modules/aerial-sanctuary/data/jefes-fondo";
+import { JEFES_FONDO, luzJuntoAJefe, sitiosJefesFondo, type SitioJefeFondo } from "@modules/aerial-sanctuary/data/jefes-fondo";
 import { LETRAS_NADO_FONDO, NadoFondo } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -959,7 +959,7 @@ class FondoHadal implements EscenaCompuerta {
     // mira, con la intensidad y el alcance de sus ranges (los focos del submarino por defecto).
     const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
     const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
-    this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: luz.intensidad ?? 1, alcanceM: luz.radioM, verOjos: !this.primera } : {});
+    this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: (luz.intensidad ?? 1) * luzJuntoAJefe(Math.min(...sitiosJefesFondo().map((q) => Math.hypot(q.x - ojos.x, sueloFondo(q.x, q.z) - ojos.y, q.z - ojos.z)))), alcanceM: luz.radioM, verOjos: !this.primera } : {});
     // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.
     const eco = activos.find((h) => h.id === ECOVISION.id)?.efecto;
     this.eco.update(dt, eco?.tipo === "eco", nado ? ojos : sub.position, eco?.tipo === "eco" ? eco : { alcanceM: 150 }, { suelo: alturaFosa, seres: () => this.ecoSeres() });
@@ -1098,8 +1098,9 @@ class FondoHadal implements EscenaCompuerta {
     // (She swims: she is as near to the bosses as her body is to theirs, not to their feet.)
     const ella = { x: sub.position.x, y: Math.max(sueloFondo(sub.position.x, sub.position.z), sub.position.y - 2), z: sub.position.z };
     this.jefes.frame(dt, ella, false);
-    const jefe = cerca ? undefined : this.jefes.aqui(ella);
-    const boton = cerca ? "compuerta" : (jefe?.label ?? "");
+    // (Within reach of one of them, they come before the hatch, whose button reaches this far too.)
+    const jefe = this.jefes.aqui(ella);
+    const boton = jefe?.label ?? (cerca ? "compuerta" : "");
     if (boton !== this.boton) {
       this.boton = boton;
       RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : cerca ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);

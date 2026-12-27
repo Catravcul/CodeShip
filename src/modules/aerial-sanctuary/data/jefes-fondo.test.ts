@@ -3,7 +3,7 @@ import { jefesDe } from "@modules/jefes/data/jefes";
 import { colocarFijosHadal, colocarXenofioforos, llegadaFondo } from "../application/fondo-rico";
 import { sueloFondo } from "../domain/terreno-fosa";
 import { FOSA, MODULO_CEBO } from "./fondo-hadal";
-import { sitiosJefesFondo } from "./jefes-fondo";
+import { luzJuntoAJefe, sitiosJefesFondo } from "./jefes-fondo";
 
 const sitios = sitiosJefesFondo();
 const lejos = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
@@ -21,6 +21,10 @@ describe("los dos jefes finales en el mundo abierto del fondo marino", () => {
       for (const q of [FOSA.carrona, MODULO_CEBO]) expect(lejos(s, q)).toBeGreaterThan(3);
       for (const q of [...colocarFijosHadal(), ...colocarXenofioforos()]) expect(lejos(s, q)).toBeGreaterThan(1.2);
     }
+  });
+  it("«Luz» se atenúa junto a ellos y es entera de lejos", () => {
+    expect(luzJuntoAJefe(4)).toBeLessThan(0.1);
+    expect(luzJuntoAJefe(60)).toBe(1);
   });
   it("cerca de donde sale Doménica, mirando hacia la compuerta, y con el paso libre entre los dos", () => {
     for (const s of sitios) {

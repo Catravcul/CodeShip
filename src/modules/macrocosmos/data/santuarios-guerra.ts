@@ -17,6 +17,8 @@ export interface SantuarioGuerra {
    */
   readonly habitats: readonly HabitatGuerra[];
   readonly guardian: { readonly nombre: string; readonly modelo: string };
+  /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
+  readonly catastrofe: { readonly nombre: string; readonly modelo: string };
   /**
    * Its final bosses, a man and a woman (modules/jefes/data/jefes.ts), in their freed form. None: still to be designed
    * with Berón; then nobody plays level 5 in that war.
@@ -98,6 +100,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
+    catastrofe: { nombre: "La tormenta de polvo", modelo: "gigante-sabana" },
     // Berón's plates «Sabana hombre libre» and «Sabana mujer libre».
     jefes: [{ nombre: "El Wendigo de la Sabana", modelo: "wendigo-sabana" }, { nombre: "La Wendigo de la Sabana", modelo: "wendigo-sabana-ella" }],
   },
@@ -144,9 +147,14 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
+    catastrofe: { nombre: "La ventisca", modelo: "gigante-polo" },
     jefes: [{ nombre: "El Wendigo", modelo: "wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella" }],
   },
 ];
+
+/** Its two guardians (level 4), in the order `jefe` tells them apart: the dragon and the catastrophe. */
+export const guardianesDe = (s: SantuarioGuerra): readonly { readonly nombre: string; readonly modelo: string }[] => [s.guardian, s.catastrofe];
+export const CATASTROFE = 1;
 
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
 /** Level 5 plays only when every sanctuary in the war has its final boss. */

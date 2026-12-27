@@ -1,20 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe } from "../data/ejercito";
+import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, type Nivel } from "../data/ejercito";
 import { INVESTIGACIONES, SABER_TOTAL, investigacion, investigacionesDe } from "../data/investigaciones";
-import { MARCAS, agua, ampliacion, ataque, energiaDe, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
+import { MARCAS, agua, ampliacion, ataque, aura, auraEn, energiaDe, impacto, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
 const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "gimnasio"], tropas: {} };
 
 describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
-  it("cinco niveles por poder (Berón 2026-12-26): iniciados, maestros, insignias, guardianes y jefes finales; la Magnate, sin nivel", () => {
-    expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5]);
-    for (const n of NIVELES) expect(EDIFICIOS.some((e) => e.id === n.edificio), n.nombre).toBe(true);
-    // Power in times the most powerful normal animal: a normal human, ×1, ×1000, ×1 000 000, ×1 sexdecillion (10^96, long scale).
-    expect(NIVELES.map((n) => n.poder)).toEqual([0, 1, 1e3, 1e6, 1e96]);
+  it("el daño va con el nivel (Berón 2026-12-27): golpe directo hasta el 3, de área desde el 4, y un aura que gasta a quien rodea al 5 y al 6", () => {
+    expect([1, 2, 3].map((n) => impacto(n as Nivel))).toEqual([0, 0, 0]);
+    for (const n of [4, 5, 6] as const) expect(impacto(n)).toBeGreaterThan(0);
+    for (const n of [1, 2, 3, 4] as const) expect(aura(n, 600)).toBeUndefined();
+    const cinco = aura(5, 600)!;
+    const seis = aura(6, 600)!;
+    // Round a final boss, the same for all within its few metres; the hero at 6 reaches a third of the field across.
+    expect(cinco.radioM).toBeLessThan(20);
+    expect(auraEn(cinco, 0)).toBe(auraEn(cinco, cinco.radioM - 0.1));
+    expect(auraEn(cinco, cinco.radioM + 0.1)).toBe(0);
+    expect(seis.radioM).toBeCloseTo(400);
+    expect(auraEn(seis, 10)).toBeGreaterThan(auraEn(seis, 300));
+    expect(auraEn(seis, 400)).toBe(0);
+    expect(auraEn(seis, 0)).toBeGreaterThan(auraEn(cinco, 0));
+  });
+  it("seis niveles por poder (Berón 2026-12-26 y 12-27): iniciados, maestros, insignias, guardianes, jefes finales y el héroe pleno; la Magnate, sin nivel", () => {
+    expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5, 6]);
+    for (const n of NIVELES) expect(n.edificio === undefined || EDIFICIOS.some((e) => e.id === n.edificio), n.nombre).toBe(true);
+    // Power in times the most powerful normal animal, as powers of ten: a normal human (none), ×1, ×1000, ×1 000 000,
+    // ×1 sexdecillion (10^96, long scale) and that to the eighth (10^768: beyond what a number holds).
+    expect(NIVELES.map((n) => n.poder10)).toEqual([undefined, 0, 3, 6, 96, 96 * 8]);
+    // Nobody is recruited at level 6: the hero grows into it.
+    expect(NIVELES[5]!.edificio).toBeUndefined();
+    expect(puedeReclutar({ recursos: { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 }, grado: 3, edificios: EDIFICIOS.map((e) => e.id), tropas: {}, investigadas: ["grimorio"] }, 6)).toEqual({ ok: false, motivo: "edificio" });
     expect(SIN_NIVEL.find((p) => p.id === "nevaeh")!.poder).toBe(Infinity);
     // Each level lasts longer in the match than the one below.
-    for (let i = 1; i < 5; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
+    for (let i = 1; i < 6; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
     expect(NIVELES[4]!.tope).toBe(3);
     expect(HEROES.lista[0]).toMatchObject({ id: "wendigo", altoM: 3 });
   });
@@ -51,7 +70,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "comandante"] };
     expect(puedeReclutar(todo, 3)).toEqual({ ok: true });
     expect(puedeReclutar(todo, 4)).toEqual({ ok: true });
-    expect(puedeReclutar({ ...todo, tropas: { 4: 1 } }, 4)).toEqual({ ok: false, motivo: "tope" });
+    expect(puedeReclutar({ ...todo, tropas: { 4: 2 } }, 4)).toEqual({ ok: false, motivo: "tope" });
   });
   it("sin población libre no se recluta: las Residencias suben el tope, como las granjas", () => {
     const s = poblacion(base);
@@ -72,7 +91,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(MARCAS.map((m) => m.saber)).toEqual([...MARCAS.map((m) => m.saber)].sort((a, b) => a - b));
     for (const m of MARCAS) expect(m.edificios.length + m.niveles.length).toBeGreaterThan(0);
     // Each level's building is unlocked before the level itself, and a higher level never before a lower one.
-    for (const n of NIVELES) expect(EDIFICIOS.find((e) => e.id === n.edificio)!.conocimiento ?? 0, n.nombre).toBeLessThanOrEqual(n.conocimiento);
+    for (const n of NIVELES) if (n.edificio) expect(EDIFICIOS.find((e) => e.id === n.edificio)!.conocimiento ?? 0, n.nombre).toBeLessThanOrEqual(n.conocimiento);
     expect(saberNivel(4)).toBeGreaterThan(saberNivel(3));
     expect(saberNivel(3)).toBeGreaterThan(saberNivel(2));
     // The first final boss asks for none; the next ones, for more and more.

@@ -69,23 +69,44 @@ números: todo lo de abajo es nuestro.
 - **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
   61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
 
-## 4. Los cinco niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
+## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
 > «Los niveles de ejército van por el poder». El poder se mide en veces «el animal normal más poderoso que exista o haya
-> existido» (`poder` en `NIVELES`; es canon, no los números de la partida).
+> existido» (`poder10` en `NIVELES`, el exponente de 10; es canon, no los números de la partida).
 
 | Nivel | Quiénes | Poder | De dónde sale | Pide | Tope |
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | la investigación «Cuidado de animales» (su refugio), grado 2 y 250 de conocimiento | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | población |
-| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 1 |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento, 3.º grado 3 y 900 | 3 |
+| 6 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
 > Berón, 2026-12-27: «todas las unidades siguen saliendo de residencia… los maestros puedes hacer que nazcan del centro de
 > convivencia… los insignia y guardianes podrían salir del colosal comandante de agua; quizás los wendigos deberían salir
 > del edificio maestro?». Así queda (*propuesta nuestra donde él lo dejó abierto; se cambia en una línea de `NIVELES`*).
+
+### 4.1 El daño va con el nivel (Berón 2026-12-27 10:01)
+
+> «los de nivel4 hacen daño de área y los de nivel5 pueden hacer daño de área con sus proyectiles o golpes pero también
+> hacen daño pasivo de radio a sus alrededores y en nivel6 el radio sería igual a la 3ra parte del mapa y causaría daño a
+> lo que tengan más cerca, sería daño por proximidad».
+
+| Nivel | El golpe | Sin golpear |
+|---|---|---|
+| 1 a 3 | Directo: solo lo siente su blanco | — |
+| 4 | De área: cae sobre todos los rivales a 7 m de donde da (la catástrofe natural, según su forma: [catastrofe-guardian.md](catastrofe-guardian.md)) | — |
+| 5 | De área, 6 m | Gasta a cada rival a menos de 11 m: el 1,2 % de su propia energía por segundo (36) |
+| 6 | De área, 9 m | Gasta a cada rival hasta un tercio del ancho del mapa: 108 por segundo a su lado, menos cuanto más lejos y nada en el borde |
+
+En un golpe de área el blanco lo siente entero; los demás, gente y edificios rivales, el 60 % (`salpica`). El daño
+pasivo llega cada medio segundo y gasta a la gente, no a los edificios (*lectura nuestra*, como que «la tercera parte del
+mapa» sea un tercio de su ancho). Va por el nivel de la unidad, sea quien sea: `COMBATE.porNivel` en `data/ejercito.ts`,
+`impacto`, `aura` y `auraEn` en `domain/ejercito.ts`; en la partida, `golpe` dice dónde cae, cuánto abarca y con qué
+fuerza, `estalla` lo reparte y `rodea` es el daño pasivo. En la vista, la onda de un golpe de área se abre hasta donde
+alcanza. Los números son nuestros.
 
 **Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
 encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
@@ -116,8 +137,8 @@ La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %�
 de entrenamiento (§5.1: «Fuerza» ×1,15 al cuerpo, «Yoga» ×1,15 a las invocaciones…): `PROFESIONES` y `COMBATE` en
 `data/ejercito.ts`, `inclinacion` y `ataque` en `domain/ejercito.ts`.
 
-**Más adelante (nivel 4)**: un **gigante elemental** por santuario, formado de su estructura y de su tema (de una
-montaña, de la lava, del agua…). Fase 2.
+**El segundo guardián (nivel 4)**, hecho el 2026-12-27: la catástrofe natural de cada santuario, que cambia entre su tormenta
+y su **gigante elemental**, formado de su estructura y de su tema ([catastrofe-guardian.md](catastrofe-guardian.md)).
 
 **Jefes finales** ([jefes-finales.md](jefes-finales.md)): el primero es **el Wendigo** (abajo), el del santuario de hielo. Dos por santuario, un hombre y una mujer, por diseñar con
 Berón (ver la ley de los santuarios en [../canon/decisiones.md](../canon/decisiones.md)).
@@ -142,7 +163,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
 | Centro de convivencia | SAB-005 | apoyo | sus salas: mejoras de apoyo y el refugio de animales | médicos, estrategas y los maestros |
 | Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
-| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y el guardián |
+| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y los dos guardianes |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
 de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
@@ -289,4 +310,4 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - Los demás santuarios en la guerra (selva, nave, reino…), cada uno con sus edificios.
 - Los edificios reales que falten (hoy los de `SENAS`), y guerras entre personas.
 - Que lo absorbido se reconstruya de verdad en el santuario (hoy, la lista al final), territorio y acuerdos.
-- La primera guerra guionizada (canon §6), más dificultades del rival y los gigantes elementales.
+- La primera guerra guionizada (canon §6), más dificultades del rival.

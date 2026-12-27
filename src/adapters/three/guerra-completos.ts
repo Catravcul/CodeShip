@@ -19,7 +19,7 @@ import { FiguraMorfologica } from "./morfologia";
 import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
-import { CUERPO_ELLA, Wendigo } from "./wendigo";
+import { CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo } from "./wendigo";
 
 /**
  * THE WAR WITH NOBODY SIMPLIFIED (Berón 2026-12-27: «vamos a crear el modo de guerras sin optimización, de momento ese modo
@@ -147,6 +147,8 @@ const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
   },
   wendigo: () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE)),
   "wendigo-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_ELLA)),
+  "wendigo-nubes": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_NUBES_EL)),
+  "wendigo-nubes-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_NUBES_ELLA)),
 };
 const EN_PERSONA: Readonly<Record<string, PersonaModelada>> = { "wendigo-sabana": "sabanahombrelibre", "wendigo-sabana-ella": "sabanamujerlibre" };
 

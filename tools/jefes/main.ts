@@ -22,7 +22,7 @@ s.add(sol);
 const alto = Number(q.get("alto") ?? 1.92);
 const animales = q.get("animales")?.split(",");
 const espera: Promise<unknown>[] = [];
-const luz = { borde: 0xffd08a, dentro: 0xc8651c };
+const luz = { borde: Number(q.get("borde") ?? 0xffd08a), dentro: Number(q.get("dentro") ?? 0xc8651c) };
 const esp: EspiritusJefe[] = [];
 const cuerpo = new THREE.Group();
 s.add(cuerpo);

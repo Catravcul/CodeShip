@@ -6,7 +6,7 @@ import { DragonSabana } from "../../src/adapters/three/dragon-sabana";
 import { buildS1Scene } from "../../src/adapters/three/s1-models";
 import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles-polo";
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
-import { CUERPO_ELLA, Wendigo } from "../../src/adapters/three/wendigo";
+import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo, type CuerpoWendigo } from "../../src/adapters/three/wendigo";
 import { descargar, montarGlb } from "../../src/adapters/three/descarga";
 import { urlModeloPersona } from "../../src/adapters/three/persona-modelo";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
@@ -17,7 +17,7 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  * colour, and simplifies it to a few thousand triangles (one mesh, vertex colours, no pictures) for the war's view.
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
-const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000 };
+const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000 };
 /**
  * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
  * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
@@ -28,7 +28,12 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-sabana": { cubos: 120 },
   "wendigo-sabana-ella": { cubos: 120 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
+  // (all loose feathers; the turquoise that glows, a thread like hers)
+  "wendigo-nubes": { cubos: 200, sinBrillo: true },
+  "wendigo-nubes-ella": { cubos: 200, claro: 1, sinBrillo: true },
 };
+/** The Wendigos whose freed form is a beast with its own bones. */
+const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;
 const RADIO_POLO = 80;
@@ -310,8 +315,8 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await d.listo;
     root = d.root;
   } else if (id === "dragon-hielo") root = new DragonHieloVista(rondaDragonPolo()).vista.root;
-  else if (id === "wendigo" || id === "wendigo-ella") {
-    const w = id === "wendigo" ? new Wendigo(1) : new Wendigo(1, undefined, undefined, undefined, CUERPO_ELLA);
+  else if (BESTIAS[id]) {
+    const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS[id]);
     await w.listo;
     root = w.root;
   }

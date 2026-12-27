@@ -49,8 +49,11 @@ export interface CuerpoWendigo {
 }
 /** His: nearly on all fours, as his sheet. */
 export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
-/** Hers: upright on longer, straighter legs, the clawed hands well away from her body, the feet apart (her sheet). */
-export const CUERPO_ELLA: CuerpoWendigo = { modelo: "wendigo-liberada", encorva: 0.3, cuello: -0.25, cabeza: 0.12, hombro: 0, abre: 0.38, codo: -0.35, cadera: 0.2, piernas: { cadera: -0.12, rodilla: 0.38, tobillo: -0.52 }, pelvisY: 2.06, cola: false, altoEsculpido: 4.25 };
+/**
+ * Hers: his figure (Berón 2026-12-27: «a la mujer se la debe arreglar para que tenga una figura más parecida a la del
+ * hombre en modo liberada»; until then she stood upright, without a tail), with her own pieces.
+ */
+export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liberada", altoEsculpido: 3.75 };
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
  * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down

@@ -52,7 +52,9 @@ no es la regla, es para poder verla (`botonMuestra`).
 - **La Wendigo** está de pie en el centro de la ronda del Wendigo, mirando a donde llega Doménica (`JefesEscena` en `src/polo.ts`).
   Plantada con los pies separados, como en su lámina (`poses`: `firme`). Liberada es una bestia de hueso como la de él
   (Berón 2026-12-27), no una persona: `JefesEscena` la pide a la escena (`bestia` en sus opciones; `Wendigo` con
-  `CUERPO_ELLA`, de pie en su sitio: `quieta`). Un jefe sin `figuras.liberada` en `jefes.ts` se libera así.
+  `CUERPO_ELLA`, de pie en su sitio: `quieta`), con la misma figura que él: encorvada, patas dobladas y cola
+  («la versión liberada debe ser más animal… la del wendigo hombre es la que mejor representa cómo debe verse», Berón
+  2026-12-27). Un jefe sin `figuras.liberada` en `jefes.ts` se libera así.
   Su forma liberada se ve con el botón naranja (de muestra): la fauna del Polo aún no avisa de una amenaza (pendiente).
 - **El Wendigo** sigue su ronda (`polo/domain/guardian.ts`) **de hombre, también cuando vuela** con el grimorio (antes se
   liberaba para volar: «todos los hechizos los puede hacer de forma humana»). Junto a él, el botón naranja enseña su forma

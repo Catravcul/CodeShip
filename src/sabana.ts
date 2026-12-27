@@ -27,6 +27,8 @@ import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN } from "@modules/sabana/application/
 import { PAREJAS, enLaEstela } from "@modules/fauna/application/guardias";
 import { posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
+import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { InsigniaVuelo } from "./adapters/three/insignia-vuelo";
 import { INTERIORES, enPlano, type InteriorEdificio, type SalaEnPlano } from "@modules/lengai/domain/interior-edificio";
 import { dentroDeSala, type SalaInterior } from "@modules/lengai/domain/salas-interiores";
@@ -406,6 +408,14 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     libre: libreJefe,
     suelo,
     say: (tx, s) => o.say(tx, s),
+    // Freed, each is a beast on the Wendigo's bones, standing in its place.
+    bestia: (j) => {
+      const cuerpo = BESTIAS[j.id];
+      if (!cuerpo) return undefined;
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, undefined, undefined, cuerpo);
+      b.quieta = true;
+      return b;
+    },
   });
   scene.add(jefes.root);
 

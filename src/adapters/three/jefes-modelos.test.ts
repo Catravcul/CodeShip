@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { JEFES } from "@modules/jefes/data/jefes";
 import { modeloDePersona } from "./persona-modelo";
-import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA } from "./wendigo";
+import { BESTIAS } from "./wendigo";
 
 describe("los modelos de los jefes finales", () => {
   // Sin su glb, un espíritu no sale y nadie avisa (espiritus.ts sigue con los demás).
@@ -19,7 +19,12 @@ describe("los modelos de los jefes finales", () => {
   });
 
   // The Wendigos' freed forms are beasts on their own bones: without its pieces, one stays as the code draws it (he) or is never freed (she).
-  it.each([CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA])("la bestia $modelo tiene sus piezas", (c) => {
+  it.each(Object.values(BESTIAS))("la bestia $modelo tiene sus piezas", (c) => {
     expect(existsSync(`public/modelos/${c.modelo}.glb`)).toBe(true);
+  });
+
+  // Un jefe sin figura de persona para su forma liberada se libera como bestia: sin la suya, nunca.
+  it.each(JEFES.filter((j) => j.figuras && !j.figuras.liberada))("$id, sin figura liberada, tiene su bestia", (j) => {
+    expect(BESTIAS[j.id]).toBeDefined();
   });
 });

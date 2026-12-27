@@ -1,4 +1,7 @@
-"""The Savannah's two final bosses in their freed form (Berón, 2026-12-26), from his sheets: «Sabana, forma liberada».
+"""The Savannah's two final bosses in their freed form (Berón, 2026-12-26), from his sheets: «Sabana, forma liberada», as
+people of bark on the game's skeleton. NOT IN THE GAME since 2026-12-27: Berón asked for a more animal freed form, and they
+are beasts now (wendigo_sabana.py, which takes this file's pieces: `astilla`, `losa`, `raiz`, `hoja`). Kept for those pieces
+and as the record of the sheets read as people.
 
     python3 tools/blender/lamina_sabana_libre.py <human_base_meshes_bundle.blend> salida.glb [ella|el]      # pip install bpy scikit-image scipy
     python3 tools/blender/aligerar_glb.py salida.glb public/modelos/personas/sabana<mujer|hombre>libre.glb

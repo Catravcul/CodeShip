@@ -88,8 +88,10 @@ export const JEFES: readonly JefeFinal[] = [
     poses: { humana: "firme", liberada: "imponente" },
     fuente: "Lámina de Berón (2026-12-26): «Wendigo Guardian Character Sheet» (lobo, oso, ciervo y cuervo); las alturas, las de él (Berón 2026-12-27)",
   },
-  { ...JEFE_SABANA, id: "sabana-mujer", nombre: "La Wendigo de la Sabana", sexo: "mujer", figuras: { humana: "Sabana mujer", liberada: "Sabana mujer libre" }, poses: { humana: "serena", liberada: "imponente" } },
-  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "El Wendigo de la Sabana", sexo: "hombre", figuras: { humana: "Sabana hombre", liberada: "Sabana hombre libre" }, poses: { humana: "firme", liberada: "acechante" } },
+  // (freed, both are beasts of bark and embers on the Wendigo's bones, not people: «los de la sabana también hace falta que tengan una forma
+  // liberada más animal», Berón 2026-12-27)
+  { ...JEFE_SABANA, id: "sabana-mujer", nombre: "La Wendigo de la Sabana", sexo: "mujer", figuras: { humana: "Sabana mujer" }, poses: { humana: "serena", liberada: "imponente" } },
+  { ...JEFE_SABANA, id: "sabana-hombre", nombre: "El Wendigo de la Sabana", sexo: "hombre", figuras: { humana: "Sabana hombre" }, poses: { humana: "firme", liberada: "acechante" } },
   { ...JEFE_NUBES, id: "nubes-hombre", nombre: "El Wendigo de las Nubes", sexo: "hombre", espiritus: { humana: DE_EL, liberada: DE_EL }, figuras: { humana: "Nubes hombre" } },
   { ...JEFE_NUBES, id: "nubes-mujer", nombre: "La Wendigo de las Nubes", sexo: "mujer", espiritus: { humana: DE_ELLA, liberada: DE_ELLA }, figuras: { humana: "Nubes mujer" } },
 ];

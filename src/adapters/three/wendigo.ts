@@ -62,11 +62,24 @@ export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", base: "hom
  * hombre en modo liberada»; until then she stood upright, without a tail), with her own pieces.
  */
 export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liberada", base: "mujer", altoEsculpido: 3.75 };
+/**
+ * The savannah's two (Berón 2026-12-27: «los de la sabana también hace falta que tengan una forma liberada más animal»):
+ * beasts of bark, roots and embers with his figure, each with its own pieces (tools/blender/wendigo_sabana.py), and
+ * embers where the pole's have blue fire.
+ */
+const BRASA = 0xffa040;
+export const CUERPO_SABANA_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberado", altoEsculpido: 4.05, brillo: BRASA };
+export const CUERPO_SABANA_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-sabana-liberada", base: "mujer", altoEsculpido: 3.94, brillo: BRASA };
 /** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
 export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
 export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", base: "mujer", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
+/** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */
+export const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = {
+  wendigo: CUERPO_EL, "wendigo-mujer": CUERPO_ELLA, "sabana-hombre": CUERPO_SABANA_EL, "sabana-mujer": CUERPO_SABANA_ELLA,
+  "nubes-hombre": CUERPO_NUBES_EL, "nubes-mujer": CUERPO_NUBES_ELLA,
+};
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to
  * clear his heels as he strides, with the tail's own sway), how many then arch down (`cae` each) to run near the
  * ground, how much each of the last ones curls up, and how far the root lifts when he kneels (his body comes down

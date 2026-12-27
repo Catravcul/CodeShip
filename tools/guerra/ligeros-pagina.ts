@@ -6,9 +6,8 @@ import { DragonSabana } from "../../src/adapters/three/dragon-sabana";
 import { buildS1Scene } from "../../src/adapters/three/s1-models";
 import { arbolesPolo, SITIOS_ARBOLES } from "../../src/modules/polo/data/arboles-polo";
 import { DragonHieloVista } from "../../src/adapters/three/dragon-hielo";
-import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo, type CuerpoWendigo } from "../../src/adapters/three/wendigo";
-import { descargar, montarGlb } from "../../src/adapters/three/descarga";
-import { urlModeloPersona } from "../../src/adapters/three/persona-modelo";
+import { Wendigo } from "../../src/adapters/three/wendigo";
+import { BESTIAS_GUERRA } from "../../src/adapters/three/guerra-completos";
 import { rondaDragonPolo } from "../../src/modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
 
@@ -25,8 +24,8 @@ const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14
  * pale; and what glows on her is a thread too thin for a skin (it would spread into patches), so it is left out.
  */
 const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly claro?: number; readonly sinBrillo?: boolean }>> = {
-  "wendigo-sabana": { cubos: 120 },
-  "wendigo-sabana-ella": { cubos: 120 },
+  "wendigo-sabana": { cubos: 230 },
+  "wendigo-sabana-ella": { cubos: 230 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
   // (his sculpted body is loose plates too: simplified as one mesh, it came out in tatters; his fire is wide enough to
   // stay in the skin: his eyes and the light down his chest and limbs)
@@ -35,8 +34,6 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-nubes": { cubos: 200, sinBrillo: true },
   "wendigo-nubes-ella": { cubos: 200, claro: 1, sinBrillo: true },
 };
-/** The Wendigos whose freed form is a beast with its own bones. */
-const BESTIAS: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;
 const RADIO_POLO = 80;
@@ -318,16 +315,14 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
     await d.listo;
     root = d.root;
   } else if (id === "dragon-hielo") root = new DragonHieloVista(rondaDragonPolo()).vista.root;
-  else if (BESTIAS[id]) {
-    const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS[id]);
+  else if (BESTIAS_GUERRA[id]) {
+    const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS_GUERRA[id]);
     await w.listo;
     // As it stands in a war, not as its bones are made: a frame puts its legs folded and its arms hanging.
     w.quieta = w.enTierra = true;
     w.frame(0);
     root = w.root;
   }
-  // The savanna's final bosses, freed (Berón's plates «Sabana hombre libre» and «Sabana mujer libre»): their sculpted bodies as they stand.
-  else if (id.startsWith("wendigo-sabana")) root = (await descargar(urlModeloPersona(id.endsWith("-ella") ? "sabanamujerlibre" : "sabanahombrelibre"), (datos, texturas) => montarGlb(datos, texturas, "/modelos/personas/"))).scene;
   else {
     const e = CATALOGO_EDIFICIOS.find((x) => x.id === id)!.exterior();
     await e.listo;

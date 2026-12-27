@@ -19,7 +19,7 @@ import { FiguraMorfologica } from "./morfologia";
 import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
-import { CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo } from "./wendigo";
+import { CUERPO_EL, CUERPO_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, CUERPO_SABANA_EL, CUERPO_SABANA_ELLA, Wendigo, type CuerpoWendigo } from "./wendigo";
 
 /**
  * THE WAR WITH NOBODY SIMPLIFIED (Berón 2026-12-27: «vamos a crear el modo de guerras sin optimización, de momento ese modo
@@ -132,6 +132,8 @@ const enRonda = (r: RondaDragon, t: number): number => r.transicionS + (t % (r.r
 /** A Wendigo of the war goes on foot, at its hero's stride, and where its unit is. */
 const AQUI = () => ({ x: 0, z: 0, rumbo: 0 });
 const A_PIE = { vueloM: 0, zancadaS: ZANCADA_HEROE_S } as const;
+/** The final bosses' freed forms, beasts on the Wendigo's bones, by their model in `santuarios-guerra.ts` (tools/guerra/ligeros-pagina.ts makes their light models from the same). */
+export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-sabana": CUERPO_SABANA_EL, "wendigo-sabana-ella": CUERPO_SABANA_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA };
 /** How each model of `santuarios-guerra.ts` is made whole: with bones of its own, or on the game's joints (a person's file). */
 const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
   dragon: () => {
@@ -145,19 +147,18 @@ const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
     d.tempano.visible = false;
     return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(enRonda(ronda, t)) };
   },
-  wendigo: () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE)),
-  "wendigo-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_ELLA)),
-  "wendigo-nubes": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_NUBES_EL)),
-  "wendigo-nubes-ella": () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, CUERPO_NUBES_ELLA)),
+  ...Object.fromEntries(Object.entries(BESTIAS_GUERRA).map(([id, cuerpo]) => [id, () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, cuerpo), cuerpo)])),
 };
-const EN_PERSONA: Readonly<Record<string, PersonaModelada>> = { "wendigo-sabana": "sabanahombrelibre", "wendigo-sabana-ella": "sabanamujerlibre" };
 
-function unWendigo(w: Wendigo): Cuerpo {
+function unWendigo(w: Wendigo, cuerpo: CuerpoWendigo): Cuerpo {
   w.enTierra = true;
   return {
     root: w.root,
     eje: w.root,
-    listo: w.listo,
+    // Without its pieces it would stand as the code draws the pole's Wendigo: only he may (the others keep their light model).
+    listo: w.listo.then(() => {
+      if (!w.vestido && cuerpo !== CUERPO_EL) throw new Error(`${cuerpo.modelo}: sin sus piezas`);
+    }),
     mueve(_t, dt, gesto) {
       w.quieta = gesto !== "anda";
       w.frame(dt);
@@ -223,15 +224,12 @@ export class Completos {
     }
     const modelo = u.nivel === 4 ? s.guardian.modelo : u.nivel === 5 ? s.jefes?.[u.jefe ?? 0]?.modelo : undefined;
     if (!modelo) return false;
-    const persona = EN_PERSONA[modelo];
     if (u.humano) {
       // Their freed form is asked for meanwhile: it is there when its moment comes.
-      if (persona) this.pidePersona(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe);
-      else this.pideUnico(u, modelo);
+      this.pideUnico(u, modelo);
       const id = modeloDePersona(s.jefes![u.jefe ?? 0]!.humano);
       return !!id && this.enGrupo(`5h|${id}`, () => cargarPartes(urlModeloPersona(id)), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
     }
-    if (persona) return this.enGrupo(`5|${modelo}`, () => cargarPartes(urlModeloPersona(persona)), CAP.jefe, d, fase, TALLA_UNIDAD.jefe);
     return this.unico(u, modelo, d);
   }
 

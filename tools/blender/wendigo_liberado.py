@@ -421,7 +421,7 @@ def armar(out):
     alto = max((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name not in out for v in o.data.vertices)
     print("ALTO", round(alto, 3), flush=True)                             # (the game's `altoEsculpido`: how tall it stands, antlers and all)
     for n in ("pie", "una"):                                              # (and how far its feet and its claws are from the ground: the feet's, 0 where `PELVIS` is right)
-        print("SUELO", n, round(min((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name.split(".")[0] == n and o.name not in out for v in o.data.vertices), 3), flush=True)
+        print("SUELO", n, round(min(((o.matrix_world @ v.co).z for o in bpy.context.scene.collection.objects if o.name.split(".")[0] == n and o.name not in out for v in o.data.vertices), default=0), 3), flush=True)   # (default: looking at some pieces only, WENDIGO_SOLO)
     for o in out.values():
         o.hide_render = True
         o.location = (0, 0, -50)

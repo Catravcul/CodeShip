@@ -430,7 +430,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres |
   | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales |
 
-  **En el mapa redondo, cada hábitat es un rombo** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
+  **En el mapa redondo, cada hábitat lleva una señal** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
   dificultad, ahora mismo imagino que todos son nivel 1»): verde, amarillo, naranja, rojo y morado, del 1 al 5
   (`nivel` de cada grupo en `santuarios-guerra.ts`, 1 si no se dice; el del hábitat es el de su grupo más difícil,
@@ -438,6 +438,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Hoy todos son de nivel 1. Bajo
   cada animal va su sombra, y la nieve de la guarida y el hielo del respiradero son algo azulados, para que el oso
   blanco se distinga.
+
+  **Los que cazan y los que van en manada se distinguen** (Berón 2026-12-27: «tener en cuenta los que atacan/están en
+  pack»), con el mismo color del nivel: un **triángulo** donde hay quien caza y un **rombo** donde van en manada; lo
+  demás (una madre con sus crías, uno suelto que pasta), un punto. En el campo, la misma señal flota sobre cada grupo
+  que se ve (`senales` de `guerra-vista.ts`). *Caza* (real) quien desgarra a su presa según la tabla de alimentación
+  (`ALIMENTACION`, «desgarrar-presa»: león, guepardo, oso polar, zorro ártico, leopardo de las nieves; `caza` del
+  grupo, lo mira la prueba). *Va en manada* (decisión nuestra) el grupo de 3 adultos o más (`MANADA_DESDE`,
+  `claseFauna`). El hábitat lleva la señal de su peor vecino: quien caza antes que la manada (`FaunaCampo.clase`).
+  Los animales siguen sin atacar por su cuenta; solo responden a un duelo (§7.2).
 
   Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente), salvo que se les rete (§7.2).
   Algunos van cada varios minutos a otro hábitat y vuelven (ñus, cebras y jirafas a beber a la charca; el oso, de su

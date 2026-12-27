@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { COMANDANTE, HABITATS, MAPA } from "../data/mapa";
 import { RADIO } from "../data/partida";
-import { NIVELES_FAUNA, SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
+import { COLOR_NIVEL_FAUNA, MANADA_DESDE, NIVELES_FAUNA, SANTUARIOS_GUERRA, claseFauna } from "../data/santuarios-guerra";
+import { ALIMENTACION } from "@modules/fauna/data/morfologia/alimentacion";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { FaunaCampo } from "./fauna-campo";
@@ -117,6 +118,9 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
           expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
           expect(f.crias ?? 0, f.especie).toBeLessThan(f.n);
           expect(Number.isInteger(f.nivel ?? 1) && (f.nivel ?? 1) >= 1 && (f.nivel ?? 1) <= NIVELES_FAUNA, f.especie).toBe(true);
+          // Who hunts is who really tears its prey; who goes in a herd, a group of so many grown ones.
+          expect(!!f.caza, f.especie).toBe(ALIMENTACION[f.especie]!.modo === "desgarrar-presa");
+          expect(claseFauna(f), f.especie).toBe(f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
           // In the water only where there is water; on a shore only where there is a core.
           if (f.donde === "agua") expect(hueco.nucleo, h.id).toBe("agua");
           if (f.donde === "orilla") expect(hueco.nucleo, h.id).toBeDefined();
@@ -124,6 +128,27 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
         }
       });
     }
+  });
+  it("el mapa distingue a los que cazan y a los que van en manada, cada uno con el color de su nivel", () => {
+    expect(COLOR_NIVEL_FAUNA).toHaveLength(NIVELES_FAUNA);
+    expect(new Set(COLOR_NIVEL_FAUNA).size).toBe(NIVELES_FAUNA);
+    const clases = (escenario: string) => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario)!.habitats.flatMap((h) => h.fauna.map((f) => [f.especie, claseFauna(f)]));
+    // The Pole (Berón: «los osos polares o las morsas»): bears and foxes hunt; seals, reindeer and walruses go in a herd.
+    expect(clases("polo-dragon")).toEqual([["foca-anillada", "manada"], ["oso-polar", "caza"], ["reno", "manada"], ["zorro-artico", "caza"], ["oso-polar", "caza"], ["morsa", "manada"]]);
+    expect(clases("sabana").filter(([, c]) => c === "caza").map(([e]) => e)).toEqual(["leon", "guepardo"]);
+    // The young do not make a herd: a mother warthog with her piglets is neither.
+    expect(clases("sabana").find(([e]) => e === "facoquero")![1]).toBeUndefined();
+    // On the field, each group says its own and each habitat its worst: who hunts before who herds.
+    const t = terrenos.get(2)!;
+    const fauna = new FaunaCampo(t, ["polo-dragon", "sabana"]);
+    for (const m of fauna.manadas) expect(["caza", "manada", undefined], m.especie).toContain(m.clase);
+    const polo = SANTUARIOS_GUERRA.find((s) => s.escenario === "polo-dragon")!;
+    const de = (id: string) => t.habitats.find((h) => h.lado === 0 && h.hueco === polo.habitats.findIndex((x) => x.id === id))!;
+    expect(fauna.clase(de("respiradero"))).toBe("caza");
+    expect(fauna.clase(de("guarida"))).toBe("caza");
+    expect(fauna.clase(de("tundra"))).toBe("manada");
+    expect(fauna.clase(de("playa"))).toBe("manada");
+    expect(fauna.manadas.filter((m) => m.casa === de("respiradero")).map((m) => m.clase)).toEqual(["manada", "caza"]);
   });
   it("en todo mapa, cada bando tiene en su tierra todos los hábitats, enteros, a los que se llega andando", () => {
     cada((t, n) => {

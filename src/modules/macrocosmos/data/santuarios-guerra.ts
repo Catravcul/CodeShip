@@ -81,9 +81,21 @@ export interface FaunaHabitat {
    * planteará agregar de niveles más altos a futuro»). None: 1.
    */
   readonly nivel?: number;
+  /**
+   * It hunts: it really tears its prey (`ALIMENTACION`, «desgarrar-presa»; the test looks). Berón 2026-12-27: «tener en
+   * cuenta los que atacan/están en pack»: the map and the field tell them from the others.
+   */
+  readonly caza?: true;
 }
 /** The levels of difficulty a group of animals may have (the map has a colour for each). */
 export const NIVELES_FAUNA = 5;
+/** The colour of each level, from the easiest: green, yellow, orange, red, purple. Ours. */
+export const COLOR_NIVEL_FAUNA = ["#6ee06a", "#ffd23a", "#ff9a3a", "#ff5a46", "#c06bff"] as const;
+/** From so many grown ones, a group goes in a herd (its young do not count). Ours. */
+export const MANADA_DESDE = 3;
+/** What a group is on the map: one that hunts, a herd, or neither (a loner that grazes, a mother with her young). */
+export type ClaseFauna = "caza" | "manada";
+export const claseFauna = (f: FaunaHabitat): ClaseFauna | undefined => (f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -126,7 +138,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "kopje",
         nombre: "El kopje",
         fuente: "sabana-map.md: los leones al pie sur del kopje del centro (FAU-001)",
-        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla" }],
+        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true }],
       },
       {
         id: "llano",
@@ -134,7 +146,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         fuente: "sabana-map.md: los avestruces en el llano abierto del oeste (FAU-022), el guepardo en el del sureste (FAU-011)",
         fauna: [
           { especie: "avestruz", n: 5, largoM: 2.4, crias: 2 },
-          { especie: "guepardo", n: 1, largoM: 1.25 },
+          { especie: "guepardo", n: 1, largoM: 1.25, caza: true },
         ],
       },
     ],
@@ -172,7 +184,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         fuente: "polo.md: las focas anilladas junto a sus respiraderos; el oso caza al acecho junto a uno y da su vuelta por la banquisa (nómada)",
         fauna: [
           { especie: "foca-anillada", n: 4, largoM: 1.5, donde: "orilla" },
-          { especie: "oso-polar", n: 1, largoM: 2.5, visita: "playa" },
+          { especie: "oso-polar", n: 1, largoM: 2.5, visita: "playa", caza: true },
         ],
       },
       {
@@ -185,13 +197,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "pedrera",
         nombre: "La pedrera de las madrigueras",
         fuente: "polo.md: la pareja de zorros con sus cachorros en su madriguera de la pedrera",
-        fauna: [{ especie: "zorro-artico", n: 4, largoM: 0.6, crias: 2 }],
+        fauna: [{ especie: "zorro-artico", n: 4, largoM: 0.6, crias: 2, caza: true }],
       },
       {
         id: "guarida",
         nombre: "El ventisquero de la guarida",
         fuente: "polo.md: la osa con dos oseznos a la puerta de su guarida de parto, en un ventisquero al pie del risco",
-        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla" }],
+        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla", caza: true }],
       },
       {
         id: "playa",
@@ -248,7 +260,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El farallón",
         fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
         fauna: [
-          { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla" },
+          { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla", caza: true },
           { especie: "buitre", n: 5, largoM: 1.15 },
         ],
       },

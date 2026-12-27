@@ -1,4 +1,4 @@
-import { santuarioGuerra, type FaunaHabitat } from "../data/santuarios-guerra";
+import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
@@ -47,6 +47,8 @@ export interface Manada {
   readonly visita?: HabitatCampo;
   /** How hard it is (`nivel` of its entry in santuarios-guerra.ts). */
   readonly nivel: number;
+  /** Whether it hunts or goes in a herd (`claseFauna`): what the map and the field mark it with. */
+  readonly clase: ClaseFauna | undefined;
   readonly semilla: number;
   x: number;
   z: number;
@@ -83,7 +85,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const paso = (f.donde === "agua" ? 0.9 : 2) + f.largoM * (f.donde === "agua" ? 1.1 : 1.9);
         for (let j = 0; j < f.n; j++) {
@@ -177,6 +179,12 @@ export class FaunaCampo {
   /** How hard a habitat is: its hardest group's level (0: nobody lives there). */
   nivel(h: HabitatCampo): number {
     return this.manadas.reduce((n, m) => (m.casa === h ? Math.max(n, m.nivel) : n), 0);
+  }
+
+  /** What a habitat is marked as: with someone who hunts, that; if not, with a herd, that; if not, nothing. */
+  clase(h: HabitatCampo): ClaseFauna | undefined {
+    const suyas = this.manadas.filter((m) => m.casa === h);
+    return suyas.some((m) => m.clase === "caza") ? "caza" : suyas.some((m) => m.clase === "manada") ? "manada" : undefined;
   }
 
   avanza(dt: number): void {

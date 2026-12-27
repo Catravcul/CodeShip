@@ -1,4 +1,5 @@
 import { FORMACION, HEROE, actividad, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
+import type { Receta } from "@modules/personajes/domain/receta";
 import { siguienteNivel } from "@modules/macrocosmos/domain/heroe";
 import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
@@ -12,6 +13,8 @@ export interface OpcionHeroe {
   readonly nombre: string;
   /** Their face's picture. */
   readonly cara?: string;
+  /** How the player made them (docs/design/creador-personajes.md), if they did. */
+  readonly receta?: Receta;
 }
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 

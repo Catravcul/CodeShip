@@ -8,6 +8,8 @@ import { bakeFigure } from "./figura-lejana";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
+import { edificio } from "@modules/macrocosmos/data/ejercito";
+import { MEDIDAS, medidaDe } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { comandanteSolar } from "./solar-guerra";
 
@@ -154,12 +156,39 @@ const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THR
   },
 };
 
-/** A building made here: its plinth and its own signs. */
-export function edificioHecho(tipo: string, santuario: string): THREE.BufferGeometry {
+/** What a low building made here stands on, to be as tall as the others: a great trunk with its roots, its boughs and leaves under the deck at `y`. */
+const alzado = (t: Tonos, y: number): THREE.BufferGeometry[] => [
+  pieza(tubo(2.6, 4, y, 9), t.tronco, [0, y / 2, 0]),
+  ...ronda(6, 4.4, (a, x, z) => [pieza(new THREE.ConeGeometry(1.1, 5, 5), t.tronco, [x, 0.5, z], [Math.PI / 2 - 0.25, a, 0])]),
+  ...ronda(6, 5, (a, x, z) => [
+    pieza(tubo(0.7, 0.9, Math.min(7, y), 5), t.tronco, [x, y - Math.min(7, y) * 0.42, z], [Math.cos(a) * 0.75, 0, -Math.sin(a) * 0.75]),
+    pieza(bola(2.1), t.copa2, [x * 1.6, y - 0.9, z * 1.6], [a, a, 0], [1, 0.55, 1]),
+  ]),
+];
+
+/** A building made here: its plinth and its own signs, raised until it is `alto` (its width is about 19.2). */
+export function edificioHecho(tipo: string, santuario: string, alto = 0): THREE.BufferGeometry {
   if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
-  return une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
+  const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
+  g.computeBoundingBox();
+  const falta = alto - g.boundingBox!.max.y;
+  if (falta < alto * MEDIDAS.margen) return g;
+  g.deleteAttribute("normal");
+  return une([g.translate(0, falta, 0), ...alzado(t, falta)]);
+}
+const ANCHO_HECHO = 19.2;
+
+/** How big a building of this sanctuary is drawn (m). A floating one counts from the ground: its cloud is part of its height. */
+export function tallaEdificio(tipo: string, santuario: string): { readonly ancho: number; readonly alto: number } {
+  const m = medidaDe(edificio(tipo)!.papel);
+  return { ancho: m.anchoM, alto: m.altoM - (santuarioGuerra(santuario)?.flotaM ?? 0) };
+}
+/** The one made here, at its size. */
+export function edificioPuesto(tipo: string, santuario: string): THREE.BufferGeometry {
+  const t = tallaEdificio(tipo, santuario);
+  return encaja(edificioHecho(tipo, santuario, (t.alto * ANCHO_HECHO) / t.ancho), t);
 }
 
 /** What a floating building stands on: a bank of cloud 1 of radius, flat on top at y 0 and 1 deep. */
@@ -196,16 +225,15 @@ function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> 
   return c;
 }
 
-/** Centres a geometry on its ground and fits it: `ancho` its larger side seen from above, `alto` at most (or its height, alone). */
+/** Centres a geometry on its ground and fits it, in its own proportions: `ancho` its larger side seen from above and `alto` its height, at most (or one alone). */
 export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; readonly alto?: number }, suelo = true, molde = g0): THREE.BufferGeometry {
   const g = g0.clone();
   molde.computeBoundingBox();
   const b = molde.boundingBox!;
   const t = b.getSize(new THREE.Vector3());
-  const k = a.ancho ? a.ancho / Math.max(t.x, t.z) : a.alto! / t.y;
-  const ky = a.ancho && a.alto ? Math.min(k, a.alto / t.y) : k;
+  const k = Math.min(a.ancho ? a.ancho / Math.max(t.x, t.z) : Infinity, a.alto ? a.alto / t.y : Infinity);
   g.translate(-(b.min.x + b.max.x) / 2, suelo ? -b.min.y : -(b.min.y + b.max.y) / 2, -(b.min.z + b.max.z) / 2);
-  g.scale(k, ky, k);
+  g.scale(k, k, k);
   return g;
 }
 

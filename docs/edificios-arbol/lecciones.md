@@ -286,7 +286,8 @@ tercer archivo que solo se carga al entrar. Cámara de Cycles: rotación (90°, 
   desde la lámina RTS, con piezas grandes, se lee mejor con los mismos triángulos (`rts_edificios.py`).
 - La luz de la guerra es cálida y su rebote, marrón: un blanco de lámina se pinta más frío y claro (`0xEEF2FC`), y lo que mira
   hacia abajo, azulado, o sale beis y sucio (`rts_polo.py`).
-- Cristal sin transparencia: solo los paños que brillan y los marcos, con las plantas dentro a la vista; todo cerrado parece una piedra gris.
+- Cristal: en su propia malla (`<id>-vidrio`), con material sin luz, azulado y a 0,2 de opacidad; con luz y más opaco se ve gris. Marcos aparte, y plantas y una sala encendida detrás.
+- Comparar también el cenital desde la primera tanda: en la guerra se ve la copa antes que el alzado.
 - Lo que ha de tomar el color del bando va en su malla (`<id>-tela`) y `encaja` la pone con el molde del edificio, no con el suyo.
 - **La luz de la guerra es fuerte y aclara todo**: un color claro se va a blanco y un negro `0x1F1E28` sale gris morado.
   Los colores van más oscuros y saturados de lo que pide la lámina; el negro, casi cero (`0x050508`); el agua que brilla,

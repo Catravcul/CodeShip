@@ -391,14 +391,16 @@ export class Partida {
   }
 
   /** How many of that insignia, guardian or final boss it has, those on their way too. */
-  private cuantos(b: BandoGuerra, n: Nivel, jefe: number): number {
+  cuantos(b: BandoGuerra, n: Nivel, jefe: number): number {
     return this.unidades.filter((u) => u.bando === b.id && u.nivel === n && u.jefe === jefe && !u.heroe).length + b.colas.filter((c) => c.nivel === n && c.jefe === jefe).length;
   }
 
-  private jefeQueFalta(b: BandoGuerra, n: 3 | 4 | 5): number {
+  /** The one it has fewest of; of several, the first from `desde` on. */
+  jefeQueFalta(b: BandoGuerra, n: 3 | 4 | 5, desde = 0): number {
     const s = santuarioGuerra(b.santuario);
     const hay = ((n === 3 ? s?.insignias : n === 4 ? s && guardianesDe(s) : s?.jefes) ?? [0]).map((_, i) => this.cuantos(b, n, i));
-    return hay.indexOf(Math.min(...hay));
+    const menos = Math.min(...hay);
+    return hay.map((_, i) => (desde + i) % hay.length).find((i) => hay[i] === menos)!;
   }
 
   /** What the main building's next tier costs; none when it is at the top. */

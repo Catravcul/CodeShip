@@ -47,7 +47,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
-  const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b));
+  const rivales = partida.bandos.filter((b) => b !== mio).map((b) => new Rival(partida, b, Math.floor(Math.random() * 6)));
   const colores = bandos.map((b) => b.color);
   const propios = new Map(bandos.flatMap((b) => (b.heroe?.receta ? [[b.heroe.id, b.heroe.receta] as const] : [])));
   const vista = new GuerraVista(partida, colores, mio.id, bandos.map((b) => b.heroe?.cara), { todos: opciones.completos, propios });

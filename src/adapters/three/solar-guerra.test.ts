@@ -14,7 +14,7 @@ describe("los mini de los edificios del Polo", () => {
     const id = "polo-rts-cultivo";
     const mini = MINI_PROPIO[id]!;
     m.propio(0, 0, id, 100, 5, -40, 0.5);
-    m.propio(0, 1, "polo-servicios", 0, 0, 0, 1); // has none
+    m.propio(0, 1, "polo-produccion", 0, 0, 0, 1); // has none
     m.acaba();
     expect([m.mesh.count, m.estelas.count]).toEqual([1, 1]);
     const M = new THREE.Matrix4();

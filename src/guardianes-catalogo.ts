@@ -21,6 +21,7 @@ import { ESCENARIOS } from "@modules/levels/data/escenarios";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { CatastrofeVista, urlGigante } from "./adapters/three/catastrofe-guerra";
@@ -65,6 +66,8 @@ export interface Sujeto {
   /** The files it waits for, while `esperando`. */
   readonly archivos: readonly string[];
   readonly esperando: boolean;
+  /** A beast that can wear a work uniform (uniforme-bestia.ts): puts it on, or takes it off (undefined). */
+  viste?(uniforme: UniformeId | undefined): void;
   /** What it can do, if it is no person; `hace` starts one. */
   readonly acciones?: readonly { readonly id: string; readonly nombre: string }[];
   hace?(accion: string): void;
@@ -408,6 +411,7 @@ function bestia(cuerpo: CuerpoWendigo, alto: number): Sujeto {
     },
     acciones: [{ id: "de-pie", nombre: "De pie" }, { id: "andar", nombre: "Andar" }],
     hace: (a) => void (w.quieta = a !== "andar"),
+    viste: (u) => void w.viste(u),
     frame: (dt) => w.frame(dt),
   };
 }

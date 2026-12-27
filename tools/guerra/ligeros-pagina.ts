@@ -314,6 +314,9 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
   else if (BESTIAS_GUERRA[id]) {
     const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS_GUERRA[id]);
     await w.listo;
+    // As it stands in a war, not as its bones are made: a frame puts its legs folded and its arms hanging.
+    w.quieta = w.enTierra = true;
+    w.frame(0);
     root = w.root;
   }
   else {

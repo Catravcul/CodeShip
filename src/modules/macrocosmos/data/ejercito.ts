@@ -68,16 +68,16 @@ export interface NivelGuerrero {
   /** Their energy (what a friendly spell spends; at 0 they give up) and how long they rest before coming back (s). */
   readonly energia: number;
   readonly reposoS: number;
-  /** How many a side may have at once (undefined: only the population cap limits them). */
+  /** How many a side may have at once (undefined: only the population cap limits them): one of each insignia, guardian and Wendigo (domain/partida.ts `puedeUnirse`). */
   readonly tope?: number;
 }
 
 export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
   { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6 },
   { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 3 },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
   { nivel: 6, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
 ];
 
@@ -86,11 +86,11 @@ export const SIN_NIVEL: readonly { readonly id: string; readonly nombre: string;
   { id: "nevaeh", nombre: "Nevaeh, la Magnate", poder: Number.POSITIVE_INFINITY },
 ];
 
-/** The final bosses (level 5, called heroes before 2026-12-26): the first one costs only its population; the 2nd needs the main building at tier 2, the 3rd at tier 3. */
+/** The final bosses (level 5, called heroes before 2026-12-26): the first one costs only its population; the 2nd needs the main building at tier 2. Only one of each (Berón 2026-12-27 22:44), and a sanctuary has two. */
 export const HEROES = {
   primeroGratis: true,
-  gradoPorHeroe: [1, 2, 3] as readonly Grado[],
-  conocimientoPorHeroe: [0, 300, 900] as readonly number[],
+  gradoPorHeroe: [1, 2] as readonly Grado[],
+  conocimientoPorHeroe: [0, 300] as readonly number[],
   lista: [{ id: "wendigo", nombre: "El Wendigo", santuario: 1, altoM: 3, especie: "wendigo" }],
 } as const;
 

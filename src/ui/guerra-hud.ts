@@ -6,7 +6,7 @@ import { guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuar
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { formandose, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
+import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { enCampo, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
@@ -92,6 +92,8 @@ export interface MandoGuerra {
   formar(id: number, actividad: string): void;
   /** The hero leaves the training, and what was asked for after it. */
   sacarHeroe(): void;
+  /** Sends the hero to lend a hand in that building. */
+  ayudar(id: number): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
   despedir(): void;
@@ -212,7 +214,7 @@ export class GuerraHud {
     const gente = p.gente(b);
     this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
     const heroe = this.m.heroe && p.heroeDe(b);
-    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe)), this.pon("haciendo", haciendo(heroe));
+    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe)), this.pon("haciendo", haciendo(heroe)), this.el.querySelector<HTMLElement>(".gu-heroe button")!.style.setProperty("--k", avanceHeroe(heroe));
     // What was chosen may have gone.
     if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();
@@ -262,7 +264,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales.</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -287,9 +289,10 @@ export class GuerraHud {
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
-    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>`;
+    const ayuda = mio && this.m.heroe ? htmlAyuda(p, b, this.m.heroe, e.id) : "";
+    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>${ayuda}`;
     const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
-    html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>`;
+    html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>${ayuda}`;
     if (e.tipo === "principal" && !b.mejora) {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
@@ -470,6 +473,7 @@ export class GuerraHud {
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "heroe") m.alHeroe();
+    else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id);
     else if (d.a === "sacar") m.sacarHeroe();
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma);
     else if (d.a === "despedir") m.despedir();

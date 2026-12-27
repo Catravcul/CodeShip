@@ -92,6 +92,33 @@ describe("el héroe (Berón 2026-12-27)", () => {
     q.avanza(5);
     expect([u.heroe!.cola, u.heroe!.dentro, u.orden.tipo]).toEqual([[], undefined, "quieto"]);
   });
+  it("ayuda a construir y a reparar: más rápido con cada nivel, aprendiendo, y sigue con el siguiente", () => {
+    const tarda = (n: number) => {
+      const p = guerra();
+      const b = p.bandos[0]!;
+      const h = p.heroeDe(b)!;
+      const e = casa(p, "taller");
+      e.solidez = 100;
+      e.calma = 99;
+      Object.assign(b.recursos, { energia: 9999, biomasa: 9999, materiaTecnica: 9999, alimentos: 9999 });
+      if (n) Object.assign(h, { nivel: n, energia: p.lleno({ bando: 0, nivel: n as 1 }), x: e.x, z: e.z + 14 }), (h.heroe!.experiencia = HEROE.niveles[n - 1]!), p.mandar(b, [h.id], { id: e.id });
+      const de = h.heroe!.experiencia;
+      while (p.pideManos(e) && p.tiempo < 200) p.avanza(0.1);
+      return { s: p.tiempo, da: h.heroe!.experiencia - de, p, h };
+    };
+    const [sin, uno, seis] = [tarda(0), tarda(1), tarda(6)];
+    expect(sin.da).toBe(0);
+    expect(uno.s).toBeLessThan(sin.s * 0.75);
+    expect(seis.s).toBeLessThan(uno.s * 0.6);
+    expect(uno.da).toBeGreaterThan(2);
+    expect(seis.da).toBeGreaterThan(uno.da);
+    const { p, h } = uno;
+    const otro = casa(p, "principal");
+    otro.solidez -= 500;
+    h.orden = { tipo: "obrar", edificio: casa(p, "taller").id };
+    p.avanza(0.2);
+    expect(h.orden).toEqual({ tipo: "obrar", edificio: otro.id });
+  });
   it("mandado a otro sitio mientras se forma, sale y no gana nada; si el edificio cae, también sale", () => {
     const p = guerra();
     const b = p.bandos[0]!;

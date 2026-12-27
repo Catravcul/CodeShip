@@ -102,7 +102,11 @@ export class Rival {
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
     if (clase) return void p.formar(b, clase.e.id, clase.a.id);
-    if (p.tiempo < RIVAL.caza.desdeS || u.energia < p.lleno(u) * 0.8) return;
+    // With nothing to learn, it goes hunting; before the hunts begin, or tired from one, it lends a hand in the works near home.
+    const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
+    const [obra] = p.edificios.filter((e) => e.bando === b.id && p.pideManos(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
+    if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
+    if (!caza) return;
     const [presa] = p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energia(a) <= p.lleno(u) * 0.8)
       .sort((x, y) => (u.heroe!.duelos.get(x.especie) ?? 0) - (u.heroe!.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));

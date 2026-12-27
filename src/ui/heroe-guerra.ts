@@ -2,7 +2,7 @@ import { FORMACION, HEROE, actividad, formacionDe, humanoHeroe } from "@modules/
 import type { Receta } from "@modules/personajes/domain/receta";
 import { edificio } from "@modules/macrocosmos/data/ejercito";
 import { siguienteNivel } from "@modules/macrocosmos/domain/heroe";
-import type { BandoGuerra, Partida, UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { manosDe, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
 /**
  * THE HERO ON THE WAR'S SCREENS (docs/design/macrocosmos.md §7.3): whom one may choose (guerras.ts), and in the match their
@@ -28,13 +28,14 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
 /** What the hero is at when not on the field: the seconds left inside a building, or resting. */
 export const haciendo = (u: UnidadGuerra): string => (u.heroe!.dentro ? `${Math.ceil(u.heroe!.dentro.falta)} s` : u.descansa > 0 ? "💤" : "") + (u.heroe!.cola.length ? ` +${u.heroe!.cola.length}` : "");
 
-/** The hero's button: their face, their level and how far the next one is; what they are at goes apart (`haciendo`), so the button is not replaced each second. */
+/** The hero's button: their face, their level; what they are at and how far the next level is go apart (`haciendo`, `avanceHeroe`), so the button is not replaced each second. */
 export function htmlHeroe(o: OpcionHeroe, u: UnidadGuerra): string {
-  const h = u.heroe!;
-  const sig = siguienteNivel(h.experiencia);
-  const dice = `${o.nombre}, nivel ${u.nivel}${sig ? `, ${Math.ceil(sig.falta)} de experiencia para el siguiente` : ""}`;
-  return `<button data-a="heroe" aria-label="${esc(dice)}" style="--k:${(sig?.k ?? 1).toFixed(2)}">${o.cara ? `<img src="${esc(o.cara)}" alt="" />` : `<span>${esc(o.nombre.slice(0, 1))}</span>`}<b>${u.nivel}</b><small data-p="haciendo"></small></button>`;
+  const dice = `${o.nombre}, nivel ${u.nivel}`;
+  return `<button data-a="heroe" aria-label="${esc(dice)}">${o.cara ? `<img src="${esc(o.cara)}" alt="" />` : `<span>${esc(o.nombre.slice(0, 1))}</span>`}<b>${u.nivel}</b><small data-p="haciendo"></small></button>`;
 }
+
+/** How far along to the next level, 0 to 1: drawn round their button without replacing it (working, it grows all the time). */
+export const avanceHeroe = (u: UnidadGuerra): string => (siguienteNivel(u.heroe!.experiencia)?.k ?? 1).toFixed(2);
 
 /** What the hero has lived and lacks, in a line. */
 export function lineaHeroe(u: UnidadGuerra): string {
@@ -51,6 +52,16 @@ function porqueNo(m: string, grado: number): string {
 function htmlCola(p: Partida, h: NonNullable<UnidadGuerra["heroe"]>): string {
   const cola = h.cola.map((c, i) => `${i + 1}. ${esc(actividad(c.actividad)!.nombre)} (${esc(edificio(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "")?.nombre ?? "ya no está")})`);
   return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : ""}${h.dentro || cola.length ? `<div class="gu-fila"><button data-a="sacar">Dejar de formarse</button></div>` : ""}`;
+}
+
+/** To send them to lend a hand here, where there is something to put up or mend. */
+export function htmlAyuda(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: number): string {
+  const e = p.blanco(id)?.e;
+  const u = p.heroeDe(b);
+  if (!e || !u?.heroe || !p.pideManos(e)) return "";
+  if (u.orden.tipo === "obrar" && u.orden.edificio === id) return `<p class="gu-texto">✓ ${esc(o.nombre)} está echando una mano aquí</p>`;
+  const deja = u.heroe.dentro || u.heroe.cola.length || u.orden.tipo === "formarse";
+  return `<button class="gu-carta" data-a="ayudar"${u.descansa > 0 ? " disabled" : ""}><b>Que ayude ${esc(o.nombre)} <em>×${String(1 + manosDe(u) / 2).replace(".", ",")} de velocidad</em></b><small>Gana experiencia trabajando${deja ? " · deja su formación" : ""}</small>${u.descansa > 0 ? "<i>⊘ Descansa en casa</i>" : ""}</button>`;
 }
 
 /** What the hero may train at in this building, a card each; what they have done, in one line. */

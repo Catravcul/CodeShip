@@ -2,6 +2,7 @@ import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias
 import { catastrofeDe } from "./catastrofe";
 import { edificio, type Edificio } from "./ejercito";
 import type { Esfera } from "./hechizos";
+import { COMANDANTE } from "./mapa";
 import { actividad, type Actividad } from "./heroes";
 
 /**
@@ -9,6 +10,11 @@ import { actividad, type Actividad } from "./heroes";
  * catálogo de edificios»): the light model of each building that already exists in its scene (tools/guerra/ligeros.mjs;
  * the others are drawn by code), who its masters, insignias, guardian and final boss are. A new sanctuary is one entry.
  */
+/** What the commander of a key place carries per minute to each side with a building standing by it. */
+export interface TraeClave {
+  readonly agua: number;
+  readonly energia: number;
+}
 export interface SantuarioGuerra {
   readonly escenario: string;
   readonly nombre: string;
@@ -19,8 +25,9 @@ export interface SantuarioGuerra {
   /**
    * Its own colossal commander, where it is not BIO-001's of Water (`EDIFICIOS` «comandante»: the same cost and rules, but
    * for what it gives, `rinde`); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
+   * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
-  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number } };
+  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -150,6 +157,10 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       // Half BIO-001's water (60); the other 30 in energy, at what each costs to get from its own building: the Gestión
       // hídrica gives 40 of water for 200, the Huerto solar 60 of energy for 180 (and 2 of water). Ours; the test looks.
       rinde: { agua: 30, energia: 5, hasta: 10 },
+      // Berón 2026-12-27: «los comandantes-solares serían los puntos de construcción en el mapa de hielo pues es lo que
+      // provee del recurso que permite la vida». The same split, at the same prices: half the 30 of water a key place
+      // of BIO-001 brings, the other half in energy. Ours; the test looks.
+      clave: { agua: 15, energia: 25 },
     },
     maestros: ["oso-polar", "zorro-artico", "reno"],
     insignias: insigniasDe("polo-dragon"),
@@ -267,6 +278,8 @@ export function edificioDe(id: string, escenario: string): Edificio | undefined 
   const c = id === "comandante" ? santuarioGuerra(escenario)?.comandante : undefined;
   return e && c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : e;
 }
+/** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
+export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {
   const a = actividad(id);

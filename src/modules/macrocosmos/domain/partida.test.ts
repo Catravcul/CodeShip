@@ -3,8 +3,8 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES } from "../data/partida";
-import { santuarioGuerra } from "../data/santuarios-guerra";
-import { MARCAS, agua, ampliacion, aura, impacto, ingreso, reparacion } from "./ejercito";
+import { santuarioGuerra, traeClave } from "../data/santuarios-guerra";
+import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
 import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
@@ -345,6 +345,45 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0, 0]);
     // Nobody of the first levels carries one.
     for (const u of suya(p).filter((x) => x.nivel < 3)) expect(u.jefe).toBeUndefined();
+  });
+  it("un punto clave en tierra del Polo es del Comandante Solar: a quien construye a su lado le trae energía además de agua", () => {
+    const con = (...santuarios: string[]) => new Partida({ bandos: santuarios.map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });
+    const solar = traeClave("polo-dragon");
+    const deAgua = { agua: COMANDANTE.agua, energia: 0 };
+    const p = con("sabana", "polo-dragon");
+    const b = p.bandos[0]!;
+    rica(p);
+    const de = (santuario: string) => p.terreno.puntos.findIndex((q, k) => k > 0 && p.santuarioClave(q.x, q.z) === santuario);
+    const toma = (punto: number) => {
+      const q = p.terreno.puntos[punto]!;
+      p.niebla.despeja(b.id);
+      const sitio = p.libres(b).find((i) => i >= PRIMER_SOLAR_PUNTO + punto * COMANDANTE.solares)!;
+      expect(Math.hypot(p.solar(b, sitio).x - q.x, p.solar(b, sitio).z - q.z)).toBeCloseTo(COMANDANTE.solaresM);
+      expect(p.construir(b, "campos", sitio)).toEqual({ ok: true });
+      p.avanza(40);
+    };
+    expect(p.traen(b)).toEqual({ agua: 0, energia: 0 });
+    const antes = p.gana(b).energia;
+    // In its own land, of the Sabana: BIO-001's, water alone.
+    toma(de("sabana"));
+    expect(p.traen(b)).toEqual(deAgua);
+    // In the Pole's land: the Solar one's, for whoever holds it.
+    const sin = ingreso(p.comoBando(b), COMANDANTE.agua).energia;
+    toma(de("polo-dragon"));
+    expect(p.traen(b)).toEqual({ agua: COMANDANTE.agua + solar.agua, energia: solar.energia });
+    // (the water it brings makes the other producers yield more too)
+    expect(ingreso(p.comoBando(b), COMANDANTE.agua + solar.agua, solar.energia).energia - ingreso(p.comoBando(b), COMANDANTE.agua + solar.agua).energia).toBeCloseTo(solar.energia * manutencion(p.gente(b).usado));
+    expect(ingreso(p.comoBando(b), COMANDANTE.agua + solar.agua, solar.energia).energia).toBeGreaterThan(sin);
+    expect(p.gana(b).energia).toBeGreaterThan(antes);
+    // The same for both whoever goes first: two key places in each one's land, and the centre, nobody's, of Water.
+    for (const q of [p, con("polo-dragon", "sabana"), con("sabana", "polo-dragon", "sabana")]) {
+      const traen = q.terreno.puntos.map((k) => q.traeEn(k.x, k.z));
+      expect(traen[0]).toEqual(deAgua);
+      expect(traen.filter((x) => x.energia > 0)).toHaveLength(2);
+    }
+    // With the Pole alone, all of them are the Solar one's.
+    const polos = con("polo-dragon", "polo-dragon");
+    for (const k of polos.terreno.puntos) expect(polos.traeEn(k.x, k.z)).toEqual(solar);
   });
   it("los mini del Comandante Solar dan energía por cada edificio que rondan, solo con él en pie y hasta su alcance", () => {
     const p = new Partida({ bandos: ["polo-dragon", "sabana"].map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });

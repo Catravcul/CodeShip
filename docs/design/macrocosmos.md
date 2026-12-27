@@ -390,10 +390,20 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
+  **De quién es la tierra de cada punto** (`Terreno.ladoPunto`; *decisión nuestra*): el cercano a una base, de ese
+  bando; de los que quedan entre dos bases, uno para cada bando (su claro entero es de su tierra, `dueno`); el del
+  centro, de nadie. Así cada bando tiene dos en su tierra, juegue en el orden que juegue.
   En la tierra de un bando del Polo el punto clave es del Comandante Solar ([comandante-solar.md](comandante-solar.md)):
   no hay figura en el centro, sino sus **krill arcoíris volando en círculos sobre el área de construcción** (Berón
   2026-12-27; dos corros, uno sobre los solares y otro dentro, `KRILL_CLAVE` de `guerra-vista.ts`), desde que se ha
-  visto el sitio. El centro sigue sin pisarse (su mar), para que el mapa sea igual para todos.
+  visto el sitio. El centro sigue sin pisarse (su mar), para que el mapa sea igual para todos. **Da energía** («los
+  comandantes-solares serían los puntos de construcción en el mapa de hielo pues es lo que provee del recurso que
+  permite la vida», Berón 2026-12-27): 15 de agua y 25 de energía por minuto a quien tenga un edificio a su lado, sea
+  del santuario que sea (`clave` del comandante, `traeClave`, `Partida.traen`; en la partida, por su ritmo, 125 de
+  energía, que es lo que dicen el aviso y la ayuda). El del centro es Solar solo si todos los bandos son del Polo; si
+  no, del Agua (`Partida.santuarioClave`). *Números nuestros*: la mitad del agua de
+  un punto de BIO-001 y la otra mitad en energía, al mismo precio que en el colosal; así el Polo no se queda sin agua
+  ni saca ventaja. Esa energía no depende del agua; sí de la manutención y de las investigaciones de energía.
 - **Niebla de guerra**: negro lo que no se ha visto; en gris lo visto que ya no se ve, con los edificios rivales como
   estaban la última vez; en color lo que ven los propios (44 m cada uno, el explorador 70, el principal 96). Vale para
   el campo, el mapa redondo, los hechizos y lo que se puede tocar. Se despeja al acabar la guerra.

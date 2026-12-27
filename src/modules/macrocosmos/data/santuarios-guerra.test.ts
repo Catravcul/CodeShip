@@ -3,7 +3,8 @@ import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
 import { MAESTROS_GUERRA } from "./maestros-guerra";
-import { SANTUARIOS_GUERRA, actividadDe, conJefes, edificioDe } from "./santuarios-guerra";
+import { COMANDANTE } from "./mapa";
+import { SANTUARIOS_GUERRA, actividadDe, conJefes, edificioDe, traeClave } from "./santuarios-guerra";
 
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
@@ -48,6 +49,12 @@ describe("lo que cada santuario lleva a la guerra", () => {
     const porEnergia = (precio("invernadero") - huerto.agua! * porAgua) / huerto.produce!.energia!;
     const r = SANTUARIOS_GUERRA.find((s) => s.escenario === "polo-dragon")!.comandante!.rinde;
     expect((r.agua * porAgua + r.energia * r.hasta * porEnergia) / (agua.agua! * porAgua)).toBeCloseTo(1, 1);
+    // Its key places too: half the water BIO-001's bring, the other half in energy, and never dry.
+    const c = traeClave("polo-dragon");
+    expect(traeClave("sabana")).toEqual({ agua: COMANDANTE.agua, energia: 0 });
+    expect(c.agua).toBeGreaterThan(0);
+    expect(c.energia).toBeGreaterThan(0);
+    expect((c.agua * porAgua + c.energia * porEnergia) / (COMANDANTE.agua * porAgua)).toBeCloseTo(1, 1);
     expect(edificioDe("comandante", "sabana")).toBe(agua);
     expect(edificioDe("biblioteca", "polo-dragon")).toBe(edificio("biblioteca"));
     // Drawn by code: it names no light model.

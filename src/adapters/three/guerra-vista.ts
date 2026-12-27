@@ -77,7 +77,7 @@ const Y = new THREE.Vector3(0, 1, 0);
  * inside, the other way, above what is built there (m; ours).
  */
 const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 27 }, dentro: { n: 5, r: 15, y: 19 } } as const;
-export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.bandos[p.terreno.dueno(x, z)]!.santuario)?.comandante;
+export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.santuarioClave(x, z) ?? "")?.comandante;
 
 /** An instanced mesh filled anew each frame. */
 class Tanda {

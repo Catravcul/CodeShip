@@ -17,7 +17,7 @@ Para ver una rama antes de fusionarla, en una terminal: `web-local.cmd claude/mi
 - Una copia aparte de la carpeta donde trabajan los chats, sin rama:
   `git worktree add --detach ../CodeShip-local origin/integracion`.
 
-El lanzador ([scripts/web-local.mjs](../scripts/web-local.mjs)) solo actualiza una copia sin rama y sin cambios. En
+El lanzador ([scripts/web-local.mjs](../scripts/web-local.mjs)) solo actualiza una copia sin rama y sin cambios ni commits por subir. En
 cualquier otra carpeta abre lo que haya, para no pisar el trabajo de nadie. Tampoco pasa a una rama anterior al
 lanzador (sin `web-local.cmd`): primero hay que traerle `integracion`.
 

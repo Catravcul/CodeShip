@@ -2,7 +2,7 @@
  * Brings this copy up to date and serves the game at http://localhost:5173 (docs/web-local.md).
  *   node scripts/web-local.mjs            the latest `integracion`
  *   node scripts/web-local.mjs <branch>   a branch before it is merged
- * It only moves the copy when nobody works in it (no branch checked out, no changes); otherwise it serves it as it is.
+ * It only moves the copy when nobody works in it (no branch checked out, no changes, no unpushed commits); otherwise it serves it as it is.
  */
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -14,8 +14,9 @@ const branch = process.argv[2] ?? "integracion";
 const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 function update() {
-  if (git("branch", "--show-current") || git("status", "--porcelain")) {
-    console.log("Esta carpeta tiene una rama o cambios sin guardar: la abro tal como está, sin actualizar.");
+  const unpushed = git("rev-list", "-n", "1", "HEAD", "--not", "--remotes");
+  if (git("branch", "--show-current") || git("status", "--porcelain") || unpushed) {
+    console.log("Esta carpeta tiene una rama o cambios sin subir: la abro tal como está, sin actualizar.");
     return;
   }
   try {

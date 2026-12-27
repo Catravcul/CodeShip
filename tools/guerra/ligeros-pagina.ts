@@ -318,6 +318,9 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
   else if (BESTIAS[id]) {
     const w = new Wendigo(1, undefined, undefined, undefined, BESTIAS[id]);
     await w.listo;
+    // As it stands in a war, not as its bones are made: a frame puts its legs folded and its arms hanging.
+    w.quieta = w.enTierra = true;
+    w.frame(0);
     root = w.root;
   }
   // The savanna's final bosses, freed (Berón's plates «Sabana hombre libre» and «Sabana mujer libre»): their sculpted bodies as they stand.

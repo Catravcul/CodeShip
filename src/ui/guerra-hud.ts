@@ -119,8 +119,8 @@ export class GuerraHud {
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
   private oficio: Profesion = "guerrero";
-  /** Which of the six insignias the colossal's sheet offers now. */
-  private insignia = 0;
+  /** The insignia chosen on the colossal's sheet; none chosen, it offers one it has fewest of, so that all six come out. */
+  private insignia: number | undefined;
   private abierta = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
@@ -326,10 +326,11 @@ export class GuerraHud {
         if (v.nivel === 5) return s.jefes!.map((j, i) => carta(5, "guerrero", j.nombre, i)).join("");
         if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, "guerrero", g.nombre, i)).join("");
         if (v.nivel === 3) {
-          // Six: one is chosen, and its card says what was done to it.
-          const i = s.insignias[this.insignia] ? this.insignia : 0;
+          // Six, all in sight, each with how many there are: one is chosen, and its card says what was done to it.
+          const i = this.insignia ?? p.jefeQueFalta(b, 3);
+          const hay = s.insignias.map((_, k) => p.cuantos(b, 3, k));
           const q = s.insignias[i]!;
-          return `<div class="gu-oficios" role="group" aria-label="Qué insignia nace">${s.insignias.map((x, k) => `<button data-insignia="${k}" aria-pressed="${k === i}">${esc(x.nombre.replace(/^(El|La) /, "").replace(/^./, (l) => l.toUpperCase()))}</button>`).join("")}</div><p class="gu-texto">${esc(`${q.nombre}: ${q.explotada}.`)}</p>${carta(3, "guerrero", q.nombre, i)}`;
+          return `<div class="gu-insignias" role="group" aria-label="Qué insignia nace">${s.insignias.map((x, k) => `<button data-insignia="${k}" aria-pressed="${k === i}">${esc(x.nombre.replace(/^(El|La) /, "").replace(/^./, (l) => l.toUpperCase()))}${hay[k] ? ` <b>${hay[k]}</b>` : ""}</button>`).join("")}</div><p class="gu-texto">${esc(`${q.nombre}: ${q.explotada}.`)}</p>${carta(3, "guerrero", q.nombre, i)}`;
         }
         const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
         return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, nombreMaestro(o))}`;

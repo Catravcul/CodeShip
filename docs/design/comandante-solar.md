@@ -47,7 +47,7 @@ medidas, nuestras.
   en círculos sobre el área de construcción (`MinisGuerra.corro`; macrocosmos.md §7.1). Esos puntos traen 15 de agua y
   25 de energía por minuto (`clave`), en vez de los 30 de agua de un punto de BIO-001: el mismo reparto que el colosal.
 - Con el Comandante Solar en pie, un mini da vueltas a cada edificio al que da energía.
-- Los centros de ciencias, cultivo y convivencia llevan además su propio mini sobre la corona, con su aurora, como en sus láminas
+- El edificio maestro, las residencias y los centros de ciencias, cultivo y convivencia llevan además su propio mini sobre la corona, con su aurora, como en sus láminas
   (`MINI_PROPIO`). Es solo aspecto: la energía sigue siendo la del colosal (`rinde`).
 
 ## Pruebas

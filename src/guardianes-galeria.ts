@@ -88,6 +88,7 @@ function cambiar(m: ModoCatalogo): void {
 function poner(): void {
   if (sujeto) {
     sitio.remove(sujeto.root);
+    sujeto.espiritus?.dispose();
     if (!sujeto.cambia) sujeto.dispose?.();
   }
   espera = undefined;
@@ -99,6 +100,7 @@ function poner(): void {
   sitio.position.set(0, 0, 0);
   sitio.rotation.y = 0;
   sitio.add(s.root);
+  if (s.espiritus) sitio.add(s.espiritus.root);
   mandos.lleva(s.persona);
   if (!s.acciones?.some((a) => a.id === accion)) accion = s.acciones?.[0]?.id ?? "";
   s.hace?.(accion);
@@ -184,6 +186,7 @@ estudio.arranca((dt) => {
   if (s.persona) mandos.frame(dt, sitio);
   // Held still by the live checks, nobody moves.
   else if (mandos.pausa === null) s.frame(dt);
+  if (mandos.pausa === null) s.espiritus?.frame(dt);
   vigilarCarga(s);
   const { mira } = estudio;
   mira.x += (sitio.position.x - mira.x) * 0.08;

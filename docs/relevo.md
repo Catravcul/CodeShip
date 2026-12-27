@@ -74,10 +74,13 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Después (03:30):** Berón pidió la columna de hueso y la cola en la forma humana de ella (`espinazo` en
   `lamina_wendigo_ella.py`) y las formas liberadas del Polo en el catálogo de humanos (`PersonaCatalogo.bestia`); todos
   los jefes se llaman «Wendigo» de momento (el nombre de los de la Sabana lo cambia su hilo).
+- **Después (15:40):** Berón: la liberada de él es la referencia de cómo debe verse una liberada (más animal) y a
+  ella hay que darle su figura. Hecho: `CUERPO_ELLA` = `CUERPO_EL` con su modelo, `wendigo_liberada.py` sin postura
+  propia y con cola; su ligero de la guerra, rehecho. La de él no se toca: es la referencia de los hilos de la Sabana
+  y del aire.
 - **Pendiente** (lo más visible primero):
   1. Ella liberada, novena vuelta de la bestia (hechas ocho: la 5, falda abierta y colmillos; la 6, grebas y corpiño;
-     la 7, cráneo mayor y astas menos abiertas; la 8, el pie vestido): plumas entre las tiras de la falda y de los antebrazos; no tiene
-     postura al andar (siempre `quieta`).
+     la 7, cráneo mayor y astas menos abiertas; la 8, el pie vestido): plumas entre las tiras de la falda y de los antebrazos.
   2. Él liberado: placas menos y más lisas que las de su lámina; runas azules; el modelo ligero de las guerras.
   3. Ella humana: proporciones (el esqueleto manda); piernas a la vista entre las tiras por detrás.
   4. Él humano: placas de la cadera más grandes; la falda cuelga solo de la cadera.

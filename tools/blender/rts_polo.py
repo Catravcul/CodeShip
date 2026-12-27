@@ -4,8 +4,8 @@ the training, science, growing and living-together centres, floating towers roun
     python3 tools/blender/rts_edificios.py polo-rts-entrenamiento polo-rts-ciencias polo-rts-cultivo polo-rts-convivencia
 
 Everything here is measured in the plate's own pixels (front view, y from the waterline up), and `Polo.acaba` brings it to
-metres (`METRO`). The cloth of the banners goes in a mesh of its own (`tela`): in the war it takes its side's colour,
-as the plates' «Banderas de identidad RTS» ask.
+metres (`METRO`). Two things go in meshes of their own: the cloth of the banners (`tela`), that in the war takes its side's
+colour, as the plates' «Banderas de identidad RTS» ask, and the glass (`vidrio`), that lets what is inside be seen.
 """
 import math
 
@@ -36,12 +36,13 @@ class Polo(Malla):
     def __init__(self, semilla):
         super().__init__(semilla)
         self.tela = Malla(semilla)
+        self.vidrio = Malla(semilla)
 
     def cocida(self, rayos=40, lejos=0.3, fuerza=0.4):
         return super().cocida(rayos, lejos, fuerza)
 
     def acaba(self):
-        for m in (self, self.tela):
+        for m in (self, self.tela, self.vidrio):
             m.v = [v * METRO for v in m.v]
         return self
 
@@ -61,8 +62,8 @@ class Polo(Malla):
         self.malla([r(1, y0 + (y1 - y0) * 0.42), r(mete, y0)], np.array([lin(canto), mezcla(abajo, 0xC4D4FF, 0.5)]))
         self.pon([c + UP * y0, *r(mete, y0)], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], mezcla(abajo, 0xB4C8FF, 0.5))
 
-    def faja(self, borde, k, y0, y1, tonos, sombra=0.6, postes=None, ancho=0.7, parte=1, abre=None):
-        """An upright band along an outline (`k`: how far in), pane by pane in turns of `tonos`, and its posts."""
+    def faja(self, borde, k, y0, y1, tonos, sombra=0.6, postes=None, ancho=0.7, parte=1, abre=None, vidrio=False):
+        """An upright band along an outline (`k`: how far in), pane by pane in turns of `tonos` (`vidrio`: of glass), and its posts."""
         P = np.array([(x, 0, z) for x, z in borde])
         c = P.mean(0)
         P = c + (P - c) * k
@@ -78,7 +79,7 @@ class Polo(Malla):
                 t = tonos[q % len(tonos)]
                 q += 1
                 lo, hi = t if isinstance(t, tuple) else (t, t)
-                self.pon([u + UP * y0, w + UP * y0, w + UP * y1, u + UP * y1], [(0, 1, 2), (0, 2, 3)], np.array([lin(lo), lin(lo), lin(hi), lin(hi)]), sombra)
+                (self.vidrio if vidrio else self).pon([u + UP * y0, w + UP * y0, w + UP * y1, u + UP * y1], [(0, 1, 2), (0, 2, 3)], np.array([lin(lo), lin(lo), lin(hi), lin(hi)]), sombra)
                 if postes is not None:
                     t_ = uni(w - u) * ancho
                     o = uni(np.cross(w - u, UP)) * (0.5 if np.cross(w - u, UP) @ (u - c) > 0 else -0.5)
@@ -102,7 +103,7 @@ class Polo(Malla):
 
     # ── Water, ribs and brackets ──────────────────────────────────────────────────────────────────────────────────
     def columna(self, perfil, n=28, frente=44):
-        """The column of sea: water in front and behind (±`frente`°), dark glass at its sides. `perfil`: [(radius, height)…]."""
+        """The column of sea, brightest in front and behind (±`frente`°). `perfil`: [(radius, height)…]."""
         filas, col = [], []
         y0, y1 = perfil[0][1], perfil[-1][1]
         P = curva([V(r, y, 0) for r, y in perfil], 18)
@@ -116,7 +117,7 @@ class Polo(Malla):
                 if d <= frente + 0.01:
                     f.append(mezcla(mezcla(0x3CE2F8, AGUA, min(1, d / frente * 1.3)), AGUA2, 0.75 * math.sin(math.pi * min(1, t * 1.15)) ** 2))
                 else:
-                    f.append(mezcla(0x18A8D4, 0x0E6CA4, 0.4 + 0.4 * math.sin(math.pi * t)))
+                    f.append(mezcla(mezcla(0x2CCDEA, AGUA, abs(d - 90) / 45), AGUA2, 0.75 * math.sin(math.pi * min(1, t * 1.15)) ** 2))
             col.append(f)
         self.malla(filas, np.array(col), 0.25)
         R = lambda y: float(np.interp(y, P[:, 1], P[:, 0]))
@@ -239,7 +240,7 @@ class Polo(Malla):
             for q in (y0, y1 - 3):
                 self.torno(p[0], p[2], [(r, q, OSCURO), (r, q + 3, CLARO), (0.01, q + 3, CLARO)], GRIS, 8)
 
-    def invernadero(self, c, a, largo, ancho, alto, dentro=HOJA, arcos=5, marco=0xE4EFF8, cama=0xC8892E, luz=None):
+    def invernadero(self, c, a, largo, ancho, alto, dentro=HOJA, arcos=5, marco=0xE4EFF8, cama=0xC8892E, luz=None, cuarto=False):
         """A long glass house: what grows inside shows through its lower panes, the sky on its upper ones; its arches across and its ridge."""
         d, l = dirs(a)
         c = V(*c)
@@ -252,9 +253,16 @@ class Polo(Malla):
 
         # the bed, and what grows on it, seen through the glass
         self.cara([P(j, 0, 0.97) + UP * 1.5 for j in range(n)], mezcla(dentro[1], 0x1E4A14, 0.4), 0.6)
-        q = max(6, round(largo * ancho / 95))
+        if cuarto:  # a lit room in its middle, with its door and its lamp; the plants, round it
+            for k, h0, h1, t in ((1.0, 0.0, 0.3, 0xFFB83A), (1.0, 0.3, 0.56, 0xFFD878)):
+                self.caja(c + UP * (1.5 + alto * h0), (ancho * 0.8, alto * (h1 - h0), largo * 0.95), t, rad(a), 0.0)
+            for s in (-1, 1):
+                for t in (-0.3, 0.22):
+                    p = c + l * s * (ancho * 0.405) + d * t * largo + UP * 2
+                    self.cara([p - d * 3, p + d * 3, p + d * 3 + UP * alto * 0.46, p - d * 3 + UP * alto * 0.46], 0xB07A34 if t > 0 else 0xFFF6D8, 0.0)
+        q = max(6, round(largo * ancho / (190 if cuarto else 95)))
         for i in range(q):
-            a_, r_ = i * 2.39996 + 0.4, math.sqrt((i + 0.5) / q) * 0.84
+            a_, r_ = i * 2.39996 + 0.4, 0.8 if cuarto else math.sqrt((i + 0.5) / q) * 0.84
             o = c + d * math.cos(a_) * largo * r_ + l * math.sin(a_) * ancho * r_
             h = alto * (0.62 - 0.36 * r_ * r_)
             t = dentro[i % len(dentro)]
@@ -262,13 +270,13 @@ class Polo(Malla):
             self.roseta(o + UP * h * 0.8, UP + (o - c) / largo * 0.6, alto * 0.27, [mezcla(t, 0xE8F27A, 0.18)], 5)
         if luz:
             for i in range(6):
-                self.caja(c + d * ((i % 3) - 1) * largo * 0.42 + l * (0.42 if i > 2 else -0.42) * ancho, (alto * 0.3, alto * (0.34 + 0.12 * (i % 2)), alto * 0.26), dentro[i % len(dentro)], a, 0.3)
-        # its panes: only those that shine (glass is what one sees through)
+                self.caja(c + d * ((i % 3) - 1) * largo * 0.42 + l * (0.42 if i > 2 else -0.42) * ancho, (alto * 0.3, alto * (0.34 + 0.12 * (i % 2)), alto * 0.26), dentro[i % len(dentro)], rad(a), 0.3)
+        # its panes, and again those that shine
         for k in range(m):
             for j in range(n):
-                if (k == m - 1 and j % 2) or j in (1, 2, 8) or (k > 2 and j in (0, 5, 9, 12)):
-                    v = [P(j, k), P(j + 1, k), P(j + 1, k + 1), P(j, k + 1)]
-                    self.pon(v, [(0, 1, 2), (0, 2, 3)] if k < m - 1 else [(0, 1, 2)], mezcla(0x8CCBF4, 0xF2FBFF, 0.15 + 0.12 * k), 0.0)
+                for o in (1.0, 1.012) if j in (1, 2, 8) or (k > 2 and j in (5, 9, 12)) else (1.0,):
+                    v = [P(j, k, o), P(j + 1, k, o), P(j + 1, k + 1, o), P(j, k + 1, o)]
+                    self.vidrio.pon(v, [(0, 1, 2), (0, 2, 3)] if k < m - 1 else [(0, 1, 2)], 0xF4FBFF if o > 1 else mezcla(0x6CBCF4, 0xBCE4FF, 0.2 * k), 0.0)
         w = 0.9
         for i in range(arcos):  # the arches, across
             t = (i + 0.5) / arcos * 2 - 1
@@ -280,6 +288,39 @@ class Polo(Malla):
             self.malla([[p - UP * 0.6 for p in f], [p + UP * 0.6 for p in f]], marco, 0.2)
         f = [P(j, 0, 1.03) for j in range(n)]
         self.malla([[p - UP * 1 for p in f], [p + UP * 4 for p in f]], np.array([lin(cama), mezcla(cama, 0xFFE09A, 0.5)]), 0.6)
+
+    def bestia(self, p, a, alto, c=0x1E222C, cuernos=True):
+        """A reindeer (or a wolf, without antlers), dark against the light, seen from both sides."""
+        d, _ = dirs(a)
+        p = V(*p)
+        q = lambda x, y: p + d * x * alto + UP * y * alto
+        self.cara([q(-0.36, 0.5), q(-0.3, 0.36), q(0.2, 0.34), q(0.3, 0.46), q(0.24, 0.6), q(-0.3, 0.6)], c, 0.1)
+        for x in (-0.31, -0.2, 0.14, 0.24):
+            self.cara([q(x - 0.035, 0.42), q(x + 0.035, 0.42), q(x + 0.02, 0), q(x - 0.02, 0)], c, 0.1)
+        self.cara([q(0.14, 0.56), q(0.3, 0.46), q(0.42, 0.74), q(0.32, 0.78)], c, 0.1)
+        self.cara([q(0.3, 0.8), q(0.34, 0.7), q(0.56, 0.68), q(0.56, 0.73), q(0.42, 0.82)], c, 0.1)
+        if cuernos:
+            for s in (-1, 1):
+                for ps in (((0.36, 0.8), (0.3 + s * 0.1, 0.96), (0.36 + s * 0.12, 1.12)), ((0.31 + s * 0.09, 0.94), (0.4 + s * 0.12, 1.0))):
+                    for (x0, y0), (x1, y1) in zip(ps, ps[1:]):
+                        self.cara([q(x0 - 0.016, y0), q(x0 + 0.016, y0), q(x1 + 0.012, y1), q(x1 - 0.012, y1)], c, 0.1)
+
+    def sombrilla(self, p, r=17, alto=27):
+        self.tubo([p, p + UP * alto], [1.0], 0x8A6A3A, 4, 1)
+        self.torno(p[0], p[2], [(r, p[1] + alto - 5, 0xD9A24A), (r * 0.47, p[1] + alto + 1, 0xF6E2B0), (0.01, p[1] + alto + 5, 0xFFF2CC)], 0xF0D9A0, 8, 0.4)
+
+    def escudo(self, p, a, medio, alto, signo):
+        """A shield on the tower, its top at `p`: golden rim, the field (cloth: its side's colour) and its sign."""
+        d, l = dirs(a)
+        p = V(*p)
+        q = lambda x, y, o=0.0: p + l * x * medio + UP * -y * alto + d * (o - 2.2 * x * x)
+        lado = [(0.5, 0.075), (1.0, 0.13), (0.97, 0.45), (0.8, 0.68), (0.45, 0.86)]
+        B = [(0.0, 0.0), *lado, (0.0, 1.0), *[(-x, y) for x, y in reversed(lado)]]
+        e = lambda k: [(x * k, 0.47 + (y - 0.47) * k) for x, y in B]
+        n = len(B)
+        self.malla([[q(x, y, -3) for x, y in B], [q(x, y, 1.5) for x, y in B], [q(x, y, 2.4) for x, y in e(0.93)], [q(x, y, 1.2) for x, y in e(0.85)]], np.array([lin(0xB07C18), lin(0xF2B82A), lin(0xFFE070), lin(0xE0A020)]), 0.4)
+        self.tela.pon([q(0, 0.47, 1.4), *[q(x, y, 1.2) for x, y in e(0.86)]], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], 0xFFFFFF, 0.2)
+        signo(lambda x, y, o=0.0: q(x * 0.8, y / alto, 2.0 + o), medio * 0.8, alto)
 
     # ── Energy ────────────────────────────────────────────────────────────────────────────────────────────────────
     def placa(self, c, u, w, largo, ancho, nu=4, nw=2, marco=0xE9E6DD, redondo=0.0, doble=False):
@@ -410,17 +451,15 @@ class Polo(Malla):
                 self.malla(f, c if e > 1 else np.array([lin(0xF0A020), lin(0xFFD86A), lin(0xFFC23E)]), 0.7 if e > 1 else 0.0, False)
 
     def cupulon(self, y, r, alto, dentro, nervios, w=2.4, oro=0xE6B13A, m=6, n=24, fila=2):
-        """The crown's dome: panes with their glints, what is inside showing low, its fine frame and its golden ribs at `nervios`°."""
+        """The crown's dome: its panes, what is inside, its fine frame and its golden ribs at `nervios`°."""
         P = lambda a, k, s=1.0: V(math.sin(a) * math.cos(k) * r * s, y + math.sin(k) * alto * s, math.cos(a) * math.cos(k) * r * s)
         for i in range(m):
             k0, k1 = i / m * math.pi / 2, (i + 1) / m * math.pi / 2
             for j in range(n):
                 a0, a1 = j / n * TAU, (j + 1) / n * TAU
-                if not ((i == m - 1 and j % 4 < 2) or j % 12 in (2, 3) or (i > 2 and j % 6 == 5) or (i > 3 and j % 3 == 0) or (i > 1 and j % 8 == 6)):
-                    continue
-                c = mezcla(0x8CCBF4, 0xF2FBFF, 0.15 + 0.7 * i / m * (0.6 + 0.4 * (j % 2)))
-                v = [P(a0, k0), P(a1, k0), P(a1, k1), P(a0, k1)]
-                self.pon(v, [(0, 1, 2), (0, 2, 3)] if i < m - 1 else [(0, 1, 2)], c, 0.0)
+                for o in (1.0, 1.008) if j % 12 in (2, 3) or (i > 2 and j % 6 == 5) else (1.0,):  # (twice where it shines)
+                    v = [P(a0, k0, o), P(a1, k0, o), P(a1, k1, o), P(a0, k1, o)]
+                    self.vidrio.pon(v, [(0, 1, 2), (0, 2, 3)] if i < m - 1 else [(0, 1, 2)], 0xF4FBFF if o > 1 else mezcla(0x6CBCF4, 0xBCE4FF, i / m), 0.0)
         if dentro:  # the garden inside, round the open water
             q = 26
             for i in range(q):
@@ -474,10 +513,10 @@ def torre(M, pie, alto, cuello=27, base=30, cima=33, luces=(), belugas=(), oro_f
             # its golden bough, that opens under the crown
             M.costilla(z + s * 37, [(cuello + 1, pie + h * 0.62), (cuello + 2, pie + h * 0.8), (cuello + 9, pie + h * 0.93), (cima + 22, alto - 1)], (2.4, 4, 5, 8), 4, 0xE0A63C, 2.4, 9)
             M.costilla(z + s * 40, [(base + 12, pie), (base + 1, pie + h * 0.12), (cuello - 1, pie + h * 0.35), (cuello - 1, pie + h * 0.62)], (2.2, 1.8), 3, 0xD9A84A, 1.4, 9)
-            # the outer ones, wide at the foot
-            M.costilla(z + s * 66, [(base + 58, pie), (base + 24, pie + h * 0.07), (cuello + 7, pie + h * 0.24), (cuello + 1, pie + h * 0.4), (cuello + 1, pie + h * 0.8), (cima + 18, alto)], (15, 11, 9, 8, 8, 10), 5, 0xDCE2F0, 0, 16)
-    for s in (-1, 1):
-        M.costilla(s * 90, [(base + 70, pie), (base + 30, pie + h * 0.07), (cuello + 9, pie + h * 0.22), (cuello + 1, pie + h * 0.4), (cuello + 1, pie + h * 0.8), (cima + 18, alto)], (17, 12, 9, 9, 9, 10), 5, CLARO, 2.0, 16)
+    M.luces(R, luces, pie + 2, alto - 6, 12, 0.7, (-104, 104))
+    M.burbujas(R, pie + 4, alto - 10, 20, 14, (-104, 104))
+    for s in (-1, 1):  # the outer ones, wide at the foot, a little to the front: beside them the water is seen from the sides
+        M.costilla(s * 76, [(base + 70, pie), (base + 30, pie + h * 0.07), (cuello + 9, pie + h * 0.22), (cuello + 1, pie + h * 0.4), (cuello + 1, pie + h * 0.8), (cima + 18, alto)], (17, 12, 9, 9, 9, 10), 5, CLARO, 2.0, 16)
     return R
 
 
@@ -489,7 +528,7 @@ def terraza(M, a, y, reach, w, grueso=7, baja=46, dentro=26, cama=True, madera=(
     detras = lambda p: p @ d < 34
     if cama:
         M.faja(b, 0.97, y, y + alto, [(m, mezcla(m, 0xFFE9B0, 0.4)) for m in madera], 0.0, 0xB99A60, 0.35, 9, detras)
-        M.losa(petalo(a, r0, reach - 1.5, w * 0.97, 11, punta), y + alto - 1.6, y + alto, 0x6D7A3A, CLARO, GRIS, 1)
+        M.losa(petalo(a, r0, reach - 1.5, w * 0.97, 11, punta), y + alto - 1.6, y + alto, 0x86A848, CLARO, GRIS, 1)
     M.barra(b, 0.985, y + (alto if cama else 0), 6, 0x6B7480, detras)
     M.mensula(a, y - grueso + 1, reach * 0.8, w * 0.8, dentro, baja, luz=luz)
     for i in range(vides):
@@ -512,6 +551,50 @@ def viga(M, a, y, r0, r1, w, c=0xF2B63C):
     M.caja(d * (r0 + r1) / 2 + UP * (y - 6), (w, 6, r1 - r0), CLARO, rad(a), 0.4)
     M.cinta([d * r0 + UP * (y + 0.5), d * (r1 - 3) + UP * (y + 0.5)], w * 0.5, c, UP, 1, 0.0)
     M.cara([d * (r1 + 0.4) + l * s * w * 0.28 + UP * (y - 3 + h) for s, h in ((-1, -1.6), (1, -1.6), (1, 1.6), (-1, 1.6))], c, 0.0)
+
+
+def hoja_grande(M, ps, N, ancho, verde_=0.55, enves=False):
+    """A great leaf along `ps`, open to `N`: white blade behind, its golden rim, green within (`verde_`: how much of it) and, with
+    `enves`, on its back too."""
+    P = curva(ps, 12)
+    T = np.gradient(P, axis=0)
+    N = uni(N)
+    filas, verde, nervio, atras = [], [], [], []
+    for i, (p, t) in enumerate(zip(P, T)):
+        k = i / 12
+        w = ancho * max(0.0, math.sin(math.pi * (0.1 + 0.9 * k) ** 0.92)) ** 0.8 + 2.4 * (1 - k)
+        l = uni(np.cross(uni(t), N))
+        nn = uni(np.cross(l, uni(t)))
+        nn = nn if nn @ N > 0 else -nn
+        filas.append([p - l * w + nn * w * 0.3, p - l * w * 0.94 + nn * w * 0.2, p - l * w * 0.5 - nn * w * 0.24, p - nn * w * 0.36, p + l * w * 0.5 - nn * w * 0.24, p + l * w * 0.94 + nn * w * 0.2, p + l * w + nn * w * 0.3])
+        verde.append([p - l * w * verde_ + nn * w * 0.12, p - nn * w * 0.12, p + l * w * verde_ + nn * w * 0.12])
+        atras.append([p + l * w * x - nn * (w * h + 0.9) for x, h in ((-0.72, 0.02), (-0.5, 0.24), (0, 0.36), (0.5, 0.24), (0.72, 0.02))])
+        nervio.append([p - l * 0.9 + nn * (1.2 - w * 0.1), p + l * 0.9 + nn * (1.2 - w * 0.1)])
+    M.malla(filas, np.array([[lin(0xF0C860), lin(0xFAFBFF), lin(0xE8ECF4), lin(0xFAFBFF), lin(0xE8ECF4), lin(0xFAFBFF), lin(0xF0C860)]] * 13), 0.3, False)
+    M.malla(verde, np.array([[mezcla(0x8CDC34, 0xCDF45A, k / 12), mezcla(0x5CB82A, 0xA2E03A, k / 12), mezcla(0x8CDC34, 0xCDF45A, k / 12)] for k in range(13)]), 0.2, False)
+    M.malla(nervio, 0xD8F07A, 0.1, False)
+    if enves:
+        M.malla(atras, np.array([[lin(0x9AE03A), lin(0x74C82E), lin(0xC4EE58), lin(0x74C82E), lin(0x9AE03A)]] * 13), 0.2, False)
+
+
+def hoja_llana(M, a, r0, r1, ancho, y, sube):
+    """A leaf lying over a deck, as the plans draw them: green in its white and golden rim."""
+    d, l = dirs(a)
+    W = [0.2, 0.62, 0.95, 1.0, 0.86, 0.52, 0.0]
+    q = lambda i, k, o=0.0: d * (r0 + (r1 - r0) * i / 6) + l * W[i] * ancho * k + UP * (y + sube * (i / 6) ** 2 + abs(k) * W[i] * 3 + o)
+    for k0, k1, c, o in ((-1, 1, 0xF0C860, 0.0), (-0.92, 0.92, 0xFAFBFF, 0.6)):
+        M.malla([[q(i, k0, o), q(i, 0, o), q(i, k1, o)] for i in range(7)], c, 0.3, False)
+    M.malla([[q(i, -0.62, 1.2), q(i, 0, 1.2), q(i, 0.62, 1.2)] for i in range(1, 7)], np.array([[lin(0x9AD42A), lin(0x4E9A1C), lin(0x7CBC22)]] * 6), 0.2, False)
+    M.malla([[q(i, -0.05, 1.8), q(i, 0.05, 1.8)] for i in range(1, 7)], 0xD8F07A, 0.1, False)
+
+
+def lanza(M, a, y, r0, r1, w):
+    """A spear of light over a crown: white edge, molten gold within, its point outside."""
+    d, l = dirs(a)
+    R = r1 - r0
+    P = [(0, 0.55), (0.35, 0.55), (0.62, 1.0), (0.85, 0.6), (1, 0)]
+    for k, o, c in ((1.0, 0.0, (0xFAFCFF, 0xFAFCFF)), (0.66, 0.9, (0xFFAE2A, 0xFFF2B0))):
+        M.malla([[d * (r0 + R * t) + l * w * g * k * e + UP * (y + o + (0.5 if e == 0 else 0)) for e in (-1, 0, 1)] for t, g in P], np.array([[lin(c[0]), lin(c[1]), lin(c[0])]] * 5), 0.1, False)
 
 
 def disco_agua(M, y, r):
@@ -578,6 +661,46 @@ def signo_convivencia(M):
     return f
 
 
+def arbol_signo(M, q, w, y, k):
+    """The white tree of the main building's sign, its root at `y`."""
+    for x0, y0, x1, y1, g in ((0, 0, 0, 0.85, 0.09), (0, 0.4, -0.34, 0.78, 0.06), (0, 0.4, 0.34, 0.78, 0.06), (0, 0.62, -0.2, 1.05, 0.05), (0, 0.62, 0.2, 1.05, 0.05), (-0.2, 0.62, -0.42, 0.56, 0.045), (0.2, 0.62, 0.42, 0.56, 0.045), (0, 0.8, 0, 1.14, 0.05)):
+        nx, ny = (y1 - y0), -(x1 - x0)
+        m = math.hypot(nx, ny)
+        nx, ny = nx / m * g, ny / m * g
+        M.cara([q((x + i * nx) * k, y - w * k * (h + i * ny), 0.5) for x, h, i in ((x0, y0, -1), (x0, y0, 1), (x1, y1, 0.6), (x1, y1, -0.6))], 0xF8FCFF, 0.0)
+
+
+def signo_maestro(M, centro=0.4, k=1.0, olas=False):
+    """A tree of light in the sun, between two leaves (and over the waves, on the shield)."""
+    def f(q, w, largo):
+        y = largo * centro
+        c = np.linspace(0, TAU, 19)
+        M.malla([[q(math.sin(t) * 0.74 * k, y - math.cos(t) * w * 0.74 * k) for t in c], [q(math.sin(t) * 0.58 * k, y - math.cos(t) * w * 0.58 * k) for t in c]], 0xFFB62E, 0.0, False)
+        for i in range(13):
+            t = (i - 6) * 0.27
+            e = lambda z, h: q(math.sin(z) * h * k, y - math.cos(z) * w * h * k)
+            M.cara([e(t - 0.06, 0.78), e(t, 1.0), e(t + 0.06, 0.78)], 0xFFC93A, 0.0)
+        arbol_signo(M, q, w, y + w * 0.72 * k, k)
+        hojas_signo(M, q, w, y + w * 1.12 * k, 1.05 * k)
+        if olas:
+            for i in range(2):
+                M.malla([[q(x * (0.62 - i * 0.2), y + w * (1.2 + i * 0.14 + 0.05 * math.sin(x * 5) + o) * k) for x in np.linspace(-1, 1, 9)] for o in (0, 0.07)], 0xF4F8FF, 0.0, False)
+    return f
+
+
+def signo_hogar(M, centro=0.4, k=1.0):
+    """A house under the sun, held by two leaves."""
+    def f(q, w, largo):
+        y = largo * centro
+        M.cara([q(math.sin(t) * 0.34 * k, y - w * (0.78 + math.cos(t) * 0.34) * k) for t in np.linspace(0, TAU, 13)[:-1]], 0xFFC83A, 0.0)
+        for s in (-1, 1):
+            M.cara([q(0, y - w * 0.34 * k, 0.4), q(0, y - w * 0.18 * k, 0.4), q(0.5 * s * k, y + w * 0.16 * k, 0.4), q(0.58 * s * k, y + w * 0.06 * k, 0.4)], 0xF8FCFF, 0.0)
+            M.cara([q(0.37 * s * k, y + w * 0.08 * k, 0.4), q(0.37 * s * k, y + w * 0.62 * k, 0.4), q(0.28 * s * k, y + w * 0.62 * k, 0.4), q(0.28 * s * k, y + w * 0.02 * k, 0.4)], 0xF8FCFF, 0.0)
+        M.cara([q(-0.1 * k, y + w * 0.24 * k, 0.4), q(0.1 * k, y + w * 0.24 * k, 0.4), q(0.1 * k, y + w * 0.62 * k, 0.4), q(-0.1 * k, y + w * 0.62 * k, 0.4)], 0xF8FCFF, 0.0)
+        hojas_signo(M, q, w, y + w * 1.3 * k, 1.0 * k)
+    return f
+
+
 def banderas(M, signo, x, z, y, ancho, largo, desde, giro=38, muesca=0.075):
     """Four banners, two on each side, turned to be seen from the front and from the sides, as every view of the plates draws them."""
     for sx in (-1, 1):
@@ -614,17 +737,17 @@ def ciencias():
         return P
 
     # left, from the top down
-    lab(-128, 268, 116, 38, 40, [(76, 0, 34, 32, 32)], [(48, 20, 9, ""), (46, -20, 9, "")])
-    lab(-90, 186, 126, 40, 52, [], [(108, 10, 26, "coral"), (90, -16, 20, "rosa"), (72, 14, 20, "coral"), (60, -14, 15, ""), (112, -14, 12, ""), (88, 20, 14, "rosa"), (54, 18, 12, "")])
-    lab(-66, 99, 144, 42, 62, [(104, 0, 38, 37, 43)], [(62, 22, 12, ""), (58, -22, 12, ""), (72, 0, 14, "rosa")])
+    lab(-124, 268, 122, 38, 40, [(76, 0, 34, 32, 32)], [(48, 20, 9, ""), (46, -20, 9, "")])
+    lab(-114, 186, 136, 40, 52, [], [(108, 10, 26, "coral"), (90, -16, 20, "rosa"), (72, 14, 20, "coral"), (60, -14, 15, ""), (112, -14, 12, ""), (88, 20, 14, "rosa"), (54, 18, 12, "")])
+    lab(-114, 99, 144, 42, 62, [(104, 0, 38, 37, 43)], [(62, 22, 12, ""), (58, -22, 12, ""), (72, 0, 14, "rosa")])
     # right
     lab(130, 270, 92, 34, 36, [], [(70, 16, 11, ""), (64, -16, 9, "")])
     lab(64, 221, 124, 40, 48, [(90, 4, 32, 33, 34), (60, -14, 18, 18, 24)], [(56, 22, 11, "")])
-    lab(90, 140, 130, 40, 54, [], [(112, -8, 24, "coral"), (94, 14, 20, "rosa"), (76, -14, 19, "rosa"), (62, 12, 14, ""), (108, 18, 12, ""), (58, -18, 12, "")])
+    lab(64, 140, 140, 40, 54, [], [(112, -8, 24, "coral"), (94, 14, 20, "rosa"), (76, -14, 19, "rosa"), (62, 12, 14, ""), (108, 18, 12, ""), (58, -18, 12, "")])
     lab(136, 96, 100, 36, 48, [(68, 0, 26, 27, 30)], [(44, 18, 9, "")])
 
     # the tanks, on their brackets between terrace and terrace
-    for a, r, y0, y1 in ((-90, 56, 214, 260), (-84, 60, 122, 172), (-62, 52, 124, 170), (90, 64, 278, 316), (86, 58, 168, 208), (70, 58, 60, 108), (180 - 62, 56, 172, 212), (-150, 54, 200, 246), (150, 54, 122, 168), (-140, 56, 104, 160)):
+    for a, r, y0, y1 in ((-114, 58, 208, 252), (-116, 60, 122, 172), (106, 64, 278, 316), (114, 60, 168, 208), (62, 58, 60, 108), (-150, 54, 200, 246), (150, 54, 122, 168)):
         d, l = dirs(a)
         if y0 not in (278,):
             M.losa(petalo(a, 24, r + 16, 24, 7), y0 - 7, y0, CLARO, CLARO, GRIS)
@@ -783,11 +906,15 @@ def convivencia():
         P = terraza(M, a, 94, r, 36, 7, 44, cama=False, vides=6)
         jardin(P, [(r - 12, 0, "f"), (r - 14, 18, "g"), (r - 14, -18, "g"), (r - 32, 20, "f"), (r - 32, -20, "f"), (r - 34, 0, "g"), (r - 52, 12, "g"), (r - 52, -12, "f")])
     # the nursery's glass house, with its games
-    P = terraza(M, -72, 141, 124, 46, 9, 52, cama=False, vides=9)
-    M.invernadero(P(76, 0), -72, 42, 39, 37, [0x7DBE22, 0xF2A03A, 0x5AA01C, 0xE8506A, 0x9A5AD0, 0xF6D23A], 5, luz=0xF6D890, cama=0xE0A848)
+    P = terraza(M, -62, 141, 130, 46, 9, 52, cama=False, vides=9)
+    M.invernadero(P(82, 0), -62, 42, 39, 37, [0x7DBE22, 0xF2A03A, 0x5AA01C, 0xE8506A, 0x9A5AD0, 0xF6D23A], 5, luz=0xF6D890, cama=0xE0A848)
     jardin(P, [(38, 28, "g"), (38, -28, "g"), (118, 0, "g")])
     P = terraza(M, 146, 141, 108, 40, 9, 50, cama=False, vides=8)
     M.invernadero(P(64, 0), 146, 36, 33, 32, PL, 5)
+    d, l = dirs(-20)  # the games' rainbow, in it
+    for i, k in enumerate((0xF0503A, 0xF6B83A, 0x5CC84A, 0x3A9AE0)):
+        f = lambda e: [P(94, -4) + l * math.cos(q) * e + UP * math.sin(q) * e for q in np.linspace(0, math.pi, 9)]
+        M.malla([f(22 - i * 3.6), f(18.6 - i * 3.6)], k, 0.0, False)
     # the dining terrace with its parasols
     P = terraza(M, 66, 141, 122, 46, 9, 52, cama=False, vides=9)
     for r, s in ((96, 14), (72, -22), (98, -20)):
@@ -808,7 +935,7 @@ def convivencia():
         return [(math.sin(rad(a0 + (a1 - a0) * i / n)) * r, math.cos(rad(a0 + (a1 - a0) * i / n)) * r * ov) for i in range(n + 1)]
     F = circulo(100, 34, 0.86)
     M.losa(F, 214, 226, 0xD9C6A0, 0xF0EFEC, 0xC8A468, 0.86)
-    for a in (-60, 60, -120, 120, 90, -90):
+    for a in (-60, 60, -122, 122):
         M.mensula(a, 217, 82, 24, 27, 50, luz=True)
     for i in range(4):  # the steps, at the back
         r0, r1, h = 84 - i * 11, 73 - i * 11, 226 + (4 - i) * 5.4
@@ -821,6 +948,9 @@ def convivencia():
     for a0, a1 in ((50, 76), (-76, -50)):  # warm walls by the column
         f = lambda y: [V(x, y, z) for x, z in alrededor(40, a0, a1, 4, 0.95)]
         M.malla([f(226), f(262), f(300)], np.array([lin(0xF6C468), lin(0xFFE6AC), lin(0xD9A650)]), 0.0, False)
+    for i, k in enumerate((0xF07AB4, 0xF6C83A, 0x5FCBE4, 0xA884F0, 0xF07AB4, 0xF6C83A)):  # the stage's curtain
+        f = lambda y: [V(x, y, z) for x, z in alrededor(42, 50 + i * 4.4, 54.4 + i * 4.4, 1, 0.95)]
+        M.malla([f(228), f(284)], np.array([lin(k), mezcla(k, 0xFFFFFF, 0.45)]), 0.0, False)
     for a, r in ((-48, 66), (-62, 74), (-36, 70), (44, 64), (56, 76), (68, 66), (34, 74), (-78, 70), (80, 74)):
         d, l = dirs(a)
         M.gente(d * r * V(1, 1, 0.86) + UP * 226, 0, 15, 0x8A2A3A if a == 44 else 0x1E222C)
@@ -844,6 +974,9 @@ def convivencia():
             if i % 3 == 0:
                 M.flores(p * V(0.93, 1, 0.93) + UP * 2, 9, ROSA)
 
+    for s in (-1, 1):  # the glass houses of the forum, that the plates show from the sides
+        M.invernadero(V(s * 66, 226, 40), 90 * s, 24, 25, 30, PL, 4)
+
     # the high deck, a lens: warm lights under it, vines all round it
     b = circulo(128, 34, 0.66)
     M.malla([[V(x * k, y, z * k) for x, z in b] for k, y in ((0.4, 330), (0.78, 322), (0.96, 324), (1.0, 329), (0.96, 335), (0.88, 336), (0.86, 334), (0.52, 340))], np.array([lin(c) for c in (0xF0BC60, 0xFFDC98, 0xC8CEDA, 0xF2F4FA, 0xFAFBFF, 0xF2F4FA, 0x6A8A2E, 0x5A7A28)]), 0.5)
@@ -856,7 +989,7 @@ def convivencia():
     for s in (-1, 1):
         M.caja((s * 92, 335, 0), (52, 5, 9), 0xF2F4FA)
         M.caja((s * 78, 340, 0), (22, 0.8, 5), 0xFFC94E, 0, 0.0)
-    for a in (-60, 60, -120, 120, -90, 90):
+    for a in (-60, 60, -122, 122):
         d, l = dirs(a)
         M.mensula(a, 328, 78, 20, 28, 34)
         p = d * V(82, 0, 66) + UP * 322
@@ -897,26 +1030,284 @@ def convivencia():
             M.malla([[p - l * 3 * e, p + d * 1.5 + UP, p + l * 3 * e] for p, e in zip(P, np.linspace(1.2, 0.4, 9))], 0xF0E6C8, 0.4, False)
     M.torno(0, 0, [(6, 396, 0xE0A838), (3.4, 406, 0xF2C85A), (0.01, 420, 0xFFE69A)], ORO, 8, 0.2)
 
-    def hoja_grande(lado, ancho):
-        """A great leaf by the column: white blade behind, its golden rim, green within, open to the front and up."""
-        P = curva([V(lado * 33, 306, 40), V(lado * 41, 336, 56), V(lado * 57, 362, 66), V(lado * 80, 388, 72)], 12)
-        T = np.gradient(P, axis=0)
-        N = uni(V(lado * -0.12, 0.35, 1))
-        filas, verde, nervio = [], [], []
-        for i, (p, t) in enumerate(zip(P, T)):
-            k = i / 12
-            w = ancho * max(0.0, math.sin(math.pi * (0.1 + 0.9 * k) ** 0.92)) ** 0.8 + 2.4 * (1 - k)
-            l = uni(np.cross(uni(t), N))
-            nn = uni(np.cross(l, uni(t)))
-            nn = nn if nn @ N > 0 else -nn
-            filas.append([p - l * w + nn * w * 0.3, p - l * w * 0.94 + nn * w * 0.2, p - l * w * 0.5 - nn * w * 0.24, p - nn * w * 0.36, p + l * w * 0.5 - nn * w * 0.24, p + l * w * 0.94 + nn * w * 0.2, p + l * w + nn * w * 0.3])
-            verde.append([p - l * w * 0.55 + nn * w * 0.12, p - nn * w * 0.12, p + l * w * 0.55 + nn * w * 0.12])
-            nervio.append([p - l * 0.9 + nn * (1.2 - w * 0.1), p + l * 0.9 + nn * (1.2 - w * 0.1)])
-        M.malla(filas, np.array([[lin(0xF0C860), lin(0xFAFBFF), lin(0xE8ECF4), lin(0xFAFBFF), lin(0xE8ECF4), lin(0xFAFBFF), lin(0xF0C860)]] * 13), 0.3, False)
-        M.malla(verde, np.array([[mezcla(0x5FA81E, 0xA6DA30, k / 12), mezcla(0x3A8A18, 0x7CBC22, k / 12), mezcla(0x5FA81E, 0xA6DA30, k / 12)] for k in range(13)]), 0.2, False)
-        M.malla(nervio, 0xD8F07A, 0.1, False)
     for s in (-1, 1):
-        hoja_grande(s, 10)
+        hoja_grande(M, [V(s * 33, 306, 40), V(s * 41, 336, 56), V(s * 57, 362, 66), V(s * 80, 388, 72)], V(s * -0.12, 0.35, 1), 10)
+
+    for a, r0, r1 in ((0, 60, 112), (180, 60, 112), (90, 100, 150), (-90, 100, 150)):
+        hoja_llana(M, a, r0, r1, 17, 342, 5)
+    return M.acaba()
+
+
+def pisos(M, PL, vides=8):
+    """What the main building and the homes share: a terrace with a lit glass house, or with people, parasols and garden."""
+    def piso(a, y, reach, w, baja=46, casa=None, cosas=(), alto=5, r0=22, n=vides):
+        P = terraza(M, a, y, reach, w, 7, baja, vides=n, alto=alto, r0=r0)
+        if casa:
+            r, s, la, an, al = casa
+            M.invernadero(P(r, s), a, la, an, al, PL, 5, cuarto=True)
+        for que, r, s, *t in cosas:
+            p = P(r, s)
+            if que == "mata":
+                M.mata(p, t[0], PL, 4)
+            elif que == "arbol":
+                M.tubo([p, p + UP * t[0]], [1.8, 1.2], 0x7A5630, 4, 1)
+                M.copa(tuple(p + UP * t[0] * 1.35), t[0] * 0.72, t[0] * 0.6, PL, 14)
+            elif que == "flor":
+                M.flores(p, t[0], ROSA if len(M.v) % 3 else 0xF0B0D8)
+            elif que == "gente":
+                M.gente(p, t[1] if len(t) > 1 else 0, t[0])
+            elif que == "reno":
+                M.bestia(p, t[1], t[0])
+            elif que == "sombrilla":
+                M.sombrilla(p, 15, 25)
+        return P
+    return piso
+
+
+def maestro():
+    """The Polar Main Building: terraces that open to the front and to the back by turns, the tree of light under its crown's
+    dome, white claws round it, the great shield over the water."""
+    M = Polo(25)
+    PL = [0x7DBE22, 0x5AA01C, 0xA6D22E]
+    M.base([(100, 0), (117, 5), (125, 11), (125, 19), (118, 25), (112, 26), (110, 30), (0.01, 30)], 32, 8, (6, 17), (0x7888A0, 0x92A0B4, 0xB4BECE), 0.36, 1.0)
+    for i in range(26):
+        d, _ = dirs(i / 26 * 360 + 7)
+        if abs(d[0]) > 0.36:
+            M.mata(d * 97 + UP * 30, M.az.uniform(6, 9), PL, 3)
+            if i % 3 == 0:
+                M.cinta([d * 72 + UP * 30.6, d * 88 + UP * 30.6], 7, 0xFFC94E, UP, 1, 0.0)
+    M.barra(circulo(107, 26), 1.0, 30, 8, 0x7A828C, lambda p: abs(p[0]) < 38)
+    torre(M, 30, 334, 28, 31, 36, luces=(74, 136, 204, 224), belugas=((0, 200, 30, 0.45, 0), (0, 160, 34, 0.6, 0), (0, 108, 34, 0.6, 0), (180, 160, 34, 0.6, 0), (180, 108, 34, 0.6, 0)))
+    M.beluga(lambda y: 33, 0, 52, 28, 0.0)
+    piso = pisos(M, PL)
+    for s in (-1, 1):
+        piso(s * 43, 90, 98, 21, 34, (76, 0, 18, 17, 22), (("mata", 92, 12, 6), ("mata", 92, -12, 6)), r0=34, n=5)
+        piso(s * 136, 80, 82, 22, 30, None, (("arbol", 66, 0, 10), ("mata", 72, 10, 6), ("mata", 58, -10, 6)), n=4)
+        piso(s * 136, 144, 158, 41, 58, (90, 0, 44, 32, 23), (("mata", 146, 0, 8), ("mata", 136, 24, 8), ("mata", 136, -24, 7), ("gente", 128, 12, 13), ("gente", 128, -14, 13)))
+        piso(s * 50, 184, 100, 27, 40, None, (("flor", 84, 0, 8), ("flor", 76, 16, 8), ("flor", 76, -16, 7), ("gente", 64, 6, 13), ("mata", 62, 18, 7), ("mata", 60, -16, 7)), r0=36, n=5)
+        piso(s * 136, 184, 86, 26, 36, None, (("mata", 72, 12, 7), ("mata", 72, -12, 7)), n=4)
+        piso(s * 136, 240, 160, 42, 60, (92, 0, 40, 34, 31), (("arbol", 146, 0, 11), ("mata", 138, 22, 9), ("mata", 138, -22, 9), ("gente", 134, 10, 13), ("gente", 60, 26, 13)))
+        P = piso(s * 56, 296, 182, 42, 62, None, (("arbol", 164, 14, 11), ("arbol", 160, -18, 12), ("mata", 170, 0, 8), ("flor", 118, 30, 9), ("flor", 106, 32, 8), ("gente", 144, 30, 15), ("gente", 132, 32, 15), ("gente", 92, 30, 15), ("mata", 78, 28, 9), ("mata", 78, -28, 9)))
+        M.invernadero(P(112, -4), s * 56, 26, 22, 22, PL, 4, cuarto=True)
+        piso(s * 122, 292, 108, 34, 44, None, (("arbol", 88, 0, 12), ("mata", 78, 20, 8), ("mata", 78, -20, 8)), n=6)
+
+    # the crown: a dish with a white wing to each side, its boughs under it, the ring of glass houses and the garden
+    b = [(math.sin(t) * (106 + 42 * abs(math.sin(t)) ** 7), math.cos(t) * 106) for t in np.linspace(0, TAU, 41)[:-1]]
+    M.malla([[V(x * k, y, z * k) for x, z in b] for k, y in ((0.32, 326), (0.7, 335), (0.96, 339), (1.0, 343), (0.97, 347), (0.0, 348))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xE6ECFA, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
+    for a in (-50, 50, -76, 76, 130, -130, 104, -104):
+        M.costilla(a, [(28, 258), (31, 292), (52, 320), (92, 336), (138 if abs(abs(a) - 90) < 20 else 116, 342)], (9, 10, 12, 11, 3), 5, CLARO, 1.6, 14)
+    for i in range(40):
+        x, z = b[i]
+        if abs(x) > 34:
+            M.liana(V(x * 0.9, 338, z * 0.9), M.az.uniform(14, 38), 6)
+            if i % 2:
+                M.liana(V(x * 0.7, 335, z * 0.7), M.az.uniform(14, 34), 6)
+    n = 32
+    f = lambda r, y: [V(math.sin(i / n * TAU) * r, y, math.cos(i / n * TAU) * r) for i in range(n)]
+    M.faja(circulo(99, n), 1.0, 347, 354, [(0xF2B448, 0xFFE08C), (0xFFCB62, 0xFFEAB0), (0xF6C050, 0xFFE49A)], 0.0, 0xB99A60, 0.4)
+    M.vidrio.malla([f(99, 354), f(96, 362), f(88, 366), f(80, 362), f(78, 348)], 0xA8DCFA, 0.0)
+    for i in range(0, n, 2):
+        d, l = dirs(i / n * 360)
+        P = [d * r + UP * y for r, y in ((100, 348), (99.6, 354), (96.6, 362.6), (88, 366.8), (79.6, 362.6), (77, 348))]
+        M.malla([[p - l * 0.6, p + l * 0.6] for p in P], 0xF4F8FF, 0.2, False)
+        if i % 4:
+            M.mata(d * 90 + UP * 352, 9.5, PL, 4)
+        else:
+            M.gente(d * 88 + UP * 348, i / n * 360, 13)
+    M.torno(0, 0, [(76, 348, 0xF4F7FF), (76, 351, 0xF4F7FF), (72, 351, 0xF4F7FF), (72, 348, 0xF4F7FF)], CLARO, n, 0.4)
+    for r0, r1, c in ((44, 72, 0x6CA82A), (77, 96, 0xD8C878)):  # the ground of the garden and that of the glass ring
+        M.malla([f(r1, 348.6), f(r0, 348.6)], c, 0.2)
+    for i in range(44):
+        d, _ = dirs(i * 137.5)
+        r = 49 + 20 * ((i * 0.618) % 1)
+        M.flores(d * r + UP * 349, 7, ROSA) if i % 4 == 0 else M.mata(d * r + UP * 349, M.az.uniform(8, 12), PL, 3)
+    M.torno(0, 0, [(44, 348, 0xE8B844), (44, 352, 0xFAFCFF), (38, 352, 0xFAFCFF), (38, 349, 0xE8B844)], CLARO, 24, 0.3)
+    disco_agua(M, 350, 38)
+    for a, r1 in ((0, 122), (180, 122), (90, 112), (-90, 112)):  # its four spears of light
+        lanza(M, a, 367.5, 40, r1, 10)
+    for a in (90, -90):  # a round glass house at each side, its leaf over it
+        d, l = dirs(a)
+        borde = [d * 122 + (d * math.cos(t) + l * math.sin(t)) * 27 for t in np.linspace(0, TAU, 19)[:-1]]
+        for k0, k1, h0, h1, c in ((1.0, 1.0, 344, 353, 0xF6D070), (1.06, 0.94, 353, 354, 0xFAFCFF)):
+            M.malla([[d * 122 + (p - d * 122) * k0 + UP * h0 for p in borde], [d * 122 + (p - d * 122) * k1 + UP * h1 for p in borde]], c, 0.2)
+        M.malla([[p + UP * 352 for p in borde], [d * 122 + UP * 352] * 18], 0x9ACB48, 0.2)
+        M.vidrio.malla([[d * 122 + (p - d * 122) * k + UP * h for p in borde] for k, h in ((0.95, 354), (0.7, 361), (0.0, 364))], 0xA8DCFA, 0.0)
+        hoja_llana(M, a, 94, 154, 17, 364, -5)
+
+    # the tree of light, over the water, and its golden boughs under the dome, front and back
+    luz = lambda t: mezcla(0xFFD86A, 0xF4FFFF, t)
+    ramas = [([V(0, 350, 0), V(0, 368, 0), V(0, 398, 0)], (3.4, 1.4))]
+    for i in range(7):
+        d, _ = dirs(i / 7 * 360 + 90)
+        h = 360 + (i % 3) * 4
+        ramas.append(([V(0, h, 0), d * 14 + UP * (h + 9), d * 27 + UP * (h + 24)], (2.4, 1.0)))
+        ramas.append(([d * 14 + UP * (h + 9), d * 27 + UP * (h + 11), d * 36 + UP * (h + 17)], (1.5, 0.8)))
+        for p in (d * 27 + UP * (h + 25), d * 36 + UP * (h + 18), d * 20 + UP * (h + 19)):
+            M.bola(p, 2.0, 0xBFF4FF, 0xFFFFFF, 5, 3, 0.0)
+    for ps, r in ramas:
+        M.tubo(ps, r, 0xFFE9A0, 5, 4, 0.0, 0xF6FFFF)
+    # and drawn in light over the front of the crown, and over its back: its trunk from the shield, golden boughs along the rim
+    # and white branches up the dome, between the two white wings that open from the tower
+    def fuera(x, h):
+        return 107.0 if h < 350 else max(math.sqrt(max(0.0, 78**2 * (1 - min(1, (h - 348) / 60) ** 2) - x * x)) + 2, 107.0 * max(0, 1 - (h - 350) / 8))
+    for z in (1, -1):
+        def trazo(ps, g0, g1, c0, c1, m=8):
+            P = curva([V(x, h, 0) for x, h in ps], m)
+            T = np.gradient(P, axis=0)
+            filas = []
+            for i, (p, t) in enumerate(zip(P, T)):
+                t = uni(t)
+                g = g0 + (g1 - g0) * i / m
+                filas.append([V(p[0] + e * -t[1] * g, p[1] + e * t[0] * g, z * fuera(p[0], p[1])) for e in (-1, 1)])
+            M.malla(filas, np.array([mezcla(c0, c1, i / m) for i in range(m + 1)]), 0.0, False)
+        trazo([(0, 326), (0, 346), (0, 372), (0, 392)], 6.5, 1.2, 0xFFF3BE, 0xFFFFFF)
+        for s in (-1, 1):
+            trazo([(s * 2, 330), (s * 9, 343), (s * 26, 350), (s * 48, 354)], 4.0, 1.4, 0xFFF3BE, 0xFFC94E)
+            trazo([(s * 2, 336), (s * 8, 352), (s * 20, 362), (s * 30, 380)], 3.0, 0.9, 0xFFE9A0, 0xFFFFFF)
+            trazo([(0, 356), (s * 7, 368), (s * 15, 374), (s * 24, 373)], 2.0, 0.8, 0xFFFFFF, 0xDFFBFF, 6)
+            trazo([(0, 366), (s * 5, 378), (s * 13, 388)], 1.8, 0.7, 0xFFFFFF, 0xDFFBFF, 6)
+            P = curva([V(s * 30, 296, z * 60), V(s * 42, 322, z * 92), V(s * 74, 343, z * 100), V(s * 118, 354, z * 80)], 10)
+            ala = np.array([[lin(0xD0DCF4), lin(0xFAFCFF), lin(0xF4F8FF)]] * 11)
+            M.malla([[p - UP * e, p + V(0, 0, z * e * 0.5), p + UP * e * 0.8] for p, e in zip(P, np.linspace(15, 2, 11))], ala, 0.4, False)
+            P = curva([V(s * 24, 300, z * 60), V(s * 31, 328, z * 98), V(s * 45, 350, z * 103), V(s * 40, 378, z * 68)], 10)
+            M.malla([[p - V(s * e, 0, 0), p + V(0, 0, z * e * 0.6), p + V(s * e, 0, 0)] for p, e in zip(P, np.linspace(9, 0.6, 11))], ala, 0.4, False)
+
+    # the dome, open at its top, and the white claws round it
+    M.cupulon(348, 74, 57, None, (), 2.0, m=6, n=24)
+    for a, r, h in ((-64, 84, 404), (64, 84, 404), (-36, 82, 402), (36, 82, 402), (116, 84, 404), (-116, 84, 404), (144, 82, 402), (-144, 82, 402)):
+        d, l = dirs(a)
+        P = curva([d * (r + 2) + UP * 344, d * (r + 9) + UP * 368, d * (r + 1) + UP * 392, d * (r - 16) + UP * (h + 8)], 10)
+        g = [9.5 * (1 - (i / 10) ** 2.2) + 0.3 for i in range(11)]
+        M.malla([[p - l * e, p + d * e * 0.8 + UP * e * 0.3, p + l * e, p - d * e * 0.3] for p, e in zip(P, g)], np.array([[lin(0xDCE4F4), lin(0xFAFCFF), lin(0xDCE4F4), lin(0xC4D0E8)]] * 11), 0.3)
+    # the panels on its wings: those behind, higher
+    for s in (-1, 1):
+        for z, x, y in ((1, 112, 362), (-1, 96, 376)):
+            M.placa(V(s * x, y, z * 58), V(s * 0.86, -0.46, z * 0.36), V(-s * 0.42, 0, z * 0.9), 66, 44, 3, 3, redondo=0.35, doble=True)
+            M.tubo([V(s * x, y - 3, z * 58), V(s * (x - 8), 344, z * 54)], [2.2], 0xC4CCDC, 5, 1)
+
+    for a in (0, 180):
+        M.escudo(dirs(a)[0] * 60 + UP * 330, a, 35, 99, signo_maestro(M, 0.43, 0.86, True))
+    f = signo_maestro(M, 0.42)
+    for s in (-1, 1):
+        M.bandera((s * 141, 288, 96), 31, 180, s * 38, f, (s * 112, 293, 80), 0.16)
+        M.bandera((s * 118, 336, 0), 41, 202, s * 90, f, (s * 96, 338, 0), 0.16)
+    return M.acaba()
+
+
+def residencias():
+    """The Polar Residence: homes under glass and terraces for every species, by turns to the front and to the back, a crown of
+    leaves round its open garden, shields down the water."""
+    M = Polo(26)
+    PL = [0x7DBE22, 0x5AA01C, 0xA6D22E]
+    M.base([(98, 0), (115, 5), (123, 11), (123, 19), (116, 25), (110, 26), (108, 31), (0.01, 31)], 32, 8, (5, 17), (0x66768E, 0x8292A8, 0xA8B4C6), 0.36, 1.0)
+    for i in range(24):
+        d, _ = dirs(i * 15 + 7.5)
+        if abs(d[0]) > 0.4:
+            M.mata(d * 98 + UP * 31, M.az.uniform(5, 7.5), PL, 3)
+            if i % 4 == 0:
+                M.flores(d * 91 + UP * 31, 6, ROSA)
+    for a in (-24, 24, 90, -90, 156, 204):
+        d, l = dirs(a)
+        M.cinta([d * 60 + UP * 31.6, d * 88 + UP * 31.6], 9, 0xFFC94E, UP, 1, 0.0)
+    torre(M, 31, 332, 20, 24, 30, luces=(100, 186, 236, 262), belugas=((0, 246, 26, 0.5, 0), (0, 92, 20, 0.5, 0), (0, 52, 24, 0.1, 0), (180, 246, 26, 0.5, 0), (180, 92, 20, 0.5, 0)))
+    piso = pisos(M, PL)
+    V_ = lambda *q: tuple(q)
+    # to the front: the glass houses
+    piso(-60, 67, 84, 28, 36, (56, 0, 21, 21, 27), V_(("mata", 74, 12, 5)), r0=26, n=4)
+    piso(60, 67, 86, 26, 36, (50, 0, 17, 18, 23), V_(("flor", 72, 8, 7), ("flor", 74, -8, 6), ("mata", 66, 14, 6)), r0=26, n=4)
+    piso(-60, 131, 136, 38, 54, (80, -4, 42, 31, 42), V_(("reno", 74, 35, 34, 90), ("flor", 122, 6, 7), ("flor", 116, 22, 7), ("flor", 120, -14, 7), ("gente", 96, 34, 13)))
+    piso(60, 200, 122, 37, 52, (68, -2, 33, 30, 37), V_(("flor", 108, 0, 8), ("flor", 104, 18, 8), ("mata", 102, -18, 8), ("mata", 92, 28, 7)))
+    piso(-60, 272, 134, 37, 50, (72, -2, 35, 30, 33), V_(("flor", 116, 6, 8), ("flor", 110, 22, 8), ("mata", 118, -12, 8), ("mata", 100, 30, 7)))
+    piso(60, 272, 124, 37, 50, (70, -2, 33, 30, 33), V_(("flor", 108, 8, 8), ("flor", 98, 28, 7), ("mata", 112, -8, 8), ("reno", 62, 33, 17, -90)))
+    # to the back: people, parasols and trees
+    aire = lambda r: V_(("sombrilla", r - 42, 2), ("gente", r - 28, 6, 17), ("gente", r - 18, -4, 17), ("arbol", r - 66, 12, 15), ("flor", r - 62, -14, 9), ("flor", r - 54, 22, 8), ("mata", r - 78, -8, 10))
+    piso(-116, 196, 134, 36, 50, None, aire(134))
+    piso(116, 122, 120, 35, 48, None, aire(120))
+    piso(-120, 262, 104, 33, 42, None, aire(104), n=5)
+    piso(120, 262, 104, 33, 42, None, aire(104), n=5)
+    piso(116, 192, 108, 33, 42, None, aire(108), n=5)
+    piso(-116, 122, 100, 32, 40, None, aire(100), n=5)
+    # the garden that crosses in front of the water, and behind
+    for z in (0, 180):
+        arco = [dirs(z + k)[0] * 54 for k in np.linspace(-72, 72, 13)]
+        den = [dirs(z + k)[0] * 26 for k in np.linspace(72, -72, 13)]
+        M.malla([[p + UP * 193 for p in arco], [p + UP * 200 for p in arco], [q + UP * 200 for q in reversed(den)], [q + UP * 193 for q in reversed(den)]], np.array([lin(0xE4EAF8), lin(CLARO), lin(CLARO), lin(GRIS)]), 0.5, False)
+        for i in range(15):
+            d, _ = dirs(z + (i - 7) * 10)
+            M.flores(d * 45 + UP * 200, M.az.uniform(8, 10), ROSA if i % 2 else 0xF0B0D8) if i % 3 != 1 else M.mata(d * 45 + UP * 200, 11, PL, 5)
+            M.liana(d * 53 + UP * 198, M.az.uniform(6, 13), 4)
+
+    # the crown: two thin decks, the open garden in its bowl with its lit room
+    for y, r, ov, punta in ((326, 92, 0.8, 46), (343, 88, 0.86, 26)):
+        b = [(math.sin(t) * (r + punta * abs(math.sin(t)) ** 5), math.cos(t) * r * ov) for t in np.linspace(0, TAU, 37)[:-1]]
+        M.malla([[V(x * k, y + h, z * k) for x, z in b] for k, h in ((0.3, -8), (0.8, -4), (1.0, 0), (0.95, 3.6), (0.0, 4))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
+        for i, (x, z) in enumerate(b):
+            if abs(x) > 40:
+                M.liana(V(x * 0.86, y - 3, z * 0.86), M.az.uniform(14, 34), 6)
+                if i % 3 == 0:
+                    M.flores(V(x * 0.84, y + 2, z * 0.84), 8, ROSA)
+                elif i % 3 == 1:
+                    M.mata(V(x * 0.84, y + 2, z * 0.84), 8, PL, 4)
+    M.torno(0, 0, [(30, 326, 0xF0D090), (44, 336, 0xE8EEFA), (54, 350, 0xFAFCFF), (55, 354, 0xFAFCFF), (51, 354, 0xFAFCFF), (50, 351, 0xD9C08A), (0.01, 351, 0x8AAA3A)], CLARO, 28, 0.5)
+    M.barra(circulo(53, 24), 1.0, 354, 7, 0x8A94A6)
+    n = 24
+    f = lambda r, y: [V(math.sin(i / n * TAU) * r, y, math.cos(i / n * TAU) * r) for i in range(n)]
+    M.vidrio.malla([f(47, 352), f(48, 373)], 0xA8DCFA, 0.0)
+    M.malla([f(48, 373), f(48.6, 374.4)], 0xF4F8FF, 0.3)
+    for i in range(0, n, 3):
+        d, l = dirs(i / n * 360)
+        M.cara([d * 47.4 + UP * 352 - l * 0.6, d * 47.4 + UP * 352 + l * 0.6, d * 48.4 + UP * 373 + l * 0.6, d * 48.4 + UP * 373 - l * 0.6], 0xE4EFF8, 0.2)
+    # the lit room, round, and over it the pool where a beluga swims, seen from above
+    luz = [(0xFFC860, 0xFFE8A8), (0xFFDC8C, 0xFFF2C8), (0xF8BE58, 0xFFE6A0)]
+    M.faja(circulo(29, 20), 1.0, 351, 370, luz, 0.0, 0xC8A468, 0.5)
+    M.torno(0, 0, [(29, 370, 0xE8B844), (39, 371, 0xFAFCFF), (39, 374, 0xFAFCFF), (34, 374, 0xFAFCFF), (34, 372.4, 0xE8B844)], CLARO, 24, 0.3)
+    disco_agua(M, 373, 34)
+    M.cara([V(math.cos(t) * 19 * (1 - 0.25 * math.sin(t)), 374, math.sin(t) * 6.5 + math.cos(t) * -5) for t in np.linspace(0, TAU, 13)[:-1]], 0xF4FEFF, 0.0)
+    M.cara([V(-15, 374, 3), V(-27, 374, -1), V(-24, 374, 7), V(-27, 374, 13)], 0xF4FEFF, 0.0)
+    for s in (-1, 1):
+        M.cara([V(8, 374, s * 5), V(2, 374, s * 11), V(0, 374, s * 5)], 0xD8F6FC, 0.0)
+        M.gente((-10, 351, s * 34), 0, 16)
+        M.gente((6, 351, s * 35), 0, 14)
+    # the garden that covers the upper deck, all round, and four leaves lying over it
+    jardin = lambda k: [V(x * k, 347.4 + (3 if k < 0.8 else 0), z * k) for x, z in b]
+    M.malla([jardin(0.93), jardin(0.72)], 0x74B02C, 0.3)
+    for i in range(40):
+        x, z = b[(i * 23) % 36]
+        k = 0.76 + 0.13 * ((i * 0.618) % 1)
+        M.flores(V(x * k, 348, z * k), 8, ROSA) if i % 5 in (0, 3) else M.mata(V(x * k, 348, z * k), M.az.uniform(8, 11), PL, 3)
+    for a, r0, r1 in ((0, 52, 116), (180, 52, 116), (90, 52, 146), (-90, 52, 146)):
+        hoja_llana(M, a, r0, r1, 17, 357, 3)
+    for i in range(16):
+        d, _ = dirs(i * 137.5)
+        p = d * (38 + 6 * ((i * 0.618) % 1)) + UP * 351
+        M.flores(p, 7, ROSA) if i % 4 == 0 else M.mata(p, 8.5, PL, 4)
+    for x, z in ((38, 8), (36, -18), (-38, -12), (-38, 14)):
+        M.tubo([V(x, 351, z), V(x, 368, z)], [1.8, 1.2], 0x7A5630, 4, 1)
+        M.copa((x, 374, z), 10, 8, PL, 12)
+
+    # its leaves: four great ones, seen by pairs from every side, and the small blades between them
+    for a in (-42, 42, 138, -138):
+        d, l = dirs(a)
+        hoja_grande(M, [d * 72 + UP * 346, d * 84 + UP * 362, d * 104 + UP * 384, d * 126 + UP * 412], d * 0.55 + UP * 0.3 + V(0, 0, 0.7 if abs(a) < 90 else -0.7), 20, 0.74, True)
+        z = 1 if abs(a) < 90 else -1  # its white stalk, from the shield's side up over the two decks
+        P = curva([V(math.copysign(18, d[0]), 296, z * 44), V(math.copysign(30, d[0]), 324, z * 80), V(math.copysign(44, d[0]), 344, z * 76), d * 82 + UP * 362], 9)
+        M.malla([[p - l * e, p + (V(0, 0, z) + d) * e * 0.4, p + l * e] for p, e in zip(P, np.linspace(9, 4, 10))], np.array([[lin(0xD0DCF4), lin(0xFAFCFF), lin(0xF0F4FF)]] * 10), 0.4, False)
+    for a in (-22, 22, 158, -158, 68, -68, 112, -112):
+        d, l = dirs(a)
+        P = curva([d * 55 + UP * 346, d * 68 + UP * 366, d * 66 + UP * 386, d * 52 + UP * (408 if abs(abs(a) - 90) < 30 else 392)], 8)
+        g = [6.5 * math.sin(math.pi * (0.25 + 0.75 * i / 8)) + 0.2 for i in range(9)]
+        M.malla([[p - l * e, p + d * e * 0.5, p + l * e] for p, e in zip(P, g)], np.array([[lin(0xF0CE70), mezcla(0xE8F6F0, 0x8CCB6A, 1 - i / 8), lin(0xFAFCFF)] for i in range(9)]), 0.3, False)
+    for a in (62, -62, 118, -118):
+        d, l = dirs(a)
+        M.placa(d * 116 + UP * 366, d + UP * 0.42, l, 66, 44, 4, 3, redondo=0.3)
+        M.tubo([d * 112 + UP * 362, d * 92 + UP * 345], [2.4], 0xC4CCDC, 5, 1)
+
+    for a in (0, 180, 90, -90):
+        d, _ = dirs(a)
+        if a != -90:
+            M.escudo(d * (78 if a % 180 == 0 else 60) + UP * (351 if a % 180 == 0 else 320), a, 28, 68, signo_hogar(M, 0.42, 0.9))
+        M.escudo(d * 34 + UP * 173, a, 20, 54, signo_hogar(M, 0.42, 0.9))
+    banderas(M, signo_hogar(M, 0.33, 1.15), 132, 95, 321, 34, 243, (100, 60), 38, 0.13)
     return M.acaba()
 
 
@@ -929,7 +1320,6 @@ def entrenamiento():
     CAL = [(0xB8A98C, 0xFFDC9C), (0x9CC0D8, 0xE2E8E4), (0xC8AC80, 0xFFE2A8), (0x90B8D4, 0xD6E8EE)]
     BL, MARCO = 0xF0F4FF, 0x566A84
     FL = [LILA, BLANCA, 0xE6C93C, LILA, 0xB08BE6]
-    TRAS = np.array([lin(0x18AED2), lin(0x18AED2), lin(0x48D0EA), lin(0x48D0EA)])  # the water seen through a glass
 
     def ala(a, y, reach, w, lado=0.0, r0=84, alto=48, galeria=True, poses=(), chaflan=24, agua=False, cuarto=False):
         """A wing: its floor, its glass gallery and its roof with flowers round it and solar cells on it (or only a deck)."""
@@ -961,21 +1351,21 @@ def entrenamiento():
             M.cara([p - l * 9 - UP * 1.6, p + l * 9 - UP * 1.6, p + l * 9 + UP * 1.6, p - l * 9 + UP * 1.6], LUZ, 0.0)
         techo = y + 14
         if galeria:
-            M.faja(borde, 0.93, y + 14, y + 14 + alto, GL, 0.35, MARCO, 0.6, 17)
-            for s in (-1, 1):  # warm rooms behind the inner glass
-                for x in (r0 + 14, r0 + 30):
-                    p = P(x, s * w * 0.95) + UP * (y + 16)
-                    M.cara([p - d * 6.5, p + d * 6.5, p + d * 6.5 + UP * (alto - 6), p - d * 6.5 + UP * (alto - 6)], np.array([lin(0xA9A898), lin(0xA9A898), lin(0xFFD890), lin(0xFFD890)]), 0.0)
-            if agua:  # the column, seen through its glass: so the front keeps its water, as the plate draws it
-                p = P((r0 + reach) / 2 + (reach - r0) / 2 * 0.94 + 0.8, 0) + UP * (y + 14)
-                q = min(34, (w - e) * 0.93)
-                M.cara([p - l * q, p + l * q, p + l * q + UP * alto, p - l * q + UP * alto], TRAS, 0.0)
-                for s in (-q * 0.62, q * 0.62):
-                    M.cara([p + l * (s - 1) + d * 0.5, p + l * (s + 1) + d * 0.5, p + l * (s + 1) + d * 0.5 + UP * alto, p + l * (s - 1) + d * 0.5 + UP * alto], BRILLO, 0.0)
+            M.faja(borde, 0.93, y + 14, y + 14 + alto, GL, 0.0, MARCO, 0.6, 17, vidrio=True)
+            if not agua:  # the wall between its two rooms, pale and lit from above, with warm doors by the tower
+                x1 = reach - e * 1.4
+                M.cara([P(r0, 0) + UP * (y + 14), P(x1, 0) + UP * (y + 14), P(x1, 0) + UP * (y + 14 + alto), P(r0, 0) + UP * (y + 14 + alto)], np.array([lin(0xA8CCE8), lin(0xA8CCE8), lin(0xF4FAFF), lin(0xF4FAFF)]), 0.0)
+                for s in (-1, 1):
+                    for x in (r0 + 12, r0 + 30):
+                        p = P(x, s * 0.8) + UP * (y + 16)
+                        M.cara([p - d * 6.5, p + d * 6.5, p + d * 6.5 + UP * (alto - 6), p - d * 6.5 + UP * (alto - 6)], np.array([lin(0xE0B060), lin(0xE0B060), lin(0xFFE29A), lin(0xFFE29A)]), 0.0)
+                    for x in np.linspace(r0 + 50, x1 - 8, 4):  # its lamps
+                        p = P(x, s * w * 0.45) + UP * (y + 13 + alto)
+                        M.cara([p - d * 8 - l * 2, p + d * 8 - l * 2, p + d * 8 + l * 2, p - d * 8 + l * 2], 0xFFE9A8, 0.0)
             largo = reach - r0 - e
             for s in (-1, 1):
                 for i, pose in enumerate(poses):
-                    M.gente(P(r0 + 44 + (largo - 50) * (i + 0.5) / len(poses), s * (w * 0.93 + 2)) + UP * (y + 17), a + 90 * s, 27, pose=pose)
+                    M.gente(P(r0 + 44 + (largo - 50) * (i + 0.5) / len(poses), s * w * 0.7) + UP * (y + 14.5), a + 90 * s, 27, pose=pose)
                 for i in range(4):
                     M.flores(P(reach - e - 34 + i * 12, s * (w - 2)) + UP * (y + 15), 6.4, FL[i % 5])
             for s in () if agua else (-0.55, -0.2):
@@ -1066,16 +1456,11 @@ def entrenamiento():
 
     # The ring round the middle: warm rooms behind its glass, its glass roof with spokes and lights.
     M.losa(circulo(125, 30), 138, 152, BL, BL, 0x9AA2B0, 0.9)
-    M.faja(circulo(119, 30), 1.0, 152, 206, [GL[0], CAL[0], GL[1], CAL[2], GL[2], CAL[1]], 0.3, MARCO, 0.6)
-    for a in (0, 180):
-        for b in range(-1, 2):
-            d, l = dirs(a + b * 11)
-            p = d * 119 + UP * 152
-            M.cara([p - l * 11.4, p + l * 11.4, p + l * 11.4 + UP * 54, p - l * 11.4 + UP * 54], TRAS, 0.0)
-            M.cara([p - l * 0.9 + d, p + l * 0.9 + d, p + l * 0.9 + d + UP * 54, p - l * 0.9 + d + UP * 54], BRILLO, 0.0)
+    M.faja(circulo(119, 30), 1.0, 152, 206, GL, 0.0, MARCO, 0.6, vidrio=True)
+    M.faja(circulo(84, 30), 1.0, 152, 206, CAL, 0.0, abre=lambda p: abs(p[0]) < 40)  # its rooms; in front and behind, the column is seen
     M.torno(0, 0, [(125, 206, GRIS), (125, 215, 0xEEF0F4), (117, 216, 0xEEF0F4)], BL, 30)
     f = lambda r: [(math.sin(i / 30 * TAU) * r, 216 + (117 - r) * 0.06, math.cos(i / 30 * TAU) * r) for i in range(30)]
-    M.malla([f(117), f(90), f(66)], np.array([lin(0x86B8D8), lin(0xC8E4F2), lin(0xA2CCE4)]), 0.5)
+    M.vidrio.malla([f(117), f(90), f(66)], np.array([lin(0x8CCBF4), lin(0xD8F0FF), lin(0xB4DCF4)]), 0.0)
     M.malla([f(66), f(58)], 0xFFBE46, 0.0)
     M.malla([f(58), f(40)], 0xB8BEC8, 0.7)
     for i in range(15):
@@ -1089,15 +1474,14 @@ def entrenamiento():
     for a in (-52, -32, -20, 20, 128, 150, 200, 220):
         M.flores(dirs(a)[0] * 108 + UP * 216, 7, FL[a % 5])
     for a in (-60, -36, -24, 144, -144, 156):
-        M.gente(dirs(a)[0] * 121 + UP * 154, a, 24)
+        M.gente(dirs(a)[0] * 103 + UP * 152, a, 26)
     # The bubble of the small Commander, half out of the ring.
     d, l = dirs(42)
     c = d * 98 + UP * 184
     for g in ((l, UP), (d, UP), (d, l)):
         M.tubo([c + (g[0] * math.cos(q) + g[1] * math.sin(q)) * 38 for q in np.linspace(0, TAU, 21)], [0.8], 0xF0FBFF, 3, 20, 0.0)
-    M.bola(c, 36, 0x8FB4E0, 0xD8E8FA, 14, 7, 0.1)
-    M.krill(c + d * 40 - UP * 1, 42 - 90, 62, -0.25, d)
-    M.krill(c + UP * 40, 42 + 90, 54, 0.0, UP)
+    M.vidrio.bola(c, 36, 0xA8D0F8, 0xF0F8FF, 14, 7, 0.0)
+    M.krill(c + d * 24, 42 - 90, 66, -0.25, d)
 
     # The wings, from the top down: those of the sides in steps, the high ones behind; and those of front and back.
     ala(-90, 265, 250, 54, -88, 84, 47, poses=("corre", "corre", "corre"))  # left, high (behind)
@@ -1162,4 +1546,4 @@ def entrenamiento():
     return M.acaba()
 
 
-EDIFICIOS_POLO = {"polo-rts-entrenamiento": entrenamiento, "polo-rts-ciencias": ciencias, "polo-rts-cultivo": cultivo, "polo-rts-convivencia": convivencia}
+EDIFICIOS_POLO = {"polo-rts-maestro": maestro, "polo-rts-residencias": residencias, "polo-rts-entrenamiento": entrenamiento, "polo-rts-ciencias": ciencias, "polo-rts-cultivo": cultivo, "polo-rts-convivencia": convivencia}

@@ -18,7 +18,7 @@ import { MINI_PROPIO, MinisGuerra } from "./solar-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, nubeSuelo, tela } from "./guerra-modelos";
+import { POSES_GENTE, TALLA_UNIDAD, animalCampo, aparte, edificioHecho, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, materialVidrio, nubeSuelo } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -37,7 +37,7 @@ const TALLA: Readonly<Record<string, { readonly ancho: number; readonly alto: nu
  * lose what passes of `TALLA_EDIFICIO.alto`); narrower for it, to hide little of the field behind them.
  */
 const TORRE = { ancho: 1.7, alto: 2.6 } as const;
-const TALLA_MODELO: Readonly<Record<string, typeof TORRE>> = { "polo-rts-ciencias": TORRE, "polo-rts-cultivo": TORRE, "polo-rts-convivencia": TORRE };
+const TALLA_MODELO: Readonly<Record<string, { readonly ancho: number; readonly alto: number }>> = { "polo-rts-ciencias": TORRE, "polo-rts-cultivo": TORRE, "polo-rts-convivencia": TORRE, "polo-rts-residencias": TORRE, "polo-rts-maestro": { ancho: 1.5, alto: 2.3 } };
 const tallaDe = (santuario: string, tipo: string): { readonly ancho: number; readonly alto: number } =>
   TALLA[tipo] ?? TALLA_MODELO[santuarioGuerra(santuario)?.modelos[tipo] ?? ""] ?? TALLA_EDIFICIO;
 /** How much bigger a building is drawn for each step it has grown. */
@@ -132,6 +132,8 @@ export class GuerraVista {
   private readonly minis = new MinisGuerra(160);
   /** The cloth of the buildings that carry banners, each in its side's colour. */
   private readonly telas = new Map<string, Tanda>();
+  /** And the glass of those that let one see inside. */
+  private readonly vidrios = new Map<string, Tanda>();
   /** The buildings with a small Commander of their own (solar-guerra.ts `MINI_PROPIO`): their light model, and how many times its size it is drawn. */
   private readonly conMini = new Map<string, { readonly modelo: string; readonly escala: number }>();
   /** Whole, with its cloth dyed: for the black hole that takes it. */
@@ -147,6 +149,7 @@ export class GuerraVista {
   private readonly geo = new Map<string, THREE.BufferGeometry>();
   private readonly edificios = new Map<string, Tanda>();
   private readonly obras = new Map<string, Tanda>();
+  private readonly matVidrio = materialVidrio();
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
@@ -193,6 +196,7 @@ export class GuerraVista {
     this.niebla = new NieblaVista(p.niebla, yo);
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matObra);
+    this.niebla.viste(this.matVidrio);
     if (modelos.todos || modelos.propios?.size) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
@@ -315,10 +319,11 @@ export class GuerraVista {
 
   /** Its light model in place of the one made here, and the cloth of its banners. */
   private async viste(k: string, id: string, talla: { readonly ancho: number; readonly alto: number }): Promise<void> {
-    const [g, lienzo] = await Promise.all([ligero(id), tela(id)]);
+    const [g, lienzo, vidrio] = await Promise.all([ligero(id), aparte(id, "tela"), aparte(id, "vidrio")]);
     const puesto = encaja(g, talla);
     this.cambia(k, puesto);
     if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.mat, 48, true)));
+    if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, 48)));
     if (MINI_PROPIO[id]) {
       puesto.computeBoundingBox();
       this.conMini.set(k, { modelo: id, escala: puesto.boundingBox!.max.y / (g.boundingBox!.max.y - g.boundingBox!.min.y) });
@@ -384,8 +389,9 @@ export class GuerraVista {
         const h = hechizo(s.hechizo)!;
         this.destellos.push({ de: s.de, a: s.a, color: new THREE.Color(h.color), r: 1.5, cuerpo: h.donde === "propio", area: h.radioM || 3.5, t: 0 });
       } else if (s.tipo === "absorbido") {
-        const geo = this.conTela(`${this.p.bandos[s.bando]!.santuario}|${s.edificio}`, s.bando);
-        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota(s.bando) }) });
+        const k = `${this.p.bandos[s.bando]!.santuario}|${s.edificio}`;
+        const geo = this.conTela(k, s.bando);
+        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota(s.bando) }) }, this.vidrios.get(k)?.mesh.geometry);
       } else if (s.tipo === "rendido" || s.tipo === "vuelve" || s.tipo === "llega") {
         this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: s.tipo === "rendido" ? 1.6 : 1, cuerpo: true, t: 0 });
       }
@@ -491,6 +497,7 @@ export class GuerraVista {
       const crece = 1 + CRECE * ((e.paso ?? 1) - 1);
       this.tanda(this.edificios, k, this.mat).pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
       this.telas.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
+      this.vidrios.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
       // Its own small Commander, of its plate, over its crown.
       const mini = this.conMini.get(k);
       if (mini && sube === 1 && !e.recuerdo) this.minis.propio(this.t, e.id, mini.modelo, e.x, y, e.z, mini.escala * crece);
@@ -547,7 +554,7 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.edificios, this.telas, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas]) for (const t of m.values()) t.acaba();
+    for (const m of [this.edificios, this.telas, this.vidrios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.sombras, this.senales.caza, this.senales.manada, this.nubes, this.sombrasNube]) t.acaba();
     this.minis.acaba();
     this.krillClave.acaba();

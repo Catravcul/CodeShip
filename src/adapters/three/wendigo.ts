@@ -53,11 +53,14 @@ export interface CuerpoWendigo {
 }
 /** His: nearly on all fours, as his sheet. */
 export const CUERPO_EL: CuerpoWendigo = { modelo: "wendigo-liberado", encorva: 0.85, cuello: -0.4, cabeza: -0.25, hombro: -0.55, abre: 0.18, codo: -0.5, cadera: 0.1, piernas: { cadera: -0.25, rodilla: 0.75, tobillo: -0.95 }, pelvisY: 2.0, cola: true, altoEsculpido: 3.7 };
-/** Hers: upright on longer, straighter legs, the clawed hands well away from her body, the feet apart (her sheet). */
-export const CUERPO_ELLA: CuerpoWendigo = { modelo: "wendigo-liberada", encorva: 0.3, cuello: -0.25, cabeza: 0.12, hombro: 0, abre: 0.38, codo: -0.35, cadera: 0.2, piernas: { cadera: -0.12, rodilla: 0.38, tobillo: -0.52 }, pelvisY: 2.06, cola: false, altoEsculpido: 4.25 };
+/**
+ * Hers: his figure (Berón 2026-12-27: «a la mujer se la debe arreglar para que tenga una figura más parecida a la del
+ * hombre en modo liberada»; until then she stood upright, without a tail), with her own pieces.
+ */
+export const CUERPO_ELLA: CuerpoWendigo = { ...CUERPO_EL, modelo: "wendigo-liberada", altoEsculpido: 3.75 };
 /** The clouds' (tools/blender/nubes_liberados.py; Berón 2026-12-27): bent like the Polo's man, with wings and a bird's legs. */
-export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.9, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
-export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", altoEsculpido: 3.89, alas: { abre: 0.22, mano: 0.16 } };
+export const CUERPO_NUBES_EL: CuerpoWendigo = { ...CUERPO_EL, modelo: "nubes-liberado", pelvisY: 1.975, altoEsculpido: 3.89, alas: { abre: 0.1, mano: 0.06 }, brillo: 0x7ff0e0 };
+export const CUERPO_NUBES_ELLA: CuerpoWendigo = { ...CUERPO_NUBES_EL, modelo: "nubes-liberada", altoEsculpido: 3.78, alas: { abre: 0.22, mano: 0.16 } };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The tail of his sheet: how many vertebrae and how long each, the root's turn from straight down (far enough back to

@@ -75,7 +75,7 @@ class Fotogramas {
     let k = 0;
     const marca = (accion: Parameters<typeof poseAccion>[1], t: number) => {
       f.aplicar(poseAccion(m, accion, t), t);
-      const g = bakeFigure(f.root)!;
+      const g = bakeFigure(f.root, f.root, true)!;
       g.computeBoundingBox();
       const b = g.boundingBox!;
       k ||= anchoM / Math.max(b.max.x - b.min.x, b.max.z - b.min.z);

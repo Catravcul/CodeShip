@@ -143,6 +143,9 @@ class Aurora {
     this.root.visible = noche > 0.2;
     this.root.position.set(cam.position.x, 0, cam.position.z);
   }
+  ocultar(): void {
+    this.root.visible = false;
+  }
 }
 
 /** The scene's sky: lights, background, fog, stars and the moon, set from the hour each frame. */
@@ -200,6 +203,13 @@ export class DayNight {
     scene.add(this.moon);
     this.moonLight = new THREE.DirectionalLight(0x9fb7ff, 0);
     scene.add(this.moonLight);
+  }
+
+  /** After `update`: under the water none of the sky's lights is seen. */
+  tapar(si: boolean): void {
+    if (!si) return;
+    this.stars.visible = this.moon.visible = false;
+    this.aurora?.ocultar();
   }
 
   /** The sky at this hour, round the camera (stars and moon move with it: they are far). */

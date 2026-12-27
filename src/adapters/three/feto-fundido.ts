@@ -8,8 +8,8 @@ import type { Pose } from "@modules/fauna/data/morfologia/gestos";
  * funden en un campo de distancias y de él sale la superficie (redes de superficie, en una rejilla pequeña). Los colores
  * de la especie van apareciendo en los vértices con su pigmento.
  */
-/** What a young one does not have yet: tusks, horn, mane, tail tuft; and what does not show with its mouth shut. */
-const SIN = /^(brillo|lengua|boca|colmillo|cuerno|melena|mechon|arrugas|panza|cerdas|rizo|mama|labio|espolon)/;
+/** What a young one does not have yet: tusks, horn (nor antlers: `cuerno`), mane, tail tuft, baleen, folds in its hide; and what does not show with its mouth shut. */
+const SIN = /^(brillo|lengua|boca|colmillo|cuerno|melena|mechon|arrugas|panza|cerdas|rizo|mama|labio|espolon|pliegue|garganta|barbas|vibrisa|tuberculo)/;
 /** What is only colour on the skin, not shape. */
 const PINTA = /^(mancha|escama|calcetin|pecho|oreja-dentro|lagrima|cola-negra|cola-blanca|parpado|ocre|blanco|raya|negro)/;
 
@@ -76,7 +76,7 @@ export function fundirFeto(m: Morfologia, esqueleto: readonly Hueso[], pose: Pos
     const M = new THREE.Matrix4().compose(new THREE.Vector3(...h.en).multiply(conTrompa && h.rol === "oreja" ? AL_LADO : uno), new THREE.Quaternion().setFromEuler(e), uno);
     if (h.padre) M.premultiply(mundo.get(h.padre)!);
     mundo.set(h.id, M);
-    if (SIN.test(h.id) || (h.padre && quieto.has(h.padre))) {
+    if (SIN.test(h.id) || h.rol === "cuerno" || (h.padre && quieto.has(h.padre))) {
       quieto.add(h.id);
       continue;
     }

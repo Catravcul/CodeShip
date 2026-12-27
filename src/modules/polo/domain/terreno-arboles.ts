@@ -85,11 +85,20 @@ export class TerrenoArboles implements SueloBase {
     return b === undefined ? f.y : Math.max(b, f.y);
   }
 
+  /** She can dive in the open sea (under the trees' bases too), not in a trunk's or a branch's water. */
+  buceo(x: number, z: number): boolean {
+    return !this.cerca(x, z) || !this.aguaDeArbol(x, z);
+  }
+  private aguaDeArbol(x: number, z: number): Water | undefined {
+    const y = this.y();
+    return this.aguas.en(x, z).find((v) => dentro(v, x, z) && y > v.yBottom - 1 && y < v.yTop + 0.5 && v.yTop > 2);
+  }
+
   /** In a trunk's (or a branch's) water she floats where she is; elsewhere, the pole's sea. */
   agua(x: number, z: number): number | undefined {
     if (this.cerca(x, z)) {
-      const y = this.y();
-      for (const v of this.aguas.en(x, z)) if (dentro(v, x, z) && y > v.yBottom - 1 && y < v.yTop + 0.5 && v.yTop > 2) return Math.max(v.yBottom + 1.3, Math.min(v.yTop, y + 1.3));
+      const v = this.aguaDeArbol(x, z);
+      if (v) return Math.max(v.yBottom + 1.3, Math.min(v.yTop, this.y() + 1.3));
     }
     return this.base.agua(x, z);
   }

@@ -100,8 +100,8 @@ export interface Terreno {
   suelo(x: number, z: number): number | undefined;
   /** The water's surface over a point (she swims where it is over her waist). */
   agua?(x: number, z: number): number | undefined;
-  /** Its water can be dived in: X goes down, A up, and forward goes where she looks (sabana/domain/buceo.ts). */
-  readonly buceo?: boolean;
+  /** Its water can be dived in (a function: only where it says): X goes down, A up, and forward goes where she looks (sabana/domain/buceo.ts). */
+  readonly buceo?: boolean | ((x: number, z: number) => boolean);
   /** Indoors: the ceiling's height over a point (her flight stops 0,3 m under it). */
   techo?(x: number, z: number): number | undefined;
   /**
@@ -129,6 +129,10 @@ export class Paseo {
   subir = false;
   bajar = false;
   private posando = false;
+  private sePuedeBucear(): boolean {
+    const b = this.terreno.buceo;
+    return typeof b === "function" ? b.call(this.terreno, this.x, this.z) : !!b;
+  }
   private paso = 0;
   /**
    * Knocked down (an animal's charge or hold: Berón 2026-12-17 16:18 «me tocaron pero no me derrumbaban realmente»):
@@ -217,7 +221,7 @@ export class Paseo {
       this.y = Math.min(techo, Math.max(base, this.y + v * dt));
       if (this.posando && this.y <= base + 0.01) this.volando = this.posando = false;
       this.nada = this.bucea = false;
-    } else if (this.terreno.buceo && w !== undefined && w - g > 1.1 && !caida && (this.bucea || this.bajar)) {
+    } else if (this.sePuedeBucear() && w !== undefined && w - g > 1.1 && !caida && (this.bucea || this.bajar)) {
       const v = (this.subir ? 1 : 0) - (this.bajar ? 1 : 0);
       const b = bucear({ y: this.y, fondo: g, agua: w, techo: this.terreno.techo?.(this.x, this.z) }, (v * BUCEO_MS + Math.sin(this.pitch) * m.forward * sp) * dt);
       this.nada = true;

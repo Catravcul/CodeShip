@@ -1,3 +1,4 @@
+import { HINLOPEN } from "@modules/polo/data/hinlopen";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FLORA_POLO, ICEBERGS, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
@@ -140,7 +141,7 @@ export function mar(): Mar {
   root.add(m);
   // The sea bed: dark, so the water reads deep where nothing lies under it.
   const fondo = new THREE.Mesh(new THREE.CircleGeometry(9000, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x031522 }));
-  fondo.position.y = -38;
+  fondo.position.y = HINLOPEN.fondoM;
   root.add(fondo);
   return {
     root,

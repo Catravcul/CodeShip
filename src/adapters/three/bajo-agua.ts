@@ -1,8 +1,8 @@
 import * as THREE from "three";
 
 /**
- * BAJO EL AGUA de un lago: el aire de la escena se vuelve agua (niebla verdeazul que se oscurece al bajar), motas en
- * suspensión alrededor de quien bucea y haces de luz que caen de la superficie. Nuestro (aspecto).
+ * BAJO EL AGUA de un lago o del mar: el aire de la escena se vuelve agua (niebla verdeazul que se oscurece al bajar), motas en
+ * suspensión alrededor de quien bucea y haces de luz que caen de la superficie; en el mar, también la superficie vista desde abajo. Nuestro (aspecto).
  */
 const CLARO = new THREE.Color(0x2f8f92);
 const OSCURO = new THREE.Color(0x0a3a44);
@@ -15,10 +15,19 @@ export class BajoAgua {
   densidad: number = DENSIDAD[0];
   private readonly motas: THREE.Points;
   private readonly haces: THREE.Mesh;
+  private readonly techo: THREE.Mesh | undefined;
+  private readonly uDensidad = { value: 0 };
   private readonly uT = { value: 0 };
   private readonly uLuz = { value: 1 };
 
-  constructor(cuantas: number) {
+  /** `claro`, `oscuro`: the water's colour near the top and deep down (a lake's green-blue unless told). */
+  constructor(
+    cuantas: number,
+    private readonly claro = CLARO,
+    private readonly oscuro = OSCURO,
+    /** Its top seen from below too (where the scene's own water has only an upper face). */
+    conTecho = false,
+  ) {
     this.root.name = "bajo-agua";
     this.root.visible = false;
     const LADO = 40;
@@ -83,6 +92,36 @@ export class BajoAgua {
     this.haces.frustumCulled = false;
     this.haces.renderOrder = 6;
     this.root.add(this.motas, this.haces);
+    if (conTecho) {
+      // Straight up, the sky's light broken by the waves; towards the horizon, a mirror of the deep (Snell's window).
+      this.techo = new THREE.Mesh(
+        new THREE.CircleGeometry(400, 48).rotateX(Math.PI / 2),
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          uniforms: { uT: this.uT, uLuz: this.uLuz, uColor: { value: this.color }, uDensidad: this.uDensidad },
+          vertexShader: "varying vec3 vW; varying vec3 vV; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vV = w.xyz - cameraPosition; gl_Position = projectionMatrix * viewMatrix * w; }",
+          fragmentShader: /* glsl */ `
+            uniform float uT; uniform float uLuz; uniform vec3 uColor; uniform float uDensidad; varying vec3 vW; varying vec3 vV;
+            float onda(vec2 p) {
+              float s = 0.0;
+              for (int i = 0; i < 4; i++) { float f = float(i); vec2 d = vec2(cos(f * 1.9 + 0.4), sin(f * 1.9 + 0.4)); s += abs(sin(dot(p, d) * (0.22 + 0.17 * f) + uT * (0.5 + 0.2 * f) + 1.7 * sin(dot(p, d.yx) * 0.11 + uT * 0.2))); }
+              return 1.0 - s / 4.0;
+            }
+            void main() {
+              float l = length(vV);
+              float arriba = abs(vV.y) / l;
+              float red = pow(onda(vW.xz), 3.0) * 2.2;
+              float ventana = smoothstep(0.35, 0.8, arriba);
+              vec3 c = mix(uColor * 0.9, vec3(0.45, 0.80, 0.90) * uLuz, 0.25 + 0.55 * ventana) + vec3(0.6, 0.85, 0.9) * red * (0.15 + 0.5 * ventana) * (0.15 + 0.85 * uLuz);
+              float n = 1.0 - exp(-uDensidad * uDensidad * l * l);
+              gl_FragColor = vec4(mix(c, uColor, n), mix(0.62, 1.0, n));
+            }`,
+        }),
+      );
+      this.techo.renderOrder = 5;
+      this.root.add(this.techo);
+    }
   }
 
   /** `hondo`: how far under the top the camera is, m (not under it: ≤ 0). `luz`: 0 night … 1 day. Whether it is under. */
@@ -92,11 +131,13 @@ export class BajoAgua {
     const k = Math.min(1, hondo / 45);
     this.uT.value = t;
     this.uLuz.value = luz;
-    this.color.copy(CLARO).lerp(OSCURO, Math.sqrt(k)).multiplyScalar(0.18 + 0.82 * luz);
+    this.color.copy(this.claro).lerp(this.oscuro, Math.sqrt(k)).multiplyScalar(0.18 + 0.82 * luz);
     this.densidad = DENSIDAD[0] + (DENSIDAD[1] - DENSIDAD[0]) * k;
     ((this.motas.material as THREE.ShaderMaterial).uniforms.uCam!.value as THREE.Vector3).copy(cam);
     // (they stay put as she moves: every 24 m they are set about her anew)
     this.haces.position.set(Math.round(cam.x / 24) * 24, cam.y + hondo, Math.round(cam.z / 24) * 24);
+    this.uDensidad.value = this.densidad;
+    this.techo?.position.set(cam.x, cam.y + hondo, cam.z);
     return true;
   }
 }

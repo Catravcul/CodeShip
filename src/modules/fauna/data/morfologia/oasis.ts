@@ -7,7 +7,7 @@ import { LADO, dato, real, type Hueso, type Morfologia } from "./tipos";
 import { cuadrupedo } from "./vertebrado";
 
 /**
- * LA FAUNA DEL OASIS SUBTERRÁNEO, EL SANTUARIO 4 (Berón 2026-12-27; docs/design/macrocosmos.md §7.8): la de una región
+ * LA FAUNA DEL OASIS SUBTERRÁNEO, EL SANTUARIO 4 (Berón 2026-12-27; docs/design/macrocosmos.md §7.9): la de una región
  * real, el karst dinárico de Herzegovina, con la cueva de Vjetrenica (93 especies subterráneas, de
  * sus aguas y sus galerías) y el Popovo polje, el valle que se inunda sobre ella. De sus láminas: el
  * anfibio pálido de branquias rojas, los crustáceos blancos y los peces de la cueva inundada. Y las insignias que viven

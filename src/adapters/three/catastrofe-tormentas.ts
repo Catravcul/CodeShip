@@ -428,7 +428,7 @@ function terremoto(): Tormenta {
   c.pon("flota", geo("cupula-t", cupula(13, 8)), 0xe9cfa6, 0x7d5a66, 0.03, 0.42, 0.1, THREE.FrontSide);
   // The slabs of its rings: how many in each, and how many rings.
   const [POR, ANILLOS] = [22, 4];
-  const losas = c.muchos("losa", () => new THREE.BoxGeometry(2.6, 1.1, 1.5), POR * ANILLOS, [0x8a6a5c, 0xb08a5e, 0x6a5266, 0xc9a266]);
+  const losas = c.muchos("losa", () => new THREE.IcosahedronGeometry(1.45, 0).scale(1, 0.42, 0.8), POR * ANILLOS, [0x8a6a5c, 0xb08a5e, 0x6a5266, 0xc9a266]);
   const caen = c.muchos("estalactita", () => new THREE.ConeGeometry(0.42, 3.2, 6).rotateX(Math.PI), 26, [0xe6cfa0, 0xc9a266, 0xb79ad6]);
   const polvillo = c.muchos("piedra", piedra, 90, [0x9a7a64, 0xd8b67c, 0x7a5c74]);
   return {
@@ -441,10 +441,10 @@ function terremoto(): Tormenta {
         const r = 4 + (R - 5) * k;
         const salta = Math.sin(k * Math.PI);
         for (let i = 0; i < POR; i++) {
-          const g = (i / POR) * TAU + a * 0.4;
           const j = a * POR + i;
+          const g = ((i + 0.7 * azar(j, 5)) / POR) * TAU + a * 0.4;
           const alto = salta * (0.5 + 1.5 * azar(j)) * (1 + 0.9 * rafaga);
-          pon(losas, j, Math.sin(g) * r, alto - 0.5, Math.cos(g) * r, 0.55 + 0.5 * k, salta + 0.01, 0.8, 0.5 * salta * (azar(j, 1) - 0.2), g, 0.5 * (azar(j, 2) - 0.5));
+          pon(losas, j, Math.sin(g) * r, alto - 0.4, Math.cos(g) * r, (0.5 + 0.5 * k) * (0.7 + 0.8 * azar(j, 3)), salta + 0.01, 0.6 + 0.6 * azar(j, 4), 0.5 * salta * (azar(j, 1) - 0.2), g, 0.5 * (azar(j, 2) - 0.5));
         }
       }
       losas.instanceMatrix.needsUpdate = true;

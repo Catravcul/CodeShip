@@ -53,8 +53,8 @@ export function orilla(t: Terreno, m: Float32Array): readonly (readonly [number,
 }
 
 /** The curtain's colours, its water and its foam; where the open air meets the underground, dust and steam that rise from the rock. */
-const DE_AGUA = { cuerpo: 0x3fb0e0, borde: 0xe9fbff, cae: CAE, nombre: "barrera-agua" } as const;
-const DE_ROCA = { cuerpo: 0x9a6a48, borde: 0xffe2b0, cae: -0.12, nombre: "barrera-roca" } as const;
+const DE_AGUA = { cuerpo: 0x3fb0e0, borde: 0xe9fbff, denso: 1, cae: CAE, nombre: "barrera-agua" } as const;
+const DE_ROCA = { cuerpo: 0xd98a3a, borde: 0xfff0cc, denso: 1.7, cae: -0.12, nombre: "barrera-roca" } as const;
 type Cortina = typeof DE_AGUA | typeof DE_ROCA;
 
 /** The falling water, as a picture that repeats: threads of light on nearly nothing, foam at its head and its foot. */
@@ -114,10 +114,37 @@ export function tallaBurbuja(ancho: number, alto: number): { readonly r: number;
   return { r: ancho * 1.28, ry: alto * 0.75, y: alto * 0.45 };
 }
 
+/** How far apart the fangs of the dry barrier stand (m). */
+const CADA_M = 9;
+function colmillos(tramos: ReturnType<typeof orilla>): THREE.InstancedMesh {
+  const sitios: THREE.Matrix4[] = [];
+  const puestos = new Map<string, readonly [number, number][]>();
+  const celda = (v: number) => Math.floor(v / CADA_M);
+  for (const [x, z] of tramos) {
+    const cerca = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => puestos.get(`${celda(x) + a}|${celda(z) + b}`) ?? []));
+    if (cerca.some(([a, b]) => Math.hypot(a - x, b - z) < CADA_M)) continue;
+    const k = `${celda(x)}|${celda(z)}`;
+    puestos.set(k, [...(puestos.get(k) ?? []), [x, z]]);
+    const e = 0.8 + 0.7 * Math.abs(Math.sin(x * 12.9 + z * 78.2));
+    sitios.push(new THREE.Matrix4().makeRotationY(x + z).scale(new THREE.Vector3(e, e * 1.3, e)).setPosition(x, -0.3, z));
+  }
+  const g = new THREE.ConeGeometry(1.5, 8, 7, 4).translate(0, 4, 0).toNonIndexed();
+  const p = g.attributes.position!;
+  const [pie, punta, c] = [new THREE.Color(0x4a3550), new THREE.Color(0xf0c878), new THREE.Color()];
+  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => c.copy(pie).lerp(punta, p.getY(i) / 8).toArray()).flat(), 3));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), sitios.length);
+  sitios.forEach((s, i) => m.setMatrixAt(i, s));
+  m.computeBoundingSphere();
+  m.name = "barrera-colmillos";
+  return m;
+}
+
 export class MarGuerra {
   readonly mascara: { readonly tex: THREE.DataTexture; readonly ladoM: number };
   /** The curtains, where two media meet: of water round the sea, of dust and steam between the open air and the underground. */
   readonly cortinas: readonly THREE.Mesh[];
+  /** The fangs of rock at the foot of the dry one, a mouth of cave: stalagmites every so often, with room to walk between. */
+  readonly colmillos: THREE.InstancedMesh | undefined;
   private readonly telas: { readonly tela: THREE.CanvasTexture; readonly cae: number }[] = [];
   /** Whether there is water, or only the underground. */
   readonly agua: boolean;
@@ -134,6 +161,7 @@ export class MarGuerra {
     this.agua = t.mar.some((v) => v === SUMERGIDO);
     const seca = orilla(t, cueva).filter(([x, z]) => m[Math.max(0, t.celda(x, z))]! < 0.2);
     this.cortinas = t.barrera ? [this.cuelga(orilla(t, m), DE_AGUA), this.cuelga(seca, DE_ROCA)].flatMap((c) => c ?? []) : [];
+    if (t.barrera && seca.length) this.colmillos = colmillos(seca);
   }
 
   private cuelga(tramos: ReturnType<typeof orilla>, como: Cortina): THREE.Mesh | undefined {
@@ -156,7 +184,7 @@ export class MarGuerra {
           // (by where it stands, so neighbours fit without knowing each other)
           uv.set([(x! + z! * 0.73) / PANO_M, y / PANO_M], k * 2);
           c.copy(agua).lerp(espuma, blanco);
-          col.set([c.r, c.g, c.b, alfa], k * 4);
+          col.set([c.r, c.g, c.b, alfa * como.denso], k * 4);
         });
       });
       for (let f = 0; f < n - 1; f++) {
@@ -182,7 +210,7 @@ export class MarGuerra {
   dispose(): void {
     this.mascara.tex.dispose();
     for (const { tela } of this.telas) tela.dispose();
-    for (const c of this.cortinas) {
+    for (const c of [...this.cortinas, ...(this.colmillos ? [this.colmillos] : [])]) {
       c.geometry.dispose();
       (c.material as THREE.Material).dispose();
     }

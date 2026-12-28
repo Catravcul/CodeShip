@@ -442,7 +442,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "percha",
         nombre: "La percha de los murciélagos",
         fuente: "macrocosmos.md §7.9: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
-        fauna: [{ especie: "murcielago-cueva", n: 12, largoM: 0.065, comoM: 1.3, donde: "orilla", visita: "lago-termal" }],
+        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, comoM: 0.8, donde: "orilla", visita: "lago-termal" }],
       },
       {
         id: "jardin-cristal",

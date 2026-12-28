@@ -23,7 +23,7 @@ const MAR_TINTE = `vec2 medio = texture2D(marGuerra, vSitioGuerra / marLadoM + 0
           gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.55, 0.86, 1.02) + vec3(0.0, 0.018, 0.04) + red * vec3(0.02, 0.09, 0.11), mar);
           // Inside the earth: dusk, with slow pools of the light of its fungi, turquoise and gold (ours).
           float lumbre = pow(0.5 + 0.5 * sin(vSitioGuerra.x * 0.045 + marT * 0.12) * cos(vSitioGuerra.y * 0.052 - marT * 0.1), 3.0);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * mix(vec3(0.66, 0.6, 0.82), vec3(1.02, 0.9, 0.78), lumbre) + vec3(0.012, 0.004, 0.026), cueva);`;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * mix(vec3(0.7, 0.7, 0.84), vec3(1.06, 0.96, 0.8), lumbre) + vec3(0.012, 0.004, 0.026), cueva);`;
 
 export class NieblaVista {
   private readonly luz: Float32Array;

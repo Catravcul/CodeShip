@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
+import { SOLO_GUERRA } from "@modules/levels/data/escenarios";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
 import { MAESTROS_GUERRA } from "./maestros-guerra";
 import { COMANDANTE } from "./mapa";
-import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, traeClave } from "./santuarios-guerra";
+import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, rindeColosal, traeClave } from "./santuarios-guerra";
 
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
@@ -12,7 +13,8 @@ describe("lo que cada santuario lleva a la guerra", () => {
     // Both of its final bosses, the man and the woman, by their law's names.
     if (s.jefes) expect(s.jefes.map((j) => j.nombre).sort()).toEqual(Object.values(ley.jefesFinales).sort());
     expect(!!s.guardian).toBe(!!ley.guardian);
-    expect(!!s.catastrofe).toBe(!!ley.catastrofe);
+    // (its catastrophe closes its open world too, once it has one)
+    if (!SOLO_GUERRA.some((o) => o.id === id)) expect(!!s.catastrofe).toBe(!!ley.catastrofe);
     for (const id of Object.keys(s.modelos)) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(true);
     const maestros = MAESTROS_GUERRA.map((m) => m.id);
     for (const m of s.maestros) expect(maestros).toContain(m);
@@ -23,7 +25,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     // Its colossal commanders are cores (nobody builds them), and each final boss's house is a building it starts with.
     for (const c of colosalesDe(s.escenario)) expect(edificio(c)?.nucleo, c).toBe(true);
     for (const j of s.jefes ?? []) if (j.casa) expect(colosalesDe(s.escenario), j.nombre).toContain(j.casa);
-    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`, `${j.modelo}-humano-agua`]), ...(s.colosal?.mini ? [s.colosal.mini] : [])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
+    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`, `${j.modelo}-humano-agua`]), ...(s.colosal?.mini ? [s.colosal.mini] : []), ...(s.colosal?.pareja?.minis ?? [])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
   });
   it("en cada tierra, los puntos clave llevan el comandante de su santuario; en la de nadie, el del Agua", () => {
     expect(comandanteDe("fondo")).toMatchObject({ nombre: "Comandante del Fuego Abisal", mini: "abismo-mini" });
@@ -46,6 +48,22 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(s.flotaM).toBeLessThan(10);
     expect(s.comandante).toBeUndefined();
     expect(edificioDe("comandante", "reino")).toBe(edificio("comandante"));
+  });
+  it("el oasis: dos colosales desde el principio y, en sus puntos clave, una pareja de minis del agua y del fuego (Berón 2026-12-28)", () => {
+    expect(colosalesDe("oasis")).toEqual(["comandante", "comandante-fuego"]);
+    const minis = [0, 1, 2, 3].map((i) => comandanteDe("oasis", i));
+    expect(new Set(minis.map((m) => m.mini)).size).toBe(3);
+    expect(minis[3]).toEqual(minis[0]);
+    expect(minis[0]!.nombre).toMatch(/Agua y del Fuego/);
+    // Between both, they give what BIO-001's alone, at the price of getting each from its own building.
+    const precio = (id: string) => Object.values(edificio(id)!.coste).reduce((s, n) => s + n, 0);
+    const porAgua = precio("depuradora") / edificio("depuradora")!.agua!;
+    const huerto = edificio("invernadero")!;
+    const porEnergia = (precio("invernadero") - huerto.agua! * porAgua) / huerto.produce!.energia!;
+    const agua = edificioDe("comandante", "oasis")!.agua!;
+    expect(rindeColosal("oasis")).toEqual({ agua, energia: 0, hasta: 0 });
+    expect((agua * porAgua + edificio("comandante-fuego")!.produce!.energia! * porEnergia) / (edificio("comandante")!.agua! * porAgua)).toBeCloseTo(1, 1);
+    expect(traeClave("oasis")).toEqual(traeClave("polo-dragon"));
   });
   it("el Polo tiene su Comandante Solar y los demás el del Agua, con las mismas reglas salvo lo que da", () => {
     const agua = edificio("comandante")!;

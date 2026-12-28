@@ -650,7 +650,7 @@ def oasis():
         G.cristal((x, y, z), (dx, 1 if y > 14 else 0.6, dz), l, r, travertino, 8, 0.85)
     for i in range(9):
         a = (i - 4) / 4
-        G.cristal((a * 1.05, 14.45, 3.65 - abs(a) * 0.55), (a * 0.1, -1, 0.1), 2.7 - abs(a) * 1.4 + G.az.uniform(-0.2, 0.3), 0.25, travertino, 6, 0.8)
+        G.cristal((a * 1.05, 14.45, 3.65 - abs(a) * 0.55), (a * 0.1, -1, 0.1), 1.25 - abs(a) * 0.5 + G.az.uniform(-0.15, 0.2), 0.22, travertino, 6, 0.8)
     for i in range(10):
         a = i / 10 * TAU
         G.cristal((math.sin(a) * 2.9, 7.3, math.cos(a) * 2.1), (math.sin(a) * 0.1, -1, math.cos(a) * 0.1), G.az.uniform(1.1, 2.1), 0.28, travertino, 6, 0.8)

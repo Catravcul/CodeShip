@@ -686,6 +686,22 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.burbuja(alza(mar, en(undefined)).e)).toBe("agua");
     expect(p.burbuja(alza(tierra, en(undefined) + 1).e)).toBeUndefined();
   });
+  it("los del subterráneo se agarran a su roca en casa, flotan en la superficie y van en burbuja en el mar; dentro de su tierra nadie la necesita (Berón 2026-12-28)", () => {
+    const en = (otro: string) => {
+      const p = new Partida({ bandos: ["oasis", otro].map((santuario) => ({ nombre: santuario, santuario, ia: false })), conJefes: false });
+      const suelo = (lado: number) => p.solar(p.bandos[0]!, PRIMER_SOLAR_PUNTO + p.terreno.puntos.findIndex((_, k) => p.terreno.ladoPunto(k) === lado) * COMANDANTE.solares);
+      const de = (bando: number, lado: number) => {
+        const e = { bando, ...suelo(lado) };
+        return { agarra: p.agarra(e), flota: p.flota(e) > 0, burbuja: p.burbuja(e) };
+      };
+      for (const e of p.edificios.filter((x) => x.bando === 0)) expect([p.agarra(e), p.flota(e)], e.tipo).toEqual([true, 0]);
+      return { casa: de(0, 0), fuera: de(0, 1), visita: de(1, 0) };
+    };
+    const casa = { agarra: true, flota: false, burbuja: undefined };
+    const nada = { agarra: false, flota: false, burbuja: undefined };
+    expect(en("sabana")).toEqual({ casa, fuera: { agarra: false, flota: true, burbuja: undefined }, visita: nada });
+    expect(en("fondo")).toMatchObject({ casa, fuera: { agarra: false, burbuja: "aire" }, visita: { agarra: false, burbuja: "agua" } });
+  });
   it("los edificios que flotan se atacan como los demás: los gasta también quien pelea cuerpo a cuerpo, y ocupan el mismo suelo (Berón 2026-12-27)", () => {
     const gasta = (santuario: string, profesion: "guerrero" | "adepto") => {
       const p = new Partida({ bandos: [{ nombre: "A", santuario: "sabana", ia: false }, { nombre: "B", santuario, ia: false }], conJefes: false });

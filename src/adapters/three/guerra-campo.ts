@@ -29,8 +29,8 @@ const BIOMAS: Readonly<Record<string, Bioma>> = {
   reino: { suelo: [0xbfa884, 0xa28d6b, 0x9a9a68], claro: 0xb99c76, bosque: 0x6f7a4c, monte: [0x86624a, 0xa87c58, 0xf1f4f7], muro: 0x74809f, estratos: [0x8a5f45, 0xb98a5e, 0x9a6b4e, 0xc9a273, 0x8d7f74, 0xb9aa98] },
   // The trench's floor: pale brown ooze and dark lava under the water's blue (guerra-niebla.ts tints it), reefs of coral rock.
   fondo: { suelo: [0x9c9a86, 0x827f74, 0x6f8584], claro: 0xb3ad96, bosque: 0x5a6f70, monte: [0x3c4450, 0x566470, 0xb98a86], muro: 0x14405a },
-  // The oasis inside the earth, of Berón's plates: golden travertine, violet mycelium and turquoise moss; walls of dark rock with gold in them.
-  oasis: { suelo: [0xcfa766, 0x9a78a8, 0x5a9a86], claro: 0xd9b678, bosque: 0x6a4a80, monte: [0x43344e, 0x6d5468, 0xc79a5a], muro: 0x2c2038, estratos: [0x43344e, 0x5c465c, 0x8a6a58, 0x54405e, 0xb08850, 0x6a5068] },
+  // The oasis inside the earth, of Berón's plates: golden moss on brown rock, turquoise glow and patches of violet mycelium; walls of dark rock with gold in them.
+  oasis: { suelo: [0xb98a4a, 0x3f7f7a, 0x8a5fa0], claro: 0xc79a5c, bosque: 0x4a3a62, monte: [0x43344e, 0x6d5468, 0xc79a5a], muro: 0x2c2038, estratos: [0x43344e, 0x5c465c, 0x8a6a58, 0x54405e, 0xb08850, 0x6a5068] },
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
 
@@ -186,16 +186,18 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: MONTANA, por: 0.08, min: 0.9, max: 2.2, forma: () => junta([aguja(0.9, 6, 0, 0, 0.04, 0xd9ad66), aguja(0.6, 3.6, 1.3, 0.4, -0.08, 0xc08f50), aguja(0.5, 2.8, -1, 0.7, 0.1, 0xe9c88a)]) },
     { en: MONTANA, por: 0.03, min: 0.8, max: 1.7, forma: () => cristales(0x9a5fe0, 0xd3b0ff) },
     // On the open ground: tufts that glow, violet flowers and small stalagmites.
-    { en: LIBRE, por: 0.06, min: 0.7, max: 1.4, forma: () => junta([0, 1, 2, 3].map((i) => pintada(new THREE.SphereGeometry(0.32 - i * 0.04, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2).translate(Math.sin(i * 1.9) * 0.6, 0.5 + (i % 2) * 0.25, Math.cos(i * 1.9) * 0.6), i % 2 ? 0x6ff5e6 : 0x38c8c0))) },
+    { en: LIBRE, por: 0.1, min: 0.8, max: 1.7, forma: () => junta([0, 1, 2, 3, 4].flatMap((i) => [tronco(0.05, 0.08, 1.3 + (i % 3) * 0.45, 0x7ff0e4, 3).translate(Math.sin(i * 1.9) * 0.6, 0, Math.cos(i * 1.9) * 0.6), mata(0.24, 1.35 + (i % 3) * 0.45, Math.sin(i * 1.9) * 0.6, Math.cos(i * 1.9) * 0.6, 0.7, i % 2 ? 0xc8fff8 : 0x5ff2e2)])) },
     { en: LIBRE, por: 0.045, min: 0.7, max: 1.3, forma: () => junta([mata(0.8, 0.15, 0, 0, 0.35, 0x4a8a78), ...[0, 1, 2].map((i) => mata(0.26, 0.55 + i * 0.1, Math.sin(i * 2.1) * 0.5, Math.cos(i * 2.1) * 0.5, 0.7, i ? 0xb77ae8 : 0xe6b8ff))]) },
-    { en: LIBRE, por: 0.012, min: 0.5, max: 1, forma: () => aguja(0.6, 2.6, 0, 0, 0.03, 0xe0bd7c) },
+    { en: LIBRE, por: 0.02, min: 0.6, max: 1.3, forma: () => junta([aguja(0.6, 2.6, 0, 0, 0.03, 0xe8c67c), aguja(0.4, 1.6, 0.8, 0.3, -0.06, 0xc9a05c)]) },
+    // Dark stones under gold moss.
+    { en: LIBRE, por: 0.03, min: 0.6, max: 1.4, forma: () => junta([pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.3, 0.7, 1), 0x4a3a44), mata(0.8, 0.45, 0.1, 0, 0.4, 0xd8a83a)]) },
     // Lips of travertine round the pool, one over another.
     { en: LIBRE, habitat: "lago-termal", cerca: 5, por: 0.5, min: 0.8, max: 1.3, forma: () => junta([pintada(new THREE.CylinderGeometry(1.7, 1.9, 0.5, 9).translate(0, 0.2, 0), 0xf0d79a), pintada(new THREE.CylinderGeometry(1.4, 1.4, 0.12, 9).translate(0, 0.48, 0), 0x46d6da)]) },
     // One walks between the giant mushrooms.
     { en: LIBRE, habitat: "bosque-hongos", por: 0.06, min: 0.9, max: 1.5, forma: () => seta(5.2, 3, 0x8a4fc0, 0xc79af0) },
     { en: LIBRE, habitat: "bosque-hongos", por: 0.05, min: 0.8, max: 1.3, forma: () => seta(2.6, 1.5, 0xe08a34, 0xffd98a) },
     // Terraces of hot spring, low, each with its water.
-    { en: LIBRE, habitat: "terrazas", por: 0.13, min: 0.8, max: 1.7, forma: () => junta([0, 1, 2].flatMap((i) => [pintada(new THREE.CylinderGeometry(2.4 - i * 0.7, 2.7 - i * 0.7, 0.55, 10).translate(-i * 0.25, 0.2 + i * 0.5, -i * 0.3), i % 2 ? 0xd9a95c : 0xf0cf8c), pintada(new THREE.CylinderGeometry(2.1 - i * 0.65, 2.1 - i * 0.65, 0.1, 10).translate(-i * 0.25, 0.5 + i * 0.5, -i * 0.3), 0x46d6da)])) },
+    { en: LIBRE, habitat: "terrazas", por: 0.13, min: 0.8, max: 1.7, forma: () => junta([0, 1, 2].flatMap((i) => [pintada(new THREE.CylinderGeometry(3 - i * 0.85, 3.2 - i * 0.85, 0.42, 11).translate(-i * 0.3, 0.2 + i * 0.4, -i * 0.35), i % 2 ? 0xd9a95c : 0xf0cf8c), pintada(new THREE.CylinderGeometry(2.7 - i * 0.8, 2.7 - i * 0.8, 0.1, 11).translate(-i * 0.3, 0.4 + i * 0.4, -i * 0.35), 0x46d6da)])) },
     { en: LIBRE, habitat: "percha", cerca: 8, por: 0.22, min: 0.9, max: 1.9, forma: () => junta([aguja(0.8, 4.6, 0, 0, 0.05, 0xb98a58), aguja(0.5, 2.6, 1, 0.5, -0.1, 0xd9ad66)]) },
     { en: LIBRE, habitat: "jardin-cristal", por: 0.07, min: 0.6, max: 1.3, forma: () => cristales(0x9a5fe0, 0xd3b0ff) },
     { en: LIBRE, habitat: "jardin-cristal", por: 0.12, min: 0.5, max: 1, forma: () => abanico(0xc77af0, 0x7a4fb0) },

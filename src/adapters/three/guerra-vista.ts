@@ -260,7 +260,7 @@ export class GuerraVista {
     // A star of four points over each chimera.
     this.senalQuimera = senal(...Array.from({ length: 8 }, (_, i) => [Math.sin((i * Math.PI) / 4) * (i % 2 ? 0.48 : 1.35), Math.cos((i * Math.PI) / 4) * (i % 2 ? 0.48 : 1.35)] as const));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
-    for (const c of this.mar?.cortinas ?? []) {
+    for (const c of this.mar ? [...this.mar.cortinas, ...(this.mar.colmillos ? [this.mar.colmillos] : [])] : []) {
       this.niebla.viste(c.material as THREE.Material);
       this.escena.add(c);
     }

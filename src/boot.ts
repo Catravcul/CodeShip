@@ -163,6 +163,7 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
     case "edificio-ring":
     case "s2-planta":
     case "s2-fondo":
+    case "s4-oasis":
       fijarEscenaSuelta(e.carga);
       return void import("./escena-suelta");
   }

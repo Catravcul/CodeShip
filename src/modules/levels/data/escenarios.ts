@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4-oasis" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -120,6 +120,17 @@ export const ESCENARIOS: readonly Escenario[] = [
     clima: "Cálido",
     geo: { lat: -0.6, lon: -90.5, r: 1 },
     carga: "s3-isla",
+  },
+  {
+    id: "oasis",
+    nivel: "subterraneo",
+    nombre: "El oasis subterráneo",
+    desc: "Una caverna de más de un kilómetro que un colosal de agua y uno de fuego ahuecaron juntos: un lago para bucear, terrazas de agua caliente, un gran árbol violeta que alumbra, y los edificios agarrados a la pared.",
+    donde: "Bajo el karst dinárico, junto a la cueva Vjetrenica y el polje de Popovo (Herzegovina, 42,8° N, 18,0° E); la caverna, nuestra",
+    lugar: "Bajo Herzegovina, en el karst dinárico",
+    clima: "Templado y húmedo, sin sol",
+    geo: { lat: 42.85, lon: 17.98, r: 0.9 },
+    carga: "s4-oasis",
   },
   {
     id: "espacio",

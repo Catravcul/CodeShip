@@ -1,5 +1,5 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
-import { GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3, SOLO_INSIGNIA } from "@modules/fauna/data/morfologia";
+import { DEL_OASIS, GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3, SOLO_INSIGNIA } from "@modules/fauna/data/morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { vueloDe } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA, type Forma } from "../domain/formas";
@@ -100,7 +100,7 @@ export const GRUPOS_FORMA: readonly GrupoForma[] = [
   { id: "agua", nombre: "Agua", titulo: "El santuario 2 (acuático): sus maestros y la fauna abisal" },
   { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): la fauna de Galápagos de la isla y el dragón, su protector" },
 ];
-const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3, string>> = { 1: "tierra", 2: "agua", 3: "alturas" };
+const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3 | 4, string>> = { 1: "tierra", 2: "agua", 3: "alturas", 4: "tierra" };
 
 /**
  * Por qué una especie de la librería NO es una forma (undefined: lo es). Las larvas, las pupas y las ninfas no son un
@@ -111,6 +111,7 @@ export function SIN_FORMA(m: Morfologia): string | undefined {
   if (m.plan === "insecto-fase") return "una larva, pupa o ninfa: se toma la forma de su adulto";
   if (m.id === "bombyx") return "la mariposa de la seda no puede volar ni comer, y no vive en ningún santuario";
   if (SOLO_INSIGNIA.has(m.id)) return "no vive en ningún santuario: solo es insignia del reino de las nubes";
+  if (DEL_OASIS.has(m.id)) return "del oasis subterráneo, que de momento solo está en las guerras";
   if (m.id.endsWith("-hembra")) return "la hembra de una especie que ya es forma";
   if (RETIRADAS_S3.has(m.id)) return "del Karakórum: ya no vive en ningún santuario (la isla del 3 es de Galápagos desde T81)";
   if (GUARDADAS_POLO_IDS.has(m.id)) return "no es del Ártico: guardada para un futuro bioma (K8: el área polar del 1 es ártica desde 2026-12-16)";

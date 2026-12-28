@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, niv
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, colosalesDe, esDeAgua, guardianesDe, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
@@ -224,14 +224,14 @@ type Blanco =
   | { readonly e: EdificioGuerra; readonly u?: undefined; readonly a?: undefined }
   | { readonly a: Animal; readonly u?: undefined; readonly e?: undefined };
 
-/** The field of a war, by its sides' sanctuaries: whose land is a gorge, whose lies under water. */
+/** The field of a war, by its sides' sanctuaries: whose land is a gorge, whose lies under water, whose underground. */
 export const terrenoDe = (santuarios: readonly string[]): Terreno => {
   const con = (f: (s: SantuarioGuerra) => boolean) => new Set(santuarios.flatMap((s, i) => (f(santuarioGuerra(s)!) ? [i] : [])));
-  return new Terreno(santuarios.length, con((s) => !!s.canones), con(esDeAgua));
+  return new Terreno(santuarios.length, con((s) => !!s.canones), con(esDeAgua), con(esSubterraneo));
 };
 /** What a building's bubble is full of. */
 export type Burbuja = "aire" | "agua";
-/** The bubble a building of a sanctuary needs at a point: none in its own medium. */
+/** The bubble a building of a sanctuary needs at a point: those of the water, out of it; the others, under it. Those of the underground cling to its rock at home and float on the surface (`flotaFueraM`). */
 export function burbujaEn(t: Terreno, santuario: string, x: number, z: number): Burbuja | undefined {
   const suyo = esDeAgua(santuarioGuerra(santuario)!);
   return suyo === t.bajoAgua(x, z) ? undefined : suyo ? "agua" : "aire";

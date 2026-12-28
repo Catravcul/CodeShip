@@ -156,5 +156,13 @@ export const ESCENARIOS: readonly Escenario[] = [
   },
 ];
 
+/**
+ * Those the wars have whose scene is still being made: chosen in «Guerras», but not on the map of the world. When a scene
+ * is ready it goes to `ESCENARIOS`, with its page, and leaves this list.
+ */
+export const SOLO_GUERRA: readonly Pick<Escenario, "id" | "nivel" | "nombre">[] = [{ id: "oasis", nivel: "subterraneo", nombre: "El oasis subterráneo" }];
+/** Every escenario by name, those of the wars alone too. */
+export const nombreEscenario = (id: string): string => [...ESCENARIOS, ...SOLO_GUERRA].find((e) => e.id === id)?.nombre ?? id;
+
 /** The escenario of an id. */
 export const escenario = (id: string | undefined): Escenario | undefined => ESCENARIOS.find((e) => e.id === id);

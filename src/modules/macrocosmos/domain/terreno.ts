@@ -14,6 +14,10 @@ export const BOSQUE = 2;
 export const COMANDANTE_AGUA = 3;
 /** The pool of a habitat: nobody walks on it, everybody sees over it. */
 export const AGUA = 4;
+/** What a cell's land lies under (`Terreno.mar`): the open sky, the water, or the rock of a cavern. */
+export const SECO = 0;
+export const SUMERGIDO = 1;
+export const SUBTERRANEO = 2;
 /** What one sees over. */
 export const seVeSobre = (tipo: number): boolean => tipo === LIBRE || tipo === COMANDANTE_AGUA || tipo === AGUA;
 
@@ -101,13 +105,13 @@ export class Terreno {
   /** The habitats, and at each cell which one it belongs to (its place in the list + 1; 0: none). */
   habitats: readonly HabitatCampo[] = [];
   readonly deHabitat: Uint8Array;
-  /** At each cell, whether it lies under water (1): the land of the water sides. */
+  /** At each cell, what it lies under (`SECO`, `SUMERGIDO`, `SUBTERRANEO`): that of the side whose land it is. */
   readonly mar: Uint8Array;
   private readonly campos = new Map<number, Campo>();
   private readonly camposFauna = new Map<number, Campo>();
 
-  /** The sides whose land is a gorge (santuarios-guerra.ts `canones`), and those whose land is under water (`medio`). */
-  constructor(readonly n: number, canones: ReadonlySet<number> = new Set(), private readonly aguas: ReadonlySet<number> = new Set()) {
+  /** The sides whose land is a gorge (santuarios-guerra.ts `canones`), and those whose land is under water, or underground (`medio`). */
+  constructor(readonly n: number, canones: ReadonlySet<number> = new Set(), private readonly aguas: ReadonlySet<number> = new Set(), private readonly cuevas: ReadonlySet<number> = new Set()) {
     this.radio = radioCampo(n);
     this.bases = basesDe(n);
     this.puntos = puntosClave(n);
@@ -119,7 +123,7 @@ export class Terreno {
     this.cierraSueltos();
     const bosque = this.barrera ? this.celdas.slice() : undefined;
     if (canones.size) this.encanona(canones);
-    if (aguas.size) this.inunda();
+    if (aguas.size || cuevas.size) this.inunda();
     if (bosque) this.abreFauna(bosque);
   }
 
@@ -155,14 +159,23 @@ export class Terreno {
     });
     return mejor;
   }
-  /** Whether a point lies under water: on a water side's land. The middle is nobody's, and dry unless every side is a water one. */
-  bajoAgua(x: number, z: number): boolean {
+  /** What a point lies under: its side's own medium. The middle is nobody's, and in the open air unless every side is of the same other one. */
+  bajo(x: number, z: number): number {
     const k = this.celda(x, z);
-    return k >= 0 && this.mar[k] === 1;
+    return k < 0 ? SECO : this.mar[k]!;
   }
-  /** Whether water and air meet on this field (then the barrier stands between them). */
+  bajoAgua(x: number, z: number): boolean {
+    return this.bajo(x, z) === SUMERGIDO;
+  }
+  bajoTierra(x: number, z: number): boolean {
+    return this.bajo(x, z) === SUBTERRANEO;
+  }
+  private medioDe(lado: number): number {
+    return this.aguas.has(lado) ? SUMERGIDO : this.cuevas.has(lado) ? SUBTERRANEO : SECO;
+  }
+  /** Whether two media meet on this field (then the barrier stands between them). */
   get barrera(): boolean {
-    return this.aguas.size > 0 && this.aguas.size < this.n;
+    return this.bases.some((_, i) => this.medioDe(i) !== this.medioDe(0));
   }
   /** What there is at a point (outside the field, mountain). */
   tipo(x: number, z: number): number {
@@ -367,20 +380,20 @@ export class Terreno {
   }
 
   /**
-   * The water sides' land floods, and THE NATURAL BARRIER stands where it meets the air (Berón 2026-12-27: «una barrera
-   * natural entre el mapa de agua y los demás en caso que no sean del mismo tipo»): the woods along it are reef, so it is
+   * Each side's land takes its medium, and THE NATURAL BARRIER stands where two of them meet (Berón 2026-12-27: «una barrera
+   * natural entre el mapa de agua y los demás en caso que no sean del mismo tipo»; and the underground's, «una barrera que cruzar si le toca con un aire o tierra o agua»): the woods along it are reef, so it is
    * gone through by the roads and meadows, both ways and by anyone. Nobody walked those woods: the ways are the same as
-   * in any other field. Two water sides, side by side, share their sea.
+   * in any other field. Two sides of the same medium, side by side, share it.
    */
   private inunda(): void {
-    const { lado, mar, celdas } = this;
+    const { lado, mar, celdas, barrera } = this;
     const seco = COMANDANTE.claroM + MAPA.muroCentroM;
     for (let k = 0; k < mar.length; k++) {
       const [x, z] = [this.medio(k % lado), this.medio(Math.floor(k / lado))];
       const suyo = this.habitats[this.deHabitat[k]! - 1]?.lado ?? this.dueno(x, z);
-      mar[k] = +(this.aguas.has(suyo) && (!this.barrera || Math.hypot(x, z) >= seco));
+      mar[k] = !barrera || Math.hypot(x, z) >= seco ? this.medioDe(suyo) : SECO;
     }
-    if (!this.barrera) return;
+    if (!barrera) return;
     this.sinCharcos();
     const r = MAPA.arrecifeCeldas;
     for (let j = r; j < lado - r; j++) for (let i = r; i < lado - r; i++) {
@@ -399,15 +412,19 @@ export class Terreno {
     for (let k0 = 0; k0 < mar.length; k0++) {
       if (visto[k0]) continue;
       const trozo = [k0];
+      // How much of its edge each other medium has.
+      const junto = [0, 0, 0];
       visto[k0] = 1;
       for (const k of trozo) for (const [a, b] of VECINOS.slice(0, 4)) {
         const [i, j] = [(k % lado) + a, Math.floor(k / lado) + b];
         const q = j * lado + i;
-        if (i < 0 || j < 0 || i >= lado || j >= lado || visto[q] || mar[q] !== mar[k0]) continue;
+        if (i < 0 || j < 0 || i >= lado || j >= lado) continue;
+        if (mar[q] !== mar[k0]) junto[mar[q]!]!++;
+        if (visto[q] || mar[q] !== mar[k0]) continue;
         visto[q] = 1;
         trozo.push(q);
       }
-      if (trozo.length < MAPA.charcoCeldas) for (const k of trozo) mar[k] = 1 - mar[k]!;
+      if (trozo.length < MAPA.charcoCeldas) for (const k of trozo) mar[k] = junto.indexOf(Math.max(...junto));
     }
   }
 

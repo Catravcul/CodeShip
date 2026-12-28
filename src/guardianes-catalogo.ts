@@ -17,7 +17,7 @@ import { LARGO_PROTECTOR } from "@modules/fauna/domain/protector";
 import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
-import { ESCENARIOS } from "@modules/levels/data/escenarios";
+import { nombreEscenario } from "@modules/levels/data/escenarios";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
@@ -109,7 +109,7 @@ export interface EntradaCatalogo {
   crea(modo: string): Sujeto;
 }
 
-export const santuarioDe = (escenario: string): string => ESCENARIOS.find((e) => e.id === escenario)?.nombre ?? escenario;
+export const santuarioDe = nombreEscenario;
 const metros = (v: number): string =>
   v >= 1000 ? `${(v / 1000).toLocaleString("es", { maximumFractionDigits: 1 })} km` : v < 0.1 ? `${(v * 1000).toLocaleString("es", { maximumFractionDigits: 1 })} mm` : `${v.toLocaleString("es", { maximumFractionDigits: 2 })} m`;
 const veces = (v: number): string => `×${v.toLocaleString("es")}`;

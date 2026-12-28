@@ -10,6 +10,7 @@ import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macr
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import "./guerra.css";
 
 /**
@@ -535,7 +536,7 @@ export class GuerraHud {
     // (what lies under water, bluer: one sees where the barrier runs)
     t.celdas.forEach((v, i) => {
       const [a, b, c] = colores[v]!;
-      img.data.set(t.mar[i] ? [a * 0.3, b * 0.62 + 18, c * 0.6 + 80, 255] : [a, b, c, 255], i * 4);
+      img.data.set(t.mar[i] === SUMERGIDO ? [a * 0.3, b * 0.62 + 18, c * 0.6 + 80, 255] : [a, b, c, 255], i * 4);
     });
     g.putImageData(img, 0, 0);
   }

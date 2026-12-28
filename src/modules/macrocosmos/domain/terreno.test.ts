@@ -7,7 +7,7 @@ import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { FaunaCampo } from "./fauna-campo";
 import { terrenoDe } from "./partida";
-import { AGUA, BOSQUE, LIBRE, MONTANA, Terreno, solaresPunto } from "./terreno";
+import { AGUA, BOSQUE, LIBRE, MONTANA, SECO, SUBTERRANEO, SUMERGIDO, Terreno, solaresPunto } from "./terreno";
 
 const CUANTOS = [2, 3, 4, 5, 6, 7, 8];
 const terrenos = new Map(CUANTOS.map((n) => [n, new Terreno(n)]));
@@ -150,6 +150,47 @@ describe("la barrera natural entre el agua y el aire (Berón 2026-12-27)", () =>
     const nada = terrenos.get(3)!;
     expect(nada.barrera).toBe(false);
     expect(nada.mar.some((v) => v)).toBe(false);
+  });
+});
+
+describe("la tierra de los subterráneos (Berón 2026-12-27: «una barrera que cruzar si le toca con un aire o tierra o agua»)", () => {
+  /** n, the sides of the water, and those of the underground. */
+  const casos = [[2, [], [0]], [2, [0], [1]], [3, [1], [0]], [3, [], [0, 1]], [6, [0, 3], [1, 4]]] as const;
+  it("cada tierra tiene su medio, con sus bases, sus puntos clave y sus hábitats enteros; el centro, al aire", () => {
+    for (const [n, aguas, cuevas] of casos) {
+      const t = new Terreno(n, new Set(), new Set<number>(aguas), new Set<number>(cuevas));
+      const medio = (lado: number | undefined) => (lado === undefined ? SECO : (aguas as readonly number[]).includes(lado) ? SUMERGIDO : (cuevas as readonly number[]).includes(lado) ? SUBTERRANEO : SECO);
+      expect(t.barrera).toBe(true);
+      t.bases.forEach((b, i) => expect(t.bajo(b.x, b.z), `${n}: base ${i}`).toBe(medio(i)));
+      t.puntos.forEach((q, k) => {
+        for (const s of [q, ...solaresPunto(q)]) expect(t.bajo(s.x, s.z), `${n}: punto ${k}`).toBe(medio(t.ladoPunto(k)));
+      });
+      t.deHabitat.forEach((v, k) => v && expect(t.mar[k]).toBe(medio(t.habitats[v - 1]!.lado)));
+    }
+  });
+  it("entre dos medios distintos, sean cuales sean, la frontera es roca con pasos, y se anda por donde siempre", () => {
+    for (const [n, aguas, cuevas] of casos) {
+      const seco = terrenos.get(n) ?? new Terreno(n);
+      const t = new Terreno(n, new Set(), new Set<number>(aguas), new Set<number>(cuevas));
+      const pasos = new Map<string, number>();
+      t.celdas.forEach((v, k) => {
+        if (v !== seco.celdas[k]) expect([seco.celdas[k], v], `${n}`).toEqual([BOSQUE, MONTANA]);
+        for (const o of [k + 1, k + t.lado]) if (o % t.lado && o < t.mar.length && t.mar[o] !== t.mar[k]) {
+          expect(v, `${n}`).not.toBe(BOSQUE);
+          expect(t.celdas[o], `${n}`).not.toBe(BOSQUE);
+          const par = [t.mar[k], t.mar[o]].sort().join();
+          if (v === LIBRE && t.celdas[o] === LIBRE) pasos.set(par, (pasos.get(par) ?? 0) + 1);
+        }
+      });
+      expect(pasos.get([SECO, SUBTERRANEO].join()), `${n}`).toBeGreaterThan(4);
+      for (const b of t.bases) expect(t.distancia(b.x, b.z, t.bases[0]!), `${n}`).toBe(seco.distancia(b.x, b.z, seco.bases[0]!));
+    }
+  });
+  it("entre dos subterráneos no hay barrera", () => {
+    const t = new Terreno(2, new Set(), new Set(), new Set([0, 1]));
+    expect(t.barrera).toBe(false);
+    expect(t.mar.every((v) => v === SUBTERRANEO)).toBe(true);
+    expect(t.celdas).toEqual(terrenos.get(2)!.celdas);
   });
 });
 

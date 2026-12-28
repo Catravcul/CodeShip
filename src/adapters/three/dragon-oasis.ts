@@ -46,6 +46,14 @@ interface Hueso {
 const _q = new THREE.Quaternion();
 const _e = new THREE.Vector3();
 
+/** Its own colours given back a little, the cavern's light bounced on it: its shaded side is seen, and not grey. */
+function propia(m: THREE.MeshStandardMaterial): void {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.38;");
+  };
+  m.customProgramCacheKey = () => "dragon-oasis";
+}
+
 export class DragonOasis {
   readonly root = new THREE.Group();
   private readonly huesos = new Map<string, Hueso>();
@@ -81,9 +89,10 @@ export class DragonOasis {
         m.frustumCulled = false;
         const mat = m.material as THREE.MeshStandardMaterial;
         if (mat.name === "membrana") mat.side = THREE.DoubleSide;
-        // A little light of its own, the cavern's bounced back: its shaded side is not black.
-        mat.emissive = new THREE.Color(mat.name === "ojo" ? 0xffa030 : mat.name === "membrana" ? 0x9c4a58 : 0x3a3654);
-        mat.emissiveIntensity = mat.name === "ojo" ? 0.9 : 0.55;
+        if (mat.name === "ojo") {
+          mat.emissive = new THREE.Color(0xffa030);
+          mat.emissiveIntensity = 0.9;
+        } else propia(mat);
       }
       if ((o as THREE.Bone).isBone) this.huesos.set(o.name, { b: o, q0: o.quaternion.clone(), padreInv: o.parent ? o.parent.getWorldQuaternion(new THREE.Quaternion()).invert() : new THREE.Quaternion() });
     });

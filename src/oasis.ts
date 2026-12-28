@@ -9,9 +9,22 @@ import { floraOasis, granArbol, lamparasOasis, paraguasOasis } from "./adapters/
 import { RELOJ } from "./adapters/three/oasis-luz";
 import { rocaOasis } from "./adapters/three/oasis-roca";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
-import { ARBOL, COLOSALES, EDIFICIOS, ISLAS, LAGO, MESETA, MIRADOR, POZAS } from "@modules/oasis/data/oasis";
-import { agua, buceo, sitioEdificio, suelo, techo } from "@modules/oasis/domain/caverna";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
+import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
+import type { VistaFauna } from "./escena-propia";
+import { FaunaOasis } from "./oasis-fauna";
+import { JefesEscena } from "./jefes-escena";
+import { ARBOL, MIRADOR, POZAS } from "@modules/oasis/data/oasis";
+import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
+import { GUARDIAN_OASIS } from "@modules/oasis/application/personajes";
+import { puestoJefe, seco, sitiosOasis } from "@modules/oasis/application/sitios";
+import { agua, buceo, pozaEn, suelo, techo } from "@modules/oasis/domain/caverna";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { LIMITE_OASIS } from "@modules/protecciones/data/protecciones";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 
 /**
  * EL OASIS SUBTERRÁNEO (docs/design/oasis.md; Berón 2026-12-28 y sus láminas), el santuario 4 en mundo abierto: la caverna
@@ -52,22 +65,67 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const bajo = new BajoAgua(420, new THREE.Color(0x1c8a96), new THREE.Color(0x0a3450));
   scene.add(bajo.root);
 
+  // --- Its limit, the earthquake (protecciones.ts): the rock shakes and gives her back, on foot, swimming and in the air. ---
+  const terremoto = new ProteccionEscena("oasis", scene, (x, z) => Math.max(suelo(x, z) ?? 0, agua(x, z) ?? -Infinity), Math.min(2, window.devicePixelRatio || 1), (tx, s) => o.say(tx, s));
+  const { centro } = LIMITE_OASIS;
+  const r0 = (p: { readonly x: number; readonly z: number }): number => Math.hypot(p.x - centro.x, p.z - centro.z);
+  let antes = { x: paseo.x, z: paseo.z };
+  function barrera(dt: number): void {
+    const p = { x: paseo.x, y: paseo.y, z: paseo.z };
+    terremoto.frame(dt, p);
+    const q = terremoto.empujar(p, dt);
+    // Pushed, but not into the rock: there it holds her and she goes no further out.
+    const g = suelo(q.x, q.z);
+    if (g !== undefined && (g - paseo.y < 0.6 || (agua(q.x, q.z) ?? -Infinity) > g)) {
+      paseo.x = q.x;
+      paseo.z = q.z;
+    } else if ((q.x !== p.x || q.z !== p.z) && r0(p) > r0(antes)) {
+      paseo.x = antes.x;
+      paseo.z = antes.z;
+    }
+    antes = { x: paseo.x, z: paseo.z };
+    if (paseo.volando && q.y < paseo.y) paseo.y = q.y;
+    terremoto.mecer(o.camera, paseo.yaw);
+  }
+
+  // --- Its animals, those of the Dinaric karst (modules/oasis/data/fauna.ts). ---
+  const fauna = new FaunaOasis({ say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  scene.add(fauna.root);
+  const siguiendo = new Seguimiento();
+
+  // --- Its two final bosses (jefes-escena.ts): the man by the water colossal he came out of, the woman by the fire one. ---
+  const JEFES = jefesDe("oasis");
+  const jefes = new JefesEscena({
+    jefes: JEFES,
+    sitio: (i) => puestoJefe(JEFES[i]!.sexo === "hombre" ? "colosal-agua" : "colosal-fuego"),
+    libre: seco,
+    suelo: (x, z) => suelo(x, z) ?? 0,
+    say: (tx, s) => o.say(tx, s),
+    bestia: (j) => {
+      const cuerpo = BESTIAS[j.id];
+      if (!cuerpo) return undefined;
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, undefined, undefined, cuerpo);
+      b.quieta = true;
+      return b;
+    },
+  });
+  scene.add(jefes.root);
+
   const SITIOS: readonly Sitio[] = [
-    { id: "mirador", label: "El mirador", desc: "Donde se llega: el lago delante, las terrazas a la izquierda y los edificios a la derecha", x: MIRADOR.x, z: MIRADOR.z, r: 20, cat: "Oasis" },
-    { id: "arbol", label: "El gran árbol violeta", desc: "Alumbra la caverna desde su meseta, con sus cascadas", x: ARBOL.x, z: ARBOL.z, r: 40, cat: "Oasis" },
-    { id: "lago", label: "El lago", desc: "Se bucea (X baja, A sube): abajo, corales de cristal, micelio y estalagmitas que brillan", x: LAGO[0].x, z: LAGO[0].z, r: 40, cat: "Oasis" },
-    { id: "terrazas", label: "Las terrazas calientes", desc: "Pozas de travertino que bajan del colosal de fuego al lago", x: POZAS[3]!.x, z: POZAS[3]!.z, r: 30, cat: "Oasis" },
-    { id: "isla", label: "La isla de los árboles sombrilla", desc: "En el lago: se llega nadando", x: ISLAS[0].x, z: ISLAS[0].z, r: 14, cat: "Oasis" },
-    { id: "meseta", label: "La meseta de la cascada", desc: "Lo más alto a lo que se sube andando", x: MESETA.x, z: MESETA.z, r: 30, cat: "Oasis" },
-    ...COLOSALES.map((c) => ({ id: c.id, label: c.nombre, desc: "Uno de los dos que hicieron el oasis; ya estaban antes que él", x: c.x, z: c.z, r: 40, cat: "Colosales" })),
-    ...EDIFICIOS.map((e) => ({ id: e.id, label: e.nombre, desc: "Agarrado a la pared del este", x: sitioEdificio(e).x, z: sitioEdificio(e).z, r: e.talla * 0.45, cat: "Edificios" })),
+    ...sitiosOasis(),
+    { id: GUARDIAN_OASIS.especie, label: GUARDIAN_OASIS.nombre, desc: "Nada en el aire entre la copa del gran árbol y la bóveda, con las seis insignias junto a su cabeza", x: 0, z: 0, r: 1, cat: "Personajes" },
+    ...companerasDe("oasis").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón"), x: 0, z: 0, r: 1, cat: "Personajes" })),
+    ...jefes.sitios(),
   ];
 
   let t = 0;
   function aire(): void {
     const c = o.camera.position;
     const w = agua(c.x, c.z);
-    if (bajo.frame(t, c, w === undefined || !buceo(c.x, c.z) ? 0 : w - c.y, 0.85)) {
+    const sumergida = bajo.frame(t, c, w === undefined || !buceo(c.x, c.z) ? 0 : w - c.y, 0.85);
+    // (The escort is drawn without the haze: not through the water.)
+    dragon.root.visible = cortejo.root.visible = !sumergida;
+    if (sumergida) {
       niebla.color.copy(bajo.color);
       niebla.density = bajo.densidad;
       BAJO_LAGO.color.value.copy(bajo.color);
@@ -79,6 +137,43 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     (scene.background as THREE.Color).copy(niebla.color);
   }
 
+  /** On dry rock at `d` m from there (or in the water, if there is none), looking at it. */
+  function junto(p: { readonly x: number; readonly z: number }, d: number): void {
+    const a = Math.atan2(-p.z, -p.x);
+    for (const mas of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+      const [x, z] = [p.x + Math.cos(a + mas) * d, p.z + Math.sin(a + mas) * d];
+      if (suelo(x, z) !== undefined && agua(x, z) === undefined) return paseo.poner(x, z, mirando(x, z, p));
+    }
+    const [x, z] = [p.x + Math.cos(a) * d, p.z + Math.sin(a) * d];
+    paseo.poner(x, z, mirando(x, z, p));
+  }
+  /** Out on the open rock away from it, looking up at something of the air. */
+  function mirarArriba(e: { readonly x: number; readonly y: number; readonly z: number }): void {
+    junto(e, 190);
+    paseo.pitch = Math.min(1, Math.atan2(e.y - paseo.y, Math.hypot(e.x - paseo.x, e.z - paseo.z)));
+  }
+  /** Set down and with nothing left of what she was doing: every trip of the Mapa starts so. */
+  function posar(): void {
+    siguiendo.parar();
+    if (paseo.volando) paseo.aterrizar();
+    paseo.pitch = 0;
+  }
+  /** By an animal (its id) or its kind's home (`hogar:<kind>`), in its own medium: under the water with those of the lake. */
+  function irAnimal(id: string): void {
+    const especie = FAUNA_OASIS.find((e) => e.id === (id.startsWith("hogar:") ? id.slice(6) : id.split(":")[0]));
+    const p = fauna.posDe(id) ?? especie?.sitios[0];
+    if (!especie || !p) return;
+    posar();
+    const d = Math.min(6, especie.verM * 0.3);
+    if (especie.medio === "fondo" || especie.medio === "agua") {
+      const x = p.x + d;
+      paseo.poner(x, p.z, mirando(x, p.z, p));
+      const s = suelo(x, p.z) ?? 0;
+      paseo.sumergir(Math.max(s + 0.4, ("y" in p ? p.y : s + 2) - 0.8));
+    } else junto(p, d);
+    antes = { x: paseo.x, z: paseo.z };
+  }
+
   return {
     scene,
     frame(dt: number, m: Mando) {
@@ -86,14 +181,32 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       RELOJ.value = t;
       dragon.update(t);
       cortejo.update(t);
+      // Following one from the Fauna window: at the same distance, until she moves.
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      if (sigo?.en) {
+        paseo.x = sigo.en.x;
+        paseo.z = sigo.en.z;
+      }
       paseo.frame(dt, m);
+      barrera(dt);
       aire();
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
     },
-    linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}`,
+    linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => SITIOS,
     ir(id: string) {
       const s = SITIOS.find((q) => q.id === id);
       if (!s) return;
+      posar();
+      const vuela = id === GUARDIAN_OASIS.especie ? dragon.cabezaEn() : cortejo.en(id);
+      if (vuela) {
+        mirarArriba(vuela);
+        const i = insigniaPorId(id);
+        return o.say(i ? `${i.nombre}, insignia del oasis, junto a la cabeza del dragón` : GUARDIAN_OASIS.nombre, 4);
+      }
+      const jefe = jefes.anteEl(id);
+      if (jefe) return paseo.poner(jefe.x, jefe.z, jefe.yaw);
       if (id === "lago") {
         paseo.poner(s.x, s.z, mirando(s.x, s.z, ARBOL));
         return paseo.sumergir(-6);
@@ -106,20 +219,29 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         const [x, z] = [p.x + Math.cos(a) * (p.r - 4), p.z + Math.sin(a) * (p.r - 4)];
         return paseo.poner(x, z, mirando(x, z, q));
       }
-      // Off it towards the middle of the cavern, looking at it: the nearest dry floor (or the water, if there is none).
-      const a = Math.atan2(-s.z, -s.x);
-      for (const mas of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
-        const x = s.x + Math.cos(a + mas) * (s.r + 14);
-        const z = s.z + Math.sin(a + mas) * (s.r + 14);
-        if (suelo(x, z) !== undefined && agua(x, z) === undefined) return paseo.poner(x, z, mirando(x, z, s));
-      }
-      paseo.poner(s.x + Math.cos(a) * (s.r + 14), s.z + Math.sin(a) * (s.r + 14), mirando(s.x + Math.cos(a), s.z + Math.sin(a), s));
+      junto(s, s.r + 14);
     },
-    aqui: () => undefined,
+    aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo)),
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
+    seres: () => [...fauna.seres(), ...jefes.seres()],
+    siguiendo: () => siguiendo.activo,
+    vistaFauna: (): VistaFauna => ({
+      titulo: "El oasis: los animales de la cueva y sus hogares",
+      radio: LIMITE_OASIS.radioCalma,
+      fondo: (x, z) => (suelo(x, z) === undefined ? "#14121f" : pozaEn(x, z) ? "#c98a4a" : agua(x, z) !== undefined ? "#1f7f94" : "#4a4468"),
+      hogares: () => fauna.hogares(),
+      animales: () => fauna.lista(),
+      ella: () => ({ x: paseo.x, z: paseo.z }),
+      ir: irAnimal,
+      seguir: (id) => {
+        irAnimal(id);
+        const a = fauna.lista().find((q) => q.id === id);
+        if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+      },
+    }),
     // Live checks (dev / ?prueba).
-    prueba: { construido: construido.listo, dragon, reloj: (s: number) => void (t = s) },
+    prueba: { construido: construido.listo, dragon, cortejo, jefes, fauna, reloj: (s: number) => void (t = s) },
   };
 }

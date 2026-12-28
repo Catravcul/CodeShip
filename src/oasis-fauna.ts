@@ -156,6 +156,13 @@ export class FaunaOasis {
   lista(): { readonly id: string; readonly especie: string; readonly nombreEspecie: string; readonly rol: string; readonly familia: number; readonly donde: "casa"; readonly x: number; readonly z: number }[] {
     return this.animales.map((a) => ({ id: a.id, especie: a.e.id, nombreEspecie: a.e.nombre, rol: a.e.hogar.manada.toLowerCase(), familia: Number(a.id.split(":")[1]), donde: "casa" as const, x: a.p.x, z: a.p.z }));
   }
+  /** Each kind's home: its groups' first place. */
+  hogares(): { id: string; especie: string; nombreEspecie: string; nombre: string; desc: string; padre: string; caben: number; manada: { familias: number; nombre: string; porque: string }; seguridad: string; fuente: string; x: number; z: number }[] {
+    return FAUNA_OASIS.map((e) => ({
+      id: `hogar:${e.id}`, especie: e.id, nombreEspecie: e.nombre, nombre: e.hogar.nombre, desc: e.hogar.desc, padre: "", caben: e.grupo * e.sitios.length,
+      manada: { familias: e.sitios.length, nombre: e.hogar.manada, porque: e.hogar.porque }, seguridad: e.hogar.seguridad, fuente: e.fuente, x: e.sitios[0]!.x, z: e.sitios[0]!.z,
+    }));
+  }
   posDe(id: string): { readonly x: number; readonly y: number; readonly z: number } | undefined {
     return this.animales.find((a) => a.id === id)?.p;
   }

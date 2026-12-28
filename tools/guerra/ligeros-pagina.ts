@@ -23,9 +23,10 @@ const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14
  * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
  * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
  * pale only at its edges, with a white skull: a plain mean drowns that bone in the dark between it, so hers leans to the
- * pale; and what glows on her is a thread too thin for a skin (it would spread into patches), so it is left out.
+ * pale; and what glows on her is a thread too thin for a skin (it would spread into patches), so it is left out. `vivo`,
+ * the same for how much colour it has: the oasis's leaves are as thin as the bone of their ribs.
  */
-const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly claro?: number; readonly sinBrillo?: boolean }>> = {
+const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly claro?: number; readonly vivo?: number; readonly sinBrillo?: boolean }>> = {
   "wendigo-sabana": { cubos: 230 },
   "wendigo-sabana-ella": { cubos: 230 },
   "wendigo-ella": { cubos: 230, claro: 4, sinBrillo: true },
@@ -37,8 +38,9 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-nubes-ella": { cubos: 200, claro: 1, sinBrillo: true },
   "wendigo-mar": { cubos: 200, sinBrillo: true },
   "wendigo-mar-ella": { cubos: 200, sinBrillo: true },
-  "wendigo-oasis": { cubos: 200, sinBrillo: true },
-  "wendigo-oasis-ella": { cubos: 200, sinBrillo: true },
+  // (their crowns of water and of fire are wide enough to stay)
+  "wendigo-oasis": { cubos: 200, vivo: 2 },
+  "wendigo-oasis-ella": { cubos: 200, vivo: 2 },
 };
 /** The pole's tree-buildings, built by code: cut out of its scene by where each stands. */
 const META_POLO = 16000;
@@ -177,7 +179,7 @@ function aligerar(s: Sopa, meta: number): THREE.BufferGeometry {
  * can thin without tearing: its outside alone, as one skin. The triangles fill a grid of small cubes, whatever the
  * outside cannot reach is solid, the faces between solid and outside are the skin, and that skin is smoothed and thinned.
  */
-function envolver(s: Sopa, meta: number, cubos = 120, claro = 0): THREE.BufferGeometry {
+function envolver(s: Sopa, meta: number, cubos = 120, claro = 0, vivo = 0): THREE.BufferGeometry {
   const caja = new THREE.Box3().setFromArray(s.pos);
   const t = caja.getSize(new THREE.Vector3());
   const h = Math.max(t.x, t.y, t.z) / cubos;
@@ -198,8 +200,8 @@ function envolver(s: Sopa, meta: number, cubos = 120, claro = 0): THREE.BufferGe
         lleno[q] = 1;
         const w = [1 - (u + v) / n, u / n, v / n];
         const tono = [0, 1, 2].map((m) => w[0]! * s.col[i + m]! + w[1]! * s.col[i + 3 + m]! + w[2]! * s.col[i + 6 + m]!);
-        // The paler it is, the more it counts (`claro`).
-        const peso = claro ? (Math.max(...tono) + 0.02) ** claro : 1;
+        // The paler it is, or the more colour it has, the more it counts (`claro`, `vivo`).
+        const peso = claro ? (Math.max(...tono) + 0.02) ** claro : vivo ? (Math.max(...tono) - Math.min(...tono) + 0.06) ** vivo : 1;
         for (let m = 0; m < 3; m++) color[q * 4 + m]! += tono[m]! * peso;
         color[q * 4 + 3]! += peso;
       }
@@ -352,7 +354,7 @@ export async function ligero(id: string): Promise<{ readonly glb: string; readon
   else inv.copy(root.matrixWorld).invert();
   const piel = ENVUELTOS[id];
   for (const m of lejos(root)) if (!(piel?.sinBrillo && m.name.endsWith("_brillo"))) recoger(m, inv, s, dentro);
-  const g = piel ? envolver(s, META[id]!, piel.cubos, piel.claro) : aligerar(s, META[id] ?? META_POLO);
+  const g = piel ? envolver(s, META[id]!, piel.cubos, piel.claro, piel.vivo) : aligerar(s, META[id] ?? META_POLO);
   g.computeBoundingBox();
   const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, name: id }));
   mesh.name = id;

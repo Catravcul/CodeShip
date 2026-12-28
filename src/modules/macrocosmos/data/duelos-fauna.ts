@@ -19,6 +19,6 @@ export const DUELO_FAUNA = {
   descansaS: 60,
 } as const;
 
-/** The energy of an adult of that length. */
+/** The energy of an adult of that length (a chimera's: `QUIMERA.energia`, data/quimeras.ts). */
 export const energiaAnimal = (largoM: number): number =>
   Math.round(DUELO_FAUNA.energia.minima + DUELO_FAUNA.energia.porTalla * Math.min(1, largoM / DUELO_FAUNA.energia.largoM));

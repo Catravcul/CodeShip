@@ -246,6 +246,7 @@ export const nubeSuelo = (): THREE.BufferGeometry =>
     ...ronda(5, 0.42, (a, x, z) => [pieza(bola(0.36), 0xc3d3e6, [x, -0.55, z], [a, 0, a], [1, 1.15, 1])]),
   ]);
 
+export const urlLigero = (id: string): string => `${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`;
 const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>>>();
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
@@ -258,7 +259,7 @@ function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> 
   let c = cargas.get(id);
   if (!c) {
     c = (async () => {
-      const r = await fetch(`${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`);
+      const r = await fetch(urlLigero(id));
       if (!r.ok) throw new Error(`${r.status} ${id}`);
       const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
       const ms = new Map<string, THREE.BufferGeometry>();
@@ -316,6 +317,17 @@ const GENTE_ALTO = 3.7;
 export const heroe = (id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`heroe-${id}`, GENTE_ALTO);
 /** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */
 export const jefeHumano = (modelo: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`${modelo}-humano`, TALLA_UNIDAD.jefeHumano);
+
+/** A chimera in each pose (tools/blender/quimeras.py), one unit from its snout to its tail: like `animalCampo`, its length is its scale. */
+export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
+  const ms = await mallas(id);
+  const quieto = ms.get("quieto")!;
+  quieto.computeBoundingBox();
+  // (By its length, not by its larger side: one with its wings open would come out small.)
+  const { min, max } = quieto.boundingBox!;
+  const k = 1 / (max.z - min.z);
+  return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().translate(0, -min.y, -(min.z + max.z) / 2).scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
+}
 
 async function enPoses(archivo: string, alto: number): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
   const ms = await mallas(archivo);

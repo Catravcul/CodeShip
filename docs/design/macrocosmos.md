@@ -614,6 +614,35 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   `DENTRO` de `guerra-modelos.ts`). En sus puntos clave está el Comandante del Agua.
 - **Sus dos jefes finales** (nivel 5): el Wendigo y la Wendigo del Fondo Marino, provisionales ([jefes-finales.md](jefes-finales.md)).
 
+### 7.8 Las quimeras (Berón 2026-12-28)
+
+> «vamos a agregar quimeras que serían criaturas de nivel3, se colocarían por el mapa junto a los animales de cada hábitat,
+> la quimera es una mezcla de los animales del santuario, se colocaría una en cada pack/rebaño/manada de animales».
+
+- **Dónde**: una en cada grupo de dos o más animales (`llevaQuimera`); quien vive solo (el guepardo, el leopardo) no lleva.
+  Está en el borde de su manada y va con ella, también de viaje. Un animal y su quimera comparten hábitat, no nivel.
+- **Nivel 3**: la energía de una insignia (600) y el golpe de los animales, la décima parte. Una insignia sola puede con ella;
+  cuatro recién llegados, no; diez, sí. Vencida, descansa 60 s, y su especie cuenta como una más (`vencidos`). El héroe gana
+  con ella la experiencia de su energía.
+- **No ataca por su cuenta** (*lectura nuestra*, como los demás animales, §7.1): responde a quien la reta. Quien reta a su
+  manada no acaba delante de ella: solo se la enfrenta si se la toca.
+- **Cómo se distingue**: una estrella de cuatro puntas naranja, el color del nivel 3, flota sobre ella; en el mapa redondo, un
+  aro naranja rodea la señal del hábitat, que sigue diciendo el nivel de sus animales.
+- **Quiénes son** (`data/quimeras.ts`; *propuesta nuestra*, Berón no ha dado láminas de quimeras):
+
+  | Santuario | Mezcla |
+  | --- | --- |
+  | La Sabana | león, cuello de jirafa, colmillos de elefante, ancas de cebra, plumas de avestruz |
+  | El Polo | oso polar, astas de reno, colmillos y bigotes de morsa, cola de zorro ártico, anillos de foca |
+  | El reino | leopardo de las nieves, alas y gorguera de buitre, cuernos de íbice, patas y barba de markhor, barras de ánsar |
+  | El fondo de la fosa | pez caracol, coraza y patas de anfípodo gigante, brazos de ofiura, velo de pepino nadador, cola de pez cusk |
+  | El subterráneo (`oasis`) | murciélago que anda sobre las alas, branquias y cola de proteo, coraza de isópodo, antenas de gamba, aletas de pez |
+
+  La del subterráneo está hecha y sale sola cuando entre su mapa. La lámina de la criatura pálida con musgo es el dragón de
+  ese santuario, no su quimera (Berón 2026-12-28 05:01).
+- **Los modelos**: `tools/blender/quimeras.py`, de 11 000 a 15 000 triángulos y de 210 a 280 KB, con las cuatro poses de la gente
+  (quieto, dos pasos y golpe). Miden 5 m y se dibujan al doble, como todos los animales. Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
+
 ## 8. Lo que queda
 
 - Los demás santuarios en la guerra (selva, nave…), cada uno con sus edificios.

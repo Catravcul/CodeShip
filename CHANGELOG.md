@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-28
+- **Guerras: el comandante colosal ya está al empezar y perderlo acaba la partida** (Berón): es el segundo núcleo del santuario, detrás del edificio maestro; nadie lo construye, tampoco el rival, y su agua corre desde el primer minuto. Sus insignias y guardianes siguen pidiendo el grado 3 ([macrocosmos §5.0](docs/design/macrocosmos.md)).
+
 ## 2026-12-27
 - **Los Wendigos del fondo marino, provisionales** (Berón): un hombre y una mujer con apariencia de los bajau, los buceadores del sudeste asiático, con cráneo de tiburón y de pez martillo, almejas gigantes, plomos y cadenas rotas; liberados, bestias con aletas de puro hueso y una red perdida. Con seis animales fantasma, en Guardianes, delante de la compuerta del fondo y en las guerras del fondo (nivel 5, cinco hechizos nuevos) ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Guerras: el fondo de la fosa, bajo el agua** (Berón): se elige ya en las guerras, con sus edificios, el Comandante del Fuego Abisal y el Ichthyotitan. Una cortina de agua lo separa de las tierras secas y se cruza en los dos sentidos; en el medio ajeno se construye en burbujas, de aire en el lecho o de agua flotando sobre la tierra ([macrocosmos §7.7](docs/design/macrocosmos.md)).

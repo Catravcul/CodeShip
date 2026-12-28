@@ -267,13 +267,35 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
 | Centro de convivencia | SAB-005 | apoyo | sus salas: mejoras de apoyo y el refugio de animales | médicos, estrategas y los maestros |
 | Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
-| Comandante del Agua colosal | BIO-001 | defensa | +60 de agua, se defiende solo (500 de conocimiento, grado 3) | las insignias y los dos guardianes |
+| Comandante del Agua colosal | BIO-001 | defensa, **núcleo** | +60 de agua, se defiende solo. Ya está al empezar y no se construye (§5.0) | las insignias y los dos guardianes (con el grado 3) |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
 de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
 salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejercito.test.ts`).
 
-En el Polo, el comandante es el **Solar**: el mismo coste, pero da 30 de agua y 5 de energía por edificio, hasta 10 ([comandante-solar.md](comandante-solar.md) «En la guerra»).
+En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 30 de agua y 5 de energía por edificio, hasta 10 ([comandante-solar.md](comandante-solar.md) «En la guerra»).
+
+### 5.0 Los núcleos: el edificio maestro y el comandante colosal (Berón 2026-12-28 04:53)
+
+> «los comandantes-colosales no se crean, deben ser como el segundo núcleo del santuario, ya es preexistente igual que el
+> edificio maestro y perderlo es fin del juego, de ese modo puedes precolocarlo en un buen lugar para que no desentone
+> con los demás que se vayan colocando».
+
+- **Ya están al empezar**, en todos los santuarios y también para el rival: el edificio maestro en el centro de la base y
+  el comandante colosal **justo detrás de él** (visto desde el centro del campo), en el solar del anillo exterior que cae
+  en ese eje (`solaresColosales`). Queda al fondo de la base, lejos de las salidas, y ese solar no se ofrece para construir.
+- **Nadie los construye**: no salen en «Construir», `puedeConstruir` dice «existe» y el plan del rival no los lleva
+  (`esNucleo`, `Edificio.nucleo`, `OBRAS`). Su precio queda solo para repararlo por partes (§5.3). Ya no piden
+  conocimiento ni grado; **sus insignias y guardianes sí** (grado 3, como antes), y el plan del rival sube a ese grado
+  donde antes construía el comandante (`grado:3`).
+- **Perder cualquiera de ellos acaba la partida para su bando**, igual que perder el edificio maestro (suceso `fuera`, con
+  `por`: cuál cayó). La ficha de cada uno lo dice («◆ Núcleo del santuario: si cae, pierdes la partida»).
+- **Más de un colosal** (el santuario subterráneo tendrá dos): `SantuarioGuerra.colosales` da sus edificios (por
+  defecto, solo «comandante») y cada uno tiene su solar: con dos, a un lado y a otro del eje. *Lectura nuestra (del
+  coordinador):* basta perder uno. Un jefe final puede nacer de su colosal en vez del edificio maestro (`jefes[].casa`,
+  `Partida.casa`).
+- **Lo que cambia en la economía:** el agua (o la luz del Solar) del comandante corre desde el primer minuto. Una base
+  recién empezada tiene 80 de agua para 24 que pide; la Gestión hídrica hace falta más tarde, al crecer.
 
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
@@ -393,9 +415,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes y los dos del Fondo Marino (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar: **solo uno de cada Wendigo**
   (Berón 2026-12-27 22:44; antes, 3 en total y se podía repetir); el rival llama al que le falta.
 - **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300.
-- **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`) y ampliaciones (`amp:`);
+- **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`), ampliaciones (`amp:`) y grados (`grado:`);
   ahorra para lo que no puede pagar aún, y para alguien de más poder cuando solo le falta el precio. IA contra IA: grado 2
-  hacia el minuto 5, grado 3 hacia el 8, Comandante hacia el 9; las partidas acaban.
+  hacia el minuto 3, grado 3 hacia el 7 (su comandante ya está al empezar, §5.0); las partidas acaban.
 - **Trampas para probar** (Berón 2026-12-27), en la hoja de la pausa, solo para el bando propio (`Partida.trampa`,
   `PARTIDA.trampas`): **ver todo el mapa** (sin niebla; al quitarla, lo visto queda conocido), **recursos sin límite** (los
   cuatro que se gastan, siempre a 9 999, y también el conocimiento, con sus marcas, «de ese modo puedo probar cualquier

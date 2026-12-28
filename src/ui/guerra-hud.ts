@@ -1,5 +1,5 @@
 import { VirtualStick } from "../adapters/input/stick";
-import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -9,7 +9,7 @@ import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { enCampo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import "./guerra.css";
 
 /**
@@ -246,7 +246,7 @@ export class GuerraHud {
   private htmlHoja(h: Hoja, us: readonly UnidadGuerra[]): string {
     const { partida: p, mio: b } = this.m;
     if (h.tipo === "construir") {
-      return `${this.cabeza("Construir", `${p.libres(b).length} solares libres, contando los de los puntos clave donde tienes gente`)}<div class="gu-lista">${EDIFICIOS.filter((e) => e.papel !== "principal")
+      return `${this.cabeza("Construir", `${p.libres(b).length} solares libres, contando los de los puntos clave donde tienes gente`)}<div class="gu-lista">${EDIFICIOS.filter((e) => !esNucleo(e.id))
         .map((q) => edificioDe(q.id, b.santuario)!)
         .map((e) => {
           const r = p.puedeConstruir(b, e.id);
@@ -269,7 +269,7 @@ export class GuerraHud {
         <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
-        <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>
+        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o su comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
         <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
     }
@@ -293,14 +293,16 @@ export class GuerraHud {
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     const ayuda = mio && this.m.heroe ? htmlAyuda(p, b, this.m.heroe, e.id) : "";
-    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>${ayuda}`;
+    // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
+    const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
+    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>${nucleo}${ayuda}`;
     const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
-    html += `<p class="gu-texto">${esc(d.da)}</p><div data-p="marcha"></div>${ayuda}`;
+    html += `<p class="gu-texto">${esc(d.da)}</p>${nucleo}<div data-p="marcha"></div>${ayuda}`;
     if (e.tipo === "principal" && !b.mejora) {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
       html += c
-        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre el ${edificioDe("comandante", b.santuario)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
+        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.santuario)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
         : `<p class="gu-texto">✓ Grado al máximo</p>`;
     }
     // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
@@ -321,9 +323,10 @@ export class GuerraHud {
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
-      ...NIVELES.filter((v) => v.nivel > 1 && v.edificio === e.tipo && (v.nivel < 5 || s.jefes?.length)).map((v) => {
+      // (a final boss, in the building it is born of: the main one, unless its sanctuary says another)
+      ...NIVELES.filter((v) => v.nivel > 1 && (v.nivel === 5 ? s.jefes?.some((_, i) => p.casa(b, 5, "guerrero", i) === e.tipo) : v.edificio === e.tipo)).map((v) => {
         // Its two final bosses, a card each: one chooses whom to call.
-        if (v.nivel === 5) return s.jefes!.map((j, i) => carta(5, "guerrero", j.nombre, i)).join("");
+        if (v.nivel === 5) return s.jefes!.map((j, i) => (p.casa(b, 5, "guerrero", i) === e.tipo ? carta(5, "guerrero", j.nombre, i) : "")).join("");
         if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, "guerrero", g.nombre, i)).join("");
         if (v.nivel === 3) {
           // Six, all in sight, each with its mark when it is already this side's (only one of each): one is chosen, and its card says what was done to it.
@@ -389,7 +392,7 @@ export class GuerraHud {
     if (investiga) html += barra(`Investigando «${esc(investigacion(investiga.id)!.nombre)}»: faltan ${Math.ceil(investiga.falta)} s`, 1 - investiga.falta / investiga.total);
     if (enCola.length) html += `<p class="gu-texto gu-cola">En cola: ${enCola.map((id, i) => `${i + 1}. ${esc(investigacion(id)!.nombre)}`).join(" · ")}</p>`;
     if (amplia) html += barra(`Ampliando: faltan ${Math.ceil(amplia.falta)} s`, 1 - amplia.falta / amplia.total);
-    const cola = b.colas.filter((c) => casaDe(c.nivel, c.profesion) === e.tipo);
+    const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
     if (cola[0]) html += barra(`En camino: ${cola.length} · el primero, en ${Math.ceil(cola[0].falta)} s`, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1));
     this.pon("marcha", html);
   }

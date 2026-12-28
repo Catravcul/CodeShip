@@ -43,7 +43,7 @@ describe("las quimeras (Berón 2026-12-28)", () => {
       }
     }
   });
-  it("es de nivel 3, como una insignia: cuatro recién llegados no pueden con ella; diez, o una insignia sola, sí", () => {
+  it("es de nivel 3, como una insignia: cuatro recién llegados no pueden con ella; diez, o dos insignias, sí", () => {
     expect(QUIMERA.energia).toBe(nivel(3).energia);
     const vence = (n: 1 | 3, cuantos: number): boolean => {
       const p = guerra();
@@ -54,7 +54,7 @@ describe("las quimeras (Berón 2026-12-28)", () => {
       reta(p, us, q, 120);
       return p.bandos[0]!.vencidos.length > 0;
     };
-    expect([vence(1, 4), vence(1, 10), vence(3, 1)]).toEqual([false, true, true]);
+    expect([vence(1, 4), vence(1, 10), vence(3, 2)]).toEqual([false, true, true]);
   });
   it("sin retarla no hace caso a nadie, y vencido uno de su manada, nadie va a por ella sin que se le mande", () => {
     const p = guerra();

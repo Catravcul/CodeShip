@@ -268,7 +268,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
-        <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y valen lo que una insignia. Solo responden a quien las reta, así que ve con varios.</li>
+        <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y tienen la energía de una insignia. Solo responden a quien las reta, así que ve con varios.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba el edificio principal del rival.</li></ol>

@@ -621,7 +621,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 
 - **Dónde**: una en cada grupo de dos o más animales (`llevaQuimera`); quien vive solo (el guepardo, el leopardo) no lleva.
   Está en el borde de su manada y va con ella, también de viaje. Un animal y su quimera comparten hábitat, no nivel.
-- **Nivel 3**: la energía de una insignia (600) y el golpe de los animales, la décima parte. Una insignia sola puede con ella;
+- **Nivel 3**: la energía de una insignia (600) y el golpe de los animales, la décima parte. Dos insignias pueden con ella (una sola se queda cerca);
   cuatro recién llegados, no; diez, sí. Vencida, descansa 60 s, y su especie cuenta como una más (`vencidos`). El héroe gana
   con ella la experiencia de su energía.
 - **No ataca por su cuenta** (*lectura nuestra*, como los demás animales, §7.1): responde a quien la reta. Quien reta a su

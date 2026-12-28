@@ -3,11 +3,10 @@ import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/he
 import { investigacion } from "../data/investigaciones";
 import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
-import { energiaAnimal } from "../data/duelos-fauna";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
-import { DuelosFauna } from "./duelos-fauna";
+import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
@@ -1222,7 +1221,7 @@ export class Partida {
       if (!v?.heroe) continue;
       const veces = v.heroe.duelos.get(a.especie) ?? 0;
       v.heroe.duelos.set(a.especie, veces + 1);
-      this.experimenta(v, v.heroe, experienciaDuelo(energiaAnimal(a.largoM), veces));
+      this.experimenta(v, v.heroe, experienciaDuelo(energiaLlena(a), veces));
     }
     const primera = !b.vencidos.includes(a.especie);
     if (primera) b.vencidos.push(a.especie);

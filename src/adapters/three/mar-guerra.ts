@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { MAPA } from "@modules/macrocosmos/data/mapa";
 import type { Burbuja } from "@modules/macrocosmos/domain/partida";
-import type { Terreno } from "@modules/macrocosmos/domain/terreno";
+import { SUBTERRANEO, SUMERGIDO, type Terreno } from "@modules/macrocosmos/domain/terreno";
 
 /**
  * THE WATER OF A WAR (Berón 2026-12-27; docs/design/macrocosmos.md §7.7): which patches of the field lie under water, as a
@@ -17,10 +17,10 @@ const CAE = 0.35;
 /** How high over the ground a water building floats on land, in its bubble (m): its foot; the bubble goes a little lower. */
 export const FLOTA_BURBUJA = 5.5;
 
-/** The mask of the water at each cell, softened, 0 to 1. */
-export function suaviza(t: Terreno): Float32Array {
+/** The mask of a medium (the water, unless told) at each cell, softened, 0 to 1. */
+export function suaviza(t: Terreno, medio: number = SUMERGIDO): Float32Array {
   const n = t.lado;
-  let a = Float32Array.from(t.mar);
+  let a = Float32Array.from(t.mar, (v) => (v === medio ? 1 : 0));
   for (let v = 0; v < 3; v++) {
     const b = a.slice();
     for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) {
@@ -122,7 +122,9 @@ export class MarGuerra {
     tex.unpackAlignment = 1;
     tex.needsUpdate = true;
     this.mascara = { tex, ladoM: t.lado * MAPA.celdaM };
-    if (t.barrera) this.cortina = this.cuelga(orilla(t, m), (this.tela = pano()));
+    // (where no side is of the sea, the barrier runs round the land of the one from under the earth)
+    const deMar = t.mar.some((v) => v === SUMERGIDO);
+    if (t.barrera) this.cortina = this.cuelga(orilla(t, deMar ? m : suaviza(t, SUBTERRANEO)), (this.tela = pano()));
   }
 
   private cuelga(tramos: ReturnType<typeof orilla>, map: THREE.Texture): THREE.Mesh {

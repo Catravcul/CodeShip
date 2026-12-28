@@ -62,7 +62,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 | 3 · reino | el dragón | tormenta eléctrica | abeja, paloma migratoria, abejorro, mariposa apolo, buitre dorsiblanco, langosta | el Wendigo y la Wendigo de las Nubes (provisionales) | sin lista de especies |
 | 3 · isla | el Quetzalcoatlus | trombas marinas | paloma bravía, tortuga gigante, iguana terrestre, iguana marina, gavilán, pinzón | — | sin lista de especies |
 
-- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo). Provisionales, sin lámina: los dos del reino de las nubes; ya en su mundo abierto; falta la lámina de Berón; con armadura y alas de puro hueso (Berón, 2026-12-27); y con uniforme, liberados, las piezas atraviesan la tela. También provisionales, los dos del fondo marino (buzos sama-bajau, cráneo de tiburón y de martillo), ya en su mundo abierto y en las guerras: falta la lámina de Berón.
+- [ ] LS1. Dos jefes finales por santuario, un hombre y una mujer, diseñados con Berón ([design/jefes-finales.md](design/jefes-finales.md)). Hechos: los dos de la Sabana (el Wendigo y la Wendigo de la Sabana) y los dos del Polo (el Wendigo y la Wendigo). Provisionales, sin lámina: los dos del reino de las nubes; ya en su mundo abierto; falta la lámina de Berón; con armadura y alas de puro hueso (Berón, 2026-12-27); y con uniforme, liberados, las piezas atraviesan la tela. También provisionales, los dos del fondo marino (buzos sama-bajau, cráneo de tiburón y de martillo), ya en su mundo abierto y en las guerras: falta la lámina de Berón. También provisionales, los dos del santuario subterráneo (brasileños mestizos, de agua y de fuego), en Guardianes: falta ponerlos en las guerras (su mapa va en otra rama), que Berón confirme Brasil y su lámina.
 - [x] LS12. Llevar a las guerras a los dos Wendigos de la Sabana (modelo ligero en `santuarios-guerra.ts`). Hecho: él y ella, y también la Wendigo del Polo; se elige a cuál llamar en el Edificio maestro.
 - [x] LS21. Los edificios de guerra del Polo desde sus láminas: entrenamiento, ciencias, cultivo y convivencia (Berón 2026-12-27, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Polo»).
 - [x] LS22. El edificio maestro y las residencias del Polo, desde las láminas de Berón (mismo documento, «Polo»).
@@ -86,7 +86,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.
 - [x] LS20. El santuario de aire en las guerras: cañones, edificios que flotan y sus seis insignias voladoras (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.6). Queda: sus jefes finales (LS1) y las láminas de sus edificios.
-- [ ] LS15. Las etapas prenatales de las 30 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
+- [ ] LS15. Las etapas prenatales de las 36 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
 - [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
@@ -225,6 +225,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
 - [x] M6. Mapas de guerra como Warcraft: grandes, con barreras, vegetación, animales, niebla y puntos clave ([design/macrocosmos.md](design/macrocosmos.md) §7.1).
 - [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
+- [x] M6c. Guerras: una quimera de nivel 3 en cada manada (Berón 2026-12-28, [macrocosmos.md](design/macrocosmos.md) §7.8).
+- [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).

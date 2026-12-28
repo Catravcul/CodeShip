@@ -703,7 +703,7 @@ muy deprisa, que apenas dejan ver los árboles. Una sola implementación para to
 > los mas afectados en la historia de la humanidad, se deben agregar a los santuarios que tenemos en el modo simulación
 > y en el rts».
 
-- **Cuáles** (`modules/insignias/data/insignias.ts`): 42 filas, seis por cada uno de los siete escenarios de la ley, con
+- **Cuáles** (`modules/insignias/data/insignias.ts`): 48 filas, seis por cada uno de los ocho escenarios de la ley, con
   lo que los humanos les hicieron y su fuente. La principal es la de siempre (el emblema de su área); la selva no tenía.
   La elección es *propuesta nuestra*. Casos flojos: el tiburón duende (UICN: preocupación menor), la
   gamba de las fuentes (la amenaza es a su hábitat) y las cifras de una especie cercana (anfípodo, langosta, delfín).
@@ -712,6 +712,9 @@ muy deprisa, que apenas dejan ver los árboles. Una sola implementación para to
   migratoria** (extinta en 1914) y **buitre dorsiblanco** (ha muerto cerca del 99 % desde los años noventa, por el
   diclofenaco). Las dos aves (`morfologia/aves-insignia.ts`, con sus conductas) sustituyen a la mariposa de la seda, que no
   vuela, y a la mosca de la fruta. No viven en ningún santuario: son solo insignia, y no son forma del cambio de forma.
+- **Las del oasis subterráneo** (2026-12-28): las que viven bajo tierra o en cuevas. El proteo, de su misma región; el
+  ajolote, el murciélago moreno, la salangana, el perrito de la pradera y el conejo, de otras. Sus figuras y las de la
+  fauna del oasis, en `morfologia/oasis.ts` y `conductas-oasis.ts`. Sin principal; su cortejo llega con su escena.
 - **Dónde van**: la principal conserva su sitio (`PAREJAS`, O16); las otras cinco forman su **cortejo** alrededor de la
   cabeza del guardián, con puestos fijos en el marco de esa cabeza (`domain/cortejo.ts`, `application/cortejos.ts`). La
   prueba recorre la ronda entera: cerca, sin tocar al guardián, a la principal, entre ellas ni al terreno. En la nave

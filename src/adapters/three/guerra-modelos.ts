@@ -250,8 +250,8 @@ const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
 
-/** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, and its glass. */
-export const aparte = async (id: string, que: "tela" | "vidrio"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
+/** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, its glass, and the crag it grips in its own land (rts_oasis.py): over the ground, or under the sea, it floats without it. */
+export const aparte = async (id: string, que: "tela" | "vidrio" | "roca"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
 
 /** A light model's meshes, by their names. */
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {

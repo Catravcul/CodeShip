@@ -19,9 +19,9 @@ S4, S5, S6 = "SAB-004-Residencias Comunitarias/SAB-004_RTS/01_Plantillas_RTS/", 
 BIO = "BIO-001A_Plantillas_Iconos_Dossier_RTS_V1.2/03_RTS/RTS-01_Vistas_generales_moviles.png"
 
 
-def celda(lamina, *vistas):
-    """Views of a plate of 1536 × 1024 by their pixels: (name, (x0, y0, x1, y1), turn, height)…"""
-    return [(n, lamina, (x0 / 1536, y0 / 1024, x1 / 1536, y1 / 1024), g, h) for n, (x0, y0, x1, y1), g, h in vistas]
+def celda(lamina, *vistas, tam=(1536, 1024)):
+    """Views of a plate (of 1536 × 1024, or `tam`) by their pixels: (name, (x0, y0, x1, y1), turn, height)…"""
+    return [(n, lamina, (x0 / tam[0], y0 / tam[1], x1 / tam[0], y1 / tam[1]), g, h) for n, (x0, y0, x1, y1), g, h in vistas]
 
 
 def rejilla(lamina, nombres, columnas, filas, margen=0.0):
@@ -92,6 +92,18 @@ VISTAS = {
         "Centro-de-Cultivo-Abisal/Centro-de-Cultivo-Abisal_plantilla-ortografica_generada_v02.png",
         ("frente", (6, 6, 762, 182), 0, 4), ("espalda", (774, 6, 1530, 182), 180, 4), ("lado", (774, 192, 1530, 336), 90, 4), ("cenital", (80, 346, 700, 560), 0, 89), ("corte", (6, 572, 712, 1008), 0, 8),
     ),
+    # The underground's (tools/blender/rts_oasis.py): its plates of 2026-12-28, in one folder.
+    "oasis-comandante": celda("Comandante-del-Agua.png", ("frente", (12, 6, 450, 420), 0, 4), ("lado", (455, 6, 790, 420), 90, 4), ("espalda", (1130, 6, 1530, 420), 180, 4), ("cenital", (6, 434, 364, 718), 0, 89)),
+    "oasis-comandante-fuego": celda("Comandante-del-Fuego.png", ("frente", (4, 0, 556, 392), 0, 4), ("lado", (560, 0, 892, 392), 90, 4), ("espalda", (1258, 0, 1672, 392), 180, 4), ("cenital", (50, 400, 440, 692), 0, 89), tam=(1672, 941)),
+    "oasis-mini-agua": celda("Comandante-del-Agua.png", ("frente", (30, 740, 324, 1006), 0, 8), ("cenital", (890, 756, 1120, 980), 0, 89)),
+    "oasis-mini-fuego": celda("Comandante-del-Fuego.png", ("frente", (464, 414, 776, 676), 0, 6), ("lado", (776, 414, 976, 676), 90, 6), tam=(1672, 941)),
+    "oasis-maestro": celda("Brote.png", ("vista", (8, 8, 1130, 512), -8, 12), ("frente", (1142, 10, 1664, 200), 0, 3), ("lado", (580, 524, 1130, 692), 90, 3), ("cenital", (1142, 398, 1664, 684), 0, 89), tam=(1672, 941)),
+    "oasis-entrenamiento": celda("Fuego-y-agua.png", ("vista", (0, 0, 962, 618), -16, 24), ("frente", (974, 0, 1532, 226), 0, 3), ("lado", (974, 462, 1532, 680), 90, 3), ("cenital", (4, 624, 490, 1000), 0, 60)),
+    "oasis-residencias": celda("Residencia.png", ("vista", (0, 0, 968, 552), -12, 12), ("frente", (976, 0, 1532, 182), 0, 3), ("cenital", (4, 558, 428, 786), 0, 89)),
+    "oasis-ciencias": celda("Ciencias.png", ("vista", (0, 0, 1026, 666), 0, 8), ("lado", (1032, 196, 1532, 350), -90, 3), ("cenital", (4, 676, 386, 1018), 0, 60)),
+    "oasis-convivencia": celda("Convivencia.png", ("vista", (0, 0, 998, 564), 0, 6), ("lado", (1002, 162, 1268, 296), 90, 3), ("cenital", (1002, 300, 1268, 564), 0, 70)),
+    "oasis-alimentacion": celda("Alimentacion.png", ("vista", (0, 0, 988, 658), 0, 4), ("frente", (994, 4, 1532, 212), 0, 3), ("cenital", (994, 496, 1236, 658), 0, 89)),
+    "oasis-cultivo": celda("Cultivo.png", ("vista", (0, 0, 966, 760), 0, 4), ("lado", (1284, 4, 1532, 260), 90, 3), ("cenital", (1254, 266, 1532, 512), 0, 89)),
 }
 
 if __name__ == "__main__":
@@ -107,7 +119,7 @@ if __name__ == "__main__":
             im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
             im = im.resize((round(im.width * 520 / im.height), 520))
             recortes[k].append((nombre, im))
-            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x8F8F93})
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x3C3A42 if k.startswith("oasis-") else 0x8F8F93})
     os.makedirs(destino, exist_ok=True)
     js = os.path.join(destino, "vistas.json")
     with open(js, "w") as h:

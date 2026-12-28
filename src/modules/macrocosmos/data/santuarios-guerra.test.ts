@@ -4,7 +4,7 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
 import { MAESTROS_GUERRA } from "./maestros-guerra";
 import { COMANDANTE } from "./mapa";
-import { SANTUARIOS_GUERRA, actividadDe, conJefes, edificioDe, traeClave } from "./santuarios-guerra";
+import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, traeClave } from "./santuarios-guerra";
 
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
@@ -20,7 +20,15 @@ describe("lo que cada santuario lleva a la guerra", () => {
     for (const i of s.insignias) expect(figuraDeEspecie(i.especie), i.id).toBeDefined();
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
-    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
+    // Its colossal commanders are cores (nobody builds them), and each final boss's house is a building it starts with.
+    for (const c of colosalesDe(s.escenario)) expect(edificio(c)?.nucleo, c).toBe(true);
+    for (const j of s.jefes ?? []) if (j.casa) expect(colosalesDe(s.escenario), j.nombre).toContain(j.casa);
+    for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`, `${j.modelo}-humano-agua`]), ...(s.colosal?.mini ? [s.colosal.mini] : [])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
+  });
+  it("en cada tierra, los puntos clave llevan el comandante de su santuario; en la de nadie, el del Agua", () => {
+    expect(comandanteDe("fondo")).toMatchObject({ nombre: "Comandante del Fuego Abisal", mini: "abismo-mini" });
+    expect(comandanteDe("polo-dragon").nombre).toBe("Comandante Solar");
+    for (const e of ["sabana", "reino", undefined]) expect(comandanteDe(e)).toEqual({ nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo });
   });
   it("el Polo lleva los seis edificios de las láminas de Berón", () => {
     const { modelos } = SANTUARIOS_GUERRA.find((q) => q.escenario === "polo-dragon")!;

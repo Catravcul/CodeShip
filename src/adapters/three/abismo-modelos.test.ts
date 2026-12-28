@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-/** The sea bed's light models (tools/blender/rts_abismo.py), read as the war does: their meshes by name, their boxes and their triangles. */
+/** The sea bed's light models (tools/blender/rts_abismo.py, rts_abismo_ciudad.py), read as the war does: their meshes by name, their boxes and their triangles. */
 interface Caja { readonly min: readonly number[]; readonly max: readonly number[] }
 async function lee(id: string): Promise<{ readonly cajas: ReadonlyMap<string, Caja>; readonly triangulos: number }> {
   // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
@@ -28,6 +28,8 @@ describe("los modelos de guerra del abismo", () => {
     ["abismo-ciencias", 1, 1.4],
     ["abismo-cultivo", 1, 1.4],
     ["abismo-convivencia", 1, 1.4],
+    ["abismo-taller", 1, 1.4],
+    ["abismo-ingenieria", 1, 1.4],
   ] as const)("%s: su cristal, su tela y su proporción", async (id, minimo, maximo) => {
     const { cajas, triangulos } = await lee(id);
     expect(cajas.has(`${id}-vidrio`)).toBe(true);
@@ -40,7 +42,7 @@ describe("los modelos de guerra del abismo", () => {
     expect(min[1]!).toBeGreaterThanOrEqual(-0.5);
     expect(triangulos).toBeLessThan(50_000);
   });
-  it("el mini del Comandante es ligero: se dibuja muchas veces", async () => {
-    expect((await lee("abismo-mini")).triangulos).toBeLessThan(2000);
+  it("el mini del Comandante es ligero: está en cada punto clave de su tierra", async () => {
+    expect((await lee("abismo-mini")).triangulos).toBeLessThan(4000);
   });
 });

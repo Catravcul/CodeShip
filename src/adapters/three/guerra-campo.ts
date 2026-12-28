@@ -317,7 +317,8 @@ export class CampoGuerra {
       c.lerp(o.set(b.claro), Math.max(0, Math.min(0.75, (ANILLOS.at(-1)![1] + 12 - cerca) / 30)) * (0.6 + r * 0.6));
       const agua = Math.min(...this.t.puntos.map((q) => Math.hypot(x - q.x, z - q.z)));
       c.lerp(o.set(0x5f9a6a), Math.max(0, Math.min(0.6, (46 - agua) / 30)));
-      if (t === COMANDANTE_AGUA) c.set(0x3f93b8);
+      // Water at the feet of BIO-001's; embers under the small Fire of the trench.
+      if (t === COMANDANTE_AGUA) c.set(this.t.bajoAgua(x, z) ? 0xff8a3a : 0x3f93b8);
       // Its habitat's own ground, fading at its edge; the shore of its core; its water.
       const h = this.t.habitatEn(x, z);
       const p = h && PAISAJES[this.idDe(h)];

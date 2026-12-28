@@ -1,4 +1,4 @@
-# Edificios de guerra (SAB-001…006, BIO-001 y su mini, los del Polo y los del abismo): revisión contra las láminas RTS
+# Edificios de guerra (SAB-001…006, BIO-001 y su mini, los del Polo, los del abismo y los del oasis): revisión contra las láminas RTS
 
 Bucle de Berón (2026-12-27: «bucles de revisión y arreglo con iteración ilimitada»): modelar, pintar el modelo con la luz
 de la guerra desde el mismo lado que cada vista de la lámina, lista completa de diferencias, arreglar, repetir.
@@ -65,25 +65,53 @@ El taller del Polo no tiene lámina: sigue siendo `polo-produccion`, el de su es
 
 ## Abismo: el colosal y los edificios del fondo marino (carpeta `cast-love/water/abism` de Berón, 2026-12-27)
 
-Las funciones están en `tools/blender/rts_abismo.py`. Para comparar: `python3 tools/guerra/comparar.py <carpeta abism> <salida>
-abismo-comandante abismo-maestro abismo-cultivo`.
+Las funciones están en `tools/blender/rts_abismo.py` y, las de las láminas que llegaron después, en `rts_abismo_ciudad.py`. Para comparar:
+`python3 tools/guerra/comparar.py <carpeta abism> <salida> [<id> …]`.
 
 | Modelo | De dónde sale | Aún difiere de su lámina |
 |---|---|---|
 | `abismo-comandante` | Sus tres láminas (cuerpo v02, esfera y tejido, raíces y núcleo) | La cúpula es más alta y las raíces mucho más cortas; el cuerpo es simétrico por delante y por detrás (de perfil, la lámina lo inclina); de lejos, la red de la esfera tapa algo la corona. |
 | `abismo-maestro` | Lámina v02 | Más alto y estrecho (medidas comunes); **sin apoyos en la roca**: el dossier los da por fallo, y ahora son zarcillos que acaban libres. El escudo y las telas son nuestros: la lámina no los trae. |
 | `abismo-cultivo` | Lámina v02 | Las trece salas van apiladas en tres alturas en vez de en dos anillos anchos; las telas toman el color del bando, no el lila. |
-| `abismo-residencias` | Dossier v0.2 (su boceto v01 está superado) | Racimo de quince casas con su concha y la sala común en medio. |
-| `abismo-ciencias` | Dossier y boceto v01 | Esponja mineral con poros abiertos, burbuja de observación y corona de miradores. |
-| `abismo-convivencia` | Dossier y boceto v01 | Concha abierta en torno a un vacío de agua, con su foro y cuatro burbujas. |
+| `abismo-residencias` | Lámina v02 | Más alta y estrecha: las cuatro casas de cada lado van una sobre otra. Detrás, seis más que la lámina solo insinúa. |
+| `abismo-ciencias` | Lámina v02 | Los laboratorios van en tres anillos en vez de extenderse a los lados; el manto de coral es más ralo. |
+| `abismo-convivencia` | Lámina v02 | La cinta de burbujas sube por detrás y baja, para ocupar menos suelo; las de detrás miran al ojo de agua, y así a la cámara. |
+| `abismo-taller` | Lámina v01 (Taller de Biofabricación) | Más ancho (la lámina es tres veces más alta que ancha), con siete pisos y el vientre de la raya tejedora. |
+| `abismo-ingenieria` | Lámina v01 (Centro de Ingeniería) | Las tres costillas acaban libres en el agua. **Sin uso todavía**: la guerra no tiene un edificio de ingeniería (SAB-013). |
 | `abismo-entrenamiento` | **Propuesta nuestra**: no hay dossier | Ring en su burbuja entre garras, anillo de corriente para nadar y sala de fuerza. |
-| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante; ninguna escena lo usa todavía. |
+| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante, con llamas y vena propias; está en los puntos clave de la tierra del fondo. |
 
 - **Entre plantillas que no concuerdan vale la más nueva**: la lámina del Comandante del Fuego Abisal (v02) sobre el boceto del
   Comandante Abisal (v01), y los dossiers (sin tocar el lecho) sobre los apoyos de la lámina del Maestro.
 - **Flotan dentro del propio modelo**: y = 0 es el suelo, y debajo del edificio solo hay agua y burbujas. Solo el colosal lo toca.
 - **Proporción** (alto entre ancho): de 1 a 1,4 los edificios, y de 0,9 a 1,3 el Maestro y el colosal; `abismo-modelos.test.ts` la mide.
-- Cuando lleguen las láminas de residencias, ciencias, convivencia o entrenamiento, se rehace su función y su fila de `VISTAS`.
+- La lámina de Entrenamiento falta: cuando llegue, se rehace su función y se añade su fila a `VISTAS`.
+- Cada sala abierta es una `camara` con sus muebles (`MUEBLES`); los emblemas de las láminas son `blason`.
+
+## Oasis: los colosales, los minis y los edificios del santuario subterráneo (láminas de Berón del 2026-12-28)
+
+Las funciones están en `tools/blender/rts_oasis.py` (piezas en `rts_oasis_piezas.py`). Para comparar:
+`python3 tools/guerra/comparar.py <carpeta de las láminas> <salida> [<id> …]`.
+
+| Modelo | De dónde sale | Aún difiere de su lámina |
+|---|---|---|
+| `oasis-comandante` | Lámina del Comandante del Agua | Menos hojas y más grandes; la red de huecos del tronco va en ramas sueltas, no calada. |
+| `oasis-comandante-fuego` | Lámina del Comandante del Fuego | Las casas de las raíces son seis, iguales entre sí; las llamas son facetas, sin brillo propio. |
+| `oasis-mini-agua`, `oasis-mini-fuego` | El mini de cada una de esas dos láminas | Más simples: se dibujan muchas veces. |
+| `oasis-minis`, `-2`, `-3` | **Propuesta nuestra**, de las parejas que se ven en los edificios | Un árbol de agua y uno de fuego enlazados; la hélice y el átomo; la medusa y el loto. Son lo que llevan los puntos de construcción. |
+| `oasis-maestro` | Lámina del brote (salón y biblioteca) | **Lectura nuestra**, sin confirmar por Berón. |
+| `oasis-entrenamiento` | Lámina del fuego y el agua (plataforma redonda) | **Lectura nuestra**, sin confirmar por Berón. |
+| `oasis-residencias` | Lámina de la Residencia | Las casas van apiladas a los dos lados en vez de extenderse. |
+| `oasis-ciencias` | Lámina de Ciencias | Faltan salas menores de los lados. |
+| `oasis-convivencia` | Lámina de Convivencia | Más alta y estrecha; el foro, con menos gradas. |
+| `oasis-alimentacion`, `oasis-cultivo` | Sus láminas | Menos terrazas, y las plantas, en matas. |
+
+- **Los dos colosales no se construyen**: están ya en el mapa. No llevan tela ni roca.
+- **Se agarran a paredes y techos** (Berón). La roca va en su propia malla, `<id>-roca`, para dibujarla solo en su tierra: en la
+  superficie los edificios flotan y en el mar van en burbuja, sin ella. Dentro del modelo nada toca y = 0, salvo el agua que cae y su charca.
+- **Si las lecturas de Maestro y Entrenamiento son al revés**, se cambian en una línea: `MAESTRO, ENTRENAMIENTO` en `rts_oasis.py`
+  (y sus dos filas de `VISTAS`).
+- `oasis-modelos.test.ts` mide su proporción, su peso y que la roca vaya aparte y detrás.
 
 ## Lo aprendido
 

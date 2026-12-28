@@ -19,9 +19,9 @@ S4, S5, S6 = "SAB-004-Residencias Comunitarias/SAB-004_RTS/01_Plantillas_RTS/", 
 BIO = "BIO-001A_Plantillas_Iconos_Dossier_RTS_V1.2/03_RTS/RTS-01_Vistas_generales_moviles.png"
 
 
-def celda(lamina, *vistas):
-    """Views of a plate of 1536 × 1024 by their pixels: (name, (x0, y0, x1, y1), turn, height)…"""
-    return [(n, lamina, (x0 / 1536, y0 / 1024, x1 / 1536, y1 / 1024), g, h) for n, (x0, y0, x1, y1), g, h in vistas]
+def celda(lamina, *vistas, tam=(1536, 1024)):
+    """Views of a plate (of 1536 × 1024, or `tam`) by their pixels: (name, (x0, y0, x1, y1), turn, height)…"""
+    return [(n, lamina, (x0 / tam[0], y0 / tam[1], x1 / tam[0], y1 / tam[1]), g, h) for n, (x0, y0, x1, y1), g, h in vistas]
 
 
 def rejilla(lamina, nombres, columnas, filas, margen=0.0):
@@ -76,7 +76,7 @@ VISTAS = {
         "Centro-de-Convivencia-Polar_plantilla-ortografica_v01.png",
         ("frente", (24, 122, 334, 558), 0, 3), ("izquierda", (666, 122, 922, 558), -90, 3), ("derecha", (944, 122, 1204, 558), 90, 3), ("cenital", (1238, 118, 1530, 336), 0, 89), ("foro", (708, 596, 1192, 976), 0, 12),
     ),
-    # The sea bed's (tools/blender/rts_abismo.py): the folder cast-love/water/abism.
+    # The sea bed's (tools/blender/rts_abismo.py, rts_abismo_ciudad.py): the folder cast-love/water/abism.
     "abismo-comandante": [
         (n, "Comandante-Fuego-Abisal/Comandante-Fuego-Abisal_" + f, (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)
         for n, f, (x0, y0, x1, y1), g, h in (
@@ -91,6 +91,38 @@ VISTAS = {
     "abismo-cultivo": celda(
         "Centro-de-Cultivo-Abisal/Centro-de-Cultivo-Abisal_plantilla-ortografica_generada_v02.png",
         ("frente", (6, 6, 762, 182), 0, 4), ("espalda", (774, 6, 1530, 182), 180, 4), ("lado", (774, 192, 1530, 336), 90, 4), ("cenital", (80, 346, 700, 560), 0, 89), ("corte", (6, 572, 712, 1008), 0, 8),
+    ),
+    # The underground's (tools/blender/rts_oasis.py): its plates of 2026-12-28, in one folder.
+    "oasis-comandante": celda("Comandante-del-Agua.png", ("frente", (12, 6, 450, 420), 0, 4), ("lado", (455, 6, 790, 420), 90, 4), ("espalda", (1130, 6, 1530, 420), 180, 4), ("cenital", (6, 434, 364, 718), 0, 89)),
+    "oasis-comandante-fuego": celda("Comandante-del-Fuego.png", ("frente", (4, 0, 556, 392), 0, 4), ("lado", (560, 0, 892, 392), 90, 4), ("espalda", (1258, 0, 1672, 392), 180, 4), ("cenital", (50, 400, 440, 692), 0, 89), tam=(1672, 941)),
+    "oasis-mini-agua": celda("Comandante-del-Agua.png", ("frente", (30, 740, 324, 1006), 0, 8), ("cenital", (890, 756, 1120, 980), 0, 89)),
+    "oasis-mini-fuego": celda("Comandante-del-Fuego.png", ("frente", (464, 414, 776, 676), 0, 6), ("lado", (776, 414, 976, 676), 90, 6), tam=(1672, 941)),
+    "oasis-maestro": celda("Brote.png", ("vista", (8, 8, 1130, 512), -8, 12), ("frente", (1142, 10, 1664, 200), 0, 3), ("lado", (580, 524, 1130, 692), 90, 3), ("cenital", (1142, 398, 1664, 684), 0, 89), tam=(1672, 941)),
+    "oasis-entrenamiento": celda("Fuego-y-agua.png", ("vista", (0, 0, 962, 618), -16, 24), ("frente", (974, 0, 1532, 226), 0, 3), ("lado", (974, 462, 1532, 680), 90, 3), ("cenital", (4, 624, 490, 1000), 0, 60)),
+    "oasis-residencias": celda("Residencia.png", ("vista", (0, 0, 968, 552), -12, 12), ("frente", (976, 0, 1532, 182), 0, 3), ("cenital", (4, 558, 428, 786), 0, 89)),
+    "oasis-ciencias": celda("Ciencias.png", ("vista", (0, 0, 1026, 666), 0, 8), ("lado", (1032, 196, 1532, 350), -90, 3), ("cenital", (4, 676, 386, 1018), 0, 60)),
+    "oasis-convivencia": celda("Convivencia.png", ("vista", (0, 0, 998, 564), 0, 6), ("lado", (1002, 162, 1268, 296), 90, 3), ("cenital", (1002, 300, 1268, 564), 0, 70)),
+    "oasis-alimentacion": celda("Alimentacion.png", ("vista", (0, 0, 988, 658), 0, 4), ("frente", (994, 4, 1532, 212), 0, 3), ("cenital", (994, 496, 1236, 658), 0, 89)),
+    "oasis-cultivo": celda("Cultivo.png", ("vista", (0, 0, 966, 760), 0, 4), ("lado", (1284, 4, 1532, 260), 90, 3), ("cenital", (1254, 266, 1532, 512), 0, 89)),
+    "abismo-residencias": celda(
+        "Residencia-Abisal/Residencia-Abisal_plantilla-ortografica_generada_v02.png",
+        ("corte", (30, 426, 1070, 996), 0, 6), ("espalda", (520, 92, 1018, 248), 180, 4), ("derecha", (1030, 92, 1530, 248), 90, 4), ("cenital", (520, 256, 1018, 412), 0, 89),
+    ),
+    "abismo-ciencias": celda(
+        "Centro-de-Ciencias-Abisal/Centro-de-Ciencias-Abisal_plantilla-ortografica_generada_v02.png",
+        ("corte", (10, 292, 996, 762), 0, 6), ("frente", (8, 100, 314, 276), 0, 4), ("lado", (584, 100, 796, 276), 90, 4), ("cenital", (1024, 100, 1268, 276), 0, 89),
+    ),
+    "abismo-convivencia": celda(
+        "Centro-de-Convivencia-Abisal/Centro-de-Convivencia-Abisal_plantilla-ortografica_generada_v02.png",
+        ("frente", (8, 92, 762, 242), 0, 4), ("lado", (8, 252, 382, 504), -90, 6), ("cenital", (394, 252, 790, 504), 0, 89), ("foro", (8, 520, 822, 1004), 0, 8),
+    ),
+    "abismo-taller": [
+        (n, "Taller-de-Biofabricacion-Abisal/Taller-de-Biofabricacion-Abisal_plantilla-ortografica_generada_v01.png", (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)
+        for n, (x0, y0, x1, y1), g, h in (("frente", (30, 2, 290, 612), 0, 3), ("lado", (296, 2, 496, 612), 90, 3), ("espalda", (498, 2, 756, 612), 180, 3), ("cenital", (748, 6, 966, 218), 0, 89), ("corte", (916, 2, 1290, 646), 0, 3))
+    ],
+    "abismo-ingenieria": celda(
+        "Centro-de-Ingenieria-Abisal/Centro-de-Ingenieria-Abisal_plantilla-ortografica_generada_v01.png",
+        ("frente", (56, 4, 590, 380), 0, 3), ("lado", (606, 4, 970, 380), -90, 3), ("espalda", (1004, 4, 1526, 380), 180, 3), ("cenital", (20, 396, 400, 722), 0, 89),
     ),
 }
 
@@ -107,7 +139,7 @@ if __name__ == "__main__":
             im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
             im = im.resize((round(im.width * 520 / im.height), 520))
             recortes[k].append((nombre, im))
-            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x8F8F93})
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x3C3A42 if k.startswith("oasis-") else 0x8F8F93})
     os.makedirs(destino, exist_ok=True)
     js = os.path.join(destino, "vistas.json")
     with open(js, "w") as h:

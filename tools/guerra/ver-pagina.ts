@@ -21,9 +21,11 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   const paño = await aparte(id, "tela");
   if (paño) {
     const m = materialGuerra();
-    m.color.set(0x0f4a86); // the plates' blue; in the war, its side's
+    m.color.set(id.startsWith("oasis-") ? 0x5a1488 : 0x0f4a86); // the plates' violet or blue; in the war, its side's
     s.add(new THREE.Mesh(paño, m));
   }
+  const roca = await aparte(id, "roca");
+  if (roca && !new URLSearchParams(location.search).has("sin-roca")) s.add(new THREE.Mesh(roca, materialGuerra()));
   if (MINI_PROPIO[id]) {
     const minis = new MinisGuerra(1);
     minis.propio(1.2, 0, id, 0, 0, 0, 1);
@@ -46,10 +48,11 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
     c.updateMatrixWorld();
     const caben = new THREE.Box2();
     const q = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i++) {
-      q.fromBufferAttribute(pos, i).applyMatrix4(c.matrixWorldInverse);
-      caben.expandByPoint(new THREE.Vector2(q.x, q.y));
-    }
+    for (const p of roca ? [pos, roca.attributes.position!] : [pos])
+      for (let i = 0; i < p.count; i++) {
+        q.fromBufferAttribute(p, i).applyMatrix4(c.matrixWorldInverse);
+        caben.expandByPoint(new THREE.Vector2(q.x, q.y));
+      }
     if (MINI_PROPIO[id]) caben.expandByPoint(new THREE.Vector2(caben.getCenter(new THREE.Vector2()).x, new THREE.Vector3(0, MINI_PROPIO[id].y + 4, 0).applyMatrix4(c.matrixWorldInverse).y));
     const t = caben.getSize(new THREE.Vector2());
     const m = caben.getCenter(new THREE.Vector2());

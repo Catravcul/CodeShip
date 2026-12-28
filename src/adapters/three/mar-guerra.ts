@@ -73,8 +73,8 @@ function pano(): THREE.CanvasTexture {
  * A bubble 1 of radius: clear in the middle and bright at its rim, with a gleam. The camera never turns (guerra-vista.ts
  * `CAMARA_FUGA`), so the rim is painted once for all, for one who looks from `fuga` back for each 1 up.
  */
-function pompa(fuga: number, centro: number, detalle: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(1, detalle);
+function pompa(fuga: number, centro: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(1, 5);
   const p = g.attributes.position!;
   const mira = new THREE.Vector3(0, 1, fuga).normalize();
   const luz = new THREE.Vector3(-0.45, 0.85, 0.3).normalize();
@@ -91,9 +91,17 @@ function pompa(fuga: number, centro: number, detalle: number): THREE.BufferGeome
   for (const k of ["normal", "uv"]) g.deleteAttribute(k);
   return g;
 }
-/** The bubbles, by what they are full of: of air, clear; of water, bluer all over. And a small one, for a person. */
-export const formaBurbuja = (de: Burbuja, fuga: number, chica = false): THREE.BufferGeometry => pompa(fuga, de === "agua" ? 0.3 : 0.07, chica ? 2 : 5);
+/** The bubbles, by what they are full of: of air, clear; of water, bluer all over. Only buildings have one: the people are sorcerers, and need none (Berón 2026-12-28). */
+export const formaBurbuja = (de: Burbuja, fuga: number): THREE.BufferGeometry => pompa(fuga, de === "agua" ? 0.3 : 0.07);
 export const materialBurbuja = (de: Burbuja): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ color: de === "agua" ? 0x46b4f0 : 0xd6f4ff, vertexColors: true, transparent: true, depthWrite: false });
+
+const _r = new THREE.Vector3();
+const _g = new THREE.Euler();
+/** Where something `alto` tall stands when it leans forward by `cabeceo` (rad) about its middle, as those who swim do: leaves its turn in `q` and its feet's place in `v`. */
+export function inclina(v: THREE.Vector3, q: THREE.Quaternion, x: number, y: number, z: number, yaw: number, cabeceo: number, alto: number): void {
+  q.setFromEuler(_g.set(cabeceo, yaw, 0, "YXZ"));
+  v.set(x, y + alto / 2, z).sub(_r.set(0, alto / 2, 0).applyQuaternion(q));
+}
 
 /** How big the bubble round a building must be: its half width, its half height and how high its middle is, for one so wide (from its middle) and so tall. */
 export function tallaBurbuja(ancho: number, alto: number): { readonly r: number; readonly ry: number; readonly y: number } {

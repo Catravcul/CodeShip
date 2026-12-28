@@ -105,6 +105,42 @@ hay lámina: **el diseño es nuestro**, hasta que Berón dibuje el suyo.
 - **Modelos:** `tools/blender/lamina_nubes.py` (`el`, `ella`) y `nubes_liberados.py` (`el`, `ella`), con piezas comunes en
   `nubes_piezas.py`; los espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-nubes wendigo-nubes-ella`.
 
+## En el santuario subterráneo (provisionales)
+
+Berón (2026-12-28): «del de fuego saldrá la mujer y del de agua el hombre, por lo que tendrán elementos agua el hombre y fuego la
+mujer»; «¿cuál es el lugar con más riqueza de mezcla de razas? Sería ideal colocar aquí personas mestizas notorias, que
+representarían esta unión que enriquece». No hay lámina de ellos: **el diseño es nuestro**, sobre las láminas de los dos colosales.
+
+- **De dónde son:** **Brasil** (*propuesta nuestra, por confirmar con Berón*). «No hay otro país del mundo con tanta mezcla», dice el genetista Sérgio Pena; de media, un
+  60 % de ascendencia europea, 27 % africana y 13 % indígena, y por línea materna, 42 % africana y 35 % indígena
+  (real · [Pesquisa FAPESP](https://revistapesquisa.fapesp.br/en/brazilians-are-even-more-mixed-race-than-you-think/)). Él, piel morena oscura,
+  ojos verdes y rizos negros; ella, piel dorada con pecas, ojos ámbar y rizos cobrizos. **Nada sagrado se usa de adorno**: ni tocados
+  de plumas, ni pintura corporal de ningún pueblo, ni collares de santos.
+- **Él, del colosal de agua:** casco de cráneo de caimán, branquias y corona de agua, hojas de cristal que caen de la espalda con esferas
+  que gotean, y drusas de turmalina Paraíba. **Ella, del de fuego:** cráneo de jaguar con llamas y pétalos, pétalos que suben con un farol en
+  cada punta, grebas de basalto con brasas, lirios y topacio imperial. Las dos piedras son de Brasil
+  (real · [GIA](https://www.gia.edu/articles/how-to-travel-brazil-gemstones-edition)).
+- **Los dos:** pantalón corto y pupera; hueso calado en pecho, hombros y brazos, cinturón de capim dourado (la hierba dorada que trenzan
+  las artesanas afrobrasileñas de Mumbuca, que lo aprendieron de un pueblo indígena: real · [Wikipedia](https://en.wikipedia.org/wiki/Syngonanthus_nitens)), grilletes
+  rotos y cola de vértebras. Cada uno lleva **medio disco partido por una ola**: juntos encajan, como los minis de agua y fuego.
+- **Liberados:** la figura encorvada del Wendigo del Polo, con sus huesos (`CUERPO_OASIS_EL`, `CUERPO_OASIS_ELLA` en
+  `adapters/three/wendigo.ts`); donde otros tienen alas, las hojas de sus colosales: las de él caen, las de ella suben.
+- **Espíritus** (seis, cuatro con cada uno), y por qué merecen que se les vea:
+
+| Animal | Con quién | Lo que le hemos hecho | Fuente |
+|---|---|---|---|
+| Tatú canastra (armadillo gigante) | los dos | vulnerable: del 30 al 50 % menos en tres décadas, por caza y pérdida de hábitat; en sus madrigueras se refugian decenas de especies | real · [Wikipedia](https://en.wikipedia.org/wiki/Giant_armadillo) |
+| Oso hormiguero gigante | los dos | 725 atropellados y contados en tres años en el Cerrado; las carreteras reducen a la mitad su crecimiento | real · [Mongabay](https://news.mongabay.com/2020/02/study-investigates-impact-of-road-deaths-on-giant-anteater-population-in-cerrado/) |
+| Boto (delfín rosado) | él | en peligro: se le mata para cebo de un pez, la piracatinga | real · [Mongabay](https://news.mongabay.com/2023/10/fishing-ban-extension-raises-hopes-for-iconic-amazon-pink-river-dolphin/) |
+| Yacaré | él | millones muertos por su piel, sobre todo en los 80; al perseguirse la caza se recuperó: la justicia funciona | real · [National Geographic](https://www.nationalgeographic.com/magazine/article/yacare-caiman) |
+| Jaguar | ella | los incendios de 2020 afectaron a unos 740, el 45 % de los del Pantanal | real · [Pesquisa FAPESP](https://revistapesquisa.fapesp.br/en/fires-in-the-pantanal-disproportionately-affected-jaguars/) |
+| Murciélago de Dekeyser | ella | en peligro en Brasil: solo vive en el Cerrado, y en sus cuevas lo matan al perseguir a los vampiros | real · [Bat Conservation International](https://digital.batcon.org/issue/volume-45-issue-2/brazils-caves/) |
+
+- **Dónde se ven:** en Catálogos, Guardianes, Wendigos (`?guardianes=oasis-hombre`, `oasis-mujer`). Su santuario aún no tiene mundo abierto;
+  en las guerras entran con su mapa (`jefes` de `santuarios-guerra.ts`), y sus modelos ligeros y hechizos ya están.
+- **Modelos:** `tools/blender/lamina_oasis.py` y `oasis_liberados.py` (`el`, `ella`), con piezas comunes en `oasis_piezas.py`; los
+  espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-oasis wendigo-oasis-ella`.
+
 ## En el fondo marino (provisionales)
 
 Berón (2026-12-27): «los wendigos submarinos con aletas o similar, también podrían tener una cabeza que sea cráneo de

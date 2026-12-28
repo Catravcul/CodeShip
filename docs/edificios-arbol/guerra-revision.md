@@ -77,7 +77,7 @@ abismo-comandante abismo-maestro abismo-cultivo`.
 | `abismo-ciencias` | Dossier y boceto v01 | Esponja mineral con poros abiertos, burbuja de observación y corona de miradores. |
 | `abismo-convivencia` | Dossier y boceto v01 | Concha abierta en torno a un vacío de agua, con su foro y cuatro burbujas. |
 | `abismo-entrenamiento` | **Propuesta nuestra**: no hay dossier | Ring en su burbuja entre garras, anillo de corriente para nadar y sala de fuerza. |
-| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante; ninguna escena lo usa todavía. |
+| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante, con llamas y vena propias; está en los puntos clave de la tierra del fondo. |
 
 - **Entre plantillas que no concuerdan vale la más nueva**: la lámina del Comandante del Fuego Abisal (v02) sobre el boceto del
   Comandante Abisal (v01), y los dossiers (sin tocar el lecho) sobre los apoyos de la lámina del Maestro.

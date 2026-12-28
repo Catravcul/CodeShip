@@ -12,7 +12,10 @@ import type { Cargado, Parte } from "./persona-modelo";
 const FILAS_PASO = 32;
 const FILA_QUIETO = FILAS_PASO;
 const FILA_HECHIZO = FILAS_PASO + 1;
-const FILAS = FILAS_PASO + 2;
+/** Under water: a whole round of the crawl, and one of treading. */
+const FILA_NADA = FILAS_PASO + 2;
+const FILA_FLOTA = FILA_NADA + FILAS_PASO;
+const FILAS = FILA_FLOTA + FILAS_PASO;
 
 /** Each joint's place at rest (feet on y = 0): the models were bound there. */
 const REPOSO = (() => {
@@ -47,6 +50,11 @@ function texturaPosturas(): THREE.DataTexture {
   guarda(FILA_QUIETO);
   f.poseAngles(P({ torso: 0.12, shoulderX: [-1.65, -1.35], shoulderZ: [0.1, -0.22], elbow: [-0.1, -0.5], hip: [-0.35, 0.3], knee: [0.3, 0.1] }));
   guarda(FILA_HECHIZO);
+  for (const [fila, avanza] of [[FILA_NADA, true], [FILA_FLOTA, false]] as const)
+    for (let i = 0; i < FILAS_PASO; i++) {
+      f.swim((i / FILAS_PASO) * Math.PI * 2, avanza);
+      guarda(fila + i);
+    }
   posturas = new THREE.DataTexture(datos, JOINTS.length * 3, FILAS, THREE.RGBAFormat, THREE.FloatType);
   posturas.needsUpdate = true;
   return posturas;
@@ -127,7 +135,8 @@ function junta(partes: readonly Parte[], conUv: boolean): THREE.BufferGeometry {
   return g;
 }
 
-export type Gesto = "quieto" | "anda" | "hechizo";
+/** `nada` and `flota`: under water, on their way (lying along it) and still. */
+export type Gesto = "quieto" | "anda" | "hechizo" | "nada" | "flota";
 
 /**
  * Everybody who shares these parts. What has no picture goes together in one call, what glows in another, and each
@@ -186,7 +195,8 @@ export class Multitud {
     if (this.n >= this.cap) return;
     m.toArray(this.matrices.array, this.n * 16);
     const vuelta = ((fase / (Math.PI * 2)) % 1 + 1) % 1;
-    this.postura.setXYZ(this.n, Math.floor(vuelta * FILAS_PASO) % FILAS_PASO, gesto === "hechizo" ? FILA_HECHIZO : FILA_QUIETO, gesto === "anda" ? 0 : 1);
+    const primera = gesto === "nada" ? FILA_NADA : gesto === "flota" ? FILA_FLOTA : 0;
+    this.postura.setXYZ(this.n, primera + (Math.floor(vuelta * FILAS_PASO) % FILAS_PASO), gesto === "hechizo" ? FILA_HECHIZO : FILA_QUIETO, gesto === "quieto" || gesto === "hechizo" ? 1 : 0);
     if (tono) this.tonos.setXYZ(this.n, tono.r, tono.g, tono.b);
     this.n++;
   }

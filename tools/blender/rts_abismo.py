@@ -554,15 +554,22 @@ def comandante():
 
 
 def mini():
-    """The small Fire of the Growing Centre's plate: a floating polyp, its warm heart in a clear bell, its threads as branches."""
+    """The small Fire of the Growing Centre's plate: a floating polyp, its warm heart in a clear bell, its threads as branches. It stands, 30 m
+    wide, at the key places of the trench's land (macrocosmos.md §7.7): its heart is seen from afar."""
     M = Abismo(32)
     c = V(0, 9.5, 0)
-    M.bola(c, 1.9, 0xFF5A08, 0xFFD850, 8, 6, 0.0)
+    M.bola(c, 1.9, 0xFF3000, 0xFFC020, 16, 10, 0.0)
+    # Its flames, in two crowns round the heart, and the vein that comes up to it.
+    for n, r, h, a0, c1 in ((7, 2.1, 3.4, 0, 0xD81E00), (5, 1.2, 4.3, 20, 0xFF5A00)):
+        for i in range(n):
+            d, l = dirs(a0 + i * 360 / n)
+            M.tubo([c + d * r * 0.7 - UP * 0.6, c + d * r * 1.15 + UP * 1.0 + l * 0.3, c + d * r * 0.8 + UP * 2.2 - l * 0.35, c + d * r * 0.4 + UP * h], [0.5, 0.42, 0.22, 0.03], c1, 5, 6, 0.0, 0xFFA010)
+    M.tubo([V(0, 0.2, 0), V(0.5, 2.6, 0.2), V(-0.3, 5, -0.2), c - UP * 1.5], [1.5, 0.5, 0.4, 0.9], 0xFF4A10, 8, 9, 0.0, ORO)
     for i in range(12):
         d, l = dirs(i * 30)
-        M.tubo([c + d * 1.2, c + d * 3 + UP * (0.8 if i % 2 else 0), c + d * 4.1 - UP * (0.6 if i % 2 else 1.5)], [0.3, 0.16, 0.05], ORO, 3, 3, 0.0, LUZ)
+        M.tubo([c + d * 1.2, c + d * 3 + UP * (0.8 if i % 2 else 0), c + d * 4.1 - UP * (0.6 if i % 2 else 1.5)], [0.3, 0.16, 0.05], 0xFF5A08, 3, 3, 0.0, ORO)
         s = 1 if i % 2 else -1
-        M.tubo([c + d * 4.3 - UP * 1.4, c + d * 3.4 - UP * 3.6 + l * s * 0.7, c + d * 4.6 - UP * 6 - l * s * 0.6, c + d * (3.6 + 1.6 * (i % 3 == 0)) - UP * (7.6 + 1.5 * (i % 2))], [0.34, 0.26, 0.18, 0.06], 0xFFB070, 3, 8, 0.0, LUZ)
+        M.tubo([c + d * 4.3 - UP * 1.4, c + d * 3.4 - UP * 3.6 + l * s * 0.7, c + d * 4.6 - UP * 6 - l * s * 0.6, c + d * (3.6 + 1.6 * (i % 3 == 0)) - UP * (7.6 + 1.5 * (i % 2))], [0.34, 0.26, 0.18, 0.06], 0xFF3C08, 3, 8, 0.0, ORO)
         M.bola(c + d * (3.6 + 1.6 * (i % 3 == 0)) - UP * (7.6 + 1.5 * (i % 2)), 0.3, LUZ, 0xFFFFFF, 4, 2, 0.0)
     for i in range(8):
         d, _ = dirs(i * 45 + 10)

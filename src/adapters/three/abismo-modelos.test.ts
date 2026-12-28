@@ -40,7 +40,7 @@ describe("los modelos de guerra del abismo", () => {
     expect(min[1]!).toBeGreaterThanOrEqual(-0.5);
     expect(triangulos).toBeLessThan(50_000);
   });
-  it("el mini del Comandante es ligero: se dibuja muchas veces", async () => {
-    expect((await lee("abismo-mini")).triangulos).toBeLessThan(2000);
+  it("el mini del Comandante es ligero: está en cada punto clave de su tierra", async () => {
+    expect((await lee("abismo-mini")).triangulos).toBeLessThan(4000);
   });
 });

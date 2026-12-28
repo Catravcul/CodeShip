@@ -302,8 +302,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El fondo de la fosa",
     esfera: "agua",
     medio: "agua",
-    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py), which already hang over the seabed; the rest, bubbles drawn by code.
-    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
+    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py, rts_abismo_ciudad.py), which already hang over the seabed; the rest, bubbles drawn by code.
+    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", taller: "abismo-taller", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
     colosal: {
       nombre: "Comandante del Fuego Abisal",
       icono: "🌋",

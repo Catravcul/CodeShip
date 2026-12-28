@@ -4,6 +4,7 @@ import { QUIMERA, QUIMERAS, especiesDe, llevaQuimera, quimeraDe } from "../data/
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import type { Animal } from "./fauna-campo";
 import { Partida, type UnidadGuerra } from "./partida";
+import { Rival } from "./rival";
 
 const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false });
 const suya = (p: Partida, especie: string): Animal => p.fauna.animales.find((a) => a.quimera && a.manada.especie === especie && a.manada.casa.lado === 0)!;
@@ -83,5 +84,18 @@ describe("las quimeras (Berón 2026-12-28)", () => {
     expect(p.duelos.puede(q)).toBe(false);
     p.avanza(5);
     expect(p.fauna.animales.filter((a) => a.duelo && a !== q)).toEqual([]);
+  });
+  it("el rival no manda a los suyos contra una, aunque sea la única especie que le queda", () => {
+    const p = guerra("polo-dragon");
+    const b = p.bandos[1]!;
+    b.vencidos.push("foca-anillada", "oso-polar", "reno", "zorro-artico");
+    const r = new Rival(p, b);
+    for (const a of p.fauna.animales) if (a.especie === "morsa") p.duelos.siente(a, 0, 9999);
+    while (p.tiempo < 110) {
+      for (const a of p.fauna.animales) if (a.especie === "morsa" && a.duelo) a.duelo.descansa = 60;
+      p.avanza(0.5);
+      r.piensa();
+    }
+    expect(p.fauna.animales.filter((a) => a.quimera && a.duelo)).toEqual([]);
   });
 });

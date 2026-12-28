@@ -75,11 +75,11 @@ export class Rival {
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
   }
 
-  /** A few of its people go for the animals of its own land, the smallest first, one species after another. */
+  /** A few of its people go for the animals of its own land, the smallest first, one species after another; never for a chimera, too hard for them (its hero, once it can match one: `heroe`). */
   private caza(): void {
     const { p, b } = this;
     const presa = p.tiempo < RIVAL.caza.desdeS || b.vencidos.length >= RIVAL.caza.especies || this.marcha ? undefined : p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .filter((a) => a.manada.casa.lado === b.id && !a.quimera && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energia(x) - p.duelos.energia(y) || y.id - x.id)[0];
     this.cazan = presa ? this.cazan.filter((id) => p.blanco(id)) : [];
     if (!presa) return;

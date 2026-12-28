@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
+import { descargar, montarGlb } from "./descarga";
 import { bakeFigure } from "./figura-lejana";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
@@ -258,15 +258,14 @@ export const aparte = async (id: string, que: "tela" | "vidrio"): Promise<THREE.
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
   let c = cargas.get(id);
   if (!c) {
-    c = (async () => {
-      const r = await fetch(urlLigero(id));
-      if (!r.ok) throw new Error(`${r.status} ${id}`);
-      const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
+    // (`descargar`: whoever waits for it on screen sees how far it is, and whether it failed.)
+    c = descargar(urlLigero(id), async (datos, texturas) => {
+      const { scene } = await montarGlb(await descomprimir(datos), texturas);
       const ms = new Map<string, THREE.BufferGeometry>();
       scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
       if (!ms.size) throw new Error(`${id}: sin malla`);
       return ms;
-    })();
+    });
     c.catch(() => cargas.delete(id));
     cargas.set(id, c);
   }

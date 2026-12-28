@@ -208,8 +208,9 @@ export class GuerraVista {
     this.escena.fog = new THREE.Fog(this.campo.fondo, 330, 760);
     // What is fetched meanwhile.
     const pedidos: Promise<unknown>[] = [];
-    for (const id of new Set(p.fauna.animales.flatMap((a) => (a.quimera ? [a.especie] : []))))
-      pedidos.push(quimeraCampo(id).then((g) => POSES_GENTE.forEach((k) => this.quimeras.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, 48)))), (err: unknown) => console.warn("guerra:", id, err)));
+    const quimeras = p.fauna.animales.flatMap((a) => (a.quimera ? [a.especie] : []));
+    for (const id of new Set(quimeras))
+      pedidos.push(quimeraCampo(id).then((g) => POSES_GENTE.forEach((k) => this.quimeras.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, quimeras.filter((q) => q === id).length)))), (err: unknown) => console.warn("guerra:", id, err)));
     for (const a of p.fauna.animales) if (!a.quimera && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
     this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
     this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
@@ -815,10 +816,10 @@ export class GuerraVista {
     }
   }
 
-  /** The animal it sees under a point of the ground, if any. */
+  /** The animal it sees under a point of the ground, if any; a chimera, far harder than its herd, only when none of the others is there. */
   animalBajo(x: number, z: number): Animal | undefined {
     const d = (a: Animal) => Math.hypot(a.x - x, a.z - z) - a.largoM;
-    return this.p.fauna.animales.filter((a) => d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => d(a) - d(b))[0];
+    return this.p.fauna.animales.filter((a) => d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => Number(!!a.quimera) - Number(!!b.quimera) || d(a) - d(b))[0];
   }
 
   dispose(): void {

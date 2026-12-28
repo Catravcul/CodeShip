@@ -2,14 +2,14 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
-import { COLOR_NIVEL_FAUNA, santuarioGuerra, type ClaseFauna } from "@modules/macrocosmos/data/santuarios-guerra";
+import { COLOR_NIVEL_FAUNA, comandanteDe, santuarioGuerra, type ClaseFauna } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { CAMBIO_S, suave } from "@modules/jefes/domain/forma";
-import { burbujaEn, enCampo, radioDe, seLibera, solidezDe, vuela, type Burbuja, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { enCampo, radioDe, seLibera, solidezDe, vuela, type Burbuja, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
@@ -19,9 +19,9 @@ import { comandanteAgua } from "./comandante-guerra";
 import { MINI_PROPIO, MinisGuerra } from "./solar-guerra";
 import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
-import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, materialBurbuja, tallaBurbuja } from "./mar-guerra";
+import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
-import { POSES_GENTE, TALLA_UNIDAD, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, heroe, insignia, jefeHumano, ligero, maestro, materialGuerra, materialVidrio, nubeSuelo, tallaEdificio } from "./guerra-modelos";
+import { POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, tallaEdificio, type PoseAgua } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -69,6 +69,9 @@ interface Destello { readonly de: readonly [number, number]; readonly a: readonl
 const NADAN: ReadonlySet<string> = new Set(["pez-caracol-hadal", "bassozetus", "enypniastes", "hirondellea-dubia", "eurythenes-andhakarae", "bathycallisoma-schellenbergi", "quimera-fondo"]);
 /** The rings of the water where someone crosses the barrier. */
 const CRUZA = new THREE.Color(0xc8f4ff);
+/** How someone is in the water now: whether they swim, how far into it, how high they go in it and are, and how far they lean. */
+interface Nado { readonly nada: boolean; readonly agua: number; readonly sube: number; readonly y: number; readonly cabeceo: number }
+const EN_SECO: Nado = { nada: false, agua: 0, sube: 0, y: 0, cabeceo: 0 };
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
@@ -76,7 +79,6 @@ const _s = new THREE.Vector3();
 const _c = new THREE.Color();
 const Y = new THREE.Vector3(0, 1, 0);
 
-/** The commander of the sanctuary on whose land a key place is, if it is not the Water's. */
 /**
  * The rainbow krill over a key place of the Solar's land: a ring over the plots (37 m from the middle) and a smaller one
  * inside, the other way, above what is built there (m; ours).
@@ -84,7 +86,6 @@ const Y = new THREE.Vector3(0, 1, 0);
 const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 27 }, dentro: { n: 5, r: 15, y: 19 } } as const;
 /** The sign over a group of animals: how high it floats and how big it is (m), from a camera this high up; nearer, less of both. */
 const SENAL_FAUNA = { altoM: 9, radioM: 1.9, camaraM: 40 } as const;
-export const comandanteClave = (p: Partida, x: number, z: number) => santuarioGuerra(p.santuarioClave(x, z) ?? "")?.comandante;
 
 /** An instanced mesh filled anew each frame. */
 class Tanda {
@@ -102,6 +103,12 @@ class Tanda {
     if (color) this.mesh.setColorAt(this.n, color);
     this.n++;
   }
+  /** The same, leaning forward by `cabeceo` about the middle of its `alto`. */
+  ponInclinado(x: number, y: number, z: number, yaw: number, cabeceo: number, alto: number, sx: number, sy = sx): void {
+    if (this.n >= this.cap) return;
+    inclina(_v, _q, x, y, z, yaw, cabeceo, alto);
+    this.mesh.setMatrixAt(this.n++, _m.compose(_v, _q, _s.set(sx, sy, sx)));
+  }
   acaba(): void {
     this.mesh.count = this.n;
     this.mesh.visible = this.n > 0;
@@ -117,8 +124,8 @@ export class GuerraVista {
   private readonly niebla: NieblaVista;
   readonly completos: Completos | undefined;
   private readonly manadas = new Map<string, Tanda>();
-  /** The key places' commanders: of water, and solar on the land of a side that has the Solar one. */
-  private readonly comandantes: Tanda;
+  /** The key places' small commanders, each the one of the sanctuary whose land it is, by its light model (`comandanteDe`), and their glass; the Solar's are its krill. */
+  private readonly comandantes = new Map<string, Tanda>();
   private readonly krillClave: MinisGuerra;
   /** The animals' shadows: the white ones are seen on the snow. */
   private readonly sombras: Tanda;
@@ -140,10 +147,12 @@ export class GuerraVista {
   /** The banks of cloud the floating buildings stand on, and their shade on the ground. */
   private readonly nubes: Tanda;
   private readonly sombrasNube: Tanda;
-  /** The water of the field, where some side is of water; the bubbles of who builds, or walks, in the other's medium; and in which each one was last seen. */
+  /** The water of the field, where some side is of water; the bubbles of who builds in the other's medium; and in which each one was last seen. */
   private readonly mar: MarGuerra | undefined;
-  private readonly burbujas: Readonly<Record<Burbuja, { readonly casa: Tanda; readonly gente: Tanda }>> | undefined;
+  private readonly burbujas: Readonly<Record<Burbuja, Tanda>> | undefined;
   private readonly bajoAgua = new Map<number, boolean>();
+  /** How far each one is into the water (0 walks, 1 swims), and how far it leans along its way. */
+  private readonly nados = new Map<number, { agua: number; tumbado: number }>();
   /** Resolves when every light model has arrived (until then, and if one fails, the building made by code stands). */
   readonly listo: Promise<void>;
   /** The plots to choose from while one builds (side's plots; empty: none shown). */
@@ -153,6 +162,8 @@ export class GuerraVista {
   private readonly edificios = new Map<string, Tanda>();
   private readonly obras = new Map<string, Tanda>();
   private readonly matVidrio = materialVidrio();
+  /** What gives light of its own: under water it keeps its colour. */
+  private readonly matFuego = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x3a1000 });
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
@@ -201,6 +212,7 @@ export class GuerraVista {
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matObra);
     this.niebla.viste(this.matVidrio);
+    this.niebla.viste(this.matFuego, true);
     if (modelos.todos || modelos.propios?.size) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
@@ -212,7 +224,6 @@ export class GuerraVista {
     for (const id of new Set(quimeras))
       pedidos.push(quimeraCampo(id).then((g) => POSES_GENTE.forEach((k) => this.quimeras.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, quimeras.filter((q) => q === id).length)))), (err: unknown) => console.warn("guerra:", id, err)));
     for (const a of p.fauna.animales) if (!a.quimera && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
-    this.comandantes = this.nueva(new Tanda(comandanteAgua(), this.mat, p.terreno.puntos.length));
     this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
     this.escena.add(this.minis.mesh, this.minis.estelas, this.krillClave.mesh);
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
@@ -246,11 +257,10 @@ export class GuerraVista {
       this.niebla.viste(this.mar.cortina.material as THREE.Material);
       this.escena.add(this.mar.cortina);
       const de = (b: Burbuja) => {
-        const m = this.niebla.viste(materialBurbuja(b));
-        const [casa, gente] = [new Tanda(formaBurbuja(b, CAMARA_FUGA), m, 240), new Tanda(formaBurbuja(b, CAMARA_FUGA, true), m, 600)].map((t) => this.nueva(t)) as [Tanda, Tanda];
-        // Over what they hold, and over the curtain behind them.
-        casa.mesh.renderOrder = gente.mesh.renderOrder = 4;
-        return { casa, gente };
+        const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), 240));
+        // Over what it holds, and over the curtain behind it.
+        t.mesh.renderOrder = 4;
+        return t;
       };
       this.burbujas = { aire: de("aire"), agua: de("agua") };
     }
@@ -260,15 +270,20 @@ export class GuerraVista {
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
 
-    for (const pose of POSES_GENTE) {
-      const g = gente(pose);
+    for (const [pose, g] of [...POSES_GENTE.map((q) => [q, gente(q)] as const), ...(this.mar ? POSES_AGUA.map((q) => [q, genteAgua(q)] as const) : [])]) {
       this.gente.set(`${pose}-cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
       this.gente.set(`${pose}-ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
       this.gente.set(`${pose}-gorro`, this.nueva(new Tanda(g.gorro, this.mat, CAP_GENTE, true)));
     }
-    if (COMANDANTE.modelo) {
-      const id = COMANDANTE.modelo;
-      void ligero(id).then((g) => (this.comandantes.mesh.geometry = encaja(g, { ancho: COMANDANTE.radioM * 2 })), (err: unknown) => console.warn("guerra:", id, err));
+    // (until its model arrives, one made here: comandante-guerra.ts)
+    for (const id of new Set(p.terreno.puntos.map((q) => comandanteDe(p.santuarioClave(q.x, q.z)).mini ?? ""))) {
+      const t = this.nueva(new Tanda(comandanteAgua(), id && id !== COMANDANTE.modelo ? this.matFuego : this.mat, p.terreno.puntos.length));
+      this.comandantes.set(id, t);
+      const talla = { ancho: COMANDANTE.radioM * 2 };
+      if (id) void Promise.all([ligero(id), aparte(id, "vidrio")]).then(([g, vidrio]) => {
+        t.mesh.geometry = encaja(g, talla);
+        if (vidrio) this.comandantes.set(`${id}|vidrio`, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, p.terreno.puntos.length)));
+      }).catch((err: unknown) => console.warn("guerra:", id, err));
     }
     // The models that exist, meanwhile, one made here; each side's people of more power.
     for (const s of new Set(p.bandos.map((b) => b.santuario))) {
@@ -294,13 +309,20 @@ export class GuerraVista {
       pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
       grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
       sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
-      sg.jefes?.forEach((j, i) => pedidos.push(jefeHumano(j.modelo).then((g) => POSES_GENTE.forEach((k) => this.humanos.set(`${s}|${i}|${k}`, this.nueva(new Tanda(g[k], this.mat, 12)))), (err: unknown) => console.warn("guerra:", j.modelo, err))));
+      sg.jefes?.forEach((j, i) => pedidos.push(...this.enPoses(this.humanos, `${s}|${i}`, 12, j.modelo, jefeHumano, jefeHumanoAgua)));
     }
     // (one the player made has no light model: they are drawn whole, `entero`)
     for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
-      pedidos.push(heroe(id).then((g) => POSES_GENTE.forEach((k) => this.heroes.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, 8)))), (err: unknown) => console.warn("guerra:", id, err)));
+      pedidos.push(...this.enPoses(this.heroes, id, 8, id, heroe, heroeAgua));
     caras.forEach((c, i) => c && this.retratos.set(i, this.retrato(c, this.colores[i]!)));
     this.listo = Promise.all(pedidos).then(() => undefined);
+  }
+
+  /** Someone's body in each pose of the field, into `m` as `<k>|<pose>`; where there is sea, also those of under water. */
+  private enPoses(m: Map<string, Tanda>, k: string, cap: number, id: string, seco: (id: string) => Promise<Readonly<Record<string, THREE.BufferGeometry>>>, agua: typeof seco): Promise<void>[] {
+    return [seco, ...(this.mar ? [agua] : [])].map((f) =>
+      f(id).then((gs) => Object.entries(gs).forEach(([pose, g]) => m.set(`${k}|${pose}`, this.nueva(new Tanda(g, this.mat, cap)))), (err: unknown) => console.warn("guerra:", id, err)),
+    );
   }
 
   /** A face in a round frame of its side's colour, always in front. */
@@ -544,7 +566,7 @@ export class GuerraVista {
         const caja = this.cajaDe(k);
         const b = tallaBurbuja(caja.ancho * crece, caja.alto * crece);
         const late = 1 + 0.012 * Math.sin(this.t * 1.3 + e.id);
-        this.burbujas![en].casa.pon(e.x, y + b.y, e.z, 0, b.r * late, b.ry / late, b.r * late);
+        this.burbujas![en].pon(e.x, y + b.y, e.z, 0, b.r * late, b.ry / late, b.r * late);
         if (flota) this.sombrasNube.pon(e.x, 0.14, e.z, 0, b.r * 0.9);
       }
       this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
@@ -579,7 +601,11 @@ export class GuerraVista {
       this.catastrofes.delete(id);
     }
     p.terreno.puntos.forEach((q, i) => {
-      if (!this.deSolar(q.x, q.z)) return this.comandantes.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+      const { mini } = comandanteDe(p.santuarioClave(q.x, q.z));
+      if (!this.deSolar(q.x, q.z)) {
+        for (const k of [mini ?? "", `${mini}|vidrio`]) this.comandantes.get(k)?.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
+        return;
+      }
       // On the Solar's land, its rainbow krill fly in rings over the plots, once one has seen the place.
       if (!p.niebla.conoce(this.yo, q.x, q.z)) return;
       this.krillClave.corro(this.t, i, q.x, q.z, KRILL_CLAVE.fuera.r, KRILL_CLAVE.fuera.y, KRILL_CLAVE.fuera.n, 1, KRILL_CLAVE.largoM);
@@ -598,15 +624,15 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.edificios, this.telas, this.vidrios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.comandantes, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.sombrasNube, ...Object.values(this.burbujas ?? {}).flatMap((b) => [b.casa, b.gente])]) t.acaba();
+    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
   }
 
   /** Whether a key place stands on the land of a side with the Solar Commander. */
   private deSolar(x: number, z: number): boolean {
-    return !!comandanteClave(this.p, x, z);
+    return !!santuarioGuerra(this.p.santuarioClave(x, z) ?? "")?.comandante;
   }
 
   /** The animals, wherever one looks: each group in its habitat or on its way to another; one that gave up a duel, lying down. */
@@ -668,12 +694,12 @@ export class GuerraVista {
   }
 
   /** Someone with their whole model, `k` times their size; false: draw the light one. */
-  private entero(u: UnidadGuerra, santuario: string, lanza: boolean, k: number, humano: boolean): boolean {
+  private entero(u: UnidadGuerra, santuario: string, lanza: boolean, k: number, humano: boolean, n: Nado): boolean {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
       { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, humano, heroe: u.heroe?.id, receta },
-      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : 0, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : u.andando ? "anda" : "quieto" },
+      { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
 
@@ -706,56 +732,101 @@ export class GuerraVista {
     const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
     let alto = 4.6;
-    const pose = lanza ? "hechizo" : u.andando ? (Math.sin(ritmo) > 0 ? "paso1" : "paso2") : "quieto";
-    const y = u.andando ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
+    const n = this.nado(u, lanza, crece, humano, dt);
+    const paso = Math.sin(ritmo) > 0;
+    const seca = lanza ? "hechizo" : u.andando ? (paso ? "paso1" : "paso2") : "quieto";
+    const pose = n.nada ? (lanza ? "conjura" : u.andando ? (paso ? "nado1" : "nado2") : "flota") : seca;
+    // Someone with a face of their own keeps it: until their figure of under water comes (or if it fails), the dry one.
+    const suya = (m: ReadonlyMap<string, Tanda>, k: string) => m.get(`${k}|${pose}`) ?? m.get(`${k}|${seca}`);
+    const jefe = humano ? suya(this.humanos, `${s}|${u.jefe ?? 0}`) : undefined;
+    const heroe = u.heroe && suya(this.heroes, u.heroe.id);
+    const y = u.andando && !n.nada ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
-    } else if (this.entero(u, s, lanza, u.heroe ? HEROE_TALLA[u.nivel]! : crece, humano)) {
+    } else if (this.entero(u, s, lanza, u.heroe ? HEROE_TALLA[u.nivel]! : crece, humano, n)) {
       alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : humano ? TALLA_UNIDAD.jefeHumano * crece + 0.9 : ALTO_BARRA[u.nivel]!;
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
-    } else if (humano && this.humanos.has(`${s}|${u.jefe ?? 0}|quieto`)) {
-      this.humanos.get(`${s}|${u.jefe ?? 0}|${pose}`)!.pon(u.x, y * crece, u.z, u.yaw, crece);
+    } else if (jefe) {
+      jefe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
       alto = TALLA_UNIDAD.jefeHumano * crece + 0.9;
-    } else if (u.heroe && this.heroes.has(`${u.heroe.id}|quieto`)) {
+    } else if (heroe) {
       const k = HEROE_TALLA[u.nivel]!;
-      this.heroes.get(`${u.heroe.id}|${pose}`)!.pon(u.x, y * k, u.z, u.yaw, k);
+      heroe.pon(u.x, n.y + y * k, u.z, u.yaw, k);
       // A gold ring round its side's: who the hero is, seen from up here.
       this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
       alto = 3.7 * k + 0.9;
     } else if (u.nivel === 1 || u.heroe) {
       const k = u.heroe ? HEROE_TALLA[u.nivel]! : 1;
-      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, y * k, u.z, u.yaw, k);
-      this.gente.get(`${pose}-ropa`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, c);
-      this.gente.get(`${pose}-gorro`)!.pon(u.x, y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
+      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
+      this.gente.get(`${pose}-ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
+      this.gente.get(`${pose}-gorro`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
       if (u.heroe) alto = 3.7 * k + 0.9;
     } else {
       const ms = santuarioGuerra(s)!.maestros;
-      const t = this.criaturas.get(u.nivel === 2 ? `2|${ms[u.id % ms.length]}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
+      const m = ms[u.id % ms.length]!;
+      const buzo = n.nada && u.nivel === 2;
+      const t = buzo ? this.maestroBuzo(m, u, s, pose as PoseAgua) : this.criaturas.get(u.nivel === 2 ? `2|${m}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
-      const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0;
+      const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
-      t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.nivel === 5 ? TALLA_UNIDAD.jefe * k : 4, k);
+      else t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       alto = ALTO_BARRA[u.nivel]!;
     }
+    if (!vuela(u)) alto += n.agua * n.sube * 0.45;
     const cara = u.heroe && this.retratos.get(u.bando);
     if (cara) {
       cara.visible = true;
       cara.scale.setScalar(4.2 + 0.4 * u.nivel);
       cara.position.set(u.x, alto + 3.4 + 0.2 * u.nivel, u.z);
     }
-    if (this.burbujas && !u.forma) this.enBurbuja(u, s, alto, r);
+    if (this.mar?.cortina && !u.forma) this.cruza(u, r);
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
   }
 
-  /** Out of its own medium, each one goes in a bubble of what they breathe; crossing the barrier, the water opens in rings. The guardians fly, or swim, over it all. */
-  private enBurbuja(u: UnidadGuerra, santuario: string, alto: number, r: number): void {
+  /** Crossing the barrier, the water opens in rings. */
+  private cruza(u: UnidadGuerra, r: number): void {
     const agua = this.p.terreno.bajoAgua(u.x, u.z);
     if ((this.bajoAgua.get(u.id) ?? agua) !== agua && this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: [u.x, u.z], a: [u.x, u.z], color: CRUZA, r: 1, cuerpo: true, area: 3 + r * 1.6, t: 0 });
     this.bajoAgua.set(u.id, agua);
-    const en = burbujaEn(this.p.terreno, santuario, u.x, u.z);
-    if (en && !vuela(u)) this.burbujas![en].gente.pon(u.x, alto * 0.42, u.z, 0, Math.max(r, alto * 0.36) * 1.15, alto * 0.56, Math.max(r, alto * 0.36) * 1.15);
+  }
+
+  /**
+   * Who is under water swims, whatever their sanctuary (Berón 2026-12-28): off the ground, the people lying along their way
+   * in the wetsuit or treading, the insignias rocking and a freed final boss leaning into it. Who flies over all, and the
+   * catastrophe, as in the air.
+   */
+  private nado(u: UnidadGuerra, lanza: boolean, crece: number, humano: boolean, dt: number): Nado {
+    if (!this.mar || u.forma || vuela(u)) return EN_SECO;
+    const dentro = this.p.terreno.bajoAgua(u.x, u.z) ? 1 : 0;
+    let m = this.nados.get(u.id);
+    if (!m) this.nados.set(u.id, (m = { agua: dentro, tumbado: 0 }));
+    m.agua += Math.sign(dentro - m.agua) * Math.min(Math.abs(dentro - m.agua), dt / 0.5);
+    const va = dentro && u.andando && !lanza ? 1 : 0;
+    m.tumbado += Math.sign(va - m.tumbado) * Math.min(Math.abs(va - m.tumbado), dt / 0.6);
+    if (!m.agua) return EN_SECO;
+    const alto = u.heroe ? TALLA_UNIDAD.gente * HEROE_TALLA[u.nivel]! : humano ? TALLA_UNIDAD.jefeHumano * crece : [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 5, 0, TALLA_UNIDAD.jefe][u.nivel]!;
+    const bestia = !u.heroe && (u.nivel === 3 || (u.nivel === 5 && !humano));
+    const sube = 1.2 + alto * (bestia ? 0.12 : 0.4);
+    const mece = Math.sin(this.t * 1.5 + u.id * 1.7);
+    // One who stands in the water has the feet lower than one who lies in it: by how they are drawn, also on their way out.
+    const tendido = m.agua > 0.5 && u.andando && !lanza;
+    const y = m.agua * (sube * (bestia || tendido ? 1 : 0.4) + mece * 0.25);
+    const cabeceo = !bestia ? 0 : u.nivel === 3 ? m.agua * mece * 0.13 : m.agua * suave(m.tumbado) * 1.1;
+    return { nada: m.agua > 0.5, agua: m.agua, sube, y, cabeceo };
+  }
+
+  /** A master in the wetsuit, in one of the poses of under water: made the first time one is seen so. */
+  private maestroBuzo(id: string, u: UnidadGuerra, santuario: string, pose: PoseAgua): Tanda {
+    const k = `2|${id}${oficioMaestro(u)}|${pose}`;
+    let t = this.criaturas.get(k);
+    if (!t) {
+      const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
+      this.criaturas.set(k, (t = this.nueva(new Tanda(maestroAgua(id, pose, oficio, hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
+    }
+    return t;
   }
 
   /**

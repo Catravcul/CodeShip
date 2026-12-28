@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { BASE_CATASTROFE } from "@modules/macrocosmos/data/catastrofe";
 import { type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
-import { actividadDe, conJefes, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { actividadDe, comandanteDe, conJefes, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
@@ -11,7 +11,7 @@ import { Rival } from "@modules/macrocosmos/domain/rival";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { TRAGA_S } from "./adapters/three/agujero-guerra";
-import { CAMARA_FUGA, GuerraVista, comandanteClave } from "./adapters/three/guerra-vista";
+import { CAMARA_FUGA, GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
 import type { OpcionHeroe } from "./ui/heroe-guerra";
@@ -257,7 +257,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     else {
       const c = partida.terreno.puntos.find((k) => Math.hypot(k.x - q.x, k.z - q.z) < COMANDANTE.radioM && partida.niebla.conoce(mio.id, k.x, k.z));
       const trae = c && partida.traeEn(c.x, c.z);
-      if (c && trae) hud.aviso(`${comandanteClave(partida, c.x, c.z)?.nombre ?? COMANDANTE.nombre}: punto clave. Con un edificio tuyo a su lado te trae ${trae.agua} de agua${trae.energia ? ` y ${trae.energia * PARTIDA.ritmo} de energía` : ""} por minuto`);
+      if (c && trae) hud.aviso(`${comandanteDe(partida.santuarioClave(c.x, c.z)).nombre}: punto clave. Con un edificio tuyo a su lado te trae ${trae.agua} de agua${trae.energia ? ` y ${trae.energia * PARTIDA.ritmo} de energía` : ""} por minuto`);
     }
   };
   const recuadro = document.createElement("div");

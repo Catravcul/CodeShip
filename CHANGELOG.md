@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-28
 - **Guerras: las quimeras** (Berón): en cada manada, rebaño o grupo de animales del mapa va una quimera de nivel 3, mezcla de los animales de su santuario, con una estrella naranja encima. Tiene la energía de una insignia y solo responde a quien la reta. Hay una por santuario (la Sabana, el Polo, las nubes y el fondo de la fosa; la del subterráneo espera su mapa), y se ven de cerca en Catálogos, Guardianes, «Quimeras» ([macrocosmos §7.8](docs/design/macrocosmos.md)).
+- **Guerras: los colosales y los edificios del santuario subterráneo, modelados** (Berón): el Comandante del Agua y el del Fuego, sus minis, tres parejas de agua y fuego que encajan para los puntos de construcción, y siete edificios que se agarran a la roca, desde sus láminas. Se verán en la guerra cuando entre su mapa ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Oasis»).
+- **Guerras: bajo el agua se nada** (Berón): toda la gente, de cualquier santuario, nada con el traje de buceo, y ya nadie lleva burbuja: son solo para los edificios. En los puntos clave del fondo marino están sus propios comandantes mini, los del Fuego Abisal ([macrocosmos §7.7](docs/design/macrocosmos.md)).
 - **Guerras: Residencia, Ciencias y Convivencia del fondo marino, con sus láminas nuevas** (Berón): salas abiertas y amuebladas en torno al árbol de luz, y el anfiteatro con su espiral de burbujas. El Taller estrena edificio propio, la torre de la raya tejedora; el Centro de Ingeniería queda modelado para cuando la guerra lo tenga ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Abismo»).
 
 ## 2026-12-27

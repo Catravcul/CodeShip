@@ -226,5 +226,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 
 - **La barrera se cruza en los dos sentidos**, y solo existe entre medios distintos.
 - **Cada civilización lleva su medio consigo**: aire bajo el agua, agua sobre la tierra.
-- *Elección nuestra:* la burbuja no cuesta nada, el centro del mapa queda en seco y la gente fuera de su medio lleva una
-  pequeña. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.7.
+- *Elección nuestra:* la burbuja no cuesta nada, el centro del mapa queda en seco y los mini del Fuego dan
+  lo mismo que los del Agua.
+- **Corregido por Berón el 2026-12-28**: «las unidades son hechizeros y no requieren burbujas»; dentro del agua nadan, con el
+  uniforme de agua, y los comandantes mini bajo el mar son los del santuario, los de fuego. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.7.

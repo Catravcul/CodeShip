@@ -3,7 +3,7 @@ import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
-import { PRIMER_SOLAR_PUNTO, enCampo, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, enCampo, esNucleo, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Punto } from "./terreno";
 
 /**
@@ -156,7 +156,10 @@ export class Rival {
     let espera = false;
     for (const t of RIVAL.plan) {
       let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
-      if (t.startsWith("inv:")) {
+      if (t.startsWith("grado:")) {
+        if (b.grado >= Number(t.slice(6))) continue;
+        r = { ok: false, motivo: "grado" };
+      } else if (t.startsWith("inv:")) {
         const id = t.slice(4);
         if (b.investigadas.includes(id)) continue;
         // It pays for one research at a time in each building: no lines.
@@ -318,4 +321,5 @@ const ESPERA: ReadonlySet<string> = new Set(["grado", ...GASTABLES]);
 const pelea = (o: Profesion): boolean => o === "guerrero" || o === "adepto" || o === "medico" || o === "estratega";
 
 /** Its plan names real buildings and its list, real researches (guarded by the tests). */
-export const planValido = (): boolean => RIVAL.plan.every((t) => (t.startsWith("inv:") ? !!investigacion(t.slice(4)) : !!edificio(t.replace(/^amp:/, ""))));
+export const planValido = (): boolean =>
+  RIVAL.plan.every((t) => (t.startsWith("grado:") ? [2, 3].includes(Number(t.slice(6))) : t.startsWith("inv:") ? !!investigacion(t.slice(4)) : !!edificio(t.replace(/^amp:/, "")) && (t.startsWith("amp:") || !esNucleo(t))));

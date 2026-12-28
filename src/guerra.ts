@@ -326,7 +326,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   // ── What happens, told ──
   const cuenta = (ss: readonly Suceso[]): void => {
     for (const s of ss) {
-      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} se queda sin edificio principal`, s.bando === mio.id ? "mal" : "bien");
+      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} pierde su ${edificioDe(s.por, partida.bandos[s.bando]!.santuario)!.nombre.toLowerCase()} y queda fuera`, s.bando === mio.id ? "mal" : "bien");
       if (s.bando !== mio.id) continue;
       if (s.tipo === "ataque") {
         if (Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);

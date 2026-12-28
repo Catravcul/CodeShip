@@ -19,7 +19,7 @@ describe("los humanos que pueden ser el héroe (Berón 2026-12-27: «podemos ofr
   });
   it("cada uno trae su cara para el selector y su figura ligera para el campo (tools/guerra/heroes.mjs)", () => {
     const hay = Object.keys(import.meta.glob(["/public/portada/cara-*.webp", "/public/modelos/guerra/heroe-*.glb.gz"]));
-    for (const { id } of HUMANOS_HEROE) for (const f of [`portada/cara-${id}.webp`, `modelos/guerra/heroe-${id}.glb.gz`]) expect(hay).toContain(`/public/${f}`);
+    for (const { id } of HUMANOS_HEROE) for (const f of [`portada/cara-${id}.webp`, `modelos/guerra/heroe-${id}.glb.gz`, `modelos/guerra/heroe-${id}-agua.glb.gz`]) expect(hay).toContain(`/public/${f}`);
   });
   it("cada actividad es de un edificio que existe; con todas no basta para el nivel 6: hacen falta los animales", () => {
     for (const a of FORMACION) expect(edificio(a.edificio), a.id).toBeDefined();

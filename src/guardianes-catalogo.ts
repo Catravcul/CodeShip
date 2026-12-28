@@ -109,7 +109,9 @@ export interface EntradaCatalogo {
   crea(modo: string): Sujeto;
 }
 
-export const santuarioDe = (escenario: string): string => ESCENARIOS.find((e) => e.id === escenario)?.nombre ?? escenario;
+/** The sanctuaries that so far are only in the wars, with no escenario of their own to take the name from. */
+const SIN_ESCENARIO: Readonly<Record<string, string>> = { oasis: "Santuario subterráneo" };
+export const santuarioDe = (escenario: string): string => ESCENARIOS.find((e) => e.id === escenario)?.nombre ?? SIN_ESCENARIO[escenario] ?? escenario;
 const metros = (v: number): string =>
   v >= 1000 ? `${(v / 1000).toLocaleString("es", { maximumFractionDigits: 1 })} km` : v < 0.1 ? `${(v * 1000).toLocaleString("es", { maximumFractionDigits: 1 })} mm` : `${v.toLocaleString("es", { maximumFractionDigits: 2 })} m`;
 const veces = (v: number): string => `×${v.toLocaleString("es")}`;

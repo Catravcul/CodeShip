@@ -131,6 +131,8 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **La Wendigo de las Nubes** (reino) | 💧 Esfera de agua · ☁️ **Mar de nubes** · 🕊️ Danza de las grullas · 🪶 Manto de plumas |
 | **El Wendigo del Fondo Marino** (fondo) | 💧 Esfera de agua · 🕸️ **Red perdida** · 🦈 Dentellada · ⚓ Peso del abismo |
 | **La Wendigo del Fondo Marino** (fondo) | 🪨 Esfera de tierra · 🕸️ **Red perdida** · 🎵 Canto del dugongo · 🐢 Caparazón de carey |
+| **El Wendigo del Oasis Subterráneo** (oasis) | 💧 Esfera de agua · ♨️ **Vapor** · 🌊 Árbol de agua · 🐊 Coraza de yacaré |
+| **La Wendigo del Oasis Subterráneo** (oasis) | 🔥 Esfera de fuego · ♨️ **Vapor** · 🌺 Lirios de brasa · 🐆 Zarpazo del jaguar |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
 | **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 

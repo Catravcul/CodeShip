@@ -46,6 +46,9 @@ Queda pendiente: de cerca y desde abajo aún se ven algunas rendijas oscuras en 
 
 ## Cómo se trabajó mejor
 
+- **Un cuerpo de anguila se posa sobre su camino, no se anima** (el del oasis): cada hueso gira lo que gira el camino entre su
+  articulación y la anterior (`adapters/three/dragon-oasis.ts` `tira`), y encima una onda que crece hacia la cola.
+- **Dentro de una cueva, el dragón necesita algo de su propio color** (`propia`, 0,38): una luz emisiva lisa lo deja gris.
 - **Diagnosticar antes de tocar.** «Las alas se cruzan al batir» era falso: medir las articulaciones en 24 momentos del
   aleteo mostró que el cruce estaba en el pliegue.
 - **Probar la pose en el juego antes de escribirla.** Segundos por intento, frente a minutos de reconstruir y publicar.

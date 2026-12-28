@@ -47,7 +47,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   scene.add(new THREE.HemisphereLight(0x9fb4ff, 0x3f7f78, 1.5), violeta, ambar);
 
   const construido = construidoOasis();
-  scene.add(rocaOasis(), lagoOasis(), pozasOasis(), cascadasOasis(), vaporPozas(), granArbol(), floraOasis(), paraguasOasis(), lamparasOasis(), construido.root);
+  const flora = floraOasis();
+  scene.add(rocaOasis(), lagoOasis(), pozasOasis(), cascadasOasis(), vaporPozas(), granArbol(), flora.root, paraguasOasis(), lamparasOasis(), construido.root);
 
   // Its guardian (Berón's plate), swimming in the air between the great tree's crown and the vault, with its six insignias.
   const dragon = new DragonOasis();
@@ -164,13 +165,15 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     const p = fauna.posDe(id) ?? especie?.sitios[0];
     if (!especie || !p) return;
     posar();
-    const d = Math.min(6, especie.verM * 0.3);
+    const d = especie.medio === "aire" ? 6 : Math.min(2.6, especie.verM * 0.2);
     if (especie.medio === "fondo" || especie.medio === "agua") {
       const x = p.x + d;
       paseo.poner(x, p.z, mirando(x, p.z, p));
       const s = suelo(x, p.z) ?? 0;
       paseo.sumergir(Math.max(s + 0.4, ("y" in p ? p.y : s + 2) - 0.8));
     } else junto(p, d);
+    // Looking at it, small as it is.
+    if ("y" in p) paseo.pitch = Math.atan2(p.y - (paseo.y + 1.6), Math.hypot(p.x - paseo.x, p.z - paseo.z));
     antes = { x: paseo.x, z: paseo.z };
   }
 
@@ -190,6 +193,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       paseo.frame(dt, m);
       barrera(dt);
       aire();
+      flora.update(o.camera.position);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
     },

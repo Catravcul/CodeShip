@@ -57,7 +57,7 @@ mas poderosa de cada santuario».
 ## En el mundo abierto limitan el mapa; en la guerra son la mejor defensa
 
 - **Mundo abierto**: cada una es la que cierra los bordes de su escena (`limite` en `CATASTROFES`, con prueba): `sab-map`,
-  `polo`, `reino`, `fondo` y `selva`. El terremoto (`oasis`) está solo propuesto hasta que tenga su mundo abierto. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
+  `polo`, `reino`, `fondo`, `selva` y `oasis`. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
 - **Guerra** (`DEFENSA_CATASTROFE`, números nuestros): ×4 la energía y ×2,5 el golpe de su nivel, en las dos formas. En su base,
   de gigante gana sola a cualquiera de los que se reclutan, también a un jefe final liberado; contra tres a la vez, cede, y la
   base se puede tomar. La tormenta, que quita menos a cada uno, es para cuando vienen muchos: ella sola pierde contra un jefe

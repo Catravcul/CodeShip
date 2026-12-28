@@ -254,30 +254,33 @@ function hilos(h: readonly { p: THREE.Vector3; l: number }[], color: number, got
 }
 
 // ── What grows on the ground ─────────────────────────────────────────────────────────────────────────────────────────
+/** (Each has a light version too, `lejos`, for those far away: the same outline and colours in a few faces.) */
 /** An umbrella tree 1 m tall: a leaning trunk that forks into a flat crown of clumps (the islands of the plate). */
-function sombrilla(copaBaja: number, copaAlta: number): THREE.BufferGeometry {
-  const ps: THREE.BufferGeometry[] = [pinta(rama([v3([0, -0.05, 0]), v3([0.04, 0.3, 0.02]), v3([-0.02, 0.62, 0])], 0.055, 0.03, 6, 6), 0x4a3a34, 0x8a6a4a)];
-  for (let i = 0; i < 6; i++) {
+function sombrilla(copaBaja: number, copaAlta: number, lejos: boolean): THREE.BufferGeometry {
+  const ps: THREE.BufferGeometry[] = [pinta(rama([v3([0, -0.05, 0]), v3([0.04, 0.3, 0.02]), v3([-0.02, 0.62, 0])], 0.055, 0.03, lejos ? 3 : 6, lejos ? 2 : 6), 0x4a3a34, 0x8a6a4a)];
+  const bolas = lejos ? 9 : 26;
+  for (let i = 0; i < (lejos ? 0 : 6); i++) {
     const a = (i / 6) * TAU;
     const f: V = [Math.cos(a) * 0.32, 0.84 + 0.04 * (i % 2), Math.sin(a) * 0.32];
     ps.push(pinta(rama([v3([-0.02, 0.58, 0]), v3([f[0] * 0.45, 0.74, f[2] * 0.45]), v3(f)], 0.024, 0.009, 4, 5), 0x7a5a40, 0x8a6a4a));
   }
-  for (let i = 0; i < 26; i++) {
-    const r = Math.sqrt((i + 0.5) / 26) * 0.5;
+  for (let i = 0; i < bolas; i++) {
+    const r = Math.sqrt((i + 0.5) / bolas) * (lejos ? 0.44 : 0.5);
     const a = i * 2.39996;
-    const b = new THREE.IcosahedronGeometry(0.13, 0).scale(1.15, 0.5, 1.15).rotateY(i).translate(Math.cos(a) * r, 0.94 - 0.24 * r * r, Math.sin(a) * r);
+    const b = new THREE.IcosahedronGeometry(lejos ? 0.21 : 0.13, 0).scale(1.15, 0.5, 1.15).rotateY(i).translate(Math.cos(a) * r, 0.94 - 0.24 * r * r, Math.sin(a) * r);
     ps.push(pinta(b, copaBaja, copaAlta));
   }
   return une(ps);
 }
 /** A mushroom 1 m tall: a bent stem, a cap with its skirt; the gills under it give the light. */
-function seta(pie: number, sombrero: number, laminas: number, ancho = 0.42, plano = 0.5): THREE.BufferGeometry {
-  const perfil = [0, 0.35, 0.7, 0.94, 1].map((k) => new THREE.Vector2(ancho * k, 1 - plano * ancho * k ** 2.4));
+function seta(lejos: boolean, pie: number, sombrero: number, laminas: number, ancho = 0.42, plano = 0.5): THREE.BufferGeometry {
+  const gajos = lejos ? 5 : 11;
+  const perfil = (lejos ? [0, 0.7, 1] : [0, 0.35, 0.7, 0.94, 1]).map((k) => new THREE.Vector2(ancho * k, 1 - plano * ancho * k ** 2.4));
   const bajo = [new THREE.Vector2(ancho, 1 - plano * ancho), new THREE.Vector2(0.05, 0.95 - plano * ancho * 0.35)];
   return une([
-    pinta(rama([v3([0, -0.05, 0]), v3([0.05, 0.45, 0]), v3([0, 0.92, 0])], 0.06, 0.04, 6, 5), pie, laminas, 0.9),
-    pinta(new THREE.LatheGeometry(perfil, 11), sombrero, sombrero, 1),
-    pinta(new THREE.LatheGeometry(bajo, 11), laminas, laminas, 1.25),
+    pinta(rama([v3([0, -0.05, 0]), v3([0.05, 0.45, 0]), v3([0, 0.92, 0])], 0.06, 0.04, lejos ? 3 : 6, lejos ? 1 : 5), pie, laminas, 0.9),
+    pinta(new THREE.LatheGeometry(perfil, gajos), sombrero, sombrero, 1),
+    pinta(new THREE.LatheGeometry(bajo, gajos), laminas, laminas, 1.25),
   ]);
 }
 const corro = (g: THREE.BufferGeometry, n: number, r: number): THREE.BufferGeometry =>
@@ -291,28 +294,29 @@ function helecho(bajo: number, alto: number, n = 9, cae = 0.55): THREE.BufferGeo
     return pinta(hoja(new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(a), 0.9 + 0.7 * azar(i, 52), Math.sin(a)), 1, 0.2, cae), bajo, alto);
   }));
 }
-function flor(petalo: number, centro: number): THREE.BufferGeometry {
+function flor(lejos: boolean, petalo: number, centro: number): THREE.BufferGeometry {
   return une([
-    pinta(rama([v3([0, 0, 0]), v3([0.04, 0.35, 0]), v3([0, 0.72, 0])], 0.018, 0.012, 4, 3), 0x3c6a34, 0x6a9a4a),
+    ...(lejos ? [] : [pinta(rama([v3([0, 0, 0]), v3([0.04, 0.35, 0]), v3([0, 0.72, 0])], 0.018, 0.012, 4, 3), 0x3c6a34, 0x6a9a4a)]),
     ...Array.from({ length: 6 }, (_, i) => pinta(hoja(new THREE.Vector3(0, 0.72, 0), new THREE.Vector3(Math.cos((i / 6) * TAU), 0.75, Math.sin((i / 6) * TAU)), 0.42, 0.24, 0.25), petalo, petalo)),
-    pinta(new THREE.IcosahedronGeometry(0.07, 0).translate(0, 0.8, 0), centro, centro, 1.3),
+    ...(lejos ? [] : [pinta(new THREE.IcosahedronGeometry(0.07, 0).translate(0, 0.8, 0), centro, centro, 1.3)]),
     ...[0, 1, 2].map((i) => pinta(hoja(new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(Math.cos(i * 2.1), 0.6, Math.sin(i * 2.1)), 0.45, 0.13, 0.4), 0x2f5a30, 0x6aa04a)),
   ]);
 }
 /** A branching crystal, as a coral (by the eastern wall and under the water). */
-function coral(bajo: number, alto: number, luz = 1): THREE.BufferGeometry {
+function coral(lejos: boolean, bajo: number, alto: number, luz = 1): THREE.BufferGeometry {
   const ps: THREE.BufferGeometry[] = [];
   const crece = (p: THREE.Vector3, d: THREE.Vector3, l: number, r: number, n: number, s: number): void => {
     const q = p.clone().addScaledVector(d, l);
-    ps.push(rama([p, p.clone().lerp(q, 0.5).add(new THREE.Vector3(0.02, 0, 0.02)), q], r, r * 0.6, 4, 2));
+    ps.push(rama([p, p.clone().lerp(q, 0.5).add(new THREE.Vector3(0.02, 0, 0.02)), q], r, r * 0.6, lejos ? 3 : 4, lejos ? 1 : 2));
     if (n) for (let i = 0; i < 3; i++) crece(q, d.clone().add(new THREE.Vector3(azar(s, i) - 0.5, 0.25 * azar(s, i + 5), azar(s, i + 9) - 0.5).multiplyScalar(1.7)).normalize(), l * 0.72, r * 0.6, n - 1, s * 3 + i + 1);
   };
-  for (let i = 0; i < 3; i++) crece(new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(Math.cos(i * 2.1) * 0.55, 1, Math.sin(i * 2.1) * 0.55).normalize(), 0.36, 0.042, 2, i + 1);
+  for (let i = 0; i < 3; i++) crece(new THREE.Vector3(0, -0.03, 0), new THREE.Vector3(Math.cos(i * 2.1) * 0.55, 1, Math.sin(i * 2.1) * 0.55).normalize(), 0.36, 0.042, lejos ? 1 : 2, i + 1);
   return pinta(une(ps.map((g) => (g.index ? g.toNonIndexed() : g))), bajo, alto, luz);
 }
 
 interface Siembra {
-  readonly g: THREE.BufferGeometry;
+  /** Its shape near her, and the light one of far away. */
+  readonly g: (lejos: boolean) => THREE.BufferGeometry;
   readonly n: number;
   readonly semilla: number;
   readonly talla: readonly [number, number];
@@ -330,28 +334,80 @@ const CERCA = [{ x: MIRADOR.x, z: MIRADOR.z, r: MIRADOR.r + 6 }, ...ISLAS.map((i
 function siembras(): readonly Siembra[] {
   const lejosArbol = (x: number, z: number): boolean => Math.hypot(x - ARBOL.x, z - ARBOL.z) > 34;
   return [
-    { g: sombrilla(0x2f5a34, 0x9acc5a), n: 0, semilla: 61, talla: [9, 24], brilla: 0.14, vale: (_x, _z, y) => y > 1.2, ademas: { n: 24, zonas: ISLAS.map((i) => ({ ...i, r: i.r * 0.8 })) } },
-    { g: sombrilla(0x24483a, 0x6fae5a), n: 150, semilla: 62, talla: [8, 20], brilla: 0.12, vale: (x, z, y) => seco(x, z, y) && lejosArbol(x, z) && mata(x, z, 70, 0.52) && Math.hypot(x - MIRADOR.x, z - MIRADOR.z) > 60, ademas: { n: 60, zonas: REPISAS, vale: seco } },
-    { g: seta(0x6a4f9a, 0x7a3fd0, 0xe39bff), n: 170, semilla: 63, talla: [2.5, 8.5], brilla: 0.75, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 38, 0.55), ademas: { n: 26, zonas: CERCA, vale: (x, z, y) => seco(x, z, y) && Math.hypot(x - MIRADOR.x, z - MIRADOR.z + 34) > 7 } },
-    { g: corro(seta(0x2fa8b0, 0x35d6e0, 0xa8fff4, 0.3, 0.9), 7, 0.9), n: 520, semilla: 64, talla: [0.5, 1.5], brilla: 0.95, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 22, 0.5), ademas: { n: 190, zonas: CERCA, vale: seco } },
-    { g: corro(seta(0xb98a2e, 0xffb52e, 0xffe08a, 0.34, 0.7), 6, 0.8), n: 300, semilla: 65, talla: [0.35, 0.9], brilla: 0.8, vale: (x, z, y) => seco(x, z, y) && mata(x + 90, z, 26, 0.55), ademas: { n: 90, zonas: CERCA, vale: seco } },
-    { g: helecho(0x1f4a3a, 0x7ad06a), n: 1500, semilla: 66, talla: [0.8, 2.6], brilla: 0.12, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 17, 0.4), ademas: { n: 420, zonas: CERCA, vale: seco } },
-    { g: helecho(0x4a2a70, 0xd884ff, 8, 0.25), n: 620, semilla: 67, talla: [0.6, 2], brilla: 0.45, vale: (x, z, y) => seco(x, z, y) && mata(x - 60, z, 19, 0.5), ademas: { n: 200, zonas: CERCA, vale: seco } },
-    { g: flor(0xff78c8, 0xffe07a), n: 620, semilla: 68, talla: [0.6, 1.5], brilla: 0.45, vale: (x, z, y) => seco(x, z, y) && mata(x, z - 80, 24, 0.52), ademas: { n: 240, zonas: CERCA, vale: seco } },
-    { g: flor(0xa884ff, 0xbff8ff), n: 620, semilla: 69, talla: [0.6, 1.6], brilla: 0.55, vale: (x, z, y) => seco(x, z, y) && mata(x + 40, z + 60, 24, 0.52), ademas: { n: 240, zonas: CERCA, vale: seco } },
-    { g: coral(0x4a2f9a, 0xc78bff, 1.1), n: 150, semilla: 70, talla: [3, 9], brilla: 0.6, vale: (x, z, y) => seco(x, z, y) && x > 230 && mata(x, z, 30, 0.42) },
-    { g: helecho(0x2c4a1c, 0xa8cc50, 7, 0.7), n: 5200, semilla: 75, talla: [0.35, 1.1], brilla: 0.1, vale: (x, z, y) => seco(x, z, y) && (mata(x, z, 9, 0.35) || Math.hypot(x - MIRADOR.x, z - MIRADOR.z) < 60), ademas: { n: 2600, zonas: CERCA, vale: seco } },
-    { g: corro(seta(0x9a5ad0, 0xc46cff, 0xffc0ff, 0.5, 0.35), 6, 0.9), n: 420, semilla: 76, talla: [0.9, 2.6], brilla: 0.85, vale: (x, z, y) => seco(x, z, y) && mata(x + 10, z - 30, 16, 0.55), ademas: { n: 150, zonas: CERCA, vale: seco } },
+    { g: (l) => sombrilla(0x2f5a34, 0x9acc5a, l), n: 0, semilla: 61, talla: [9, 24], brilla: 0.14, vale: (_x, _z, y) => y > 1.2, ademas: { n: 24, zonas: ISLAS.map((i) => ({ ...i, r: i.r * 0.8 })) } },
+    { g: (l) => sombrilla(0x24483a, 0x6fae5a, l), n: 150, semilla: 62, talla: [8, 20], brilla: 0.12, vale: (x, z, y) => seco(x, z, y) && lejosArbol(x, z) && mata(x, z, 70, 0.52) && Math.hypot(x - MIRADOR.x, z - MIRADOR.z) > 60, ademas: { n: 60, zonas: REPISAS, vale: seco } },
+    { g: (l) => seta(l, 0x6a4f9a, 0x7a3fd0, 0xe39bff), n: 170, semilla: 63, talla: [2.5, 8.5], brilla: 0.75, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 38, 0.55), ademas: { n: 26, zonas: CERCA, vale: (x, z, y) => seco(x, z, y) && Math.hypot(x - MIRADOR.x, z - MIRADOR.z + 34) > 7 } },
+    { g: (l) => corro(seta(l, 0x2fa8b0, 0x35d6e0, 0xa8fff4, 0.3, 0.9), l ? 3 : 7, 0.9), n: 520, semilla: 64, talla: [0.5, 1.5], brilla: 0.95, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 22, 0.5), ademas: { n: 190, zonas: CERCA, vale: seco } },
+    { g: (l) => corro(seta(l, 0xb98a2e, 0xffb52e, 0xffe08a, 0.34, 0.7), l ? 3 : 6, 0.8), n: 300, semilla: 65, talla: [0.35, 0.9], brilla: 0.8, vale: (x, z, y) => seco(x, z, y) && mata(x + 90, z, 26, 0.55), ademas: { n: 90, zonas: CERCA, vale: seco } },
+    { g: (l) => helecho(0x1f4a3a, 0x7ad06a), n: 1500, semilla: 66, talla: [0.8, 2.6], brilla: 0.12, vale: (x, z, y) => seco(x, z, y) && mata(x, z, 17, 0.4), ademas: { n: 420, zonas: CERCA, vale: seco } },
+    { g: (l) => helecho(0x4a2a70, 0xd884ff, 8, 0.25), n: 620, semilla: 67, talla: [0.6, 2], brilla: 0.45, vale: (x, z, y) => seco(x, z, y) && mata(x - 60, z, 19, 0.5), ademas: { n: 200, zonas: CERCA, vale: seco } },
+    { g: (l) => flor(l, 0xff78c8, 0xffe07a), n: 620, semilla: 68, talla: [0.6, 1.5], brilla: 0.45, vale: (x, z, y) => seco(x, z, y) && mata(x, z - 80, 24, 0.52), ademas: { n: 240, zonas: CERCA, vale: seco } },
+    { g: (l) => flor(l, 0xa884ff, 0xbff8ff), n: 620, semilla: 69, talla: [0.6, 1.6], brilla: 0.55, vale: (x, z, y) => seco(x, z, y) && mata(x + 40, z + 60, 24, 0.52), ademas: { n: 240, zonas: CERCA, vale: seco } },
+    { g: (l) => coral(l, 0x4a2f9a, 0xc78bff, 1.1), n: 150, semilla: 70, talla: [3, 9], brilla: 0.6, vale: (x, z, y) => seco(x, z, y) && x > 230 && mata(x, z, 30, 0.42) },
+    { g: (l) => helecho(0x2c4a1c, 0xa8cc50, 7, 0.7), n: 5200, semilla: 75, talla: [0.35, 1.1], brilla: 0.1, vale: (x, z, y) => seco(x, z, y) && (mata(x, z, 9, 0.35) || Math.hypot(x - MIRADOR.x, z - MIRADOR.z) < 60), ademas: { n: 2600, zonas: CERCA, vale: seco } },
+    { g: (l) => corro(seta(l, 0x9a5ad0, 0xc46cff, 0xffc0ff, 0.5, 0.35), l ? 3 : 6, 0.9), n: 420, semilla: 76, talla: [0.9, 2.6], brilla: 0.85, vale: (x, z, y) => seco(x, z, y) && mata(x + 10, z - 30, 16, 0.55), ademas: { n: 150, zonas: CERCA, vale: seco } },
     // Under the water.
-    { g: corro(seta(0x4ad8f0, 0x9ffcff, 0xd8ffff, 0.13, 0.6).scale(0.5, 1, 0.5), 11, 0.55), n: 620, semilla: 77, talla: [0.9, 2.6], brilla: 1, vale: (x, z, y) => y < -2 && orilla(x, z) < 0.97 && mata(x, z + 20, 15, 0.45) },
-    { g: coral(0x1a6a80, 0x8ffff0, 1.1), n: 170, semilla: 71, talla: [1.6, 5], brilla: 0.75, vale: (x, z, y) => y < -4 && orilla(x, z) < 0.95 && mata(x, z, 24, 0.42) },
-    { g: corro(seta(0x2a90a8, 0x3fe0ff, 0xc8ffff, 0.32, 0.9), 8, 1), n: 420, semilla: 72, talla: [0.5, 1.4], brilla: 1, vale: (x, z, y) => y < -2.5 && orilla(x, z) < 0.97 && mata(x, z, 18, 0.42) },
-    { g: helecho(0x0f5a5a, 0x5fe8c0, 7, -0.15), n: 700, semilla: 73, talla: [1, 3.8], brilla: 0.35, vale: (x, z, y) => y < -3 && orilla(x, z) < 0.96 && mata(x + 30, z, 21, 0.42) },
-    { g: corro(pinta(new THREE.IcosahedronGeometry(0.3, 2).translate(0, 0.25, 0), 0xffb45a, 0xfff0c0, 1.1), 7, 0.8), n: 120, semilla: 74, talla: [0.5, 1.5], brilla: 0.85, vale: (x, z, y) => y < -5 && mata(x, z + 50, 27, 0.5) },
+    { g: (l) => corro(seta(l, 0x4ad8f0, 0x9ffcff, 0xd8ffff, 0.13, 0.6).scale(0.5, 1, 0.5), l ? 5 : 11, 0.55), n: 620, semilla: 77, talla: [0.9, 2.6], brilla: 1, vale: (x, z, y) => y < -2 && orilla(x, z) < 0.97 && mata(x, z + 20, 15, 0.45) },
+    { g: (l) => coral(l, 0x1a6a80, 0x8ffff0, 1.1), n: 170, semilla: 71, talla: [1.6, 5], brilla: 0.75, vale: (x, z, y) => y < -4 && orilla(x, z) < 0.95 && mata(x, z, 24, 0.42) },
+    { g: (l) => corro(seta(l, 0x2a90a8, 0x3fe0ff, 0xc8ffff, 0.32, 0.9), l ? 4 : 8, 1), n: 420, semilla: 72, talla: [0.5, 1.4], brilla: 1, vale: (x, z, y) => y < -2.5 && orilla(x, z) < 0.97 && mata(x, z, 18, 0.42) },
+    { g: (l) => helecho(0x0f5a5a, 0x5fe8c0, 7, -0.15), n: 700, semilla: 73, talla: [1, 3.8], brilla: 0.35, vale: (x, z, y) => y < -3 && orilla(x, z) < 0.96 && mata(x + 30, z, 21, 0.42) },
+    { g: (l) => corro(pinta(new THREE.IcosahedronGeometry(0.3, l ? 0 : 2).translate(0, 0.25, 0), 0xffb45a, 0xfff0c0, 1.1), l ? 3 : 7, 0.8), n: 120, semilla: 74, talla: [0.5, 1.5], brilla: 0.85, vale: (x, z, y) => y < -5 && mata(x, z + 50, 27, 0.5) },
   ];
 }
 
-export function floraOasis(): THREE.Group {
+/** Up to where each is drawn with all its detail, m, and how many times its size away the small ones are still seen. */
+const DETALLE_M = 55;
+const SE_VE = 150;
+/** How far she goes before what is near her is worked out again, m. */
+const PASO_M = 8;
+
+/** One kind's plants: those near her in detail, the others in their light shape, and the small ones far away not at all. */
+class Mata {
+  readonly cerca: THREE.InstancedMesh;
+  readonly lejos: THREE.InstancedMesh;
+  constructor(s: Siembra, mat: THREE.Material, private readonly p: Float32Array, private readonly m: Float32Array, private readonly c: Float32Array) {
+    const n = p.length / 4;
+    const malla = (lejos: boolean): THREE.InstancedMesh => {
+      const o = new THREE.InstancedMesh(s.g(lejos), mat, Math.max(1, n));
+      o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * 3), 3);
+      o.frustumCulled = false;
+      return o;
+    };
+    this.cerca = malla(false);
+    this.lejos = malla(true);
+  }
+  reparte(o: { readonly x: number; readonly y: number; readonly z: number }): void {
+    const n = [0, 0];
+    const mallas = [this.cerca, this.lejos];
+    for (let i = 0; i < this.p.length / 4; i++) {
+      const t = this.p[i * 4 + 3]!;
+      const d = Math.hypot(this.p[i * 4]! - o.x, this.p[i * 4 + 1]! - o.y, this.p[i * 4 + 2]! - o.z);
+      if (d > t * SE_VE) continue;
+      const q = d < DETALLE_M + t * 4 ? 0 : 1;
+      const k = n[q]!++;
+      mallas[q]!.instanceMatrix.array.set(this.m.subarray(i * 16, i * 16 + 16), k * 16);
+      mallas[q]!.instanceColor!.array.set(this.c.subarray(i * 3, i * 3 + 3), k * 3);
+    }
+    mallas.forEach((g, q) => {
+      g.count = n[q]!;
+      g.visible = g.count > 0;
+      g.instanceMatrix.clearUpdateRanges();
+      g.instanceMatrix.addUpdateRange(0, g.count * 16);
+      g.instanceMatrix.needsUpdate = true;
+      g.instanceColor!.clearUpdateRanges();
+      g.instanceColor!.addUpdateRange(0, g.count * 3);
+      g.instanceColor!.needsUpdate = true;
+    });
+  }
+}
+
+export interface FloraOasis {
+  readonly root: THREE.Group;
+  /** What is in detail and what is not, from where it is seen. */
+  update(o: { readonly x: number; readonly y: number; readonly z: number }): void;
+}
+
+export function floraOasis(): FloraOasis {
   const root = new THREE.Group();
   root.name = "flora";
   const mat = materialRoca(THREE.DoubleSide);
@@ -359,23 +415,32 @@ export function floraOasis(): THREE.Group {
   const q = new THREE.Quaternion();
   const Y = new THREE.Vector3(0, 1, 0);
   const l = new THREE.Color();
-  for (const s of siembras()) {
+  const matas = siembras().map((s) => {
     const en = [...repartir(s.n, s.semilla, s.vale), ...(s.ademas ? repartir(s.ademas.n, s.semilla + 200, s.ademas.vale ?? s.vale, s.ademas.zonas) : [])];
-    const m = new THREE.InstancedMesh(s.g, mat, Math.max(1, en.length));
-    m.count = en.length;
+    const [ps, ms, cs] = [new Float32Array(en.length * 4), new Float32Array(en.length * 16), new Float32Array(en.length * 3)];
     en.forEach((p, i) => {
       const t = s.talla[0] + (s.talla[1] - s.talla[0]) * p.k ** 1.8;
       m4.compose(new THREE.Vector3(p.x, p.y - 0.05, p.z), q.setFromAxisAngle(Y, p.k * 61), new THREE.Vector3(t, t * (0.85 + 0.3 * azar(i, s.semilla)), t));
-      m.setMatrixAt(i, m4);
+      m4.toArray(ms, i * 16);
       luzEn(p.x, p.y + t * 0.6, p.z, 0, 0.6, 0, l);
       const b = s.brilla;
-      m.setColorAt(i, l.setRGB(l.r * (1 - b) * 1.35 + b, l.g * (1 - b) * 1.35 + b, l.b * (1 - b) * 1.35 + b));
+      l.setRGB(l.r * (1 - b) * 1.35 + b, l.g * (1 - b) * 1.35 + b, l.b * (1 - b) * 1.35 + b).toArray(cs, i * 3);
+      ps.set([p.x, p.y, p.z, t], i * 4);
     });
-    m.frustumCulled = false;
-    root.add(m);
-  }
+    const m = new Mata(s, mat, ps, ms, cs);
+    root.add(m.cerca, m.lejos);
+    return m;
+  });
   root.add(alfombra());
-  return root;
+  const en = new THREE.Vector3(Infinity, 0, 0);
+  return {
+    root,
+    update(o) {
+      if (Math.hypot(o.x - en.x, o.y - en.y, o.z - en.z) < PASO_M) return;
+      en.set(o.x, o.y, o.z);
+      for (const m of matas) m.reparte(o);
+    },
+  };
 }
 
 /** Roots and mycelium that glow like embers across the ledge where she arrives, and the vines that hang over its edge. */

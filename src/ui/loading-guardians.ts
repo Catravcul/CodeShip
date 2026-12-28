@@ -532,9 +532,9 @@ function dragonOasis(f: F, w: number, h: number): string {
   const s = c[Math.floor(c.length * 0.8)]!;
   const A = g * 1.9;
   const dedos = [[0.9, -1.25], [1.35, -0.75], [1.3, -0.1]].map(([x, y]) => ({ x: s.x + A * x!, y: s.y + A * y! }));
-  let svg = `<g class="ld-guardian-dragon-oasis"><path d="M${r1(s.x)} ${r1(s.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(s.x + A * 0.5)} ${r1(s.y + A * 0.2)} ${r1(s.x)} ${r1(s.y + g * 0.4)} Z" fill="#c9707c" fill-opacity="0.72" stroke="#6e3a44" stroke-width="2" stroke-linejoin="round"/>`;
-  for (const p of dedos) svg += `<path d="M${r1(s.x)} ${r1(s.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#b9a883" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
-  svg += cuerpo(c, grueso, "#b3a27c", "#e6dcc0", "#efe6cc");
+  let svg = `<g class="ld-guardian-dragon-oasis"><path d="M${r1(s.x)} ${r1(s.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(s.x + A * 0.5)} ${r1(s.y + A * 0.2)} ${r1(s.x)} ${r1(s.y + g * 0.4)} Z" fill="#d8968c" fill-opacity="0.72" stroke="#7a4a48" stroke-width="2" stroke-linejoin="round"/>`;
+  for (const p of dedos) svg += `<path d="M${r1(s.x)} ${r1(s.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#ecc4a0" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
+  svg += cuerpo(c, grueso, "#a596a6", "#e6dcc0", "#efe6cc");
   // The moss on its back (its outer side) and the pale plates of its belly.
   for (let i = 3; i < c.length - 3; i++) {
     const u = i / (c.length - 1);
@@ -551,10 +551,10 @@ function dragonOasis(f: F, w: number, h: number): string {
     const L = H * (1.35 - 0.12 * k);
     const [x, y] = [-H * 0.2 - Math.cos(a) * L, Math.sin(a) * L - H * 0.15];
     const barbas = [0.35, 0.55, 0.75, 0.95].map((q) => `M${r1(-H * 0.2 + (x + H * 0.2) * q)} ${r1(-H * 0.1 + (y + H * 0.1) * q)} l${r1(-H * 0.16)} ${r1(-H * 0.2)} m${r1(H * 0.16)} ${r1(H * 0.2)} l${r1(-H * 0.2)} ${r1(H * 0.14)}`).join(" ");
-    return `<path d="M${r1(-H * 0.2)} ${r1(-H * 0.1)} L${r1(x)} ${r1(y)} ${barbas}" stroke="#e0607a" stroke-width="${r1(H * 0.09)}" fill="none" stroke-linecap="round"/>`;
+    return `<path d="M${r1(-H * 0.2)} ${r1(-H * 0.1)} L${r1(x)} ${r1(y)} ${barbas}" stroke="#f2b496" stroke-width="${r1(H * 0.09)}" fill="none" stroke-linecap="round"/>`;
   }).join("");
-  const hebras = [0.5, 0.95, 1.4].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.3)} q${r1(-H * 0.1)} ${r1(H * 0.4)} ${r1(H * 0.12)} ${r1(H * (0.7 - 0.12 * k))}" stroke="#d9cba6" stroke-width="${r1(H * 0.08)}" fill="none" stroke-linecap="round"/>`).join("");
-  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${branquias}${hebras}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.42)} Q${r1(H * 0.6)} ${r1(-H * 0.72)} ${r1(H * 1.7)} ${r1(-H * 0.28)} Q${r1(H * 2.05)} ${r1(-H * 0.02)} ${r1(H * 1.7)} ${r1(H * 0.16)} L${r1(-H * 0.4)} ${r1(H * 0.42)} Z" fill="#c2b189" stroke="#00000055" stroke-width="2"/><path d="M${r1(H * 0.25)} ${r1(H * 0.2)} Q${r1(H * 1)} ${r1(H * 0.12)} ${r1(H * 1.75)} ${r1(H * 0.02)}" stroke="#6b5a3c" stroke-width="${r1(H * 0.07)}" fill="none"/><circle cx="${r1(H * 0.72)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.15)}" fill="#ffb84a"/><circle cx="${r1(H * 0.76)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.06)}" fill="#1a1208"/><circle cx="${r1(H * 1.68)}" cy="${r1(-H * 0.16)}" r="${r1(H * 0.05)}" fill="#5a4a30"/></g></g>`;
+  const hebras = [0.5, 0.95, 1.4].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.3)} q${r1(-H * 0.1)} ${r1(H * 0.4)} ${r1(H * 0.12)} ${r1(H * (0.7 - 0.12 * k))}" stroke="#f0c8a8" stroke-width="${r1(H * 0.08)}" fill="none" stroke-linecap="round"/>`).join("");
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${branquias}${hebras}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.42)} Q${r1(H * 0.6)} ${r1(-H * 0.72)} ${r1(H * 1.7)} ${r1(-H * 0.28)} Q${r1(H * 2.05)} ${r1(-H * 0.02)} ${r1(H * 1.7)} ${r1(H * 0.16)} L${r1(-H * 0.4)} ${r1(H * 0.42)} Z" fill="#b9a4ac" stroke="#00000055" stroke-width="2"/><path d="M${r1(H * 0.25)} ${r1(H * 0.2)} Q${r1(H * 1)} ${r1(H * 0.12)} ${r1(H * 1.75)} ${r1(H * 0.02)}" stroke="#6a4a56" stroke-width="${r1(H * 0.07)}" fill="none"/><circle cx="${r1(H * 0.72)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.15)}" fill="#ffb84a"/><circle cx="${r1(H * 0.76)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.06)}" fill="#1a1208"/><circle cx="${r1(H * 1.68)}" cy="${r1(-H * 0.16)}" r="${r1(H * 0.05)}" fill="#5a4450"/></g></g>`;
   return svg;
 }
 

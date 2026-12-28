@@ -25,6 +25,7 @@ import { FAUNA_SABANA_MAP_MORF_2 } from "./sabana-map-2";
 import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import { SEDA_MORF } from "./bombyx";
 import { AVES_INSIGNIA } from "./aves-insignia";
+import { FAUNA_OASIS_MORF } from "./oasis";
 import type { Morfologia, Plan } from "./tipos";
 
 /**
@@ -32,7 +33,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...FAUNA_HADAL_RICA, KRAKEN, DRAGON, WENDIGO_MORF, ...EXPLOTADOS, ...FAUNA_SABANA_MORF, ...FAUNA_SABANA_MAP_MORF, ...FAUNA_SABANA_MAP_MORF_2, ...FAUNA_SELVA_MORF, ...SEDA_MORF, ...AVES_INSIGNIA];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...ANIMALES_S1_ARTICO, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...FAUNA_HADAL_RICA, KRAKEN, DRAGON, WENDIGO_MORF, ...EXPLOTADOS, ...FAUNA_SABANA_MORF, ...FAUNA_SABANA_MAP_MORF, ...FAUNA_SABANA_MAP_MORF_2, ...FAUNA_SELVA_MORF, ...SEDA_MORF, ...AVES_INSIGNIA, ...FAUNA_OASIS_MORF];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en
@@ -49,6 +50,8 @@ export const RETIRADAS_S3: ReadonlySet<string> = new Set([...MAMIFEROS_S3, ...HE
 export const GUARDADAS_POLO_IDS: ReadonlySet<string> = new Set(GUARDADAS_POLO.map((g) => g.morf));
 export { GUARDADAS_POLO } from "./guardadas-polo";
 export { SOLO_INSIGNIA } from "./aves-insignia";
+/** Las del oasis subterráneo (el 4): todavía no son forma del cambio de forma (magia/data/formas.ts `SIN_FORMA`). */
+export const DEL_OASIS: ReadonlySet<string> = new Set(FAUNA_OASIS_MORF.map((m) => m.id));
 
 const POR_ID = new Map(MORFOLOGIAS.map((m) => [m.id, m]));
 export const morfologia = (id: string): Morfologia | undefined => POR_ID.get(id);

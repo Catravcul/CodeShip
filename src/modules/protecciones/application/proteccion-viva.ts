@@ -88,6 +88,17 @@ export class ProteccionViva {
 }
 
 /**
+ * El vaivén (`vaiven`) cuando lo que la mece es un terremoto: sacudidas cortas y seguidas, a golpes que van y vienen (como llegan sus
+ * ondas), con poco giro para que no maree.
+ */
+export function temblor(mece: number, t: number): { lado: number; arriba: number; giro: number } {
+  if (mece <= 0) return { lado: 0, arriba: 0, giro: 0 };
+  const golpe = 0.55 + 0.45 * Math.sin(t * 1.9) * Math.sin(t * 0.7 + 1);
+  const m = mece * golpe;
+  return { lado: 0.22 * m * (Math.sin(t * 31) + 0.6 * Math.sin(t * 47 + 1)), arriba: 0.16 * m * Math.sin(t * 39 + 2), giro: 0.012 * m * Math.sin(t * 27) };
+}
+
+/**
  * El vaivén de la cámara (m de lado y arriba, rad de giro) con lo que la mece (`mece`, 0–1) en el segundo `t`: el del
  * fondo (O7), para todas. Cero en la calma.
  */

@@ -65,6 +65,8 @@ export interface Proteccion {
   readonly paleta?: PaletaProteccion;
   /** O17: su tormenta en la pantalla (las que tienen borde que se ve). */
   readonly tormenta?: TormentaVista;
+  /** Mece la cámara como un terremoto (sacudidas cortas y seguidas), no como el viento o el agua. */
+  readonly temblor?: true;
 }
 
 const exagerado = (que: string): Fact<string> =>
@@ -403,19 +405,60 @@ const RING: Proteccion = {
 };
 
 
+/**
+ * El oasis subterráneo (el 4; Berón 2026-12-28: «el catástrofe natural aquí será el terremoto»): un anillo dentro de la
+ * caverna. Por el este la pared queda más cerca que él: ahí, donde se agarran los edificios, la roca está quieta. Su techo,
+ * por encima de la bóveda: arriba para la roca.
+ */
+export const LIMITE_OASIS: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 540,
+  bandaAviso: 25,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 45,
+  techoCalma: 300,
+  bandaTecho: 60,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.25,
+  pasoTorbellino: 60,
+  anchoTorbellino: 10,
+};
+const OASIS_P: Proteccion = {
+  id: "oasis",
+  santuario: 4,
+  nombre: "El terremoto",
+  estado: "hecha",
+  tipo: "natural",
+  que: "hacia la pared de la caverna la roca tiembla: primero un temblor que se nota en los pies; luego el suelo se sacude, cae polvo y arena de la bóveda y la empuja de vuelta, cada vez más fuerte, hasta no ver nada",
+  porque: "el karst dinárico es tierra de terremotos: el de 1667 destruyó Dubrovnik, a unos 30 km de la cueva de Vjetrenica; y un terremoto avisa solo, porque su primera onda, la débil, llega antes que la que sacude",
+  fenomenos: [
+    fact("el terremoto de Dubrovnik de 1667, el mayor que se conoce en el sur de los Dinárides", "real", W("1667_Dubrovnik_earthquake")),
+    fact("las ondas P llegan antes y sacuden poco; las S, después y con más fuerza: por eso hay unos segundos de aviso", "real", `${W("P_wave")}; ${W("Earthquake_early_warning_system")}`),
+    fact("las cuevas guardan la huella de los terremotos: estalactitas rotas y bloques caídos de la bóveda", "real", `${W("Paleoseismology")}; Becker et al. 2006, «Speleoseismology: a critical perspective», J. Seismology 10: 371–388`),
+    exagerado("el temblor"),
+    fact("que tiemble siempre y solo junto a la pared, y que empuje hacia dentro", "ficcion", "nuestro (Berón 2026-12-28: «el catástrofe natural aquí será el terremoto»)"),
+  ],
+  limite: LIMITE_OASIS,
+  textos: {
+    lado: {
+      1: "El suelo tiembla un poco: la protección del santuario; los animales no pasan de aquí.",
+      2: "Terremoto: la roca se sacude y te devuelve, más cuanto más te acercas.",
+      3: "Terremoto fuerte: más allá no se pasa.",
+    },
+    arriba: {
+      1: "Arriba la bóveda cruje: la protección del santuario; los animales no pasan de aquí.",
+      2: "La bóveda tiembla: te baja de vuelta.",
+      3: "Terremoto fuerte: más arriba no se pasa.",
+    },
+  },
+  paleta: { polvo: [0.62, 0.54, 0.5], chispa: [0.75, 0.68, 0.9] },
+  tormenta: { tipo: "arena", vetas: [0.78, 0.7, 0.62], velo: [0.3, 0.25, 0.27], caida: 2.6, rapidez: 1.1, largo: 0.09 },
+  temblor: true,
+};
+
 // ── Los santuarios aún sin construir: la propuesta, con su porqué ─────────────────────────────────────────────────────
 
 const PROPUESTAS: readonly Proteccion[] = [
-  {
-    id: "subterraneo",
-    santuario: 4,
-    nombre: "El aliento de la roca",
-    estado: "propuesta",
-    tipo: "natural",
-    que: "fuera de las galerías del santuario, el aire de la roca se calienta y se carga de vapor: primero bochorno y niebla que se mueve, luego una corriente de aire caliente que empuja de vuelta",
-    porque: "es un descenso por roca cada vez más caliente: el gradiente geotérmico y las cuevas calientes y húmedas (Naica, ~45–58 °C y ~100 % de humedad) avisan solas; el aire en movimiento no hiere a nadie si se retira",
-    fenomenos: [fact("la cueva de los cristales de Naica: ~45–58 °C con humedad cercana al 100 %", "real", W("Cave_of_the_Crystals")), fact("el gradiente geotérmico, ~25–30 °C por km", "real", W("Geothermal_gradient"))],
-  },
   {
     id: "nucleo",
     santuario: 5,
@@ -498,7 +541,7 @@ const SAB_MAP_P: Proteccion = {
   tormenta: { tipo: "arena", vetas: [0.9, 0.76, 0.54], velo: [0.7, 0.55, 0.36], caida: 0.06, rapidez: 1.4, largo: 0.2 },
 };
 
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, OASIS_P, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

@@ -3,6 +3,8 @@ import { personFigure } from "./adapters/three/interior/figure";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { BAJO_LAGO, cascadasOasis, lagoOasis, pozasOasis, vaporPozas } from "./adapters/three/oasis-agua";
 import { construidoOasis } from "./adapters/three/oasis-construido";
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { DragonOasis } from "./adapters/three/dragon-oasis";
 import { floraOasis, granArbol, lamparasOasis, paraguasOasis } from "./adapters/three/oasis-flora";
 import { RELOJ } from "./adapters/three/oasis-luz";
 import { rocaOasis } from "./adapters/three/oasis-roca";
@@ -33,6 +35,11 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
 
   const construido = construidoOasis();
   scene.add(rocaOasis(), lagoOasis(), pozasOasis(), cascadasOasis(), vaporPozas(), granArbol(), floraOasis(), paraguasOasis(), lamparasOasis(), construido.root);
+
+  // Its guardian (Berón's plate), swimming in the air between the great tree's crown and the vault, with its six insignias.
+  const dragon = new DragonOasis();
+  const cortejo = new CortejoVista("oasis", 0.35);
+  scene.add(dragon.root, cortejo.root);
 
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -77,6 +84,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     frame(dt: number, m: Mando) {
       t += dt;
       RELOJ.value = t;
+      dragon.update(t);
+      cortejo.update(t);
       paseo.frame(dt, m);
       aire();
     },
@@ -111,6 +120,6 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { construido: construido.listo },
+    prueba: { construido: construido.listo, dragon, reloj: (s: number) => void (t = s) },
   };
 }

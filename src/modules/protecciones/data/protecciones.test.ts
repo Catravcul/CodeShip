@@ -4,6 +4,7 @@ import { radial, radioTope, alcanceBorde, nivelBorde, type LimiteNatural } from 
 import { guardiaDe } from "@modules/fauna/application/guardias";
 import { GUARDIAN_AREA2_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { GUARDIAN_ISLA_S3, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
+import { GUARDIAN_OASIS } from "@modules/oasis/application/personajes";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { buildS1Layout } from "@modules/sanctuary-one/data/layout";
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
@@ -29,7 +30,7 @@ describe("O7b: la protección de cada santuario", () => {
       for (const f of p.fenomenos) expect(["real", "en-desarrollo", "licencia", "ficcion"], p.id).toContain(f.reality);
     }
     const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha").map((p) => p.id);
-    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "sab-map", "fondo", "reino", "isla"]);
+    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "sab-map", "fondo", "reino", "isla", "oasis"]);
     // What is made says, in its corner messages, that it is the sanctuary's protection; what is exaggerated, ficción.
     for (const id of hechas) {
       const p = id === "fondo" ? barreraDe(id) : id === "selva" ? PROTECCIONES_SANTUARIOS.find((q) => q.id === id)! : proteccion(id);
@@ -48,7 +49,7 @@ describe("O7b: la protección de cada santuario", () => {
   });
 
   it("en escalada: el aviso empuja menos que su paso más lento (se nota y se sigue) y el tope, más que cualquier marcha", () => {
-    for (const id of ["hielo", "sabana", "polo", "reino", "isla"]) {
+    for (const id of ["hielo", "sabana", "polo", "reino", "isla", "oasis"]) {
       const L = proteccion(id).limite;
       expect(L.empujeAvisoMs, id).toBeLessThan(1.6);
       expect(L.empujeTopeMs, id).toBeGreaterThan(Math.max(CARRERA.corre, CARRERA.nada, CARRERA.vuela));
@@ -60,7 +61,7 @@ describe("O7b: la protección de cada santuario", () => {
   });
 
   it("ningún guardián entra: su cuerpo entero, en toda su ronda, en la calma de su área", () => {
-    for (const [id, quien] of [["hielo", PROTECTOR_S1.id], ["sabana", GUARDIAN_AREA2_S1.id], ["reino", PROTECTOR_S3], ["isla", GUARDIAN_ISLA_S3]] as const) {
+    for (const [id, quien] of [["hielo", PROTECTOR_S1.id], ["sabana", GUARDIAN_AREA2_S1.id], ["reino", PROTECTOR_S3], ["isla", GUARDIAN_ISLA_S3], ["oasis", GUARDIAN_OASIS.id]] as const) {
       const L = proteccion(id).limite;
       const g = guardiaDe(quien);
       for (let t = 0; t < g.cicloS; t += g.cicloS / 300) for (const b of g.cuerpo(t)) expect(calma(L, b.x, b.y, b.z, b.r), `${id} ${quien} t ${t.toFixed(0)}`).toBe(true);

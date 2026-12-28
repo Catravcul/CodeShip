@@ -1,12 +1,13 @@
 """THE WAR'S BUILDINGS OF THE SEA BED, by hand from Berón's folder cast-love/water/abism (2026-12-27, docs/edificios-arbol/guerra-revision.md
 «Abismo»): the Commander of the Abyss's Fire in its climate bubble, and the buildings, clusters of bubble-rooms in a living porous skin.
 
-    python3 tools/blender/rts_edificios.py abismo-comandante abismo-maestro abismo-residencias abismo-entrenamiento abismo-ciencias abismo-cultivo abismo-convivencia abismo-mini
+    python3 tools/blender/rts_edificios.py abismo-comandante abismo-maestro abismo-cultivo abismo-entrenamiento abismo-mini
 
 What the dossiers ask of all: hung in the water, touching the bed nowhere (so each floats over y 0, its light and its bubbles
 under it), and great cloths and shields of its side. Only the Commander reaches the ground, by its sheathed roots, down to
-its geothermal core. The Master Building and the Growing Centre have plates (v02), and the Commander has three; the Residence,
-Sciences and Living-together, a sketch and a dossier; the Training Centre, nothing: it is ours, in their art.
+its geothermal core. The Master Building and the Growing Centre have plates (v02), and the Commander has three; the Training Centre,
+nothing: it is ours, in their art. Those of the later plates (Residence, Sciences, Living-together, Workshop, Engineering) are in
+rts_abismo_ciudad.py.
 
 Metres, the front towards +z. The cloth (`tela`) and the glass (`vidrio`) go apart, as the Polo's.
 """
@@ -162,14 +163,14 @@ class Abismo(Polo):
             self.tubo([ro(j, 0.6, alza * 0.6), ro(j + 1, 1.02, alza * 0.6), ro(j + 2, 0.6, alza * 0.6)], [r * 0.016], hueso, 3, 2, 0.2)
         self.bola(c + UP * alto * 1.0, r * 0.045, LUZ, 0xFFFFFF, 6, 3, 0.0)
 
-    def sala(self, c, r, alto=None, tono=AMBAR, dentro="gente", nervios=6, giro=0.0, abajo=True, coral=0, orla=HUESO, boca=None):
+    def sala(self, c, r, alto=None, tono=AMBAR, dentro="gente", nervios=6, giro=0.0, abajo=True, coral=0, orla=HUESO, carne=(CARNE, CARNE2)):
         """A bubble-room: its shell of flesh below, its lit room behind the glass, its ribs and its ring; what `dentro` it holds."""
         c = V(*c)
         a = alto or r * 0.8
         n = 14
         # the shell below: bone lip, flesh, and a light under it
         if abajo:
-            self.torno(c[0], c[2], [(r * 0.16, c[1] - a * 0.98, mezcla(ORO, LUZ, 0.3)), (r * 0.5, c[1] - a * 0.86, CARNE2), (r * 0.86, c[1] - a * 0.5, CARNE), (r * 1.0, c[1] - a * 0.12, mezcla(CARNE, HUESO, 0.5))], CARNE, n, 0.6)
+            self.torno(c[0], c[2], [(r * 0.16, c[1] - a * 0.98, mezcla(ORO, LUZ, 0.3)), (r * 0.5, c[1] - a * 0.86, carne[1]), (r * 0.86, c[1] - a * 0.5, carne[0]), (r * 1.0, c[1] - a * 0.12, mezcla(carne[0], HUESO, 0.5))], carne[0], n, 0.6)
             for i in range(nervios):
                 d, _ = dirs(giro + (i + 0.5) / nervios * 360)
                 self.tubo([c + d * r * 1.02 - UP * a * 0.1, c + d * r * 0.9 - UP * a * 0.52, c + d * r * 0.5 - UP * a * 0.9, c - UP * a * 1.04], [r * 0.06, r * 0.05, r * 0.03], orla, 3, 5, 0.6)
@@ -359,37 +360,6 @@ def corona_signo(pon):
     for i in range(8):
         pon(giro2(i / 8 * TAU, [(0.13, 0.2), (0, 0.76 if i % 2 == 0 else 0.55), (-0.13, 0.2)]), ORO if i % 2 == 0 else 0xFFDF90)
     pon([(math.sin(q / 12 * TAU) * 0.3, math.cos(q / 12 * TAU) * 0.3) for q in range(12)], 0xFFF6D0, 0.09)
-
-
-def hogar_signo(pon):
-    """The Residence: a shell, home."""
-    for i in range(7):
-        a = rad(-66 + 22 * i)
-        t = 0.72
-        pon([(0, -0.52), (math.sin(a - 0.17) * t, math.cos(a - 0.17) * t - 0.08), (math.sin(a) * t * 1.1, math.cos(a) * t * 1.1 - 0.08), (math.sin(a + 0.17) * t, math.cos(a + 0.17) * t - 0.08)], HUESO2 if i % 2 else 0xFF9DB4)
-    pon([(-0.22, -0.46), (0.22, -0.46), (0.14, -0.64), (-0.14, -0.64)], ORO, 0.08)
-
-
-def ciencia_signo(pon):
-    """Sciences: an eye that looks at the water, its drop of light within."""
-    ojo = [(math.cos(q / 14 * TAU) * 0.76, math.sin(q / 14 * TAU) * 0.44 * (1 - 0.25 * abs(math.cos(q / 14 * TAU)) ** 3)) for q in range(14)]
-    pon(ojo, 0xF4FCFF)
-    c = lambda r: [(math.sin(q / 12 * TAU) * r, math.cos(q / 12 * TAU) * r) for q in range(12)]
-    pon(c(0.37), 0x1A9CD8, 0.08)
-    pon(c(0.2), 0x12305A, 0.1)
-    pon([(x + 0.1, y + 0.12) for x, y in c(0.08)], 0xFFFFFF, 0.13)
-
-
-def corro_signo(pon):
-    """Living together: five that hold hands round the same light."""
-    for i in range(5):
-        a = i / 5 * TAU
-        x, y = math.sin(a) * 0.48, math.cos(a) * 0.48
-        pon([(x + math.sin(q / 8 * TAU) * 0.17, y + math.cos(q / 8 * TAU) * 0.17) for q in range(8)], [0xFF9DB4, ORO, 0x8CEB9A, 0x6FD8FF, 0xD6A2FF][i], 0.08)
-        b = (i + 1) / 5 * TAU
-        m = (a + b) / 2
-        pon([(math.sin(a) * 0.6, math.cos(a) * 0.6), (math.sin(m) * 0.72, math.cos(m) * 0.72), (math.sin(b) * 0.6, math.cos(b) * 0.6), (math.sin(m) * 0.5, math.cos(m) * 0.5)], 0xFFF6E0)
-    pon([(math.sin(q / 10 * TAU) * 0.2, math.cos(q / 10 * TAU) * 0.2) for q in range(10)], 0xFFFFFF, 0.08)
 
 
 def tridente_signo(pon):
@@ -739,250 +709,6 @@ def cultivo():
 
 
 # ── The buildings without a finished plate ────────────────────────────────────────────────────────────────────────────
-def concha(M, c, a, ancho, alto, n=7, filas=4, abre=78, fondo=0.35, vuelca=0.25, relleno=None, g=1.0, orla=ORO):
-    """A great scallop standing on `c`, open towards `a`: pearl cells between its ribs, a scalloped golden rim."""
-    c = V(*c)
-    d, l = dirs(a)
-
-    def S(u, v, borde=0.0):
-        th = rad(-abre + 2 * abre * u)
-        k = v * (1 + 0.07 * abs(math.sin(u * n * math.pi)))
-        p = c + l * math.sin(th) * ancho * (0.12 + 0.88 * k) + UP * math.cos(th) * alto * k
-        return p - d * ancho * fondo * math.sin(min(1.0, v) * math.pi * 0.62) * (1 - 0.35 * abs(math.sin(th))) + d * ancho * vuelca * v**2.2 * (0.6 + 0.4 * math.cos(th))
-
-    M.celdas(S, n, filas, relleno or M.nacar(0.4), HUESO, 0.12, g * 0.35, 0.1, cierra=False, brinca=0.05, sombra=0.3)
-    M.malla([[S(i / (n * 2), v) - d * g * (0.5 + 1.6 * math.sin(math.pi * v)) for i in range(n * 2 + 1)] for v in (0, 0.3, 0.6, 0.85, 1.0)], np.array([lin(CARNE2), lin(CARNE), mezcla(CARNE, HUESO, 0.4), mezcla(CARNE, HUESO, 0.7), lin(HUESO)]), 0.4, False)
-    for i in range(n + 1):
-        M.tubo([S(i / n, v) + d * g * 0.3 for v in (0, 0.25, 0.5, 0.75, 1.0)], [g * 1.1, g * 0.8, g * 0.6], HUESO, 4, 6, 0.3)
-    M.tubo([S(i / (n * 2), 1.0) for i in range(n * 2 + 1)], [g * 0.75], orla, 4, n * 4, 0.1)
-    return S
-
-
-def pendon(M, p, ancho, largo, dibujo, a=0.0):
-    """A great cloth of its side hanging from its yard, its sign on it, leaning back a little so that the camera reads it."""
-    d, l = dirs(a)
-    p = V(*p)
-    baja = uni(V(0, -1, 0) + d * 0.28)
-    M.tubo([p - l * ancho * 0.62, p + l * ancho * 0.62], [ancho * 0.035], ORO, 5, 1, 0.1)
-    for s in (-1, 1):
-        M.bola(p + l * s * ancho * 0.64, ancho * 0.07, ORO, LUZ, 6, 3, 0.0)
-    Q = lambda x, y: p + l * x * ancho / 2 * (1 - 0.1 * y) + baja * largo * (y + (0.12 * (1 - abs(x)) if y > 0.99 else 0)) + d * (math.sin(y * 5) * 0.5 + 0.1)
-    F = [[Q(x, y) for x in (-1, -0.5, 0, 0.5, 1)] for y in np.linspace(0, 1, 7)]
-    M.tela.malla(F, np.array([[mezcla(0xFFFFFF, 0xC8C0E0, 0.25 * (j % 2) + 0.2 * (i % 2)) for j in range(5)] for i in range(7)]), 0.15, False)
-    F = np.array(F)
-    for borde in (F[:, 0], F[:, 4], F[-1]):
-        M.tubo(borde, [ancho * 0.03], ORO, 3, 6, 0.0)
-    m = Q(0, 0.45)
-    n = uni(np.cross(baja, l))
-    n = n if n @ d > 0 else -n
-    dibujo(lambda ps, t, z=0.05: M.cara([m + (l * x - baja * y) * ancho * 0.42 + n * (0.5 + z * 3) for x, y in ps], t, 0.0))
-
-
-def residencias():
-    """The Residence (its dossier v0.2): a cluster of shells hung in the water, the common bubble in the middle and the homes round it in
-    three heights, each a room of amber light under its scallop; on its skin, coral; and the great shield and cloths of its side."""
-    M = Abismo(35)
-    Y = 47.0
-    RD, HD = 17.5, 20.0
-    # The common room: its floor, its fire and its tree, behind its window; pearl over it.
-    M.cupula_nacar((0, Y, 0), RD, HD, 12, 4, marco=0.12, alza=0.45, salta=lambda u, v: min(u, 1 - u) * 360 < 48 and v < 0.6)
-    M.torno(0, 0, [(0.01, Y - 0.5, LUZ), (RD - 1, Y - 0.5, AMBAR)], AMBAR, 20, 0.0)
-    M.torno(0, 0, [(RD * 0.72, Y - 0.5, 0xFFDD90), (RD * 0.7, Y + 8, 0xF09A34), (RD * 0.5, Y + 15, 0xB4582A)], AMBAR, 16, 0.0, rad(70), rad(220))
-    M.torno(0, 0, [(RD * 0.95, Y + 6.4, HUESO2), (RD * 0.95, Y + 5.6, HUESO), (RD * 0.62, Y + 5.4, SOMBRA), (RD * 0.62, Y + 6.4, 0xF7CE88)], HUESO, 16, 0.0, rad(75), rad(210))
-    M.arbol_luz((0, Y - 0.5, 3), 17, 14, 8, 10, fz=0.8)
-    for x, z in ((-7, 12), (-2.5, 14), (3, 13.5), (8, 11)):
-        M.gente((x, Y - 0.4, z), 0, 2.8, 0x4A2030)
-    ventana(M, (0, Y + 7, 0), 12.6, 9.0, en_domo((0, Y, 0), RD, HD, 1.0), g=1.05)
-    def vientre(u, v):
-        q = float(np.interp(v, [0, 0.3, 0.7, 1], [1.04, 1.08, 0.86, 0.6]))
-        return V(math.sin(u * TAU) * RD * q, Y + 1 - 12 * v, math.cos(u * TAU) * RD * q)
-    M.celdas(vientre, 18, 3, M.carne(0.4), HUESO, 0.2, 0.55, 0.4, fuera=-1, sombra=0.5)
-    # The homes: (angle, distance, height, radius); each opens outwards, its scallop at its back.
-    casas = [
-        (0, 23.5, 31, 7.6), (-52, 27.5, 32, 8.0), (52, 27.5, 32, 8.0), (-104, 28.5, 34, 8.0), (104, 28.5, 34, 8.0), (156, 27, 32, 7.8), (-156, 27, 32, 7.8),
-        (-78, 29.5, 50, 7.4), (78, 29.5, 50, 7.4), (-128, 27, 52, 7.2), (128, 27, 52, 7.2), (180, 25, 50, 7.4),
-        (-88, 19.5, 66, 6.2), (88, 19.5, 66, 6.2), (180, 15.5, 67, 6.2),
-    ]
-    for i, (a, q, y, r) in enumerate(casas):
-        d, l = dirs(a)
-        p = d * q + UP * y
-        t = (AMBAR, 0xFFC878, 0xFFA85A)[i % 3]
-        M.sala(p, r, r * 0.86, t, "gente", 6, a, coral=2)
-        concha(M, p - d * r * 0.42 + UP * r * 0.05, a, r * 1.02, r * 1.32, 5, 2, 84, 0.42, 0.62, g=r * 0.055, orla=HUESO2)
-        o = d * RD * (0.9 if y < 60 else 0.6) + UP * (Y + (y - Y) * 0.5)
-        v = uni(o - p)
-        M.cuello(p + v * r * 0.85, o, r * 0.26)
-        if i % 2 == 0 or y < 40:
-            e, f = dirs(a + 40)
-            for k in (-1, 1):
-                M.zarcillo(p + l * k * r * 0.4 - UP * r * 0.7, 9 if y < 40 else 4, d, l, 0.4)
-    # The ribs that join them, as ropes of bone from home to home.
-    for fila, y in ((casas[:7], 0), (casas[7:12], 0)):
-        o = sorted(fila, key=lambda c: c[0])
-        for (a, q, y0, r), (b, w, y1, r1) in zip(o, o[1:]):
-            if b - a > 90:  # none crosses its window
-                continue
-            m = (a + b) / 2
-            M.tubo([dirs(a)[0] * q + dirs(a)[1] * r * 0.9 + UP * (y0 - 2.5), dirs(m)[0] * (q + w) / 2 * 0.93 + UP * ((y0 + y1) / 2 - 5), dirs(b)[0] * w - dirs(b)[1] * r1 * 0.9 + UP * (y1 - 2.5)], [0.95, 0.65, 0.95], HUESO, 4, 6, 0.4)
-    M.quilla((0, Y - 11, 0), 11.5, 9, 8, 10, 17)
-    for i in range(12):
-        a = 50 + i * 260 / 11
-        M.coralito(dirs(a)[0] * RD * 1.0 + UP * (Y + 4 + 5 * (i % 2)), 3.8, CORAL[i % 5], dirs(a)[0])
-    # Its shield on top, and two great cloths at its sides.
-    M.signo((0, Y + HD + 11.5, 6), 9.6, hogar_signo)
-    M.tubo([(0, Y + HD - 1, 0), (0, Y + HD + 4, 4)], [2.4, 1.6], HUESO, 6, 2, 0.4)
-    for s in (-1, 1):
-        M.tubo([(s * 6, Y + HD - 3, 3), (s * 15, Y + HD + 8, 5), (s * 22, Y + HD + 9.5, 7)], [1.3, 0.9, 0.5], HUESO, 5, 6, 0.4)
-        pendon(M, (s * 22, Y + HD + 9, 8), 10, 18, hogar_signo)
-    M.suben(24, 24, 40)
-    return M
-
-
-def ciencias():
-    """The Science Centre (its dossier and its sketch): an upright mineral sponge, its great pores open to the water, light and stairs within
-    round a hollow trunk; the observation bubble in the middle of its front, a crown of lookouts, and instruments on long arms."""
-    M = Abismo(36)
-    Y0, Y1 = 22.0, 78.0
-    PIEDRA, P2 = 0xF0D9CC, 0xFFF0E6
-    perfil = lambda v: float(np.interp(v, [0, 0.12, 0.35, 0.62, 0.85, 1], [9, 17, 21.5, 22, 19.5, 15]))
-
-    def esponja(u, v, k=1.0):
-        a = u * TAU
-        r = perfil(v) * k * (1 + 0.07 * math.sin(a * 5 + v * 5) + 0.05 * math.sin(a * 3 - v * 9))
-        return V(math.sin(a) * r, Y0 + (Y1 - Y0) * v, math.cos(a) * r)
-
-    frente = lambda u, v: min(u, 1 - u) * 360 < 34 and 0.36 < v < 0.76
-    poro = lambda u, v: (int(u * 97) + int(v * 31)) % 3 > 0
-    M.celdas(esponja, 13, 7, lambda u, v, k: (mezcla(0x1C4E7A, CARNE2, 0.3 * k), mezcla(CIAN, 0xFFFFFF, 0.3 * k) if k > 0.5 else mezcla(CARNE, VIOLETA, 0.5)), PIEDRA, 0.3, 1.0, 0.6, abre=poro, salta=frente, sombra=0.55, brinca=0.2)
-    # The same skin from inside, darker, so that its pores have walls; and the trunk of light with its floors and its stair.
-    M.celdas(lambda u, v: esponja(u, v, 0.9), 13, 7, lambda u, v, k: (lin(CARNE2), lin(CARNE)), mezcla(PIEDRA, SOMBRA, 0.75), 0.3, 0.2, 0.0, abre=lambda u, v: True, salta=frente, brinca=0.2, sombra=0.6)
-    M.torno(0, 0, [(7, Y0 + 3, 0x2C9CD8), (6.2, 40, CIAN), (6.2, 62, 0x9FF0FF), (8, Y1 - 1, 0xE8FFFF)], CIAN, 14, 0.0)
-    for y in (31, 41, 51, 61, 70):
-        r = perfil((y - Y0) / (Y1 - Y0)) * 0.84
-        M.torno(0, 0, [(6, y, 0xD8FFFF), (r, y, 0x62B8DC), (r, y - 1.2, HUESO), (6, y - 1.3, SOMBRA)], CIAN, 18, 0.0)
-        for i in range(4):
-            a = i * 90 + y * 7
-            M.torno(*(dirs(a)[0] * r * 0.68)[[0, 2]], [(1.3, y, 0x3A5A8A), (1.3, y + 5.2, (VERDE, VIOLETA, AMBAR, ROSA)[i]), (0.01, y + 6, 0xE6F6FF)], CIAN, 6, 0.0)
-    M.tubo([dirs(q)[0] * 9.4 + UP * (28 + (q / 900) * 44) for q in range(0, 901, 45)], [0.55], ORO, 3, 30, 0.0)
-    # The observation bubble, that looks out from the front, in its thick frame.
-    c = V(0, 53, 15)
-    for k, y in ((11.4, 0.0), (9.6, 5.4), (9.6, -5.4)):
-        M.torno(c[0], c[2], [(0.01, c[1] + y, 0xE6FFFF), (k * 0.94, c[1] + y, 0x54B4E0), (k * 0.94, c[1] + y - 0.8, HUESO2)], CIAN, 18, 0.0)
-    for x, y in ((-5, 0), (0, 0), (5, 0), (-3, -5.4), (4, -5.4)):
-        M.gente(c + V(x, y, 7.6 - abs(x) * 0.3), 0, 3.4, 0x20304A)
-        M.caja(c + V(x + 1.6, y, 5.6), (1.8, 2.2, 1.0), 0x9FE8FF, 0, 0.0)
-    M.vidrio.bola(c, 12.6, NACAR[0], 0xFFFFFF, 18, 10, 0.0)
-    for g in (0, 45, 90, 135):
-        e = dirs(g)[0]
-        M.tubo([c + (e * math.cos(q) + UP * math.sin(q)) * 12.8 for q in np.linspace(0, TAU, 21)], [0.36], 0xE6DCF6, 3, 20, 0.0)
-    M.tubo([c + V(math.sin(q) * 13.6, math.cos(q) * 13.6, -0.6) for q in np.linspace(0, TAU, 25)], [1.9], PIEDRA, 6, 24, 0.4)
-    M.tubo([c + V(math.sin(q) * 13.2, math.cos(q) * 13.2, 1.2) for q in np.linspace(0, TAU, 25)], [0.6], ORO, 3, 24, 0.0)
-    # The crown: lookouts round it and, over them, the great lens that turns to the open water.
-    M.torno(0, 0, [(15, Y1 - 1, PIEDRA), (18.5, Y1 + 1.5, P2), (18, Y1 + 3, HUESO), (12, Y1 + 3, 0x6FC4E8), (0.01, Y1 + 3.2, 0xE6FFFF)], PIEDRA, 26, 0.3)
-    for i in range(7):
-        a = i * 360 / 7
-        M.sala(dirs(a)[0] * 16.8 + UP * (Y1 + 4), 4.7, 4.4, CIAN if i % 2 else AMBAR, "tanques" if i % 3 == 0 else "vacio", 5, a)
-    M.cupula_nacar((0, Y1 + 3, 0), 9.6, 9, 9, 3, marco=0.13, alza=0.3, flor=8)
-    M.signo((0, Y1 + 21, 3), 8.6, ciencia_signo)
-    M.tubo([(0, Y1 + 11, 0), (0, Y1 + 15, 1.5)], [1.9, 1.3], HUESO, 6, 2, 0.4)
-    # Its arms, with the rooms where the water is sampled and their instruments.
-    for a, q, y, r, t in ((-78, 33, 40, 7.6, CIAN), (78, 33, 40, 7.6, VERDE), (-122, 32, 62, 6.4, VIOLETA), (122, 32, 62, 6.4, AMBAR), (-50, 30, 26.5, 6.2, AMBAR), (50, 30, 26.5, 6.2, VIOLETA), (180, 31, 46, 7.0, CIAN)):
-        d, l = dirs(a)
-        p = d * q + UP * y
-        M.sala(p, r, r * 0.9, t, "tanques", 6, a, coral=2)
-        o = d * perfil((y - Y0) / (Y1 - Y0)) * 0.95 + UP * (y + 1)
-        M.manga([o, (o + p) / 2 + UP * 0.8, p - d * r * 0.8], [4.0, 2.2, 2.6], 7, 3, M.carne(0.4), 0.85, marco=0.24, alza=0.4, hondo=0.3, lados=6)
-        M.tubo([p + UP * r * 0.95, p + UP * r * 1.9 + d * 1.0], [0.3, 0.2], HUESO2, 4, 2, 0.2)
-        M.bola(p + UP * r * 2.0 + d * 1.0, 0.95, t, 0xFFFFFF, 6, 4, 0.0)
-        M.zarcillo(p - UP * r * 0.85, 8, d, l, 0.45)
-    for s in (-1, 1):
-        M.tubo([(s * 8, Y1 + 5, 0), (s * 17, Y1 + 15, 3), (s * 27, Y1 + 17, 5)], [1.5, 1.0, 0.5], HUESO, 5, 6, 0.4)
-        pendon(M, (s * 27, Y1 + 16.5, 6), 11, 21, ciencia_signo)
-    for i in range(16):
-        u, v = azar(i, 1), 0.1 + 0.8 * azar(i, 2)
-        if not frente(u, v):
-            p = esponja(u, v, 1.02)
-            M.coralito(p, 3.6, CORAL[i % 5], uni(p * V(1, 0, 1)))
-    M.quilla((0, Y0 + 2, 0), 12.5, 7, 8, 12, 12)
-    M.suben(18, 17, 36)
-    return M
-
-
-def convivencia():
-    """The Living-together Centre (its dossier and its sketch): an open shell that turns round an empty middle of water; its terraces rise as
-    a spiral to the great scallop at the back, under which is the forum, in its bubble; four bridges and a small bubble on each."""
-    M = Abismo(37)
-    Y = 38.0
-    # The ring: a spiral of three turns of terrace, each step higher towards the back, with its lit rooms under its floor.
-    R = lambda a: 27.5 + 2.0 * math.cos(rad(a * 9))
-    alto = lambda a: 15 * (abs(((a + 180) % 360) - 180) / 180) ** 1.5
-    n = 54
-    az = [i / n * 360 for i in range(n)]
-    def anillo(k, dy):
-        return [dirs(a)[0] * (R(a) * k + (0 if k > 0.9 else 0)) + UP * (Y + alto(a) + dy) for a in az]
-    M.malla([anillo(0.62, 0), anillo(1.04, 0)], np.array([lin(0xFFE2A4), lin(0xE9B878)]), 0.35)
-    M.malla([anillo(1.04, 0), anillo(1.1, 0.9), anillo(1.1, -0.9), anillo(1.0, -2)], np.array([lin(HUESO2), lin(HUESO2), lin(HUESO), lin(SOMBRA)]), 0.5)
-    M.malla([anillo(0.62, 0), anillo(0.58, 0.8), anillo(0.57, -1.4), anillo(0.64, -2)], np.array([lin(HUESO2), lin(ORO), lin(HUESO), lin(SOMBRA)]), 0.4)
-    def panza(u, v):
-        a = u * 360
-        th = v * math.pi
-        k = 0.82 + 0.21 * math.cos(th)
-        return dirs(a)[0] * R(a) * k + UP * (Y + alto(a) - 1.6 - math.sin(th) * (8 + alto(a) * 0.55))
-    M.celdas(panza, 30, 5, lambda u, v, k: (lin(0xE07A20), lin(LUZ)) if k < 0.42 else (mezcla(HONDO, CARNE2, k), lin(CARNE)), HUESO, 0.19, 0.6, 0.5, fuera=-1, sombra=0.45)
-    for a in range(24, 340, 14):  # its people, gardens and lamps
-        p = dirs(a)[0] * R(a) * 0.84 + UP * (Y + alto(a))
-        if a % 4 == 0:
-            M.coralito(p + dirs(a)[0] * 3.4, 3.6, CORAL[(a // 14) % 5])
-        else:
-            M.gente(p, a + 180, 3.2, 0x4A2030, ("pie", "pie", "corre")[a % 3])
-    # The great scallop at the back, and the smaller ones that come down at both sides, as its sketch's lobes.
-    concha(M, (0, Y + 11, -17), 0, 33, 39, 9, 5, 80, 0.32, 0.30, g=1.25)
-    for s in (-1, 1):
-        concha(M, V(s * 25, Y + 6, -9), -s * 52, 17, 23, 6, 3, 76, 0.32, 0.34, g=0.9)
-        concha(M, V(s * 27.5, Y + 2.5, 9), -s * 82, 11, 13.5, 5, 2, 76, 0.32, 0.34, g=0.7)
-    # The forum: its bubble over the water, its stage and its steps.
-    c = V(0, Y + 6, -4)
-    M.torno(c[0], c[2], [(0.01, c[1] + 0.8, 0xFFF6D8), (7, c[1] + 0.8, 0xFFD690), (7, c[1], HUESO2), (13.5, c[1], 0xF2B060), (14.4, c[1] + 0.8, HUESO2), (14.6, c[1] - 1, HUESO), (9, c[1] - 4.5, CARNE), (3, c[1] - 7, NARANJA), (0.01, c[1] - 7.6, LUZ)], AMBAR, 24, 0.1)
-    for k, h in ((9, 1.2), (11, 2.4), (12.8, 3.6)):  # rows of seats, behind and at the sides
-        M.torno(c[0], c[2], [(k, c[1], SOMBRA), (k, c[1] + h, HUESO2), (k + 1.6, c[1] + h, 0xFFC98C)], HUESO, 16, 0.0, rad(75), rad(210))
-        for i in range(7):
-            g = 85 + i * 31
-            M.gente(c + dirs(g)[0] * (k + 0.8) + UP * h, g + 180, 2.5, (0x4A2030, 0x22405A, 0x5A3A1A)[i % 3])
-    M.gente(c + V(-2.5, 0.9, 1), 0, 4.2, 0x7A1A55)
-    M.gente(c + V(2.5, 0.9, 1), 0, 4.2, 0x1A4A7A)
-    M.vidrio.bola(c + UP * 2, (14.4, 12, 14.4), NACAR[1], 0xFFFFFF, 18, 10, 0.0)
-    for g in range(0, 180, 30):
-        e = dirs(g)[0]
-        M.tubo([c + UP * 2 + e * math.cos(q) * 14.5 + UP * math.sin(q) * 12.1 for q in np.linspace(0, math.pi, 13)], [0.36], 0xF0E0FA, 3, 12, 0.0)
-    # Four bridges from the ring to the forum, and on them the four small bubbles.
-    for a in (45, 135, 225, 315):
-        d, l = dirs(a)
-        o, p = c + d * 14 - UP * 0.3, d * R(a) * 0.64 + UP * (Y + alto(a))
-        M.puente(o, p, 3.2, 1.6, 0xF0C890, HUESO2, 5)
-    for a, t in ((-24, ROSA), (24, CIAN), (-58, VERDE), (58, AMBAR)):
-        d, l = dirs(a)
-        p = d * 34.5 + UP * (Y - 5 + alto(a))
-        M.sala(p, 5.8, 5.4, t, "gente", 6, a, coral=2)
-        M.cuello(p - d * 5, d * 28.5 + UP * (Y - 3.5 + alto(a)), 1.8)
-        for k in (-1, 1):
-            M.zarcillo(p + l * k * 2.4 - UP * 4, 11, d, l, 0.4)
-    for i in range(16):
-        a = i * 22.5
-        d, l = dirs(a)
-        M.zarcillo(d * R(a) * 0.82 + UP * (Y + alto(a) - 9 - alto(a) * 0.5), 12 + alto(a) * 0.4, d, l, 0.6)
-    # The water that comes down through its empty middle, as a thread of light.
-    M.torno(0, 0, [(0.05, 13, LUZ), (0.5, 20, LUZ), (1.0, Y - 6, ORO), (2.4, Y - 1.4, LUZ)], ORO, 8, 0.0)
-    for i in range(6):
-        d, l = dirs(i * 60)
-        M.tubo([V(0, Y - 4, -4) + d * 2, d * 10 + UP * (Y - 12), d * R(i * 60) * 0.8 + UP * (Y + alto(i * 60) - 9 - alto(i * 60) * 0.5)], [1.3, 0.9, 1.1], HUESO, 5, 7, 0.4, 0xF2B088)
-    M.signo((0, Y + 54, -12), 8.8, corro_signo)
-    M.tubo([(0, Y + 41, -20), (0, Y + 47, -15)], [1.8, 1.2], HUESO, 6, 2, 0.4)
-    for s in (-1, 1):
-        M.gallardete([(s * 8, Y + 53, -13), (s * 17, Y + 56.5, -15), (s * 26, Y + 49.5, -15), (s * 34, Y + 51, -16), (s * 40, Y + 43, -16)], 9.5)
-    M.suben(22, 26, 42)
-    return M
-
-
 def entrenamiento():
     """The Training Centre. It has no dossier yet: ours, in the art of the others. A ring in a great bubble, held by claws as the
     Commander's lobes; round it, a tube where a current runs, to swim against; below, the hall of strength."""
@@ -1062,6 +788,6 @@ def entrenamiento():
 
 
 EDIFICIOS_ABISMO = {
-    "abismo-comandante": comandante, "abismo-mini": mini, "abismo-maestro": maestro, "abismo-cultivo": cultivo, "abismo-residencias": residencias,
-    "abismo-ciencias": ciencias, "abismo-convivencia": convivencia, "abismo-entrenamiento": entrenamiento,
+    "abismo-comandante": comandante, "abismo-mini": mini, "abismo-maestro": maestro, "abismo-cultivo": cultivo,
+    "abismo-entrenamiento": entrenamiento,
 }

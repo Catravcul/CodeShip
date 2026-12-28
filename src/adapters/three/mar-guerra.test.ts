@@ -1,8 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { terrenoDe } from "@modules/macrocosmos/domain/partida";
 import * as THREE from "three";
 import { TALLA_UNIDAD, genteAgua, insignia, maestroAgua } from "./guerra-modelos";
-import { inclina, orilla, suaviza, tallaBurbuja } from "./mar-guerra";
+import { MarGuerra, inclina, orilla, suaviza, tallaBurbuja } from "./mar-guerra";
+
+// (the picture of the curtain is painted on a canvas, which here there is none of)
+const lienzo = { width: 0, height: 0, getContext: () => ({ fillRect() {} }) };
+beforeAll(() => vi.stubGlobal("document", { createElement: () => ({ ...lienzo }) }));
+afterAll(() => vi.unstubAllGlobals());
 
 describe("el agua de una guerra, dibujada", () => {
   it("la cortina pasa por todo sitio donde se cruza del agua al aire, y en ningún otro", () => {
@@ -20,6 +25,16 @@ describe("el agua de una guerra, dibujada", () => {
     for (const b of t.bases) expect(cerca(b.x, b.z)).toBeGreaterThan(60);
     const solo = terrenoDe(["fondo", "fondo"]);
     expect(orilla(solo, suaviza(solo))).toEqual([]);
+  });
+  it("entre el aire libre y el subterráneo hay una cortina de roca; junto al mar, solo la de agua", () => {
+    const nombres = (...s: string[]) => {
+      const m = new MarGuerra(terrenoDe(s));
+      return { cortinas: m.cortinas.map((c) => c.name), colmillos: !!m.colmillos, agua: m.agua };
+    };
+    expect(nombres("oasis", "sabana")).toEqual({ cortinas: ["barrera-roca"], colmillos: true, agua: false });
+    expect(nombres("oasis", "fondo").cortinas).toContain("barrera-agua");
+    expect(nombres("sabana", "fondo")).toEqual({ cortinas: ["barrera-agua"], colmillos: false, agua: true });
+    expect(nombres("oasis", "oasis").cortinas).toEqual([]);
   });
   it("la burbuja guarda el edificio entero: su base y su tejado", () => {
     for (const [ancho, alto] of [[9.5, 20], [14, 26], [9, 12]] as const) {

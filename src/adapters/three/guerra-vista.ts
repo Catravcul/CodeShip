@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
-import { COLOR_NIVEL_FAUNA, comandanteDe, santuarioGuerra, type ClaseFauna } from "@modules/macrocosmos/data/santuarios-guerra";
+import { COLOR_NIVEL_FAUNA, colosalesDe, comandanteDe, santuarioGuerra, type ClaseFauna } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
@@ -37,7 +37,7 @@ const CRECE = 0.08;
 
 export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
   principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
-  comandante: "🌳", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
+  comandante: "🌳", "comandante-fuego": "🔥", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
 };
 
 /** The picture of a building, as its sanctuary has it. */
@@ -67,6 +67,8 @@ interface Destello { readonly de: readonly [number, number]; readonly a: readonl
 
 /** Who swims, of the animals of the trench's floor (aerial-sanctuary/data/fondo-hadal.ts); the others walk on it. */
 const NADAN: ReadonlySet<string> = new Set(["pez-caracol-hadal", "bassozetus", "enypniastes", "hirondellea-dubia", "eurythenes-andhakarae", "bathycallisoma-schellenbergi", "quimera-fondo"]);
+/** And who flies: how high over the ground (m). */
+const VUELAN: Readonly<Record<string, number>> = { "murcielago-cueva": 5.5 };
 /** The rings of the water where someone crosses the barrier. */
 const CRUZA = new THREE.Color(0xc8f4ff);
 /** How someone is in the water now: whether they swim, how far into it, how high they go in it and are, and how far they lean. */
@@ -140,6 +142,8 @@ export class GuerraVista {
   private readonly telas = new Map<string, Tanda>();
   /** And the glass of those that let one see inside. */
   private readonly vidrios = new Map<string, Tanda>();
+  /** The crag those of the underground cling to, drawn only in their own land. */
+  private readonly rocas = new Map<string, Tanda>();
   /** The buildings with a small Commander of their own (solar-guerra.ts `MINI_PROPIO`): their light model, and how many times its size it is drawn. */
   private readonly conMini = new Map<string, { readonly modelo: string; readonly escala: number }>();
   /** Whole, with its cloth dyed: for the black hole that takes it. */
@@ -164,6 +168,8 @@ export class GuerraVista {
   private readonly matVidrio = materialVidrio();
   /** What gives light of its own: under water it keeps its colour. */
   private readonly matFuego = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x3a1000 });
+  /** The pairs of water and fire: a light of their own, of no colour. */
+  private readonly matPareja = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x1c1c1c });
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
   private readonly gente = new Map<string, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
@@ -213,6 +219,7 @@ export class GuerraVista {
     this.niebla.viste(this.matObra);
     this.niebla.viste(this.matVidrio);
     this.niebla.viste(this.matFuego, true);
+    this.niebla.viste(this.matPareja, true);
     if (modelos.todos || modelos.propios?.size) this.escena.add((this.completos = new Completos((m) => this.niebla.viste(m))).root);
     this.campo = new CampoGuerra(p.terreno, santuarios, this.niebla);
     this.escena.add(this.campo.root);
@@ -253,9 +260,11 @@ export class GuerraVista {
     // A star of four points over each chimera.
     this.senalQuimera = senal(...Array.from({ length: 8 }, (_, i) => [Math.sin((i * Math.PI) / 4) * (i % 2 ? 0.48 : 1.35), Math.cos((i * Math.PI) / 4) * (i % 2 ? 0.48 : 1.35)] as const));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
-    if (this.mar?.cortina) {
-      this.niebla.viste(this.mar.cortina.material as THREE.Material);
-      this.escena.add(this.mar.cortina);
+    for (const c of this.mar ? [...this.mar.cortinas, ...(this.mar.colmillos ? [this.mar.colmillos] : [])] : []) {
+      this.niebla.viste(c.material as THREE.Material);
+      this.escena.add(c);
+    }
+    if (this.mar?.agua && this.mar.cortinas.length) {
       const de = (b: Burbuja) => {
         const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), 240));
         // Over what it holds, and over the curtain behind it.
@@ -270,14 +279,15 @@ export class GuerraVista {
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
 
-    for (const [pose, g] of [...POSES_GENTE.map((q) => [q, gente(q)] as const), ...(this.mar ? POSES_AGUA.map((q) => [q, genteAgua(q)] as const) : [])]) {
+    for (const [pose, g] of [...POSES_GENTE.map((q) => [q, gente(q)] as const), ...(this.mar?.agua ? POSES_AGUA.map((q) => [q, genteAgua(q)] as const) : [])]) {
       this.gente.set(`${pose}-cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
       this.gente.set(`${pose}-ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
       this.gente.set(`${pose}-gorro`, this.nueva(new Tanda(g.gorro, this.mat, CAP_GENTE, true)));
     }
+    const parejas = new Set(santuarios.flatMap((s) => santuarioGuerra(s)?.colosal?.pareja?.minis ?? []));
     // (until its model arrives, one made here: comandante-guerra.ts)
-    for (const id of new Set(p.terreno.puntos.map((q) => comandanteDe(p.santuarioClave(q.x, q.z)).mini ?? ""))) {
-      const t = this.nueva(new Tanda(comandanteAgua(), id && id !== COMANDANTE.modelo ? this.matFuego : this.mat, p.terreno.puntos.length));
+    for (const id of new Set(p.terreno.puntos.map((q, i) => comandanteDe(p.santuarioClave(q.x, q.z), i).mini ?? ""))) {
+      const t = this.nueva(new Tanda(comandanteAgua(), !id || id === COMANDANTE.modelo ? this.mat : parejas.has(id) ? this.matPareja : this.matFuego, p.terreno.puntos.length));
       this.comandantes.set(id, t);
       const talla = { ancho: COMANDANTE.radioM * 2 };
       if (id) void Promise.all([ligero(id), aparte(id, "vidrio")]).then(([g, vidrio]) => {
@@ -289,6 +299,7 @@ export class GuerraVista {
     for (const s of new Set(p.bandos.map((b) => b.santuario))) {
       const sg = santuarioGuerra(s)!;
       for (const e of EDIFICIOS) {
+        if (e.nucleo && !colosalesDe(s).includes(e.id)) continue;
         const k = `${s}|${e.id}`;
         const id = sg.modelos[e.id];
         // (the Solar Commander is made here for good; the rest, until their model arrives)
@@ -320,7 +331,7 @@ export class GuerraVista {
 
   /** Someone's body in each pose of the field, into `m` as `<k>|<pose>`; where there is sea, also those of under water. */
   private enPoses(m: Map<string, Tanda>, k: string, cap: number, id: string, seco: (id: string) => Promise<Readonly<Record<string, THREE.BufferGeometry>>>, agua: typeof seco): Promise<void>[] {
-    return [seco, ...(this.mar ? [agua] : [])].map((f) =>
+    return [seco, ...(this.mar?.agua ? [agua] : [])].map((f) =>
       f(id).then((gs) => Object.entries(gs).forEach(([pose, g]) => m.set(`${k}|${pose}`, this.nueva(new Tanda(g, this.mat, cap)))), (err: unknown) => console.warn("guerra:", id, err)),
     );
   }
@@ -362,11 +373,12 @@ export class GuerraVista {
 
   /** Its light model in place of the one made here, and the cloth of its banners. */
   private async viste(k: string, id: string, talla: { readonly ancho: number; readonly alto: number }): Promise<void> {
-    const [g, lienzo, vidrio] = await Promise.all([ligero(id), aparte(id, "tela"), aparte(id, "vidrio")]);
+    const [g, lienzo, vidrio, roca] = await Promise.all([ligero(id), aparte(id, "tela"), aparte(id, "vidrio"), aparte(id, "roca")]);
     const puesto = encaja(g, talla);
     this.cambia(k, puesto);
     if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.mat, 48, true)));
     if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, 48)));
+    if (roca) this.rocas.set(k, this.nueva(new Tanda(encaja(roca, talla, true, g), this.mat, 48)));
     if (MINI_PROPIO[id]) {
       puesto.computeBoundingBox();
       this.conMini.set(k, { modelo: id, escala: puesto.boundingBox!.max.y / (g.boundingBox!.max.y - g.boundingBox!.min.y) });
@@ -451,7 +463,7 @@ export class GuerraVista {
   /** How high a building floats (m; 0: it stands on the ground), by its side and place: in a bubble of water, over the land; in one of air, on the seabed, whatever its side's do at home. */
   private flota(e: { readonly bando: number; readonly x: number; readonly z: number }): number {
     const en = this.p.burbuja(e);
-    return en ? (en === "agua" ? FLOTA_BURBUJA : 0) : (santuarioGuerra(this.p.bandos[e.bando]!.santuario)?.flotaM ?? 0);
+    return en ? (en === "agua" ? FLOTA_BURBUJA : 0) : this.p.flota(e);
   }
   /** How far a building's shape reaches from its middle, and how tall it is. */
   private cajaDe(k: string): { readonly ancho: number; readonly alto: number } {
@@ -557,6 +569,7 @@ export class GuerraVista {
       this.tanda(this.edificios, k, this.mat).pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
       this.telas.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       this.vidrios.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
+      if (p.agarra(e)) this.rocas.get(k)?.pon(e.x, 0, e.z, yaw, crece);
       // Its own small Commander, of its plate, over its crown.
       const mini = this.conMini.get(k);
       if (mini && sube === 1 && !e.recuerdo) this.minis.propio(this.t, e.id, mini.modelo, e.x, y, e.z, mini.escala * crece);
@@ -601,7 +614,7 @@ export class GuerraVista {
       this.catastrofes.delete(id);
     }
     p.terreno.puntos.forEach((q, i) => {
-      const { mini } = comandanteDe(p.santuarioClave(q.x, q.z));
+      const { mini } = comandanteDe(p.santuarioClave(q.x, q.z), i);
       if (!this.deSolar(q.x, q.z)) {
         for (const k of [mini ?? "", `${mini}|vidrio`]) this.comandantes.get(k)?.pon(q.x, 0, q.z, 0, 1, 1 + 0.015 * Math.sin(this.t * 1.7 + q.x), 1);
         return;
@@ -624,7 +637,7 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
+    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -642,7 +655,8 @@ export class GuerraVista {
       const ritmo = this.t * 8 + i * 1.7;
       // Those of the water, up to their backs in it.
       // The fish and the shrimps of the trench, over the ground.
-      const y = a.manada.donde === "agua" ? HONDO - 0.44 * a.largoM : NADAN.has(a.especie) ? 0.5 + (a.quimera ? 0 : a.largoM * 0.9) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
+      const vuela = VUELAN[a.especie];
+      const y = vuela ? vuela + (i % 4) * 0.7 + Math.sin(this.t * 1.6 + i * 2.1) * 0.8 : a.manada.donde === "agua" ? HONDO - 0.44 * a.largoM : NADAN.has(a.especie) ? 0.5 + (a.quimera ? 0 : a.largoM * 0.9) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
       const tumbado = !!a.duelo?.descansa;
       const k = a.largoM * 2;
       if (a.manada.donde !== "agua") this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
@@ -781,7 +795,7 @@ export class GuerraVista {
       cara.scale.setScalar(4.2 + 0.4 * u.nivel);
       cara.position.set(u.x, alto + 3.4 + 0.2 * u.nivel, u.z);
     }
-    if (this.mar?.cortina && !u.forma) this.cruza(u, r);
+    if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
   }
@@ -917,7 +931,7 @@ export class GuerraVista {
     // colossal is so wide that its whole height would take the taps meant for the plots behind)
     const lejos = (e: Recuerdo) => {
       const { crece, sube } = this.erguidos.get(`${e.x}|${e.z}`) ?? { crece: 1, sube: 1 };
-      const alto = this.altoDe(`${this.p.bandos[e.bando]!.santuario}|${e.tipo}`) * crece * sube * (e.tipo === "comandante" ? 0.4 : 0.85);
+      const alto = this.altoDe(`${this.p.bandos[e.bando]!.santuario}|${e.tipo}`) * crece * sube * (edificio(e.tipo)?.nucleo ? 0.4 : 0.85);
       const dz = Math.max(e.z - (this.flota(e) + alto) * CAMARA_FUGA, Math.min(e.z, z));
       return Math.hypot(e.x - x, dz - z);
     };

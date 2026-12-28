@@ -4,9 +4,9 @@ import { FORMA } from "@modules/macrocosmos/data/catastrofe";
 /**
  * THE STORMS OF THE GUARDIANS THAT ARE A NATURAL CATASTROPHE (docs/design/catastrofe-guardian.md), all made here and each as
  * wide as what its blow reaches: the savanna's dust and the air's thunderstorm turn in a column; the pole's blizzard is driven
- * flat over the ground; the sea's currents come from every side and clash; the Amazon's fog goes round slowly, with mirages in it.
+ * flat over the ground; the sea's currents come from every side and clash; the Amazon's fog goes round slowly, with mirages in it; the oasis's earthquake opens the ground and shakes the ceiling down.
  */
-export type Clase = "polvo" | "electrica" | "ventisca" | "corrientes" | "niebla";
+export type Clase = "polvo" | "electrica" | "ventisca" | "corrientes" | "niebla" | "terremoto";
 
 export interface Tormenta {
   readonly root: THREE.Group;
@@ -387,5 +387,91 @@ function niebla(): Tormenta {
   };
 }
 
-const HACE: Readonly<Record<Clase, () => Tormenta>> = { polvo, electrica, ventisca, corrientes, niebla };
+/** A crack that runs from the middle to the rim, broken as rock breaks, flat on the ground: its glow (`ancho` 1) or its dark lips (more). */
+function grietaGeo(semilla: number, ancho: number): THREE.BufferGeometry {
+  const n = 9;
+  const pos: number[] = [];
+  const idx: number[] = [];
+  let desvio = 0;
+  for (let i = 0; i <= n; i++) {
+    const k = i / n;
+    const r = 2 + (R - 3) * k;
+    desvio += (azar(semilla, i) - 0.5) * 0.34;
+    const w = (0.18 + 1.05 * Math.sin(Math.PI * Math.min(1, k * 0.86 + 0.14)) * (0.6 + 0.6 * azar(semilla, i + 30))) * ancho;
+    for (const s of [-1, 1]) pos.push(Math.sin(desvio) * r + Math.cos(desvio) * w * s, 0, Math.cos(desvio) * r - Math.sin(desvio) * w * s);
+    if (i) idx.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2 - 1, i * 2 + 1, i * 2);
+  }
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)).setIndex(idx);
+}
+/**
+ * The earthquake: the ground opens in cracks that glow and leaps in rings of broken slabs, one after another from its middle;
+ * dust rises, and the ceiling's stalactites come down and break (real: the slender ones are what a tremor breaks in a cave,
+ * and rocks fall: Becker et al. 2006, https://doi.org/10.1007/s10950-006-9017-z).
+ */
+function terremoto(): Tormenta {
+  const c = new Capas();
+  const suelo = (g: THREE.BufferGeometry, color: number, y: number, orden: number): THREE.MeshBasicMaterial => {
+    const mat = c.suyo(new THREE.MeshBasicMaterial({ color, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    for (let i = 0; i < 7; i++) {
+      const m = new THREE.Mesh(g, mat);
+      m.position.y = y;
+      m.rotation.y = (i / 7) * TAU + 0.5 * azar(i, 60);
+      m.scale.setScalar(0.72 + 0.28 * azar(i, 61));
+      m.renderOrder = orden;
+      c.root.add(m);
+    }
+    return mat;
+  };
+  const labio = suelo(geo("grieta-labio", () => grietaGeo(3, 1.9)), 0x1c1016, 0.2, 1);
+  const brasa = suelo(geo("grieta", () => grietaGeo(3, 1)), 0xffa23a, 0.26, 2);
+  c.pon("gira", geo("falda", falda), 0xe8c79a, 0x8a6650, 0.05, 0.5, 1);
+  c.pon("flota", geo("cupula-t", cupula(13, 8)), 0xe9cfa6, 0x7d5a66, 0.03, 0.42, 0.1, THREE.FrontSide);
+  // The slabs of its rings: how many in each, and how many rings.
+  const [POR, ANILLOS] = [22, 4];
+  const losas = c.muchos("losa", () => new THREE.IcosahedronGeometry(1.45, 0).scale(1, 0.42, 0.8), POR * ANILLOS, [0x8a6a5c, 0xb08a5e, 0x6a5266, 0xc9a266]);
+  const caen = c.muchos("estalactita", () => new THREE.ConeGeometry(0.42, 3.2, 6).rotateX(Math.PI), 26, [0xe6cfa0, 0xc9a266, 0xb79ad6]);
+  const polvillo = c.muchos("piedra", piedra, 90, [0x9a7a64, 0xd8b67c, 0x7a5c74]);
+  return {
+    root: c.root, ojos: [6.4, 5.6, 1.1], columna: false, dispose: c.dispose,
+    sopla(t, es, rafaga) {
+      labio.opacity = 0.9 * es;
+      brasa.opacity = Math.min(1, 0.75 + 0.2 * Math.sin(t * 1.4) + 0.25 * rafaga) * es;
+      for (let a = 0; a < ANILLOS; a++) {
+        const k = parte(t * 0.42 + a / ANILLOS);
+        const r = 4 + (R - 5) * k;
+        const salta = Math.sin(k * Math.PI);
+        for (let i = 0; i < POR; i++) {
+          const j = a * POR + i;
+          const g = ((i + 0.7 * azar(j, 5)) / POR) * TAU + a * 0.4;
+          const alto = salta * (0.5 + 1.5 * azar(j)) * (1 + 0.9 * rafaga);
+          pon(losas, j, Math.sin(g) * r, alto - 0.4, Math.cos(g) * r, (0.5 + 0.5 * k) * (0.7 + 0.8 * azar(j, 3)), salta + 0.01, 0.6 + 0.6 * azar(j, 4), 0.5 * salta * (azar(j, 1) - 0.2), g, 0.5 * (azar(j, 2) - 0.5));
+        }
+      }
+      losas.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < caen.count; i++) {
+        const s = t * (0.5 + 0.25 * azar(i)) + azar(i, 1);
+        const [vez, k] = [Math.floor(s), parte(s)];
+        const g = azar(vez, i + 5) * TAU;
+        const r = Math.sqrt(azar(vez, i + 6)) * (R - 2);
+        // It hangs trembling, lets go, and sinks into the ground where it lands.
+        const cae = Math.max(0, k - 0.25) / 0.55;
+        const y = k < 0.8 ? 16 * (1 - Math.min(1, cae) ** 2) + 1.4 : 1.4 - (k - 0.8) * 14;
+        const e = (0.7 + 0.8 * azar(i, 7)) * Math.min(1, k * 8);
+        pon(caen, i, Math.sin(g) * r + (k < 0.25 ? 0.12 * Math.sin(t * 40 + i) : 0), y, Math.cos(g) * r, e, e, e);
+      }
+      caen.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < polvillo.count; i++) {
+        const k = parte(azar(i) + t * (0.7 + 0.5 * azar(i, 1)));
+        const g = azar(i, 2) * TAU;
+        const r = Math.sqrt(azar(i, 3)) * (R - 1.5);
+        const e = 0.6 + 1.1 * azar(i, 4);
+        pon(polvillo, i, Math.sin(g) * r, 0.3 + (7 + 8 * rafaga) * azar(i, 5) * 4 * k * (1 - k) * 0.5, Math.cos(g) * r, e, e, e, t * 4 + i, g);
+      }
+      polvillo.instanceMatrix.needsUpdate = true;
+      c.sopla(t, es, rafaga);
+    },
+  };
+}
+
+const HACE: Readonly<Record<Clase, () => Tormenta>> = { polvo, electrica, ventisca, corrientes, niebla, terremoto };
 export const tormenta = (clase: Clase): Tormenta => HACE[clase]();

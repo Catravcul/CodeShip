@@ -62,6 +62,7 @@ const TONOS: Readonly<Record<string, Tonos>> = {
   reino: { tronco: 0xb08a58, copa: 0x9cc27a, copa2: 0x6fa08a, suelo: 0xe6dfcf },
   fondo: { tronco: 0xd9a08c, copa: 0x58c9c0, copa2: 0xe88aa0, suelo: 0xc9b9a0 },
   "polo-dragon": { tronco: 0x3f93b8, copa: 0xf2f8fc, copa2: 0xc4e2f0, suelo: 0xa9c4d2 },
+  oasis: { tronco: 0xe6d8b8, copa: 0x9a62c4, copa2: 0x43b8b0, suelo: 0xc9a266 },
 };
 
 /** A living tree: a flared trunk, its boughs and a crown of clumps. */
@@ -185,11 +186,24 @@ const DENTRO: Readonly<Record<string, () => THREE.BufferGeometry[]>> = {
   campos: () => [...[0, 1, 2].map((i) => pieza(tubo(4.4 - i * 1.2, 4.4 - i * 1.2, 0.7, 14), i % 2 ? 0xe2c044 : 0x4fae6f, [0, 4.6 + i * 1.9, 0])), pieza(tubo(0.5, 0.8, 5, 7), 0xd9a08c, [0, 6.6, 0])],
 };
 const enBurbujas = (tipo: string): THREE.BufferGeometry[] => [...camaras(tipo).flatMap(coral), ...(DENTRO[tipo]?.() ?? [])];
+/** The oasis's way of building, as in its plates: a vault of violet skin held by ribs of ivory, open below. */
+const nido = (x: number, z: number, y: number, r: number, piel = 0x9a62c4): THREE.BufferGeometry[] => [
+  pieza(new THREE.SphereGeometry(r * 0.94, 12, 7, 0, Math.PI * 2, 0, Math.PI * 0.6), piel, [x, y, z]),
+  ...[0, 1, 2, 3].map((k) => pieza(aro(r, r * 0.07, Math.PI), 0xf0e4c8, [x, y, z], [0, (k * Math.PI) / 4, 0])),
+  ...ronda(8, r, (_a, cx, cz) => [pieza(tubo(r * 0.07, r * 0.12, y, 5), 0xe6d8b8, [x + cx, y / 2, z + cz])]),
+  pieza(bola(r * 0.16), 0xffd98a, [x, y + r * 1.05, z]),
+];
 /** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
 const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
   reino: {
     principal: (t) => [...ronda(5, 6.6, (a, x, z) => (Math.round(a * 10) % 2 ? arbol(t, x, z, 2.6, 2.6) : pabellon(x, z, 0.4, 1.9, 3))), pieza(tubo(5, 5.6, 2.4, 16), 0xf6f3ea, [0, 1.2, 0]), ...pabellon(0, 0, 2.2, 3.7, 5)],
     residencias: (t) => [...ronda(5, 5.8, (_a, x, z) => pabellon(x, z, 0.3, 1.8, 2.2)), ...arbol(t, 0, 0, 4.5, 4)],
+  },
+  oasis: {
+    // Its forge, in the heat of the rock; its springs, that climb and fall from basin to basin; its hospital, under the glow of the fungi.
+    taller: () => [...nido(0, 0, 7, 6.2, 0x7a4a9a), pieza(tubo(2.4, 3.2, 4, 9), 0x6a4a44, [0, 2.2, 0]), pieza(bola(2.2, 2), 0xff8a2e, [0, 5, 0]), ...ronda(5, 7.6, (a, x, z) => [pieza(caja(1.8, 1.8, 1.8), 0xd9a441, [x, 1.4, z], [0, a, 0])])],
+    depuradora: () => [...nido(0, 0, 9, 4.2, 0x43b8b0), ...[0, 1, 2].flatMap((i) => [pieza(tubo(8.4 - i * 2, 8.8 - i * 2, 1.2, 14), 0xe0bd7c, [0, 1 + i * 1.7, 0]), pieza(tubo(7.9 - i * 2, 7.9 - i * 2, 0.4, 14), 0x35c4d6, [0, 1.6 + i * 1.7, 0])]), pieza(tubo(0.9, 1.3, 7, 8), 0x8fe9f2, [0, 7, 0])],
+    hospital: () => [...nido(0, 0, 6, 5.4, 0xe9dcf2), ...ronda(3, 7.4, (_a, x, z) => nido(x, z, 2.6, 2.2, 0xb58ad8)), pieza(caja(5, 1.4, 1), 0x1fae72, [0, 8.6, 5]), pieza(caja(1.4, 5, 1), 0x1fae72, [0, 8.6, 5])],
   },
 };
 

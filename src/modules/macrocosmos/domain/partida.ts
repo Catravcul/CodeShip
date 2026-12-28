@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, niv
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
@@ -230,10 +230,18 @@ export const terrenoDe = (santuarios: readonly string[]): Terreno => {
 };
 /** What a building's bubble is full of. */
 export type Burbuja = "aire" | "agua";
-/** The bubble a building of a sanctuary needs at a point: those of the water, out of it; the others, under it. Those of the underground cling to its rock at home and float on the surface (`flotaFueraM`). */
+/** The bubble a building of a sanctuary needs at a point: those of the water, out of it; the others, under it. Those of the underground cling to its rock at home and float on the surface (`agarraEn`). */
 export function burbujaEn(t: Terreno, santuario: string, x: number, z: number): Burbuja | undefined {
   const suyo = esDeAgua(santuarioGuerra(santuario)!);
   return suyo === t.bajoAgua(x, z) ? undefined : suyo ? "agua" : "aire";
+}
+
+/** Whether a building of a sanctuary clings to the rock at a point: those of the underground, in their own land (Berón 2026-12-28: «si sale a la superficie sus edificaciones flotarían, pues son de agarrarse a paredes y techos»). */
+export const agarraEn = (t: Terreno, santuario: string, x: number, z: number): boolean => esSubterraneo(santuarioGuerra(santuario)!) && t.bajoTierra(x, z);
+/** How high a building of a sanctuary floats at a point where it needs no bubble (m; 0: it stands on the ground). */
+export function flotaEn(t: Terreno, santuario: string, x: number, z: number): number {
+  const s = santuarioGuerra(santuario)!;
+  return s.flotaM ?? (agarraEn(t, santuario, x, z) ? 0 : s.flotaFueraM ?? 0);
 }
 
 export class Partida {
@@ -295,7 +303,7 @@ export class Partida {
     for (const u of this.unidades) if (u.bando === b.id && !u.heroe) tropas[u.nivel] = (tropas[u.nivel] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
-    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, solar: santuarioGuerra(b.santuario)?.comandante?.rinde };
+    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, solar: rindeColosal(b.santuario) };
   }
 
   /** What the side's researches multiply that by. */
@@ -373,6 +381,13 @@ export class Partida {
    * crearán burbujas y dentro irán sus edificios, los de agua también crearán sus burbujas en la superficie y flotarán»):
    * of air on the seabed, of water on dry land. It comes with the building, free: nobody loses by building abroad.
    */
+  /** Whether a building clings to the rock where it stands, and how high it floats if it does not. */
+  agarra(e: { readonly bando: number; readonly x: number; readonly z: number }): boolean {
+    return agarraEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
+  }
+  flota(e: { readonly bando: number; readonly x: number; readonly z: number }): number {
+    return flotaEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
+  }
   burbuja(e: { readonly bando: number; readonly x: number; readonly z: number }): Burbuja | undefined {
     return burbujaEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
   }

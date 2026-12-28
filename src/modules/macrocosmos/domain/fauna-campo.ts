@@ -65,6 +65,8 @@ export interface Manada {
 }
 
 const PASEA_MS = 1.6;
+/** So far from its group (m), one that cannot see it straight goes round. */
+const REZAGO_M = 20;
 const VIAJA_MS = 3.4;
 /** Between two walks to the other habitat, and the stay there (s): the least, and how much more at most. */
 const EN_CASA_S = [240, 300] as const;
@@ -303,7 +305,9 @@ export class FaunaCampo {
     if (!a.andando) return;
     const v = (viaja ? VIAJA_MS : PASEA_MS) * (d > 12 ? 1.5 : 1.15);
     let s = Math.min(d, v * dt);
-    if (viaja && !this.t.recto(a.x, a.z, meta.x, meta.z) && !this.pisa(m, a.x + (dx / d) * 4, a.z + (dz / d) * 4)) {
+    // One that was left on the other side of a nook of its habitat, once the group is there: by the way the group came.
+    const rezagado = !viaja && !!m.campo && d > REZAGO_M && !this.t.recto(a.x, a.z, meta.x, meta.z);
+    if (rezagado || (viaja && !this.t.recto(a.x, a.z, meta.x, meta.z) && !this.pisa(m, a.x + (dx / d) * 4, a.z + (dz / d) * 4))) {
       // Something in between: along the group's own way.
       const sig = this.baja(m.campo!, a.x, a.z, 2);
       if (sig) {
@@ -315,7 +319,7 @@ export class FaunaCampo {
     }
     const [ux, uz] = [(dx / d) * s, (dz / d) * s];
     // Once in the habitat its group is in, it does not step out of it (its edge is crooked).
-    const dentro = en && this.t.habitatEn(a.x, a.z) === en;
+    const dentro = en && !rezagado && this.t.habitatEn(a.x, a.z) === en;
     const paso = (x: number, z: number): boolean => this.pisa(m, x, z) && (!dentro || this.t.habitatEn(x, z) === en);
     if (paso(a.x + ux, a.z + uz)) (a.x += ux), (a.z += uz);
     else if (paso(a.x + ux, a.z)) a.x += ux;

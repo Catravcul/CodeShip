@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-28
 - **Guerras: el comandante colosal ya está al empezar y perderlo acaba la partida** (Berón): es el segundo núcleo del santuario, detrás del edificio maestro; nadie lo construye, tampoco el rival, y su agua corre desde el primer minuto. Sus insignias y guardianes siguen pidiendo el grado 3 ([macrocosmos §5.0](docs/design/macrocosmos.md)).
+- **Guerras: bajo el agua se nada** (Berón): toda la gente, de cualquier santuario, nada con el traje de buceo, y ya nadie lleva burbuja: son solo para los edificios. En los puntos clave del fondo marino están sus propios comandantes mini, los del Fuego Abisal ([macrocosmos §7.7](docs/design/macrocosmos.md)).
+- **Guerras: Residencia, Ciencias y Convivencia del fondo marino, con sus láminas nuevas** (Berón): salas abiertas y amuebladas en torno al árbol de luz, y el anfiteatro con su espiral de burbujas. El Taller estrena edificio propio, la torre de la raya tejedora; el Centro de Ingeniería queda modelado para cuando la guerra lo tenga ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Abismo»).
 
 ## 2026-12-27
 - **Los Wendigos del fondo marino, provisionales** (Berón): un hombre y una mujer con apariencia de los bajau, los buceadores del sudeste asiático, con cráneo de tiburón y de pez martillo, almejas gigantes, plomos y cadenas rotas; liberados, bestias con aletas de puro hueso y una red perdida. Con seis animales fantasma, en Guardianes, delante de la compuerta del fondo y en las guerras del fondo (nivel 5, cinco hechizos nuevos) ([jefes-finales.md](docs/design/jefes-finales.md)).

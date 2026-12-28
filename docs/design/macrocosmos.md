@@ -623,8 +623,14 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   (`abreFauna`).
 - **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
   agua flotando a 5,5 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
-  fuera); las reglas del edificio son las mismas. La gente fuera de su medio lleva la suya, pequeña (*añadido nuestro*).
+  fuera); las reglas del edificio son las mismas. **Solo los edificios**: «las unidades son hechiceros y no requieren
+  burbujas» (Berón 2026-12-28).
   Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
+- **Bajo el agua todos nadan** (Berón 2026-12-28: «sería ideal que las unidades dentro del agua se muevan nadando, de hecho
+  podrían allí todos usar los uniformes de agua»): la gente, los maestros, los héroes y los jefes en su forma humana, a crol
+  y con el traje de buceo (PER-001.11), sean del santuario que sean; quietos, flotan de pie. Las insignias y las bestias
+  liberadas, a su manera y sin traje. Solo cambia el dibujo, no la velocidad (`nado` de `guerra-vista.ts`, `genteAgua`,
+  `maestroAgua`; los héroes, en `heroe-<id>-agua.glb.gz`, de `tools/guerra/heroes.mjs`). La catástrofe sigue a pie.
 - **Cómo se pinta** (`mar-guerra.ts`, `guerra-niebla.ts`): todo lo que está bajo el agua toma su azul y una luz que se
   mueve; en el mapa redondo, el mar es azul. Lo que crece son corales, esponjas, plumas de mar, chimeneas y lava.
 - **Su gente**: esfera de agua; maestros del pez caracol, el anfípodo gigante y el pez cusk (*propuesta nuestra*); guardianes,
@@ -633,7 +639,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Sus edificios** son los del abismo ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Abismo»), con el
   Comandante del Fuego Abisal como colosal (`colosal`: nombre y palabras propios, las reglas del Comandante del Agua). El
   Huerto solar, el Taller, la Gestión hídrica y el Hospital son burbujas de cristal y coral hechas por código (`CAMARAS`,
-  `DENTRO` de `guerra-modelos.ts`). En sus puntos clave está el Comandante del Agua.
+  `DENTRO` de `guerra-modelos.ts`). En sus puntos clave están **los
+  mini del Fuego Abisal** (`colosal.mini`, `abismo-mini`; Berón 2026-12-28), los de la lámina de Cultivo, que dan el mismo agua que los de
+  BIO-001 (*decisión nuestra*); en el centro, tierra de nadie, sigue el del Agua.
 - **Sus dos jefes finales** (nivel 5): el Wendigo y la Wendigo del Fondo Marino, provisionales ([jefes-finales.md](jefes-finales.md)).
 
 ## 8. Lo que queda

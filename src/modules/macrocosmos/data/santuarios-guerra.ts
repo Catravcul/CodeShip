@@ -28,8 +28,8 @@ export interface SantuarioGuerra {
    * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
   readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
-  /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does. */
-  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
+  /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does; `mini`, the light model of its small form, that stands at the key places of its land. */
+  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly mini?: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
   /**
    * Its colossal commanders, where they are not just BIO-001's «comandante»: the ids of `EDIFICIOS` marked `nucleo`, in
    * the order they take their plots. They stand from the start and losing any one of them ends the match (`colosalesDe`).
@@ -307,11 +307,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El fondo de la fosa",
     esfera: "agua",
     medio: "agua",
-    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py), which already hang over the seabed; the rest, bubbles drawn by code.
-    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
+    // Those of Berón's plates and dossiers (tools/blender/rts_abismo.py, rts_abismo_ciudad.py), which already hang over the seabed; the rest, bubbles drawn by code.
+    modelos: { principal: "abismo-maestro", residencias: "abismo-residencias", taller: "abismo-taller", gimnasio: "abismo-entrenamiento", biblioteca: "abismo-ciencias", campos: "abismo-cultivo", convivencia: "abismo-convivencia", comandante: "abismo-comandante" },
     colosal: {
       nombre: "Comandante del Fuego Abisal",
       icono: "🌋",
+      // Berón 2026-12-28: «los comandantes-mini bajo el mar en el mapa deben ser los propios del santuario… los mini de fuego».
+      mini: "abismo-mini",
       da: "El colosal del fuego de la tierra, en su burbuja, arraigado al lecho: destila y da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
       simbiosis: { nombre: "Simbiosis con el Comandante del Fuego Abisal", hace: "Entra en su burbuja y coopera con el colosal" },
     },
@@ -386,6 +388,11 @@ export function edificioDe(id: string, escenario: string): Edificio | undefined 
   if (!e || id !== "comandante") return e;
   const { comandante: c, colosal } = santuarioGuerra(escenario) ?? {};
   return c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : colosal ? { ...e, nombre: colosal.nombre, da: colosal.da } : e;
+}
+/** Whose small form stands at a key place of this sanctuary's land: its own colossal's, or BIO-001's (also in nobody's land). */
+export function comandanteDe(escenario: string | undefined): { readonly nombre: string; readonly mini?: string } {
+  const s = escenario === undefined ? undefined : santuarioGuerra(escenario);
+  return s?.comandante ? { nombre: s.comandante.nombre } : s?.colosal?.mini ? s.colosal : { nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo };
 }
 /** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
 export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };

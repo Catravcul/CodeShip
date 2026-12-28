@@ -5,6 +5,7 @@ import { INSIGNIAS } from "@modules/insignias/data/insignias";
 import { JEFES } from "@modules/jefes/data/jefes";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { CATASTROFES, FORMAS } from "@modules/macrocosmos/data/catastrofe";
+import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { PERSONAS_CATALOGO } from "./adapters/three/personas-animaciones";
 import { BESTIAS, CATALOGO_GUARDIANES, figuraWendigo, santuarioDe } from "./guardianes-catalogo";
 
@@ -40,6 +41,11 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
   it("tiene todas las insignias, con lo que se les hizo y su fuente", () => {
     expect(de("insignias").map((e) => e.id)).toEqual(INSIGNIAS.map((i) => i.id));
     for (const e of de("insignias")) expect(e.historia?.fuentes.length, e.id).toBeGreaterThan(0);
+  });
+
+  it("tiene la quimera de cada santuario en guerra, con lo que le da cada animal", () => {
+    expect(de("quimeras").map((e) => e.escenario).sort()).toEqual(SANTUARIOS_GUERRA.map((s) => s.escenario).sort());
+    for (const e of de("quimeras")) for (const [k] of e.modos[0]!.datos) expect(k, e.id).not.toMatch(/^[a-z-]+$/);
   });
 
   it("tiene a cada Wendigo con sus dos formas, y ninguno sale también entre las personas", () => {

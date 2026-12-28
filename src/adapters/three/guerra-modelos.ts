@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
 import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
+import { descargar, montarGlb } from "./descarga";
 import { bakeFigure } from "./figura-lejana";
 import { CubeFigure, P } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
@@ -261,6 +261,7 @@ export const nubeSuelo = (): THREE.BufferGeometry =>
     ...ronda(5, 0.42, (a, x, z) => [pieza(bola(0.36), 0xc3d3e6, [x, -0.55, z], [a, 0, a], [1, 1.15, 1])]),
   ]);
 
+export const urlLigero = (id: string): string => `${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`;
 const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>>>();
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
@@ -272,15 +273,14 @@ export const aparte = async (id: string, que: "tela" | "vidrio" | "roca"): Promi
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
   let c = cargas.get(id);
   if (!c) {
-    c = (async () => {
-      const r = await fetch(`${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`);
-      if (!r.ok) throw new Error(`${r.status} ${id}`);
-      const { scene } = await new GLTFLoader().parseAsync(await descomprimir(await r.arrayBuffer()), "");
+    // (`descargar`: whoever waits for it on screen sees how far it is, and whether it failed.)
+    c = descargar(urlLigero(id), async (datos, texturas) => {
+      const { scene } = await montarGlb(await descomprimir(datos), texturas);
       const ms = new Map<string, THREE.BufferGeometry>();
       scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
       if (!ms.size) throw new Error(`${id}: sin malla`);
       return ms;
-    })();
+    });
     c.catch(() => cargas.delete(id));
     cargas.set(id, c);
   }
@@ -371,6 +371,17 @@ export const jefeHumano = (modelo: string): Promise<EnPoses<PoseGente>> => enPos
 /** The same two under water, in the wetsuit (the same files, `-agua`; tools/guerra/heroes.mjs agua). */
 export const heroeAgua = (id: string): Promise<EnPoses<PoseAgua>> => enPoses(`heroe-${id}-agua`, GENTE_ALTO, POSES_AGUA);
 export const jefeHumanoAgua = (modelo: string): Promise<EnPoses<PoseAgua>> => enPoses(`${modelo}-humano-agua`, TALLA_UNIDAD.jefeHumano, POSES_AGUA);
+
+/** A chimera in each pose (tools/blender/quimeras.py), one unit from its snout to its tail: like `animalCampo`, its length is its scale. */
+export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
+  const ms = await mallas(id);
+  const quieto = ms.get("quieto")!;
+  quieto.computeBoundingBox();
+  // (By its length, not by its larger side: one with its wings open would come out small.)
+  const { min, max } = quieto.boundingBox!;
+  const k = 1 / (max.z - min.z);
+  return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().translate(0, -min.y, -(min.z + max.z) / 2).scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
+}
 
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */

@@ -1,3 +1,4 @@
+import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
@@ -268,6 +269,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
+        <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y tienen la energía de una insignia. Solo responden a quien las reta, así que ve con varios.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
@@ -603,6 +605,14 @@ export class GuerraHud {
       g.closePath();
       g.fill();
       g.stroke();
+      // A ring round it, of its own level's colour: a chimera goes with them.
+      if (!p.fauna.conQuimera(h)) continue;
+      g.strokeStyle = COLOR_NIVEL_FAUNA[QUIMERA.nivel - 1]!;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.arc(x, z, 8.2, 0, 7);
+      g.stroke();
+      g.lineWidth = 1;
     }
     const sabidos = [...p.edificios.filter((e) => e.bando === yo || niebla.ve(yo, e.x, e.z)), ...[...niebla.recuerdos[yo]!.values()].filter((e) => !niebla.ve(yo, e.x, e.z))];
     for (const e of sabidos) {

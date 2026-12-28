@@ -390,7 +390,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   },
   {
     // Berón 2026-12-28: «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra». Its look is his
-    // plates' (docs/design/macrocosmos.md §7.8); who lives there, the real fauna of the caves of Vjetrenica and Popovo.
+    // plates' (docs/design/macrocosmos.md §7.9); who lives there, the real fauna of the caves of Vjetrenica and Popovo.
     escenario: "oasis",
     nombre: "El oasis subterráneo",
     esfera: "fuego",
@@ -416,7 +416,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "lago-termal",
         nombre: "El lago del oasis",
-        fuente: "macrocosmos.md §7.8: los proteos y las gaovicas en el agua de la cueva, con las gambas; real: comparten las aguas subterráneas de Popovo polje",
+        fuente: "macrocosmos.md §7.9: los proteos y las gaovicas en el agua de la cueva, con las gambas; real: comparten las aguas subterráneas de Popovo polje",
         fauna: [
           { especie: "proteo", n: 5, largoM: 0.25, comoM: 2.2, donde: "agua" },
           { especie: "pez-popovo", n: 9, largoM: 0.1, comoM: 1.3, donde: "agua" },
@@ -426,7 +426,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "bosque-hongos",
         nombre: "El bosque de hongos",
-        fuente: "macrocosmos.md §7.8: los escarabajos y los isópodos en el micelio, entre los hongos gigantes de las láminas",
+        fuente: "macrocosmos.md §7.9: los escarabajos y los isópodos en el micelio, entre los hongos gigantes de las láminas",
         fauna: [
           { especie: "escarabajo-cueva", n: 7, largoM: 0.007, comoM: 1.1 },
           { especie: "isopodo-cueva", n: 6, largoM: 0.012, comoM: 0.9 },
@@ -435,19 +435,19 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "terrazas",
         nombre: "Las terrazas de travertino",
-        fuente: "macrocosmos.md §7.8: los anfípodos en la película de agua de las terrazas",
+        fuente: "macrocosmos.md §7.9: los anfípodos en la película de agua de las terrazas",
         fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9 }],
       },
       {
         id: "percha",
         nombre: "La percha de los murciélagos",
-        fuente: "macrocosmos.md §7.8: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
+        fuente: "macrocosmos.md §7.9: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
         fauna: [{ especie: "murcielago-cueva", n: 12, largoM: 0.065, comoM: 1.3, donde: "orilla", visita: "lago-termal" }],
       },
       {
         id: "jardin-cristal",
         nombre: "El jardín de cristal",
-        fuente: "macrocosmos.md §7.8: los isópodos y los escarabajos entre los corales violetas y los cristales de las láminas",
+        fuente: "macrocosmos.md §7.9: los isópodos y los escarabajos entre los corales violetas y los cristales de las láminas",
         fauna: [
           { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9 },
           { especie: "escarabajo-cueva", n: 4, largoM: 0.007, comoM: 1.1, visita: "bosque-hongos" },

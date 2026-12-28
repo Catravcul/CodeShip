@@ -94,7 +94,7 @@ const PAISAJES: Readonly<Record<string, Paisaje>> = {
   carrona: { suelo: 0x8f8878 },
   chimeneas: { suelo: 0x6b5c50, orilla: 0xc07a3c },
   volcan: { suelo: 0x3f434a, pelado: true },
-  // The oasis (Berón's plates, macrocosmos.md §7.8): the hot spring's turquoise pool in its basin of travertine, the wood of mushrooms on its mycelium, the terraces, the roost, the garden of crystal.
+  // The oasis (Berón's plates, macrocosmos.md §7.9): the hot spring's turquoise pool in its basin of travertine, the wood of mushrooms on its mycelium, the terraces, the roost, the garden of crystal.
   "lago-termal": { suelo: 0xd8b26c, orilla: 0xf0d79a, agua: 0x2fc4cc },
   "bosque-hongos": { suelo: 0x8a6a9e },
   terrazas: { suelo: 0xe6c27c, pelado: true },

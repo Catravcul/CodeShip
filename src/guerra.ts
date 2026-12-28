@@ -208,6 +208,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const burbuja = partida.burbuja({ bando: mio.id, ...partida.solar(mio, solar) });
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
       else if (burbuja) hud.aviso(burbuja === "aire" ? "Bajo el agua, tu edificio va dentro de una burbuja de aire" : "En la superficie, tu edificio flota dentro de su burbuja de agua", "bien");
+      else if (santuarioGuerra(mio.santuario)?.flotaFueraM && !partida.agarra({ bando: mio.id, ...partida.solar(mio, solar) })) hud.aviso("Fuera de tu tierra no hay paredes ni techos a los que agarrarse: tu edificio flota", "bien");
       return mando.construir(undefined);
     }
     if (apunta) {

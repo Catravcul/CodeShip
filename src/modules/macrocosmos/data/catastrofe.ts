@@ -82,6 +82,13 @@ export const CATASTROFES = [
     es: { gigante: "Un tritón colosal, con su tridente y su caracola.", catastrofe: "Corrientes de agua clara y turbia que llegan de todos lados y chocan en el centro." },
   },
   {
+    // Real: the ground of those caves does shake (Ston–Slano, 1996-09-05, Mw 6.0, some 10 km from Vjetrenica:
+    // https://en.wikipedia.org/wiki/1996_Ston%E2%80%93Slano_earthquake), and in a cave it breaks its slender stalactites and
+    // brings rocks down (Becker et al. 2006, https://doi.org/10.1007/s10950-006-9017-z).
+    escenario: "oasis", limite: "oasis", nombre: "El terremoto", modelo: "gigante-oasis",
+    es: { gigante: "Un coloso de roca de cueva, con una geoda abierta en el pecho y estalagmitas en la espalda.", catastrofe: "El suelo se abre en grietas que brillan, salta en ondas y caen estalactitas del techo." },
+  },
+  {
     // Real: with no sun to go by, whoever crosses a forest ends up walking in circles; blindfolded, often of less than 20 m
     // across (Souman et al. 2009, https://doi.org/10.1016/j.cub.2009.07.053). How long and how tiring, ours.
     escenario: "selva", limite: "selva", nombre: "La niebla que da vueltas", modelo: "gigante-selva",

@@ -1,6 +1,7 @@
 """THE GIANT FORM OF THE GUARDIANS THAT ARE A NATURAL CATASTROPHE (docs/design/catastrofe-guardian.md): the savanna's dust storm, a colossus
 of its kopjes' granite with an acacia on its shoulder; the pole's blizzard, one of ice and snow; the air's thunderstorm, one of cloud
-with the lightning inside; the sea's clashing currents, a triton; and the Amazon's fog, a puppeteer of leaves. Made for the war's high camera.
+with the lightning inside; the sea's clashing currents, a triton; the Amazon's fog, a puppeteer of leaves; and the oasis's earthquake, one of
+cave rock with a geode in its chest. Made for the war's high camera.
 
     pip install bpy
     python3 tools/blender/gigantes_catastrofe.py [gigante-sabana …]
@@ -605,7 +606,74 @@ def selva():
     return G
 
 
-GIGANTES = {"gigante-sabana": sabana, "gigante-polo": polo, "gigante-aire": aire, "gigante-agua": agua, "gigante-selva": selva}
+def oasis():
+    """The earthquake: a colossus of dark cave rock veined with gold, a geode open in its chest, stalagmites of travertine down its back,
+    stalactites for a beard, and on its shoulders the glowing mushrooms of the oasis."""
+    ORO, TRAV = 0xFFB23A, (0xB9823F, 0xF4D79A)
+
+    def piel(n, p, az):
+        t = mezcla(0x4A3852, 0x7A5C6E, az.random())
+        # The bed it was laid in, layer by layer, some of them gold.
+        k = math.sin(p[1] * 1.9 + p[0] * 0.35 - p[2] * 0.3)
+        if k > 0.72:
+            t = mezcla(t, 0xD9A24C, 0.75)
+        return mezcla(t, 0x3FA79C, max(0, n[1]) ** 2 * 0.55) * az.uniform(0.88, 1.1)
+
+    def travertino(n, p, az):
+        return mezcla(*TRAV, 0.35 * az.random() + 0.65 * max(0, n[1])) * az.uniform(0.92, 1.06)
+
+    def amatista(n, p, az):
+        return mezcla(0x6A2FC0, 0xD9B0FF, az.random() * 0.6 + 0.4 * max(0, n[1]))
+
+    G = Gigante(17, piel)
+    cuerpo(G, ORO, 0xFFE9A8)
+
+    def seta(p, alto, r, c, luz):
+        p = V(*p)
+        q = p + V(0, alto, 0)
+        G.tubo([p, q], [r * 0.26, r * 0.16], 0xE9D8C4, 6, 2)
+        G.torno(q[0], q[2], [(r, q[1] - r * 0.12), (r * 0.94, q[1] + r * 0.2), (r * 0.6, q[1] + r * 0.5), (0.02, q[1] + r * 0.62)], c, 11)
+        G.torno(q[0], q[2], [(r * 0.16, q[1] - r * 0.02), (r * 0.98, q[1] - r * 0.14)], luz, 11, 0.0)
+
+    G.parte = "cuerpo"
+    # The geode: a ring of pale rock and its crystals, pointing out from the light in its chest.
+    G.bola((0, 12.6, 2.6), (1.35, 1.7, 0.6), 0xFFE0FF, 0xC88CFF, 10, 6, 0.0)
+    for i in range(14):
+        a = i / 14 * TAU
+        G.bloque((math.sin(a) * 1.75, 12.6 + math.cos(a) * 2.1, 2.95), (0.55, 0.5, 0.55), puntas=10, piel=travertino)
+    for i in range(13):
+        a, k = i * 2.39996, math.sqrt((i + 0.5) / 13)
+        d = (math.sin(a) * k * 0.65, math.cos(a) * k * 0.65, 1)
+        G.cristal((math.sin(a) * k * 1.15, 12.6 + math.cos(a) * k * 1.5, 2.75), d, 1.9 - 0.8 * k, 0.3, amatista)
+    # Its back, the floor of a cave; its beard, the ceiling.
+    for x, y, z, dx, dz, l, r in ((0, 15.2, -2.0, 0, -0.35, 6.6, 1.1), (-1.8, 15.0, -2.0, -0.3, -0.35, 5.0, 0.9), (1.9, 15.0, -1.9, 0.35, -0.3, 5.5, 0.95), (-1.0, 13.0, -2.8, -0.2, -0.8, 3.8, 0.75), (1.1, 12.6, -2.8, 0.25, -0.8, 3.4, 0.7), (0, 10.8, -2.6, 0, -1, 2.6, 0.6)):
+        G.cristal((x, y, z), (dx, 1 if y > 14 else 0.6, dz), l, r, travertino, 8, 0.85)
+    for i in range(9):
+        a = (i - 4) / 4
+        G.cristal((a * 1.05, 14.45, 3.65 - abs(a) * 0.55), (a * 0.1, -1, 0.1), 2.7 - abs(a) * 1.4 + G.az.uniform(-0.2, 0.3), 0.25, travertino, 6, 0.8)
+    for i in range(10):
+        a = i / 10 * TAU
+        G.cristal((math.sin(a) * 2.9, 7.3, math.cos(a) * 2.1), (math.sin(a) * 0.1, -1, math.cos(a) * 0.1), G.az.uniform(1.1, 2.1), 0.28, travertino, 6, 0.8)
+    seta((-3.0, 15.6, -0.5), 3.0, 1.9, 0x8A4FC0, 0x8FFFF0)
+    seta((-4.1, 15.3, 0.7), 1.6, 1.1, 0xE08A34, 0xFFE0A0)
+    seta((-1.8, 16.0, 0.0), 1.5, 0.9, 0x38B8B0, 0xB8FFF4)
+    for s, l in ((1, "d"), (-1, "i")):
+        G.parte = f"brazo-{l}"
+        for dx, dz, k in ((0.8, 0, 3.0), (0.45, -0.5, 2.4), (0.4, 0.5, 2.0)):
+            G.cristal((s * 5.9, 15.2, 0.2 + dz * 1.5), (s * dx, 1, dz), k, 0.55, amatista)
+        for i in range(4):
+            G.cristal((s * 7.6, 9.4 - i * 0.9, -0.7 + i * 0.35), (s * 0.35, -1, -0.45), G.az.uniform(1.0, 1.7), 0.25, travertino, 6, 0.8)
+        # The cracks of its fists: what it strikes with.
+        for i in range(4):
+            G.cristal((s * 7.0 + s * (-1.35 + i * 0.9), 3.3, 3.9), (0, -0.5, 1), 0.9, 0.28, amatista, 5, 0.6)
+        polvo(G, V(s * 7.25, 7.6, 1.2), 2.5, 3.2, (0xF0D29A, 0xA87A5A))
+        G.parte = f"pierna-{l}"
+        seta((s * 4.0, 4.4, 1.0), 0.9, 0.75, 0x38B8B0, 0xB8FFF4)
+        polvo(G, V(s * 3.1, 1.5, 0.4), 2.9, 1.8, (0xF0D29A, 0xA87A5A))
+    return G
+
+
+GIGANTES = {"gigante-sabana": sabana, "gigante-polo": polo, "gigante-aire": aire, "gigante-agua": agua, "gigante-selva": selva, "gigante-oasis": oasis}
 # The joints of those who have others.
 SUYOS = {
     "gigante-agua": {"brazo-d": V(4.3, 14.2, 0), "brazo-i": V(-4.3, 14.2, 0), "pierna-d": COLA, "pierna-i": COLA},

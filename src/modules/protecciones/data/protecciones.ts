@@ -417,6 +417,20 @@ const PROPUESTAS: readonly Proteccion[] = [
     fenomenos: [fact("la cueva de los cristales de Naica: ~45–58 °C con humedad cercana al 100 %", "real", W("Cave_of_the_Crystals")), fact("el gradiente geotérmico, ~25–30 °C por km", "real", W("Geothermal_gradient"))],
   },
   {
+    // The oasis's own (Berón 2026-12-28: «el catástrofe natural aquí será el terremoto»): it comes with its open world.
+    id: "oasis",
+    santuario: 4,
+    nombre: "El terremoto",
+    estado: "propuesta",
+    tipo: "natural",
+    que: "más allá del oasis la roca empieza a temblar: primero un rumor y polvo que cae del techo; luego el suelo salta en ondas que empujan de vuelta, y las estalactitas se rompen delante",
+    porque: "un terremoto avisa creciendo con la distancia: quien se acerca siente el temblor y se vuelve, y en una cueva la roca que cae cierra el paso sola",
+    fenomenos: [
+      fact("el terremoto de Ston–Slano, el 5 de septiembre de 1996: Mw 6,0, en el mismo karst que la cueva de Vjetrenica", "real", W("1996_Ston%E2%80%93Slano_earthquake")),
+      fact("un terremoto rompe estalactitas finas y desprende rocas dentro de una cueva", "real", "Becker et al. 2006, «Speleoseismology: A critical perspective», Journal of Seismology 10, https://doi.org/10.1007/s10950-006-9017-z"),
+    ],
+  },
+  {
     id: "nucleo",
     santuario: 5,
     nombre: "Las plumas de la lava",

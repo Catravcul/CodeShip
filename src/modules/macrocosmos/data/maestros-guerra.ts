@@ -4,8 +4,8 @@ import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
 
 /**
  * THE MASTERS A WAR CAN DRAW: those of the sanctuaries that already have theirs in their scene, and those of the kingdom
- * of clouds and of the trench's floor, which have none yet in theirs: animals of the gorge under the clouds and of the
- * trench (santuarios-guerra.ts `reino`, `fondo`), as a master must be of its sanctuary's fauna (docs/canon/decisiones.md). Their looks in human form, ours.
+ * of clouds, of the trench's floor and of the underground oasis, which have none yet in theirs: animals of the gorge under the clouds, of the
+ * trench and of the Dinaric caves (santuarios-guerra.ts `reino`, `fondo`, `oasis`), as a master must be of its sanctuary's fauna (docs/canon/decisiones.md). Their looks in human form, ours.
  */
 type MaestroGuerra = Pick<MaestroSantuario, "id" | "humana">;
 const MAESTROS_REINO: readonly MaestroGuerra[] = [
@@ -18,5 +18,10 @@ const MAESTROS_FONDO: readonly MaestroGuerra[] = [
   { id: "eurythenes-andhakarae", humana: { altura: 1.9, piel: 0xc8553a, ropa: 0x24465e, pantalon: 0x16283a } },
   { id: "bassozetus", humana: { altura: 1.84, piel: 0x8a8078, ropa: 0x5fd0c4, pantalon: 0x2a3a44 } },
 ];
-export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_FONDO];
+const MAESTROS_OASIS: readonly MaestroGuerra[] = [
+  { id: "proteo", humana: { altura: 1.76, piel: 0xf0c4b4, ropa: 0x37b0ac, pantalon: 0x4a3558 } },
+  { id: "murcielago-cueva", humana: { altura: 1.8, piel: 0x8a6248, ropa: 0x7a4fa0, pantalon: 0x33283f } },
+  { id: "escarabajo-cueva", humana: { altura: 1.88, piel: 0xb0713c, ropa: 0xe0a83c, pantalon: 0x5a3a2a } },
+];
+export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_FONDO, ...MAESTROS_OASIS];
 export const maestroGuerra = (id: string): MaestroGuerra => MAESTROS_GUERRA.find((m) => m.id === id)!;

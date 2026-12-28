@@ -215,7 +215,8 @@ export function paraguasOasis(): THREE.Group {
   const luces: { x: number; y: number; z: number; c: THREE.Color; t: number }[] = [];
   const flecos: { p: THREE.Vector3; l: number }[] = [];
   CLASES.forEach((clase, q) => {
-    const suyos = en.filter((_, i) => i % CLASES.length === q || (q === 0 && i % 6 === 5));
+    // (more of the violet ones)
+    const suyos = en.filter((_, i) => (i % 6 === 5 ? 0 : i % CLASES.length) === q);
     const m = new THREE.InstancedMesh(clase.g, materialRoca(THREE.DoubleSide), suyos.length);
     suyos.forEach((p, i) => {
       m4.compose(new THREE.Vector3(p.x, p.y - 0.3, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.16 * (azar(i, 302) - 0.5), p.k * 50, 0.16 * (azar(i, 303) - 0.5))), new THREE.Vector3(p.t * 1.15, p.t, p.t * 1.15));

@@ -30,6 +30,17 @@ describe("la caverna del oasis", () => {
       expect(buceo(p.x, p.z), p.id).toBe(false);
     }
   });
+  it("de cada poza se sale andando, hacia cualquier lado: ningún escalón de más de 0,45 m", () => {
+    for (const p of POZAS)
+      for (let a = 0; a < 6.28; a += 0.2) {
+        let y = suelo(p.x, p.z)!;
+        for (let r = 0.1; r < p.r * 1.1 + 2; r += 0.1) {
+          const g = suelo(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r)!;
+          expect(g - y, `${p.id} a ${a.toFixed(1)}, ${r.toFixed(1)} m`).toBeLessThan(0.45);
+          y = g;
+        }
+      }
+  });
   it("cada sitio está en seco, dentro de la pared y bajo el techo", () => {
     for (const [id, x, z] of [["mirador", MIRADOR.x, MIRADOR.z], ["árbol", ARBOL.x, ARBOL.z], ["meseta", MESETA.x, MESETA.z], ["colosal de fuego", COLOSALES[0].x, COLOSALES[0].z]] as const) {
       expect(suelo(x, z), id).toBeDefined();

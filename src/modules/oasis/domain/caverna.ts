@@ -48,10 +48,12 @@ export function radioPoza(p: Poza, x: number, z: number): number {
 export function bordePoza(p: Poza, a: number): number {
   return p.r * (1 + 0.055 * Math.sin(5 * a + p.x) + 0.035 * Math.sin(9 * a + p.z));
 }
+/** How wide the rim is, inside its line, m. */
+const LABIO = 1.4;
 /** The pool a point is inside of, if any. */
 export function pozaEn(x: number, z: number): Poza | undefined {
   let mejor: Poza | undefined;
-  for (const p of POZAS) if (Math.hypot(x - p.x, z - p.z) < radioPoza(p, x, z) - 1.4 && (!mejor || p.alto > mejor.alto)) mejor = p;
+  for (const p of POZAS) if (Math.hypot(x - p.x, z - p.z) < radioPoza(p, x, z) - LABIO && (!mejor || p.alto > mejor.alto)) mejor = p;
   return mejor;
 }
 /** How deep the pools are to wade, and how far under the rim their water stands, m. */
@@ -109,7 +111,12 @@ export function suelo(x: number, z: number): number | undefined {
 /** The rock's height anywhere, the wall not looked at (what draws it goes a little under the wall). */
 export function alturaRoca(x: number, z: number): number {
   const dentro = pozaEn(x, z);
-  let y = dentro ? dentro.alto - BAJO_BORDE - VADO : roca(x, z);
+  let y = roca(x, z);
+  if (dentro) {
+    // Its floor comes up to its rim, or to the hill where that is higher: she wades in and out.
+    const orla = Math.max(dentro.alto, y);
+    y = orla + (dentro.alto - BAJO_BORDE - VADO - orla) * suave(0, 3, radioPoza(dentro, x, z) - LABIO - Math.hypot(x - dentro.x, z - dentro.z));
+  }
   for (const p of POZAS) {
     if (p === dentro) continue;
     const d = Math.hypot(x - p.x, z - p.z);

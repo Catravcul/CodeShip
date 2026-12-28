@@ -43,8 +43,9 @@ export class NieblaVista {
     this.sube();
   }
 
-  /** Makes a material take the field's light where it stands. */
-  viste<M extends THREE.Material>(m: M): M {
+  /** Makes a material take the field's light where it stands; `brilla`: it gives light of its own, and the water does not turn it blue. */
+  viste<M extends THREE.Material>(m: M, brilla = false): M {
+    const mar = !!this.mar && !brilla;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.uniforms);
       s.vertexShader = s.vertexShader
@@ -56,14 +57,14 @@ export class NieblaVista {
           #endif
           vSitioGuerra = (modelMatrix * sitioGuerra).xz;`);
       s.fragmentShader = s.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec2 vSitioGuerra;\nuniform sampler2D nieblaGuerra;\nuniform float nieblaLadoM;" + (this.mar ? MAR_CABECERA : ""))
+        .replace("#include <common>", "#include <common>\nvarying vec2 vSitioGuerra;\nuniform sampler2D nieblaGuerra;\nuniform float nieblaLadoM;" + (mar ? MAR_CABECERA : ""))
         .replace("#include <dithering_fragment>", `#include <dithering_fragment>
-          ${this.mar ? MAR_TINTE : ""}
+          ${mar ? MAR_TINTE : ""}
           float luzGuerra = texture2D(nieblaGuerra, vSitioGuerra / nieblaLadoM + 0.5).r;
           float gris = dot(gl_FragColor.rgb, vec3(0.3, 0.59, 0.11));
           gl_FragColor.rgb = mix(vec3(gris) * vec3(0.8, 0.9, 1.05), gl_FragColor.rgb, smoothstep(0.35, 0.9, luzGuerra)) * luzGuerra + vec3(0.02, 0.03, 0.045) * (1.0 - luzGuerra);`);
     };
-    m.customProgramCacheKey = () => (this.mar ? "niebla-guerra-mar" : "niebla-guerra");
+    m.customProgramCacheKey = () => (mar ? "niebla-guerra-mar" : "niebla-guerra");
     return m;
   }
 

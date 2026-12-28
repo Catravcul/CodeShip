@@ -15,10 +15,13 @@ import { DragonHieloVista } from "./dragon-hielo";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
 import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
+import { CubeFigure } from "./interior/figure";
+import { inclina } from "./mar-guerra";
 import { FiguraMorfologica } from "./morfologia";
 import { Multitud, partesDeFigura, rigida, type Gesto } from "./multitud";
 import { cargarPartes, modeloDePersona, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 import { cabezaDe, esPiel, partesDe, peloDe, pielLisa, ropaDe, tapaPelo, tinteTono } from "./personaje";
+import { partesConUniforme } from "./uniforme-modelo";
 import { CUERPO_EL, CUERPO_ELLA, CUERPO_MAR_EL, CUERPO_MAR_ELLA, CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, CUERPO_SABANA_EL, CUERPO_SABANA_ELLA, Wendigo, type CuerpoWendigo } from "./wendigo";
 
 /**
@@ -49,6 +52,10 @@ export interface Donde {
   /** How much bigger than its size (`TALLA_UNIDAD`). */
   readonly k: number;
   readonly gesto: Gesto;
+  /** Under water: people wear the wetsuit there. */
+  readonly agua?: boolean;
+  /** How far a beast that swims leans forward (rad), about its middle. */
+  readonly cabeceo?: number;
 }
 
 const CAP = { gente: 480, maestro: 160, insignia: 120, jefe: 24, unico: 8 } as const;
@@ -58,7 +65,6 @@ const _v = new THREE.Vector3();
 const _s = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _bola = new THREE.Sphere();
-const Y = new THREE.Vector3(0, 1, 0);
 
 /** An animal's whole figure in the frames of its walk, one mesh for each: its bones do not match a person's. */
 class Fotogramas {
@@ -103,7 +109,7 @@ class Fotogramas {
 
   pon(m: THREE.Matrix4, gesto: Gesto, fase: number): void {
     const vuelta = ((fase / (Math.PI * 2)) % 1 + 1) % 1;
-    const malla = this.mallas[gesto === "anda" ? Math.floor(vuelta * Fotogramas.PASOS) % Fotogramas.PASOS : gesto === "hechizo" ? Fotogramas.PASOS + 1 : Fotogramas.PASOS]!;
+    const malla = this.mallas[gesto === "anda" || gesto === "nada" ? Math.floor(vuelta * Fotogramas.PASOS) % Fotogramas.PASOS : gesto === "hechizo" ? Fotogramas.PASOS + 1 : Fotogramas.PASOS]!;
     if (malla.count < malla.instanceMatrix.count) malla.setMatrixAt(malla.count++, m);
   }
   acaba(): void {
@@ -160,7 +166,7 @@ function unWendigo(w: Wendigo, cuerpo: CuerpoWendigo): Cuerpo {
       if (!w.vestido && cuerpo !== CUERPO_EL) throw new Error(`${cuerpo.modelo}: sin sus piezas`);
     }),
     mueve(_t, dt, gesto) {
-      w.quieta = gesto !== "anda";
+      w.quieta = gesto !== "anda" && gesto !== "nada";
       w.frame(dt);
     },
   };
@@ -214,7 +220,7 @@ export class Completos {
       const id = s.maestros[u.id % s.maestros.length]!;
       const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
       const esfera = hechizo(`esfera-${s.esfera}`)!.color;
-      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}`, async () => partesDeMaestro(id, oficio, esfera), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
+      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}${d.agua ? AGUA : ""}`, async () => partesDeMaestro(id, oficio, esfera, d.agua), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
     }
     if (u.nivel === 3) {
       const especie = s.insignias[u.jefe ?? 0]!.especie;
@@ -228,7 +234,7 @@ export class Completos {
       // Their freed form is asked for meanwhile: it is there when its moment comes.
       this.pideUnico(u, modelo);
       const id = modeloDePersona(s.jefes![u.jefe ?? 0]!.humano);
-      return !!id && this.enGrupo(`5h|${id}`, () => cargarPartes(urlModeloPersona(id)), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
+      return !!id && this.enGrupo(`5h|${id}${d.agua ? AGUA : ""}`, () => personaEn(id, d.agua), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
     }
     return this.unico(u, modelo, d);
   }
@@ -259,10 +265,13 @@ export class Completos {
     if (!caras) this.caras.set(u.santuario, (caras = carasDe(u.santuario)));
     const i = u.id % caras.length;
     const r = caras[i]!;
-    const ropa = ROPA_OFICIO[u.profesion] ?? "entrenamiento";
+    const deRopa = (q: Receta["ropa"]) => `ropa|${q}|${r.base}`;
+    // Until the wetsuit comes, they swim in their trade's clothes.
+    if (d.agua) this.pideGente(deRopa("buceo"), () => this.traje("buceo", r.base));
+    const ropa = d.agua && this.cabe(deRopa("buceo")) ? "buceo" : (ROPA_OFICIO[u.profesion] ?? "entrenamiento");
     const cara = `cara|${u.santuario}|${i}`;
     const pelo = tapaPelo(ropa) ? undefined : `pelo|${u.santuario}|${i}`;
-    const traje = `ropa|${ropa}|${r.base}`;
+    const traje = deRopa(ropa);
     this.pideGente(cara, () => cabezaDe(r));
     if (pelo) this.pideGente(pelo, () => peloDe(r));
     this.pideGente(traje, () => this.traje(ropa, r.base));
@@ -282,9 +291,9 @@ export class Completos {
 
   private heroe(u: Quien, d: Donde, fase: number): boolean {
     const r = u.receta;
-    if (r) return this.enGrupo(`heroe|propio|${u.id}`, () => partesDe(r), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+    if (r) return this.enGrupo(`heroe|propio|${u.id}${d.agua ? AGUA : ""}`, () => partesDe(d.agua ? { ...r, ropa: "buceo" } : r), CAP.unico, d, fase, TALLA_UNIDAD.gente);
     const id = modeloDePersona(u.heroe!);
-    return !!id && this.enGrupo(`heroe|${id}`, () => cargarPartes(urlModeloPersona(id)), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+    return !!id && this.enGrupo(`heroe|${id}${d.agua ? AGUA : ""}`, () => personaEn(id, d.agua), CAP.unico, d, fase, TALLA_UNIDAD.gente);
   }
 
   private pideGente(k: string, partes: () => Promise<Cargado>): void {
@@ -303,6 +312,8 @@ export class Completos {
   /** A model on the game's joints, `alto` metres tall. */
   private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number): boolean {
     this.pidePersona(k, partes, cap);
+    // Until their wetsuit comes (or if it fails), they swim in their own clothes.
+    if (k.endsWith(AGUA) && !this.cabe(k)) k = k.slice(0, -AGUA.length);
     return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
   }
 
@@ -331,7 +342,8 @@ export class Completos {
     const g = this.grupos.get(k);
     if (typeof g !== "object" || !this.cabe(k)) return false;
     if (!this.seVe(d, alto * d.k)) return true;
-    _m.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(escala));
+    inclina(_v, _q, d.x, d.y, d.z, d.yaw, d.cabeceo ?? 0, alto * d.k * 0.5);
+    _m.compose(_v, _q, _s.setScalar(escala));
     if (g instanceof Multitud) g.pon(_m, d.gesto, fase, tono);
     else g.pon(_m, d.gesto, fase);
     if (cuenta) this.cuenta.unidades++;
@@ -373,7 +385,8 @@ export class Completos {
     const { eje } = q.c;
     eje.updateMatrix();
     const inv = new THREE.Matrix4().compose(eje.position, eje.quaternion, _s.set(1, 1, 1)).invert();
-    q.caja.matrix.compose(_v.set(d.x, d.y, d.z), _q.setFromAxisAngle(Y, d.yaw), _s.setScalar(q.k * d.k)).multiply(inv);
+    inclina(_v, _q, d.x, d.y, d.z, d.yaw, d.cabeceo ?? 0, TALLA_UNIDAD.jefe * d.k);
+    q.caja.matrix.compose(_v, _q, _s.setScalar(q.k * d.k)).multiply(inv);
     q.caja.matrixWorldNeedsUpdate = true;
     this.cuenta.unidades++;
     this.cuenta.triangulos += q.caja.userData.triangulos as number;
@@ -437,14 +450,18 @@ export class Completos {
 }
 
 /** A master's whole figure, with what tells their trade. */
-function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: number): Cargado {
-  const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio)));
+function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: number, agua = false): Cargado {
+  const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio), agua));
   if (!oficio) return cuerpo;
   const a = cuerpo.reduce((x, p) => (p.geometry.computeBoundingBox(), Math.max(x, p.geometry.boundingBox!.max.x)), 0);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true });
   return [...cuerpo, ...aviosMaestro(id, oficio, esfera, a, altoDe(cuerpo)).map((g) => rigida(AVIO, g, material, "Chest"))];
 }
 const AVIO = "avio";
+/** What the groups of those under water add to their name. */
+const AGUA = "|agua";
+/** A person of the catalogue, in their clothes or, under water, in the wetsuit. */
+const personaEn = (id: PersonaModelada, agua = false): Promise<Cargado> => (agua ? partesConUniforme(id, "buceo", new CubeFigure().articulaciones) : cargarPartes(urlModeloPersona(id)));
 
 /** How tall someone is, not counting what they carry. */
 function altoDe(ps: Cargado): number {

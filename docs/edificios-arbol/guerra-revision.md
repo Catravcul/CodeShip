@@ -79,7 +79,7 @@ Las funciones están en `tools/blender/rts_abismo.py` y, las de las láminas que
 | `abismo-taller` | Lámina v01 (Taller de Biofabricación) | Más ancho (la lámina es tres veces más alta que ancha), con siete pisos y el vientre de la raya tejedora. |
 | `abismo-ingenieria` | Lámina v01 (Centro de Ingeniería) | Las tres costillas acaban libres en el agua. **Sin uso todavía**: la guerra no tiene un edificio de ingeniería (SAB-013). |
 | `abismo-entrenamiento` | **Propuesta nuestra**: no hay dossier | Ring en su burbuja entre garras, anillo de corriente para nadar y sala de fuerza. |
-| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante; ninguna escena lo usa todavía. |
+| `abismo-mini` | El mini-Fuego de la lámina de Cultivo | Pólipo flotante, con llamas y vena propias; está en los puntos clave de la tierra del fondo. |
 
 - **Entre plantillas que no concuerdan vale la más nueva**: la lámina del Comandante del Fuego Abisal (v02) sobre el boceto del
   Comandante Abisal (v01), y los dossiers (sin tocar el lecho) sobre los apoyos de la lámina del Maestro.

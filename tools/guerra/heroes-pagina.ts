@@ -3,7 +3,8 @@ import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { P, personFigure } from "../../src/adapters/three/interior/figure";
 import type { CubeFigure } from "../../src/adapters/three/interior/figure";
-import { POSES_GENTE, type PoseGente } from "../../src/adapters/three/guerra-modelos";
+import { POSES_AGUA, POSES_GENTE, type PoseAgua, type PoseGente } from "../../src/adapters/three/guerra-modelos";
+import { BUCEO } from "../../src/modules/sanctuary-one/domain/ropa";
 import { HUMANOS_HEROE, humanoHeroe } from "../../src/modules/macrocosmos/data/heroes";
 import { SANTUARIOS_GUERRA } from "../../src/modules/macrocosmos/data/santuarios-guerra";
 import { recoger, type Sopa } from "./ligeros-pagina";
@@ -14,11 +15,16 @@ import { recoger, type Sopa } from "./ligeros-pagina";
  * colours, in the four poses of the field's people. The poses share their corners, so only where each corner is changes.
  */
 const TRIANGULOS = 3000;
-const POSE: Readonly<Record<PoseGente, (f: CubeFigure) => void>> = {
+const POSE: Readonly<Record<PoseGente | PoseAgua, (f: CubeFigure) => void>> = {
   quieto: (f) => f.pose("stand"),
   paso1: (f) => f.walk(Math.PI / 2, 1),
   paso2: (f) => f.walk(-Math.PI / 2, 1),
   hechizo: (f) => f.poseAngles(P({ shoulderX: [-1.45, -1.45], shoulderZ: [0.1, -0.1], elbow: [-0.2, -0.2], hip: [-0.3, 0.25], knee: [0.3, 0.1] })),
+  // Under water, as the game's own people swim; two strokes, one with each arm ahead.
+  flota: (f) => f.swim(0.8, false),
+  nado1: (f) => f.swim(Math.PI + 0.5, true),
+  nado2: (f) => f.swim(0.5, true),
+  conjura: (f) => POSE.hechizo(f),
 };
 
 export const todos = (): readonly string[] => HUMANOS_HEROE.map((h) => h.id);
@@ -27,14 +33,18 @@ const FIGURA = "figura:";
 export const jefes = (): readonly { readonly id: string; readonly archivo: string }[] =>
   SANTUARIOS_GUERRA.flatMap((s) => s.jefes ?? []).map((j) => ({ id: `${FIGURA}${j.humano}`, archivo: `${j.modelo}-humano` }));
 
-async function persona(id: string): Promise<CubeFigure> {
+async function persona(id: string, agua = false): Promise<CubeFigure> {
   const h = id.startsWith(FIGURA) ? undefined : humanoHeroe(id)!;
   const f = personFigure(h ? (h.figura ?? h.nombre) : id.slice(FIGURA.length));
   await f.modeloListo;
+  if (agua) {
+    f.wear(BUCEO);
+    while (f.esperando) await new Promise((r) => setTimeout(r, 50));
+  }
   return f;
 }
 
-function posa(f: CubeFigure, p: PoseGente): void {
+function posa(f: CubeFigure, p: PoseGente | PoseAgua): void {
   POSE[p](f);
   for (let i = 0; i < 60; i++) f.update(0.1, 12);
   f.root.updateMatrixWorld(true);
@@ -47,13 +57,15 @@ const b64 = (buf: ArrayBuffer): string => {
   return btoa(bin);
 };
 
-export async function cuerpo(id: string): Promise<{ readonly glb: string; readonly antes: number; readonly despues: number }> {
+export async function cuerpo(id: string, agua = false): Promise<{ readonly glb: string; readonly antes: number; readonly despues: number }> {
   await MeshoptSimplifier.ready;
-  const f = await persona(id);
+  const f = await persona(id, agua);
+  // («quieto» tells how tall they are: guerra-modelos.ts `enPoses`)
+  const poses = agua ? (["quieto", ...POSES_AGUA] as const) : POSES_GENTE;
   const visibles: THREE.Mesh[] = [];
   f.root.traverseVisible((o) => void ((o as THREE.Mesh).isMesh && visibles.push(o as THREE.Mesh)));
   // The same triangles in the same order in every pose: a corner's place in one is its place in all.
-  const sopas = POSES_GENTE.map((p) => {
+  const sopas = poses.map((p) => {
     posa(f, p);
     const s: Sopa = { pos: [], col: [] };
     for (const m of visibles) recoger(m, new THREE.Matrix4(), s);
@@ -90,7 +102,7 @@ export async function cuerpo(id: string): Promise<{ readonly glb: string; readon
   const index = new THREE.Uint16BufferAttribute(indice, 1);
   const grupo = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true });
-  POSES_GENTE.forEach((p, n) => {
+  poses.forEach((p, n) => {
     const pp = new Float32Array(nuevo.size * 3);
     // To the half centimetre: what is seen from up there, and it packs better.
     for (const [j, k] of nuevo) for (let c = 0; c < 3; c++) pp[k * 3 + c] = Math.round(sopas[n]!.pos[primera[j]! + c]! * 256) / 256;

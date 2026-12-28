@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-28
+- **Guerras: bajo el agua se nada** (Berón): toda la gente, de cualquier santuario, nada con el traje de buceo, y ya nadie lleva burbuja: son solo para los edificios. En los puntos clave del fondo marino están sus propios comandantes mini, los del Fuego Abisal ([macrocosmos §7.7](docs/design/macrocosmos.md)).
 - **Guerras: Residencia, Ciencias y Convivencia del fondo marino, con sus láminas nuevas** (Berón): salas abiertas y amuebladas en torno al árbol de luz, y el anfiteatro con su espiral de burbujas. El Taller estrena edificio propio, la torre de la raya tejedora; el Centro de Ingeniería queda modelado para cuando la guerra lo tenga ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Abismo»).
 
 ## 2026-12-27

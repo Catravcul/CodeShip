@@ -43,12 +43,14 @@ def fichas():
     import lamina_sabana_libre as SL                     # (it brings the sheets' people: personas_lamina and the Sabana's)
     import lamina_nubes  # noqa: F401
     import lamina_mar  # noqa: F401
+    import lamina_oasis  # noqa: F401
     import lamina_wendigo_ella  # noqa: F401
     L = SL.L
     out = dict(pr.PERSONAS)
     out.update({k: v for k, v in L.CARAS.items() if k in out})          # (Josedrilo and Lale: their sheets' cards)
     out.update(wendigo=L.CARAS["wendigo"], wendigomujer=L.CARAS["wendigo-ella"],
-               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"], nubeshombre=L.CARAS["nubes-el"], nubesmujer=L.CARAS["nubes-ella"], marhombre=L.CARAS["mar-el"], marmujer=L.CARAS["mar-ella"])
+               sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"], nubeshombre=L.CARAS["nubes-el"], nubesmujer=L.CARAS["nubes-ella"], marhombre=L.CARAS["mar-el"], marmujer=L.CARAS["mar-ella"],
+               oasishombre=L.CARAS["oasis-el"], oasismujer=L.CARAS["oasis-ella"])
     return out
 
 

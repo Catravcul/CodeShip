@@ -91,6 +91,12 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   { id: "peso-abismo", nombre: "Peso del abismo", icono: "⚓", da: "La presión del fondo cae a su alrededor: gasta, y nadie anda deprisa ni golpea por un momento", donde: "propio", radioM: 14, enfriaS: 28, coste: { energia: 50 }, efecto: { fuerza: 0.9, frena: { s: 4, paso: 0.4 }, calla: 1 }, color: 0x2f7f8f, forma: "onda" },
   { id: "canto-dugongo", nombre: "Canto del dugongo", icono: "🎵", da: "Los suyos a su alrededor recobran un tercio de su energía", donde: "propio", radioM: 16, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.33 }, color: 0x7fffd0, forma: "onda" },
   { id: "caparazon-carey", nombre: "Caparazón de carey", icono: "🐢", da: "Los suyos a su alrededor sienten solo la mitad de cada golpe durante 7 s", donde: "propio", radioM: 15, enfriaS: 35, coste: { energia: 50 }, efecto: { abriga: { s: 7, siente: 0.5 } }, color: 0xd9a04a, forma: "onda" },
+  // The underground oasis's Wendigos: the water and the fire that made it together (ours).
+  { id: "vapor", nombre: "Vapor", icono: "♨️", da: "El agua y el fuego se juntan en una nube que se queda 6 s: quema, y dentro de ella nadie golpea", donde: "lugar", alcanceM: 28, radioM: 10, duraS: 6, cadaS: 1, enfriaS: 28, coste: { energia: 50 }, efecto: { fuerza: 0.25, calla: 1.2 }, color: 0xf3e4da, forma: "ventisca" },
+  { id: "arbol-agua", nombre: "Árbol de agua", icono: "🌊", da: "Brota donde está y gotea 6 s: los suyos que siguen a su alrededor recobran energía cada segundo", donde: "propio", radioM: 14, duraS: 6, cadaS: 1, enfriaS: 35, coste: { energia: 60 }, efecto: { cura: 0.06 }, color: 0x5fd8ff, forma: "onda" },
+  { id: "coraza-yacare", nombre: "Coraza de yacaré", icono: "🐊", da: "Se cubre de placas: siente solo un tercio de cada golpe y golpea algo más fuerte durante 8 s", donde: "propio", radioM: 0, enfriaS: 40, coste: { energia: 50 }, efecto: { abriga: { s: 8, siente: 0.35 }, furia: { s: 8, fuerza: 1.2 } }, color: 0x4fb0a8, forma: "onda" },
+  { id: "lirios-brasa", nombre: "Lirios de brasa", icono: "🌺", da: "Un jardín de lirios que arden 5 s: gasta cada segundo y frena a quien lo cruza", donde: "lugar", alcanceM: 26, radioM: 10, duraS: 5, cadaS: 1, enfriaS: 24, coste: { energia: 45 }, efecto: { fuerza: 0.45, frena: { s: 1.2, paso: 0.6 } }, color: 0xff5a4a, forma: "espinas" },
+  { id: "zarpazo-jaguar", nombre: "Zarpazo del jaguar", icono: "🐆", da: "Un jaguar de fuego cae sobre un sitio: gasta muchísimo a quien pilla y lo aturde un momento", donde: "lugar", alcanceM: 24, radioM: 5, enfriaS: 24, coste: { energia: 50 }, efecto: { fuerza: 2, calla: 1 }, color: 0xffa23a, forma: "esfera" },
   // The hero's, at its last level (ours): the four spheres in one.
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
 ];
@@ -112,6 +118,8 @@ export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
   "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas"],
   "wendigo-mar": ["esfera-agua", "red-perdida", "dentellada", "peso-abismo"],
   "wendigo-mar-ella": ["esfera-tierra", "red-perdida", "canto-dugongo", "caparazon-carey"],
+  "wendigo-oasis": ["esfera-agua", "vapor", "arbol-agua", "coraza-yacare"],
+  "wendigo-oasis-ella": ["esfera-fuego", "vapor", "lirios-brasa", "zarpazo-jaguar"],
 };
 
 /**
@@ -124,7 +132,7 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   reino: ["esfera-aire", "polen", "ventisca", "savia", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
   fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "cuatro-elementos"],
-  oasis: ["esfera-fuego", "savia", "temblor-raices", "corriente", "cuatro-elementos"],
+  oasis: ["esfera-fuego", "savia", "vapor", "temblor-raices", "cuatro-elementos"],
 };
 
 /**

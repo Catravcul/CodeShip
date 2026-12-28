@@ -73,6 +73,21 @@ const JEFE_MAR = {
 const DEL_MAR_EL = ["martillo", "pez-sierra", "manta", "vaquita"] as const;
 const DEL_MAR_ELLA = ["dugongo", "carey", "vaquita", "manta"] as const;
 
+/**
+ * The underground sanctuary's (Berón 2026-12-28: «del de fuego saldrá la mujer y del de agua el hombre», and «personas
+ * mestizas notorias, que representarían esta unión que enriquece»): two Brazilians, each with what the colossal they are
+ * born from wears, and beasts of the Amazon, the Pantanal and the Cerrado. Provisional and ours. The sanctuary has no open
+ * world yet: they are seen in the guardians' catalogue and in the wars.
+ */
+const JEFE_OASIS = {
+  escenario: "oasis",
+  alto: { humana: 1.92, liberada: 3.5 },
+  poses: { humana: "firme", liberada: "acechante" },
+  fuente: "Diseño nuestro, provisional (encargo de Berón, 2026-12-28)",
+} as const;
+const DEL_OASIS_EL = ["boto", "yacare", "tatu-canastra", "oso-hormiguero"] as const;
+const DEL_OASIS_ELLA = ["jaguar", "murcielago", "oso-hormiguero", "tatu-canastra"] as const;
+
 export const JEFES: readonly JefeFinal[] = [
   {
     id: "wendigo",
@@ -110,6 +125,8 @@ export const JEFES: readonly JefeFinal[] = [
   { ...JEFE_NUBES, id: "nubes-mujer", nombre: "La Wendigo de las Nubes", sexo: "mujer", espiritus: { humana: DE_ELLA, liberada: DE_ELLA }, figuras: { humana: "Nubes mujer" } },
   { ...JEFE_MAR, id: "mar-hombre", nombre: "El Wendigo del Fondo Marino", sexo: "hombre", espiritus: { humana: DEL_MAR_EL, liberada: DEL_MAR_EL }, figuras: { humana: "Mar hombre" } },
   { ...JEFE_MAR, id: "mar-mujer", nombre: "La Wendigo del Fondo Marino", sexo: "mujer", espiritus: { humana: DEL_MAR_ELLA, liberada: DEL_MAR_ELLA }, figuras: { humana: "Mar mujer" } },
+  { ...JEFE_OASIS, id: "oasis-hombre", nombre: "El Wendigo del Oasis Subterráneo", sexo: "hombre", luz: { borde: 0xb4ecff, dentro: 0x2a78c8 }, espiritus: { humana: DEL_OASIS_EL, liberada: DEL_OASIS_EL }, figuras: { humana: "Oasis hombre" } },
+  { ...JEFE_OASIS, id: "oasis-mujer", nombre: "La Wendigo del Oasis Subterráneo", sexo: "mujer", luz: { borde: 0xffc890, dentro: 0xc83c2a }, espiritus: { humana: DEL_OASIS_ELLA, liberada: DEL_OASIS_ELLA }, figuras: { humana: "Oasis mujer" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

@@ -164,7 +164,7 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
   { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", nucleo: true, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
   // The other colossal of the underground sanctuary (Berón 2026-12-28: «el santuario tendrá los dos colosales»), which no other has. What it gives is worth the water its brother of Water leaves of BIO-001's (santuarios-guerra.ts `colosal.rinde`; the test looks).
-  { id: "comandante-fuego", nombre: "Comandante del Fuego", papel: "defensa", nucleo: true, da: "El colosal del fuego: con el calor de la tierra da energía y se defiende solo", produce: { energia: 50 }, coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, sab: "BIO-001" },
+  { id: "comandante-fuego", nombre: "Comandante del Fuego", papel: "defensa", nucleo: true, da: "El colosal del fuego: con el calor de la tierra da energía, se defiende solo y de él nace la Wendigo (nivel 5)", produce: { energia: 50 }, coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, sab: "BIO-001" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;

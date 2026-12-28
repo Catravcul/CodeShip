@@ -265,7 +265,7 @@ def oclusion(objs, contra=None, largo=.10, rayos=28, fuerza=.75):
                 t += c
                 g = min((h[3] for h in (b.ray_cast(q, d_, largo) for b in bvh) if h[0] is not None), default=largo)
                 s += c * (g / largo) ** .6
-            luz[i] = s / t
+            luz[i] = s / t if t else 1                                 # (a point of no surface has no way out)
         a = o.data.color_attributes["Col"]
         c = np.empty(len(P) * 4, np.float32)
         a.data.foreach_get("color", c)

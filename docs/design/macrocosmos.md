@@ -131,6 +131,8 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | **La Wendigo de las Nubes** (reino) | 💧 Esfera de agua · ☁️ **Mar de nubes** · 🕊️ Danza de las grullas · 🪶 Manto de plumas |
 | **El Wendigo del Fondo Marino** (fondo) | 💧 Esfera de agua · 🕸️ **Red perdida** · 🦈 Dentellada · ⚓ Peso del abismo |
 | **La Wendigo del Fondo Marino** (fondo) | 🪨 Esfera de tierra · 🕸️ **Red perdida** · 🎵 Canto del dugongo · 🐢 Caparazón de carey |
+| **El Wendigo del Oasis Subterráneo** (oasis) | 💧 Esfera de agua · ♨️ **Vapor** · 🌊 Árbol de agua · 🐊 Coraza de yacaré |
+| **La Wendigo del Oasis Subterráneo** (oasis) | 🔥 Esfera de fuego · ♨️ **Vapor** · 🌺 Lirios de brasa · 🐆 Zarpazo del jaguar |
 | **Maestros hechiceros** (nivel 2, adeptos) | La esfera de su santuario (`SantuarioGuerra.esfera`): tierra en la Sabana, agua en el Polo |
 | **El héroe** (§7.3) | Uno más con cada nivel, del 2 al 6 |
 
@@ -477,13 +479,13 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
   tomado de su escena):
 
-  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) | El fondo de la fosa ([santuario2.md](santuario2.md)) |
-  | --- | --- | --- | --- | --- |
-  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales | La compuerta de la nave, abierta: pepinos de mar y anfípodos en su borde |
-  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas | El campo de xenofióforos: ofiuras y el pepino nadador |
-  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros | El pinar de pino azul: markhores | La carroña: peces caracol, anfípodos y un gusano de escamas |
-  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres | Las chimeneas: anfípodos gigantes y el pez cusk |
-  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales | Las lavas del volcán: pepinos de mar y el pez cusk |
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) | El fondo de la fosa ([santuario2.md](santuario2.md)) | El oasis (§7.9) |
+  | --- | --- | --- | --- | --- | --- |
+  | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales | La compuerta de la nave, abierta: pepinos de mar y anfípodos en su borde | El lago del oasis: proteos y gaovicas en el agua, gambas en la orilla |
+  | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas | El campo de xenofióforos: ofiuras y el pepino nadador | El bosque de hongos: escarabajos e isópodos |
+  | Claro | El arbolado de acacias: jirafas | La pedrera de las madrigueras: la familia de zorros | El pinar de pino azul: markhores | La carroña: peces caracol, anfípodos y un gusano de escamas | Las terrazas de travertino: anfípodos |
+  | Roca | El kopje: los leones a su pie | El ventisquero de la guarida: la osa con dos oseznos | El farallón: el leopardo de las nieves y los buitres | Las chimeneas: anfípodos gigantes y el pez cusk | La percha: los murciélagos vuelan a su alrededor |
+  | Claro | El llano abierto: avestruces y un guepardo | La playa de grava: morsas | El canchal: bharales y perdices nivales | Las lavas del volcán: pepinos de mar y el pez cusk | El jardín de cristal: isópodos y escarabajos |
 
   **En el mapa redondo, cada hábitat lleva una señal** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
@@ -672,6 +674,36 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   ese santuario, no su quimera (Berón 2026-12-28 05:01).
 - **Los modelos**: `tools/blender/quimeras.py`, de 11 000 a 15 000 triángulos y de 210 a 280 KB, con las cuatro poses de la gente
   (quieto, dos pasos y golpe). Miden 5 m y se dibujan al doble, como todos los animales. Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
+
+### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
+
+> «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra […] tendría una barrera que cruzar si le
+> toca con un aire o tierra o agua, y si sale a la superficie sus edificaciones flotarían, pues son de agarrarse a paredes y
+> techos y en el mar […] irían dentro de burbujas […] los puntos de construcción llevarán el conjunto de un mini de agua y uno
+> de fuego […] el catástrofe natural aquí será el terremoto».
+
+- **Un tercer medio** (`medio: "subterraneo"`; `SECO`, `SUMERGIDO` y `SUBTERRANEO` en `terreno.ts`): el aire, el mar y la
+  tierra por dentro. Donde se tocan dos distintos está la barrera, con las reglas de §7.7. Con el mar es la cortina de agua; con
+  el aire, una cortina de polvo y vapor que sube entre colmillos de roca, como la boca de una cueva (`DE_ROCA`, `colmillos` de
+  `mar-guerra.ts`). El centro del mapa sigue siendo aire libre, salvo que todos sean del mismo medio.
+- **Sus edificios se agarran a la roca** (`Partida.agarra`): en su tierra se dibuja la peña de cada uno (`<modelo>-roca`). En la
+  superficie no hay peña: flotan a 6 m sobre un banco de vapor (`flotaFueraM`). En el mar van en su burbuja de aire. Es solo cómo se
+  ven: ocupan el mismo suelo. Los del aire y la tierra se posan en el oasis sin nada; los del mar llevan su burbuja de agua.
+- **Dos colosales desde el principio** (`colosales`), detrás del edificio maestro: el del Agua y el del Fuego. Perder uno basta
+  para perder. Entre los dos dan lo que uno solo en los demás, a los precios de siempre: 30 de agua y 50 de energía base (*números
+  nuestros*, con prueba). Del del Agua nacen las insignias, los guardianes y el Wendigo; del del Fuego, la Wendigo.
+- **En sus puntos clave, una pareja de minis** que encajan (`colosal.pareja`): el árbol doble, la hélice y el átomo, y la medusa y
+  el loto se turnan. Traen mitad de agua y mitad de energía, como los Solares (*decisión nuestra*).
+- **El mapa**, desde las láminas de Berón: musgo dorado y turquesa sobre roca oscura, bosques de hongos gigantes violetas y
+  ámbar, terrazas de travertino con agua, estalagmitas, cristales y tallos de luz. Todo toma una penumbra con charcos de luz que se
+  mueven (canal verde de la máscara de `guerra-niebla.ts`).
+- **Su fauna es real**, de las cuevas de Vjetrenica y Popovo polje, en Herzegovina (`morfologia/oasis.ts`, con fuentes): proteo,
+  gaovica, gamba, anfípodo, isópodo, escarabajo y murciélago de herradura. Miden milímetros o centímetros: se dibujan y juegan
+  como si midieran de 0,8 a 2,2 m (`comoM`, licencia). Los hongos gigantes, ficción de las láminas.
+- **Su gente**: esfera de fuego; maestros del proteo, el murciélago y el escarabajo (*propuesta nuestra*); el dragón de la lámina de
+  Berón y el terremoto ([catastrofe-guardian.md](catastrofe-guardian.md)); sus Wendigos, en [jefes-finales.md](jefes-finales.md). El
+  Taller, la Gestión hídrica y el Hospital, sin lámina, son bóvedas de costillas de marfil y piel violeta hechas por código (`nido`).
+- **Falta**: su mundo abierto (otro hilo). Mientras, el santuario está en `SOLO_GUERRA` (`levels/data/escenarios.ts`).
 
 ## 8. Lo que queda
 

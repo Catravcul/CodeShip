@@ -403,7 +403,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       nombre: "Comandante del Agua del oasis",
       icono: "💧",
       agua: 30,
-      da: "El colosal del agua: con el del Fuego creó el oasis. Da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      da: "El colosal del agua: con el del Fuego creó el oasis. Da agua, se defiende solo y de él nacen las insignias (nivel 3), los dos guardianes (nivel 4) y el Wendigo (nivel 5)",
       simbiosis: { nombre: "Simbiosis con el Comandante del Agua", hace: "Entra en su manantial y coopera con el colosal" },
       // Berón 2026-12-28: «los puntos de construcción llevarán el conjunto de un mini de agua y uno de fuego». What they
       // bring, split like the Solar's and at the same prices: half BIO-001's water, the other half in energy. Ours; the test looks.
@@ -457,6 +457,11 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     // Berón 2026-12-28: «la criatura es el dragón del santuario subterráneo».
     guardian: { nombre: "El dragón del oasis", modelo: "dragon-oasis" },
     catastrofe: catastrofeDe("oasis"),
+    // Provisional and ours, but for whose child each one is (Berón 2026-12-28: «del de fuego saldrá la mujer y del de agua el hombre»): docs/design/jefes-finales.md.
+    jefes: [
+      { nombre: "El Wendigo del Oasis Subterráneo", modelo: "wendigo-oasis", humano: "Oasis hombre", casa: "comandante" },
+      { nombre: "La Wendigo del Oasis Subterráneo", modelo: "wendigo-oasis-ella", humano: "Oasis mujer", casa: "comandante-fuego" },
+    ],
   },
 ];
 

@@ -532,10 +532,164 @@ def manta():
     return U(.02, U(.04, E.resta(.02, disco, boca), cuerno), cola, dorso), [ojo(.268, -.400, .070, .026)], lineas, 1.05
 
 
+def boto():
+    """The boto: a long beak full of teeth, a forehead like a melon, a neck that turns, broad paddles and hardly a fin."""
+    cuerpo = pez([(0, -.40, .10), (0, -.12, .08), (0, .28, .05), (0, .72, .05), (.02, 1.12, .10), (.05, 1.42, .18)], [.135, .20, .255, .20, .10, .040], [.145, .205, .265, .22, .13, .055])
+    cab = U(.05, EL((0, -.50, .14), (.150, .19, .150)), EL((0, -.60, .215), (.105, .115, .095)))
+    pico = U(.004, B([(0, -.62, .100), (0, -.86, .070), (0, -1.10, .060), (0, -1.22, .066)], [.070, .040, .032, .024], [.030, .021, .018, .014], (0, 0, 1), 60),
+             B([(0, -.60, .040), (0, -.86, .018), (0, -1.08, .010), (0, -1.18, .014)], [.066, .038, .030, .020], [.026, .018, .016, .012], (0, 0, 1), 60))
+    lomo = B([(0, .30, .26), (0, .56, .325), (0, .84, .24)], [.06, .13, .03], [.030, .024, .016], (1, 0, 0), 44)
+    pecho = ESP(B([(.17, -.10, -.06), (.36, .02, -.20), (.50, .22, -.34)], [.120, .125, .030], [.028, .020, .009], (0, 0, 1), 44))
+    cola = ESP(B([(.04, 1.38, .18), (.22, 1.52, .22), (.46, 1.74, .26)], [.110, .100, .014], [.030, .020, .007], (0, 0, 1), 44))
+
+    def lineas(P):
+        x, y, z = P.T
+        boca = .9 * ss(.022, .006, np.abs(z - (.058 + .10 * np.maximum(0, y + .75)))) * (y < -.50) * (np.abs(x) > .012)
+        cuello = .55 * np.clip(-.45 + np.cos((y + .30) * 72), 0, 1) * ss(-.42, -.36, y) * ss(-.10, -.18, y)
+        rayos = .5 * np.clip(-.3 + np.cos(np.arctan2(np.abs(x) - .10, .45 - y) * 30), 0, 1) * (np.abs(x) > .24) * (y < .3)
+        return np.max([boca, cuello, rayos], 0)
+    return U(.025, U(.06, cuerpo, cab), pico, lomo, pecho, cola), [ojo(.132, -.585, .155, .020)], lineas, .95
+
+
+def yacare():
+    """The yacare caiman: a broad flat snout with its teeth showing, two rows of keeled plates down to the tail."""
+    cab = U(.03, B([(0, -.30, .10), (0, -.48, .12), (0, -.72, .085), (0, -.94, .065), (0, -1.05, .062)], [.150, .155, .110, .092, .055], [.100, .090, .052, .044, .034], (0, 0, 1), 70),
+            ESP(EL((.082, -.520, .205), (.046, .070, .042))), ESP(EL((.030, -1.015, .108), (.026, .030, .020))))
+    quijada = B([(0, -.36, .015), (0, -.56, .000), (0, -.80, .005), (0, -1.00, .015)], [.140, .130, .092, .050], [.040, .034, .028, .020], (0, 0, 1), 60)
+    dientes = ESP(U(.003, *[EL((x, y, .040), (.010, .010, .030)) for x, y in ((.128, -.62), (.115, -.70), (.106, -.78), (.100, -.86), (.092, -.94), (.070, -1.01))]))
+    cuerpo = U(.05, B([(0, -.36, .08), (0, -.10, .05), (0, .30, .03), (0, .72, .03), (0, 1.02, .04)], [.150, .215, .285, .255, .150], [.110, .150, .185, .170, .125], (0, 0, 1)),
+               B([(0, .96, .04), (0, 1.40, .02), (.10, 1.85, .0), (.30, 2.25, -.02), (.56, 2.52, -.02)], [.140, .092, .058, .034, .010], [.125, .100, .080, .058, .020], (0, 0, 1), 110))
+    patas = [ESP(U(.02, B([(.18, y, .0), (.38, y + a, -.02), (.44, y + a * .4, -.20)], [.085, .062, .042]), *(B([(.44, y + a * .4, -.21), (.47 + .05 * q, y + a * .4 - .15 + .02 * q * q, -.245)], [.026, .012]) for q in (-1, 0, 1)))) for y, a in ((.0, .10), (.84, -.12))]
+    C, _ = E.curva([(0, -.22, .17), (0, .30, .20), (0, .72, .19), (0, 1.05, .155), (0, 1.40, .11), (.10, 1.85, .075), (.30, 2.25, .035)], 26)
+    quillas = [EL(c + (s * (.085 if i < 16 else .02), 0, .012), (.016, .052, .050 if i > 15 else .036)) for i, c in enumerate(C) for s in ((-1, 1) if i < 16 else (1,))]
+
+    def lineas(P):
+        x, y, z = P.T
+        placas = .75 * np.clip(-.15 + np.maximum(np.cos(x * 62), 0) * np.maximum(np.cos(y * 62), 0) * 1.6 - .25, 0, 1) * (y > -.30) * (z > -.02)
+        boca = .9 * ss(.016, .005, np.abs(z - .034)) * (y < -.42)
+        anillos = .55 * np.clip(-.45 + np.cos(y * 40), 0, 1) * (y > 1.05)
+        return np.max([placas, boca, anillos], 0)
+    return U(.012, U(.03, U(.04, cab, cuerpo), quijada), *patas, U(.006, *quillas), dientes), [ojo(.108, -.545, .222, .026)], lineas, .86
+
+
+def tatu_canastra():
+    """The giant armadillo: a low shell in bands, a long bare snout and the great digging claw on each hand."""
+    concha = B([(0, -.22, .06), (0, .02, .10), (0, .40, .13), (0, .78, .10), (0, 1.04, -.04)], [.200, .330, .400, .350, .150], [.190, .300, .345, .310, .150], (0, 0, 1))
+    escudo = E.resta(.01, EL((0, .40, .10), (.435, .74, .385)), EL((0, .42, -.36), (.70, 1.1, .33)))
+    cab = U(.04, EL((0, -.42, .10), (.120, .150, .115)), B([(0, -.46, .10), (0, -.64, .05), (0, -.80, .0)], [.098, .066, .044], [.090, .058, .038], (0, -.3, 1), 50), EL((0, -.810, -.004), (.044, .024, .036)))
+    placa = EL((0, -.40, .165), (.110, .155, .070), E.eje((0, -.25, 1), (1, 0, 0)))
+    oreja = ESP(B([(.080, -.335, .185), (.125, -.305, .265), (.140, -.290, .325)], [.034, .044, .010], [.014, .012, .005], (0, -1, .2), 30))
+    mano = []
+    for s, a in ((1, -.10), (-1, .06)):
+        x, y = .27 * s, -.06 + a
+        mano += [B([(x * .8, .05, -.08), (x, y, -.26), (x, y - .06, -.42)], [.095, .080, .070]), *(B([(x + q * .045, y - .09, -.43), (x + q * .058, y - .17 - g * .5, -.42), (x + q * .060, y - .20 - g, -.52)], [.026 + g * .10, .022 + g * .09, .003]) for q, g in ((-1, .02), (0, .15), (1, .06)))]
+    pies = [ESP(pata(.22, .80, -.10, .42, .095, .085, (-.02, .0), 1))]
+    cola = B([(0, 1.02, -.04), (0, 1.30, -.20), (.03, 1.62, -.32), (.10, 1.95, -.33)], [.105, .072, .045, .010])
+
+    def lineas(P):
+        x, y, z = P.T
+        arriba = np.linalg.norm(P * (1 / .40, 1 / .72, 1 / .36) - (0, .40 / .72, .10 / .36), axis=1) > .93
+        bandas = .95 * ss(.26, .12, np.abs(y / .135 - np.round(y / .135))) * (y > -.22) * (y < 1.0) * (z > -.12)
+        mosaico = .40 * np.clip(-.3 + np.cos(np.arctan2(x, z - .02) * 15), 0, 1) * (y > -.22) * (y < 1.0) * (z > -.12)
+        cabeza = .6 * np.clip(-.25 + np.cos(x * 95) * np.cos(y * 95), 0, 1) * (y < -.27) * (z > .15)
+        rabo = .55 * np.clip(-.3 + np.cos(y * 85), 0, 1) * (y > 1.06)
+        return np.max([bandas * arriba, mosaico * arriba, cabeza, rabo], 0)
+    return U(.012, U(.03, concha, cab, *mano, *pies, cola), escudo, placa, oreja), [ojo(.098, -.505, .105, .018)], lineas, 1.0
+
+
+def oso_hormiguero():
+    """The giant anteater: a head that is all snout, walking on its knuckles, and a tail like a banner of long hair."""
+    cab = U(.04, B([(0, -.30, .20), (0, -.52, .18), (0, -.80, .08), (0, -1.08, -.08), (0, -1.28, -.24)], [.120, .098, .064, .042, .028], [.130, .105, .066, .042, .028], (0, -.5, 1), 90), EL((0, -1.285, -.245), (.032, .024, .028)))
+    lengua = B([(0, -1.29, -.255), (.02, -1.38, -.36), (.05, -1.40, -.50)], [.011, .010, .006])
+    oreja = ESP(EL((.112, -.335, .285), (.040, .022, .044)))
+    cuerpo = U(.07, B([(0, -.32, .19), (0, -.06, .13), (0, .32, .09), (0, .70, .05), (0, .96, -.03)], [.125, .205, .230, .215, .120], [.165, .285, .285, .260, .150], (0, 0, 1)),
+               B([(0, -.10, .36), (0, .30, .40), (0, .74, .32)], [.012, .040, .012], [.030, .070, .030], (0, 0, 1)))
+    ant = []
+    for s, a in ((1, -.16), (-1, .10)):
+        x = .15 * s
+        ant += [B([(x * .8, .0, .0), (x, .02 + a * .4, -.32), (x * 1.05, a, -.62), (x, a - .02, -.80)], [.105, .092, .082, .070]), EL((x, a - .02, -.83), (.075, .090, .050)), *(B([(x + q * .04, a - .04, -.84), (x * .75 + q * .035, a + .06, -.86), (x * .45 + q * .03, a + .12, -.85)], [.020, .016, .003]) for q in (0, 1))]
+    pos = [ESP(pata(.15, .78, -.04, .80, .100, .078, (-.04, .06), 1))]
+    r = np.random.default_rng(9)
+    eje = [(0, .94, .0), (0, 1.25, .10), (0, 1.70, .10), (0, 2.12, -.06)]
+    T = E.curva(eje, 40)[0]
+    pelo = []
+    for i in range(110):                                                 # the banner: long locks that hang from the tail's bone
+        q = r.random()
+        b = T[int(q * 38)]
+        s = r.uniform(-1, 1)
+        largo = r.uniform(.42, .72) * (1 - .45 * q)
+        pelo.append(B([b, b + (s * .08, .14, -largo * .45), b + (s * .11, .26 + .10 * q, -largo)], [.040, .036, .006], [.024, .020, .005], (1, 0, 0), 14))
+    cola = U(.02, B(eje, [.090, .085, .070, .020], [.110, .115, .095, .030]), *pelo)
+
+    def lineas(P):
+        x, y, z = P.T
+        # the white-edged black band, from the throat up over the shoulder
+        t = z - (.06 + .62 * (y + .20))
+        banda = np.maximum(ss(.030, .010, np.abs(t)), ss(.030, .010, np.abs(t + .15 * ss(.62, -.1, y)))) * (y > -.30) * (y < .46) * (np.abs(x) > .05) * (z > -.18)
+        return np.maximum(.95 * banda, pelaje(P, 24, .5) * (y > -.1))
+    return U(.012, U(.03, U(.05, cab, cuerpo), *ant, *pos, cola), oreja, lengua), [ojo(.082, -.560, .200, .018)], lineas, .92
+
+
+def jaguar():
+    """The jaguar: stout, big-headed, its rosettes with a spot within."""
+    a, o, c = felino(1.08, 0, 1.12, 1.18, .34, 0)
+
+    def lineas(P):
+        r = np.random.default_rng(12)
+        buenos = []
+        for q in P[r.permutation(len(P))]:                               # on the skin, spread evenly: no two rosettes on one another
+            if all(np.linalg.norm(q - b) > .150 for b in buenos):
+                buenos.append(q)
+        d, _ = cKDTree(np.array(buenos)).query(P)
+        roseta = np.maximum(ss(.026, .012, np.abs(d - .060)), .8 * ss(.026, .012, d))
+        chica = np.clip(-.35 + 1.3 * np.cos(P[:, 0] * 75) * np.cos(P[:, 1] * 75) * np.cos(P[:, 2] * 75), 0, 1)
+        cuerpo = ss(-.34, -.22, P[:, 1]) * ss(-.42, -.30, P[:, 2])
+        return .9 * (roseta * cuerpo + chica * (1 - cuerpo) * (P[:, 1] > -.80))
+    return a, o, lineas, 1.0
+
+
+def murcielago():
+    """Dekeyser's nectar bat: a long snout with its leaf, its tongue out, and its wings open, skin over long fingers."""
+    cab = U(.03, EL((0, -.40, .22), (.130, .150, .125)), B([(0, -.46, .20), (0, -.62, .165), (0, -.74, .145)], [.085, .056, .036], [.080, .050, .034], (0, -.2, 1), 40))
+    hoja = B([(0, -.735, .165), (0, -.755, .230), (0, -.745, .300)], [.032, .030, .004], [.010, .009, .004], (0, -1, 0), 24)
+    lengua = B([(0, -.74, .125), (0, -.90, .075), (.01, -1.04, .085)], [.016, .013, .009])
+    oreja = ESP(E.resta(.01, B([(.070, -.330, .300), (.125, -.320, .410), (.150, -.320, .500)], [.052, .058, .010], [.028, .026, .008], (0, -1, 0), 40), EL((.115, -.355, .390), (.032, .024, .062))))
+    cuerpo = B([(0, -.34, .18), (0, -.14, .10), (0, .16, .0), (0, .44, -.12)], [.115, .185, .165, .060], [.115, .180, .155, .060], (0, 0, 1))
+    HOM, COD, MUN = np.array((.13, -.14, .15)), np.array((.52, .12, .30)), np.array((.86, -.30, .46))
+    dedos = [np.array(q) for q in ((1.62, -.10, .52), (1.52, .42, .34), (1.12, .74, .18), (.62, .70, .06))]
+    hueso = [B([HOM, COD, MUN], [.040, .030, .026], None, (0, 0, 1), 40)] + [B([MUN, (MUN + d) / 2 + (0, 0, .07), d], [.021, .015, .007], None, (0, 0, 1), 30) for d in dedos]
+    pulgar = B([MUN, MUN + (-.02, -.08, .05), MUN + (-.05, -.12, .02)], [.018, .013, .004], None, (0, 0, 1), 12)
+    # the skin: strips from finger to finger, scalloped at the edge
+    piel = []
+    borde = [*dedos, np.array((.10, .42, -.08))]
+    raices = [MUN, MUN, MUN, MUN, HOM]
+    for (a, ra), (b, rb) in zip(zip(borde, raices), zip(borde[1:], raices[1:])):
+        n = np.cross(a - ra, b - rb if ra is rb else rb - ra)            # each panel lies in its own plane
+        n = n * np.sign(n[2]) / np.linalg.norm(n)
+        for t in np.linspace(.0, 1, 10):
+            p0, p1 = ra + (rb - ra) * t, a + (b - a) * t
+            m = 1 - .16 * math.sin(math.pi * t)
+            p1 = p0 + (p1 - p0) * m
+            piel.append(B([p0, (p0 + p1) / 2 + (0, 0, .05), p1], [.050, .062, .055], [.011, .011, .010], n, 26))
+    piel.append(B([HOM, COD + (-.06, .02, -.02), MUN], [.09, .10, .03], [.011, .010, .008], (0, 0, 1), 30))
+    patas = ESP(B([(.05, .38, -.10), (.11, .52, -.15), (.12, .64, -.22)], [.030, .020, .014]))
+
+    def lineas(P):
+        ax = np.abs(P * (1, 0, 0)) + P * (0, 1, 1)
+        d = np.full(len(P), 9.0)
+        for a, b in [(HOM, COD), (COD, MUN)] + [(MUN, q) for q in dedos]:
+            t = np.clip(((ax - a)[:, :2] @ (b - a)[:2]) / ((b - a)[:2] @ (b - a)[:2]), 0, 1)
+            d = np.minimum(d, np.linalg.norm((ax - a)[:, :2] - t[:, None] * (b - a)[:2], axis=1))
+        ala = ss(.18, .26, ax[:, 0])
+        return np.maximum(.95 * ss(.034, .014, d) * ala, pelaje(P, 30, .5) * (1 - ala))
+    return U(.012, U(.03, cab, cuerpo), hoja, lengua, oreja, patas, ESP(U(.010, *piel, *hueso, pulgar))), [ojo(.098, -.500, .255, .020)], lineas, .80
+
+
 ANIMALES = {"elefante": elefante, "jirafa": jirafa, "leon": leon, "rinoceronte": rinoceronte, "guepardo": guepardo, "chacal": chacal,
             "oso-polar": oso_polar, "reno": reno, "lobo": lobo, "cuervo": cuervo, "ballena": ballena, "pinguino": pinguino, "foca": foca_gris, "morsa": morsa,
             "chiru": chiru, "almizclero": almizclero, "leopardo-nieves": leopardo_nieves, "yak": yak, "grulla": grulla, "quebrantahuesos": quebrantahuesos,
-            "martillo": martillo, "pez-sierra": pez_sierra, "vaquita": vaquita, "carey": carey, "dugongo": dugongo, "manta": manta}
+            "martillo": martillo, "pez-sierra": pez_sierra, "vaquita": vaquita, "carey": carey, "dugongo": dugongo, "manta": manta,
+            "boto": boto, "yacare": yacare, "tatu-canastra": tatu_canastra, "oso-hormiguero": oso_hormiguero, "jaguar": jaguar, "murcielago": murcielago}
 
 
 def a_lo_largo(P, F, cabeza):

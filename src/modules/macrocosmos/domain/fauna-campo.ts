@@ -151,10 +151,10 @@ export class FaunaCampo {
     return this.llegadas.get(h);
   }
 
-  /** Where one of a group can stand: those of a pool, in it; the others, on open ground and in the woods, on their side of the water's barrier. */
+  /** Where one of a group can stand: those of a pool, in it; the others, on open ground and in the woods, on their side of the barrier. */
   pisa(m: Manada, x: number, z: number): boolean {
     const tipo = this.t.tipo(x, z);
-    if (this.t.bajoAgua(x, z) !== this.t.bajoAgua(m.casa.x, m.casa.z)) return false;
+    if (this.t.bajo(x, z) !== this.t.bajo(m.casa.x, m.casa.z)) return false;
     return m.donde === "agua" ? tipo === AGUA : tipo === LIBRE || tipo === BOSQUE;
   }
 

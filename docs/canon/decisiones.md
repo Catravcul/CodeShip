@@ -230,3 +230,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   lo mismo que los del Agua.
 - **Corregido por Berón el 2026-12-28**: «las unidades son hechizeros y no requieren burbujas»; dentro del agua nadan, con el
   uniforme de agua, y los comandantes mini bajo el mar son los del santuario, los de fuego. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.7.
+
+## 2026-12-28 04:53 — los comandantes colosales ya están y perderlos acaba la partida
+
+> «los comandantes-colosales no se crean, deben ser como el segundo núcleo del santuario, ya es preexistente igual que el
+> edificio maestro y perderlo es fin del juego, de ese modo puedes precolocarlo en un buen lugar para que no desentone
+> con los demás que se vayan colocando».
+
+- En las guerras, **el comandante colosal no se construye**: está desde el principio, como el edificio maestro, en todos
+  los santuarios y también para el rival. **Perderlo acaba la partida** para su bando.
+- *Lecturas nuestras:* su sitio es el fondo de la base, detrás del edificio maestro; sus insignias y guardianes siguen
+  pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
+  puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.

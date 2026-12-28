@@ -65,4 +65,10 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     insignias: insignias("isla"),
     faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
   },
+  {
+    // The underground one: in the wars; its open world, being made (escenarios.ts `SOLO_GUERRA`).
+    escenario: "oasis", santuario: 4, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
+    insignias: insignias("oasis"),
+    faltaConocida: [FALTA.guardian, FALTA.catastrofe, ...SIN_JEFES, "lista de especies de su fauna"],
+  },
 ];

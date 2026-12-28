@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASE_CATASTROFE, CAMBIO, DEFENSA_CATASTROFE, FORMA } from "../data/catastrofe";
+import { BASE_CATASTROFE, CAMBIO, DEFENSA_CATASTROFE, FORMA, extravioDe } from "../data/catastrofe";
 import { nivel as nivelDe } from "../data/ejercito";
 import { PARTIDA } from "../data/partida";
 import { CATASTROFE } from "../data/santuarios-guerra";
@@ -13,7 +13,7 @@ function conTormenta(): { readonly p: Partida; readonly c: UnidadGuerra; readonl
   Object.assign(b.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
   b.grado = 3;
   p.trampa(b, "prisa", true);
-  for (const e of ["residencias", "comandante"]) expect(p.construir(b, e)).toEqual({ ok: true });
+  expect(p.construir(b, "residencias")).toEqual({ ok: true });
   p.avanza(20);
   for (const u of p.unidades) if (u.bando === 0) u.descansa = 9999;
   expect(p.reclutar(b, 4, "guerrero", CATASTROFE)).toEqual({ ok: true });
@@ -109,7 +109,8 @@ describe("la catástrofe natural en la partida", () => {
     const x = b.x + BASE_CATASTROFE.radioM;
     Object.assign(c, { x, z: b.z, forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
     pon(otros, x, b.z, [12.6]);
-    p.avanza(0.5);
+    // (one step: before the one outside comes nearer to strike)
+    p.avanza(PARTIDA.pasoS);
     expect(p.formaQueConviene(c)).toBe("catastrofe");
     p.cambiarForma(b, c.id);
     p.avanza(CAMBIO.duraS + 2);
@@ -168,6 +169,9 @@ describe("la catástrofe natural en la partida", () => {
       const { p, c, otros } = conTormenta();
       // (The Amazon has no war of its own yet: only its fog.)
       Object.assign(p.bandos[0]!, { santuario });
+      // (from the moment its way starts to turn: when that is depends on who walks, `rumboPerdido`)
+      const e = extravioDe("selva")!;
+      p.avanza((e.claroS - ((p.tiempo + otros[0]!.id * 2.39996) % e.vueltaS) + e.vueltaS) % e.vueltaS);
       const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
       Object.assign(c, { x, z, forma: "catastrofe", proximo: 1e9, orden: { tipo: "quieto" } });
       const u = otros[0]!;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
-import { COMANDANTE } from "../data/mapa";
-import { PARTIDA, REPETIBLES } from "../data/partida";
-import { SANTUARIOS_GUERRA, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
+import { COMANDANTE, MAPA } from "../data/mapa";
+import { ANILLOS, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
-import { PRIMER_SOLAR_PUNTO, Partida, manosDe, radioDe, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
+import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
 
@@ -19,13 +19,120 @@ describe("una partida de la guerra amistosa", () => {
   it("cada bando empieza con su edificio principal, sus primeros edificios y su gente, y nada se pisa", () => {
     for (const n of [2, 3, 8]) {
       const p = new Partida({ bandos: Array.from({ length: n }, () => ({ nombre: "", santuario: "sabana", ia: true })), conJefes: false });
-      expect(p.edificios).toHaveLength(n * PARTIDA.inicio.edificios.length);
+      // Its first buildings and its colossal commander, which nobody builds.
+      expect(p.edificios).toHaveLength(n * (PARTIDA.inicio.edificios.length + 1));
       const sitios = basesDe(n).flatMap((b) => [{ ...b, r: 17 }, ...solaresDe(b).map((s) => ({ ...s, r: 11 }))]);
       for (const [i, a] of sitios.entries()) {
         expect(Math.hypot(a.x, a.z) + a.r).toBeLessThan(p.radio);
         for (const c of sitios.slice(i + 1)) expect(Math.hypot(a.x - c.x, a.z - c.z), `${n}`).toBeGreaterThan(a.r + c.r + 2);
       }
     }
+  });
+  it("el comandante colosal ya está al empezar, detrás del edificio maestro, y nadie lo construye (Berón 2026-12-28 04:53)", () => {
+    for (const s of SANTUARIOS_GUERRA) {
+      const p = new Partida({ bandos: [0, 1, 2].map(() => ({ nombre: "", santuario: s.escenario, ia: true })), conJefes: false });
+      for (const b of p.bandos) {
+        const suyos = p.edificios.filter((e) => e.bando === b.id);
+        const colosales = suyos.filter((e) => edificio(e.tipo)!.nucleo);
+        expect(colosales.map((e) => e.tipo), s.escenario).toEqual(colosalesDe(s.escenario));
+        for (const c of colosales) {
+          expect(c.obra).toBe(1);
+          expect(c.solidez).toBe(solidezDe(c));
+          // Behind the main building, seen from the middle of the field, and inside its base's open ground.
+          expect(Math.hypot(c.x, c.z)).toBeGreaterThan(Math.hypot(b.x, b.z) + 30);
+          expect(Math.hypot(c.x - b.x, c.z - b.z) + radioDe(c.tipo)).toBeLessThanOrEqual(MAPA.claroBaseM);
+          expect(p.terreno.libre(c.x, c.z)).toBe(true);
+          // Nothing of its own treads on it, and nobody builds on its plot.
+          for (const o of suyos) if (o !== c) expect(Math.hypot(o.x - c.x, o.z - c.z), o.tipo).toBeGreaterThan(radioDe(o.tipo) + radioDe(c.tipo) + 2);
+          for (const i of p.libres(b)) expect(Math.hypot(p.solar(b, i).x - c.x, p.solar(b, i).z - c.z)).toBeGreaterThan(radioDe(c.tipo) + radioDe("residencias") + 2);
+          expect(p.libres(b)).not.toContain(c.solar);
+        }
+        // Rich and at the top tier: still nobody builds one.
+        Object.assign(b.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
+        b.grado = 3;
+        for (const t of colosalesDe(s.escenario)) {
+          expect(p.puedeConstruir(b, t)).toEqual({ ok: false, motivo: "existe" });
+          expect(p.construir(b, t)).toEqual({ ok: false, motivo: "existe" });
+          expect(OBRAS).not.toContain(t);
+        }
+      }
+    }
+    expect(OBRAS).not.toContain("principal");
+    expect(OBRAS).toContain("residencias");
+  });
+  it("donde hay más de un colosal, cada uno tiene su solar detrás del edificio maestro, a un lado y a otro", () => {
+    const b = basesDe(2)[0]!;
+    const detras = Math.atan2(b.z, b.x);
+    const giro = (i: number) => {
+      const s = solaresDe(b)[i]!;
+      return Math.atan2(Math.sin(Math.atan2(s.z - b.z, s.x - b.x) - detras), Math.cos(Math.atan2(s.z - b.z, s.x - b.x) - detras));
+    };
+    const [uno] = solaresColosales(1);
+    expect(solaresColosales(1)).toHaveLength(1);
+    expect(giro(uno!)).toBeCloseTo(0);
+    const dos = solaresColosales(2);
+    expect(new Set(dos).size).toBe(2);
+    expect(giro(dos[0]!) + giro(dos[1]!)).toBeCloseTo(0);
+    expect(Math.abs(giro(dos[0]!))).toBeLessThan(1);
+    const tres = solaresColosales(3);
+    expect(new Set(tres).size).toBe(3);
+    expect(tres).toContain(uno);
+    // Each on the outer ring, with room for its size between them.
+    for (const k of [1, 2, 3]) for (const i of solaresColosales(k)) expect(Math.hypot(solaresDe(b)[i]!.x - b.x, solaresDe(b)[i]!.z - b.z)).toBeCloseTo(ANILLOS.at(-1)![1]);
+    const [p, q] = dos.map((i) => solaresDe(b)[i]!);
+    expect(Math.hypot(p!.x - q!.x, p!.z - q!.z)).toBeGreaterThan(radioDe("comandante") * 2 + 2);
+  });
+  it("perder el comandante colosal acaba la partida, igual que perder el edificio maestro", () => {
+    for (const tipo of ["comandante", "principal"]) {
+      const p = dos();
+      for (const u of suya(p, 1)) u.descansa = 9999;
+      const e = p.edificios.find((x) => x.bando === 1 && x.tipo === tipo)!;
+      e.solidez = 1;
+      e.proximo = Infinity;
+      const us = suya(p, 0).filter((u) => u.profesion === "guerrero");
+      for (const u of us) Object.assign(u, { x: e.x, z: e.z - radioDe(tipo) - 2 });
+      p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: e.id });
+      p.sucesos = [];
+      p.avanza(3);
+      expect(p.bandos[1]!.fuera, tipo).toBe(true);
+      expect(p.ganador, tipo).toBe(0);
+      expect(suya(p, 1)).toHaveLength(0);
+      expect(p.sucesos.filter((s) => s.tipo === "fuera")).toEqual([{ tipo: "fuera", bando: 1, por: tipo }]);
+      // The other one still stands: what is lost is the match.
+      expect(p.edificios.some((x) => x.bando === 1 && x.tipo === (tipo === "comandante" ? "principal" : "comandante"))).toBe(true);
+    }
+  });
+  it("un jefe final nace del edificio que diga su santuario (de su colosal, donde hay dos); si no dice nada, del edificio maestro", () => {
+    const jefes = santuarioGuerra("sabana")!.jefes as unknown as { casa?: string }[];
+    try {
+      jefes[1]!.casa = "comandante";
+      const p = dos([false, false], true);
+      const b = p.bandos[0]!;
+      rica(p);
+      b.grado = 3;
+      b.investigadas.push("grimorio");
+      expect([p.casa(b, 5, "guerrero", 0), p.casa(b, 5, "guerrero", 1), p.casa(b, 5, "guerrero"), p.casa(b, 3, "guerrero", 1)]).toEqual(["principal", "comandante", "principal", "comandante"]);
+      for (const j of [0, 1]) expect(p.reclutar(b, 5, "guerrero", j)).toEqual({ ok: true });
+      // Each in its own building's line: both at once.
+      p.avanza(PARTIDA.reclutaS[5]! + 1);
+      const [el, ella] = [0, 1].map((j) => suya(p).find((u) => u.nivel === 5 && u.jefe === j)!);
+      const [casa, arbol] = ["principal", "comandante"].map((t) => p.edificios.find((e) => e.bando === 0 && e.tipo === t)!);
+      expect(Math.hypot(el!.x - casa!.x, el!.z - casa!.z)).toBeLessThan(radioDe("principal") + 6);
+      expect(Math.hypot(ella!.x - arbol!.x, ella!.z - arbol!.z)).toBeLessThan(radioDe("comandante") + 6);
+    } finally {
+      delete jefes[1]!.casa;
+    }
+  });
+  it("el colosal está, pero sus insignias y sus guardianes nacen cuando el santuario llega a su grado", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    expect(p.puedeUnirse(b, 3)).toEqual({ ok: false, motivo: "grado" });
+    expect(p.puedeUnirse(b, 4)).toEqual({ ok: false, motivo: "grado" });
+    b.grado = 3;
+    expect(p.puedeUnirse(b, 3)).toEqual({ ok: true });
+    // Its water runs from the first moment.
+    expect(agua(p.comoBando(b).edificios).oferta).toBeGreaterThanOrEqual(edificio("comandante")!.agua! + edificio("principal")!.agua!);
   });
   it("produce con sus edificios; quien trabaja dentro de ellos no es una unidad y el conocimiento no se produce solo", () => {
     const p = dos();
@@ -413,18 +520,15 @@ describe("una partida de la guerra amistosa", () => {
     const polos = con("polo-dragon", "polo-dragon");
     for (const k of polos.terreno.puntos) expect(polos.traeEn(k.x, k.z)).toEqual(solar);
   });
-  it("los mini del Comandante Solar dan energía por cada edificio que rondan, solo con él en pie y hasta su alcance", () => {
+  it("los mini del Comandante Solar dan energía por cada edificio que rondan, desde el principio y hasta su alcance", () => {
     const p = new Partida({ bandos: ["polo-dragon", "sabana"].map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });
     const b = p.bandos[0]!;
     const { rinde } = santuarioGuerra("polo-dragon")!.comandante!;
-    const [sin, sabana] = [p.gana(b).energia, p.gana(p.bandos[1]!).energia];
-    expect(sin).toBe(sabana);
-    rica(p);
-    b.grado = 3;
-    const otros = p.edificios.filter((e) => e.bando === 0).length;
-    expect(p.construir(b, "comandante")).toEqual({ ok: true });
-    expect(p.gana(b).energia).toBe(sin);
-    p.avanza(60);
+    // Its commander stands from the start (Berón 2026-12-28 04:53), and so do its minis.
+    const otros = p.edificios.filter((e) => e.bando === 0 && e.tipo !== "comandante").length;
+    expect(otros).toBe(PARTIDA.inicio.edificios.length);
+    // Without it, none.
+    expect(ingreso({ ...p.comoBando(b), edificios: p.comoBando(b).edificios.filter((t) => t !== "comandante") }).energia).toBeLessThan(ingreso(p.comoBando(b)).energia);
     // (against the same side with no minis: its water makes its other producers yield more too)
     const aOscuras = ingreso({ ...p.comoBando(b), solar: { ...rinde, energia: 0 } }).energia * PARTIDA.ritmo;
     expect(p.gana(b).energia - aOscuras).toBeCloseTo(otros * rinde.energia * PARTIDA.ritmo);
@@ -439,13 +543,10 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
-    expect(p.puedeUnirse(b, 3)).toEqual({ ok: false, motivo: "edificio" });
-    const seca = agua(p.comoBando(b).edificios).oferta;
-    expect(p.construir(b, "comandante")).toEqual({ ok: true });
-    p.avanza(60);
     const arbol = p.edificios.find((e) => e.bando === 0 && e.tipo === "comandante")!;
     expect(arbol.obra).toBe(1);
-    expect(agua(p.comoBando(b).edificios).oferta).toBeGreaterThan(seca);
+    const suyos = p.comoBando(b).edificios;
+    expect(agua(suyos).oferta).toBeGreaterThan(agua(suyos.filter((t) => t !== "comandante")).oferta);
     expect(PARTIDA.defensas.comandante).toBeDefined();
     expect(p.reclutar(b, 3, "guerrero")).toEqual({ ok: true });
     expect(p.reclutar(b, 4, "guerrero")).toEqual({ ok: true });
@@ -460,8 +561,6 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
-    expect(p.construir(b, "comandante")).toEqual({ ok: true });
-    p.avanza(60);
     expect(p.puedeUnirse(b, 3, "guerrero", 6)).toEqual({ ok: false, motivo: "jefe" });
     expect(p.reclutar(b, 3, "guerrero", 2)).toEqual({ ok: true });
     // Only one of each insignia (Berón 2026-12-27 22:44): that one is on its way.
@@ -496,7 +595,6 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
-    expect(p.construir(b, "comandante")).toEqual({ ok: true });
     // Six of them are more than its first houses hold.
     for (let i = 0; i < 2; i++) expect(p.construir(b, "residencias")).toEqual({ ok: true });
     p.avanza(60);
@@ -869,6 +967,9 @@ describe("el rival", () => {
   };
   it("su plan son edificios que existen, y solo repite los que se pueden repetir", () => {
     expect(planValido()).toBe(true);
+    // Its cores stand from the start: it builds none (Berón 2026-12-28 04:53), and its plan climbs to the tier its colossal's insignias ask for.
+    for (const t of RIVAL.plan as readonly string[]) expect(esNucleo(t), t).toBe(false);
+    expect(RIVAL.plan).toContain("grado:3");
     for (const t of new Set(["biblioteca", "convivencia", "comandante", "gimnasio"])) expect(REPETIBLES.has(t)).toBe(false);
     expect(edificio("principal")!.solidez).toBeGreaterThan(0);
   });

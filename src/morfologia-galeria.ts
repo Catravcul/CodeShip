@@ -35,8 +35,8 @@ import { rasgosDe } from "./adapters/three/forma-figura";
  */
 const q = new URLSearchParams(location.search);
 const TODAS = ESPECIES_CATALOGO;
-const filtro: { s: 0 | 1 | 2 | 3; plan: Plan | ""; cat: Categoria | "" } = {
-  s: q.get("s") === "1" ? 1 : q.get("s") === "2" ? 2 : q.get("s") === "3" ? 3 : 0,
+const filtro: { s: 0 | 1 | 2 | 3 | 4; plan: Plan | ""; cat: Categoria | "" } = {
+  s: q.get("s") === "1" ? 1 : q.get("s") === "2" ? 2 : q.get("s") === "3" ? 3 : q.get("s") === "4" ? 4 : 0,
   plan: (q.get("plan") as Plan) || "",
   cat: (q.get("cat") as Categoria) || "",
 };
@@ -212,7 +212,7 @@ function pintarFiltros(): void {
       );
     filtros.el.append(h, d);
   };
-  grupoChips("Santuario", [["0", "Todos"], ["1", "Santuario 1"], ["2", "Santuario 2"], ["3", "Santuario 3"]], String(filtro.s), (v) => (filtro.s = Number(v) as 0 | 1 | 2 | 3));
+  grupoChips("Santuario", [["0", "Todos"], ["1", "Santuario 1"], ["2", "Santuario 2"], ["3", "Santuario 3"], ["4", "Santuario 4"]], String(filtro.s), (v) => (filtro.s = Number(v) as 0 | 1 | 2 | 3 | 4));
   grupoChips("Plan corporal", [["", "Todos"], ...PLANES.map((p): [string, string] => [p, PLAN[p][0]!.toUpperCase() + PLAN[p].slice(1)])], filtro.plan, (v) => (filtro.plan = v as Plan | ""));
   grupoChips("Conducta", [["", "Todas"], ...CATEGORIAS.map((c): [string, string] => [c.id, c.nombre])], filtro.cat, (v) => (filtro.cat = v as Categoria | ""));
   const lista = TODAS.filter(pasa);

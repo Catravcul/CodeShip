@@ -109,6 +109,15 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   bathypathes: g("fijo", 1, MUCHOS, `${W("Antipatharia")}: en la roca, en jardines de coral`),
   keratoisis: g("fijo", 1, MUCHOS, `${W("Isididae")}: en la roca, en jardines de coral`),
 
+  // ── El 4, el oasis subterráneo (el karst dinárico) ─────────────────────────────────────────────────────
+  proteo: g("agregacion", 1, 10, `${W("Olm")}: se juntan varios bajo las piedras y en las grietas; cuántos, nuestro`),
+  "pez-popovo": g("banco", 5, MUCHOS, "Slow Food, https://www.fondazioneslowfood.com/en/?p=100709: en bancos; al inundarse el valle salían en gran número"),
+  "anfipodo-cueva": g("agregacion", 1, 50, `${W("Niphargus")}: en los charcos y galerías de la cueva; cuántos, nuestro`),
+  "gamba-cueva": g("agregacion", 1, 50, `${W("Troglocaris")}: en las aguas de la cueva; cuántas, nuestro`),
+  "isopodo-cueva": g("agregacion", 1, 50, "Beauché y Richard 2013, https://pmc.ncbi.nlm.nih.gov/articles/PMC3585876: las cochinillas de tierra se juntan; cuántas en la cueva, nuestro"),
+  "escarabajo-cueva": g("agregacion", 1, 20, `${W("Leptodirus")}: donde hay restos y guano; cuántos, nuestro`),
+  "murcielago-cueva": g("colonia", 2, 400, `${W("Greater_horseshoe_bat")} y Animal Diversity Web (Rhinolophus ferrumequinum): en racimos al hibernar y en colonias de cría; el máximo, nuestro`),
+
   // ── El 3, la Isla de las alturas (Galápagos) ────────────────────────────────────────────────────────────────────
   tortuga: g("solitario", 1, 30, `${W("Galápagos_tortoise")}: solitaria; se juntan en las charcas y los pastos de la altura`),
   "iguana-terrestre": g("territorial", 1, 2, `${W("Galápagos_land_iguana")}: solitaria y territorial (el macho defiende su trozo)`),

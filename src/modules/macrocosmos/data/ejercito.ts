@@ -129,6 +129,13 @@ export interface Edificio {
   readonly coste: Precio;
   /** The conocimiento gathered that unlocks it (missing: none). */
   readonly conocimiento?: number;
+  /**
+   * A colossal commander, the sanctuary's second core (Berón 2026-12-28 04:53: «los comandantes-colosales no se crean,
+   * deben ser como el segundo núcleo del santuario, ya es preexistente igual que el edificio maestro y perderlo es fin
+   * del juego»): it stands from the start, nobody builds it, and losing it ends the match as losing the main building
+   * does. Which ones a sanctuary has: data/santuarios-guerra.ts `colosalesDe`.
+   */
+  readonly nucleo?: true;
   /** Its strength (what spells must spend to absorb it; at 0 a black hole takes it and it must be rebuilt). */
   readonly solidez: number;
   /** The Sanctuary 8 room it comes from (the self-sufficient building, built in another thread). */
@@ -141,7 +148,8 @@ export interface Edificio {
  * Berón 2026-12-27: only the buildings with a plate stand on the field. The rooms inside each one are not built: they are
  * its researches (data/investigaciones.ts). So the yoga room and the martial arts are researches of the training centre;
  * the animal shelter, one of the living-together centre, where the masters are born; the insignias and the guardian come
- * from the colossal Commander of Water; and the final bosses, from the main building.
+ * from the colossal Commander of Water; and the final bosses, from the main building. The commander's price is what
+ * mending it is reckoned from (and rebuilding it after a war): in a match nobody builds it (`nucleo`).
  */
 export const EDIFICIOS: readonly Edificio[] = [
   { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen exploradores y los Wendigos (nivel 5); su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
@@ -154,7 +162,7 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. De él salen los adeptos (hechiceros a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
   { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "De él salen médicos y estrategas y, con el refugio de animales, los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
-  { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", conocimiento: 500, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
+  { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", nucleo: true, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;

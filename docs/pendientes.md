@@ -77,6 +77,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).
 - [x] LS18. Guerras: sin constructores; los edificios se levantan y se reparan solos, reparar cuesta su parte del coste, y los Wendigos y el héroe ayudan (§5.3); la trampa de recursos da también conocimiento.
 - [x] LS19. Guerras: la forma liberada de los Wendigos como hechizo pasivo, solo al bajar del límite de energía (Berón 2026-12-27 12:11): nacen de hombre o de mujer y se liberan solos ([macrocosmos.md](design/macrocosmos.md) §4.2). Queda que el modo sin optimizar dibuje la forma humana.
+- [x] LS28. Guerras: los comandantes colosales ya están al empezar, no se construyen y perderlos acaba la partida; admite más de uno por santuario (Berón 2026-12-28 04:53, [macrocosmos.md](design/macrocosmos.md) §5.0).
 - [x] LS23. Guerras: solo una de cada insignia y uno de cada Wendigo por bando (Berón 2026-12-27 22:44, [macrocosmos.md](design/macrocosmos.md) §4).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
@@ -85,7 +86,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.
 - [x] LS20. El santuario de aire en las guerras: cañones, edificios que flotan y sus seis insignias voladoras (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.6). Queda: sus jefes finales (LS1) y las láminas de sus edificios.
-- [ ] LS15. Las etapas prenatales de las 30 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
+- [ ] LS15. Las etapas prenatales de las 36 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
 - [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.

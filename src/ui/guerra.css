@@ -73,6 +73,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-precio { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }
 .gu-texto { margin: 2px 0 8px; font-size: 13px; color: var(--gris); }
+.gu-texto.gu-nucleo { color: var(--oro); }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 .gu-insignias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 6px; }
 .gu-insignias button { min-height: 44px; padding: 2px 6px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 14px; line-height: 1.15; }

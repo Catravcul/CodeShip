@@ -12,6 +12,7 @@ export const PARTIDA = {
   pasoS: 0.1,
   inicio: {
     recursos: { biomasa: 220, materiaTecnica: 260, energia: 420, alimentos: 200, conocimiento: 0 } as Recursos,
+    /** And its colossal commander (or commanders), on its own plot behind the main one (domain/partida.ts `solaresColosales`). */
     edificios: ["principal", "residencias", "invernadero", "campos", "taller"],
     /** Its first people: three warriors and who goes to see what is out there (and its hero). */
     gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Profesion[],
@@ -83,20 +84,21 @@ export const medidaDe = (p: Papel): { readonly anchoM: number; readonly altoM: n
 /** The buildings one may have more than one of. */
 export const REPETIBLES: ReadonlySet<string> = new Set(["residencias", "campos", "invernadero", "taller", "depuradora"]);
 /** The tier each building asks for (the troops' own, `NIVELES`); the rest, the first. */
-export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { hospital: 2, comandante: 3 };
+export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { hospital: 2 };
 
 /** How the rival thinks (domain/rival.ts): what it raises, in order, and when it comes. */
 export const RIVAL = {
   piensaS: 1.5,
   /**
-   * What it does, in order: a building's id (as many as times it is named), `inv:` a research (data/investigaciones.ts)
-   * and `amp:` one more step for a building of that kind. What it cannot pay yet it saves for; a research under way
+   * What it does, in order: a building's id (as many as times it is named), `inv:` a research (data/investigaciones.ts),
+   * `amp:` one more step for a building of that kind and `grado:` that tier of its main building (its colossal commander
+   * stands from the start, but its insignias and guardians ask for the third). What it cannot pay yet it saves for; a research under way
    * does not stop the next thing.
    */
   plan: [
     "gimnasio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
     "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
-    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "comandante", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
+    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
     "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",

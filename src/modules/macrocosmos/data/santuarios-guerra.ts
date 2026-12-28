@@ -30,6 +30,11 @@ export interface SantuarioGuerra {
   readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
   /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does; `mini`, the light model of its small form, that stands at the key places of its land. */
   readonly colosal?: { readonly nombre: string; readonly icono: string; readonly mini?: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
+  /**
+   * Its colossal commanders, where they are not just BIO-001's «comandante»: the ids of `EDIFICIOS` marked `nucleo`, in
+   * the order they take their plots. They stand from the start and losing any one of them ends the match (`colosalesDe`).
+   */
+  readonly colosales?: readonly string[];
   /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
@@ -66,7 +71,7 @@ export interface SantuarioGuerra {
    * public/modelos/guerra/<modelo>-humano.glb.gz (tools/guerra/heroes.mjs jefes). None: still to be designed with
    * Berón; then nobody plays level 5 in that war.
    */
-  readonly jefes?: readonly { readonly nombre: string; readonly modelo: string; readonly humano: string }[];
+  readonly jefes?: readonly { readonly nombre: string; readonly modelo: string; readonly humano: string; /** The building it is born of, where that is not the main one (one of its colossals, say). */ readonly casa?: string }[];
 }
 
 /** A habitat of a sanctuary's scene, as a war map recreates it. */
@@ -381,6 +386,8 @@ export const guardianesDe = (s: SantuarioGuerra): readonly { readonly nombre: st
 export const CATASTROFE = 1;
 
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
+/** The colossal commanders a sanctuary starts with (Berón 2026-12-28 04:53): one, BIO-001's or its own, unless it says more. */
+export const colosalesDe = (escenario: string): readonly string[] => santuarioGuerra(escenario)?.colosales ?? ["comandante"];
 /** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */
 export function edificioDe(id: string, escenario: string): Edificio | undefined {
   const e = edificio(id);

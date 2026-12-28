@@ -29,7 +29,8 @@ describe("los modelos de guerra del oasis", () => {
     const cuerpo = cajas.get(id)!;
     expect(proporcion(cuerpo)).toBeGreaterThanOrEqual(0.9);
     expect(proporcion(cuerpo)).toBeLessThanOrEqual(1.35);
-    expect(cuerpo.min[1]!).toBeGreaterThanOrEqual(-0.5);
+    // y 0 is the ground: only the stones of its pool's shore are sunk in it, some 2 of its 100 m
+    expect(cuerpo.min[1]!).toBeGreaterThanOrEqual(-2.5);
     // the rock is behind it, never before it
     expect(cajas.get(`${id}-roca`)!.max[2]!).toBeLessThan(cuerpo.max[2]!);
     expect(triangulos).toBeLessThan(50_000);

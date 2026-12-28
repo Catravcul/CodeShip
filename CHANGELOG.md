@@ -3,6 +3,11 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-28
+- **Guerras: los colosales y los edificios del santuario subterráneo, modelados** (Berón): el Comandante del Agua y el del Fuego, sus minis, tres parejas de agua y fuego que encajan para los puntos de construcción, y siete edificios que se agarran a la roca, desde sus láminas. Se verán en la guerra cuando entre su mapa ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Oasis»).
+- **Guerras: bajo el agua se nada** (Berón): toda la gente, de cualquier santuario, nada con el traje de buceo, y ya nadie lleva burbuja: son solo para los edificios. En los puntos clave del fondo marino están sus propios comandantes mini, los del Fuego Abisal ([macrocosmos §7.7](docs/design/macrocosmos.md)).
+- **Guerras: Residencia, Ciencias y Convivencia del fondo marino, con sus láminas nuevas** (Berón): salas abiertas y amuebladas en torno al árbol de luz, y el anfiteatro con su espiral de burbujas. El Taller estrena edificio propio, la torre de la raya tejedora; el Centro de Ingeniería queda modelado para cuando la guerra lo tenga ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md) «Abismo»).
+
 ## 2026-12-27
 - **Los Wendigos del fondo marino, provisionales** (Berón): un hombre y una mujer con apariencia de los bajau, los buceadores del sudeste asiático, con cráneo de tiburón y de pez martillo, almejas gigantes, plomos y cadenas rotas; liberados, bestias con aletas de puro hueso y una red perdida. Con seis animales fantasma, en Guardianes, delante de la compuerta del fondo y en las guerras del fondo (nivel 5, cinco hechizos nuevos) ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Guerras: el fondo de la fosa, bajo el agua** (Berón): se elige ya en las guerras, con sus edificios, el Comandante del Fuego Abisal y el Ichthyotitan. Una cortina de agua lo separa de las tierras secas y se cruza en los dos sentidos; en el medio ajeno se construye en burbujas, de aire en el lecho o de agua flotando sobre la tierra ([macrocosmos §7.7](docs/design/macrocosmos.md)).

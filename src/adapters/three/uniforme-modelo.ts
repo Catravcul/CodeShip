@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { JointId } from "@modules/body/domain/skeleton";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import type { Figuras } from "./figura";
-import { cargarPartes, estrechar, montarPartes, TALLE, type PersonaModelada } from "./persona-modelo";
+import { cargarPartes, estrechar, montarPartes, TALLE, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 
 /**
  * WORK UNIFORMS AS GARMENTS OF THEIR OWN (Berón 2026-12-20: «crear los uniformes de manera que sea fácil colocarlos
@@ -111,6 +111,21 @@ export async function uniformeSobre(
   } catch {
     return undefined;
   }
+}
+
+/** A person's model in the uniform `id`, as parts for a crowd (multitud.ts); one who cannot wear it, as they are. */
+export async function partesConUniforme(persona: PersonaModelada, id: UniformeId, articulaciones: Readonly<Record<JointId, THREE.Object3D>>): Promise<Cargado> {
+  const suyas = await cargarPartes(urlModeloPersona(persona));
+  const modelo = montarPartes(persona, suyas, articulaciones, undefined, persona);
+  const uniforme = await uniformeSobre(modelo, id, articulaciones);
+  if (!uniforme) return suyas;
+  vestirModelo(modelo, id);
+  return [...modelo.children, ...uniforme.children]
+    .filter((o) => o.visible)
+    .map((o) => {
+      const m = o as THREE.SkinnedMesh;
+      return { nombre: String(m.userData.parte), geometry: m.geometry, material: m.material, huesos: m.userData.huesos as readonly JointId[] };
+    });
 }
 
 /**

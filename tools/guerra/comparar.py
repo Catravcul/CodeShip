@@ -76,7 +76,7 @@ VISTAS = {
         "Centro-de-Convivencia-Polar_plantilla-ortografica_v01.png",
         ("frente", (24, 122, 334, 558), 0, 3), ("izquierda", (666, 122, 922, 558), -90, 3), ("derecha", (944, 122, 1204, 558), 90, 3), ("cenital", (1238, 118, 1530, 336), 0, 89), ("foro", (708, 596, 1192, 976), 0, 12),
     ),
-    # The sea bed's (tools/blender/rts_abismo.py): the folder cast-love/water/abism.
+    # The sea bed's (tools/blender/rts_abismo.py, rts_abismo_ciudad.py): the folder cast-love/water/abism.
     "abismo-comandante": [
         (n, "Comandante-Fuego-Abisal/Comandante-Fuego-Abisal_" + f, (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)
         for n, f, (x0, y0, x1, y1), g, h in (
@@ -104,6 +104,26 @@ VISTAS = {
     "oasis-convivencia": celda("Convivencia.png", ("vista", (0, 0, 998, 564), 0, 6), ("lado", (1002, 162, 1268, 296), 90, 3), ("cenital", (1002, 300, 1268, 564), 0, 70)),
     "oasis-alimentacion": celda("Alimentacion.png", ("vista", (0, 0, 988, 658), 0, 4), ("frente", (994, 4, 1532, 212), 0, 3), ("cenital", (994, 496, 1236, 658), 0, 89)),
     "oasis-cultivo": celda("Cultivo.png", ("vista", (0, 0, 966, 760), 0, 4), ("lado", (1284, 4, 1532, 260), 90, 3), ("cenital", (1254, 266, 1532, 512), 0, 89)),
+    "abismo-residencias": celda(
+        "Residencia-Abisal/Residencia-Abisal_plantilla-ortografica_generada_v02.png",
+        ("corte", (30, 426, 1070, 996), 0, 6), ("espalda", (520, 92, 1018, 248), 180, 4), ("derecha", (1030, 92, 1530, 248), 90, 4), ("cenital", (520, 256, 1018, 412), 0, 89),
+    ),
+    "abismo-ciencias": celda(
+        "Centro-de-Ciencias-Abisal/Centro-de-Ciencias-Abisal_plantilla-ortografica_generada_v02.png",
+        ("corte", (10, 292, 996, 762), 0, 6), ("frente", (8, 100, 314, 276), 0, 4), ("lado", (584, 100, 796, 276), 90, 4), ("cenital", (1024, 100, 1268, 276), 0, 89),
+    ),
+    "abismo-convivencia": celda(
+        "Centro-de-Convivencia-Abisal/Centro-de-Convivencia-Abisal_plantilla-ortografica_generada_v02.png",
+        ("frente", (8, 92, 762, 242), 0, 4), ("lado", (8, 252, 382, 504), -90, 6), ("cenital", (394, 252, 790, 504), 0, 89), ("foro", (8, 520, 822, 1004), 0, 8),
+    ),
+    "abismo-taller": [
+        (n, "Taller-de-Biofabricacion-Abisal/Taller-de-Biofabricacion-Abisal_plantilla-ortografica_generada_v01.png", (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)
+        for n, (x0, y0, x1, y1), g, h in (("frente", (30, 2, 290, 612), 0, 3), ("lado", (296, 2, 496, 612), 90, 3), ("espalda", (498, 2, 756, 612), 180, 3), ("cenital", (748, 6, 966, 218), 0, 89), ("corte", (916, 2, 1290, 646), 0, 3))
+    ],
+    "abismo-ingenieria": celda(
+        "Centro-de-Ingenieria-Abisal/Centro-de-Ingenieria-Abisal_plantilla-ortografica_generada_v01.png",
+        ("frente", (56, 4, 590, 380), 0, 3), ("lado", (606, 4, 970, 380), -90, 3), ("espalda", (1004, 4, 1526, 380), 180, 3), ("cenital", (20, 396, 400, 722), 0, 89),
+    ),
 }
 
 if __name__ == "__main__":

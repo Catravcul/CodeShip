@@ -68,7 +68,9 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS22. El edificio maestro y las residencias del Polo, desde las láminas de Berón (mismo documento, «Polo»).
 - [x] LS25. El colosal y los seis edificios de guerra del fondo marino, desde la carpeta `abism` de Berón ([guerra-revision.md](edificios-arbol/guerra-revision.md) «Abismo»).
 - [x] LS27. El fondo de la fosa en las guerras: el agua, la barrera natural y las burbujas (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.7), con los edificios del abismo puestos. Queda: sus jefes finales (LS1).
-- [ ] LS26. (Hecho: puestos en la entrada del fondo.) Rehacer Residencias, Ciencias, Convivencia y Entrenamiento cuando Berón dé sus láminas.
+- [x] LS26. (Hecho: puestos en la entrada del fondo.) Residencias, Ciencias y Convivencia rehechas con sus láminas, y el Taller, nuevo ([guerra-revision.md](edificios-arbol/guerra-revision.md) «Abismo»).
+- [x] LS29. Los dos colosales, los minis y los siete edificios de guerra del santuario subterráneo (Berón 2026-12-28, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Oasis»). Queda: que Berón confirme cuál es el Maestro y cuál Entrenamiento.
+- [ ] LS28. Rehacer Entrenamiento del abismo cuando Berón dé su lámina, y decidir si la guerra tiene un Centro de Ingeniería (su modelo ya está: `abismo-ingenieria`).
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).

@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
 import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
 import { bakeFigure } from "./figura-lejana";
-import { CubeFigure } from "./interior/figure";
+import { CubeFigure, P } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
 import { edificio } from "@modules/macrocosmos/data/ejercito";
@@ -295,6 +296,43 @@ export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, in
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
 export type PoseGente = (typeof POSES_GENTE)[number];
+/** And under water (Berón 2026-12-28: «sería ideal que las unidades dentro del agua se muevan nadando»): treading, two strokes of the crawl, lying along +z with the middle on y = 0, and casting. */
+export const POSES_AGUA = ["flota", "nado1", "nado2", "conjura"] as const;
+export type PoseAgua = (typeof POSES_AGUA)[number];
+/** The wetsuit of the sanctuaries (sanctuary-one/domain/ropa.ts `BUCEO`), its fins and its bottle. */
+const NEOPRENO = BUCEO.top!;
+const ALETA = 0x3fd0e0;
+const BOTELLA = 0xf2c23a;
+
+/** A level 1 person under water, in the wetsuit: `ropa` and `gorro` still take the side's colour and their trade's. */
+export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
+  const nada = p === "nado1" ? 1 : p === "nado2" ? -1 : 0;
+  const pierna = (s: number) => {
+    const a = nada ? 0.32 * nada * s : s * 0.3;
+    const pie = (d: number): P3 => [s * 0.28, 1.45 - Math.cos(a) * d, -Math.sin(a) * d];
+    return [pieza(caja(0.4, 1.45, 0.42), NEOPRENO, pie(0.7), [a, 0, 0]), pieza(caja(0.5, 0.8, 0.12), ALETA, pie(1.75), [a, 0, 0])];
+  };
+  // One arm ahead (over the head) and the other back; treading, both open; casting, both forward.
+  const brazo = (s: number) => {
+    const alza = nada * s > 0;
+    if (nada) return pieza(caja(0.28, 1.25, 0.3), NEOPRENO, alza ? [s * 0.5, 3.15, 0.1] : [s * 0.66, 1.95, 0.1], [0, 0, alza ? -s * 0.08 : s * 0.12]);
+    return p === "conjura" ? pieza(caja(0.28, 1.15, 0.3), NEOPRENO, [s * 0.5, 2.35, 0.65], [-1.35, 0, 0]) : pieza(caja(0.28, 1.15, 0.3), NEOPRENO, [s * 0.95, 2.15, 0.15], [0, 0, s * 0.95]);
+  };
+  const partes = {
+    cuerpo: une([
+      ...pierna(1), ...pierna(-1), brazo(1), brazo(-1),
+      pieza(caja(0.6, 0.62, 0.6), 0xb98058, [0, 3, 0]),
+      pieza(caja(0.52, 0.24, 0.12), 0x9fe8ff, [0, 3.06, 0.32]),
+      ...[1, -1].map((s) => pieza(tubo(0.17, 0.17, 0.95, 7), BOTELLA, [s * 0.19, 2.05, -0.46])),
+    ]),
+    ropa: une([pieza(caja(1.02, 1.2, 0.6), 0xffffff, [0, 2.05, 0])]),
+    gorro: une([pieza(caja(0.7, 0.62, 0.42), 0xffffff, [0, 3.1, -0.16])]),
+  };
+  if (nada) for (const g of Object.values(partes)) acuesta(g, 1.8);
+  return partes;
+}
+/** Lays a shape made standing along +z, face down, with the point `medio` up it on the origin. */
+const acuesta = (g: THREE.BufferGeometry, medio: number): THREE.BufferGeometry => g.translate(0, -medio, 0).rotateX(Math.PI / 2);
 
 /** A level 1 person in one pose, about 3.4 m tall on the field (twice life, to be seen from up here): `cuerpo` (skin, trousers, shoes), `ropa` (white: the side's colour is laid on it) and `gorro` (white: their trade's). */
 export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; readonly ropa: THREE.BufferGeometry; readonly gorro: THREE.BufferGeometry } {
@@ -313,25 +351,31 @@ export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; re
 /** How tall one is on the field at level 1. */
 const GENTE_ALTO = 3.7;
 /** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
-export const heroe = (id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`heroe-${id}`, GENTE_ALTO);
+export const heroe = (id: string): Promise<EnPoses<PoseGente>> => enPoses(`heroe-${id}`, GENTE_ALTO, POSES_GENTE);
 /** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */
-export const jefeHumano = (modelo: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> => enPoses(`${modelo}-humano`, TALLA_UNIDAD.jefeHumano);
+export const jefeHumano = (modelo: string): Promise<EnPoses<PoseGente>> => enPoses(`${modelo}-humano`, TALLA_UNIDAD.jefeHumano, POSES_GENTE);
+/** The same two under water, in the wetsuit (the same files, `-agua`; tools/guerra/heroes.mjs agua). */
+export const heroeAgua = (id: string): Promise<EnPoses<PoseAgua>> => enPoses(`heroe-${id}-agua`, GENTE_ALTO, POSES_AGUA);
+export const jefeHumanoAgua = (modelo: string): Promise<EnPoses<PoseAgua>> => enPoses(`${modelo}-humano-agua`, TALLA_UNIDAD.jefeHumano, POSES_AGUA);
 
-async function enPoses(archivo: string, alto: number): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {
+type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
+/** `alto`: how tall they are standing (the pose «quieto», that every file has). */
+async function enPoses<K extends string>(archivo: string, alto: number, poses: readonly K[]): Promise<EnPoses<K>> {
   const ms = await mallas(archivo);
   const quieto = ms.get("quieto")!;
   quieto.computeBoundingBox();
   const k = alto / quieto.boundingBox!.max.y;
-  return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
+  return Object.fromEntries(poses.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as EnPoses<K>;
 }
 
 /** The masters drawn each in their own way; those of the other trades, as their animal alone. */
 export type OficioMaestro = "guerrero" | "adepto";
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
-export function figuraMaestro(id: string, ancho = 0.15): CubeFigure {
-  const h = maestroGuerra(id).humana;
-  const f = new CubeFigure(h.piel, h.ropa, h.piel);
-  f.dress({ hairStyle: "rapado", hair: h.piel, skin: h.piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: h.ropa, pants: h.pantalon, shoes: 0x2a2420, jaw: 0.8 });
+export function figuraMaestro(id: string, ancho = 0.15, agua = false): CubeFigure {
+  const { piel, ropa, pantalon } = maestroGuerra(id).humana;
+  const f = new CubeFigure(piel, agua ? NEOPRENO : ropa, piel);
+  f.dress({ hairStyle: "rapado", hair: piel, skin: piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: agua ? NEOPRENO : ropa, pants: agua ? NEOPRENO : pantalon, shoes: agua ? ALETA : 0x2a2420, jaw: 0.8 });
+  if (agua) f.wear(BUCEO);
   vestirAnimal(f, id);
   f.pose("stand");
   return f;
@@ -377,6 +421,30 @@ export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): 
 export function anchoInsignia(b: THREE.Box3): number {
   const t = b.getSize(new THREE.Vector3());
   return Math.min(TALLA_UNIDAD.insigniaAncho, (TALLA_UNIDAD.insigniaAlto * Math.max(t.x, t.z)) / t.y);
+}
+/**
+ * A master under water, in the wetsuit, in one of its poses. What tells their trade was made for one who stands: it goes
+ * on before laying them down.
+ */
+export function maestroAgua(id: string, pose: PoseAgua, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
+  const H = TALLA_UNIDAD.maestro;
+  const f = figuraMaestro(id, anchoMaestro(oficio), true);
+  const alto = new THREE.Box3().setFromObject(f.root).max.y;
+  const nada = pose === "nado1" || pose === "nado2";
+  const s = pose === "nado2" ? 1 : -1;
+  f.poseAngles(P(
+    nada ? { headX: -0.35, shoulderX: s < 0 ? [-2.95, -0.1] : [-0.1, -2.95], shoulderZ: [0.15, -0.15], elbow: [-0.15, -0.15], hip: [0.3 * s, -0.3 * s], knee: [0.3, 0.3] }
+      : pose === "conjura" ? { torso: 0.12, shoulderX: [-1.65, -1.35], shoulderZ: [0.1, -0.22], elbow: [-0.1, -0.5], hip: [-0.35, 0.3], knee: [0.3, 0.1] }
+        : { torso: 0.1, shoulderX: [-0.6, -0.6], shoulderZ: [0.9, -0.9], elbow: [-0.5, -0.5], hip: [-0.6, 0.1], knee: [0.8, 0.5] },
+  ));
+  for (let i = 0; i < 40; i++) f.update(1 / 30, 14);
+  f.root.updateMatrixWorld(true);
+  // (baked from its hips: put back on its feet)
+  const g0 = bakeFigure(f.root)!.applyMatrix4(f.root.matrixWorld).scale(H / alto, H / alto, H / alto);
+  const g = g0.index ? g0.toNonIndexed() : g0;
+  for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "color") g.deleteAttribute(k);
+  const todo = une([g, ...(oficio ? aviosMaestro(id, oficio, esfera, H * 0.21, H) : [])]);
+  return nada ? acuesta(todo, H * 0.5) : todo;
 }
 /** An insignia, in its animal's form. */
 export function insignia(especie: string): THREE.BufferGeometry {

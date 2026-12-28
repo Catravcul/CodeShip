@@ -479,11 +479,12 @@ class Malla:
         return v, f, np.clip(c * k[:, None], 0, 1)
 
     # Other Mallas, written apart as «<name>-tela» and «<name>-vidrio»: the cloth that takes its side's colour in the war, and the glass one sees through.
-    tela = vidrio = None
+    # And «<name>-roca»: the crag it grips, drawn only where there is one (rts_oasis.py).
+    tela = vidrio = roca = None
 
     def guarda(self, ruta, nombre):
-        """One mesh (after its `tela` and its `vidrio`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
-        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio)) if m and m.n] + [(nombre, self.cocida())]
+        """One mesh (after its `tela`, its `vidrio` and its `roca`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
+        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio), ("roca", self.roca)) if m and m.n] + [(nombre, self.cocida())]
         trozos, vistas, accesos, o, total = [], [], [], 0, 0
         for v, f, c in (q for _, q in partes):
             a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)

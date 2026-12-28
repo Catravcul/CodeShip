@@ -86,7 +86,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS3. Catástrofe en la nave del 2.
 - [x] LS4. Seis insignias en cada escenario y en la guerra (Berón 2026-12-27; `src/modules/insignias`, [emblemas-y-protectores.md](design/emblemas-y-protectores.md) «Seis insignias por santuario»). La elección de cada una es *propuesta nuestra*.
 - [x] LS20. El santuario de aire en las guerras: cañones, edificios que flotan y sus seis insignias voladoras (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.6). Queda: sus jefes finales (LS1) y las láminas de sus edificios.
-- [ ] LS15. Las etapas prenatales de las 30 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
+- [ ] LS15. Las etapas prenatales de las 36 insignias que no son de la Sabana ni del Polo (hoy, las 12 de la Sabana y el Polo: `insignias/data/gestaciones.ts`), si sus santuarios llegan a tener lago.
 - [ ] LS5. Un maestro por especie en cada escenario (hecho en la sabana y el polo), y la lista de especies del 2 y el 3 en la ley.
 - [x] LS6. La comprobación, en el juego: Simulación → tocar un santuario → «Estado» dice qué tiene y qué le falta (`resumenLey`).
 - [ ] LS9. ¿El volcán blanco de Lengai (Ol Doinyo Lengai) en el horizonte de la Sabana? El dossier no lo dibuja; está en git.
@@ -225,6 +225,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M3. Vista del macrocosmos desde arriba y la primera guerra jugable ([design/macrocosmos.md](design/macrocosmos.md) §7).
 - [x] M6. Mapas de guerra como Warcraft: grandes, con barreras, vegetación, animales, niebla y puntos clave ([design/macrocosmos.md](design/macrocosmos.md) §7.1).
 - [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
+- [x] M6c. Guerras: una quimera de nivel 3 en cada manada (Berón 2026-12-28, [macrocosmos.md](design/macrocosmos.md) §7.8).
+- [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).

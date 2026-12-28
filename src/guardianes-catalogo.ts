@@ -17,8 +17,11 @@ import { LARGO_PROTECTOR } from "@modules/fauna/domain/protector";
 import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
-import { ESCENARIOS } from "@modules/levels/data/escenarios";
+import { nombreEscenario } from "@modules/levels/data/escenarios";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
+import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
+import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
@@ -30,7 +33,7 @@ import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-saba
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
-import { materialGuerra } from "./adapters/three/guerra-modelos";
+import { materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
@@ -47,11 +50,12 @@ import { KrakenS2 } from "./s2-kraken";
  * insignias from their list and the Wendigos from the final bosses (guardianes-catalogo.test.ts checks that no one is
  * missing). Shown by src/guardianes-galeria.ts (`?guardianes`), each with the body it has in the game.
  */
-export type Parte = "guardianes" | "insignias" | "wendigos";
+export type Parte = "guardianes" | "insignias" | "wendigos" | "quimeras";
 export const PARTES: readonly { readonly id: Parte; readonly nombre: string }[] = [
   { id: "guardianes", nombre: "Guardianes" },
   { id: "insignias", nombre: "Insignias" },
   { id: "wendigos", nombre: "Wendigos" },
+  { id: "quimeras", nombre: "Quimeras" },
 ];
 
 /** What the stage shows: a body at the catalogue's size, standing on y = 0 or (`vuela`) with its middle there. */
@@ -109,9 +113,7 @@ export interface EntradaCatalogo {
   crea(modo: string): Sujeto;
 }
 
-/** The sanctuaries that so far are only in the wars, with no escenario of their own to take the name from. */
-const SIN_ESCENARIO: Readonly<Record<string, string>> = { oasis: "Santuario subterráneo" };
-export const santuarioDe = (escenario: string): string => ESCENARIOS.find((e) => e.id === escenario)?.nombre ?? SIN_ESCENARIO[escenario] ?? escenario;
+export const santuarioDe = nombreEscenario;
 const metros = (v: number): string =>
   v >= 1000 ? `${(v / 1000).toLocaleString("es", { maximumFractionDigits: 1 })} km` : v < 0.1 ? `${(v * 1000).toLocaleString("es", { maximumFractionDigits: 1 })} mm` : `${v.toLocaleString("es", { maximumFractionDigits: 2 })} m`;
 const veces = (v: number): string => `×${v.toLocaleString("es")}`;
@@ -467,9 +469,74 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
   };
 }
 
+// ── The chimeras ──
+/** Each as the war draws it, in its poses. */
+function quimera(q: Quimera): EntradaCatalogo {
+  return {
+    id: q.id,
+    parte: "quimeras",
+    nombre: q.nombre,
+    clase: "Quimera",
+    escenario: q.escenario,
+    modos: [
+      {
+        id: "campo",
+        nombre: "En el campo",
+        que: `${q.que} En las guerras va una con cada manada.`,
+        datos: [
+          ["Nivel", String(QUIMERA.nivel)],
+          ["Largo", metros(QUIMERA.largoM)],
+          ["Energía", `${QUIMERA.energia} (un elefante, ${energiaAnimal(6.5)})`],
+          ...q.mezcla.map((m) => [figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const),
+        ],
+      },
+    ],
+    mini: { imagen: q.id },
+    crea() {
+      const root = new THREE.Group();
+      root.scale.setScalar(TALLA);
+      const mallas = new Map<PoseGente, THREE.Mesh>();
+      const mat = materialGuerra();
+      void quimeraCampo(q.id).then((g) => {
+        for (const p of Object.keys(g) as PoseGente[]) {
+          const m = new THREE.Mesh(g[p], mat);
+          m.castShadow = true;
+          m.visible = p === "quieto";
+          mallas.set(p, m);
+          root.add(m);
+        }
+      }, (err: unknown) => console.warn("quimera:", q.id, err));
+      let accion = "quieta";
+      let t = 0;
+      return {
+        root,
+        radio: TALLA * 0.55,
+        centro: TALLA * 0.27,
+        archivos: [urlLigero(q.id)],
+        get esperando() {
+          return !mallas.size;
+        },
+        acciones: [{ id: "quieta", nombre: "Quieta" }, { id: "anda", nombre: "Andar" }, { id: "golpea", nombre: "Golpear" }],
+        hace(a) {
+          accion = a;
+          t = 0;
+        },
+        frame(dt) {
+          t += dt;
+          const pose: PoseGente = accion === "anda" ? (Math.sin(t * 6) > 0 ? "paso1" : "paso2") : accion === "golpea" && t % 1.5 < 0.6 ? "hechizo" : "quieto";
+          for (const [p, m] of mallas) m.visible = p === pose;
+        },
+        dispose: () => mat.dispose(),
+      };
+    },
+  };
+}
+
 export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   ...GUARDIANES.map(guardian),
   ...CATASTROFES.map(catastrofe),
   ...INSIGNIAS.map(insignia),
   ...JEFES.map(wendigo),
+  // (Those of the sanctuaries whose war map there is.)
+  ...QUIMERAS.filter((q) => santuarioGuerra(q.escenario)).map(quimera),
 ];

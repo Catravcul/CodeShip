@@ -52,11 +52,16 @@ export interface SantuarioGuerra {
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
   /**
-   * What its people breathe; none: air. Under «agua» its land lies under water: where it meets a land of air stands the
-   * natural barrier (domain/terreno.ts `inunda`), and a building in the other's medium stands in a bubble of its own
-   * (domain/partida.ts `burbujaEn`). Berón 2026-12-27.
+   * What its land lies under; none: the open air. «agua», under water; «subterraneo», inside the earth. Where two of them
+   * meet stands the natural barrier (domain/terreno.ts `inunda`), and a building of the water out of it, or any other in
+   * it, stands in a bubble of its own (domain/partida.ts `burbujaEn`). Berón 2026-12-27.
    */
-  readonly medio?: "agua";
+  readonly medio?: "agua" | "subterraneo";
+  /**
+   * Its buildings float too, so high (m), but only out of its own land: those of the underground cling to walls and
+   * ceilings, and on the surface there are none (Berón 2026-12-27).
+   */
+  readonly flotaFueraM?: number;
   readonly guardian: { readonly nombre: string; readonly modelo: string };
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
@@ -116,6 +121,7 @@ export type ClaseFauna = "caza" | "manada";
 export const claseFauna = (f: FaunaHabitat): ClaseFauna | undefined => (f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
 
 export const esDeAgua = (s: SantuarioGuerra): boolean => s.medio === "agua";
+export const esSubterraneo = (s: SantuarioGuerra): boolean => s.medio === "subterraneo";
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {

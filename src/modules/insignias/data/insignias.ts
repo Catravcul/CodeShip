@@ -104,6 +104,15 @@ export const INSIGNIAS: readonly InsigniaDef[] = [
     ["gavilan", "El gavilán de Galápagos", "perseguido por la gente hasta desaparecer de cinco islas: quedan unas 150 parejas", [real(W("Galapagos_hawk"))]],
     ["pinzon", "El pinzón", "la mosca Philornis, que llevó la gente hacia los años sesenta, chupa la sangre de los pollos en el nido", [real("Yale Environment 360, https://e360.yale.edu/features/in_galapagos_an_insidious_threat_to_darwins_finches")]],
   ]),
+  // Those that live underground, or in caves: of the oasis's own region, only the olm.
+  ...seis("oasis", undefined, [
+    ["proteo", "El proteo", "recogido para venderlo como mascota y envenenado en su cueva por los pesticidas, el mercurio y los PCB que se filtran de la superficie", [real(W("Olm"))]],
+    ["ajolote", "El ajolote", "criado por millares en laboratorios y peceras, y casi perdido en su casa: de unos 6.000 por km² en 1998 a 36 en 2014, por el agua sucia y los peces que trajo la gente", [real("Conservation International, https://www.conservation.org/blog/axolotls-are-on-the-brink-can-we-bring-them-back")]],
+    ["murcielago-moreno", "El murciélago moreno", "un hongo de Europa, que casi seguro llevó una persona a una cueva de Nueva York, mató a más del 90 % en menos de diez años", [real("USGS, https://www.usgs.gov/news/white-nose-syndrome-killed-over-90-three-north-american-bat-species"), real("National Invasive Species Information Center, https://www.invasivespeciesinfo.gov/terrestrial/pathogens-and-diseases/white-nose-syndrome")]],
+    ["salangana", "La salangana", "le quitan el nido de saliva para hacer sopa: en las islas Andamán perdió el 80 % en los años noventa", [real("Oryx, https://www.cambridge.org/core/journals/oryx/article/protection-of-the-whitenest-swiftlet-aerodramus-fuciphagus-in-the-andaman-islands-india-an-assessment/C193094526BC2B2BB729D06E87E254EB")]],
+    ["perrito-pradera", "El perrito de la pradera", "envenenado en sus madrigueras y cazado a tiros como plaga del ganado: queda alrededor del 5 % de los que había", [real("Center for Biological Diversity, https://biologicaldiversity.org/species/mammals/black-tailed_prairie_dog/endangered_species_act_profile.html")]],
+    ["conejo", "El conejo", "contagiado a propósito de mixomatosis: en 1950 murió cerca del 90 % de los 600 millones de Australia, y en 1952 la soltaron también en Francia", [real("The Conversation, https://theconversation.com/the-little-known-story-of-how-germ-warfare-against-rabbits-in-australia-backfired-in-europe-295980")]],
+  ]),
 ];
 
 export const insigniasDe = (escenario: string): readonly InsigniaDef[] => INSIGNIAS.filter((i) => i.escenario === escenario);

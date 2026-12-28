@@ -18,6 +18,12 @@ const PT = W("Pterosaur");
 const BAT = W("Bat_wing_development");
 
 /** Sus alas, en L (lado derecho; el izquierdo, su reflejo): brazo, antebrazo y tres dedos con la cuerda de membrana detrás de cada uno. */
+export interface MedidasAla {
+  readonly hombro: V3;
+  readonly brazo: { readonly l: number; readonly cuerda: number; readonly g: number };
+  readonly antebrazo: { readonly l: number; readonly cuerda: number; readonly g: number };
+  readonly dedos: readonly { readonly l: number; readonly barrido: number; readonly cuerda: number }[];
+}
 export const ALA_DRAGON = {
   hombro: [0.075, 0.07, 0.09] as V3,
   brazo: { l: 0.2, cuerda: 0.3, g: 0.04 },
@@ -33,9 +39,8 @@ const R = (a: V3, b: V3): readonly [V3, V3] => [a, b];
 const LADOS = [-1, 1] as const;
 const L_ = (s: -1 | 1) => (s < 0 ? "izq" : "der");
 
-/** Los huesos y las membranas de las dos alas. */
-function alas(): Nuevo[] {
-  const A = ALA_DRAGON;
+/** Los huesos y las membranas de las dos alas: las del dragón, o las de otro con alas de membrana (los murciélagos, oasis.ts). */
+export function alas(A: MedidasAla = ALA_DRAGON): Nuevo[] {
   const out: Nuevo[] = [];
   for (const s of LADOS) {
     const l = L_(s);

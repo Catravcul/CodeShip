@@ -5,8 +5,8 @@ import { SUBTERRANEO, SUMERGIDO, type Terreno } from "@modules/macrocosmos/domai
 
 /**
  * THE WATER OF A WAR (Berón 2026-12-27; docs/design/macrocosmos.md §7.7): which patches of the field lie under water, as a
- * small picture the fog's shader looks up (guerra-niebla.ts); the natural barrier, a curtain of falling water that stands
- * where the sea of one side meets the air of another; and the bubbles of the buildings raised in the other's medium.
+ * small picture the fog's shader looks up (guerra-niebla.ts); which lie inside the earth; the natural barrier, a curtain of falling water that
+ * stands where the sea of one side meets another medium, and of rising dust and steam where the underground meets the open air; and the bubbles of the buildings raised in the other's medium.
  * How it looks is ours. Every rule is the match's (terreno.ts `inunda`, partida.ts `burbujaEn`).
  */
 /** How tall the curtain is (m): it is looked at from above, so any taller hides who crosses it. */
@@ -51,6 +51,11 @@ export function orilla(t: Terreno, m: Float32Array): readonly (readonly [number,
   }
   return out;
 }
+
+/** The curtain's colours, its water and its foam; where the open air meets the underground, dust and steam that rise from the rock. */
+const DE_AGUA = { cuerpo: 0x3fb0e0, borde: 0xe9fbff, denso: 1, cae: CAE, nombre: "barrera-agua" } as const;
+const DE_ROCA = { cuerpo: 0xd98a3a, borde: 0xfff0cc, denso: 1.7, cae: -0.12, nombre: "barrera-roca" } as const;
+type Cortina = typeof DE_AGUA | typeof DE_ROCA;
 
 /** The falling water, as a picture that repeats: threads of light on nearly nothing, foam at its head and its foot. */
 function pano(): THREE.CanvasTexture {
@@ -109,25 +114,60 @@ export function tallaBurbuja(ancho: number, alto: number): { readonly r: number;
   return { r: ancho * 1.28, ry: alto * 0.75, y: alto * 0.45 };
 }
 
+/** How far apart the fangs of the dry barrier stand (m). */
+const CADA_M = 9;
+function colmillos(tramos: ReturnType<typeof orilla>): THREE.InstancedMesh {
+  const sitios: THREE.Matrix4[] = [];
+  const puestos = new Map<string, readonly [number, number][]>();
+  const celda = (v: number) => Math.floor(v / CADA_M);
+  for (const [x, z] of tramos) {
+    const cerca = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => puestos.get(`${celda(x) + a}|${celda(z) + b}`) ?? []));
+    if (cerca.some(([a, b]) => Math.hypot(a - x, b - z) < CADA_M)) continue;
+    const k = `${celda(x)}|${celda(z)}`;
+    puestos.set(k, [...(puestos.get(k) ?? []), [x, z]]);
+    const e = 0.8 + 0.7 * Math.abs(Math.sin(x * 12.9 + z * 78.2));
+    sitios.push(new THREE.Matrix4().makeRotationY(x + z).scale(new THREE.Vector3(e, e * 1.3, e)).setPosition(x, -0.3, z));
+  }
+  const g = new THREE.ConeGeometry(1.5, 8, 7, 4).translate(0, 4, 0).toNonIndexed();
+  const p = g.attributes.position!;
+  const [pie, punta, c] = [new THREE.Color(0x4a3550), new THREE.Color(0xf0c878), new THREE.Color()];
+  g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: p.count }, (_, i) => c.copy(pie).lerp(punta, p.getY(i) / 8).toArray()).flat(), 3));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), sitios.length);
+  sitios.forEach((s, i) => m.setMatrixAt(i, s));
+  m.computeBoundingSphere();
+  m.name = "barrera-colmillos";
+  return m;
+}
+
 export class MarGuerra {
   readonly mascara: { readonly tex: THREE.DataTexture; readonly ladoM: number };
-  /** The curtain, where water and air meet. */
-  readonly cortina: THREE.Mesh | undefined;
-  private readonly tela: THREE.CanvasTexture | undefined;
+  /** The curtains, where two media meet: of water round the sea, of dust and steam between the open air and the underground. */
+  readonly cortinas: readonly THREE.Mesh[];
+  /** The fangs of rock at the foot of the dry one, a mouth of cave: stalagmites every so often, with room to walk between. */
+  readonly colmillos: THREE.InstancedMesh | undefined;
+  private readonly telas: { readonly tela: THREE.CanvasTexture; readonly cae: number }[] = [];
+  /** Whether there is water, or only the underground. */
+  readonly agua: boolean;
 
   constructor(t: Terreno) {
     const m = suaviza(t);
-    const tex = new THREE.DataTexture(Uint8Array.from(m, (v) => v * 255), t.lado, t.lado, THREE.RedFormat, THREE.UnsignedByteType);
+    const cueva = suaviza(t, SUBTERRANEO);
+    // Red, the water; green, the underground.
+    const tex = new THREE.DataTexture(Uint8Array.from({ length: m.length * 2 }, (_, i) => (i % 2 ? cueva : m)[i >> 1]! * 255), t.lado, t.lado, THREE.RGFormat, THREE.UnsignedByteType);
     tex.minFilter = tex.magFilter = THREE.LinearFilter;
     tex.unpackAlignment = 1;
     tex.needsUpdate = true;
     this.mascara = { tex, ladoM: t.lado * MAPA.celdaM };
-    // (where no side is of the sea, the barrier runs round the land of the one from under the earth)
-    const deMar = t.mar.some((v) => v === SUMERGIDO);
-    if (t.barrera) this.cortina = this.cuelga(orilla(t, deMar ? m : suaviza(t, SUBTERRANEO)), (this.tela = pano()));
+    this.agua = t.mar.some((v) => v === SUMERGIDO);
+    const seca = orilla(t, cueva).filter(([x, z]) => m[Math.max(0, t.celda(x, z))]! < 0.2);
+    this.cortinas = t.barrera ? [this.cuelga(orilla(t, m), DE_AGUA), this.cuelga(seca, DE_ROCA)].flatMap((c) => c ?? []) : [];
+    if (t.barrera && seca.length) this.colmillos = colmillos(seca);
   }
 
-  private cuelga(tramos: ReturnType<typeof orilla>, map: THREE.Texture): THREE.Mesh {
+  private cuelga(tramos: ReturnType<typeof orilla>, como: Cortina): THREE.Mesh | undefined {
+    if (!tramos.length) return undefined;
+    const map = pano();
+    this.telas.push({ tela: map, cae: como.cae });
     // Heights of each strip and how much is seen there: foam at the foot, thin in the middle, a bright lip on top.
     const FILAS = [[0, 1, 1], [1.2, 0.62, 0.75], [CORTINA_M * 0.5, 0.42, 0.2], [CORTINA_M - 1.4, 0.55, 0.45], [CORTINA_M, 1, 1]] as const;
     const n = FILAS.length;
@@ -135,7 +175,7 @@ export class MarGuerra {
     const uv = new Float32Array(tramos.length * 2 * n * 2);
     const col = new Float32Array(tramos.length * 2 * n * 4);
     const idx: number[] = [];
-    const [agua, espuma, c] = [new THREE.Color(0x3fb0e0), new THREE.Color(0xe9fbff), new THREE.Color()];
+    const [agua, espuma, c] = [new THREE.Color(como.cuerpo), new THREE.Color(como.borde), new THREE.Color()];
     tramos.forEach(([ax, az, bx, bz], q) => {
       [[ax, az], [bx, bz]].forEach(([x, z], e) => {
         FILAS.forEach(([y, alfa, blanco], f) => {
@@ -144,7 +184,7 @@ export class MarGuerra {
           // (by where it stands, so neighbours fit without knowing each other)
           uv.set([(x! + z! * 0.73) / PANO_M, y / PANO_M], k * 2);
           c.copy(agua).lerp(espuma, blanco);
-          col.set([c.r, c.g, c.b, alfa], k * 4);
+          col.set([c.r, c.g, c.b, alfa * como.denso], k * 4);
         });
       });
       for (let f = 0; f < n - 1; f++) {
@@ -158,19 +198,21 @@ export class MarGuerra {
     g.setAttribute("color", new THREE.BufferAttribute(col, 4));
     g.setIndex(idx);
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
-    m.name = "barrera-agua";
+    m.name = como.nombre;
     m.renderOrder = 3;
     return m;
   }
 
   frame(t: number): void {
-    if (this.tela) this.tela.offset.y = (t * CAE) % 1;
+    for (const { tela, cae } of this.telas) tela.offset.y = (t * cae) % 1;
   }
 
   dispose(): void {
     this.mascara.tex.dispose();
-    this.tela?.dispose();
-    this.cortina?.geometry.dispose();
-    (this.cortina?.material as THREE.Material | undefined)?.dispose();
+    for (const { tela } of this.telas) tela.dispose();
+    for (const c of [...this.cortinas, ...(this.colmillos ? [this.colmillos] : [])]) {
+      c.geometry.dispose();
+      (c.material as THREE.Material).dispose();
+    }
   }
 }

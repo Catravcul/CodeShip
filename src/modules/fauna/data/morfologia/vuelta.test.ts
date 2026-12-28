@@ -17,7 +17,8 @@ describe("una vuelta de una acción", () => {
     }
     const quieto = poseAccion(m, marcha, 0).giro;
     expect(Object.entries(poseAccion(m, marcha, T / 4).giro).some(([id, g]) => g.some((x, k) => Math.abs(x - (quieto[id]?.[k] ?? 0)) > 0.02)), `${especie} se mueve`).toBe(true);
-    expect(T).toBeGreaterThan(0.3);
+    // (a wingbeat is shorter than any step)
+    expect(T).toBeGreaterThan(marcha === "volar" ? 0.15 : 0.3);
     expect(salto, `${especie}: ${T.toFixed(2)} s`).toBeLessThan(0.1);
   });
 });

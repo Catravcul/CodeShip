@@ -433,6 +433,7 @@ const OASIS_P: Proteccion = {
   porque: "el karst dinárico es tierra de terremotos: el de 1667 destruyó Dubrovnik, a unos 30 km de la cueva de Vjetrenica; y un terremoto avisa solo, porque su primera onda, la débil, llega antes que la que sacude",
   fenomenos: [
     fact("el terremoto de Dubrovnik de 1667, el mayor que se conoce en el sur de los Dinárides", "real", W("1667_Dubrovnik_earthquake")),
+    fact("el terremoto de Ston–Slano, el 5 de septiembre de 1996: Mw 6,0, en el mismo karst que la cueva de Vjetrenica", "real", W("1996_Ston%E2%80%93Slano_earthquake")),
     fact("las ondas P llegan antes y sacuden poco; las S, después y con más fuerza: por eso hay unos segundos de aviso", "real", `${W("P_wave")}; ${W("Earthquake_early_warning_system")}`),
     fact("las cuevas guardan la huella de los terremotos: estalactitas rotas y bloques caídos de la bóveda", "real", `${W("Paleoseismology")}; Becker et al. 2006, «Speleoseismology: a critical perspective», J. Seismology 10: 371–388`),
     exagerado("el temblor"),

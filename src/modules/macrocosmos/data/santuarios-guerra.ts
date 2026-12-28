@@ -15,6 +15,12 @@ export interface TraeClave {
   readonly agua: number;
   readonly energia: number;
 }
+/** Per minute: the water of a colossal, and the energy its minis give to each of so many buildings. */
+export interface RindeColosal {
+  readonly agua: number;
+  readonly energia: number;
+  readonly hasta: number;
+}
 export interface SantuarioGuerra {
   readonly escenario: string;
   readonly nombre: string;
@@ -27,9 +33,12 @@ export interface SantuarioGuerra {
    * for what it gives, `rinde`); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
    * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
-  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: { readonly agua: number; readonly energia: number; readonly hasta: number }; readonly clave: TraeClave };
-  /** The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but gives just what BIO-001's does; `mini`, the light model of its small form, that stands at the key places of its land. */
-  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly mini?: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string } };
+  readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: RindeColosal; readonly clave: TraeClave };
+  /**
+   * The name, words and picture of its colossal, where it has a model of its own (`modelos.comandante`) but follows BIO-001's rules; `mini`, the light model of its small form, that stands at the key places of its land.
+   * `agua`: what it supplies, where another colossal of its own gives the rest. `pareja`: at its key places stand two minis, one of each, in shapes that fit together (`minis`, light models that take turns), and what they bring.
+   */
+  readonly colosal?: { readonly nombre: string; readonly icono: string; readonly mini?: string; readonly agua?: number; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly pareja?: { readonly nombre: string; readonly minis: readonly string[]; readonly clave: TraeClave } };
   /**
    * Its colossal commanders, where they are not just BIO-001's «comandante»: the ids of `EDIFICIOS` marked `nucleo`, in
    * the order they take their plots. They stand from the start and losing any one of them ends the match (`colosalesDe`).
@@ -379,6 +388,81 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     guardian: { nombre: "El Ichthyotitan", modelo: "ichthyotitan" },
     catastrofe: catastrofeDe("fondo"),
   },
+  {
+    // Berón 2026-12-28: «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra». Its look is his
+    // plates' (docs/design/macrocosmos.md §7.9); who lives there, the real fauna of the caves of Vjetrenica and Popovo.
+    escenario: "oasis",
+    nombre: "El oasis subterráneo",
+    esfera: "fuego",
+    medio: "subterraneo",
+    flotaFueraM: 6,
+    // Those of Berón's plates (tools/blender/rts_oasis.py); the workshop, the water management and the hospital, with no plate, drawn by code.
+    modelos: { principal: "oasis-maestro", residencias: "oasis-residencias", gimnasio: "oasis-entrenamiento", biblioteca: "oasis-ciencias", convivencia: "oasis-convivencia", campos: "oasis-alimentacion", invernadero: "oasis-cultivo", comandante: "oasis-comandante", "comandante-fuego": "oasis-comandante-fuego" },
+    colosales: ["comandante", "comandante-fuego"],
+    colosal: {
+      nombre: "Comandante del Agua del oasis",
+      icono: "💧",
+      agua: 30,
+      da: "El colosal del agua: con el del Fuego creó el oasis. Da agua, se defiende solo y de él nacen las insignias (nivel 3), los dos guardianes (nivel 4) y el Wendigo (nivel 5)",
+      simbiosis: { nombre: "Simbiosis con el Comandante del Agua", hace: "Entra en su manantial y coopera con el colosal" },
+      // Berón 2026-12-28: «los puntos de construcción llevarán el conjunto de un mini de agua y uno de fuego». What they
+      // bring, split like the Solar's and at the same prices: half BIO-001's water, the other half in energy. Ours; the test looks.
+      pareja: { nombre: "Pareja de minis, del Agua y del Fuego", minis: ["oasis-minis", "oasis-minis-2", "oasis-minis-3"], clave: { agua: 15, energia: 25 } },
+    },
+    maestros: ["proteo", "murcielago-cueva", "escarabajo-cueva"],
+    insignias: insigniasDe("oasis"),
+    // The light of the oasis is the colossals' and the fungi's. Sizes of the groups, ours within the real ones.
+    habitats: [
+      {
+        id: "lago-termal",
+        nombre: "El lago del oasis",
+        fuente: "macrocosmos.md §7.9: los proteos y las gaovicas en el agua de la cueva, con las gambas; real: comparten las aguas subterráneas de Popovo polje",
+        fauna: [
+          { especie: "proteo", n: 5, largoM: 0.25, comoM: 2.2, donde: "agua" },
+          { especie: "pez-popovo", n: 9, largoM: 0.1, comoM: 1.3, donde: "agua" },
+          { especie: "gamba-cueva", n: 6, largoM: 0.03, comoM: 0.9, donde: "orilla" },
+        ],
+      },
+      {
+        id: "bosque-hongos",
+        nombre: "El bosque de hongos",
+        fuente: "macrocosmos.md §7.9: los escarabajos y los isópodos en el micelio, entre los hongos gigantes de las láminas",
+        fauna: [
+          { especie: "escarabajo-cueva", n: 7, largoM: 0.007, comoM: 1.1 },
+          { especie: "isopodo-cueva", n: 6, largoM: 0.012, comoM: 0.9 },
+        ],
+      },
+      {
+        id: "terrazas",
+        nombre: "Las terrazas de travertino",
+        fuente: "macrocosmos.md §7.9: los anfípodos en la película de agua de las terrazas",
+        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9 }],
+      },
+      {
+        id: "percha",
+        nombre: "La percha de los murciélagos",
+        fuente: "macrocosmos.md §7.9: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
+        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, comoM: 0.8, donde: "orilla", visita: "lago-termal" }],
+      },
+      {
+        id: "jardin-cristal",
+        nombre: "El jardín de cristal",
+        fuente: "macrocosmos.md §7.9: los isópodos y los escarabajos entre los corales violetas y los cristales de las láminas",
+        fauna: [
+          { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9 },
+          { especie: "escarabajo-cueva", n: 4, largoM: 0.007, comoM: 1.1, visita: "bosque-hongos" },
+        ],
+      },
+    ],
+    // Berón 2026-12-28: «la criatura es el dragón del santuario subterráneo».
+    guardian: { nombre: "El dragón del oasis", modelo: "dragon-oasis" },
+    catastrofe: catastrofeDe("oasis"),
+    // Provisional and ours, but for whose child each one is (Berón 2026-12-28: «del de fuego saldrá la mujer y del de agua el hombre»): docs/design/jefes-finales.md.
+    jefes: [
+      { nombre: "El Wendigo del Oasis Subterráneo", modelo: "wendigo-oasis", humano: "Oasis hombre", casa: "comandante" },
+      { nombre: "La Wendigo del Oasis Subterráneo", modelo: "wendigo-oasis-ella", humano: "Oasis mujer", casa: "comandante-fuego" },
+    ],
+  },
 ];
 
 /** Its two guardians (level 4), in the order `jefe` tells them apart: the dragon and the catastrophe. */
@@ -393,15 +477,25 @@ export function edificioDe(id: string, escenario: string): Edificio | undefined 
   const e = edificio(id);
   if (!e || id !== "comandante") return e;
   const { comandante: c, colosal } = santuarioGuerra(escenario) ?? {};
-  return c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : colosal ? { ...e, nombre: colosal.nombre, da: colosal.da } : e;
+  return c ? { ...e, nombre: c.nombre, da: c.da, agua: c.rinde.agua } : colosal ? { ...e, nombre: colosal.nombre, da: colosal.da, agua: colosal.agua ?? e.agua! } : e;
 }
-/** Whose small form stands at a key place of this sanctuary's land: its own colossal's, or BIO-001's (also in nobody's land). */
-export function comandanteDe(escenario: string | undefined): { readonly nombre: string; readonly mini?: string } {
+/** Whose small form stands at a key place of this sanctuary's land: its own colossal's, or BIO-001's (also in nobody's land). `vez`: which of its key places, where its pairs take turns. */
+export function comandanteDe(escenario: string | undefined, vez = 0): { readonly nombre: string; readonly mini?: string } {
   const s = escenario === undefined ? undefined : santuarioGuerra(escenario);
+  const pareja = s?.colosal?.pareja;
+  if (pareja) return { nombre: pareja.nombre, mini: pareja.minis[vez % pareja.minis.length]! };
   return s?.comandante ? { nombre: s.comandante.nombre } : s?.colosal?.mini ? s.colosal : { nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo };
 }
 /** What a key place brings in this sanctuary's land: its own commander's, or BIO-001's water (also in nobody's land). */
-export const traeClave = (escenario: string | undefined): TraeClave => (escenario === undefined ? undefined : santuarioGuerra(escenario)?.comandante?.clave) ?? { agua: COMANDANTE.agua, energia: 0 };
+export function traeClave(escenario: string | undefined): TraeClave {
+  const s = escenario === undefined ? undefined : santuarioGuerra(escenario);
+  return s?.comandante?.clave ?? s?.colosal?.pareja?.clave ?? { agua: COMANDANTE.agua, energia: 0 };
+}
+/** What a side's colossals give besides what `EDIFICIOS` says: the Solar's, or the water of one that shares it with another. */
+export function rindeColosal(escenario: string): RindeColosal | undefined {
+  const { comandante, colosal } = santuarioGuerra(escenario) ?? {};
+  return comandante?.rinde ?? (colosal?.agua === undefined ? undefined : { agua: colosal.agua, energia: 0, hasta: 0 });
+}
 /** What the hero trains at, as their sanctuary has it. */
 export function actividadDe(id: string, escenario: string): Actividad | undefined {
   const a = actividad(id);

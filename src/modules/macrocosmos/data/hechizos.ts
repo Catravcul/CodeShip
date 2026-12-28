@@ -132,6 +132,7 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   reino: ["esfera-aire", "polen", "ventisca", "savia", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
   fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "cuatro-elementos"],
+  oasis: ["esfera-fuego", "savia", "vapor", "temblor-raices", "cuatro-elementos"],
 };
 
 /**

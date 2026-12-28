@@ -20,6 +20,7 @@ El de la guerra es el mismo que cierra los límites de su escena (`protecciones.
 | El Polo del dragón | La ventisca | muro de nieve que el viento lleva a ras de suelo; dentro casi no se ve | hielo de glaciar nevado, seracs en la espalda y barba de carámbanos (*nuestra*) |
 | El reino de las nubes | La tormenta eléctrica | nube que gira bajo un yunque ancho, con lluvia y rayos al suelo | nube de tormenta con el rayo por dentro (*nuestra*) |
 | El fondo del mar | Las corrientes que chocan | seis corrientes, claras y turbias, que llegan de todos lados y estallan hacia arriba donde se encuentran | un **tritón** (Berón), con tridente, caracola y corona de coral |
+| El oasis subterráneo | El terremoto | el suelo se abre en grietas que brillan, salta en ondas de losas y caen estalactitas del techo | roca de cueva con vetas de oro, una geoda abierta en el pecho y estalagmitas en la espalda (*nuestra*) |
 | La Amazonía | La niebla que da vueltas | niebla de capas que giran al revés unas de otras, con espejismos (un árbol, una choza, una piedra) que cambian de sitio | un **titiritero de hojas** (Berón), con sus muñecos colgados de lianas |
 
 Berón, 2026-12-27: «la ventizca actual […] parece mas un tornado que sería mas bien el guardián de aire no?», «quizás lo que
@@ -34,6 +35,9 @@ tritón», «una niebla que hace que los que entran en ella caminen en circulos 
 - Los rayos dentro del polvo son reales: los granos se cargan al rozarse ([Dust storm](https://en.wikipedia.org/wiki/Dust_storm)).
 - **Andar en círculos** es real: sin ver el sol, quien cruza un bosque acaba dando vueltas (Souman et al. 2009, *Current
   Biology* 19: 1538–1542, [DOI](https://doi.org/10.1016/j.cub.2009.07.053)).
+- **El terremoto** (Berón, 2026-12-28) es real en esas cuevas: el de Ston–Slano, el 5 de septiembre de 1996, de magnitud 6,0, tuvo su
+  epicentro a unos 10 km de Vjetrenica ([Wikipedia](https://en.wikipedia.org/wiki/1996_Ston%E2%80%93Slano_earthquake)). Un temblor rompe las
+  estalactitas finas y desprende rocas (Becker et al. 2006, *Journal of Seismology* 10, [DOI](https://doi.org/10.1007/s10950-006-9017-z)).
 - Dentro de la tormenta se ven sus dos ojos: es alguien, no el tiempo.
 
 ## No salen de su base principal
@@ -53,7 +57,7 @@ mas poderosa de cada santuario».
 ## En el mundo abierto limitan el mapa; en la guerra son la mejor defensa
 
 - **Mundo abierto**: cada una es la que cierra los bordes de su escena (`limite` en `CATASTROFES`, con prueba): `sab-map`,
-  `polo`, `reino`, `fondo` y `selva`. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
+  `polo`, `reino`, `fondo` y `selva`. El terremoto (`oasis`) está solo propuesto hasta que tenga su mundo abierto. El borde del reino pasó a ser su tormenta eléctrica, con rayos que suben.
 - **Guerra** (`DEFENSA_CATASTROFE`, números nuestros): ×4 la energía y ×2,5 el golpe de su nivel, en las dos formas. En su base,
   de gigante gana sola a cualquiera de los que se reclutan, también a un jefe final liberado; contra tres a la vez, cede, y la
   base se puede tomar. La tormenta, que quita menos a cada uno, es para cuando vienen muchos: ella sola pierde contra un jefe
@@ -88,7 +92,7 @@ Quien se queda quieto no se cansa. Funciona ya en las reglas; se jugará cuando 
 | El cambio, puro y con pruebas | `src/modules/macrocosmos/domain/catastrofe.ts` |
 | Quién es en cada santuario | `CATASTROFES` en `data/catastrofe.ts` (la guerra la toma con `catastrofeDe`) |
 | El dibujo del gigante y el cambio | `src/adapters/three/catastrofe-guerra.ts` (`ASPECTO`) |
-| Las cinco tormentas | `src/adapters/three/catastrofe-tormentas.ts` |
+| Las seis tormentas | `src/adapters/three/catastrofe-tormentas.ts` |
 | En el catálogo, con sus dos formas como modos | `src/guardianes-catalogo.ts` (`?guardianes=catastrofe-sabana`) |
 | Los gigantes | `tools/blender/gigantes_catastrofe.py` → `public/modelos/guerra/gigante-*.glb.gz` |
 

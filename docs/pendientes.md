@@ -70,6 +70,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS27. El fondo de la fosa en las guerras: el agua, la barrera natural y las burbujas (Berón 2026-12-27, [macrocosmos.md](design/macrocosmos.md) §7.7), con los edificios del abismo puestos. Queda: sus jefes finales (LS1).
 - [x] LS26. (Hecho: puestos en la entrada del fondo.) Residencias, Ciencias y Convivencia rehechas con sus láminas, y el Taller, nuevo ([guerra-revision.md](edificios-arbol/guerra-revision.md) «Abismo»).
 - [x] LS29. Los dos colosales, los minis y los siete edificios de guerra del santuario subterráneo (Berón 2026-12-28, [guerra-revision.md](edificios-arbol/guerra-revision.md) «Oasis»). Queda: que Berón confirme cuál es el Maestro y cuál Entrenamiento.
+- [x] LS30. El santuario subterráneo en las guerras (Berón 2026-12-28, [macrocosmos.md](design/macrocosmos.md) §7.9). Queda: láminas de su Taller, su Gestión hídrica y su Hospital; y, con su mundo abierto, pasar la protección «oasis» a hecha y quitar `SOLO_GUERRA`.
 - [ ] LS28. Rehacer Entrenamiento del abismo cuando Berón dé su lámina, y decidir si la guerra tiene un Centro de Ingeniería (su modelo ya está: `abismo-ingenieria`).
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).

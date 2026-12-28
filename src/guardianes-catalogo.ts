@@ -33,7 +33,7 @@ import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-saba
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
-import { materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
+import { TALLA_UNIDAD, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
@@ -207,6 +207,32 @@ function kraken(modo: string): Sujeto {
   };
 }
 
+/** The oasis's dragon, while its open world is being made (escenarios.ts `SOLO_GUERRA`): the light model of the wars, breathing. */
+function dragonOasis(modo: string): Sujeto {
+  const root = new THREE.Group();
+  const cuerpo = new THREE.Group();
+  root.add(cuerpo);
+  let esperando = true;
+  ligero("dragon-oasis").then((g) => {
+    cuerpo.add(new THREE.Mesh(encaja(g, { ancho: TALLA }), materialGuerra()));
+    esperando = false;
+  }, (e: unknown) => console.warn("guardianes: dragon-oasis", e));
+  let duerme = modo === "descanso";
+  let t = 0;
+  return {
+    root, radio: TALLA * 0.5, centro: TALLA * 0.22, archivos: [urlLigero("dragon-oasis")],
+    get esperando() {
+      return esperando;
+    },
+    cambia: (a) => void (duerme = a === "descanso"),
+    frame(dt) {
+      t += dt * (duerme ? 0.45 : 1);
+      cuerpo.scale.y = 1 + 0.015 * Math.sin(t * 1.6);
+      cuerpo.rotation.y = duerme ? 0 : 0.12 * Math.sin(t * 0.5);
+    },
+  };
+}
+
 /** Each guardian, by the escenario of its law (levels/data/ley-santuarios.ts). */
 interface GuardianDef {
   readonly escenario: string;
@@ -271,6 +297,11 @@ const GUARDIANES: readonly GuardianDef[] = [
       const R = rondaQuetzal(buildMolinos("isla", 1.5, columnasIsla(1.5)));
       return enSuRonda(modo, R, volador(R, new DragonVista(R, { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL })));
     },
+  },
+  {
+    escenario: "oasis", id: "dragon-oasis", nombre: "El dragón del oasis", largo: TALLA_UNIDAD.guardianAncho,
+    que: "Largo y sin escamas, de branquias rosadas como el proteo y con hiedra en el lomo", descansa: "Respira despacio, enroscada la cola.",
+    crea: dragonOasis,
   },
 ];
 

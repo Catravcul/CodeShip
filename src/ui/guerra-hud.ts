@@ -3,7 +3,7 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
@@ -260,11 +260,11 @@ export class GuerraHud {
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
-      const solar = p.bandos.map((x) => santuarioGuerra(x.santuario)?.comandante?.clave).find((c) => c);
+      const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.santuario), quienes: santuarioGuerra(x.santuario)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
-        <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${solar ? ` (los Solares, ${solar.agua} de agua y ${solar.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
+        <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
@@ -272,7 +272,7 @@ export class GuerraHud {
         <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y tienen la energía de una insignia. Solo responden a quien las reta, así que ve con varios.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
-        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o su comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
+        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
         <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
     }

@@ -12,13 +12,18 @@ const SABIDO = 0.4;
 const ABRE_S = 5;
 const MIRA_S = 0.12;
 
-/** Under water: less red, a blue of its own, and the light of the plankton that drifts over everything in slow meshes (ours). */
+/** `marGuerra`: in red, how much each patch lies under water; in green, inside the earth. Under water: less red, a blue of its own, and the light of the plankton that drifts over everything in slow meshes (ours). */
 const MAR_CABECERA = "\nuniform sampler2D marGuerra;\nuniform float marLadoM;\nuniform float marT;";
-const MAR_TINTE = `float mar = smoothstep(0.38, 0.62, texture2D(marGuerra, vSitioGuerra / marLadoM + 0.5).r);
+const MAR_TINTE = `vec2 medio = texture2D(marGuerra, vSitioGuerra / marLadoM + 0.5).rg;
+          float mar = smoothstep(0.38, 0.62, medio.r);
+          float cueva = smoothstep(0.38, 0.62, medio.g);
           vec2 onda = vSitioGuerra * 0.16;
           onda += vec2(sin(onda.y * 1.3 + marT * 0.5), cos(onda.x * 1.1 - marT * 0.4));
           float red = pow(1.0 - abs(sin(onda.x) * cos(onda.y)), 7.0);
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.55, 0.86, 1.02) + vec3(0.0, 0.018, 0.04) + red * vec3(0.02, 0.09, 0.11), mar);`;
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.55, 0.86, 1.02) + vec3(0.0, 0.018, 0.04) + red * vec3(0.02, 0.09, 0.11), mar);
+          // Inside the earth: dusk, with slow pools of the light of its fungi, turquoise and gold (ours).
+          float lumbre = pow(0.5 + 0.5 * sin(vSitioGuerra.x * 0.045 + marT * 0.12) * cos(vSitioGuerra.y * 0.052 - marT * 0.1), 3.0);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * mix(vec3(0.7, 0.7, 0.84), vec3(1.06, 0.96, 0.8), lumbre) + vec3(0.012, 0.004, 0.026), cueva);`;
 
 export class NieblaVista {
   private readonly luz: Float32Array;

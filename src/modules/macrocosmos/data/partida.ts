@@ -48,7 +48,7 @@ export const PARTIDA = {
   /** One tires of a long war: every so many minutes the rests last as long again (or two full sides would never end). */
   cansancioMin: 7,
   /** What defends itself: its spell (energy per blow) and its reach from its edge (m). */
-  defensas: { principal: { fuerza: 34, alcanceM: 24 }, comandante: { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
+  defensas: { principal: { fuerza: 34, alcanceM: 24 }, comandante: { fuerza: 70, alcanceM: 26 }, "comandante-fuego": { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
   /** Within this of its main building one is at home. */
   casaM: 66,
   /**

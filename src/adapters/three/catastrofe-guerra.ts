@@ -24,6 +24,7 @@ const ASPECTO: Readonly<Record<(typeof CATASTROFES)[number]["modelo"], Aspecto>>
   "gigante-aire": { tormenta: "electrica", ojos: 0xfffbd0, liso: true },
   "gigante-agua": { tormenta: "corrientes", ojos: 0xfff3b0 },
   "gigante-selva": { tormenta: "niebla", ojos: 0x7fae1e },
+  "gigante-oasis": { tormenta: "terremoto", ojos: 0xffd98a },
 };
 const aspectoDe = (id: string): Aspecto => (ASPECTO as Readonly<Record<string, Aspecto>>)[id] ?? ASPECTO["gigante-sabana"];
 

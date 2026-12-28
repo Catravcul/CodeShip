@@ -1,9 +1,10 @@
 import { poseAccion } from "./conductas-poses";
 import type { Accion } from "./conductas";
+import { ritmoVisible } from "./gestos";
 import type { Morfologia } from "./tipos";
 
-/** How this animal goes from one place to another: on its feet, or swimming if it does not walk (a whale). */
-export const marchaDe = (m: Morfologia): Accion => (m.movimiento.gestos.includes("andar") ? "andar" : "nadar");
+/** How this animal goes from one place to another: on its feet, flying if it never walks (a swiftlet), or swimming (a whale). */
+export const marchaDe = (m: Morfologia): Accion => (["andar", "nadar", "volar"] as const).find((g) => m.movimiento.gestos.includes(g)) ?? "nadar";
 
 const MUESTRAS = 8;
 const PASO_S = 0.01;
@@ -20,6 +21,9 @@ function numeros(m: Morfologia, a: Accion, t: number): readonly number[] {
  * joins with its beginning without a jerk (the slowest, a humpback's swim, takes 8 s).
  */
 export function vueltaDe(m: Morfologia, a: Accion, hastaS = 9): number {
+  // A flier goes round in one wingbeat: a bird also glides now and then, and that slower turn would take in a dozen beats.
+  const aleteo = a === "volar" ? m.movimiento.aleteoHz?.valor : undefined;
+  if (aleteo) return 1 / ritmoVisible(aleteo);
   const donde = Array.from({ length: MUESTRAS }, (_, i) => i * 0.23);
   const de = donde.map((t) => numeros(m, a, t));
   const lejos = (T: number) => Math.max(...donde.map((t, i) => numeros(m, a, t + T).reduce((s, x, k) => Math.max(s, Math.abs(x - de[i]![k]!)), 0)));

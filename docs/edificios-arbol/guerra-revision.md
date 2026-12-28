@@ -1,4 +1,4 @@
-# Edificios de guerra (SAB-001…006, BIO-001 y su mini, los del Polo y los del abismo): revisión contra las láminas RTS
+# Edificios de guerra (SAB-001…006, BIO-001 y su mini, los del Polo, los del abismo y los del oasis): revisión contra las láminas RTS
 
 Bucle de Berón (2026-12-27: «bucles de revisión y arreglo con iteración ilimitada»): modelar, pintar el modelo con la luz
 de la guerra desde el mismo lado que cada vista de la lámina, lista completa de diferencias, arreglar, repetir.
@@ -87,6 +87,31 @@ Las funciones están en `tools/blender/rts_abismo.py` y, las de las láminas que
 - **Proporción** (alto entre ancho): de 1 a 1,4 los edificios, y de 0,9 a 1,3 el Maestro y el colosal; `abismo-modelos.test.ts` la mide.
 - La lámina de Entrenamiento falta: cuando llegue, se rehace su función y se añade su fila a `VISTAS`.
 - Cada sala abierta es una `camara` con sus muebles (`MUEBLES`); los emblemas de las láminas son `blason`.
+
+## Oasis: los colosales, los minis y los edificios del santuario subterráneo (láminas de Berón del 2026-12-28)
+
+Las funciones están en `tools/blender/rts_oasis.py` (piezas en `rts_oasis_piezas.py`). Para comparar:
+`python3 tools/guerra/comparar.py <carpeta de las láminas> <salida> [<id> …]`.
+
+| Modelo | De dónde sale | Aún difiere de su lámina |
+|---|---|---|
+| `oasis-comandante` | Lámina del Comandante del Agua | Menos hojas y más grandes; la red de huecos del tronco va en ramas sueltas, no calada. |
+| `oasis-comandante-fuego` | Lámina del Comandante del Fuego | Las casas de las raíces son seis, iguales entre sí; las llamas son facetas, sin brillo propio. |
+| `oasis-mini-agua`, `oasis-mini-fuego` | El mini de cada una de esas dos láminas | Más simples: se dibujan muchas veces. |
+| `oasis-minis`, `-2`, `-3` | **Propuesta nuestra**, de las parejas que se ven en los edificios | Un árbol de agua y uno de fuego enlazados; la hélice y el átomo; la medusa y el loto. Son lo que llevan los puntos de construcción. |
+| `oasis-maestro` | Lámina del brote (salón y biblioteca) | **Lectura nuestra**, sin confirmar por Berón. |
+| `oasis-entrenamiento` | Lámina del fuego y el agua (plataforma redonda) | **Lectura nuestra**, sin confirmar por Berón. |
+| `oasis-residencias` | Lámina de la Residencia | Las casas van apiladas a los dos lados en vez de extenderse. |
+| `oasis-ciencias` | Lámina de Ciencias | Faltan salas menores de los lados. |
+| `oasis-convivencia` | Lámina de Convivencia | Más alta y estrecha; el foro, con menos gradas. |
+| `oasis-alimentacion`, `oasis-cultivo` | Sus láminas | Menos terrazas, y las plantas, en matas. |
+
+- **Los dos colosales no se construyen**: están ya en el mapa. No llevan tela ni roca.
+- **Se agarran a paredes y techos** (Berón). La roca va en su propia malla, `<id>-roca`, para dibujarla solo en su tierra: en la
+  superficie los edificios flotan y en el mar van en burbuja, sin ella. Dentro del modelo nada toca y = 0, salvo el agua que cae y su charca.
+- **Si las lecturas de Maestro y Entrenamiento son al revés**, se cambian en una línea: `MAESTRO, ENTRENAMIENTO` en `rts_oasis.py`
+  (y sus dos filas de `VISTAS`).
+- `oasis-modelos.test.ts` mide su proporción, su peso y que la roca vaya aparte y detrás.
 
 ## Lo aprendido
 

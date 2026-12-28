@@ -16,6 +16,10 @@ import { CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
+import { insigniasDe } from "@modules/insignias/data/insignias";
+import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
+import { censoOasis } from "@modules/oasis/application/personajes";
+import { sitiosOasis } from "@modules/oasis/application/sitios";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { DOMENICA_ID, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/escena";
@@ -25,7 +29,7 @@ import { DOMENICA_ID, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/
  * registros que lee su escena (nunca de Three.js, nunca a mano): sus especies, objetos, sitios y personajes. Lo que se añada
  * a esos registros aparece aquí solo, y la prueba común (`catalogos.test.ts`) pide su entrada en el catálogo del área.
  */
-export type AreaCatalogo = "s1" | "s1-area2" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type AreaCatalogo = "s1" | "s1-area2" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4" | "s6" | "s8";
 
 export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
   s1: "Santuario 1 (terrestre)",
@@ -34,6 +38,7 @@ export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
   "s2-fondo": "Santuario 2: el fondo de la fosa",
   "s3-reino": "Santuario 3: el reino de las nubes",
   "s3-isla": "Santuario 3: la Isla de las alturas",
+  s4: "Santuario 4 (subterráneo): el oasis",
   s6: "Santuario 6 (espacio): la estación y la nave",
   s8: "Santuario 8: el Sol",
 };
@@ -46,7 +51,7 @@ export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> 
   terrestre: ["s1", "s1-area2"],
   marino: ["s2-nave", "s2-fondo"],
   aereo: ["s3-reino", "s3-isla"],
-  subterraneo: [],
+  subterraneo: ["s4"],
   nucleo: [],
   espacio: ["s6"],
   sol: ["s8"],
@@ -144,6 +149,16 @@ function s3Isla(): EnEscena[] {
   return l.all();
 }
 
+/** The underground oasis (src/oasis.ts). */
+function s4(): EnEscena[] {
+  const l = lista();
+  for (const f of FAUNA_OASIS) l.add("especie", f.id, "la fauna de la cueva");
+  for (const i of insigniasDe("oasis")) l.add("especie", i.especie, "insignia, en el cortejo del dragón");
+  for (const p of censoOasis()) l.add("personaje", p.id, `Personajes (${p.clase})`);
+  for (const s of sitiosOasis()) l.add("sitio", s.id, "el Mapa del oasis");
+  return l.all();
+}
+
 function s6(): EnEscena[] {
   const l = lista();
   // Lo que se adopta en el catálogo del portátil (catalogo-especies.md): sale en la estación o en la nave al llegar.
@@ -170,6 +185,7 @@ export const EN_ESCENA: Readonly<Record<AreaCatalogo, () => EnEscena[]>> = {
   "s2-fondo": s2Fondo,
   "s3-reino": s3Reino,
   "s3-isla": s3Isla,
+  s4,
   s6,
   s8,
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESCENARIOS, SOLO_GUERRA } from "../data/escenarios";
+import { ESCENARIOS } from "../data/escenarios";
 import { LEY_ESCENARIOS } from "../data/ley-santuarios";
 import { FALTA, falta, informe, nuevasFaltas, resumenLey, type LeyEscenario } from "./ley-santuarios";
 
@@ -27,7 +27,7 @@ describe("la ley de los santuarios (Berón 2026-12-26)", () => {
   });
   it("cada escenario de la ley existe y cada insignia dice cómo la explotan los humanos", () => {
     for (const e of LEY_ESCENARIOS) {
-      expect([...ESCENARIOS, ...SOLO_GUERRA].some((s) => s.id === e.escenario), e.escenario).toBe(true);
+      expect(ESCENARIOS.some((s) => s.id === e.escenario), e.escenario).toBe(true);
       for (const i of e.insignias) expect(i.explotada.length, i.id).toBeGreaterThan(10);
     }
   });

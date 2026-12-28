@@ -491,10 +491,45 @@ const S1_POLO_DRAGON = `
   </g>
 </svg>`;
 
+/** Berón 2026-12-28 and his plates: the underground oasis (src/oasis.ts): the violet tree over the lake, the two colossals, the hot terraces and the buildings on the wall. */
+const S4_OASIS = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 4, el oasis subterráneo: una caverna inmensa con un gran árbol violeta que alumbra un lago turquesa, a la izquierda el colosal de fuego con sus terrazas de agua caliente, a la derecha el colosal de agua con sus hojas de cascada, y edificios con luz ámbar agarrados a la pared">
+  <defs>
+    <radialGradient id="oa-aire" cx="0.5" cy="0.38" r="0.75"><stop offset="0" stop-color="#6a4fb8"/><stop offset="0.45" stop-color="#2c2a68"/><stop offset="1" stop-color="#0e1030"/></radialGradient>
+    <linearGradient id="oa-lago" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fe0dc"/><stop offset="1" stop-color="#0e5f7e"/></linearGradient>
+    <linearGradient id="oa-fuego" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb45a"/><stop offset="1" stop-color="#a8432e"/></linearGradient>
+    <linearGradient id="oa-agua" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8f4ff"/><stop offset="1" stop-color="#2f78b8"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#oa-aire)"/>
+  <path d="M0 0 H360 V44 ${Array.from({ length: 19 }, (_, i) => `L${350 - i * 19} ${i % 2 ? 26 + (i % 5) * 3 : 48 + (i % 4) * 11}`).join(" ")} L0 40 Z" fill="#14153a"/>
+  <path d="M0 40 Q 26 110 10 196 L0 200 Z" fill="#191a44"/><path d="M360 30 Q 316 90 330 210 L360 214 Z" fill="#2a2350"/>
+  <g>${[[326, 86, 17], [338, 122, 20], [322, 154, 15]].map(([x, y, r]) => `<path d="M${x! - r!} ${y} q${r} ${r! * 1.1} ${r! * 2} 0 Z" fill="#d8894a"/><path d="M${x! - r!} ${y} q${r} ${-r! * 1.3} ${r! * 2} 0 Z" fill="#8a5fd0"/><g fill="#ffe2a0">${[-0.5, 0, 0.5].map((k) => `<rect x="${x! + r! * k - 1.5}" y="${y! + 2}" width="3" height="5" rx="1.5"/>`).join("")}</g>`).join("")}</g>
+  <path d="M96 190 Q 180 158 264 190 L264 206 L96 206 Z" fill="#2b2a56"/>
+  <g transform="translate(180 0)">
+    <path d="M-15 188 Q -5 150 -10 106 L10 106 Q 6 150 16 188 Z" fill="#6a56a0"/><path d="M-6 130 Q -34 118 -48 96 M6 126 Q 34 114 50 92 M0 120 Q -8 96 -18 80 M2 118 Q 12 92 22 78" stroke="#6a56a0" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#a978f0">${[[-52, 88, 24], [-22, 70, 28], [14, 64, 30], [48, 84, 26], [0, 88, 30]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.58}"/>`).join("")}</g>
+    <g fill="#e0c2ff" opacity="0.8">${[[-56, 82, 12], [-24, 62, 15], [16, 56, 16], [52, 78, 12]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.45}"/>`).join("")}</g>
+    <g stroke="#cfa8ff" stroke-width="1.2" opacity="0.8">${Array.from({ length: 15 }, (_, i) => `<path d="M${-70 + i * 10} ${92 + (i % 3) * 4} v${10 + (i * 7) % 16}"/>`).join("")}</g>
+    <path d="M-30 186 v18 M28 186 v18 M-42 189 v15" stroke="#bff4ff" stroke-width="4" opacity="0.85"/>
+  </g>
+  <rect y="202" width="360" height="98" fill="url(#oa-lago)"/>
+  <ellipse cx="180" cy="214" rx="58" ry="7" fill="#c79cff" opacity="0.45"/>
+  <path d="M34 214 Q 44 150 54 108 L70 108 Q 78 160 98 214 Z" fill="url(#oa-fuego)"/>
+  <g fill="#ff9a4a" stroke="#ffd28a" stroke-width="1.2">${[[-36, -20], [-20, -42], [4, -50], [26, -38], [40, -14]].map(([x, y]) => `<path d="M62 112 Q${62 + x! * 0.2} ${112 + y! * 0.9} ${62 + x!} ${112 + y!} Q${62 + x! * 0.9} ${112 + y! * 0.3} 62 118 Z"/>`).join("")}</g>
+  <path d="M61 116 Q 58 160 64 212" stroke="#ffe39a" stroke-width="4" fill="none"/>
+  <g fill="#ffcf8a" stroke="#fff1d0" stroke-width="1.5">${[[66, 220, 34], [92, 234, 32], [118, 249, 28]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.24}"/>`).join("")}</g>
+  <path d="M256 216 Q 268 160 274 118 L288 118 Q 294 162 312 216 Z" fill="url(#oa-agua)"/>
+  <g fill="#8fdcf6" stroke="#eafcff" stroke-width="1.2">${[[-38, 4], [-30, -20], [-4, -34], [26, -22], [38, 2]].map(([x, y]) => `<path d="M281 120 Q${281 + x! * 0.5} ${120 + y! - 14} ${281 + x!} ${120 + y! + 8} Q${281 + x! * 0.6} ${120 + y! + 8} 281 128 Z"/>`).join("")}</g>
+  <g stroke="#c8f6ff" stroke-width="3" opacity="0.8">${[[243, 132], [252, 108], [307, 106], [319, 130]].map(([x, y]) => `<path d="M${x} ${y} V214"/>`).join("")}</g>
+  <path d="M0 276 Q 90 252 170 276 T360 270 V300 H0 Z" fill="#232a4e"/>
+  <g>${[[34, 274, 15, "#ff9a5a"], [70, 281, 10, "#c07af0"], [300, 272, 15, "#58c8f0"], [336, 280, 11, "#b06af0"]].map(([x, y, r, c]) => `<path d="M${+x! - 2} ${y} h4 v${-(r as number)} h-4 Z" fill="#cdb8e8"/><path d="M${(x as number) - (r as number)} ${(y as number) - (r as number)} q${r} ${-(r as number)} ${(r as number) * 2} 0 Z" fill="${c}"/>`).join("")}</g>
+  <g fill="#7ff4e8">${Array.from({ length: 14 }, (_, i) => `<circle cx="${110 + ((i * 53) % 180)}" cy="${250 + ((i * 17) % 34)}" r="1.6"/>`).join("")}</g>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its savanna (the new design, SAB-MAP-001); S2 the ship, the plant (behind its gate, part of the
- * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S6 one (no guardian yet).
+ * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S4 its oasis; S6 one (no guardian yet).
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
@@ -511,7 +546,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "reino", nombre: "El reino de las nubes", guardian: "dragon", svg: S3_REINO },
     { area: "isla", nombre: "La isla", guardian: "quetzalcoatlus", svg: S3_ISLA },
   ],
-  subterraneo: [],
+  subterraneo: [{ area: "oasis", nombre: "El oasis", guardian: "dragon-oasis", svg: S4_OASIS }],
   nucleo: [],
   espacio: [{ area: "espacio", nombre: "La órbita", guardian: undefined, svg: S6 }],
   // D167: its protector is not defined yet (pendientes.md I7, for Berón).

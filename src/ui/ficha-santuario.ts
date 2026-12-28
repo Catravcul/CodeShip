@@ -14,6 +14,7 @@ const EMBLEMA: Readonly<Record<string, { readonly glifo: string; readonly color:
   fondo: { glifo: GLIFO.ola, color: "#5db8f2" },
   planta: { glifo: GLIFO.nucleo, color: "#5db8f2" },
   isla: { glifo: GLIFO.arbol, color: "#8fdc9a" },
+  oasis: { glifo: GLIFO.agua, color: "#b98cff" },
   ring: { glifo: GLIFO.edificio, color: "#ffc83d" },
 };
 /** Berón's pictures (public/portada/); a place without one shows its loading cover (loading-pictures.ts). */

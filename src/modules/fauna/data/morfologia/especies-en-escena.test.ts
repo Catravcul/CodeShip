@@ -17,6 +17,7 @@ import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 import { FAUNA_SELVA } from "@modules/selva/data/mamiraua";
 import { FAUNA_POLO } from "@modules/polo/data/hinlopen";
+import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { FAUNA_SAB_MAP } from "@modules/sabana/data/fauna";
 
 /**
@@ -80,6 +81,7 @@ function especiesEnEscena(): Map<string, string> {
   // Berón 2026-12-17: el polo del 1 (el estrecho de Hinlopen) y su fauna real.
   for (const f of FAUNA_POLO) add(f.id, "polo");
   // SM4b: la sabana nueva (SAB-MAP-001).
+  for (const f of FAUNA_OASIS) add(f.id, "oasis");
   for (const f of FAUNA_SAB_MAP) add(f.id, "sabana nueva");
   return out;
 }

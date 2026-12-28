@@ -13,6 +13,8 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { sitiosFondo, XENOFIOFOROS, RECORD_PEZ } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { censoOasis } from "@modules/oasis/application/personajes";
+import { sitiosOasis } from "@modules/oasis/application/sitios";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
 import { CAPAS_SOL } from "@modules/sol/data/capas";
 import { FUENTE } from "@modules/sol/data/fuentes";
@@ -42,7 +44,7 @@ const SIN_FICHA: Readonly<Record<string, string>> = { jefeconstruccion: "tote", 
 const fichaHumano = (id: string): string => `docs/cold-sanctuary/personajes/${SIN_FICHA[id.toLowerCase()] ?? id.toLowerCase()}.md`;
 
 /** Los nombres de las filas de «Personajes» (para leer el catálogo; los ids van escritos abajo). */
-const NOMBRES = new Map([...censoS1(), ...censoS2(), ...censoS3()].map((p) => [p.id, { nombre: p.nombre, registro: p.registro }]));
+const NOMBRES = new Map([...censoS1(), ...censoS2(), ...censoS3(), ...censoOasis()].map((p) => [p.id, { nombre: p.nombre, registro: p.registro }]));
 const pjNombre = (id: string) => NOMBRES.get(id)?.nombre ?? id;
 
 /** Un humano de Cold Sanctuary: licencia (el mismo mundo, sus personajes traídos aquí). */
@@ -91,6 +93,13 @@ const S3_INSECTOS = ["drosophila", "saltamontes", "hormiga", "mariposa", "mariqu
 const S3_ENTRENADORAS = ["karen", "julian", "linduarda", "lizmibet", "adaguchi", "luciana", "andrea", "fausto", "david", "adonis", "ivelyna", "malena", "amykhuz", "gohageneis", "nesvitor", "irosene"];
 const S3_ISLAS_REINO = ["entrenamiento", "lanzadera", "parque", "muelle", "plataforma", "glaciar"];
 const ISLA_ESPECIES = ["fitoplancton", "algas", "manglar", "opuntia", "palo-santo", "semillas", "scalesia", "miconia", "pampa", "saltamontes", "artropodos", "peces", "tortuga", "iguana-terrestre", "iguana-marina", "lagartija", "pinzon", "cucuve", "piquero", "fragata", "gavilan", "paloma-bravia", "quetzalcoatlus"];
+
+// ── Santuario 4 ─────────────────────────────────────────────────────────────────────────────────
+const S4_ESPECIES = ["proteo", "pez-popovo", "gamba-cueva", "anfipodo-cueva", "murcielago-cueva", "isopodo-cueva", "escarabajo-cueva"];
+// (The olm, the sixth, is in the cave's fauna already.)
+const S4_INSIGNIAS = ["ajolote", "murcielago-moreno", "salangana", "perrito-pradera", "conejo"];
+const S4_SITIOS = ["mirador", "arbol", "lago", "terrazas", "isla", "meseta", "colosal-fuego", "colosal-agua", "maestro", "residencias", "ciencias", "entrenamiento", "convivencia", "alimentacion", "cultivo"];
+const S4_DOC = "docs/design/oasis.md";
 
 // ── Santuario 6 ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const S6_ESPECIES = ["gato", "gato-siames", "gato-maine-coon", "chihuahua", "perro-mestizo", "raton", "gallina", "gallina-leghorn", "gallina-sedosa", "codorniz", "medaka", "medaka-himedaka", "medaka-hdrr", "pez-cebra", "xifo", "tilapia", "pez-ciego", "fundulo", "pez-sapo", "caracol", "caracol-albino", "nerita", "gamba-roja", "gamba-amano", "halocaridina", "anfipodo", "asellus", "dafnia", "copepodo", "artemia", "grillo", "grillo-bimaculado", "polilla", "mosca", "mosca-soldado", "gusano-seda", "tenebrio", "zophobas", "cucaracha", "abeja", "lombriz", "lombriz-comun", "colembolo", "colembolo-iso", "cochinilla", "armadillidium", "tardigrado", "medusa-luna", "calamar-bobtail", "granadero", "ceratofilo", "cultivos", "euglena", "nitrificantes", "bacterias-hidrogeno"];
@@ -163,6 +172,11 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     criatura("emblema:paloma", EMBLEMAS_DOC),
     criatura("protector:quetzalcoatlus", EMBLEMAS_DOC),
     entrada("sitio", "bioma", "La Isla de las alturas (Santa Cruz, Galápagos)", "real", REAL_SPECIES[0]!.source),
+  ],
+  s4: [
+    ...especies([...S4_ESPECIES, ...S4_INSIGNIAS]),
+    criatura("protector:dragon-oasis", S4_DOC),
+    ...S4_SITIOS.map((id) => entrada("sitio", id, porId(sitiosOasis(), id)?.label ?? id, "ficcion", "CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego", S4_DOC)),
   ],
   s6: S6_ESPECIES.map((id) => esp(id, SPECIES_CATALOG.find((e) => e.id === id)?.real === false ? "licencia" : "real")),
   s8: [

@@ -5,6 +5,8 @@ import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { ABISALES_POR_PERSONA, faunaS2Plan, personasS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
 import { FIJOS_HADAL, PERSONAS_FONDO, faunaHadalPlan, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { ANIMALS_PER_PERSON_S3, realPlan } from "@modules/aerial-sanctuary/data/bioma-real";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { s3People } from "@modules/aerial-sanctuary/data/bioma";
 
 /** reglas.md §6.2: el ajuste «Animales por persona», de 3 a 6 (5 por defecto). */
@@ -34,4 +36,6 @@ export const CENSO_AREAS: Readonly<Record<string, (() => CensoArea) | { readonly
   // El fondo: los que se mueven (la cadena) y el bosque fijo (esponjas, lirios, plumas de mar y corales).
   "s2:fondo-fosa": () => ({ personas: PERSONAS_FONDO.value, k: ABISALES_POR_PERSONA.value, animales: sum(faunaHadalPlan()) + FIJOS_HADAL.reduce((a, f) => a + nFijoHadal(f), 0) }),
   "s3:isla": () => ({ personas: s3People(), k: ANIMALS_PER_PERSON_S3, animales: sum(realPlan()) }),
+  // The oasis: Doménica and its two final bosses, the only people in its open world so far.
+  "s4:oasis": () => ({ personas: 1 + jefesDe("oasis").length, k: K_MAX, animales: FAUNA_OASIS.reduce((a, e) => a + e.grupo * e.sitios.length, 0) }),
 };

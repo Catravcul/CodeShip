@@ -5,9 +5,9 @@
  * S1: the Wendigo on the glacier (R9; the anaconda in the selva); S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
  * lightning; the second parts' guardians (D163; A7, Berón 2026-12-15: «imagen por área de sanctuary»): the island's
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
- * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
+ * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge; S4: the oasis's dragon, an eel of travertine and moss swimming in the air down the left side. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
+export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio" | "dragon-oasis";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -506,7 +506,59 @@ function dragonHielo(f: F, w: number, h: number): string {
   return svg;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio };
+/**
+ * S4, the oasis's dragon (Berón's plate, docs/design/oasis.md): its long tail curls in the bottom margin, its body of
+ * travertine climbs the picture's left side with moss on its back and pale plates on its belly, and its head looks along
+ * the top margin with the olm's feathery gills, its tendrils and a small wing.
+ */
+function dragonOasis(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.12, Math.max(m.arriba, 60) * 0.32);
+  const c = curva([
+    { x: w * 0.7, y: m.yb + m.abajo * 0.42 },
+    { x: w * 0.88, y: m.yb + m.abajo * 0.62 },
+    { x: w * 0.68, y: m.yb + m.abajo * 0.84 },
+    { x: w * 0.38, y: m.yb + m.abajo * 0.62 },
+    { x: w * 0.1, y: m.yb + m.abajo * 0.48 },
+    { x: f.x - g * 0.05, y: m.yb - f.h * 0.12 },
+    { x: f.x + g * 0.35, y: f.y + f.h * 0.5 },
+    { x: f.x - g * 0.15, y: f.y + f.h * 0.12 },
+    { x: w * 0.2, y: f.y - m.arriba * 0.34 },
+    { x: w * 0.44, y: f.y - m.arriba * 0.5 },
+  ], 10);
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  const grueso = (u: number) => g * (0.12 + 0.72 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5));
+  // The little wing at its shoulder, rosy, between three fingers.
+  const s = c[Math.floor(c.length * 0.8)]!;
+  const A = g * 1.9;
+  const dedos = [[0.9, -1.25], [1.35, -0.75], [1.3, -0.1]].map(([x, y]) => ({ x: s.x + A * x!, y: s.y + A * y! }));
+  let svg = `<g class="ld-guardian-dragon-oasis"><path d="M${r1(s.x)} ${r1(s.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(s.x + A * 0.5)} ${r1(s.y + A * 0.2)} ${r1(s.x)} ${r1(s.y + g * 0.4)} Z" fill="#c9707c" fill-opacity="0.72" stroke="#6e3a44" stroke-width="2" stroke-linejoin="round"/>`;
+  for (const p of dedos) svg += `<path d="M${r1(s.x)} ${r1(s.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#b9a883" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
+  svg += cuerpo(c, grueso, "#b3a27c", "#e6dcc0", "#efe6cc");
+  // The moss on its back (its outer side) and the pale plates of its belly.
+  for (let i = 3; i < c.length - 3; i++) {
+    const u = i / (c.length - 1);
+    const { n } = rumbo(c, i, o);
+    const p = c[i]!;
+    const r = grueso(u) * 0.46;
+    if (u > 0.3) svg += `<circle cx="${r1(p.x + n.x * r)}" cy="${r1(p.y + n.y * r)}" r="${r1(g * (0.09 + 0.07 * Math.abs(Math.sin(i * 1.9))))}" fill="${["#5f8a3a", "#7aa84a", "#4a7034"][i % 3]}"/>`;
+    if (i % 2) svg += `<ellipse cx="${r1(p.x - n.x * r * 0.85)}" cy="${r1(p.y - n.y * r * 0.85)}" rx="${r1(grueso(u) * 0.13)}" ry="${r1(grueso(u) * 0.09)}" fill="#f3ecd8" stroke="#00000033" stroke-width="1"/>`;
+  }
+  // The head: long and blunt, the gills of the olm in three pairs of rosy plumes behind it, tendrils, an amber eye.
+  const hd = c[c.length - 1]!;
+  const H = g * 1.1;
+  const branquias = [-1.05, -0.6, -0.15, 0.35].map((a, k) => {
+    const L = H * (1.35 - 0.12 * k);
+    const [x, y] = [-H * 0.2 - Math.cos(a) * L, Math.sin(a) * L - H * 0.15];
+    const barbas = [0.35, 0.55, 0.75, 0.95].map((q) => `M${r1(-H * 0.2 + (x + H * 0.2) * q)} ${r1(-H * 0.1 + (y + H * 0.1) * q)} l${r1(-H * 0.16)} ${r1(-H * 0.2)} m${r1(H * 0.16)} ${r1(H * 0.2)} l${r1(-H * 0.2)} ${r1(H * 0.14)}`).join(" ");
+    return `<path d="M${r1(-H * 0.2)} ${r1(-H * 0.1)} L${r1(x)} ${r1(y)} ${barbas}" stroke="#e0607a" stroke-width="${r1(H * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  }).join("");
+  const hebras = [0.5, 0.95, 1.4].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.3)} q${r1(-H * 0.1)} ${r1(H * 0.4)} ${r1(H * 0.12)} ${r1(H * (0.7 - 0.12 * k))}" stroke="#d9cba6" stroke-width="${r1(H * 0.08)}" fill="none" stroke-linecap="round"/>`).join("");
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${branquias}${hebras}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.42)} Q${r1(H * 0.6)} ${r1(-H * 0.72)} ${r1(H * 1.7)} ${r1(-H * 0.28)} Q${r1(H * 2.05)} ${r1(-H * 0.02)} ${r1(H * 1.7)} ${r1(H * 0.16)} L${r1(-H * 0.4)} ${r1(H * 0.42)} Z" fill="#c2b189" stroke="#00000055" stroke-width="2"/><path d="M${r1(H * 0.25)} ${r1(H * 0.2)} Q${r1(H * 1)} ${r1(H * 0.12)} ${r1(H * 1.75)} ${r1(H * 0.02)}" stroke="#6b5a3c" stroke-width="${r1(H * 0.07)}" fill="none"/><circle cx="${r1(H * 0.72)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.15)}" fill="#ffb84a"/><circle cx="${r1(H * 0.76)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.06)}" fill="#1a1208"/><circle cx="${r1(H * 1.68)}" cy="${r1(-H * 0.16)}" r="${r1(H * 0.05)}" fill="#5a4a30"/></g></g>`;
+  return svg;
+}
+
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio, "dragon-oasis": dragonOasis };
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

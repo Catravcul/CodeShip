@@ -27,6 +27,9 @@ export interface EspecieOasis {
   readonly fuente: string;
 }
 
+/** Fuera, el doble de su tamaño real (reglas.md §6.3). */
+export const FUERA_OASIS = 2;
+
 export const FAUNA_OASIS: readonly EspecieOasis[] = [
   {
     id: "proteo", nombre: "Proteo", medio: "fondo", grupo: 3, paso: 0.35, verM: 45,

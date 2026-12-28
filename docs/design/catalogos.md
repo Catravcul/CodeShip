@@ -412,6 +412,51 @@ que aquí se cruza por sus especies.
 | --- | --- | --- | --- |
 | La Isla de las alturas (Santa Cruz, Galápagos) | real | https://en.wikipedia.org/wiki/Galápagos_Islands (la corriente de Cromwell aflora al oeste del archipiélago y trae nutrientes: el mar de Galápagos es muy productivo); Jackson 1993, «Galápagos: A Natural History» (Univers… | <https://en.wikipedia.org/wiki/Galápagos_Islands> |
 
+## Santuario 4 (subterráneo): el oasis (`s4`, 28)
+
+### Especies (12)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Proteo (Proteus anguinus) | real | Wikipedia, https://en.wikipedia.org/wiki/Olm: 20–30 cm, hasta 40; de media, 23–25 | <https://en.wikipedia.org/wiki/Olm> |
+| Gaovica de Popovo (Delminichthys ghetaldii) | real | Slow Food, https://www.fondazioneslowfood.com/en/?p=100709: unos 10 cm; FishBase, https://www.fishbase.se/summary/26629: hasta 13 | <https://www.fondazioneslowfood.com/en/?p=100709> |
+| Gamba de las cuevas (Spelaeocaris sp. (Atyidae)) | real | nuestro, del caparazón de unos 7 mm que da ZooKeys (Spelaeocaris electa, sp. nov.), https://pmc.ncbi.nlm.nih.gov/articles/PMC12856486/ | <https://pmc.ncbi.nlm.nih.gov/articles/PMC12856486/> |
+| Anfípodo de las cuevas (Niphargus balcanicus) | real | Diversity 2023, 15(8): 912 (las especies subterráneas de la cueva de Vjetrenica), https://www.mdpi.com/1424-2818/15/8/912: más de 30 mm, el mayor de los nueve Niphargus de Vjetrenica | <https://www.mdpi.com/1424-2818/15/8/912> |
+| Murciélago grande de herradura (Rhinolophus ferrumequinum) | real | Wikipedia, https://en.wikipedia.org/wiki/Greater_horseshoe_bat: de 57 a 71 mm de cuerpo, con 35–43 mm de cola | <https://en.wikipedia.org/wiki/Greater_horseshoe_bat> |
+| Cochinilla blanca de las cuevas (Titanethes albus) | real | ZooKeys 2012 (la muda de Titanethes albus), https://pmc.ncbi.nlm.nih.gov/articles/PMC3335403: 1,5 cm | <https://pmc.ncbi.nlm.nih.gov/articles/PMC3335403> |
+| Escarabajo de cuello fino (Graciliella apfelbecki (forma de Leptodirus)) | real | Diversity 2023, 15(8): 912 (las especies subterráneas de la cueva de Vjetrenica), https://www.mdpi.com/1424-2818/15/8/912: 8 mm, de los mayores de su familia y de los más hechos a la cueva | <https://www.mdpi.com/1424-2818/15/8/912> |
+| Ajolote (Ambystoma mexicanum) | real | Wikipedia, https://en.wikipedia.org/wiki/Axolotl: de 15 a 45 cm; lo más común, unos 23 | <https://en.wikipedia.org/wiki/Axolotl> |
+| Murciélago moreno norteamericano (Myotis lucifugus) | real | nuestro, sin la cola: Wikipedia, https://en.wikipedia.org/wiki/Little_brown_bat da de 8 a 9,5 cm con ella | <https://en.wikipedia.org/wiki/Little_brown_bat> |
+| Salangana de nido blanco (Aerodramus fuciphagus) | real | Wikipedia, https://en.wikipedia.org/wiki/Edible-nest_swiftlet: unos 14 cm | <https://en.wikipedia.org/wiki/Edible-nest_swiftlet> |
+| Perrito de la pradera (Cynomys ludovicianus) | real | Wikipedia, https://en.wikipedia.org/wiki/Black-tailed_prairie_dog: 36–43 cm de cuerpo, con 7,6–10 de cola | <https://en.wikipedia.org/wiki/Black-tailed_prairie_dog> |
+| Conejo (Oryctolagus cuniculus) | real | Wikipedia, https://en.wikipedia.org/wiki/European_rabbit: 34–50 cm; 1,2–2,5 kg | <https://en.wikipedia.org/wiki/European_rabbit> |
+
+### Personajes (1)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| El dragón del oasis, guardián de la caverna | ficción | CastLove, docs/design/oasis.md (su papel; su especie, dragon-oasis: sin ficha) | [oasis.md](../design/oasis.md) |
+
+### Sitios (15)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| El mirador | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| El gran árbol violeta | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| El lago | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Las terrazas calientes | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| La isla de los árboles sombrilla | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| La meseta de la cascada | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| El colosal de fuego | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| El colosal de agua | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Edificio Maestro | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Residencias | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Centro de ciencias | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Centro de entrenamiento | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Centro de convivencia | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Centro de alimentación | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+| Huerto colgante | ficción | CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego | [oasis.md](../design/oasis.md) |
+
 ## Santuario 6 (espacio): la estación y la nave (`s6`, 55)
 
 ### Especies (55)

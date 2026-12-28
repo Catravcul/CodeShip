@@ -16,7 +16,7 @@ describe("A7: portadas con su guardián envolviendo el marco (Berón 2026-12-14,
   });
   it("los guardianes nuevos (Quetzalcoatlus, Ichthyotitan) con el detalle de los de antes, fuera del marco", () => {
     const largo = (g: Guardian) => portadaGuardian(g, 390, 844).length;
-    for (const g of ["quetzalcoatlus", "ichthyotitan"] as const) expect(largo(g), g).toBeGreaterThan(largo("anaconda") * 0.5);
+    for (const g of ["quetzalcoatlus", "ichthyotitan", "dragon-oasis"] as const) expect(largo(g), g).toBeGreaterThan(largo("anaconda") * 0.5);
     // Their head in the top margin (above the picture).
     const f = marcoDe(390, 844);
     for (const g of ["quetzalcoatlus", "ichthyotitan"] as const) {

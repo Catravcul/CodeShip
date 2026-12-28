@@ -3,7 +3,6 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { BASE_CATASTROFE, CAMBIO, CATASTROFES, FORMA, extravioDe } from "../data/catastrofe";
 import { PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
-import { SOLO_GUERRA } from "@modules/levels/data/escenarios";
 import { MAPA } from "../data/mapa";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
@@ -50,11 +49,6 @@ describe("el guardián catástrofe natural y su cambio de forma", () => {
   it("cada una es también la que limita el mapa de su mundo abierto, ya hecha", () => {
     for (const c of CATASTROFES) {
       const p = PROTECCIONES_SANTUARIOS.find((x) => x.id === c.limite);
-      // One whose open world is still being made has it only as a proposal.
-      if (SOLO_GUERRA.some((s) => s.id === c.escenario)) {
-        expect(p?.estado, c.escenario).toBe("propuesta");
-        continue;
-      }
       expect(p?.estado, c.escenario).toBe("hecha");
       expect(!!(p!.limite ?? p!.barrera ?? p!.circulos), c.escenario).toBe(true);
     }

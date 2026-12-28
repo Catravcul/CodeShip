@@ -4,7 +4,7 @@ import type { SerEnEscena } from "./grimorio-jugadora";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
-import { FAUNA_OASIS, TRATOS_OASIS, type EspecieOasis } from "@modules/oasis/data/fauna";
+import { FAUNA_OASIS, FUERA_OASIS, TRATOS_OASIS, type EspecieOasis } from "@modules/oasis/data/fauna";
 import { agua, buceo, suelo } from "@modules/oasis/domain/caverna";
 
 /**
@@ -12,7 +12,6 @@ import { agua, buceo, suelo } from "@modules/oasis/domain/caverna";
  * (reglas.md §6.3): on the lake's bed, in its water, on the rock or in the air, going round their place, and how they
  * treat her. Each figure is made when she first comes near enough to see it.
  */
-export const FUERA = 2;
 const TRATOS_S = 0.25;
 const GESTO: Readonly<Record<EspecieOasis["medio"], GestoId>> = { fondo: "nadar", agua: "nadar", suelo: "andar", aire: "volar" };
 
@@ -66,7 +65,7 @@ export class FaunaOasis {
     this.root.name = "fauna-oasis";
     this.tratos = new TratosHumano(TRATOS_OASIS, Object.fromEntries(FAUNA_OASIS.map((e) => [e.id, `un ${e.nombre.toLowerCase()}`])), () => undefined, (sp, p) => habita(FAUNA_OASIS.find((e) => e.id === sp)!.medio, p.x, p.z));
     FAUNA_OASIS.forEach((e, n) => {
-      const largo = morfologia(e.id)!.largo.valor * FUERA;
+      const largo = morfologia(e.id)!.largo.valor * FUERA_OASIS;
       e.sitios.forEach((s, g) => {
         for (let i = 0; i < e.grupo; i++) {
           const k = n * 100 + g * 20 + i;
@@ -91,9 +90,9 @@ export class FaunaOasis {
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a, id) => {
-        if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.e.id, FUERA)) return;
-        if (Math.abs(a.p.y - ella.y) > 4 || !alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.p.y, largoM: a.largo, animalVuela: a.e.medio === "aire", escala: FUERA })) return;
-        near.push({ id, especie: a.e.id, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0, radio: a.largo / 2 });
+        if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.e.id, FUERA_OASIS)) return;
+        if (Math.abs(a.p.y - ella.y) > 4 || !alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.p.y, largoM: a.largo, animalVuela: a.e.medio === "aire", escala: FUERA_OASIS })) return;
+        near.push({ id, especie: a.e.id, x: a.p.x, z: a.p.z, escala: FUERA_OASIS, vinculo: 0, hambre: 0, radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
@@ -139,7 +138,7 @@ export class FaunaOasis {
       a.p.y = altura(a.e.medio, a.largo, a.p.x, a.p.z, a.alza, Math.sin(this.t * 0.6 + id));
       if (!ve) return;
       if (!a.f) {
-        a.f = new FiguraMorfologica(morfologia(a.e.id)!, { escala: FUERA });
+        a.f = new FiguraMorfologica(morfologia(a.e.id)!, { escala: FUERA_OASIS });
         a.f.root.name = a.id;
         this.root.add(a.f.root);
       }

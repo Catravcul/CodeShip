@@ -22,6 +22,7 @@ import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type Catastrofe
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { LARGO_DRAGON_OASIS, RONDA_DRAGON_OASIS, TALLA_DRAGON_OASIS } from "@modules/oasis/data/dragon";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
@@ -29,6 +30,7 @@ import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { CatastrofeVista, urlGigante } from "./adapters/three/catastrofe-guerra";
 import { DragonHieloVista } from "./adapters/three/dragon-hielo";
+import { DragonOasis, MODELO_DRAGON_OASIS } from "./adapters/three/dragon-oasis";
 import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-sabana";
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
@@ -207,28 +209,30 @@ function kraken(modo: string): Sujeto {
   };
 }
 
-/** The oasis's dragon, while its open world is being made (escenarios.ts `SOLO_GUERRA`): the light model of the wars, breathing. */
+/** The oasis's dragon, on its own clock and way (modules/oasis/domain/dragon.ts): its bends and its wave stay, its trip is left behind. */
 function dragonOasis(modo: string): Sujeto {
-  const root = new THREE.Group();
-  const cuerpo = new THREE.Group();
-  root.add(cuerpo);
-  let esperando = true;
-  ligero("dragon-oasis").then((g) => {
-    cuerpo.add(new THREE.Mesh(encaja(g, { ancho: TALLA }), materialGuerra()));
-    esperando = false;
-  }, (e: unknown) => console.warn("guardianes: dragon-oasis", e));
-  let duerme = modo === "descanso";
+  const { rondaS, descansoS, transicionS } = RONDA_DRAGON_OASIS;
+  const d = new DragonOasis();
+  const caja = new Traida(TALLA / LARGO_DRAGON_OASIS.value, d.root);
+  let descansa = modo === "descanso";
   let t = 0;
+  const m = new THREE.Matrix4();
+  const giro = new THREE.Matrix4();
   return {
-    root, radio: TALLA * 0.5, centro: TALLA * 0.22, archivos: [urlLigero("dragon-oasis")],
+    root: caja.root, vuela: true, radio: TALLA * 0.42, centro: 0, archivos: [MODELO_DRAGON_OASIS],
     get esperando() {
-      return esperando;
+      return !d.montado;
     },
-    cambia: (a) => void (duerme = a === "descanso"),
+    cambia(a) {
+      descansa = a === "descanso";
+      t = 0;
+    },
     frame(dt) {
-      t += dt * (duerme ? 0.45 : 1);
-      cuerpo.scale.y = 1 + 0.015 * Math.sin(t * 1.6);
-      cuerpo.rotation.y = duerme ? 0 : 0.12 * Math.sin(t * 0.5);
+      t += dt;
+      d.update((descansa ? rondaS : 0) + transicionS + (t % ((descansa ? descansoS : rondaS) - 2 * transicionS)));
+      // From the middle of its length, which is behind the joint its root stands on.
+      const { position: p, rotation: g } = d.root;
+      caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)).multiply(giro.makeTranslation(0, 0, (TALLA_DRAGON_OASIS.delante - TALLA_DRAGON_OASIS.detras) / 2)));
     },
   };
 }
@@ -299,8 +303,8 @@ const GUARDIANES: readonly GuardianDef[] = [
     },
   },
   {
-    escenario: "oasis", id: "dragon-oasis", nombre: "El dragón del oasis", largo: TALLA_UNIDAD.guardianAncho,
-    que: "Largo y sin escamas, de branquias rosadas como el proteo y con hiedra en el lomo", descansa: "Respira despacio, enroscada la cola.",
+    escenario: "oasis", id: "dragon-oasis", nombre: "El dragón del oasis", largo: LARGO_DRAGON_OASIS.value,
+    que: "Largo como una anguila, de branquias rosadas como el proteo, piel de travertino y musgo en el lomo: nada en el aire de la caverna", descansa: "Dormido, a la deriva bajo la bóveda.",
     crea: dragonOasis,
   },
 ];

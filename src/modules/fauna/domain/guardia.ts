@@ -50,6 +50,8 @@ export interface Guardia {
 export const CERCA_MAXIMA = 3600;
 /** How far it must go in a cycle, at least (nuestro: about a third of its length; a guard that stays put is none). */
 export const MUEVE_MINIMO = 1000;
+/** The same for a guardian of `largo` m that is shorter than the others (the oasis's dragon, inside its cavern): a third of its own length. */
+export const mueveMinimo = (largo: number): number => Math.min(MUEVE_MINIMO, largo / 3);
 
 export interface RevisionGuardia {
   /** How far it goes in a cycle (the widest span of where its first ball is, m). */

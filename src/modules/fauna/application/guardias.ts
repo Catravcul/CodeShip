@@ -16,6 +16,8 @@ import { EMBLEMA_SABANA, GUARDIAN_SABANA, censoSabana } from "@modules/sabana/ap
 import { ENCUENTRO_PANGOLIN, TORMENTA_SABANA, rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { EMBLEMA_POLO, GUARDIAN_POLO, censoPolo } from "@modules/polo/application/personajes";
 import { ESFERA_MORSA, MORSA_REAL, dragonHieloEn, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
+import { GUARDIAN_OASIS, censoOasis } from "@modules/oasis/application/personajes";
+import { guardiaDragonOasis } from "@modules/oasis/application/guardia";
 import { PANGOLIN_REAL } from "@modules/sanctuary-one/data/sabana-serengeti";
 import { CICLO_WENDIGO, huellaWendigo } from "@modules/sanctuary-one/domain/wendigo";
 import { AREA2_S1, guardiaGigante, vientreArea } from "@modules/sanctuary-one/data/segunda-area";
@@ -50,7 +52,7 @@ export const CENSOS: Readonly<Record<LevelId, (() => readonly Personaje[]) | nul
   terrestre: () => [...censoS1(), ...censoSabana(), ...censoPolo()],
   marino: () => censoS2(),
   aereo: () => censoS3(),
-  subterraneo: null,
+  subterraneo: () => censoOasis(),
   nucleo: null,
   espacio: null,
   // The 8 (the Sun, T125) has no protector yet (pendientes I7): its census goes here with the first one.
@@ -193,6 +195,7 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
   // K7: the 1's second area (data/segunda-area.ts; today the Serengeti's deinothere), round everything in it.
   [GUARDIAN_AREA2_S1.id]: () => guardiaGigante(AREA2_S1, GUARDIAN_AREA2_S1.id),
   [GUARDIAN_SABANA.id]: guardiaDragonSabana,
+  [GUARDIAN_OASIS.id]: guardiaDragonOasis,
   [GUARDIAN_POLO.id]: guardiaDragonHielo,
   [PROTECTOR_S2]: guardiaKraken,
   [GUARDIAN_FONDO_S2]: () => guardiaEnRonda(GUARDIAN_FONDO_S2, "la cuenca del fondo de la fosa", rondaIchthyotitan(), obstaculosFondo(), obstaculosFondo().filter((o) => o.id !== "cuenca")),

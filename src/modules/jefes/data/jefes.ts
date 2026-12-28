@@ -76,8 +76,7 @@ const DEL_MAR_ELLA = ["dugongo", "carey", "vaquita", "manta"] as const;
 /**
  * The underground sanctuary's (Berón 2026-12-28: «del de fuego saldrá la mujer y del de agua el hombre», and «personas
  * mestizas notorias, que representarían esta unión que enriquece»): two Brazilians, each with what the colossal they are
- * born from wears, and beasts of the Amazon, the Pantanal and the Cerrado. Provisional and ours. The sanctuary has no open
- * world yet: they are seen in the guardians' catalogue and in the wars.
+ * born from wears, and beasts of the Amazon, the Pantanal and the Cerrado. Provisional and ours.
  */
 const JEFE_OASIS = {
   escenario: "oasis",

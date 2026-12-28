@@ -5,6 +5,8 @@ import { OVERRIDES, escalaFuera, resolve } from "@modules/sanctuary-one/data/ove
 import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
 import { ESPECIES_HADAL, FIJOS_HADAL, FLORA_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import { FAUNA_OASIS, FUERA_OASIS } from "@modules/oasis/data/fauna";
+import { morfologia } from "../data/morfologia";
 import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
 
 /** D173 (reglas.md §6.3, D87): la fauna y la flora de base, al menos el doble de su tamaño real. */
@@ -89,8 +91,14 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
         ),
     },
   ],
-  // La nave del 3 solo tiene sus maestros (D7); el 4, el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.
-  subterraneo: null,
+  // La nave del 3 solo tiene sus maestros (D7); el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.
+  subterraneo: [
+    {
+      id: "s4:oasis",
+      nombre: "el 4, el oasis subterráneo (oasis-fauna.ts)",
+      especies: () => FAUNA_OASIS.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_OASIS })),
+    },
+  ],
   nucleo: null,
   espacio: null,
   sol: null,

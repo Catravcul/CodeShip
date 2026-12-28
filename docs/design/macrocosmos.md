@@ -703,7 +703,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Su gente**: esfera de fuego; maestros del proteo, el murciélago y el escarabajo (*propuesta nuestra*); el dragón de la lámina de
   Berón y el terremoto ([catastrofe-guardian.md](catastrofe-guardian.md)); sus Wendigos, en [jefes-finales.md](jefes-finales.md). El
   Taller, la Gestión hídrica y el Hospital, sin lámina, son bóvedas de costillas de marfil y piel violeta hechas por código (`nido`).
-- **Falta**: su mundo abierto (otro hilo). Mientras, el santuario está en `SOLO_GUERRA` (`levels/data/escenarios.ts`).
+- **Su mundo abierto**: [oasis.md](oasis.md).
 
 ## 8. Lo que queda
 

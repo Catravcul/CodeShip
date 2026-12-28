@@ -109,6 +109,7 @@ export const PEZ_POPOVO = oasis(ficha({
   come: dato("insectos y otros animales pequeños, con ansia", real(SLOW)),
   medidas: [
     med("de adulto la piel se le engrosa y las escamas casi no se ven, sobre todo al desovar", real(FB)),
+    med("el mayor medido, 13 cm", real(FB)),
     med("entra en las aguas subterráneas y las cuevas; está en las de Vjetrenica", real(`${FB}; ${VJ}`)),
     med("vulnerable: lo amenazan la contaminación y las obras que secaron el lago de invierno de Popovo", real(`${FB}; ${SLOW}`)),
     med("pálido, como lo pinta la lámina; el de los arroyos es más oscuro", supuesto("nuestro, de fotos")),
@@ -130,6 +131,7 @@ export const ANFIPODO_CUEVA = oasis(ficha({
   come: dato("hojas que arrastra el agua, gusanos y otros animales pequeños", real("Hydrobiologia 2022 (Niphargus aquilex), https://link.springer.com/article/10.1007/s10750-022-05058-6")),
   medidas: [
     med("blanquecino y sin ojos, como todo su género", real(NI)),
+    med("es uno de los nueve Niphargus de Vjetrenica", real(VJ)),
     med("un crustáceo aplastado de lado", real(W("Amphipoda"))),
     med("el género aguanta más de 200 días sin comer", real(NI)),
     med("la figura, en bloques, de fotos", supuesto("nuestro, de fotos")),
@@ -155,6 +157,7 @@ export const GAMBA_CUEVA = oasis(ficha({
   come: dato("restos y la película viva de las rocas", supuesto("nuestro, de la familia (Atyidae)")),
   medidas: [
     med("sin color, y con los ojos cortos y sin pigmento", real(SPEL)),
+    med("su caparazón mide unos 7 mm", real(SPEL)),
     med("el rostro, la punta que sale de la frente, es más largo en las que viven con proteos: les cuesta más tragarlas", real(ROSTRO)),
     med("tres gambas de su género están en las aguas de Vjetrenica", real(VJ)),
     med("la figura, en bloques, de fotos", supuesto("nuestro, de fotos")),
@@ -180,6 +183,7 @@ export const ISOPODO_CUEVA = oasis(ficha({
   come: dato("madera podrida y otros restos", real(TITANETHES)),
   medidas: [
     med("una cochinilla grande, de la familia Trichoniscidae, que solo vive en cuevas", real(TITANETHES)),
+    med("anfibia: anda por la roca húmeda y también se mete en el agua", real(TITANETHES)),
     med("muda en dos veces: la mitad de atrás y, a los 3–5 días, la de delante", real(TITANETHES)),
     med("es del karst dinárico, pero no consta en Vjetrenica: que viva en el oasis, licencia nuestra", supuesto("nuestro, de fotos")),
     med("la figura, en bloques, de fotos", supuesto("nuestro, de fotos")),
@@ -219,6 +223,7 @@ export const ESCARABAJO_CUEVA = oasis(ficha({
   come: dato("restos de animales y plantas que trae el agua, y guano de murciélago", real(LE)),
   medidas: [
     med("sin ojos, sin alas y sin pigmento", real(LE)),
+    med("patas y antenas muy largas, con las que tantea a oscuras", real(TEMENICA)),
     med("los élitros, en cúpula, guardan aire húmedo para respirar donde el de la cueva es seco", real(LE)),
     med("la figura, de fotos de Leptodirus, su pariente más conocido", supuesto("nuestro, de fotos")),
     med("está en Vjetrenica", real(VJ)),

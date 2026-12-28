@@ -136,8 +136,8 @@ representarían esta unión que enriquece». No hay lámina de ellos: **el dise�
 | Jaguar | ella | los incendios de 2020 afectaron a unos 740, el 45 % de los del Pantanal | real · [Pesquisa FAPESP](https://revistapesquisa.fapesp.br/en/fires-in-the-pantanal-disproportionately-affected-jaguars/) |
 | Murciélago de Dekeyser | ella | en peligro en Brasil: solo vive en el Cerrado, y en sus cuevas lo matan al perseguir a los vampiros | real · [Bat Conservation International](https://digital.batcon.org/issue/volume-45-issue-2/brazils-caves/) |
 
-- **Dónde se ven:** en Catálogos, Guardianes, Wendigos (`?guardianes=oasis-hombre`, `oasis-mujer`). Su santuario aún no tiene mundo abierto;
-  en las guerras entran con su mapa (`jefes` de `santuarios-guerra.ts`), y sus modelos ligeros y hechizos ya están.
+- **Dónde se ven:** en Catálogos, Guardianes, Wendigos (`?guardianes=oasis-hombre`, `oasis-mujer`). En su mundo abierto ([oasis.md](oasis.md)), él ante
+  el colosal de Agua y ella ante el de Fuego; en las guerras entran con su mapa (`jefes` de `santuarios-guerra.ts`), y sus modelos ligeros y hechizos ya están.
 - **Modelos:** `tools/blender/lamina_oasis.py` y `oasis_liberados.py` (`el`, `ella`), con piezas comunes en `oasis_piezas.py`; los
   espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-oasis wendigo-oasis-ella`.
 

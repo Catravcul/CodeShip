@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
-import { SOLO_GUERRA } from "@modules/levels/data/escenarios";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
 import { MAESTROS_GUERRA } from "./maestros-guerra";
@@ -13,8 +12,8 @@ describe("lo que cada santuario lleva a la guerra", () => {
     // Both of its final bosses, the man and the woman, by their law's names.
     if (s.jefes) expect(s.jefes.map((j) => j.nombre).sort()).toEqual(Object.values(ley.jefesFinales).sort());
     expect(!!s.guardian).toBe(!!ley.guardian);
-    // (its catastrophe closes its open world too, once it has one)
-    if (!SOLO_GUERRA.some((o) => o.id === id)) expect(!!s.catastrofe).toBe(!!ley.catastrofe);
+    // (its catastrophe closes its open world too)
+    expect(!!s.catastrofe).toBe(!!ley.catastrofe);
     for (const id of Object.keys(s.modelos)) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(true);
     const maestros = MAESTROS_GUERRA.map((m) => m.id);
     for (const m of s.maestros) expect(maestros).toContain(m);

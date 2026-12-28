@@ -1,4 +1,4 @@
-import { ESCENARIOS, SOLO_GUERRA, nombreEscenario } from "@modules/levels/data/escenarios";
+import { ESCENARIOS, nombreEscenario } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
 import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { HUMANOS_HEROE } from "@modules/macrocosmos/data/heroes";
@@ -26,8 +26,6 @@ export const PALETA = [
 
 /** Whom a side may take as its hero (Berón 2026-12-27: «podemos ofrecer a todos los humanos que tenemos»): the first ones, by default. */
 const HEROES: readonly OpcionHeroe[] = HUMANOS_HEROE.map((h) => opcionHeroe(h.id)!);
-/** Where a side may come from: the scenes, and the sanctuaries that so far are only in the wars. */
-const CAMPOS = [...ESCENARIOS, ...SOLO_GUERRA];
 const MAXIMO = 8;
 const NOMBRE_SALA = "Batalla de los Santuarios";
 
@@ -156,10 +154,10 @@ export class Guerras {
     const usados = new Set(this.bandos.filter((x) => x.id !== b.id).map((x) => x.color));
     const n = i + 1;
     const opciones = ELEMENTOS.map((el) => {
-      const es = CAMPOS.filter((e) => (el.niveles as readonly string[]).includes(e.nivel));
+      const es = ESCENARIOS.filter((e) => (el.niveles as readonly string[]).includes(e.nivel));
       return es.length ? `<optgroup label="${esc(el.nombre)}">${es.map((e) => `<option value="${e.id}"${e.id === b.escenario ? " selected" : ""}>${esc(e.nombre.replace(/\s*\(.*\)$/, ""))}</option>`).join("")}</optgroup>` : "";
     }).join("");
-    const elemento = elementoDe(CAMPOS.find((e) => e.id === b.escenario)?.nivel ?? "")?.id ?? "tierra";
+    const elemento = elementoDe(ESCENARIOS.find((e) => e.id === b.escenario)?.nivel ?? "")?.id ?? "tierra";
     const cara = (h: OpcionHeroe) => (h.cara ? `<img src="${esc(h.cara)}" alt="" width="200" height="160" loading="lazy" />` : GLIFO.persona);
     const elige = this.eligiendo === b.id;
     const cogidos = new Set(this.bandos.filter((x) => x.id !== b.id).map((x) => x.heroe.id));
@@ -181,7 +179,7 @@ export class Guerras {
 
   private render(): void {
     const n = this.bandos.length;
-    const biomas = [...new Set(this.bandos.map((b) => b.escenario))].map((id) => CAMPOS.find((e) => e.id === id)!).filter(Boolean);
+    const biomas = [...new Set(this.bandos.map((b) => b.escenario))].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
     const falta = faltaSala(this.bandos);
     const nota = falta ?? this.aviso;
     const lleno = n >= MAXIMO;

@@ -3,7 +3,7 @@ import { CorrienteVista } from "./fondo-torbellinos";
 import { CAPA_TORMENTA, TormentaPantalla } from "./tormenta-pantalla";
 import { puntosRedondos } from "./puntos-redondos";
 import { proteccion, type Proteccion, type TormentaVista } from "@modules/protecciones/data/protecciones";
-import { ProteccionViva, vaiven, type PasoProteccion } from "@modules/protecciones/application/proteccion-viva";
+import { ProteccionViva, temblor, vaiven, type PasoProteccion } from "@modules/protecciones/application/proteccion-viva";
 import { filtroTormenta } from "@modules/protecciones/domain/tormenta-borde";
 import type { V3 } from "@modules/protecciones/domain/limite-escalonado";
 
@@ -74,7 +74,7 @@ export class ProteccionEscena {
     if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera) this.aspect = (cam as THREE.PerspectiveCamera).aspect;
     if (this.frames === 0 && this.tormenta.mesh.visible) this.tormenta.update(0, { tapa: 0, dir: { x: 1, y: 0 }, deCara: 0 }, this.aspect);
     this.frames = 0;
-    const v = vaiven(this.viva.mece, this.t);
+    const v = (this.datos.temblor ? temblor : vaiven)(this.viva.mece, this.t);
     if (v.lado === 0 && v.arriba === 0) return;
     const fx = -Math.sin(yaw);
     const fz = -Math.cos(yaw);

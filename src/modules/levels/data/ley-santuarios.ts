@@ -5,6 +5,8 @@ import { MAESTROS_SABANA } from "../../maestros/data/sabana";
 import { MAESTROS_POLO } from "../../maestros/data/polo";
 import { GUARDIAN_POLO } from "../../polo/application/personajes";
 import { GUARDIAN_SABANA } from "../../sabana/application/personajes";
+import { FAUNA_OASIS } from "../../oasis/data/fauna";
+import { GUARDIAN_OASIS } from "../../oasis/application/personajes";
 import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
 import { insigniasDe } from "../../insignias/data/insignias";
 import { jefesDe } from "../../jefes/data/jefes";
@@ -66,9 +68,8 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
   },
   {
-    // The underground one: in the wars; its open world, being made (escenarios.ts `SOLO_GUERRA`).
-    escenario: "oasis", santuario: 4, guardian: "el dragón del oasis", catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
-    insignias: insignias("oasis"),
-    faltaConocida: [FALTA.catastrofe, "lista de especies de su fauna"],
+    escenario: "oasis", santuario: 4, guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
+    insignias: insignias("oasis"), especies: ids(FAUNA_OASIS),
+    faltaConocida: ["maestros"],
   },
 ];

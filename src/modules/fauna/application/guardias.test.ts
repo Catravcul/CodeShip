@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CENSOS, GUARDIAS, PAREJAS, aprendizDe, emblemasAdultos, protectores, recepcionDe } from "./guardias";
-import { CERCA_MAXIMA, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, juntoMaximo, revisaAprendiz, revisaGuardia } from "../domain/guardia";
+import { CERCA_MAXIMA, MARGEN_APRENDIZ, MUEVE_MINIMO, RECIBE_MAXIMO, juntoMaximo, mueveMinimo, revisaAprendiz, revisaGuardia } from "../domain/guardia";
 import { LEVELS } from "@modules/levels/data/levels";
 import { GUARDIAN_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
 import { EMBLEMA_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
@@ -31,7 +31,7 @@ describe("D166: la guardia de todos los protectores", () => {
       expect(g.guarda.length, "lo que guarda").toBeGreaterThan(0);
       expect(g.cerca).toBeLessThanOrEqual(CERCA_MAXIMA);
       const r = revisaGuardia(g);
-      expect(r.recorre, "se mueve").toBeGreaterThan(MUEVE_MINIMO);
+      expect(r.recorre, "se mueve").toBeGreaterThan(mueveMinimo(r.largo));
       for (const c of r.cercania) expect(c.d, `pasa cerca de ${c.id}`).toBeLessThan(g.cerca);
       expect(r.choques, "lo que atraviesa").toEqual([]);
     }, 120_000);

@@ -163,6 +163,7 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
     case "edificio-ring":
     case "s2-planta":
     case "s2-fondo":
+    case "s4-oasis":
       fijarEscenaSuelta(e.carga);
       return void import("./escena-suelta");
   }
@@ -218,7 +219,7 @@ const saves: StartSaves = {
 
 /** A game starts, from the sanctuaries' page (an escenario's «Ir») or from Historia (a kept game, a new story). */
 function jugar(level: Level, choice: StartChoice): void {
-  if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre" && level.id !== "sol") return;
+  if (level.state !== "jugable") return;
   // How long the player looked at the start screens is not loading time (tools/experiencia measures from here).
   performance.mark("codeship-inicio-elegido");
   if (choice.kind === "continuar") {

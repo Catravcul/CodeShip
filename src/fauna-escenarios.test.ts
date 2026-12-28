@@ -1,3 +1,4 @@
+import { FAUNA_OASIS, TRATOS_OASIS } from "@modules/oasis/data/fauna";
 import { describe, expect, it } from "vitest";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { conductasDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
@@ -30,6 +31,7 @@ interface FaunaEscenario {
 const ESCENARIOS_FAUNA: Readonly<Record<string, FaunaEscenario>> = {
   selva: { especies: FAUNA_SELVA.map((f) => f.id), escena: "src/selva-fauna.ts", usa: "FAUNA_SELVA", tratos: TRATOS_SELVA },
   polo: { especies: FAUNA_POLO.map((f) => f.id), escena: "src/polo-fauna.ts", usa: "FAUNA_POLO", tratos: TRATOS_POLO },
+  oasis: { especies: FAUNA_OASIS.map((f) => f.id), escena: "src/oasis-fauna.ts", usa: "FAUNA_OASIS", tratos: TRATOS_OASIS },
   // The new savanna (SAB-MAP-001) is the escenario `sabana` now; the Serengeti's scene is kept, no longer opened.
   sabana: { especies: FAUNA_SAB_MAP.map((f) => f.id), escena: "src/sabana-fauna.ts", usa: "FAUNA_SAB_MAP", tratos: TRATOS_SAB_MAP },
   serengeti: { especies: [...new Set(AREA2_S1.fauna.map((f) => f.id))], escena: "src/s1-segunda-area.ts", usa: "AREA2_S1", tratos: AREA2_S1.tratos },

@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4-oasis" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -122,6 +122,17 @@ export const ESCENARIOS: readonly Escenario[] = [
     carga: "s3-isla",
   },
   {
+    id: "oasis",
+    nivel: "subterraneo",
+    nombre: "El oasis subterráneo",
+    desc: "Una caverna de más de un kilómetro que un colosal de agua y uno de fuego ahuecaron juntos: un lago para bucear, terrazas de agua caliente, un gran árbol violeta que alumbra, y los edificios agarrados a la pared.",
+    donde: "Bajo el karst dinárico, junto a la cueva Vjetrenica y el polje de Popovo (Herzegovina, 42,8° N, 18,0° E); la caverna, nuestra",
+    lugar: "Bajo Herzegovina, en el karst dinárico",
+    clima: "Templado y húmedo, sin sol",
+    geo: { lat: 42.85, lon: 17.98, r: 0.9 },
+    carga: "s4-oasis",
+  },
+  {
     id: "espacio",
     nivel: "espacio",
     nombre: "La órbita (Starship, estación y módulo)",
@@ -156,13 +167,8 @@ export const ESCENARIOS: readonly Escenario[] = [
   },
 ];
 
-/**
- * Those the wars have whose scene is still being made: chosen in «Guerras», but not on the map of the world. When a scene
- * is ready it goes to `ESCENARIOS`, with its page, and leaves this list.
- */
-export const SOLO_GUERRA: readonly Pick<Escenario, "id" | "nivel" | "nombre">[] = [{ id: "oasis", nivel: "subterraneo", nombre: "El oasis subterráneo" }];
-/** Every escenario by name, those of the wars alone too. */
-export const nombreEscenario = (id: string): string => [...ESCENARIOS, ...SOLO_GUERRA].find((e) => e.id === id)?.nombre ?? id;
+/** Every escenario by name. */
+export const nombreEscenario = (id: string): string => ESCENARIOS.find((e) => e.id === id)?.nombre ?? id;
 
 /** The escenario of an id. */
 export const escenario = (id: string | undefined): Escenario | undefined => ESCENARIOS.find((e) => e.id === id);

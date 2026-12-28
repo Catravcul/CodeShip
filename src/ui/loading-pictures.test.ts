@@ -26,6 +26,8 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");
     // Where a new game of the 1 starts (its initiation): the pole of the dragon.
     expect(portadaDe("terrestre")!.guardian).toBe("dragon-hielo");
+    expect(areas("subterraneo")).toEqual(["oasis"]);
+    expect(portadaDe("subterraneo")!.guardian).toBe("dragon-oasis");
     expect(areas("sol")).toEqual(["fotosfera", "ring"]);
     // The 6 has no guardian yet, nor the 8 (D167: its protector is Berón's to define, pendientes.md I7).
     for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio" && q.id !== "sol"))

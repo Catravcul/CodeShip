@@ -39,6 +39,7 @@ export const CORTEJOS: readonly Cortejo[] = [
   { escenario: "nave", protector: "protector:kraken", tope: 120, puestos: [P(148, -152, 568), P(445, 0, 424), P(445, -228, 396), P(594, -76, 284), P(445, -152, 568)] },
   { escenario: "fondo", protector: "protector:ichthyotitan", tope: 400, puestos: [P(0, 580, 155), P(0, 155, 580), P(0, 280, 75), P(0, 306, 0), P(534, 100, 0)] },
   { escenario: "reino", protector: "protector:dragon", tope: 700, puestos: [P(0, 346, 200), P(0, 134, 134), P(0, 184, 49), P(0, -606, 350), P(0, 211, 0)] },
+  { escenario: "oasis", protector: "protector:dragon-oasis", tope: 16, puestos: [P(30, 48, 0), P(30, -48, 0), P(55, 24, -8), P(55, -24, -8), P(66, 0, 8), P(4, 66, -4)] },
   { escenario: "isla", protector: "protector:quetzalcoatlus", tope: 500, puestos: [P(0, 483, 129), P(404, -87, 50), P(418, 222, 384), P(0, -129, 483), P(0, 155, -155)] },
 ];
 

@@ -47,7 +47,7 @@ humana. Qué lleva cada uno es *elección nuestra* sobre la lista de Berón.
 - **Descansando** (o al acecho, el kraken) el poder baja a menos de la mitad.
 - **De cerca se apaga:** dentro de su aura se tiene que ver el escenario.
 - **En las guerras** los fantasmas de los dragones van a la mitad de tamaño y algo más tenues, para que se vea a la gente de debajo. Los
-  llevan todos, con el modelo ligero (`poderDeLigero`, por el eje de su cuerpo) y con el completo. El Reino manda el cuerpo del dragón de la Sabana, pero con el poder del suyo.
+  llevan todos, con el modelo ligero (`poderDeLigero`, por la línea de su cuerpo) y con el completo. El Reino manda el cuerpo del dragón de la Sabana, pero con el poder del suyo.
 - **Con calima** el poder se pierde en ella como su cuerpo, y desde debajo del agua no se ve.
 
 ## Cómo está hecho

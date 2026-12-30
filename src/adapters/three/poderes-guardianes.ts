@@ -1,4 +1,4 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { PODERES, PODER_EN_GUERRA, type PoderId } from "@modules/poderes/data/poderes";
 import { energiaVisible } from "@modules/poderes/domain/talla";
 import { TALLA_KRAKEN } from "@modules/aerial-sanctuary/domain/kraken";
@@ -37,33 +37,37 @@ export function poderDeHuesos(id: keyof typeof HUESOS, raiz: THREE.Object3D, san
   });
 }
 
-/** In a war, that of a guardian drawn with its light model `g`, which has no bones: along the middle of it, from its front (+z) to its back. */
+/** In a war, that of a guardian drawn with its light model `g`, which has no bones: along the middle of its body. */
 export function poderDeLigero(santuario: string, g: THREE.BufferGeometry): PoderVista | undefined {
   const id = PODER_EN_GUERRA[santuario];
   if (!id) return undefined;
-  g.computeBoundingBox();
-  const { min, max } = g.boundingBox!;
-  const largo = max.z - min.z;
-  const y = lomoDe(g, 8);
+  const lomo = lomoDe(g, 8);
   return new PoderVista({
-    poder: PODERES[id], largo, cabe: EN_GUERRA.cabe, ligero: true,
-    espina: (out) => (out.forEach((p, i) => p.set(0, y[Math.min(i, y.length - 1)]!, max.z - (largo * i) / (out.length - 1))), true),
+    poder: PODERES[id], largo: lomo[0]!.z - lomo[7]!.z, cabe: EN_GUERRA.cabe, ligero: true,
+    espina: (out) => (out.forEach((p, i) => p.copy(lomo[Math.min(i, lomo.length - 1)]!)), true),
   });
 }
-/** How high the middle of a body is along its length, in `n` slices from its front to its back: of what is by its axis, not of its wings. */
-function lomoDe(g: THREE.BufferGeometry, n: number): readonly number[] {
-  const p = g.getAttribute("position");
+/** The middle of a body in `n` slices from its front (+z) to its back, followed from its trunk to each end: its tail may bend aside, and its wings are left out. */
+export function lomoDe(g: THREE.BufferGeometry, n: number): readonly THREE.Vector3[] {
+  g.computeBoundingBox();
   const { min, max } = g.boundingBox!;
+  const p = g.getAttribute("position");
+  const paso = (max.z - min.z) / (n - 1);
   const cerca = (max.x - min.x) * 0.12;
-  const suma = Array.from({ length: n }, () => [0, 0] as [number, number]);
-  for (let i = 0; i < p.count; i++) {
-    if (Math.abs(p.getX(i)) > cerca) continue;
-    const s = suma[Math.min(n - 1, Math.floor(((max.z - p.getZ(i)) / (max.z - min.z)) * n))]!;
-    s[0] += p.getY(i);
-    s[1]++;
-  }
-  let y = 0;
-  return suma.map(([a, k]) => (y = k ? a / k : y));
+  const lomo = Array.from({ length: n }, (_, i) => new THREE.Vector3(0, 0, max.z - paso * i));
+  const centra = (i: number, junto: THREE.Vector3): void => {
+    const c = lomo[i]!;
+    let [x, y, k] = [0, 0, 0];
+    for (let v = 0; v < p.count; v++)
+      if (Math.abs(p.getZ(v) - c.z) <= paso / 2 && Math.abs(p.getX(v) - junto.x) <= cerca) (x += p.getX(v)), (y += p.getY(v)), k++;
+    c.x = k ? x / k : junto.x;
+    c.y = k ? y / k : junto.y;
+  };
+  const medio = n >> 1;
+  centra(medio, new THREE.Vector3());
+  for (let i = medio - 1; i >= 0; i--) centra(i, lomo[i + 1]!);
+  for (let i = medio + 1; i < n; i++) centra(i, lomo[i - 1]!);
+  return lomo;
 }
 
 /** The kraken's: it is all arms, so its power is measured by its mantle and its head; it is as long as the others. */

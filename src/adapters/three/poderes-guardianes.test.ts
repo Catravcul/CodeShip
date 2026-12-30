@@ -10,7 +10,7 @@ import { ELEMENTOS, PUESTOS_FANTASMA, dondeFantasma } from "@modules/poderes/dom
 import { PODERES, PODER_EN_GUERRA, poderDe } from "@modules/poderes/data/poderes";
 import { CATALOGO_GUARDIANES } from "../../guardianes-catalogo";
 import { formaFantasma, juntaFantasmas } from "./fantasmas-ambiente";
-import { CABE_OASIS, poderDeHuesos, poderDeLigero } from "./poderes-guardianes";
+import { CABE_OASIS, lomoDe, poderDeHuesos, poderDeLigero } from "./poderes-guardianes";
 import { PoderVista, porHuesos } from "./poder-guardian";
 
 /** Berón 2026-12-30: no guardian without its power (docs/design/poder-guardianes.md). */
@@ -80,6 +80,21 @@ describe("el poder de los guardianes, dibujado", () => {
       v.update(0, 1);
       expect(v.root.visible, s.escenario).toBe(true);
     }
+  });
+  it("sin huesos sigue el cuerpo, también una cola que se tuerce, y no las alas", () => {
+    // A body along z whose tail bends to -x and down, with a wing high at each side.
+    const p: number[] = [];
+    for (let i = 0; i <= 140; i++) {
+      const z = 14 - i * 0.2;
+      const b = Math.max(0, -z - 4) / 10;
+      for (const [dx, dy] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]] as const) p.push(-3 * b + dx, -2 * b + dy, z);
+    }
+    for (const x of [-13, -8, 8, 13]) p.push(x, 6, 0);
+    const lomo = lomoDe(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(p, 3)), 8);
+    expect(lomo[0]!.z).toBeCloseTo(14);
+    expect(lomo[3]!.y).toBeCloseTo(0);
+    expect(lomo[7]!.x).toBeLessThan(-2.5);
+    expect(lomo[7]!.y).toBeLessThan(-1.6);
   });
   it("en el catálogo, cada guardián se ve de las dos tallas", () => {
     for (const e of CATALOGO_GUARDIANES.filter((e) => e.clase === "Guardián")) expect(e.modos.map((m) => m.id), e.id).toContain(e.id === "dragon-oasis" ? "colosal" : "encogido");

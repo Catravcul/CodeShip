@@ -10,7 +10,7 @@ import { CubeFigure, P } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
 import { edificio } from "@modules/macrocosmos/data/ejercito";
-import { MEDIDAS, medidaDe } from "@modules/macrocosmos/data/partida";
+import { MEDIDAS, TALLA_UNIDAD, medidaDe } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
 /**
@@ -343,13 +343,8 @@ export function encaja(g0: THREE.BufferGeometry, a: { readonly ancho?: number; r
   return g;
 }
 
-/**
- * How big each kind of unit is drawn (m): the light models and the whole ones (guerra-completos.ts) alike. A master
- * stands nearly twice one of level 1, an insignia and a final boss well over a master (Berón 2026-12-27 10:01: «se
- * deben crear más grandes y visibles que las unidades nivel1… en warcraft eso permitía visualizar fácilmente a las
- * unidades por su tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos»).
- */
-export const TALLA_UNIDAD = { gente: 3.45, maestro: 6.8, insigniaAncho: 10.5, insigniaAlto: 8.2, guardianAncho: 26, jefe: 11.5, jefeHumano: 6.9 } as const;
+/** How big each kind of unit is drawn (m), the light models and the whole ones (guerra-completos.ts) alike: data/partida.ts. */
+export { TALLA_UNIDAD };
 
 // ── The people ───────────────────────────────────────────────────────────────────────────────────────────────────────
 export const POSES_GENTE = ["quieto", "paso1", "paso2", "hechizo"] as const;
@@ -361,6 +356,14 @@ export type PoseAgua = (typeof POSES_AGUA)[number];
 const NEOPRENO = BUCEO.top!;
 const ALETA = 0x3fd0e0;
 const BOTELLA = 0xf2c23a;
+
+/** How tall `gente` and `genteAgua` are made (m); then they take their size on the field. */
+const GENTE_HECHA_M = 3.45;
+function aSuTalla<T extends Readonly<Record<string, THREE.BufferGeometry>>>(partes: T): T {
+  const k = TALLA_UNIDAD.gente / GENTE_HECHA_M;
+  for (const g of Object.values(partes)) g.scale(k, k, k);
+  return partes;
+}
 
 /** A level 1 person under water, in the wetsuit: `ropa` and `gorro` still take the side's colour and their trade's. */
 export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
@@ -387,27 +390,27 @@ export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
     gorro: une([pieza(caja(0.7, 0.62, 0.42), 0xffffff, [0, 3.1, -0.16])]),
   };
   if (nada) for (const g of Object.values(partes)) acuesta(g, 1.8);
-  return partes;
+  return aSuTalla(partes);
 }
 /** Lays a shape made standing along +z, face down, with the point `medio` up it on the origin. */
 const acuesta = (g: THREE.BufferGeometry, medio: number): THREE.BufferGeometry => g.translate(0, -medio, 0).rotateX(Math.PI / 2);
 
-/** A level 1 person in one pose, about 3.4 m tall on the field (twice life, to be seen from up here): `cuerpo` (skin, trousers, shoes), `ropa` (white: the side's colour is laid on it) and `gorro` (white: their trade's). */
+/** A level 1 person in one pose, as tall as `TALLA_UNIDAD` says (over life, to be seen from up here): `cuerpo` (skin, trousers, shoes), `ropa` (white: the side's colour is laid on it) and `gorro` (white: their trade's). */
 export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; readonly ropa: THREE.BufferGeometry; readonly gorro: THREE.BufferGeometry } {
   const paso = p === "paso1" ? 0.6 : p === "paso2" ? -0.6 : 0;
   const PIEL = 0xb98058;
   const pierna = (s: number) => pieza(caja(0.42, 1.5, 0.46), 0x3b3a44, [s * 0.28, 0.75, Math.sin(paso * s) * 0.55], [-paso * s, 0, 0]);
   const alza = p === "hechizo";
   const brazo = (s: number) => pieza(caja(0.3, 1.15, 0.32), PIEL, alza ? [s * 0.55, 2.35, 0.65] : [s * 0.68, 1.95, Math.sin(-paso * s) * 0.4], alza ? [-1.35, 0, 0] : [paso * s, 0, 0]);
-  return {
+  return aSuTalla({
     cuerpo: une([pierna(1), pierna(-1), brazo(1), brazo(-1), pieza(caja(0.62, 0.66, 0.62), PIEL, [0, 3, 0])]),
     ropa: une([pieza(caja(1.08, 1.2, 0.64), 0xffffff, [0, 2.05, 0]), pieza(caja(0.95, 1.5, 0.12), 0xffffff, [0, 1.75, -0.4], [0.12, 0, 0])]),
     gorro: une([pieza(tubo(0.62, 0.62, 0.14, 8), 0xffffff, [0, 3.32, 0]), pieza(tubo(0.3, 0.42, 0.34, 8), 0xffffff, [0, 3.52, 0])]),
-  };
+  });
 }
 
-/** How tall one is on the field at level 1. */
-const GENTE_ALTO = 3.7;
+/** How tall one is on the field at level 1, with their hat. */
+export const GENTE_ALTO = (TALLA_UNIDAD.gente * 3.7) / GENTE_HECHA_M;
 /** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
 export const heroe = (id: string): Promise<EnPoses<PoseGente>> => enPoses(`heroe-${id}`, GENTE_ALTO, POSES_GENTE);
 /** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */

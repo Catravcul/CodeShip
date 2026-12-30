@@ -780,6 +780,24 @@ describe("una partida de la guerra amistosa", () => {
       for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo) - 0.5);
     }
   });
+  it("con todos los solares levantados, una tropa de todos los tamaños cruza la base entre los edificios, sin atascarse ni pisar ninguno (Berón 2026-12-30)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const { levantar, nace } = p as unknown as { levantar(b: unknown, tipo: string, solar: number, obra: number): void; nace(b: unknown, n: number, o: string, i: number, jefe?: number): UnidadGuerra };
+    for (const i of p.libres(b).filter((i) => i < PRIMER_SOLAR_PUNTO)) levantar.call(p, b, "residencias", i, 1);
+    for (const lado of [1, -1]) {
+      const us = [...Array(6).fill(1), 2, 2, 3, 3, 5, 5].map((n, i) => Object.assign(nace.call(p, b, n, "guerrero", i, n > 2 ? i % 2 : undefined), { x: b.x - lado * 50 + (i % 4) * 2.5, z: b.z - 6 + Math.floor(i / 4) * 5 }));
+      const a = p.terreno.pisable(b.x + lado * 48, b.z);
+      p.mandar(b, us.map((u) => u.id), a);
+      let falta = 0;
+      for (; falta < 30 && us.some((u) => Math.hypot(u.x - a.x, u.z - a.z) > 16); falta++) {
+        p.avanza(1);
+        for (const u of us) for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo));
+      }
+      expect(falta).toBeLessThan(30);
+      for (const u of us) u.descansa = 9999;
+    }
+  });
   it("mandados a un edificio en obras, llegan a su lado y vuelven a trabajar; mandados a casa, dejan la pelea", () => {
     const p = dos();
     const b = p.bandos[0]!;

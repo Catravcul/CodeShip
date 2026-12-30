@@ -1,5 +1,6 @@
 import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { QUIMERA, llevaQuimera, quimeraDe } from "../data/quimeras";
+import { largoEnCampo } from "../data/partida";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
@@ -19,6 +20,8 @@ export interface Animal {
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
+  /** How long it is drawn here (m; data/partida.ts `largoEnCampo`). */
+  readonly campoM: number;
   /** Its place in the group, from the group's middle. */
   readonly dx: number;
   readonly dz: number;
@@ -93,7 +96,7 @@ export class FaunaCampo {
         const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
-        const paso = (f.donde === "agua" ? 0.9 : 2) + largo * (f.donde === "agua" ? 1.1 : 1.9);
+        const paso = (f.donde === "agua" ? 0.9 : 2) + largoEnCampo(largo) * (f.donde === "agua" ? 0.55 : 0.9);
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
           const a = j * 2.39996 + semilla;
@@ -102,10 +105,10 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: largoEnCampo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const mezcla = llevaQuimera(f) && quimeraDe(santuarios[casa.lado]!);
-        if (mezcla) this.animales.push({ id: -1 - this.animales.length, cria: false, quimera: true, especie: mezcla.id, manada: m, largoM: QUIMERA.largoM, ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
+        if (mezcla) this.animales.push({ id: -1 - this.animales.length, cria: false, quimera: true, especie: mezcla.id, manada: m, largoM: QUIMERA.largoM, campoM: largoEnCampo(QUIMERA.largoM), ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
       });
     });
   }
@@ -120,7 +123,7 @@ export class FaunaCampo {
       const [dx, dz] = [Math.cos(a) * radio * k, Math.sin(a) * radio * k];
       const [x, z] = [m.hogar.x + dx, m.hogar.z + dz];
       if (!this.pisa(m, x, z) || this.t.habitatEn(x, z) !== m.casa) continue;
-      const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.largoM));
+      const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.campoM / 2));
       if (hueco > sitio + 0.5) (sitio = hueco), (mejor = { dx, dz, x, z });
     }
     return mejor;

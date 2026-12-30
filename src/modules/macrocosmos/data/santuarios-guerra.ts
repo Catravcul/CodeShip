@@ -204,7 +204,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El Polo del dragón",
     esfera: "agua",
     enMar: true,
-    anchosM: { gimnasio: 20.6, residencias: 20 },
+    anchosM: { gimnasio: 15.45, residencias: 15 },
     // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py) and his colossal's study of 2026-12-30 (rts_polo_solar.py); the workshop, with no plate, is its scene's, simplified.
     modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia", comandante: "polo-rts-comandante" },
     // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).
@@ -272,7 +272,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "reino",
     nombre: "El reino de las nubes",
     esfera: "aire",
-    flotaM: 6,
+    flotaM: 4.5,
     canones: true,
     // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
     modelos: { comandante: "bio-001" },
@@ -408,7 +408,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El oasis subterráneo",
     esfera: "fuego",
     medio: "subterraneo",
-    flotaFueraM: 6,
+    flotaFueraM: 4.5,
     // Those of Berón's plates (tools/blender/rts_oasis.py); the workshop, the water management and the hospital, with no plate, drawn by code.
     modelos: { principal: "oasis-maestro", residencias: "oasis-residencias", gimnasio: "oasis-entrenamiento", biblioteca: "oasis-ciencias", convivencia: "oasis-convivencia", campos: "oasis-alimentacion", invernadero: "oasis-cultivo", comandante: "oasis-comandante", "comandante-fuego": "oasis-comandante-fuego" },
     colosales: ["comandante", "comandante-fuego"],

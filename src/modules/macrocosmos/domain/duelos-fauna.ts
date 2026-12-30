@@ -78,7 +78,7 @@ export class DuelosFauna {
     const dz = q.z - a.z;
     const lejos = Math.hypot(dx, dz) || 0.01;
     a.yaw = Math.atan2(dx, dz);
-    if (lejos > DUELO_FAUNA.alcanceM + a.largoM) {
+    if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2) {
       const s = Math.min(lejos, DUELO_FAUNA.correMs * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
       if (Math.hypot(x - d.desde.x, z - d.desde.z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(a.manada, x, z)) Object.assign(a, { x, z, andando: true });

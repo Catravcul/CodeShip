@@ -1,0 +1,138 @@
+# El Terreno Polar: el santuario de hielo con los edificios de earth/ice
+
+> Berón, 2026-12-30: «me parece que la carpeta de earth/ice ha avanzado, hay nuevas plantillas y documentación… con ello
+> crearemos una copia del santuario de hielo en el mundo abierto… un plano del mapa y hábitats y posiciones para los
+> edificios, así que asegúrate de crear los modelos a máximo detalle para el mundo abierto y recrear el santuario de hielo
+> sin perder al actual». Y: «realizar los modelos con bucles sin límite de iteración para que cada elemento esté hecho con
+> lujo de detalles, creas renders en mismas vistas que plantillas para comprobar igualdad».
+
+Escenario `terreno-polar` (santuario 1). Es **el mismo santuario de hielo** que [el polo del dragón](polo.md), que sigue
+como estaba: el mismo estrecho de Hinlopen, su fauna y sus hogares, el dragón de hielo y la morsa, los Wendigos, los
+maestros, la ventisca y el Comandante Solar. Cambian los edificios: en vez de los edificios-árbol del santuario 1, los
+seis **edificios polares** de la carpeta `cast-love/earth/ice`, torres que flotan alrededor de su tronco de mar, cada uno en
+su nodo del plano maestro. Su ley (guardián, insignias, jefes, maestros) es la del polo del dragón: una entrada de
+`ley-santuarios.ts` para los dos, porque son los mismos seres en el mismo sitio.
+
+## De dónde sale (cast-love/earth/ice; todo allí es borrador o propuesta, no canon)
+
+| Qué | Documento de earth/ice | Etiqueta |
+|---|---|---|
+| Los seis edificios y su forma | las seis láminas ortográficas v01 (`*_plantilla-ortografica_*.png`) | en desarrollo |
+| Dónde va cada uno | `Terreno-Polar/Implantacion-y-zonificacion-terreno-polar_v04.md` y `Plano-maestro-terreno-polar_v04.svg` | en desarrollo |
+| Las salas del Centro de Entrenamiento | `Centro-Entrenamiento-Polar/` (fichas FZA, CAR, CAL, YOG, DOJ, RIN, VES, REC) | en desarrollo |
+| Hábitats y especies | `Terreno-Polar/Matriz-habitats-y-especies_v01.md` | en desarrollo (no montado: abajo) |
+| Los mandos nuevos | `Centro-Entrenamiento-Polar/…/25_propuesta-mandos-paginados-yoga-SIC.md` y sus JSON | en desarrollo (no montado: abajo) |
+| El Comandante Solar | `Comandante-Solar-Polar/…estudio-ortogonal_v02.png` | en desarrollo (no montado: abajo) |
+
+El estrecho, su hielo y su fauna son los reales del polo del dragón ([polo.md](polo.md), con sus fuentes).
+
+## El plano: los nodos v04
+
+El plano v04 está dibujado sobre el marco del polo del dragón (X este, Z sur, ±700 m), así que se usa tal cual
+(`modules/polo/data/polares.ts` `SITIOS_POLARES`):
+
+| Edificio | X, Z (m) | |
+|---|---|---|
+| Centro de Convivencia | 100, −40 | el sitio del árbol de servicios |
+| Centro de Entrenamiento | 300, 50 | el del árbol de entrenamiento |
+| Centro de Ciencias | −50, −230 | el del árbol de ciencias |
+| Centro de Cultivo | −260, −130 | el del árbol de producción |
+| Residencia | −60, −470 | el del árbol de campos |
+| Edificio Maestro (Atrio de Origen) | −300, −470 | nodo nuevo |
+| Comandante Solar colosal | −50, 36 | donde ya estaba |
+
+Cada edificio mira, con su frente, al Comandante Solar colosal (nuestro: el plano no da orientación). Una prueba
+(`polares.test.ts`) vigila que cada uno flote en agua libre (su claro, con los muelles, sin tierra, glaciar, acantilado ni
+iceberg), que no se pisen entre ellos ni al colosal y que quepan en la calma de la ventisca.
+
+## Los modelos
+
+`tools/blender/polar_abierto.py` → `public/modelos/polar/<id>.glb.gz` y las medidas de sus pisos
+(`modules/polo/data/polares-pisos.ts`, escrito por la herramienta).
+
+Cada edificio se construye con **la misma función que su modelo de guerra** (`tools/blender/rts_polo.py`, del hilo de
+guerras, que no se toca), es decir, con la silueta ya comparada con su lámina, pero con piezas finas (`Lujo`) y con lo que
+se ve al caminar:
+
+- cada muro de cristal con sus montantes, travesaños y cristales; cada barandilla con sus postes, sus barras y su vidrio;
+- cada losa con su borde de luz, su pavimento y sus vigas; cada mata con sus flores una a una; cada placa solar con sus
+  obleas y su bastidor; lo redondo, redondo (el tronco, las cúpulas, las burbujas);
+- las **personas a su tamaño** (1,75 m, de bulto, con su postura) y lo que usan;
+- en el Centro de Entrenamiento, **cada sala amueblada con lo que lista su ficha**: fuerza (jaulas, plataforma, banco,
+  mancuernas, pesas rusas), cardio (cintas, remos, bicicletas), calistenia (estructura, anillas, cuerda, espalderas), yoga
+  (esterillas, espejo), dojo (tatami, sacos), ring, vestuarios (taquillas, duchas) y recuperación (bañeras frías,
+  tumbonas, camilla); el anillo con bancos, plantas y mostradores;
+- en todos, la cubierta con sus bolardos y farolas y **dos muelles** (pontón, escalera por fuera del casco y pasarela),
+  que es por donde se sube a bordo, con una barca amarrada.
+
+| Modelo | Triángulos | Peso (.glb.gz) |
+|---|---|---|
+| `polar-entrenamiento` | 308 000 | 3,1 MB |
+| `polar-ciencias` | 51 000 | 0,6 MB |
+| `polar-cultivo` | 60 000 | 0,7 MB |
+| `polar-convivencia` | 108 000 | 1,2 MB |
+| `polar-maestro` | 107 000 | 1,2 MB |
+| `polar-residencias` | 107 000 | 1,3 MB |
+
+(Los de guerra pesan entre 21 000 y 32 000 triángulos.) Se descargan uno tras otro al entrar, el más cercano primero.
+
+### El bucle de revisión
+
+    npx vite --port 5199 &
+    python3 tools/polar/comparar.py <carpeta de las láminas> <carpeta de salida> [polar-entrenamiento …] [--cerca]
+
+Pone cada vista de la lámina (frente, espalda, laterales, cenital) junto al modelo visto desde el mismo lado y al mismo
+tamaño; con `--cerca`, además cada vista partida en seis y ampliada, para comparar lo pequeño. Se lista lo que difiere,
+se corrige en `polar_abierto.py` y se repite. ![El Centro de Entrenamiento junto a su lámina](../screenshots/terreno-polar-comparacion-entrenamiento.jpg)
+
+**Vueltas dadas:** una completa a los seis y dos al Centro de Entrenamiento (el muelle, que entraba en el casco; el tronco,
+con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
+
+### En qué no son iguales a la lámina, y por qué
+
+- **Las personas.** Las láminas las dibujan de unos 5 m, para leerse desde el cielo de la guerra. Las fichas de las salas
+  dan salas de 18 × 16 m y 8 m de alto, que es el edificio de la lámina a 0,2 m por píxel (la misma medida de los modelos
+  de guerra y la que usa el plano v04 para sus huellas). En el mundo abierto ella mide 1,7 m, así que las personas van a su
+  tamaño y las salas se llenan con más gente y con sus aparatos.
+- **Los muelles** no están en las láminas: hacen falta para subir desde el mar. La comparación no los cuenta al encajar.
+- **La silueta** es la de los modelos de guerra. Donde la lámina no concuerda consigo misma (el frente del Centro de
+  Entrenamiento no dibuja las alas de delante que sí dibujan sus laterales), se sigue lo que ya decidió ese modelo.
+
+## Caminarlo
+
+- Los pisos de cada modelo (cada losa, la cubierta, el mirador del anillo, los muelles y sus peldaños) son suelo: se
+  cortan en tiras (`tiras`) y los camina el mismo terreno de los edificios-árbol (`terreno-arboles.ts`).
+- **A bordo**: nadando hasta un pontón y por su escalera, o por el Mapa («Edificios polares»).
+- **De piso en piso**: en alfombra, como en los edificios-árbol. Cada piso con nombre o de más de 150 m² tiene su estación,
+  en el borde más despejado, con su carril por fuera. Las láminas no dibujan escaleras entre pisos.
+- **El tronco** es agua abierta al mar, de debajo del casco a la corona: se sube nadando por dentro.
+- Los mini del Comandante Solar hacen su ronda alrededor de cada edificio, hasta su altura.
+
+![El Centro de Entrenamiento en el estrecho, en el móvil](../screenshots/terreno-polar-entrenamiento-movil.jpg)
+
+## Lo que falta (tandas siguientes)
+
+- **Más vueltas del bucle** en cada edificio: los otros cinco aún no tienen sus salas amuebladas por ficha (Ciencias tiene
+  más de sesenta módulos CP; Convivencia, FOR/COM/GUA/ART/JAR; Cultivo, sus fichas 00–20; el Maestro, archivo, taller y
+  coordinación; la Residencia). Los puntales del Centro de Entrenamiento, más finos que en la lámina.
+- **El Comandante Solar colosal del estudio v02** a todo detalle (campana medusoide, núcleo negro velado, bosque de
+  tentáculos con hojas negras, flores, raíces con fresas). Hoy es el del polo del dragón; la versión ligera de guerra ya
+  es la v02 (`tools/blender/rts_polo_solar.py`).
+- **Los mandos nuevos (SIC)**: las páginas de mandos del cuerpo para el yoga (84 canales de articulación, 8 por página en
+  horizontal y 6 en vertical, sin macros de postura) y el ciclo de aprendizaje «tarea → inspección → preparación → acción →
+  señal → interpretación → restablecimiento» con sus primeras rebanadas (jaula de fuerza, cinta, anillas, remo, yoga). Los
+  aparatos ya están en las salas; falta el juego.
+- **Los hábitats de la matriz**: pingüino Adelia (A1b), emperador (A1c), el hielo silvestre con el árbol carnívoro de
+  hielo y las abejas y arañas de nieve (W1); y lo que la propia matriz deja pendiente (pulpo, lemming, búho nival, foca
+  leopardo, bosque de algas).
+- **La jornada de los humanos y las tareas** en estos edificios (hoy, solo en el polo del dragón).
+- El mini propio de cada edificio (ballena, krill, diatomeas, orca, oso, petrel: `adapters/three/solar-minis.ts`).
+- Paredes: el cristal de las galerías aún no detiene el paso.
+
+## Lo que earth/ice deja abierto y aquí no se resuelve
+
+- **El lumen del tronco.** La base común pide Ø 34 m de agua libre en cada tronco; las láminas v01 (y por tanto estos
+  modelos y los de guerra) tienen troncos de 9 a 15 m. La propia auditoría de earth/ice lo anota. Agrandar los edificios
+  hasta Ø 34 m los haría de 170 a 230 m de ancho: el Centro de Entrenamiento chocaría con el iceberg vecino y el Maestro
+  se saldría de la calma. Se han dejado a la medida de la lámina y del plano v04; lo decide Berón.
+- La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

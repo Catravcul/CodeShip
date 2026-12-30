@@ -30,7 +30,9 @@ import { dondeGuardianPolo, RONDA_POLO } from "@modules/polo/domain/guardian";
 import { jefesDe } from "@modules/jefes/data/jefes";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
 import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
-import { arbolesPolo, SITIOS_ARBOLES, SUBE_M } from "@modules/polo/data/arboles-polo";
+import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
+import { edificiosPolares, SITIOS_POLARES } from "@modules/polo/data/polares";
+import { PolaresVista } from "./adapters/three/polares-vista";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
 import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
@@ -112,6 +114,12 @@ export function crearPolo(o: {
   readonly root: HTMLElement;
   /** Las lecciones de sus maestros (maestros-escena.ts). */
   readonly aula?: AulaMaestros;
+  /**
+   * Qué edificios lleva: los edificios-árbol del santuario 1 (el polo del dragón, como siempre) o, en el Terreno Polar
+   * (docs/design/terreno-polar.md), los seis polares de cast-love/earth/ice en los nodos del plano v04. Lo demás, el estrecho,
+   * su fauna, el guardián, la ventisca y el Comandante Solar, es el mismo santuario.
+   */
+  readonly edificios?: "arbol" | "polares";
 }): EscenaPropia & { readonly paseo: Paseo; readonly prueba: unknown; readonly mundo: PoloMundo } {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x9cc3dd);
@@ -140,7 +148,8 @@ export function crearPolo(o: {
   });
 
   // The pole of the dragon: its trees, each in a clearing of the strait (no floe under its base).
-  const AP = arbolesPolo();
+  const polares = o.edificios === "polares" ? edificiosPolares() : undefined;
+  const AP: ArbolesPolo = polares ?? arbolesPolo();
   // And the open water under the Solar Commander.
   abrirClaros([...AP.claros, CLARO_SOLAR]);
 
@@ -175,18 +184,22 @@ export function crearPolo(o: {
 
   // --- The tree-buildings (the pole of the dragon): sanctuary 1's own, drawn by its own code, `SUBE_M` up to the pole's
   // sea; their floors closed in glass with a door to each carpet station; the stations' carpets alive near her. ---
-  const arboles = buildS1Scene(AP.TL, { globe: false, merge: true });
-  for (const n of ["mar", "mar-desde-abajo"]) arboles.root.getObjectByName(n)?.removeFromParent();
-  arboles.root.position.y = SUBE_M;
-  arboles.root.name = "edificios-arbol";
+  // (In the Terreno Polar, the six polar buildings instead: each model where the plan v04 puts it, looking at the colossal.)
+  const polaresVista = polares ? new PolaresVista({ x: -170, z: 210 }) : undefined;
+  const arboles = { root: polaresVista?.root ?? buildS1Scene(AP.TL, { globe: false, merge: true }).root };
+  if (!polares) {
+    for (const n of ["mar", "mar-desde-abajo"]) arboles.root.getObjectByName(n)?.removeFromParent();
+    arboles.root.position.y = SUBE_M;
+    arboles.root.name = "edificios-arbol";
+  }
   scene.add(arboles.root);
-  const cristal = new PisosCristalVista(AP.cuartos);
-  scene.add(cristal.root);
+  const cristal = polares ? undefined : new PisosCristalVista(AP.cuartos);
+  if (cristal) scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
 
   // --- The Solar Commander (Berón 2026-12-27), the sanctuary's sun: the colossal over the strait, its minis round every
   // tree, and under the sea, at the ends of its tentacles, the bubbles where the ice's insignias form. ---
-  const solar = new ComandanteSolar(servidos(AP.cajas, (id) => AP.TL.towers.find((q) => q.id === id)!.rootHeight));
+  const solar = new ComandanteSolar(servidos(AP.cajas, (id) => polares?.altos[id] ?? AP.TL.towers.find((q) => q.id === id)!.rootHeight));
   scene.add(solar.root);
   const vientres = new VientresColosal(insigniasDe("polo-dragon"), CUNA_POLO);
   scene.add(vientres.root);
@@ -307,7 +320,8 @@ export function crearPolo(o: {
 
   // --- The sanctuary's humans, on their jornada in the tree-buildings (polo-personas.ts), and its masters, one per
   // species by its family's home, on the ice or the shore nearest it (maestros-escena.ts). ---
-  const personas = new PersonasPolo(AP.TL, SUBE_M, hora);
+  // (The Terreno Polar has none on a jornada yet: its people are its models' own, in their rooms; docs/design/terreno-polar.md «Lo que falta».)
+  const personas = polares ? ({ root: new THREE.Group(), frame: () => undefined, lista: () => [], seres: () => [] } as unknown as PersonasPolo) : new PersonasPolo(AP.TL, SUBE_M, hora);
   scene.add(personas.root);
   const alt = (x: number, z: number): number => sueloPolo(x, z, opciones()) ?? 0;
   const maestros = new MaestrosEscena({
@@ -407,7 +421,11 @@ export function crearPolo(o: {
     { id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" },
     ...AP.estaciones
       .filter((q) => q.kind !== "copa")
-      .map((q) => ({ id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" })),
+      .map((q) =>
+        polares
+          ? { id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: la cubierta (flota en el mar)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_POLARES.find((p) => p.id === q.tower)?.porque ?? ""}; se sube a bordo por sus dos muelles` : `Vas a la cubierta de ${q.building} y la alfombra te sube`, x: q.x, z: q.z, r: 1, cat: "Edificios polares" }
+          : { id: `arbol:${q.id}`, label: q.kind === "pie" ? `${q.building}: el pie (su base en el agua)` : `${q.building}: ${q.label}`, desc: q.kind === "pie" ? `${SITIOS_ARBOLES[q.tower]?.porque ?? ""}` : `Su piso de cristal: vas al pie de ${q.building} y la alfombra te sube a su puerta`, x: q.x, z: q.z, r: 1, cat: "Edificios-árbol" },
+      ),
     { id: "insignia", label: "La morsa, la insignia", desc: `La morsa: ${EXPLOTADA_MORSA}. El santuario la defiende: vuela a salvo junto a la cabeza del dragón (a la escala de los emblemas, ficción)`, x: 0, z: 0, r: 1, cat: "Personajes" },
     ...companerasDe("polo-dragon").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón"), x: 0, z: 0, r: 1, cat: "Personajes" })),
     { id: "guardian", label: "El Wendigo (héroe)", desc: `Anda su ronda por la banquisa como hombre (${HEROE_WENDIGO.altoHumanoM.value.toLocaleString("es")} m) y así vuela bajo con el grimorio de la magnate; se libera (${HEROE_WENDIGO.altoM.value.toLocaleString("es")} m con las astas) solo en combate, al bajarle la energía de la mitad`, x: RONDA_POLO.x + RONDA_POLO.r, z: RONDA_POLO.z, r: 1, cat: "Personajes" },
@@ -597,7 +615,7 @@ export function crearPolo(o: {
       if (nace && !naciendo && lejosDelSolar() < 420) o.say(`Nace ${nace.insignia.nombre.charAt(0).toLowerCase()}${nace.insignia.nombre.slice(1)}: sale del mar bajo el Comandante Solar`, 6);
       naciendo = !!nace;
       alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
-      cristal.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
+      cristal?.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
         avisoFrio = true;
         o.say(`Agua a ${String(HINLOPEN.aguaC.value).replace(".", ",")} °C: sin el grimorio, el choque del frío corta el aliento el primer minuto${lejosDelSolar() < 200 ? ". X para bucear, A para subir: bajo el Comandante Solar se forman las insignias" : ""}`, 6);
@@ -611,7 +629,7 @@ export function crearPolo(o: {
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `Polo del dragón · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      `${polares ? "Terreno Polar" : "Polo del dragón"} · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
       ...maestros.sitios(),
@@ -736,6 +754,7 @@ export function crearPolo(o: {
       personas,
       maestros,
       arboles: AP,
+      polaresVista,
       terreno,
       get viaje() {
         return viaje ? { a: viaje.to.id, s: viaje.s, largo: viaje.way.length } : undefined;
@@ -793,7 +812,8 @@ export function crearPolo(o: {
     return !f || Math.abs(f.y - paseo.y) > 0.7 || f.y < 1 ? undefined : f;
   }
   /** Its area (its rooms in glass; the crown, open to the sky, has no carpet stop of its own floor's name). */
-  function areaAhora(f = pisoBajoElla()) {
+  function areaAhora(f = pisoBajoElla()): { readonly id: string; readonly label: string } | undefined {
+    if (polares) return f && polares.areas.find((q) => q.id === f.area);
     return f && AP.TL.areas.find((q) => q.furnish && (f.area === q.id || f.area.startsWith(`${q.id}:`)));
   }
   /** «Servicios: Restaurante», if she is on one. */

@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4-oasis" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "s1-terreno-polar" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4-oasis" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -42,6 +42,19 @@ export const ESCENARIOS: readonly Escenario[] = [
     clima: "Polar",
     geo: { lat: 79.8, lon: 18.9, r: 1 },
     carga: "s1-polo-dragon",
+  },
+  {
+    // The same ice sanctuary recreated with the polar buildings of cast-love/earth/ice (docs/design/terreno-polar.md): its
+    // law, its guardian and its insignias are the pole of the dragon's (ley-santuarios.ts has one entry for both).
+    id: "terreno-polar",
+    nivel: "terrestre",
+    nombre: "El Terreno Polar (el santuario de hielo nuevo)",
+    desc: "El mismo estrecho de Hinlopen con los seis edificios polares, torres que flotan alrededor de su tronco de mar: Entrenamiento con sus salas, Ciencias, Cultivo, Convivencia, Residencia y el Edificio Maestro, cada uno en su nodo del plano; se sube a bordo por los muelles y, de piso en piso, en alfombra.",
+    donde: "Estrecho de Hinlopen, Svalbard (79,8° N, 18,9° E); los edificios y su plano, de la carpeta earth/ice (propuesta)",
+    lugar: "Svalbard, océano Ártico",
+    clima: "Polar",
+    geo: { lat: 79.8, lon: 22.5, r: 1 },
+    carga: "s1-terreno-polar",
   },
   {
     id: "sabana",

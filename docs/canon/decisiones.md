@@ -242,3 +242,13 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - *Lecturas nuestras:* su sitio es el fondo de la base, detrás del edificio maestro; sus insignias y guardianes siguen
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
+
+## 2026-12-30 — el poder de los guardianes se ve
+
+> «Para los guardianes sus tamaños no hace falta que concuerden pero sí su resultado final debe demostrar su poder […] sus
+> fantasmas no irían de animales sino del ambiente».
+
+- **El tamaño de un guardián no tiene que coincidir** con su lámina ni con el de los demás.
+- **Todos enseñan su poder**: energía, y fantasmas de su zona sin liberar.
+- *Elección nuestra:* qué lleva cada uno; y que también lo lleven los gigantes de las catástrofes y la anaconda. Aplicado en
+  [../design/poder-guardianes.md](../design/poder-guardianes.md).

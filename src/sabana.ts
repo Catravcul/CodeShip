@@ -26,6 +26,7 @@ import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { EMBLEMA_SABANA, EXPLOTADA_PANGOLIN } from "@modules/sabana/application/personajes";
 import { PAREJAS, enLaEstela } from "@modules/fauna/application/guardias";
 import { posePangolin } from "@modules/fauna/data/morfologia/esculturas-sabana";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { DragonSabana } from "./adapters/three/dragon-sabana";
 import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
@@ -424,7 +425,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const dragon = new DragonSabana(rondaDragonSabMap());
   const pareja = PAREJAS[EMBLEMA_SABANA.id]!;
   const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, pose: (s) => posePangolin(0.12 * s, s) });
-  scene.add(dragon.root, pangolin.root);
+  const poder = poderDeHuesos("dragon-sabana", dragon.root);
+  scene.add(dragon.root, poder.root, pangolin.root);
   pangolin.update(0);
   // And the other five insignias, round its head (modules/insignias/application/cortejos.ts).
   const cortejo = new CortejoVista("sabana");
@@ -809,6 +811,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, fauna.amenaza);
       dragon.update(t, solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z), cam);
+      // (its body is lost in the calima, and its power with it; and from under the water, neither)
+      poder.acompana(t, dt, dragon.estado.fase === "descanso", f.density);
+      if (sumergida) poder.root.visible = false;
       pangolin.update(t);
       if (!colosal && Math.hypot(cam.x - COLOSAL.x, cam.z - COLOSAL.z) < CARGA_COLOSAL) {
         const este = (colosal = new ComandanteColosal());

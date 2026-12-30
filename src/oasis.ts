@@ -4,6 +4,8 @@ import { BajoAgua } from "./adapters/three/bajo-agua";
 import { BAJO_LAGO, cascadasOasis, lagoOasis, pozasOasis, vaporPozas } from "./adapters/three/oasis-agua";
 import { construidoOasis } from "./adapters/three/oasis-construido";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { despierto } from "@modules/oasis/domain/dragon";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { DragonOasis } from "./adapters/three/dragon-oasis";
 import { floraOasis, granArbol, lamparasOasis, paraguasOasis } from "./adapters/three/oasis-flora";
 import { RELOJ } from "./adapters/three/oasis-luz";
@@ -53,7 +55,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   // Its guardian (Berón's plate), swimming in the air between the great tree's crown and the vault, with its six insignias.
   const dragon = new DragonOasis();
   const cortejo = new CortejoVista("oasis", 0.35);
-  scene.add(dragon.root, cortejo.root);
+  const poder = poderDeHuesos("dragon-oasis", dragon.root);
+  scene.add(dragon.root, poder.root, cortejo.root);
 
   const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
   avatar.f.root.scale.setScalar(0.94);
@@ -126,6 +129,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     const sumergida = bajo.frame(t, c, w === undefined || !buceo(c.x, c.z) ? 0 : w - c.y, 0.85);
     // (The escort is drawn without the haze: not through the water.)
     dragon.root.visible = cortejo.root.visible = !sumergida;
+    if (sumergida) poder.root.visible = false;
     if (sumergida) {
       niebla.color.copy(bajo.color);
       niebla.density = bajo.densidad;
@@ -183,6 +187,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       t += dt;
       RELOJ.value = t;
       dragon.update(t);
+      poder.acompana(t, dt, despierto(t) < 0.5);
       cortejo.update(t);
       // Following one from the Fauna window: at the same distance, until she moves.
       const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });

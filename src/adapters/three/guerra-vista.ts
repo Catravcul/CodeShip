@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { EDIFICIOS, edificio, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
+import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
@@ -58,6 +59,11 @@ const GUARDIAN_ALTO = 16;
 const CON_ALAS: ReadonlySet<string> = new Set(["dragon", "dragon-hielo"]);
 /** A flying guardian's impulses: how often (s), and the colour of the air they throw. */
 const IMPULSO_GUARDIAN = { cadaS: 1.1, color: 0x9fdcff } as const;
+/** Nevaeh's own colour, her portrait's place among the sides' (she is nobody's), and how long her coming is seen (s). */
+const NEVAEH_COLOR = 0xe6a8ff;
+const NEVAEH_BANDO = -1;
+const LLEGA_S = 1.6;
+
 /**
  * How many times bigger than at level 1 a person stands at each, whoever they are: the hero (Berón 2026-12-27: «al llegar a
  * niveles elevados deberían ser grandes y visibles»), a Wendigo as a man or a woman and those recruited (Berón 2026-12-30
@@ -375,6 +381,8 @@ export class GuerraVista {
     // (one the player made has no light model: they are drawn whole, `entero`)
     for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
       pedidos.push(...this.enPoses(this.heroes, id, 8, id, heroe, heroeAgua));
+    pedidos.push(...this.enPoses(this.heroes, NEVAEH.id, 1, NEVAEH.id, heroe, heroeAgua));
+    this.retratos.set(NEVAEH_BANDO, this.retrato(`${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp`, new THREE.Color(NEVAEH_COLOR)));
     caras.forEach((c, i) => c && this.retratos.set(i, this.retrato(c, this.colores[i]!)));
     this.listo = Promise.all(pedidos).then(() => undefined);
   }
@@ -698,6 +706,7 @@ export class GuerraVista {
     for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
     for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
+    this.magnate();
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
       this.catastrofes.delete(id);
@@ -896,6 +905,26 @@ export class GuerraVista {
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno);
   }
 
+  /** Nevaeh, where one sees her: her figure, as tall as the last level, a ring of light and her face over it; just come, a wave goes out from her. */
+  private magnate(): void {
+    const { nevaeh: n } = this.p;
+    if (!this.veo(n.x, n.z)) return;
+    const crece = PERSONA_TALLA.at(-1)!;
+    const agua = this.p.terreno.bajoAgua(n.x, n.z);
+    const pose = agua ? "flota" : "quieto";
+    const y = agua ? 3 + Math.sin(this.t * 1.5) * 0.3 : 0;
+    const alto = TALLA_UNIDAD.gente * crece + y;
+    (this.heroes.get(`${NEVAEH.id}|${pose}`) ?? this.heroes.get(`${NEVAEH.id}|quieto`))?.pon(n.x, y, n.z, Math.sin(this.t * 0.4) * 0.5, crece);
+    const r = NEVAEH.cercaM;
+    this.discos.pon(n.x, 0.16, n.z, 0, r, 1, r, _c.set(NEVAEH_COLOR));
+    this.halos.pon(n.x, 0.24, n.z, 0, r * (1.25 + 0.1 * Math.sin(this.t * 2)), 1, undefined, _c.set(NEVAEH_COLOR));
+    if (n.lleva < LLEGA_S) this.ondas.pon(n.x, 0.5, n.z, 0, r + (24 * n.lleva) / LLEGA_S, 1, undefined, _c.set(0xffffff));
+    const cara = this.retratos.get(NEVAEH_BANDO)!;
+    cara.visible = true;
+    cara.scale.setScalar(7.5);
+    cara.position.set(n.x, alto + 5, n.z);
+  }
+
   /** Its role: the mark over its head, which beats while it is at it; how far its help goes, if it alone is chosen; and round whoever is being helped, a ring of that role's colour. */
   private rol(u: UnidadGuerra, alto: number, r: number, elegida: boolean): void {
     const ahora = this.p.tiempo;
@@ -1046,6 +1075,12 @@ export class GuerraVista {
   private hastaUnidad(u: UnidadGuerra, x: number, z: number): number {
     if (vuela(u) && !u.forma) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - GUARDIAN_ALTO * CAMARA_FUGA }, 0, x, z));
     return this.hasta(u, u.forma ? 20 : altoBarra(u, talla(u)), x, z);
+  }
+
+  /** Whether that is Nevaeh, in sight. */
+  nevaehBajo(x: number, z: number): boolean {
+    const { nevaeh: n } = this.p;
+    return this.veo(n.x, n.z) && this.hasta(n, TALLA_UNIDAD.gente * PERSONA_TALLA.at(-1)!, x, z) < NEVAEH.cercaM;
   }
 
   /** The animal it sees under a point of the ground, if any; a chimera or an abomination, far harder than its herd, only when none of the others is there. */

@@ -1,6 +1,6 @@
 import { insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { catastrofeDe } from "./catastrofe";
-import { edificio, type Edificio } from "./ejercito";
+import { edificio, type Edificio, type Grande } from "./ejercito";
 import type { Esfera } from "./hechizos";
 import { COMANDANTE } from "./mapa";
 import { actividad, type Actividad } from "./heroes";
@@ -118,7 +118,7 @@ export interface FaunaHabitat {
    * 2026-12-30: «deben haber los grupos que solo tienen animales, los que tienen también quimeras y el último grupo que
    * sería de alta dificultad tendría a una abominación». Each land has groups of the three, and one abomination.
    */
-  readonly con?: "quimera" | "abominacion";
+  readonly con?: Grande;
   /**
    * It hunts: it really tears its prey (`ALIMENTACION`, «desgarrar-presa»; the test looks). Berón 2026-12-27: «tener en
    * cuenta los que atacan/están en pack»: the map and the field tell them from the others.

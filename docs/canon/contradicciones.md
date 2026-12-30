@@ -48,6 +48,15 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 - [x] **C10. Escala ×2 de lo vivo.** *Decidido 2026-12-26 ([D-C10](decisiones.md)): se mantiene.* Regla nuestra (2026-12-11): fauna y flora de exterior al doble. Los maestros piden
   biodiversidad autóctona sin decir escala; Blender va a 1 unidad = 1 m. Sin cambio salvo que Berón diga.
 
+## La carpeta de hielo (cast-love/earth/ice)
+
+- [ ] **C11. El yoga, con código o con el cuerpo.** [reglas.md](../design/reglas.md) §4.1: «todo se hace con retos de
+  código», y nombra el yoga. La propuesta SIC de earth/ice (`Centro-Entrenamiento-Polar/plantillas/yoga-SIC/`,
+  «0.1-propuesta») hace el yoga con mandos del cuerpo: un mando por articulación, sin macros de postura y sin código.
+  Montado como dice la carpeta, solo en la sala de Yoga del Terreno Polar ([sic-yoga.md](../design/sic-yoga.md),
+  2026-12-30); la regla no se ha cambiado. ¿Los mandos del cuerpo son una excepción para el yoga, sustituyen a los
+  retos de código en los ejercicios, o deben convivir (el reto elige la postura y el cuerpo la hace)?
+
 ## Dentro de los propios maestros
 
 - Sabana §01 pone Espacio entre las especializaciones; Universo §08 dice que aún no es civilización aprobada (ver C6).

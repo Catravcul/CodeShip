@@ -5,6 +5,7 @@ import { personFigure, type CubeFigure } from "./adapters/three/interior/figure"
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { ComandanteSolar } from "./adapters/three/comandante-solar";
+import { YogaSic } from "./sic-yoga";
 import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
@@ -196,6 +197,27 @@ export function crearPolo(o: {
   const cristal = polares ? undefined : new PisosCristalVista(AP.cuartos);
   if (cristal) scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
+  /** The Terreno Polar's new controls (cast-love/earth/ice, yoga-SIC): in its Yoga room. */
+  const rayoYoga = new THREE.Raycaster();
+  const yoga = polares
+    ? new YogaSic({
+        scene,
+        camera: o.camera,
+        say: o.say,
+        // What hides her from the camera: the buildings' bodies and cloths (their glass does not).
+        tapa: (desde, hacia, lejos) => {
+          rayoYoga.set(desde, hacia);
+          rayoYoga.far = lejos;
+          let d: number | undefined;
+          polaresVista?.root.traverse((m) => {
+            if (!(m instanceof THREE.Mesh) || (m.material as THREE.Material).transparent) return;
+            const h = rayoYoga.intersectObject(m, false)[0];
+            if (h && (d === undefined || h.distance < d)) d = h.distance;
+          });
+          return d;
+        },
+      })
+    : undefined;
 
   // --- The Solar Commander (Berón 2026-12-27), the sanctuary's sun: the colossal over the strait, its minis round every
   // tree, and under the sea, at the ends of its tentacles, the bubbles where the ice's insignias form. ---
@@ -598,6 +620,7 @@ export function crearPolo(o: {
         paseo.y = q.y;
       }
       if (!mundo.actuando) barrera(dt);
+      yoga?.frame(dt); // (its camera, over the walk's)
       // Under the sea: its air is water, and the wombs are seen.
       o.camera.getWorldPosition(camara);
       const w = paseo.nada ? terreno.agua(camara.x, camara.z) : undefined;
@@ -732,16 +755,20 @@ export function crearPolo(o: {
         return { label: `${v.insignia.nombre}: ${v.ahora.etapa.nombre.toLowerCase()}`, word: "Mirar", run: () => o.say(textoGesta(v), 12) };
       }
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
+      // In the Yoga room of the Centro de Entrenamiento Polar: the body controls of earth/ice (sic-yoga.ts).
+      if (!st && yoga && !yoga.abierta && !paseo.volando && areaAhora()?.label.includes("Yoga"))
+        return { label: "Yoga: los mandos del cuerpo (un mando por articulación)", word: "Yoga", run: () => yoga.abrir({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw }) };
       if (!st) return paseo.volando ? undefined : aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
-    ocupada: () => alfombras.window.visible,
+    ocupada: () => alfombras.window.visible || !!yoga?.abierta,
     paseo,
     seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()],
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour, the season.
     prueba: {
+      yoga,
       get seccion() {
         return seccion.id;
       },

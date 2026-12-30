@@ -107,22 +107,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-30 09:10 — Terreno Polar, el santuario de hielo nuevo
 
-- **Rama / worktree:** `claude/project-thread-ukli4n` (PR 517 fusionado; la segunda tanda, en su PR hacia `integracion`).
+- **Rama / worktree:** `claude/project-thread-ukli4n` (PR 517, 518 y 519 fusionados; los mandos SIC, en su PR hacia `integracion`).
 - **Pedido de Berón:** una copia del santuario de hielo en el mundo abierto desde la carpeta earth/ice, sin perder el
   actual; «los modelos con bucles sin límite de iteración para que cada elemento esté hecho con lujo de detalles», con
   renders «en mismas vistas que plantillas para comprobar igualdad». Los guardianes y el RTS van en otros hilos.
 - **Hecho:** el escenario `terreno-polar` (seis edificios en los nodos del plano v04, pisos, muelles, alfombras), los
   seis modelos detallados y su bucle ([terreno-polar.md](design/terreno-polar.md)); el Centro de Entrenamiento con sus
   salas por ficha; los otros cinco con muebles de sus fichas dentro de los invernaderos y en las terrazas libres; el
-  Comandante Solar colosal del estudio v02 en su témpano caminable (`tools/blender/polar_solar.py`).
+  Comandante Solar colosal del estudio v02 en su témpano caminable (`tools/blender/polar_solar.py`); los mandos del
+  cuerpo SIC en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md): `src/modules/sic/`, `src/sic-yoga.ts`).
 - **Cambios mínimos fuera de lo mío:** `src/polo.ts` y `src/escena-suelta.ts` (la opción `edificios: "polares"`),
   `escenarios.ts`, `boot.ts`, portadas y sus pruebas (el escenario nuevo). `tools/blender/rts_polo.py` no se toca: el
   generador lo usa y le cambia la clase y `terraza` mientras corre.
-- **Pendiente** (en orden): TP5 los mandos SIC del yoga y el ciclo de
-  aprendizaje; TP6 los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
+- **Pendiente** (en orden): TP6 los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
   uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
-  aurora, más capas en la campana).
-- **Decisiones de Berón:** ninguna nueva. Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
+  aurora, más capas en la campana); TP5b las otras rebanadas del ciclo de aprendizaje (jaula, cinta, anillas, remo).
+- **Decisiones de Berón:** ninguna nueva; espera la suya C11 (el yoga con código, regla 4.1, o con los mandos del
+  cuerpo: [contradicciones](canon/contradicciones.md)). Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
   la medida de la lámina (0,2 m por píxel: 73–100 m de ancho, troncos de 9–15 m); la auditoría de earth/ice deja
   pendiente el tronco de Ø 34 m (TP7).
 - **Cómo seguir:** `python3 tools/blender/polar_abierto.py [polar-<edificio> …]` (escribe `public/modelos/polar/` y
@@ -130,7 +131,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `python3 tools/blender/polar_solar.py` (el colosal);
   `python3 tools/polar/comparar.py <carpeta de láminas> <salida> [ids] [--cerca]` (las láminas, en los archivos del
   proyecto, carpeta `laminas-polo-rts`); `VISTAS=<json> node tools/polar/ver.mjs <salida>` para vistas sueltas. Pruebas:
-  `npx vitest run src/modules/polo/data/polares.test.ts`. En vivo: el escenario «Terreno Polar» del santuario 1
+  `npx vitest run src/modules/polo/data/polares.test.ts src/modules/sic`. Los mandos SIC: `python3 tools/polar/sic_datos.py <carpeta yoga-SIC de los archivos del proyecto>`. En vivo: el escenario «Terreno Polar» del santuario 1
   (`sessionStorage["codeship.escenario"] = {"escenario":"terreno-polar"}`), `prueba.polaresVista.listos`.
 - **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para el bucle).
 - **Ojo:** quien nada solo alcanza un piso bajo con `salir` (TerrenoArboles; solo en el Terreno Polar); el témpano no es

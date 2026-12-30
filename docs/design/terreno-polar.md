@@ -21,7 +21,7 @@ su nodo del plano maestro. Su ley (guardián, insignias, jefes, maestros) es la 
 | Dónde va cada uno | `Terreno-Polar/Implantacion-y-zonificacion-terreno-polar_v04.md` y `Plano-maestro-terreno-polar_v04.svg` | en desarrollo |
 | Las salas del Centro de Entrenamiento | `Centro-Entrenamiento-Polar/` (fichas FZA, CAR, CAL, YOG, DOJ, RIN, VES, REC) | en desarrollo |
 | Hábitats y especies | `Terreno-Polar/Matriz-habitats-y-especies_v01.md` | en desarrollo (no montado: abajo) |
-| Los mandos nuevos | `Centro-Entrenamiento-Polar/…/25_propuesta-mandos-paginados-yoga-SIC.md` y sus JSON | en desarrollo (no montado: abajo) |
+| Los mandos nuevos | `Centro-Entrenamiento-Polar/…/25_propuesta-mandos-paginados-yoga-SIC.md` y sus JSON | en desarrollo (montados en la sala de Yoga: [sic-yoga.md](sic-yoga.md)) |
 | El Comandante Solar | `Comandante-Solar-Polar/…estudio-ortogonal_v02.png` | en desarrollo (no montado: abajo) |
 
 El estrecho, su hielo y su fauna son los reales del polo del dragón ([polo.md](polo.md), con sus fuentes).
@@ -156,10 +156,9 @@ campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos co
   cuarto encendido no tienen el cuarto amueblado. Los puntales del Centro de Entrenamiento, más finos que en la lámina.
 - **El colosal, más vueltas**: que lata (el sombreado de la medusa del polo, sobre el modelo), su halo y su aurora, más
   capas en la campana, y que sus tallos paren el paso.
-- **Los mandos nuevos (SIC)**: las páginas de mandos del cuerpo para el yoga (84 canales de articulación, 8 por página en
-  horizontal y 6 en vertical, sin macros de postura) y el ciclo de aprendizaje «tarea → inspección → preparación → acción →
-  señal → interpretación → restablecimiento» con sus primeras rebanadas (jaula de fuerza, cinta, anillas, remo, yoga). Los
-  aparatos ya están en las salas; falta el juego.
+- **Los mandos nuevos (SIC), más rebanadas**: el yoga ya se juega con las páginas de mandos del cuerpo
+  ([sic-yoga.md](sic-yoga.md)); faltan las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas,
+  remo), los objetivos de instructor y que el cuerpo sea ella y no un maniquí. Los aparatos ya están en las salas.
 - **Los hábitats de la matriz**: pingüino Adelia (A1b), emperador (A1c), el hielo silvestre con el árbol carnívoro de
   hielo y las abejas y arañas de nieve (W1); y lo que la propia matriz deja pendiente (pulpo, lemming, búho nival, foca
   leopardo, bosque de algas).

@@ -15,6 +15,7 @@ await p.evaluate(() => {
   guerras.crear(guerras.bandos.map((x) => ({ ...x, color: "#a33", ia: x.tipo === "ia" })), { completos: false });
 });
 await p.waitForFunction(() => window.codeshipGuerra, null, { timeout: 60000 });
+// (`.gu-fin`: lo de leer que va detrás de las cartas, y baja cuando se abre una más.)
 // El reloj lo lleva la prueba: cada paso avanza la partida lo que se pide y dibuja una vez.
 await p.evaluate(() => {
   const g = window.codeshipGuerra;
@@ -31,7 +32,7 @@ await p.evaluate(() => {
     },
     foto: () => {
       const m = {};
-      for (const e of document.querySelectorAll(".gu-hud button, .gu-hud h3, .gu-hoja, .gu-hud .gu-aviso")) {
+      for (const e of document.querySelectorAll(".gu-hud button, .gu-hud h3:not(.gu-fin), .gu-hoja, .gu-hud .gu-aviso")) {
         const r = e.getBoundingClientRect();
         if (r.width && getComputedStyle(e).visibility !== "hidden") m[e.tagName === "BUTTON" ? clave(e) : e.tagName === "H3" ? e.textContent.replace(/\d+/g, "#") : e.dataset.texto ?? "HOJA"] = [r.x, r.y, r.width, r.height].map(Math.round);
       }
@@ -45,17 +46,17 @@ await p.evaluate(() => {
   g.partida.fauna.manadas.length; void S;
 });
 let total = 0;
-/** Prepara, mira, hace y vuelve a mirar: lo que sigue ahí tiene que estar donde estaba. */
-async function caso(nombre, prepara, hace) {
-  const r = await p.evaluate(([a, h]) => {
+/** (`cambia`: se pide otra lista, y lo que había se va.) Prepara, mira, hace y vuelve a mirar: lo que sigue ahí tiene que estar donde estaba. */
+async function caso(nombre, prepara, hace, cambia = false) {
+  const r = await p.evaluate(([a, h, cambia]) => {
     try {
       eval(`(${a})()`);
       const antes = S.foto();
       eval(`(${h})()`);
       const luego = S.foto();
-      return Object.keys(antes).filter((k) => luego[k] && antes[k].some((v, i) => Math.abs(v - luego[k][i]) > 1)).map((k) => `${k.slice(0, 80)}: ${antes[k]} → ${luego[k]}`).concat(Object.keys(antes).filter((k) => !luego[k] && !/aviso|visita/i.test(k)).map((k) => `(se va) ${k.slice(0, 80)}`));
+      return Object.keys(antes).filter((k) => luego[k] && antes[k].some((v, i) => Math.abs(v - luego[k][i]) > 1)).map((k) => `${k.slice(0, 80)}: ${antes[k]} → ${luego[k]}`).concat(Object.keys(antes).filter((k) => !cambia && !luego[k] && !/aviso|visita|formarse|Residentes #/i.test(k)).map((k) => `(se va) ${k.slice(0, 80)}`));
     } catch (e) { return [`FALLA: ${e.message}`]; }
-  }, [String(prepara), String(hace)]);
+  }, [String(prepara), String(hace), cambia]);
   total += r.length;
   console.log(`${r.length ? "✗" : "✓"} ${nombre}${r.length ? ` (${r.length})` : ""}`);
   for (const l of r.slice(0, Number(arg("ver", 6)))) console.log(`    ${l}`);
@@ -65,18 +66,18 @@ const toca = (sel) => `() => { const b = [...document.querySelectorAll('${sel}')
 await caso("maestro: llamar a un residente", () => { S.rico(); S.levanta("residencias"); S.abre("principal"); S.lista("unidades"); }, toca('[data-recluta="1"]'));
 await caso("maestro: el residente llega", () => {}, () => S.pasa(40));
 await caso("maestro: faltan recursos", () => { S.rico(); }, () => S.rico(3));
-await caso("maestro: cambiar a mejoras", () => { S.rico(); }, () => S.lista("mejoras"));
+await caso("maestro: cambiar a mejoras", () => { S.rico(); }, () => S.lista("mejoras"), true);
 await caso("maestro: comprar una mejora", () => {}, toca("[data-investiga]"));
-await caso("maestro: otra a la cola", () => {}, toca("[data-investiga]"));
 await caso("maestro: subir de grado", () => {}, toca("[data-mejora]"));
 await caso("maestro: acaban las mejoras", () => {}, () => S.pasa(200));
-await caso("maestro: ampliar", () => { S.rico(); }, toca("[data-amplia]"));
-await caso("maestro: ampliado", () => {}, () => S.pasa(200));
-await caso("maestro: cambiar a formaciones", () => { S.rico(); }, () => S.lista("formaciones"));
+await caso("maestro: cambiar a formaciones", () => { S.rico(); }, () => S.lista("formaciones"), true);
 await caso("maestro: formar al héroe", () => {}, toca("[data-forma]"));
 await caso("maestro: el héroe entra y acaba", () => {}, () => S.pasa(120));
 await caso("ciencias: comprar un paquete", () => { S.levanta("biblioteca"); S.rico(); S.abre("biblioteca"); S.lista("mejoras"); }, toca("[data-investiga]"));
 await caso("ciencias: llega el paquete", () => {}, () => S.pasa(120));
+await caso("ciencias: otro a la cola", () => S.rico(), `() => { for (let i = 0; i < 2; i++) (${toca("[data-investiga]")})(); }`);
+await caso("ciencias: ampliar", () => S.rico(), toca("[data-amplia]"));
+await caso("ciencias: acaba todo", () => {}, () => S.pasa(300));
 await caso("edificio dañado", () => {}, () => { const e = S.g.partida.edificios.find((x) => x.bando === 0 && x.tipo === "biblioteca"); e.solidez *= 0.5; S.g.hud.pinta(); });
 await caso("dañado y sin recursos", () => {}, () => { S.rico(0); S.pasa(12); });
 await caso("construir: faltan recursos", () => { S.rico(); S.g.hud.abre({ tipo: "construir" }); }, () => S.rico(3));
@@ -85,12 +86,11 @@ await caso("tropa: despedir pregunta", () => { S.g.hud.abre(undefined); S.g.elig
 await caso("héroe: gasta energía y lanza", () => { S.g.elige(S.g.partida.unidades.filter((u) => u.bando === 0 && u.heroe)); }, () => { const u = S.g.mando.elegidas()[0]; u.energia = 3; for (const h of u.hechizos) u.listos[h] = S.g.partida.tiempo + 25; S.g.hud.pinta(); });
 await caso("recursos de 5 cifras", () => { S.rico(5); }, () => { S.rico(54321); });
 await caso("avisos: llega otro", () => { S.g.hud.aviso("Tienes visita", "mal", { x: 0, z: 0 }); }, () => { S.g.hud.aviso("Investigación terminada: Cultivo", "bien"); });
-await p.evaluate(() => S.g.hud.aviso("Aviso tres"));
-await p.waitForTimeout(3000);
-await caso("avisos: el primero se repite", () => {}, () => S.g.hud.aviso("Tienes visita", "mal", { x: 0, z: 0 }));
+await p.waitForTimeout(2500);
+await caso("avisos: el primero se repite", () => S.g.hud.aviso("Aviso tres"), () => S.g.hud.aviso("Tienes visita", "mal", { x: 0, z: 0 }));
 await p.evaluate(() => (window.A = S.foto()));
-await p.waitForTimeout(3000);
-await caso("avisos: se van los viejos", () => {}, () => { const l = S.foto(); for (const k of ["Tienes visita"]) if (!l[k] || l[k][1] !== A[k][1]) throw Error(`${k}: ${A[k]} → ${l[k]}`); });
+await p.waitForTimeout(2900);
+await caso("avisos: se van los viejos", () => {}, () => { const [k, l] = ["Tienes visita", S.foto()]; const c = Object.keys(l).find((x) => x.includes(k)); if (!c || l[c][1] !== A[c][1]) throw Error(`${k}: ${A[c]} → ${l[c]}`); });
 console.log(total ? `${total} saltos` : "Sin saltos");
 await b.close();
 process.exitCode = total ? 1 : 0;

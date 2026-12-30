@@ -69,6 +69,8 @@ button.gu-aviso { min-height: 44px; }
 .gu-hoja header button { flex: none; width: 44px; height: 44px; background: #ffffff12; border: 1px solid var(--linea); border-radius: 10px; }
 .gu-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
 .gu-carta { width: 100%; min-height: 60px; display: flex; flex-direction: column; gap: 4px; padding: 9px 10px; text-align: left; background: #1d2a22; border: 1px solid #d7b76b77; border-radius: 9px; }
+/* (Its next step may ask for a higher grade: room for that line, asked or not.) */
+.gu-carta[data-amplia] { min-height: 101px; }
 .gu-carta b em { font-style: normal; color: var(--oro); }
 .gu-carta small { font-size: 11.5px; color: var(--gris); }
 .gu-carta:disabled { background: #171e1a; border: 1px dashed #a7ad9c66; }
@@ -84,6 +86,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-precio { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }
 .gu-texto { margin: 2px 0 8px; font-size: 13px; color: var(--gris); }
+.gu-cuenta { margin-top: 14px; padding-top: 8px; border-top: 1px solid var(--linea); }
 .gu-texto.gu-nucleo { color: var(--oro); }
 /* The foot of a card, always one line: its price and, beside it, what it lacks or how it stands. */
 .gu-carta .gu-pie { flex-wrap: nowrap; align-items: baseline; min-height: 17px; line-height: 17px; white-space: nowrap; }
@@ -100,7 +103,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-cola button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-cola button:disabled { opacity: 0.4; }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
-.gu-listas { display: flex; gap: 6px; margin: 12px 0 10px; padding: 4px; background: #101a14; border: 1px solid var(--linea); border-radius: 24px; }
+.gu-listas { display: flex; gap: 6px; margin: 4px 0 10px; padding: 4px; background: #101a14; border: 1px solid var(--linea); border-radius: 24px; }
 .gu-listas button { flex: 1; min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--gris); background: none; border: 0; border-radius: 20px; }
 .gu-listas button em { font-style: normal; font-weight: 400; opacity: .8; }
 .gu-listas button[aria-selected="true"] { color: #192016; background: var(--oro); }
@@ -201,7 +204,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-tabla-fila .gu-quien { display: flex; flex-direction: column; justify-content: center; padding: 0 7px; text-align: left; overflow-wrap: anywhere; line-height: 1.15; }
 .gu-quien small { font-size: 11px; color: var(--gris); }
 .gu-tabla .gu-titulo { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
-.gu-todos { margin-left: auto; min-height: 44px; padding: 0 12px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; font: 600 12px system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
+.gu-todos { margin-left: auto; min-width: 124px; min-height: 44px; padding: 0 12px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; font: 600 12px system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
 .gu-hoja.alta { max-height: 72%; }
 .gu-estado [data-a="roles"] { padding: 0 10px; }
 @media (orientation: landscape) and (max-height: 520px) { .gu-hoja.alta { max-height: 100%; } }

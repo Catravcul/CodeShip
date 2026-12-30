@@ -459,7 +459,8 @@ export class GuerraHud {
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
-    html += `${da}${nucleo}${ayuda}`;
+    // What it is goes under its lists: what one comes to do is at hand, and nothing over it comes and goes.
+    const cuenta = `<div class="gu-cuenta">${nucleo}${da}</div>`;
     // Its three lists, one in sight at a time: who joins here, what is bought here and what is trained here.
     let mejoras = "";
     if (e.tipo === "principal") {
@@ -534,13 +535,13 @@ export class GuerraHud {
       if (antes.length) mejoras += `<p class="gu-texto gu-hechas">✓ ${antes.map((i) => esc(i.nombre)).join(" · ")}</p>`;
       if (encadenadas.length > 2) mejoras += `<p class="gu-texto">Y ${encadenadas.length - 2} paquetes más, cada uno tras el anterior.</p>`;
     }
-    if (e.tipo === "biblioteca") mejoras += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m, b.tierra))}</li>`).join("")}</ul>`;
+    if (e.tipo === "biblioteca") mejoras += `<h3 class="gu-titulo gu-fin">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m, b.tierra))}</li>`).join("")}</ul>`;
     // One list in sight; a building with a single one shows it as it is.
     const listas = ([["unidades", "Unidades", unidades], ["mejoras", "Mejoras", mejoras], ["formaciones", "Formaciones", formaciones]] as const).filter(([, , h]) => h);
     const vista = listas.find(([id]) => this.lista?.id === e.id && id === this.lista.cual) ?? listas[0];
     if (listas.length > 1) html += `<div class="gu-listas" role="tablist" aria-label="Qué se ve de este edificio">${listas.map(([id, nombre, h]) => `<button role="tab" data-lista="${id}" aria-selected="${id === vista![0]}">${nombre} <em>${cartasDe(h)}</em></button>`).join("")}</div>`;
     else if (vista?.[0] === "unidades") html += `<h3 class="gu-titulo">Unidades</h3>`;
-    return html + (vista?.[2] ?? "");
+    return html + (vista?.[2] ?? "") + cuenta;
   }
 
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */

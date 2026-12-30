@@ -26,7 +26,7 @@ export interface OpcionesEspiritus {
   readonly hebras?: number;
 }
 
-const RUIDO = /* glsl */ `
+export const RUIDO = /* glsl */ `
 float hh(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float rr(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
   return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y),
@@ -34,7 +34,7 @@ float rr(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3. - 2. * f);
 `;
 
 /** Light laid over the scene: it adds, and veils a little what is behind, so that it also reads against a bright sky. */
-const VELADO: THREE.ShaderMaterialParameters = {
+export const VELADO: THREE.ShaderMaterialParameters = {
   transparent: true,
   depthWrite: false,
   blending: THREE.CustomBlending,

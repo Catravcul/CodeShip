@@ -12,6 +12,7 @@ import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
+import { EN_GUERRA, poderDeHuesos } from "./poderes-guardianes";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
 import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
@@ -144,14 +145,17 @@ export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo
 const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
   dragon: () => {
     const d = new DragonSabana(rondaDragonSabMap());
-    return { root: d.root, eje: d.root, listo: d.listo, mueve: (t) => d.update(enRonda(d.ronda, t)) };
+    const poder = poderDeHuesos("dragon-sabana", d.root, true);
+    return { root: new THREE.Group().add(d.root, poder.root), eje: d.root, listo: d.listo, mueve: (t) => (d.update(enRonda(d.ronda, t)), poder.update(t, EN_GUERRA.fuerza)) };
   },
   "dragon-hielo": () => {
     const ronda = rondaDragonPolo();
     const d = new DragonHieloVista(ronda);
     // Over the war it flies: its floe stays in the pole.
     d.tempano.visible = false;
-    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => d.update(enRonda(ronda, t)) };
+    const poder = poderDeHuesos("dragon-hielo", d.vista.root, true);
+    d.root.add(poder.root);
+    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => (d.update(enRonda(ronda, t)), poder.update(t, EN_GUERRA.fuerza)) };
   },
   ...Object.fromEntries(Object.entries(BESTIAS_GUERRA).map(([id, cuerpo]) => [id, () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, cuerpo), cuerpo)])),
 };

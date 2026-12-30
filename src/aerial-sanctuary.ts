@@ -159,6 +159,7 @@ import { sitiosJefesReino } from "@modules/aerial-sanctuary/data/jefes-reino";
 import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
 import { ESCALA_QUETZAL, QUETZAL_AREA, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
@@ -1388,6 +1389,9 @@ function irAlJefe(id: string): void {
 // B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
 // round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
 const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL }) : undefined;
+// What each shows of its power: its aura, its bolts or its rings, and the ghosts of its zone (adapters/three/poder-guardian.ts).
+const poderAire = dragon ? poderDeHuesos("dragon", dragon.root) : quetzal ? poderDeHuesos("quetzalcoatlus", quetzal.root) : undefined;
+if (poderAire) outside.add(poderAire.root);
 if (quetzal) {
   outside.add(quetzal.root);
   const R = quetzal.ronda;
@@ -3666,6 +3670,7 @@ function frame(now: number): void {
   dragon?.update(clock);
   jefes?.frame(dt, body, false);
   quetzal?.update(clock);
+  poderAire?.acompana(clock, dt, (dragon ?? quetzal)!.estado.fase === "descanso");
   paloma?.animar(clock);
   cortejoAire?.update(clock);
   // O1: the young one behind the grown one, in a row (K2), both in the guardian's wake.

@@ -10,6 +10,7 @@ import { SECCIONES, dentro, seccionAhora, seccionDe, ventana, type Seccion, type
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight } from "./adapters/three/day-night";
+import { poderDeAnaconda } from "./adapters/three/poderes-guardianes";
 import { AnacondaVoladora } from "./adapters/three/anaconda-voladora";
 import { FaunaSelva } from "./selva-fauna";
 import { LIMITE_SELVA, PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
@@ -416,7 +417,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   // And the 1's guardian at her own size, flying over the Amazon (the magnate grimorio: adapters/three/anaconda-voladora.ts).
   // She swims the Solimões (widened so she fits) and rises over the várzea (modules/selva/domain/guardiana.ts).
   const guardiana = new AnacondaVoladora(undefined, { en: rutaGuardiana, velocidadMs: RONDA_GUARDIANA.velocidadMs, inicioS: PERIMETRO_GUARDIANA * 0.38 });
-  scene.add(guardiana.root);
+  const poder = poderDeAnaconda(guardiana);
+  scene.add(guardiana.root, poder.root);
   // With her go the selva's six insignias (modules/insignias/application/cortejos.ts).
   const cortejo = new CortejoVista("selva");
   scene.add(cortejo.root);
@@ -463,6 +465,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       cielo.update(hora, o.camera);
       anaconda.frame(t, anacondaEn);
       guardiana.frame(dt);
+      poder.acompana(guardiana.reloj, dt, false);
       cortejo.update(guardiana.reloj);
       paseo.frame(dt, m);
       barrera(dt);

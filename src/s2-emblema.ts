@@ -16,6 +16,8 @@ import { ritmoCine } from "@modules/cinematicas/domain/orbita";
 import { REPASO_LIMULO_TOTAL_S } from "@modules/cinematicas/data/cinematicas";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { Cine } from "./ui/cinematica";
+import { poderDeKraken } from "./adapters/three/poderes-guardianes";
+import type { PoderVista } from "./adapters/three/poder-guardian";
 import { KrakenS2 } from "./s2-kraken";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { caraDeFigura, type CaraExpresiva } from "./adapters/three/cara-expresiva";
@@ -71,6 +73,7 @@ export class S2Emblema {
   private readonly puestaSitios: THREE.Vector3[] = [];
   private readonly luz: THREE.PointLight;
   private readonly kraken: KrakenS2;
+  private readonly poder: PoderVista;
   /** D166: its round through the whole ship and how far along it it is (m). */
   private readonly ronda: RondaKraken = rondaKraken();
   private krakenS: number = RONDA_KRAKEN.inicio;
@@ -169,7 +172,8 @@ export class S2Emblema {
     this.root.add(this.luz);
     // The kraken (T115; D166): a giant octopus swimming its round through the whole ship (s2-kraken.ts, from domain/kraken.ts).
     this.kraken = new KrakenS2(this.ronda, this.krakenS);
-    this.root.add(this.kraken.root);
+    this.poder = poderDeKraken(this.kraken);
+    this.root.add(this.kraken.root, this.poder.root);
     parent.add(this.root);
     // K2: where it receives the newborn and its young's wake along its round (~0,5 s), worked out a little after loading.
     setTimeout(() => (this.recep = recepcionKraken()), 4000);
@@ -281,6 +285,7 @@ export class S2Emblema {
       } else this.krakenS = (this.krakenS + paso) % largoRonda;
     }
     this.kraken.update(dt, this.t, this.krakenS, tr.que, tr.vivo, chorro, camera.position);
+    this.poder.acompana(this.t, dt, tr.que === "acecha");
     this.krakenVivo = tr.vivo;
     // K2: in its wake, the young one growing (or, while an egg grows, the one before, grown).
     const enEstela = ahora.lugar === "con-kraken" ? ahora.largo : ahora.anterior ? adultoLimulo() : 0;

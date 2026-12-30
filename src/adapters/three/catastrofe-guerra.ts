@@ -1,8 +1,10 @@
 import * as THREE from "three";
-import { CAMBIO, type CATASTROFES, type Forma } from "@modules/macrocosmos/data/catastrofe";
+import { CAMBIO, CATASTROFES, type Forma } from "@modules/macrocosmos/data/catastrofe";
+import { poderDe } from "@modules/poderes/data/poderes";
 import { geo, tormenta, type Clase, type Tormenta } from "./catastrofe-tormentas";
 import { descomprimir } from "./centro-entrenamiento";
 import { descargar, montarGlb } from "./descarga";
+import { PoderVista } from "./poder-guardian";
 
 /**
  * THE GUARDIAN THAT IS A NATURAL CATASTROPHE, DRAWN (docs/design/catastrofe-guardian.md): its giant, of five pieces that walk and
@@ -50,6 +52,8 @@ export function piezasGigante(id: string): Promise<Readonly<Record<Parte, THREE.
 }
 
 const REINTENTA_S = 4;
+/** About how tall a giant stands (m). */
+const ALTO_GIGANTE = 20;
 /** With its normals, so that light rolls over it. */
 function suaviza(g: THREE.BufferGeometry): THREE.BufferGeometry {
   if (!g.attributes.normal) g.computeVertexNormals();
@@ -77,6 +81,8 @@ export class CatastrofeVista {
   /** Its storm and its eyes. */
   private readonly tormenta = new THREE.Group();
   private readonly viento: Tormenta;
+  /** Its aura and the ghosts of its zone, while it is a giant: as a storm, its power is the storm. */
+  private readonly poder: PoderVista;
   private piezas: Partial<Record<Parte, THREE.Mesh>> = {};
   private readonly luz: THREE.Material;
   private t = 0;
@@ -91,6 +97,12 @@ export class CatastrofeVista {
     this.root.add(this.gigante, this.tormenta);
     this.gigante.rotation.order = "YXZ";
     this.trae();
+    this.poder = new PoderVista({
+      poder: poderDe(`catastrofe-${CATASTROFES.find((c) => c.modelo === id)?.escenario}`) ?? poderDe("catastrofe-sabana")!,
+      largo: ALTO_GIGANTE, depie: true, ligero: true,
+      espina: (out) => (out.forEach((p, i) => p.set(0, ALTO_GIGANTE * (1 - i / (out.length - 1)), 0)), true),
+    });
+    this.root.add(this.poder.root);
     this.viento = tormenta(a.tormenta);
     this.tormenta.add(this.viento.root);
     // Its eyes, seen through the wind: it is someone.
@@ -139,6 +151,8 @@ export class CatastrofeVista {
     this.gigante.visible = es < 0.98;
     this.tormenta.visible = es > 0.02;
     if (this.gigante.visible) this.anda(dt, u, es);
+    this.poder.root.rotation.y = u.yaw;
+    this.poder.update(this.t, this.piezas.cuerpo ? entre(1 - 1.4 * es) : 0);
     if (this.tormenta.visible) this.sopla(u, es);
   }
 
@@ -179,6 +193,7 @@ export class CatastrofeVista {
   dispose(): void {
     this.root.removeFromParent();
     this.viento.dispose();
+    this.poder.dispose();
     this.luz.dispose();
     this.liso?.dispose();
   }

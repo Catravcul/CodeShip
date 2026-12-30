@@ -1,4 +1,4 @@
-import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, OFICIOS_DE_CAMPO, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Rol } from "../data/ejercito";
+import { COMBATE, EDIFICIOS, aguanta, GASTABLES, NIVELES, OFICIOS_DE_CAMPO, RECURSOS, casaDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Rol } from "../data/ejercito";
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
@@ -13,7 +13,7 @@ import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { automatico, puestosDe, rendimiento } from "./trabajo";
-import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { MARCAS, ampliacion, endurecimiento, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
@@ -121,6 +121,9 @@ export interface EdificioGuerra {
   /** The step it has grown to (1–3, ejercito.ts `EVOLUCION`), and the next one under way. */
   paso: number;
   amplia?: { falta: number; readonly total: number };
+  /** Its hardness (1–6, ejercito.ts `DUREZA`), apart from its steps, and the next level under way. */
+  dureza: number;
+  endurece?: { falta: number; readonly total: number };
   /**
    * The research under way in it (data/investigaciones.ts), one at a time, and those waiting behind it in order (Berón
    * 2026-12-27: «me bloqueaba encolar investigaciones, eso se debe quitar»): paid on asking, lost with the building.
@@ -176,7 +179,7 @@ export type Suceso =
   | { readonly tipo: "liberado"; readonly bando: number; readonly id: number; readonly x: number; readonly z: number }
   | { readonly tipo: "conjuro"; readonly bando: number; readonly hechizo: string; readonly de: readonly [number, number]; readonly a: readonly [number, number] }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
-  | { readonly tipo: "absorbido" | "hecho" | "ampliado"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
+  | { readonly tipo: "absorbido" | "hecho" | "ampliado" | "endurecido"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
   | { readonly tipo: "investigada"; readonly bando: number; readonly id: string }
   /** An animal gave up a duel and lies down to rest (`primera`: the side had not beaten its species before). */
   | { readonly tipo: "vencido"; readonly bando: number; readonly x: number; readonly z: number; readonly especie: string; readonly primera: boolean }
@@ -258,8 +261,8 @@ export const PRIMER_SOLAR_PUNTO = ANILLOS.reduce((n, [k]) => n + k, 0);
 export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
 /** A sanctuary's cores: its main building and its colossal commanders. They stand from the start, nobody builds them, and losing one ends the match for its side. */
 export const esNucleo = (tipo: string): boolean => edificio(tipo)?.papel === "principal" || !!edificio(tipo)?.nucleo;
-/** What a building at its step withstands whole. */
-export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso);
+/** What a building at its step and of its hardness withstands whole. */
+export const solidezDe = (e: { readonly tipo: string; readonly paso?: number; readonly dureza?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso) * aguanta(e.dureza);
 /** How many hands one is worth on a building going up or being mended: everyone's, by their level (Berón 2026-12-30 17:05: «todos pueden construir y reparar»). */
 export const manosDe = (u: Pick<UnidadGuerra, "nivel">): number => PARTIDA.ayuda[u.nivel - 1]!;
 /** Who has the final bosses' passive spell, the freed form (`FORMA_LIBERADA`): the Wendigos grown enough for it, and not the hero. */
@@ -671,6 +674,27 @@ export class Partida {
     const a = ampliacion(e.tipo, e.paso)!;
     this.paga(b, a.coste);
     e.amplia = { falta: a.s, total: a.s };
+    return SI;
+  }
+
+  /** Whether that building of its own may be hardened a level now (ejercito.ts `endurecimiento`): its cores too. */
+  puedeEndurecer(b: BandoGuerra, id: number): Permiso<"maximo" | "grado" | "ocupado" | Recurso> {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id || e.obra < 1 || e.endurece) return no("ocupado");
+    const a = endurecimiento(e.tipo, e.dureza);
+    if (!a) return no("maximo");
+    if (b.grado < a.grado) return no("grado");
+    const k = falta(b.recursos, a.coste);
+    return k ? no(k) : SI;
+  }
+
+  endurecer(b: BandoGuerra, id: number): Permiso<"maximo" | "grado" | "ocupado" | Recurso> {
+    const p = this.puedeEndurecer(b, id);
+    if (!p.ok || b.fuera) return b.fuera ? no("ocupado") : p;
+    const e = this.porId.get(id)!.e!;
+    const a = endurecimiento(e.tipo, e.dureza)!;
+    this.paga(b, a.coste);
+    e.endurece = { falta: a.s, total: a.s };
     return SI;
   }
 
@@ -1165,7 +1189,8 @@ export class Partida {
     e.calma += dt;
     // Worn and left in peace, those at it mend it, its side paying as it goes; short of that, it waits.
     if (this.repara(e) === "si") {
-      const quiere = Math.min(total - e.solidez, PARTIDA.reparaS * obra * prisa);
+      // (The harder it is, the more there is to mend: the same share of it a second.)
+      const quiere = Math.min(total - e.solidez, PARTIDA.reparaS * aguanta(e.dureza) * obra * prisa);
       // No more than it can pay for now.
       const pide = reparacion(e.tipo, quiere / total);
       const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
@@ -1190,6 +1215,14 @@ export class Partida {
       // What it had lost, it has still lost.
       e.solidez += solidezDe(e) - total;
       this.sucesos.push({ tipo: "ampliado", bando: b.id, x: e.x, z: e.z, edificio: e.tipo });
+    }
+    if (e.endurece && (e.endurece.falta -= obra) <= 0) {
+      e.endurece = undefined;
+      const antes = solidezDe(e);
+      e.dureza++;
+      // What it had lost, it has still lost.
+      e.solidez += solidezDe(e) - antes;
+      this.sucesos.push({ tipo: "endurecido", bando: b.id, x: e.x, z: e.z, edificio: e.tipo });
     }
     const d = PARTIDA.defensas[e.tipo];
     if (!d || this.tiempo < e.proximo) return;
@@ -1908,7 +1941,7 @@ export class Partida {
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): EdificioGuerra {
     const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
-    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1, enCola: [] };
+    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1, dureza: 1, enCola: [] };
     this.edificios.push(e);
     this.porId.set(e.id, { e });
     return e;

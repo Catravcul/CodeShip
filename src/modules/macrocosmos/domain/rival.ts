@@ -1,3 +1,4 @@
+import { endurecimiento } from "./ejercito";
 import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
@@ -65,6 +66,20 @@ export class Rival {
     for (const u of p.crecientes(b)) this.crece(u);
     this.forma();
     this.tropa();
+    this.endurece();
+  }
+
+  /**
+   * With plenty left over, its buildings harder (Berón 2026-12-30 17:41), the least hard first and of those its cores:
+   * after everything else and only with `RIVAL.duroCon` times the price at hand, so never instead of what its plan saves for.
+   */
+  private endurece(): void {
+    const { p, b } = this;
+    const [e] = p.edificios
+      .filter((x) => x.bando === b.id && x.obra >= 1 && !x.endurece && (endurecimiento(x.tipo, x.dureza)?.grado ?? 9) <= b.grado)
+      .sort((x, y) => x.dureza - y.dureza || Number(esNucleo(y.tipo)) - Number(esNucleo(x.tipo)));
+    const pide = e && endurecimiento(e.tipo, e.dureza)!.coste;
+    if (e && pide && !GASTABLES.some((k) => b.recursos[k] < (pide[k] ?? 0) * RIVAL.duroCon)) p.endurecer(b, e.id);
   }
 
   /**

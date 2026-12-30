@@ -1,7 +1,7 @@
 import { ABOMINACION, haVencido } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
-import { EDIFICIOS, EVOLUCION, NIVELES, RECURSOS, combateDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Recurso, type Rol } from "@modules/macrocosmos/data/ejercito";
+import { DUREZA, EDIFICIOS, EVOLUCION, aguanta, rinde, NIVELES, RECURSOS, combateDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Recurso, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -11,7 +11,7 @@ import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
-import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
+import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
@@ -123,6 +123,8 @@ export interface MandoGuerra {
   /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
   investigar(id: string): void;
   ampliar(id: number): void;
+  /** One more level of hardness for that building. */
+  endurecer(id: number): void;
   /** The nearest of one's people with nothing to do goes in to work in that building; one of those inside comes out. */
   entrar(id: number): void;
   sacar(id: number): void;
@@ -492,6 +494,13 @@ export class GuerraHud {
       const r = p.puedeAmpliar(b, e.id);
       mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos), r)}</button>`;
     } else if (d.papel !== "principal") mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta hecha" data-amplia="${e.id}" disabled><b>${esc(d.nombre)} <em>${"★".repeat(paso - 1)}</em></b>${pie("", "", "✓ Al máximo")}</button>`;
+    // Harder, apart from its steps: level by level up to the sixth, each as much as the people of that level withstand.
+    const dura = endurecimiento(e.tipo, (e as EdificioGuerra).dureza);
+    if (dura) {
+      const va = !!(e as EdificioGuerra).endurece;
+      const r = p.puedeEndurecer(b, e.id);
+      mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${dura.nivel - 1} de ${DUREZA.tope}</em></h3><button class="gu-carta" data-endurece="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Dureza ${dura.nivel}</b><small>Aguanta ${Math.round(d.solidez * rinde(paso) * aguanta(dura.nivel))} en vez de ${solidezDe(e)}: a la altura de la gente de nivel ${dura.nivel} · ${dura.s} s</small>${va ? pie(precio(dura.coste, b.recursos), "", "En marcha") : this.pide(precio(dura.coste, b.recursos), r)}</button>`;
+    } else mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${DUREZA.tope} de ${DUREZA.tope}</em></h3><button class="gu-carta hecha" data-endurece="${e.id}" disabled><b>Dureza ${DUREZA.tope}</b>${pie("", "", "✓ Al máximo")}</button>`;
     // Who comes out of here: the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
     // What a master asks for, each with its mark: science, combat and the sanctuary's animals faced.
@@ -602,7 +611,7 @@ export class GuerraHud {
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
     const estado = r === "si" ? ` · ${falta} · se está reparando${trabajan}` : r === "falta" ? ` · ${falta} · no puede repararse: faltan recursos` : r === "manos" ? ` · ${falta}${trabajan || " · nadie lo repara"}` : falta ? ` · ${falta} · se podrá reparar cuando lo dejen en paz` : "";
-    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${(e.dureza ?? 1) > 1 ? ` · dureza ${e.dureza}` : ""}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
     // One line each, side by side: however many there are, the strip keeps its height.
@@ -611,9 +620,10 @@ export class GuerraHud {
     for (const f of formandose(this.m.partida, b, this.m.heroe, e.id)) html += barra(f.texto, f.falta, f.k);
     const m = b.mejora;
     if (m && e.tipo === "principal") html += barra("Subiendo de grado", m.falta, 1 - m.falta / m.total);
-    const { investiga, amplia, enCola } = e as EdificioGuerra;
+    const { investiga, amplia, endurece, enCola } = e as EdificioGuerra;
     if (investiga) html += barra(esc(investigacion(investiga.id)!.nombre), investiga.falta, 1 - investiga.falta / investiga.total, enCola.length ? ` · ${enCola.length} en cola` : "");
     if (amplia) html += barra("Ampliando", amplia.falta, 1 - amplia.falta / amplia.total);
+    if (endurece) html += barra("Endureciendo", endurece.falta, 1 - endurece.falta / endurece.total);
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
     if (cola[0]) html += barra("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), cola.length > 1 ? ` · ${cola.length - 1} en cola` : "");
     this.pon("marcha", html || `<p>Nada en marcha</p>`);
@@ -712,6 +722,7 @@ export class GuerraHud {
     else if (d.mejora !== undefined) m.mejorar();
     else if (d.investiga) m.investigar(d.investiga);
     else if (d.amplia) m.ampliar(Number(d.amplia));
+    else if (d.endurece) m.endurecer(Number(d.endurece));
     else if (d.entra) m.entrar(Number(d.entra));
     else if (d.sale) m.sacar(Number(d.sale));
     else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");

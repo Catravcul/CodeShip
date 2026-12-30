@@ -258,6 +258,18 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 17:41 — la dureza de los edificios, aparte de las mejoras generales
+
+> «imagino que ahora los edificios deben subir sus resistenci mucho más por nivel, o también podría ser que se tenga las mejoras generales y
+> las mejoras de dureza que podrían subir a 6 y así quedar más parejos con las subidas de poder de las unidades».
+
+- De las dos opciones se toma la segunda: ampliar queda como mejora general y la dureza es otra mejora, hasta la 6.
+- *Lecturas nuestras:* «parejos» se mide en golpes: un edificio de dureza N aguanta de la gente de nivel N lo que de salida aguantaba de la
+  de nivel 1 (factores 2,6 · 6 · 15 · 30 · 90, los de la energía por nivel); la dureza 1 es la solidez de hoy; vale para todos los
+  edificios, también los dos núcleos, que no se amplían; cuesta una parte del precio del edificio (de 0,6 a 4 veces) y pide grado 1, 2, 2,
+  3 y 3; reparar va al mismo ritmo relativo; el rival endurece solo con lo que le sobra. La gente llega al 8 y la dureza al 6, como pidió:
+  contra los niveles 7 y 8 un edificio vuelve a ser blando. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2d.
+
 ## 2026-12-30 17:05 — los edificios producen con gente dentro
 
 > «los edificios ya no producirán recursos de forma pasiva, como base los edificios necesitarán al menos una persona allí para cualquier

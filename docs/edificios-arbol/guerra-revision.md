@@ -54,7 +54,8 @@ carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los pí
 - **Las láminas mandan también con el tronco de Ø 34 m** (Berón, 2026-12-30: «Las laminas deben coincidir, la idea es que se agrandaba
   el edificio completo en escala»): los 34 m de `earth/ice` se alcanzan agrandando el edificio entero, no ensanchando el tronco. Los
   modelos de guerra son los de su lámina v01, sin cambiar proporciones, y su tamaño en la guerra es el de todos los santuarios; los del
-  Terreno Polar los escala `polar_abierto.py`. La PR 533, que ensanchó el tronco y el exterior, quedó deshecha,
+  Terreno Polar los escalará `polar_abierto.py` (**pendiente**: hasta que lo haga no hay que
+  correrlo, porque saldrían con el tronco fino de la lámina). La PR 533, que ensanchó el tronco y el exterior, quedó deshecha,
   y el Centro de Entrenamiento ya no va estirado un 22 % en alto (`ELEVA`): en la guerra es más bajo que los demás, como en su lámina.
 - **Estandartes** («Banderas de identidad RTS»): su tela, y el campo de los escudos, es una malla aparte (`<id>-tela`), que la guerra
   tiñe del color del bando. Son cuatro, girados 38°, para que se vean de frente y de lado. La lámina de entrenamiento no trae: van en

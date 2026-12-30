@@ -291,7 +291,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   a la escala que da 34 m a su tronco. Crecen los pisos, las alturas y todo lo demás.
 - **Las láminas mandan:** la comparación «en las mismas vistas» vuelve a valer para todo el edificio.
 - **Nuestro (ni Berón ni earth/ice lo fijan):** la pared del tronco, medio metro; las personas, los muebles, las
-  escaleras y las plantas se quedan en su tamaño real, y hay más; cada edificio se mueve de 40 a 92 m de su nodo del
-  plano v04 para caber, y dos icebergs se apartan solo en este escenario
+  escaleras y las plantas se quedan en su tamaño real, y hay más; cada edificio se mueve de 10 a 120 m de su nodo del
+  plano v04 para caber, y cuatro icebergs se apartan solo en este escenario
   ([../design/terreno-polar.md](../design/terreno-polar.md)). Los modelos de guerra no crecen.
 - (La primera lectura, ensanchar el tronco y alejar lo demás sin escalarlo, se hizo y se deshizo el mismo día.)

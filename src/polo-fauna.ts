@@ -8,7 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { centroFamilia, dondeFuera, hogaresPolo, marAbierto, rodear, type Fuera } from "@modules/polo/domain/hogares";
+import { apartar, centroFamilia, dondeFuera, hogaresPolo, marAbierto, rodear, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
@@ -194,7 +194,8 @@ export class FaunaPolo {
             // The family swims together round its home: the same circle, one behind the other, the calf at its mother's side.
             const r = sp === "orca" ? 28 : sp === "ballena" ? 22 : 14;
             const lado = cria ? 1 + largo * 0.6 : 0;
-            push({ medio, c: { x: h.x, z: h.z }, r: r + lado, a: -i * (largo * 1.4) / r, v: sp === "ballena" ? 0.9 : 1.4 });
+            // (Round what this scenario has in the sea: the Terreno Polar's buildings are wide, and the whales' water is by three of them.)
+            push({ medio, c: apartar(h, r + 3 + m.largo.valor * FUERA * 0.6, this.o.evita ?? []), r: r + lado, a: -i * (largo * 1.4) / r, v: sp === "ballena" ? 0.9 : 1.4 });
             return;
           }
           if (sp === "morsa") {

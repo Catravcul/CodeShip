@@ -37,24 +37,37 @@ dibuja a esta escala):
 | Edificio | Nodo v04 X, Z (m) | Dónde flota X, Z (m) | Se mueve | |
 |---|---|---|---|---|
 | Centro de Convivencia | 100, −40 | 140, −40 | 40 m al este | el sitio del árbol de servicios |
-| Centro de Entrenamiento | 300, 50 | 350, 90 | 64 m al sureste | el del árbol de entrenamiento |
-| Centro de Ciencias | −50, −230 | −90, −260 | 50 m al noroeste | el del árbol de ciencias |
-| Centro de Cultivo | −260, −130 | −290, −170 | 50 m al noroeste | el del árbol de producción |
-| Residencia | −60, −470 | 30, −490 | 92 m al este | el del árbol de campos |
-| Edificio Maestro (Atrio de Origen) | −300, −470 | −250, −450 | 54 m al este | nodo nuevo |
+| Centro de Entrenamiento | 300, 50 | 360, 80 | 67 m al sureste | el del árbol de entrenamiento |
+| Centro de Ciencias | −50, −230 | −50, −240 | 10 m al norte | el del árbol de ciencias |
+| Centro de Cultivo | −260, −130 | −280, −170 | 45 m al noroeste | el del árbol de producción |
+| Residencia | −60, −470 | 60, −470 | 120 m al este | el del árbol de campos |
+| Edificio Maestro (Atrio de Origen) | −300, −470 | −250, −460 | 51 m al este | nodo nuevo |
 | Comandante Solar colosal | −50, 36 | −50, 36 | no | donde ya estaba |
 
-Los sitios se buscaron con cada claro (el edificio, sus muelles y 8 m de agua) en agua libre, sin tocar los de los
-otros, el del colosal, las celdas reservadas ni el borde de la calma de la ventisca, y a más de 300 m de W1, moviendo
-los seis lo menos posible. **Dos icebergs se apartan, solo en este escenario** (`ICEBERGS_POLARES`, que
-`polo.ts` pone con `ponerIcebergs` de `domain/hielo.ts`; en el polo del dragón siguen donde las fotos): el largo
-esculpido de la foto, que estaba donde ahora flota la Residencia, pasa de (140, −420) a (255, −475), y el esculpido
-pequeño, de (470, 120) a (520, 140). Sin apartarlos los edificios habrían tenido que irse a más de 200 m de sus nodos.
+Los sitios se buscaron con dos medidas de cada edificio (`polares-pisos.ts`, escritas por el generador):
+
+- **su claro** (sus pisos, sus muelles y 8 m de agua): en agua libre, sin tocar el del colosal ni las celdas reservadas,
+  y a más de 300 m de W1;
+- **su huella** (`radio` y `sectores`: hasta dónde llega su pieza más lejana hacia cada diez grados; los estandartes y
+  las placas solares sobresalen de los pisos, en lo alto, hasta 39 m en la Residencia): a 10 m de la huella de cada
+  vecino y del témpano del colosal, y entera dentro de la calma de la ventisca (`huellaPolar`).
+
+Con eso se movieron los seis lo menos posible. La Residencia es la que más se aparta: el Maestro no cabe en su nodo (se
+sale de la calma) y entre los dos hacen falta unos 300 m. **Cuatro icebergs se apartan, solo en este escenario**
+(`ICEBERGS_POLARES`, que `polo.ts` pone con `ponerIcebergs` de `domain/hielo.ts`; en el polo del dragón siguen donde
+las fotos): el largo esculpido de la foto, que estaba donde ahora flota la Residencia, pasa de (140, −420) a
+(285, −470), y las dos torres le hacen sitio (22 m, a (400, −430)); el domo pequeño, de (30, −320) a (80, −295); y el
+esculpido pequeño, de (470, 120) a (525, 145). Sin apartarlos los edificios habrían tenido que irse a más de 200 m de sus
+nodos.
 
 Cada edificio mira, con su frente, al Comandante Solar colosal (nuestro: el plano no da orientación). Una prueba
-(`polares.test.ts`) vigila que cada uno guarde su nodo y flote a menos de 100 m de él, en agua libre (su claro, con los
-muelles, sin tierra, glaciar, acantilado ni iceberg), que no se pisen entre ellos ni al colosal, que quepan en la calma
-de la ventisca y que los icebergs apartados sean esos dos, enteros y sin tocar a otro.
+(`polares.test.ts`) vigila que cada uno guarde su nodo y flote a 120 m de él como mucho, en agua libre (su claro, con los
+muelles, sin tierra, glaciar, acantilado ni iceberg), que sus huellas no se toquen entre ellas ni con el colosal, que
+quepan en la calma de la ventisca y que los icebergs apartados sean esos cuatro, enteros y sin tocar a otro.
+
+La fauna del estrecho los rodea (`polo-fauna.ts`, `evita`): los nómadas bordean cada claro, y la familia de la ballena,
+cuyo sitio queda entre el Maestro, Ciencias y Cultivo, nada su círculo entero fuera de los tres (`apartar`, en
+`domain/hogares.ts`).
 
 ## Los modelos
 
@@ -182,7 +195,8 @@ también de los doce que cuelgan del borde de la campana; ya no hay hojas que sa
 - **El tronco** es agua abierta al mar, de debajo del casco a la corona: se sube nadando por dentro. Su agua son
   cilindros (`cilindrosTronco`): el lumen de 34 m, entero del mar a la corona, y, donde la lámina lo ensancha (el pie y
   la corona), otros más anchos; cada piso que lo toca se recorta en el agua que hay a su altura (`radioTronco`), así
-  que del piso se entra al agua sin hueco por el que caer. Volando no la sostiene (la atraviesa como el cristal).
+  que del piso se entra al agua sin hueco por el que caer. Junto al lumen, en el pie, se sube hasta donde el tronco
+  se estrecha. Volando no la sostiene (la atraviesa como el cristal).
 - Los mini del Comandante Solar hacen su ronda alrededor de cada edificio, hasta su altura.
 
 ![El Centro de Entrenamiento en el estrecho, en el móvil](../screenshots/terreno-polar-entrenamiento-movil.jpg)
@@ -266,8 +280,8 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
   ensanchando el tronco y alejando lo demás lo mismo, sin escalar las piezas; **Berón lo corrigió el mismo día**: «las
   láminas deben coincidir, la idea es que se agrandaba el edificio completo en escala, de modo que habrían crecido los
   pisos y todo». **Hecho así en los seis** (arriba, «Los modelos» y «El plano»): cada edificio es su lámina v01 entera, a
-  la escala que da a su tronco 34 m de agua libre; miden de 184 a 412 m de alto, se han movido de 40 a 92 m de sus nodos
-  y dos icebergs se han apartado. Lo nuestro (la carpeta no lo fija): la pared del tronco, medio metro; que la gente y
+  la escala que da a su tronco 34 m de agua libre; miden de 184 a 412 m de alto, se han movido de 10 a 120 m de sus nodos
+  y cuatro icebergs se han apartado. Lo nuestro (la carpeta no lo fija): la pared del tronco, medio metro; que la gente y
   los muebles no crezcan; los sitios nuevos. Los modelos de guerra no crecen (su tamaño en la guerra es el de todos los
   santuarios). ![La Residencia y el Centro de Ciencias a su escala, en el móvil](../screenshots/terreno-polar-escala-movil.jpg)
   ![El muelle del Centro de Entrenamiento: pontón y torre de escaleras](../screenshots/terreno-polar-muelle-movil.jpg)

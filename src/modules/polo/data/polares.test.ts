@@ -4,7 +4,7 @@ import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { abrirClaros, icebergEn, icebergs, lugar, ponerIcebergs, suelo } from "../domain/hielo";
 import { CLARO_SOLAR, SOLAR } from "../domain/comandante-solar";
 import { TerrenoArboles } from "../domain/terreno-arboles";
-import { CIELO_POLAR_M, cilindrosTronco, COLOSAL_POLAR, edificiosPolares, ICEBERGS_APARTADOS, ICEBERGS_POLARES, radioTronco, tempanoColosal, enSitio, SITIOS_POLARES, tiras } from "./polares";
+import { CIELO_POLAR_M, cilindrosTronco, COLOSAL_POLAR, edificiosPolares, giroPolar, huellaPolar, ICEBERGS_APARTADOS, ICEBERGS_POLARES, radioTronco, tempanoColosal, enSitio, SITIOS_POLARES, tiras } from "./polares";
 import { ICEBERGS } from "./hinlopen";
 import { MEDIDAS_POLARES } from "./polares-pisos";
 
@@ -34,15 +34,37 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
     for (const s of [...SITIOS_POLARES, COLOSAL_POLAR]) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.modelo).toBe(true);
   });
 
-  it("cada uno guarda su nodo del plano v04 (cinco, los sitios de los edificios-árbol; el Maestro, el nuevo) y flota a menos de 100 m de él", () => {
+  it("cada uno guarda su nodo del plano v04 (cinco, los sitios de los edificios-árbol; el Maestro, el nuevo) y flota a 120 m de él como mucho", () => {
     const nodo = Object.fromEntries(SITIOS_POLARES.map((s) => [s.id, [s.nodo.x, s.nodo.z]]));
     expect(nodo).toEqual({ convivencia: [100, -40], entrenamiento: [300, 50], ciencias: [-50, -230], cultivo: [-260, -130], residencias: [-60, -470], maestro: [-300, -470] });
     const mueve = Object.fromEntries(SITIOS_POLARES.map((s) => [s.id, Math.round(Math.hypot(s.x - s.nodo.x, s.z - s.nodo.z))]));
-    expect(mueve).toEqual({ convivencia: 40, entrenamiento: 64, ciencias: 50, cultivo: 50, residencias: 92, maestro: 54 });
+    expect(mueve).toEqual({ convivencia: 40, entrenamiento: 67, ciencias: 10, cultivo: 45, residencias: 120, maestro: 51 });
   });
 
-  it("solo aquí se apartan dos icebergs, enteros y sin tocar a otro: en el polo del dragón siguen donde las fotos", () => {
-    expect(Object.keys(ICEBERGS_APARTADOS).sort()).toEqual(["esculpido", "esculpido-2"]);
+  it("sus huellas, con lo que sobresale en lo alto (estandartes, placas), no se tocan: 8 m entre dos edificios y con el colosal, y todas en la calma", () => {
+    for (const s of SITIOS_POLARES) {
+      const m = MEDIDAS_POLARES[s.modelo]!;
+      expect(m.sectores, s.id).toHaveLength(36);
+      expect(Math.max(...m.sectores!), s.id).toBeCloseTo(m.radio!, 0);
+      // (its farthest piece is past its decks: the clearing, which is its water, does not count it)
+      expect(m.radio!, s.id).toBeGreaterThan(Math.max(...m.pisos.flatMap((p) => p.borde.map(([x, z]) => Math.hypot(x, z)))));
+      expect(Math.hypot(s.x - LIMITE_POLO.centro.x, s.z - LIMITE_POLO.centro.z) + m.radio!, s.id).toBeLessThan(LIMITE_POLO.radioCalma);
+      const g = giroPolar(s);
+      for (let a = 0; a < 360; a += 2.5) {
+        // a point of its footprint's edge, in the strait
+        const r = m.sectores![Math.floor(a / 10)]!;
+        const [x, z] = [s.x + Math.sin((a * Math.PI) / 180 + g) * r, s.z + Math.cos((a * Math.PI) / 180 + g) * r];
+        for (const o of SITIOS_POLARES) if (o !== s) expect(Math.hypot(x - o.x, z - o.z) - huellaPolar(o, x - o.x, z - o.z), `${s.id} a ${a}° y ${o.id}`).toBeGreaterThan(8);
+        expect(Math.hypot(x - COLOSAL_POLAR.x, z - COLOSAL_POLAR.z) - tempanoColosal().r, `${s.id} a ${a}° y el colosal`).toBeGreaterThan(8);
+      }
+    }
+    // its front is the model's +z: towards the colossal
+    const s = SITIOS_POLARES[0]!;
+    expect(huellaPolar(s, COLOSAL_POLAR.x - s.x, COLOSAL_POLAR.z - s.z)).toBe(Math.max(...[35, 0, 1].map((i) => MEDIDAS_POLARES[s.modelo]!.sectores![i]!)));
+  });
+
+  it("solo aquí se apartan cuatro icebergs, enteros y sin tocar a otro: en el polo del dragón siguen donde las fotos", () => {
+    expect(Object.keys(ICEBERGS_APARTADOS).sort()).toEqual(["domo-1", "esculpido", "esculpido-2", "torres"]);
     expect(icebergs()).toBe(ICEBERGS_POLARES);
     for (const b of ICEBERGS_POLARES) {
       const era = ICEBERGS.find((q) => q.id === b.id)!;
@@ -53,7 +75,7 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
       for (const c of EP.claros) expect(Math.hypot(c.x - b.x, c.z - b.z), `${b.id} en el claro de ${c.x},${c.z}`).toBeGreaterThan(c.r + b.ancho * 0.65);
       expect(Math.hypot(b.x, b.z) + b.ancho * 0.65, b.id).toBeLessThan(LIMITE_POLO.radioCalma);
     }
-    expect(icebergEn(255, -475)?.id).toBe("esculpido");
+    expect(icebergEn(285, -470)?.id).toBe("esculpido");
     expect(icebergEn(140, -420)).toBeUndefined();
     ponerIcebergs();
     expect(icebergs()).toBe(ICEBERGS);
@@ -128,6 +150,18 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
             if (r < 17) expect(h, `${s.id} a ${y} m de alto, a ${a}, a ${r.toFixed(1)} m`).toBeCloseTo(Math.min(y + 1.3, m.tronco.y1), 5);
             expect(h, `${s.id} a ${y} m de alto, a ${a}, a ${r.toFixed(1)} m`).toBeGreaterThan(y - 0.51);
           }
+      // beside its lumen, at its foot, she rises as far as the trunk is that wide (not only to where its widest step ends)
+      const real = (h: number): number => (m.tronco.perfil ?? []).reduce((r, [py, pr]) => (py <= h ? pr : r), m.tronco.perfil?.[0]?.[1] ?? 17.5);
+      for (const r of [18.5, 19.5, 21, 23, 25]) {
+        let sube = 0;
+        for (y = -1; y < m.tronco.y1; y += 0.25) {
+          if (T.agua(s.x + r, s.z) !== y + 1.3) break;
+          sube = y;
+        }
+        // (where she stops, the trunk above her is narrower than where she is, or she is at its crown)
+        if (sube < m.tronco.y1 - 2) expect(real(sube + 4), `${s.id} a ${r} m del eje: se queda a ${sube} m`).toBeLessThan(r + 1);
+        if (r < real(m.tronco.y0 + 1) - 1) expect(sube, `${s.id} a ${r} m del eje`).toBeGreaterThan(m.tronco.y0);
+      }
       // in its lumen she is never held by a lower water: up to the crown
       for (y = -1; y < m.tronco.y1 - 1.3; y += 0.25) expect(T.agua(s.x + 12, s.z - 11), `${s.id} a ${y}`).toBeCloseTo(y + 1.3, 5);
     }

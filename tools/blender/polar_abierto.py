@@ -1339,7 +1339,7 @@ def construye(k):
 
 def medidas(M):
     """Its decks, in metres, for the walk (modules/polo/data/polares.ts): each one's height, its name if it has one, and its outline;
-    its trunk of water (its narrowest radius: LUMEN_M / 2; from where to where) and its height."""
+    its trunk of water (its narrowest radius: LUMEN_M / 2; from where to where), its height and how far its farthest piece is from its axis."""
     r, y0, y1 = M.tronco
     m = M.metro
 
@@ -1360,8 +1360,15 @@ def medidas(M):
         if perfil and abs(perfil[-1][1] - q[1]) < 0.4:
             continue
         perfil.append(q)
+    # How far from its axis its farthest piece is, in all and towards each ten degrees (from its front, +z, to its right, +x):
+    # its banners and its solar leaves reach past its decks, high up.
+    todo = np.concatenate([v[:, [0, 2]] for v in M.v])
+    lejos = np.hypot(todo[:, 0], todo[:, 1])
+    sector = (np.degrees(np.arctan2(todo[:, 0], todo[:, 1])) % 360 // 10).astype(int) % 36
     return {
         "alto": round(float(max(v[:, 1].max() for v in M.v)), 2),
+        "radio": round(float(lejos.max()), 2),
+        "sectores": [round(float(lejos[sector == i].max()), 1) if (sector == i).any() else 0 for i in range(36)],
         "tronco": {"r": round(r * m, 2), "y0": round(y0 * m, 2), "y1": round(y1 * m, 2), "perfil": perfil},
         "pisos": [{"y": round(s["y"] * m, 2), "nombre": s["nombre"], **({"paso": True} if s.get("paso") else {}), **hueco(s), "borde": [[round(x * m, 2), round(z * m, 2)] for x, z in s["borde"]]} for s in M.suelos],
     }
@@ -1370,8 +1377,8 @@ def medidas(M):
 CABECERA = """// Written by tools/blender/polar_abierto.py with the models (public/modelos/polar): not by hand.
 /** A deck of a polar building, in its own metres (x to its right, z to its front): its height, its name if it has one, its outline. `paso`: a step of its stairs. `hueco`: round the trunk, the radius of its hole (the trunk's water and wall go through it). */
 export interface PisoMedido { readonly y: number; readonly nombre: string; readonly paso?: boolean; readonly hueco?: number; readonly borde: readonly (readonly [number, number])[] }
-/** A polar building as modelled: its height, its trunk of water (narrowest radius, from where to where; `perfil`: from each height up, the radius of its wall's outer face) and its decks. */
-export interface EdificioMedido { readonly alto: number; readonly tronco: { readonly r: number; readonly y0: number; readonly y1: number; readonly perfil?: readonly (readonly [number, number])[] }; readonly pisos: readonly PisoMedido[] }
+/** A polar building as modelled: its height, how far from its axis its farthest piece is (`radio`: its banners and its crown reach past its decks; `sectores`: towards each ten degrees, from its front, +z, to its right, +x), its trunk of water (narrowest radius, from where to where; `perfil`: from each height up, the radius of its wall's outer face) and its decks. */
+export interface EdificioMedido { readonly alto: number; readonly radio?: number; readonly sectores?: readonly number[]; readonly tronco: { readonly r: number; readonly y0: number; readonly y1: number; readonly perfil?: readonly (readonly [number, number])[] }; readonly pisos: readonly PisoMedido[] }
 
 export const MEDIDAS_POLARES: Readonly<Record<string, EdificioMedido>> = """
 

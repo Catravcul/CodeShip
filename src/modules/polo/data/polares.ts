@@ -16,9 +16,9 @@ import { MEDIDAS_POLARES, type EdificioMedido, type PisoMedido } from "./polares
  *
  * Cada edificio es su lámina v01 agrandada entera (Berón 2026-12-30: «las láminas deben coincidir, la idea es que se
  * agrandaba el edificio completo en escala, de modo que habrían crecido los pisos y todo») hasta que su tronco deja
- * 34 m de agua libre (D-TP7): miden de 184 a 412 m de alto y de 190 a 270 m de ancho, y en su nodo no cabe ninguno
+ * 34 m de agua libre (D-TP7): miden de 184 a 412 m de alto y de 200 a 310 m de ancho, y en su nodo no cabe ninguno
  * junto a sus vecinos. Cada uno está lo más cerca de su nodo que cabe (`nodo`: dónde lo pone el plano; nuestro: el
- * plano v04 no los dibuja a esta escala), y dos icebergs se apartan, solo aquí (`ICEBERGS_POLARES`).
+ * plano v04 no los dibuja a esta escala), y cuatro icebergs se apartan, solo aquí (`ICEBERGS_POLARES`).
  *
  * De cada modelo (tools/blender/polar_abierto.py) salen sus pisos medidos (polares-pisos.ts): aquí se ponen en su
  * sitio, girados hacia el Comandante Solar colosal, y se dan como el mundo que el paseo camina (los mismos tipos que los
@@ -40,27 +40,31 @@ export interface SitioPolar {
 
 /**
  * The six, each by its node of the master plan v04 (en desarrollo: propuesta de cast-love/earth/ice, no canon). Their
- * places are ours (found with every one's clearing in free water, clear of the others', of the colossal's, of the
- * reserved cells and of the storm's calm, moving the six as little as that allows: 40 to 92 m).
+ * places are ours (found with every one's clearing in free water, clear of the colossal's and of the reserved cells,
+ * its whole footprint, with what reaches past its decks high up, 10 m from the others' and inside the storm's calm,
+ * moving the six as little as that allows: 10 to 120 m).
  */
 export const SITIOS_POLARES: readonly SitioPolar[] = [
   { id: "convivencia", modelo: "polar-convivencia", nombre: "Centro de Convivencia Polar", x: 140, z: -40, nodo: { x: 100, z: -40 }, porque: "en medio del estrecho, a mano de todos: el foro, el comedor y los jardines" },
-  { id: "entrenamiento", modelo: "polar-entrenamiento", nombre: "Centro de Entrenamiento Polar", x: 350, z: 90, nodo: { x: 300, z: 50 }, porque: "al este del estrecho, frente al casquete, entre los icebergs pequeños" },
-  { id: "ciencias", modelo: "polar-ciencias", nombre: "Centro de Ciencias Polar", x: -90, z: -260, nodo: { x: -50, z: -230 }, porque: "al norte, entre el campo de icebergs y la ballena, en agua libre" },
-  { id: "cultivo", modelo: "polar-cultivo", nombre: "Centro de Cultivo Polar", x: -290, z: -170, nodo: { x: -260, z: -130 }, porque: "al noroeste, junto al borde de la banquisa y lejos del acantilado" },
-  { id: "residencias", modelo: "polar-residencias", nombre: "Residencia Polar", x: 30, z: -490, nodo: { x: -60, z: -470 }, porque: "al norte del todo, en el agua libre antes de la ventisca" },
-  { id: "maestro", modelo: "polar-maestro", nombre: "Edificio Maestro Polar (el Atrio de Origen)", x: -250, z: -450, nodo: { x: -300, z: -470 }, porque: "el nodo nuevo del plano v04, al noroeste, en agua libre junto a la residencia" },
+  { id: "entrenamiento", modelo: "polar-entrenamiento", nombre: "Centro de Entrenamiento Polar", x: 360, z: 80, nodo: { x: 300, z: 50 }, porque: "al este del estrecho, frente al casquete, entre los icebergs pequeños" },
+  { id: "ciencias", modelo: "polar-ciencias", nombre: "Centro de Ciencias Polar", x: -50, z: -240, nodo: { x: -50, z: -230 }, porque: "al norte, entre el campo de icebergs y la ballena, en agua libre" },
+  { id: "cultivo", modelo: "polar-cultivo", nombre: "Centro de Cultivo Polar", x: -280, z: -170, nodo: { x: -260, z: -130 }, porque: "al noroeste, junto al borde de la banquisa y lejos del acantilado" },
+  { id: "residencias", modelo: "polar-residencias", nombre: "Residencia Polar", x: 60, z: -470, nodo: { x: -60, z: -470 }, porque: "al norte del todo, en el agua libre antes de la ventisca" },
+  { id: "maestro", modelo: "polar-maestro", nombre: "Edificio Maestro Polar (el Atrio de Origen)", x: -250, z: -460, nodo: { x: -300, z: -470 }, porque: "el nodo nuevo del plano v04, al noroeste, en agua libre junto a la residencia" },
 ];
 
 /**
- * The icebergs of the strait as they are in the Terreno Polar (domain/hielo.ts `ponerIcebergs`): two are moved aside, out
+ * The icebergs of the strait as they are in the Terreno Polar (domain/hielo.ts `ponerIcebergs`): four are moved aside, out
  * of the water its buildings float in (nuestro; in the polo of the dragon and in Hinlopen's they stay where the photos
- * put them). The long sculpted one of the photo was where the Residencia is now; the small sculpted one, by the
+ * put them). The long sculpted one of the photo was where the Residencia is now: it goes 150 m east, and the two towers
+ * make room for it (22 m); the small dome was between the Residencia and Ciencias; the small sculpted one, by the
  * Centro de Entrenamiento.
  */
 export const ICEBERGS_APARTADOS: Readonly<Record<string, { readonly x: number; readonly z: number }>> = {
-  esculpido: { x: 255, z: -475 },
-  "esculpido-2": { x: 520, z: 140 },
+  esculpido: { x: 285, z: -470 },
+  torres: { x: 400, z: -430 },
+  "domo-1": { x: 80, z: -295 },
+  "esculpido-2": { x: 525, z: 145 },
 };
 export const ICEBERGS_POLARES: readonly Iceberg[] = ICEBERGS.map((b) => ({ ...b, ...ICEBERGS_APARTADOS[b.id] }));
 
@@ -73,6 +77,19 @@ export const COLOSAL_POLAR = { id: "comandante", modelo: "polar-comandante", nom
 
 /** Its turn (radians round the vertical, as three.js turns it): its front, the model's +z, looks at the colossal Solar Commander. */
 export const giroPolar = (s: { readonly x: number; readonly z: number }): number => Math.atan2(SOLAR.x - s.x, SOLAR.z - s.z);
+
+/**
+ * How far its farthest piece reaches from its axis towards (dx, dz) of the strait, m: its footprint with what hangs out
+ * over the sea high up (its banners, its solar leaves), by sectors of ten degrees (polares-pisos.ts `sectores`), the
+ * widest of the sector and its two neighbours.
+ */
+export function huellaPolar(s: SitioPolar, dx: number, dz: number): number {
+  const m = MEDIDAS_POLARES[s.modelo]!;
+  const v = m.sectores;
+  if (!v) return m.radio ?? 0;
+  const i = Math.floor((((((Math.atan2(dx, dz) - giroPolar(s)) * 180) / Math.PI) % 360) + 360) % 360 / 10) % 36;
+  return Math.max(v[i]!, v[(i + 1) % 36]!, v[(i + 35) % 36]!);
+}
 
 /** A point of the model, in the strait. */
 export function enSitio(s: { readonly x: number; readonly z: number }, x: number, z: number): { readonly x: number; readonly z: number } {
@@ -107,8 +124,8 @@ export const CIELO_POLAR_M = Math.ceil(Math.max(...SITIOS_POLARES.map((s) => MED
 /**
  * The trunk's water, as cylinders (their radius to the wall's outer face, from where to where, m): its lumen from the sea
  * to its crown, first; where it widens at its foot, wider ones from the sea up to where each narrows; where it widens
- * at its crown, wider ones from where each begins up to its top. She rises in whichever she is in, up to its top: the
- * lumen's is the crown; at its foot, beside the lumen, the water ends where the trunk narrows.
+ * at its crown, wider ones from where each begins up to its top. She rises in the tallest she is in, up to its top: the
+ * lumen's is the crown; at its foot, beside the lumen, the water ends where the trunk narrows to less than where she is.
  */
 export function cilindrosTronco(m: EdificioMedido): { readonly r: number; readonly y0: number; readonly y1: number }[] {
   const perfil = m.tronco.perfil ?? [[m.tronco.y0, m.tronco.r + 0.5] as const];
@@ -120,9 +137,12 @@ export function cilindrosTronco(m: EdificioMedido): { readonly r: number; readon
     else pasos.push({ y, r, fino: r });
   }
   const fino = pasos.reduce((a, q, i) => (q.r < pasos[a]!.r ? i : a), 0);
+  // (The walk takes the first water she is in, terreno-arboles.ts `aguaDeArbol`: the tallest first, so at its foot she
+  // rises as far as the trunk is that wide, not only to where its widest step ends.)
   return [
     { r: pasos[fino]!.r, y0: FONDO_TRONCO_M, y1: m.tronco.y1 },
-    ...pasos.flatMap((q, i) => (i === fino ? [] : [i < fino ? { r: q.r, y0: FONDO_TRONCO_M, y1: pasos[i + 1]!.y } : { r: q.r, y0: q.y, y1: m.tronco.y1 }])),
+    ...pasos.slice(0, fino).map((q, i) => ({ r: q.r, y0: FONDO_TRONCO_M, y1: pasos[i + 1]!.y })).reverse(),
+    ...pasos.slice(fino + 1).map((q) => ({ r: q.r, y0: q.y, y1: m.tronco.y1 })),
   ];
 }
 /** How wide the trunk is for who is at this height, m: the widest of its waters she would be in there (terreno-arboles.ts `aguaDeArbol`); 0, over or under it. */

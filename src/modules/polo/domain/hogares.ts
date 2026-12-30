@@ -268,6 +268,34 @@ export function rodear(p: { readonly x: number; readonly z: number }, evita: rea
   return { x: p.x, z: p.z };
 }
 
+/**
+ * Where a family that swims a circle of `r` m round `p` swims it in a scenario with these clearings: with its whole
+ * circle out of them (a whale does not swim under a building's hull). Out of the one it is in, by the shortest way; in
+ * two at once (two buildings whose clearings nearly meet), to the nearer place where their two edges cross that is out
+ * of every other.
+ */
+export function apartar(p: { readonly x: number; readonly z: number }, r: number, evita: readonly { readonly x: number; readonly z: number; readonly r: number }[]): { x: number; z: number } {
+  const anchos = evita.map((c) => ({ x: c.x, z: c.z, r: c.r + r }));
+  const en = (q: { x: number; z: number }) => anchos.filter((c) => Math.hypot(q.x - c.x, q.z - c.z) < c.r - 1e-6);
+  let q = { x: p.x, z: p.z };
+  for (let vez = 0; vez < 6; vez++) {
+    const [a, otro] = en(q);
+    if (!a) return q;
+    const solo = rodear(q, [a]);
+    const b = otro ?? en(solo)[0];
+    if (!b) return solo;
+    // where the edges of the two cross (they do: she is in both, or out of one she is in the other)
+    const d = Math.hypot(b.x - a.x, b.z - a.z);
+    const u = (d * d + a.r * a.r - b.r * b.r) / (2 * d);
+    const h = Math.sqrt(Math.max(0, a.r * a.r - u * u)) + 1e-3;
+    const [ex, ez] = [(b.x - a.x) / d, (b.z - a.z) / d];
+    const cruces = [1, -1].map((k) => ({ x: a.x + ex * u - ez * h * k, z: a.z + ez * u + ex * h * k }));
+    cruces.sort((m, n) => en(m).length - en(n).length || Math.hypot(m.x - p.x, m.z - p.z) - Math.hypot(n.x - p.x, n.z - p.z));
+    q = cruces[0]!;
+  }
+  return q;
+}
+
 /** Where family `f` of a home's pack lives (0: the home itself): along the ledge, on the next nest, round the floe… */
 export function centroFamilia(h: Hogar, f: number): { x: number; z: number; alto?: number } {
   if (f === 0) return { x: h.x, z: h.z, ...(h.alto !== undefined ? { alto: h.alto } : {}) };

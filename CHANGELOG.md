@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Yoga del Terreno Polar, siete ejercicios más en los mandos del cuerpo** (lo nuevo de earth/ice): Surya Namaskara B, Padangusthasana, Padahastasana, los dos Trikonasana y los dos Parsvakonasana, con sus fases en español como las escriben sus fichas. El botón **Ejercicio** abre la lista; cambiar de ejercicio no mueve el cuerpo. Ninguno trae objetivos de instructor, así que nada se evalúa ([sic-yoga.md](docs/design/sic-yoga.md)).
 - **Las frases valen para tu personaje**: con uno propio, las cartas, los avisos y las misiones que hablaban en femenino se dicen de forma neutra («Hola, Bruno» y no «Querida Bruno»); con Doménica siguen igual ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **Tu personaje, con su nombre y con los labios en su sitio**: jugando con uno propio, las misiones, las lecciones y los letreros dicen su nombre y no «Doménica», y el color de los labios cubre los dos labios, no la piel de encima ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **Se vuela a impulsos, ya no nadando** (Berón): el cuerpo va quieto, el aire de delante se aparta y cada impulso abre un anillo de energía al lado contrario, en cualquier dirección y sin girarse. Vale para Doménica, el Wendigo del Polo, la clase de elementales y los guardianes sin alas, también en las guerras; bajo el agua se sigue nadando ([vuelo-impulsos.md](docs/design/vuelo-impulsos.md)).

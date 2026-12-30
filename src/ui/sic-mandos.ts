@@ -1,12 +1,12 @@
-import { CICLO, gradosDe, nombreCanal, paginasDe, senal, type Orientacion, type SesionSic } from "@modules/sic/domain/sesion";
-import { SIC_TADASANA } from "@modules/sic/data/sic-datos";
+import { CICLO, ejercicioDe, faseDe, gradosDe, nombreCanal, paginasDe, senal, type Orientacion, type SesionSic } from "@modules/sic/domain/sesion";
+import { SIC_EJERCICIOS } from "@modules/sic/data/sic-datos";
 import "./sic-mandos.css";
 
 /**
  * LA PANTALLA DE LOS MANDOS SIC (docs/design/sic-yoga.md; la lámina YOG-SIC-CONTROLES-01.png de cast-love/earth/ice): en
  * horizontal, cuatro mandos a cada lado y el cuerpo en medio; en vertical, tres a cada lado. Arriba, la página («H03 /
- * 11 · Brazo proximal») y la fase; abajo, el camino de páginas siempre a la vista, anterior y siguiente, la fase, revisar,
- * restablecer y salir. Cada mando lleva un canal: se arrastra su pomo (arriba y abajo, su primer grado; a los lados, el
+ * 11 · Brazo proximal»), el ejercicio y su fase; abajo, el camino de páginas siempre a la vista, anterior y siguiente, la
+ * fase, el ejercicio (su lista: el de ejemplo y los de pie de Mysore), revisar, restablecer y salir. Cada mando lleva un canal: se arrastra su pomo (arriba y abajo, su primer grado; a los lados, el
  * segundo) y un toque sin arrastrar pasa a sus grados siguientes. Arrastrar fuera de los mandos gira la cámara: la
  * cámara y el cuerpo van aparte. Cada lado, además de su color, con su letra y su borde (L liso, R doble, centro a rayas).
  */
@@ -15,6 +15,8 @@ export interface OyeSic {
   alPlano(id: string): void;
   alPagina(d: number): void;
   alFase(d: number): void;
+  /** Another exercise, by its place in `SIC_EJERCICIOS`. */
+  alEjercicio(i: number): void;
   alRevisar(): void;
   alRestablecer(): void;
   alSalir(): void;
@@ -33,6 +35,9 @@ export class MandosSic {
   private readonly der = document.createElement("div");
   private readonly aviso = document.createElement("div");
   private readonly camino = document.createElement("div");
+  /** The exercises to choose from (shown by its button). */
+  private readonly lista = document.createElement("div");
+  private elegido = -1;
   /** The pads held now: where each one's knob is (−1…1: right, up). */
   private readonly tocados = new Map<string, { x: number; y: number }>();
   private pintada = "";
@@ -72,25 +77,53 @@ export class MandosSic {
     const pie = document.createElement("div");
     pie.className = "sic-pie";
     this.camino.className = "sic-camino";
-    const boton = (texto: string, titulo: string, al: () => void): HTMLButtonElement => {
+    const boton = (texto: string, titulo: string, al: () => void, guarda = false): HTMLButtonElement => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = texto;
       b.setAttribute("aria-label", titulo);
-      b.addEventListener("click", al);
+      b.addEventListener("click", () => {
+        if (!guarda) this.lista.hidden = true; // (any button but the list's own puts the list away)
+        al();
+      });
       return b;
     };
+    this.lista.className = "sic-lista";
+    this.lista.hidden = true;
+    this.lista.setAttribute("role", "listbox");
+    this.lista.setAttribute("aria-label", "Ejercicios");
+    SIC_EJERCICIOS.forEach((e, i) => {
+      const b = boton("", e.titulo, () => {
+        this.lista.hidden = true;
+        oye.alEjercicio(i);
+      });
+      b.setAttribute("role", "option");
+      const [nombre, ...resto] = e.titulo.split(" · ");
+      const n = document.createElement("b");
+      n.textContent = `${i + 1}. ${nombre}`;
+      const d = document.createElement("span");
+      d.textContent = `${resto.join(" · ")}${resto.length ? " · " : ""}${e.fases.length} fases`;
+      b.append(n, d);
+      this.lista.append(b);
+    });
     pie.append(
       boton("‹", "Página anterior", () => oye.alPagina(-1)),
       this.camino,
       boton("›", "Página siguiente", () => oye.alPagina(1)),
       boton("‹ Fase", "Fase anterior", () => oye.alFase(-1)),
       boton("Fase ›", "Fase siguiente", () => oye.alFase(1)),
+      boton("Ejercicio", "Elegir ejercicio", () => (this.lista.hidden = !this.lista.hidden), true),
       boton("Revisar", "Revisar la fase", () => oye.alRevisar()),
       boton("Restablecer", "Restablecer el cuerpo", () => oye.alRestablecer()),
       boton("Salir", "Salir de los mandos del cuerpo", () => oye.alSalir()),
     );
-    r.append(orbita, cabecera, this.izq, this.der, this.aviso, pie);
+    // (Turning the camera, a pad or any other button puts the list away.)
+    orbita.addEventListener("pointerdown", () => (this.lista.hidden = true));
+    for (const col of [this.izq, this.der]) col.addEventListener("pointerdown", () => (this.lista.hidden = true), true);
+    const abajo = document.createElement("div");
+    abajo.className = "sic-abajo";
+    abajo.append(this.lista, this.aviso, pie);
+    r.append(orbita, cabecera, this.izq, this.der, abajo);
     document.body.append(r);
   }
 
@@ -107,6 +140,7 @@ export class MandosSic {
   }
   cerrar(): void {
     this.suelta();
+    this.lista.hidden = true;
     document.body.classList.remove("in-sic");
     this.root.hidden = true;
   }
@@ -132,12 +166,17 @@ export class MandosSic {
     const ps = paginasDe(o);
     const i = s.pagina[o];
     const p = ps[i]!;
-    const f = SIC_TADASANA.fases[s.fase]!;
-    const clave = `${o}:${i}:${s.fase}`;
+    const f = faseDe(s);
+    const clave = `${o}:${i}:${s.ejercicio}:${s.fase}`;
     const planos = p.canales.map((c) => (c ? (s.plano[c] ?? 0) : "")).join("");
     const camino = `${clave}:${s.movidos.join(",")}`;
     this.pagina.textContent = `${p.id} / ${ps.length} · ${p.nombre}`;
-    this.fase.textContent = `Fase ${f.id} · ${f.nombre} · ${CICLO.indexOf(s.paso) + 1}/${CICLO.length} ${s.paso}`;
+    // (One row: what is cut where it does not fit is the end, so the phase's name goes last — it is also said below on entering it.)
+    this.fase.textContent = `${CICLO.indexOf(s.paso) + 1}/${CICLO.length} ${s.paso} · ${ejercicioDe(s).titulo.split(/ · |; | y /)[0]} · Fase ${f.id} · ${f.nombre}`;
+    if (s.ejercicio !== this.elegido) {
+      this.elegido = s.ejercicio;
+      [...this.lista.children].forEach((b, k) => b.setAttribute("aria-selected", String(k === s.ejercicio)));
+    }
     if (clave !== this.pintada) {
       this.suelta();
       this.pintada = clave;

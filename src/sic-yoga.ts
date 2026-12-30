@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { CuerpoSic } from "./adapters/three/sic-cuerpo";
-import { alGirar, avanzarFase, cambiarPlano, conEvento, interpretar, mover, nombreCanal, nuevaSesion, paginasDe, pasarPagina, respiracion, restablecer, senal, soltar, type SesionSic } from "@modules/sic/domain/sesion";
-import { SIC_TADASANA } from "@modules/sic/data/sic-datos";
+import { alGirar, avanzarFase, cambiarPlano, conEvento, ejercicioDe, elegirEjercicio, faseDe, interpretar, mover, nombreCanal, nuevaSesion, paginasDe, pasarPagina, respiracion, restablecer, senal, soltar, type SesionSic } from "@modules/sic/domain/sesion";
 import { MandosSic } from "./ui/sic-mandos";
 
 /**
  * EL YOGA CON LOS MANDOS SIC (docs/design/sic-yoga.md; Berón 2026-12-30: los «nuevos mandos» de la carpeta de hielo), en
  * la sala de Yoga del Centro de Entrenamiento Polar: su cuerpo (adapters/three/sic-cuerpo.ts) donde ella está, la
- * pantalla de mandos (ui/sic-mandos.ts) y la sesión (modules/sic/domain/sesion.ts), con el ejercicio de ejemplo del
- * documento (Tadasana: sus nueve fases, sin objetivos de instructor todavía, así que nada se da por encajado).
+ * pantalla de mandos (ui/sic-mandos.ts) y la sesión (modules/sic/domain/sesion.ts), con los ejercicios de la carpeta:
+ * el de ejemplo (Tadasana) y los de pie de Mysore, a elegir de su lista; ninguno tiene objetivos de instructor todavía,
+ * así que nada se da por encajado. El ejercicio elegido se conserva al salir y volver a entrar.
  * La cámara gira aparte del cuerpo y mira a las articulaciones de la página.
  */
 /** The camera keeps this far in front of a wall, and never comes nearer the joints than this. */
@@ -28,6 +28,8 @@ export class YogaSic {
   private tope = Infinity;
   private mirado = 0;
   private pantalla: "horizontal" | "vertical" = "horizontal";
+  /** The exercise she chose last (kept between sessions). */
+  private elegido = 0;
   private readonly _p = new THREE.Vector3();
   private readonly _q = new THREE.Vector3();
 
@@ -57,8 +59,14 @@ export class YogaSic {
       },
       alFase: (d) => {
         this.sesion = avanzarFase(this.sesion, d);
-        const f = SIC_TADASANA.fases[this.sesion.fase]!;
-        this.mandos.decir(`Fase ${f.id}: ${f.nombre}. ${f.canales.length} canales (● en su mando)${f.contactos.length ? `; contactos: ${f.contactos.join("; ")}` : ""}.`);
+        this.mandos.decir(this.deFase());
+      },
+      alEjercicio: (i) => {
+        if (i === this.sesion.ejercicio) return;
+        this.mandos.suelta(); // (her body stays as it is: no pose is snapped)
+        this.sesion = elegirEjercicio(this.sesion, i);
+        this.elegido = this.sesion.ejercicio;
+        this.mandos.decir(this.deEjercicio());
       },
       alRevisar: () => {
         this.sesion = conEvento(this.sesion, "revisa");
@@ -78,9 +86,22 @@ export class YogaSic {
     });
   }
 
-  /** Opens it where she stands, her body facing where she faces: a new session of the example exercise. */
+  /** What is said of the phase she is in: its sheet's contact or event (or, without a sheet, its contacts), and how many channels it has. */
+  private deFase(): string {
+    const f = faseDe(this.sesion);
+    const que = f.evento ?? (f.contactos.length ? `Contactos: ${f.contactos.join("; ")}.` : "");
+    return `Fase ${f.id}: ${f.nombre}. ${que} ${f.canales.length} canales (● en su mando).`.replace(/\s+/g, " ");
+  }
+  /** What is said of the exercise she chose: whose way it follows, and that nobody has reviewed it. */
+  private deEjercicio(): string {
+    const e = ejercicioDe(this.sesion);
+    const rama = e.linaje ? `Rama ${e.linaje.split(/ published|;/)[0]}, sin revisar por instructor` : "Ejemplo sin revisar por instructor";
+    return `${e.titulo}. ${rama}: mueve tu cuerpo canal a canal; nada se encaja solo. ${e.fases.length} fases.`;
+  }
+
+  /** Opens it where she stands, her body facing where she faces: a new session, of the exercise she chose last. */
   abrir(en: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }): void {
-    this.sesion = nuevaSesion();
+    this.sesion = elegirEjercicio(nuevaSesion(), this.elegido);
     this.cuerpo.root.position.set(en.x, en.y, en.z);
     this.cuerpo.root.rotation.y = en.yaw + Math.PI;
     this.cuerpo.root.visible = true;
@@ -94,7 +115,7 @@ export class YogaSic {
     this.abierta = true;
     this.mandos.abrir();
     this.pantalla = this.mandos.orientacion;
-    this.mandos.decir(`${SIC_TADASANA.titulo}. Ejemplo sin revisar por instructor: mueve tu cuerpo canal a canal; nada se encaja solo.`);
+    this.mandos.decir(this.deEjercicio());
     this.o.say("Yoga con los mandos del cuerpo: un mando por articulación, por páginas", 5);
   }
 

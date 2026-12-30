@@ -13,6 +13,7 @@
 - [x] TP4. El Comandante Solar colosal del estudio v02, a todo detalle, en su témpano caminable (`tools/blender/polar_solar.py`)
 - [ ] TP4b. El colosal, más vueltas: que lata, su halo y su aurora, más capas en la campana, tallos que paren el paso
 - [x] TP5. Los mandos nuevos: las páginas SIC del yoga en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md))
+- [x] TP5c. Los ejercicios de pie de Mysore que la carpeta ha ganado (siete, 2026-12-30), con selector de ejercicio
 - [ ] TP5b. Las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas, remo), objetivos de instructor y que el cuerpo sea ella
 - [x] C11 (Berón, decidido 2026-12-30: se prueban en las salas de yoga; otras áreas, después). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
 - [x] TP6. Las reservas de la matriz: las diez celdas, la colonia de Adelia, la del emperador y el casquete silvestre con el árbol carnívoro

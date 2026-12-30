@@ -554,7 +554,7 @@ export class GuerraHud {
     const u = uno ?? juntos(p, us)!.cara;
     const o = quienCrece(this.m.heroe, b, u);
     const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
-    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival, a un animal o un edificio que construir o reparar", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
+    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival, a un animal o un edificio que construir, reparar o donde trabajar", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
     return `${marco}${htmlRoles(us)}${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
   }

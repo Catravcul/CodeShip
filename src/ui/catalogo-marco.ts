@@ -7,7 +7,7 @@ import "./catalogo-marco.css";
  * How many models each catalogue has, for the categories' buttons without loading the others (each brings its
  * whole library). catalogo-marco.test.ts checks them against the catalogues.
  */
-export const MODELOS = { animales: 201, personas: 34, guardianes: 76, edificios: 7 } as const;
+export const MODELOS = { animales: 201, personas: 34, guardianes: 76, edificios: 71 } as const;
 
 export type CategoriaCatalogo = keyof typeof MODELOS;
 
@@ -128,11 +128,13 @@ export function montarCatalogo(o: OpcionesCatalogo): MarcoCatalogo {
     const b = botonCatalogo(n, i === o.partes!.actual, () => {
       for (const x of b.parentElement!.children) x.classList.toggle("on", x === b), x.setAttribute("aria-pressed", String(x === b));
       buscar.value = "";
+      centrar(uno(".cm-partes"));
       o.partes!.elegir(i);
     });
     b.setAttribute("aria-pressed", String(i === o.partes!.actual));
     uno(".cm-partes").appendChild(b);
   });
+  if (o.partes?.actual) centrar(uno(".cm-partes"));
   let botones: HTMLButtonElement[] = [];
   let cur = -1;
   let gira = true;

@@ -254,3 +254,12 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   [../design/poder-guardianes.md](../design/poder-guardianes.md).
 - **Corregido el mismo día:** todos los guardianes tienen el mismo tamaño, colosal, y su cuerpo esconde su energía; se encogen donde les
   conviene, y entonces se ve.
+
+## 2026-12-30 — el yoga con los mandos del cuerpo (D-C11)
+
+> «Lo probaremos en las salas de yoga por ahora, luego veremos de llevarlo a otras áreas».
+
+- **D-C11.** Los mandos del cuerpo de earth/ice (SIC: un mando por articulación, sin código) se prueban **en las salas de
+  yoga**. Es una excepción a la regla 4.1 («todo se hace con retos de código»), que sigue valiendo para lo demás.
+- **Pendiente:** llevarlos a otras áreas, cuando Berón lo diga. Hoy están en la sala de Yoga del Terreno Polar
+  ([../design/sic-yoga.md](../design/sic-yoga.md)).

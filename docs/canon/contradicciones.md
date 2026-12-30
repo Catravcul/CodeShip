@@ -50,7 +50,7 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
 
 ## La carpeta de hielo (cast-love/earth/ice)
 
-- [ ] **C11. El yoga, con código o con el cuerpo.** [reglas.md](../design/reglas.md) §4.1: «todo se hace con retos de
+- [x] **C11. El yoga, con código o con el cuerpo.** *Decidido 2026-12-30 ([D-C11](decisiones.md)): los mandos del cuerpo se prueban en las salas de yoga por ahora; llevarlos a otras áreas se verá después.* [reglas.md](../design/reglas.md) §4.1: «todo se hace con retos de
   código», y nombra el yoga. La propuesta SIC de earth/ice (`Centro-Entrenamiento-Polar/plantillas/yoga-SIC/`,
   «0.1-propuesta») hace el yoga con mandos del cuerpo: un mando por articulación, sin macros de postura y sin código.
   Montado como dice la carpeta, solo en la sala de Yoga del Terreno Polar ([sic-yoga.md](../design/sic-yoga.md),

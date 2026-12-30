@@ -68,12 +68,12 @@ Lo dice él mismo (`estado: propuesta pendiente de pruebas de alcance`): el alca
 cambio de página con dedos apoyados (aquí, cambiar de página suelta los mandos), los rangos de cada articulación, el rig
 final y los objetivos de cada fase escritos por un instructor.
 
-## Choque con nuestras reglas (para Berón)
+## La regla 4.1 y la decisión de Berón
 
 [reglas.md](reglas.md) §4.1 dice que «todo se hace con retos de código», y nombra el yoga. La propuesta SIC hace el
-yoga moviendo el cuerpo a mano, canal a canal, sin código. Se ha montado como dice la carpeta de hielo, solo en esta
-sala; la regla no se ha cambiado y el yoga del resto del juego sigue con sus retos. Queda anotado en
-[contradicciones](../canon/contradicciones.md) (C11) hasta que Berón decida.
+yoga moviendo el cuerpo a mano, canal a canal, sin código. Berón, 2026-12-30 ([D-C11](../canon/decisiones.md)): «Lo
+probaremos en las salas de yoga por ahora, luego veremos de llevarlo a otras áreas». Así que los mandos del cuerpo son
+una excepción para las salas de yoga; lo demás sigue con sus retos de código.
 
 ## Dónde está
 

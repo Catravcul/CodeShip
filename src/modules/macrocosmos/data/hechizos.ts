@@ -26,6 +26,8 @@ export interface EfectoHechizo {
   readonly cura?: number;
   /** Its own within reach feel only this share of what hits them, for so long. */
   readonly abriga?: { readonly s: number; readonly siente: number };
+  /** Its own within reach walk this many times as fast, and spend this many times as much with each blow, for so long. */
+  readonly anima?: { readonly s: number; readonly paso?: number; readonly fuerza?: number };
   /** The caster itself: its blows and spells spend this many times more, for so long. */
   readonly furia?: { readonly s: number; readonly fuerza: number };
   /** The caster itself gets back this share of its whole energy. */
@@ -38,8 +40,12 @@ export interface HechizoGuerra {
   readonly icono: string;
   /** What it does, for its button. */
   readonly da: string;
-  /** Where it goes: thrown at a place within `alcanceM`, or round the caster itself, with nothing to aim at. */
-  readonly donde: "lugar" | "propio";
+  /**
+   * Where it goes: thrown at a place within `alcanceM`, or round the caster itself, with nothing to aim at; or passive (Berón
+   * 2026-12-30 15:34: «los hechizos especiales pueden ser activos o pasivos»): nobody casts it, it is felt round whoever
+   * has it all the time, every `cadaS`, for nothing.
+   */
+  readonly donde: "lugar" | "propio" | "pasivo";
   readonly alcanceM?: number;
   /** How far round where it lands (or round the caster) it reaches (m). */
   readonly radioM: number;
@@ -99,40 +105,82 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   { id: "zarpazo-jaguar", nombre: "Zarpazo del jaguar", icono: "🐆", da: "Un jaguar de fuego cae sobre un sitio: gasta muchísimo a quien pilla y lo aturde un momento", donde: "lugar", alcanceM: 24, radioM: 5, enfriaS: 24, coste: { energia: 50 }, efecto: { fuerza: 2, calla: 1 }, color: 0xffa23a, forma: "esfera" },
   // The hero's, at its last level (ours): the four spheres in one.
   { id: "cuatro-elementos", nombre: "Los cuatro elementos", icono: "🌟", da: "Las cuatro esferas a la vez: gasta, frena y aturde a muchos", donde: "lugar", alcanceM: 34, radioM: 16, enfriaS: 40, coste: { energia: 80 }, efecto: { fuerza: 2, frena: { s: 4, paso: 0.5 }, calla: 2 }, color: 0xffd257, forma: "esfera" },
+  // The insignias' (one each), by what each animal is known for, and the guardians' (two each). Ours, all of them.
+  { id: "piel-dura", nombre: "Piel dura", icono: "🛡️", da: "Pasivo. Siente solo un 70 % de cada golpe", donde: "pasivo", radioM: 0, cadaS: 1, enfriaS: 0, coste: {}, efecto: { abriga: { s: 1.2, siente: 0.7 } }, color: 0xb39a72, forma: "onda" },
+  { id: "pisoton", nombre: "Pisotón", icono: "🐘", da: "Golpea el suelo: gasta a quienes tiene alrededor y los deja lentos", donde: "propio", radioM: 13, enfriaS: 22, coste: { energia: 25 }, efecto: { fuerza: 1.1, frena: { s: 3, paso: 0.5 } }, color: 0xb59a78, forma: "onda" },
+  { id: "cornada", nombre: "Cornada", icono: "🦏", da: "Una embestida que gasta muchísimo a quien pilla delante y lo aturde", donde: "lugar", alcanceM: 14, radioM: 4, enfriaS: 18, coste: { energia: 25 }, efecto: { fuerza: 2.2, calla: 1.5 }, color: 0x9a948c, forma: "esfera" },
+  { id: "rugido", nombre: "Rugido de la manada", icono: "🦁", da: "Pasivo. Los tuyos a su alrededor golpean un 15 % más fuerte", donde: "pasivo", radioM: 16, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, fuerza: 1.15 } }, color: 0xf0b04a, forma: "onda" },
+  { id: "paso-manada", nombre: "Paso de manada", icono: "🐾", da: "Pasivo. Los tuyos a su alrededor andan un 20 % más rápido", donde: "pasivo", radioM: 16, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, paso: 1.2 } }, color: 0xd8c08a, forma: "onda" },
+  { id: "carrera", nombre: "Carrera", icono: "💨", da: "Corre a casi el doble durante 6 s y golpea algo más fuerte", donde: "propio", radioM: 0, enfriaS: 20, coste: { energia: 15 }, efecto: { anima: { s: 6, paso: 1.8 }, furia: { s: 6, fuerza: 1.25 } }, color: 0xffe08a, forma: "onda" },
+  { id: "frio-polar", nombre: "Frío polar", icono: "🥶", da: "Pasivo. Los rivales a su alrededor andan un 25 % más despacio", donde: "pasivo", radioM: 15, cadaS: 1, enfriaS: 0, coste: {}, efecto: { frena: { s: 1.2, paso: 0.75 } }, color: 0xbfe6ff, forma: "onda" },
+  { id: "canto-ballena", nombre: "Canto de la ballena", icono: "🐋", da: "Pasivo. Los tuyos a su alrededor recobran un 1 % de su energía cada segundo", donde: "pasivo", radioM: 18, cadaS: 1, enfriaS: 0, coste: {}, efecto: { cura: 0.01 }, color: 0x7fc4e8, forma: "onda" },
+  { id: "ultrasonido", nombre: "Ultrasonido", icono: "📡", da: "Un pulso de sonido: a quien alcanza lo deja 2,5 s sin golpear ni lanzar", donde: "lugar", alcanceM: 24, radioM: 7, enfriaS: 22, coste: { energia: 25 }, efecto: { fuerza: 0.5, calla: 2.5 }, color: 0xd6e8f2, forma: "esfera" },
+  { id: "bandada", nombre: "Bandada", icono: "🕊️", da: "Pasivo. Juntos se protegen: los tuyos a su alrededor sienten un 15 % menos cada golpe", donde: "pasivo", radioM: 15, cadaS: 1, enfriaS: 0, coste: {}, efecto: { abriga: { s: 1.2, siente: 0.85 } }, color: 0xdfe3ea, forma: "onda" },
+  { id: "regenera", nombre: "Se regenera", icono: "♻️", da: "Pasivo. Recobra un 2 % de su energía cada segundo, también en pleno combate", donde: "pasivo", radioM: 0, cadaS: 1, enfriaS: 0, coste: {}, efecto: { cura: 0.02 }, color: 0xff9ec0, forma: "onda" },
+  { id: "enjambre", nombre: "Enjambre", icono: "🦗", da: "Una nube de bichos que se queda 5 s: gasta cada segundo y frena a quien la cruza", donde: "lugar", alcanceM: 22, radioM: 8, duraS: 5, cadaS: 1, enfriaS: 24, coste: { energia: 30 }, efecto: { fuerza: 0.3, frena: { s: 1.2, paso: 0.7 } }, color: 0x9fb04a, forma: "ventisca" },
+  { id: "aguijon", nombre: "Aguijón", icono: "🐝", da: "Un picotazo que gasta mucho a quien pilla y lo deja lento", donde: "lugar", alcanceM: 18, radioM: 3.5, enfriaS: 14, coste: { energia: 15 }, efecto: { fuerza: 1.9, frena: { s: 3, paso: 0.6 } }, color: 0xffc832, forma: "esfera" },
+  { id: "zumbido", nombre: "Zumbido", icono: "🐝", da: "Pasivo. Da calor a los tuyos a su alrededor: andan y golpean un 10 % más", donde: "pasivo", radioM: 15, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, paso: 1.1, fuerza: 1.1 } }, color: 0xf2b632, forma: "onda" },
+  { id: "limpieza", nombre: "Limpieza del campo", icono: "🦅", da: "Pasivo. Evita enfermedades: los tuyos a su alrededor recobran un 1 % de su energía cada segundo", donde: "pasivo", radioM: 18, cadaS: 1, enfriaS: 0, coste: {}, efecto: { cura: 0.01 }, color: 0xc9d8a0, forma: "onda" },
+  { id: "alarma", nombre: "Grito de alarma", icono: "📣", da: "Pasivo. Avisa a los tuyos a su alrededor: andan un 10 % más rápido y sienten un 10 % menos cada golpe", donde: "pasivo", radioM: 16, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, paso: 1.1 }, abriga: { s: 1.2, siente: 0.9 } }, color: 0xe6b878, forma: "onda" },
+  { id: "llamarada", nombre: "Llamarada", icono: "🔥", da: "Su aliento deja el suelo ardiendo 4 s: gasta cada segundo a quien lo pisa", donde: "lugar", alcanceM: 26, radioM: 9, duraS: 4, cadaS: 1, enfriaS: 20, coste: { energia: 45 }, efecto: { fuerza: 0.6 }, color: 0xff7a2e, forma: "ventisca" },
+  { id: "presencia", nombre: "Presencia del dragón", icono: "🐉", da: "Pasivo. Los tuyos a su alrededor golpean un 10 % más fuerte y sienten un 10 % menos", donde: "pasivo", radioM: 20, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, fuerza: 1.1 }, abriga: { s: 1.2, siente: 0.9 } }, color: 0xffb45a, forma: "onda" },
+  { id: "rayo", nombre: "Rayo", icono: "⚡", da: "Un rayo cae sobre un sitio: gasta muchísimo a quien pilla y lo aturde", donde: "lugar", alcanceM: 30, radioM: 5, enfriaS: 18, coste: { energia: 45 }, efecto: { fuerza: 2, calla: 1.5 }, color: 0xdfe6ff, forma: "esfera" },
 ];
 
 export const hechizo = (id: string): HechizoGuerra | undefined => HECHIZOS.find((h) => h.id === id);
 
 /**
- * Who carries what. The final bosses, five each, by their light model's id (santuarios-guerra.ts `jefes`.modelo): the
- * first is an elemental sphere, the second their land's own (the blizzard, the thorns), the last one learnt from the other of the pair (ours). The masters who are sorcerers
- * (level 2, adepts) carry their sanctuary's sphere (`SantuarioGuerra.esfera`): the same spell, with a master's strength.
- * A unit keeps its own list (`UnidadGuerra.hechizos`), so the hero adds its own as it grows.
+ * WHO CARRIES WHAT (Berón 2026-12-30 15:34): «lo que diferenciaría a un héroe o guardián o insignia o residente es las
+ * habilidades que tiene, los residentes (humanos y maestros) tienen el rol, los insignia tienen el rol y un hechizo
+ * especial, los guardianes tienen dos hechizos especiales, los wendigos 3 y los héroes 4… lo único que cambiaría son los
+ * hechizos especiales (pueden ser activos o pasivos)». The Wendigos' third is their freed form (`FORMA_LIBERADA`), passive.
+ * The level each one is learnt at is ours: an insignia's and a guardian's first, from birth.
  */
-export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
-  wendigo: ["esfera-agua", "ventisca", "aullido", "hambre", "manto-escarcha"],
-  "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo", "aullido"],
-  "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza", "savia"],
-  "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen", "temblor-raices"],
-  "wendigo-nubes": ["esfera-aire", "mar-nubes", "lluvia-huesos", "aletazo", "danza-grullas"],
-  "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas", "lluvia-huesos"],
-  "wendigo-mar": ["esfera-agua", "red-perdida", "dentellada", "peso-abismo", "canto-dugongo"],
-  "wendigo-mar-ella": ["esfera-tierra", "red-perdida", "canto-dugongo", "caparazon-carey", "dentellada"],
-  "wendigo-oasis": ["esfera-agua", "vapor", "arbol-agua", "coraza-yacare", "lirios-brasa"],
-  "wendigo-oasis-ella": ["esfera-fuego", "vapor", "lirios-brasa", "zarpazo-jaguar", "arbol-agua"],
+export const APRENDE = { insignia: [3], guardian: [4, 6], jefe: [2, 5], heroe: [2, 4, 6, 8] } as const;
+
+/** The insignias', by their species (insignias/data/insignias.ts). */
+export const HECHIZO_DE_INSIGNIA: Readonly<Record<string, string>> = {
+  "pangolin-terrestre": "piel-dura", "elefante-africano": "pisoton", "rinoceronte-negro": "cornada", leon: "rugido", licaon: "paso-manada", guepardo: "carrera",
+  morsa: "piel-dura", "oso-polar": "frio-polar", ballena: "canto-ballena", beluga: "ultrasonido", reno: "paso-manada", "zorro-artico": "carrera",
+  "pez-borron": "peso-abismo", keratoisis: "bandada", bathypathes: "regenera", "hirondellea-dubia": "enjambre", "gamba-hidrotermal": "vapor", "tiburon-duende": "dentellada",
+  abeja: "aguijon", "paloma-migratoria": "bandada", abejorro: "zumbido", mariposa: "polen", "buitre-dorsiblanco": "limpieza", saltamontes: "enjambre",
+  proteo: "arbol-agua", ajolote: "regenera", "murcielago-moreno": "ultrasonido", salangana: "bandada", "perrito-pradera": "alarma", conejo: "carrera",
 };
 
-/**
- * What the hero learns, one with each level from the second (Berón 2026-12-27: «puede subir 6 niveles y desbloquear
- * hechizos»), by its sanctuary: its sphere, something for its own, its land's, two more of its land, and, at the seventh, the four spheres
- * together. Which and when is ours. At level 1 it has none: it is one more.
- */
+/** The guardians', by their model: the dragons and the Ichthyotitan, and each natural catastrophe (which casts them from its base). */
+export const HECHIZOS_DE_GUARDIAN: Readonly<Record<string, readonly string[]>> = {
+  dragon: ["llamarada", "presencia"],
+  "dragon-hielo": ["ventisca", "presencia"],
+  "dragon-oasis": ["llamarada", "arbol-agua"],
+  ichthyotitan: ["corriente", "presencia"],
+  "gigante-sabana": ["rayo", "piel-dura"],
+  "gigante-polo": ["frio-polar", "piel-dura"],
+  "gigante-aire": ["rayo", "regenera"],
+  "gigante-agua": ["peso-abismo", "piel-dura"],
+  "gigante-oasis": ["temblor-raices", "piel-dura"],
+};
+
+/** The Wendigos' two that are cast, by their light model's id (santuarios-guerra.ts `jefes`.modelo): their land's (the blizzard, the thorns), and one of their own. */
+export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
+  wendigo: ["ventisca", "hambre"],
+  "wendigo-ella": ["ventisca", "astas-hielo"],
+  "wendigo-sabana": ["cadenas-espinas", "temblor-raices"],
+  "wendigo-sabana-ella": ["cadenas-espinas", "polen"],
+  "wendigo-nubes": ["mar-nubes", "lluvia-huesos"],
+  "wendigo-nubes-ella": ["mar-nubes", "danza-grullas"],
+  "wendigo-mar": ["red-perdida", "dentellada"],
+  "wendigo-mar-ella": ["red-perdida", "canto-dugongo"],
+  "wendigo-oasis": ["vapor", "coraza-yacare"],
+  "wendigo-oasis-ella": ["vapor", "zarpazo-jaguar"],
+};
+
+/** The hero's four, by its sanctuary: its sphere, something for its own, its land's and, at the last level, the four spheres together (ours). At level 1 it has none: it is one more. */
 export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
-  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "corteza", "cuatro-elementos"],
-  reino: ["esfera-aire", "polen", "ventisca", "savia", "lluvia-huesos", "cuatro-elementos"],
-  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "aullido", "cuatro-elementos"],
-  fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "peso-abismo", "cuatro-elementos"],
-  oasis: ["esfera-fuego", "savia", "vapor", "temblor-raices", "lirios-brasa", "cuatro-elementos"],
+  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "cuatro-elementos"],
+  reino: ["esfera-aire", "polen", "ventisca", "cuatro-elementos"],
+  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "cuatro-elementos"],
+  fondo: ["esfera-agua", "manto-escarcha", "corriente", "cuatro-elementos"],
+  oasis: ["esfera-fuego", "savia", "vapor", "cuatro-elementos"],
 };
 
 /**

@@ -3,7 +3,7 @@ import { BASE_CATASTROFE, CAMBIO, DEFENSA_CATASTROFE, FORMA, extravioDe } from "
 import { nivel as nivelDe } from "../data/ejercito";
 import { PARTIDA } from "../data/partida";
 import { CATASTROFE } from "../data/santuarios-guerra";
-import { hechizosDeJefe } from "./hechizos";
+import { especialesDe } from "./hechizos";
 import { Partida, vuela, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -55,7 +55,8 @@ describe("la catástrofe natural en la partida", () => {
       const { p, c, otros } = conTormenta();
       if (tormenta) p.cambiarForma(p.bandos[0]!, c.id), p.avanza(CAMBIO.duraS + 0.1);
       const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
-      Object.assign(c, { x, z, orden: { tipo: "quieto" }, proximo: 0, rival: undefined });
+      // (its blows alone, without its special spells)
+      Object.assign(c, { x, z, orden: { tipo: "quieto" }, proximo: 0, rival: undefined, hechizos: [] });
       pon(otros, x, z, [3, -12, 15]);
       p.avanza(1);
       return otros.slice(0, 3).map((u) => 1e6 - u.energia);
@@ -155,7 +156,7 @@ describe("la catástrofe natural en la partida", () => {
       for (const e of p.edificios) e.proximo = 1e9;
       const nace = (bando: number, n: 4 | 5, jefe: number, i: number) => (p as unknown as { nace(b: unknown, n: number, o: string, i: number, jefe: number): UnidadGuerra }).nace(p.bandos[bando]!, n, "guerrero", i, jefe);
       /** A Wendigo arrives at level 1: here, one at the end of its way. */
-      const crecido = (u: UnidadGuerra) => Object.assign(u, { nivel, hechizos: hechizosDeJefe("sabana", u.jefe ?? 0, nivel), energia: 0 }) && Object.assign(u, { energia: p.lleno(u) });
+      const crecido = (u: UnidadGuerra) => Object.assign(u, { nivel, hechizos: especialesDe("sabana", 5, u.jefe ?? 0, nivel), energia: 0 }) && Object.assign(u, { energia: p.lleno(u) });
       const { x, z } = p.terreno.pisable(b.x, b.z - 62);
       const suya = nace(0, 4, defiende === "catastrofe" ? CATASTROFE : 0, 0);
       Object.assign(suya, { x, z });
@@ -181,7 +182,7 @@ describe("la catástrofe natural en la partida", () => {
       const e = extravioDe("selva")!;
       p.avanza((e.claroS - ((p.tiempo + otros[0]!.id * 2.39996) % e.vueltaS) + e.vueltaS) % e.vueltaS);
       const { x, z } = p.terreno.pisable(p.bandos[0]!.x, p.bandos[0]!.z - 62);
-      Object.assign(c, { x, z, forma: "catastrofe", proximo: 1e9, orden: { tipo: "quieto" } });
+      Object.assign(c, { x, z, forma: "catastrofe", proximo: 1e9, orden: { tipo: "quieto" }, hechizos: [] });
       const u = otros[0]!;
       pon(otros, x, z, [2]);
       const q = p.terreno.pisable(x, z - 60);

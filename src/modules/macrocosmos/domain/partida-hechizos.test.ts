@@ -1,16 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import { nivel } from "../data/ejercito";
-import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
+import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, hechizo } from "../data/hechizos";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
-import { hechizosDeRol, hechizosDeJefe } from "./hechizos";
+import { anima, especialesDe, furiaDe, hechizosDeRol, pasoDe, sienteDe, type Hechizado } from "./hechizos";
 import { Partida, type UnidadGuerra } from "./partida";
 
 const dos = (ia: readonly [boolean, boolean] = [false, false], santuario = "sabana") =>
   new Partida({ bandos: ia.map((x, i) => ({ nombre: `B${i}`, santuario, ia: x })), conJefes: true });
 const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
-/** A Wendigo at the end of its way: level 5, with its four spells, whole. */
-const crecido = (p: Partida, u: UnidadGuerra): UnidadGuerra => (Object.assign(u, { nivel: 5, hechizos: hechizosDeJefe(p.bandos[u.bando]!.santuario, u.jefe ?? 0, 5) }), Object.assign(u, { energia: p.lleno(u) }));
+/** What each Wendigo casts in these tests: more than it knows in a match, to try every kind of spell. */
+const PRUEBA: Readonly<Record<string, readonly string[]>> = {
+  "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"], "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
+  wendigo: ["esfera-agua", "ventisca", "aullido", "hambre"], "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo"],
+};
+/** A Wendigo grown to level 5, whole. */
+const crecido = (p: Partida, u: UnidadGuerra): UnidadGuerra => (Object.assign(u, { nivel: 5, hechizos: PRUEBA[u.secundario!.id]! }), Object.assign(u, { energia: p.lleno(u) }));
 /** The side's final boss of that index, called, grown to its last level and on the field at (0, 32), the middle's open ground, alone with whom the test puts beside it. */
 function conJefe(p: Partida, jefe: number, b = 0): UnidadGuerra {
   const bando = p.bandos[b]!;
@@ -35,11 +40,15 @@ function rival(p: Partida, i: number, x: number, z: number, energia = 1e4, b = 1
 const quieta = (p: Partida) => p.avanza(PARTIDA.pasoS);
 
 describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
-  it("cada Wendigo de cada santuario lleva cinco: el primero, una esfera elemental; los maestros hechiceros, la esfera de su santuario", () => {
+  it("cuántos especiales sabe cada uno (Berón 2026-12-30 15:34): residentes 0, insignias 1, guardianes 2, Wendigos 3 con su forma liberada y héroes 4; los adeptos, la esfera de su santuario", () => {
     expect(new Set(HECHIZOS.map((h) => h.id)).size).toBe(HECHIZOS.length);
     for (const h of HECHIZOS) {
-      expect(h.donde === "propio" || h.alcanceM! > 0, h.id).toBe(true);
-      expect(h.enfriaS, h.id).toBeGreaterThan(0);
+      expect(h.donde !== "lugar" || h.alcanceM! > 0, h.id).toBe(true);
+      // A passive one costs nothing and is felt again before what it leaves is over.
+      if (h.donde === "pasivo") {
+        expect([h.coste, h.duraS], h.id).toEqual([{}, undefined]);
+        for (const x of [h.efecto.abriga, h.efecto.anima, h.efecto.frena]) if (x) expect(x.s, h.id).toBeGreaterThan(h.cadaS!);
+      } else expect(h.enfriaS, h.id).toBeGreaterThan(0);
       // One that stays is felt more than once.
       if (h.duraS) expect(h.cadaS! > 0 && h.cadaS! < h.duraS, h.id).toBe(true);
     }
@@ -48,19 +57,55 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
       expect(hechizosDeRol(s.escenario, "adepto", 2)).toEqual([`esfera-${s.esfera}`]);
       expect(hechizosDeRol(s.escenario, "guerrero", 2)).toEqual([]);
       expect(hechizosDeRol(s.escenario, "adepto", 1)).toEqual([]);
-      for (const [i, j] of (s.jefes ?? []).entries()) {
-        const suyos = hechizosDeJefe(s.escenario, i, 6);
-        expect(suyos, j.nombre).toHaveLength(5);
-        expect(suyos).toEqual(HECHIZOS_DE_JEFE[j.modelo]);
-        for (const id of suyos) expect(hechizo(id), id).toBeDefined();
-        expect(suyos[0]!.startsWith("esfera-"), j.nombre).toBe(true);
+      const sabe = (quien: 1 | 2 | 3 | 4 | 5 | "heroe", jefe = 0) => ([1, 3, 4, 5, 8] as const).map((n) => new Set(especialesDe(s.escenario, quien, jefe, n)).size);
+      for (const n of [1, 2] as const) expect(sabe(n), s.escenario).toEqual([0, 0, 0, 0, 0]);
+      for (const [i, x] of s.insignias.entries()) {
+        expect(sabe(3, i), x.nombre).toEqual([0, 1, 1, 1, 1]);
+        expect(hechizo(HECHIZO_DE_INSIGNIA[x.especie]!), x.nombre).toBeDefined();
       }
+      for (const i of [0, 1]) expect(sabe(4, i), `${s.escenario} ${i}`).toEqual([0, 0, 1, 1, 2]);
+      // (and its freed form, from the third)
+      for (const [i, x] of (s.jefes ?? []).entries()) {
+        expect(sabe(5, i), x.nombre).toEqual([0, 1, 1, 2, 2]);
+        expect(HECHIZOS_DE_JEFE[x.modelo]).toHaveLength(2);
+      }
+      expect(sabe("heroe")).toEqual([0, 1, 2, 2, 4]);
+      for (const id of [...especialesDe(s.escenario, "heroe", 0, 8), ...[0, 1].flatMap((i) => [...especialesDe(s.escenario, 4, i, 8), ...especialesDe(s.escenario, 5, i, 8)])]) expect(hechizo(id), id).toBeDefined();
     }
     // The pole's carry the blizzard; the savanna's, the chains of thorns.
-    expect(hechizosDeJefe("polo-dragon", 0, 5)).toContain("ventisca");
-    expect(hechizosDeJefe("polo-dragon", 1, 5)).toContain("ventisca");
-    expect(hechizosDeJefe("sabana", 0, 5)).toContain("cadenas-espinas");
-    expect(hechizosDeJefe("sabana", 1, 5)).toContain("cadenas-espinas");
+    for (const i of [0, 1]) expect([especialesDe("polo-dragon", 5, i, 5)[0], especialesDe("sabana", 5, i, 5)[0]]).toEqual(["ventisca", "cadenas-espinas"]);
+  });
+
+  it("un hechizo pasivo no se lanza: actúa solo a su alrededor, no se suma a otro igual y se acaba al alejarse", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    for (const o of p.unidades) o.descansa = 9999;
+    const nace = (n: number, jefe: number) => (p as unknown as { nace(b: unknown, n: number, o: string, i: number, jefe: number): UnidadGuerra }).nace(b, n, "guerrero", 0, jefe);
+    const de = (especie: string) => SANTUARIOS_GUERRA[0]!.insignias.findIndex((x) => x.especie === especie);
+    const [leon, pangolin] = [nace(3, de("leon")), nace(3, de("pangolin-terrestre"))];
+    expect([leon.hechizos, pangolin.hechizos]).toEqual([["rugido"], ["piel-dura"]]);
+    const cerca = Object.assign(suya(p)[0]!, { descansa: 0, x: 8, z: 32 });
+    Object.assign(leon, { x: 0, z: 32 });
+    Object.assign(pangolin, { x: 60, z: 32 });
+    expect(p.puedeLanzar(b, leon.id, "rugido")).toEqual({ ok: false, motivo: "no" });
+    p.avanza(1.1);
+    expect([furiaDe(cerca, p.tiempo), furiaDe(leon, p.tiempo), furiaDe(pangolin, p.tiempo)]).toEqual([1.15, 1.15, 1]);
+    expect([sienteDe(pangolin, p.tiempo), sienteDe(cerca, p.tiempo)]).toEqual([0.7, 1]);
+    Object.assign(cerca, { x: 60, z: 40 });
+    p.avanza(2.5);
+    expect(furiaDe(cerca, p.tiempo)).toBe(1);
+    expect(b.recursos.energia).toBeGreaterThan(0);
+  });
+
+  it("lo que anima: de varios a la vez, lo mejor de cada uno, y cada uno se acaba a su hora", () => {
+    const u: Hechizado = {};
+    anima(u, { anima: { s: 6, paso: 1.8 } }, 0);
+    const pasos = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((t) => {
+      anima(u, { anima: { s: 1.2, paso: 1.2, fuerza: 1.15 } }, t);
+      return pasoDe(u, t);
+    });
+    expect(pasos).toEqual([1.8, 1.8, 1.8, 1.8, 1.8, 1.8, 1.2, 1.2, 1.2]);
+    expect([furiaDe(u, 8), furiaDe(u, 10), pasoDe(u, 10)]).toEqual([1.15, 1, 1]);
   });
 
   it("una esfera se lanza a un sitio a su alcance: gasta a los rivales que coge, se paga y tarda en volver a estar lista", () => {

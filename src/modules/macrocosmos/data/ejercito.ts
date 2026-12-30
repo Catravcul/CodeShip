@@ -30,7 +30,7 @@ export interface Coste extends Precio {
   readonly poblacion: number;
 }
 
-export type Nivel = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type Nivel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 /** The main building's tiers (the sanctuary's hall: today Sanctuary 8's building is its model). */
 export type Grado = 1 | 2 | 3;
 
@@ -47,7 +47,7 @@ export interface NivelGuerrero {
    * 2026-12-26 01:37: «los niveles de ejército van por el poder»). Lore, not the match's numbers; none: a normal human.
    * Level 5 is a sexdecillion, in the Spanish (long) scale 10^96 (in the short one it would be 10^51); level 6 is that
    * to the eighth (Berón 2026-12-27: «nivel6 sería eso elevado a la 8va potencia»), 10^768: more than a number holds,
-   * which is why the exponent is what is kept. Level 7 (2026-12-30), the same step again, is ours.
+   * which is why the exponent is what is kept. Levels 7 and 8 (2026-12-30), the same step again, are ours.
    */
   readonly poder10?: number;
   /**
@@ -86,8 +86,9 @@ export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6, vence: "quimera" },
   { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2, vence: "abominacion" },
   { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
-  { nivel: 6, nombre: "Legendarios", quienes: "los guardianes y los Wendigos al terminar su formación, y el héroe a un paso de la suya", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
-  { nivel: 7, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 130 },
+  { nivel: 6, nombre: "Legendarios", quienes: "quien ha crecido más allá de los jefes finales, sea quien sea: residente, insignia, guardián, Wendigo o héroe", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
+  { nivel: 7, nombre: "Eminencias", quienes: "los que están a un paso de terminar su formación", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 130 },
+  { nivel: 8, nombre: "Plenos", quienes: "los que han terminado su formación: cualquiera del santuario puede llegar, y solo lo distinguen su rol y sus hechizos especiales", poder10: 96 * 512, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 30000, reposoS: 140 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -236,6 +237,7 @@ export const COMBATE = {
     5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.012 } },
     6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
     7: { impactoM: 11, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
+    8: { impactoM: 13, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
   } as Readonly<Record<Nivel, { readonly impactoM?: number; readonly pasivo?: { readonly radioM?: number; readonly mapa?: number; readonly fuerzaS: number; readonly cae?: boolean } }>>,
   /** The share of an area blow felt by those beside its target, and how often the passive one is felt (s). */
   salpica: 0.6,

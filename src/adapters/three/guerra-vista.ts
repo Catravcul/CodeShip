@@ -64,9 +64,9 @@ const IMPULSO_GUARDIAN = { cadaS: 1.1, color: 0x9fdcff } as const;
  * 14:51: «la escala por niveles es similar en humanos, de modo que los héroes de nivel 5 tienen el mismo tamaño»). At the
  * second, as a master; at the fifth, as a final boss.
  */
-const PERSONA_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 16, 18].map((m) => m / TALLA_UNIDAD.gente);
+const PERSONA_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 15.6, 17.2, 18.8].map((m) => m / TALLA_UNIDAD.gente);
 /** How much taller a Wendigo's freed form is than its man or woman, and what an insignia and a guardian grow with each level over the one they are born with. */
-const CRECE_TALLA = { libre: 1.25, bestia: 0.15 } as const;
+const CRECE_TALLA = { libre: 1.25, insignia: 0.13, guardian: 0.08 } as const;
 /** How many times its kind's own size (`TALLA_UNIDAD`) someone has at their level. */
 const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number => {
   const persona = PERSONA_TALLA[u.nivel]!;
@@ -74,7 +74,7 @@ const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number 
   if (c === 1) return persona;
   if (c === 2) return persona / PERSONA_TALLA[2]!;
   if (c === 5) return (persona * TALLA_UNIDAD.gente * (humano ? 1 : CRECE_TALLA.libre)) / (humano ? TALLA_UNIDAD.jefeHumano : TALLA_UNIDAD.jefe);
-  return 1 + (u.nivel - c) * CRECE_TALLA.bestia;
+  return 1 + (u.nivel - c) * (c === 4 ? CRECE_TALLA.guardian : CRECE_TALLA.insignia);
 };
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
 const pisa = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? 1.9 * PERSONA_TALLA[u.nivel]! : [0, 1.7, 2.9, 5.6, 7.2, 5.6][claseDe(u)]! * talla(u));
@@ -226,6 +226,7 @@ export class GuerraVista {
   private readonly impulsos: Tanda;
   private readonly charcos: Tanda;
   private readonly aros: Tanda;
+  private readonly halos: Tanda;
   private readonly sitios: Tanda;
   private readonly emblemas = new Map<number, THREE.Sprite>();
   private readonly texturas = new Map<string, THREE.Texture>();
@@ -292,6 +293,7 @@ export class GuerraVista {
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
+    this.halos = this.nueva(new Tanda(new THREE.RingGeometry(0.975, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.45 }), 160, true));
     this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     for (const c of this.mar ? [...this.mar.cortinas, ...(this.mar.colmillos ? [this.mar.colmillos] : [])] : []) {
@@ -722,7 +724,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -826,6 +828,11 @@ export class GuerraVista {
     if (u.abrigo && ahora < u.abrigo.hasta) this.ondas.pon(u.x, 0.6, u.z, this.t, r * 1.55, 1, undefined, _c.set(0xffe9a8));
     if (u.furia && ahora < u.furia.hasta) this.ondas.pon(u.x, 0.45, u.z, -this.t * 2, r * (1.4 + 0.15 * Math.sin(this.t * 8)), 1, undefined, _c.set(0xff5a46));
     if (ahora < (u.callada ?? 0)) this.ondas.pon(u.x, 0.75, u.z, 0, r * 1.1, 1, undefined, _c.set(0x8d8f96));
+    // How far its passive spells are felt: a thin ring that breathes.
+    for (const id of u.hechizos) {
+      const h = hechizo(id)!;
+      if (h.donde === "pasivo" && h.radioM) this.halos.pon(u.x, 0.22, u.z, 0, h.radioM * (0.97 + 0.03 * Math.sin(this.t * 2 + u.id)), 1, undefined, _c.set(h.color));
+    }
     // Lending a hand in a building, its arms up now and then.
     const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;

@@ -15,7 +15,7 @@ import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impac
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
-import { abriga, callada, embruja, furiaDe, hechizosDeHeroe, hechizosDeJefe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
+import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { deUnaVez, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { aguantePropio, curaCon, fuerzaCon, golpePropio, nivelRol, pasoCon, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
@@ -35,7 +35,7 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   readonly bando: number;
   /** The line of the army it joined as (`NIVELES`), whatever level it has grown to; the hero and a Wendigo arrive at level 1. */
   readonly clase: Nivel;
-  /** Its power: everyone grows (`HEROE.topes`). What it strikes with, how far and how much it withstands go by it. */
+  /** Its power: everyone grows up to the last of `HEROE.niveles`. What it strikes with, how far and how much it withstands go by it. */
   nivel: Nivel;
   /** A resident's (clase 1), which of its side's it is, from 1 on in the order they came. */
   readonly numero?: number;
@@ -723,7 +723,7 @@ export class Partida {
   puedeLanzar(b: BandoGuerra, id: number, cual: string, en?: Punto): Permiso<MotivoHechizo> {
     const u = this.porId.get(id)?.u;
     const h = hechizo(cual);
-    if (!u || !h || u.bando !== b.id || !u.hechizos.includes(cual) || b.fuera) return no("no");
+    if (!u || !h || u.bando !== b.id || h.donde === "pasivo" || !u.hechizos.includes(cual) || b.fuera) return no("no");
     if (!enCampo(u) || cambiando(u)) return no("descansa");
     if (callada(u, this.tiempo)) return no("calla");
     if (this.tiempo < u.conjura || this.tiempo < (u.listos[cual] ?? 0)) return no("enfria");
@@ -767,13 +767,14 @@ export class Partida {
    */
   private surte(bando: number, h: HechizoGuerra, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
     const ef = h.efecto;
-    if (ef.cura || ef.abriga) {
+    if (ef.cura || ef.abriga || ef.anima) {
       const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => o.bando === bando) : [];
       if (de && !suyos.includes(de)) suyos.push(de);
       for (const o of suyos) {
         const lleno = this.lleno(o);
         if (ef.cura) o.energia = Math.max(o.energia, Math.min(lleno, o.energia + lleno * ef.cura));
         abriga(o, ef, this.tiempo);
+        anima(o, ef, this.tiempo);
       }
     }
     if (!h.radioM || !(ef.fuerza || ef.frena || ef.calla)) return;
@@ -798,6 +799,7 @@ export class Partida {
     if (!u.hechizos.length || this.pasos % cada !== u.id % cada || !this.solo(u, b)) return;
     for (const id of u.hechizos) {
       const h = hechizo(id)!;
+      if (h.donde === "pasivo") continue;
       const ef = h.efecto;
       let en: Punto | undefined;
       if (h.donde === "lugar") {
@@ -1041,6 +1043,7 @@ export class Partida {
     }
     this.practica(u, b, dt);
     this.rodea(u);
+    this.pasivos(u, b);
     const quien = this.elige(u);
     this.conjuraSolo(u, b, quien);
     if (quien) this.pelea(u, b, quien, dt);
@@ -1213,6 +1216,16 @@ export class Partida {
     for (const o of this.cerca(u.x, u.z, a.radioM, (o) => o.bando !== u.bando)) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS);
   }
 
+  /** Its passive special spells: nobody casts them, they are felt round it all the time, each at its turn (`cadaS`). */
+  private pasivos(u: UnidadGuerra, b: BandoGuerra): void {
+    for (const id of u.hechizos) {
+      const h = hechizo(id)!;
+      if (h.donde !== "pasivo") continue;
+      const cada = Math.round(h.cadaS! / PARTIDA.pasoS);
+      if (this.pasos % cada === u.id % cada) this.surte(b.id, h, h.efecto.fuerza ? this.fuerzaDe(u, b) : 0, u.x, u.z, u);
+    }
+  }
+
   // ── The roles (data/roles.ts) ──────────────────────────────────────────────────────────────────────────────────────
   /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. The pilot goes along with its own; the others help others. */
   private ayuda(u: UnidadGuerra, rol: "medico" | "estratega" | "piloto"): number {
@@ -1269,10 +1282,10 @@ export class Partida {
     return ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => u?.bando === b.id);
   }
 
-  /** The spells it knows now: its role's, and its own after (the hero's, a Wendigo's: the last one is the last learnt). */
+  /** The spells it knows now: its role's, and its own after (the special ones: the last one is the last learnt). */
   private repasaHechizos(u: UnidadGuerra): void {
     const { santuario } = this.bandos[u.bando]!;
-    const propios = u.secundario ? hechizosDeJefe(santuario, u.jefe ?? 0, u.nivel) : u.heroe ? hechizosDeHeroe(santuario, u.nivel) : [];
+    const propios = especialesDe(santuario, u.heroe ? "heroe" : u.clase, u.jefe ?? 0, u.nivel);
     u.hechizos = [...new Set([...hechizosDeRol(santuario, u.profesion, nivelRol(u)), ...propios])];
   }
 
@@ -1364,10 +1377,10 @@ export class Partida {
     if (h) h.cola = [];
   }
 
-  /** Experience for someone, at its own pace: with a level more, it is whole again, and the heroes know one spell more. */
+  /** Experience for someone, at its own pace: with a level more, it is whole again, and those with special spells may know one more. */
   private experimenta(u: UnidadGuerra, h: Heroe, mas: number): void {
     h.experiencia += mas * h.ritmo;
-    const n = nivelHeroe(h.experiencia, h.tope);
+    const n = nivelHeroe(h.experiencia);
     if (n <= u.nivel) return;
     u.nivel = n;
     this.repasaHechizos(u);
@@ -1676,9 +1689,9 @@ export class Partida {
     const en = this.puerta(b, heroe ? "principal" : this.casa(b, n, profesion, jefe), i);
     const especie = n === 2 && !heroe ? especieDeMaestro(b.vencidos, this.siguiente) : undefined;
     // A Wendigo arrives as anyone does, at the first level, and grows (Berón 2026-12-30).
-    const secundario = n === 5 ? nuevoHeroe(santuarioGuerra(b.santuario)?.jefes?.[jefe ?? 0]?.modelo ?? "", HEROE.topes[5]) : undefined;
+    const secundario = n === 5 ? nuevoHeroe(santuarioGuerra(b.santuario)?.jefes?.[jefe ?? 0]?.modelo ?? "") : undefined;
     // The others, at the level of their line.
-    const miembro = heroe || secundario ? undefined : nuevoHeroe("", HEROE.topes[n], HEROE.ritmo, n);
+    const miembro = heroe || secundario ? undefined : nuevoHeroe("", HEROE.ritmo, n);
     const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, clase: n, nivel: secundario ? 1 : n, profesion, roles, rota, jornada: 0, ...(numero ? { numero } : {}), ...(especie ? { especie } : {}), ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: [], listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(secundario ? { secundario } : {}), ...(miembro ? { miembro } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     this.repasaHechizos(u);
     u.energia = this.lleno(u);

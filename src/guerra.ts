@@ -8,6 +8,7 @@ import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, manosDe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { especialesDe } from "@modules/macrocosmos/domain/hechizos";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
@@ -406,8 +407,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
           suben.set(k, { us: [...(suben.get(k)?.us ?? []), u], s });
           continue;
         }
+        const nuevo = hechizo(especialesDe(mio.santuario, u.heroe ? "heroe" : claseDe(u), u.jefe ?? 0, s.nivel).filter((id) => !especialesDe(mio.santuario, u.heroe ? "heroe" : claseDe(u), u.jefe ?? 0, (s.nivel - 1) as Nivel).includes(id))[0] ?? "");
         const libera = u.secundario && s.nivel === HEROE.secundario.libera ? `, y ya puede tomar su ${FORMA_LIBERADA.nombre.toLowerCase()}` : "";
-        hud.aviso(`${nombreDe(u)} sube al nivel ${s.nivel}${esHeroe(u) ? ` y aprende: ${hechizo(u.hechizos.at(-1) ?? "")?.nombre ?? ""}` : ""}${libera}`, "bien", s);
+        hud.aviso(`${nombreDe(u)} sube al nivel ${s.nivel}${nuevo ? ` y aprende: ${nuevo.nombre}` : ""}${libera}`, "bien", s);
       }
       else if (s.tipo === "ampliado") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!, mio.tierra)}`, "bien");

@@ -258,6 +258,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 15:34 — nivel 8 para todos y hechizos especiales
+
+> «mejor permite que todas las unidades puedan llegar a nivel8, lo que diferenciaría a un héroe o guardián o insignia o residente es
+> las habilidades que tiene, los residentes (humanos y maestros) tienen el rol, los insignia tienen el rol y un hechizo especial, los
+> guardianes tienen dos hechizos especiales, los wendigos 3 y los héroes 4 […] (pueden ser activos o pasivos)».
+
+- Sustituye a los topes 4, 5, 6 y 7 de las 14:51. *Lecturas nuestras:* la forma liberada cuenta como uno de los tres de los Wendigos; la esfera
+  del adepto es de su rol; en qué nivel se aprende cada uno. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §4.2 y §7.3.2.
+
 ## 2026-12-30 14:51 — todos los miembros del santuario suben de nivel
 
 > «la base del mundo abierto es que todos los miembros del santuario pueden subir de nivel, entonces en el rts todos los miembros

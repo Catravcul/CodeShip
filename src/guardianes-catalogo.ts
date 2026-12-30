@@ -17,6 +17,8 @@ import { LARGO_PROTECTOR } from "@modules/fauna/domain/protector";
 import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
+import { poderDe } from "@modules/poderes/data/poderes";
+import { NOMBRE_ELEMENTO } from "@modules/poderes/domain/poder";
 import { nombreEscenario } from "@modules/levels/data/escenarios";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
@@ -38,6 +40,7 @@ import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
 import { TALLA_UNIDAD, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { poderDeHuesos, poderDeKraken } from "./adapters/three/poderes-guardianes";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { BESTIAS, Wendigo, urlLiberado, type CuerpoWendigo } from "./adapters/three/wendigo";
@@ -129,10 +132,11 @@ const TALLA = 5;
 class Traida {
   readonly root = new THREE.Group();
   private readonly quita = new THREE.Group();
-  constructor(readonly k: number, cuerpo: THREE.Object3D) {
+  /** `cuerpo`, and what goes with it in the same frame (its power). */
+  constructor(readonly k: number, ...cuerpo: readonly THREE.Object3D[]) {
     this.root.scale.setScalar(k);
     this.quita.matrixAutoUpdate = false;
-    this.quita.add(cuerpo);
+    this.quita.add(...cuerpo);
     this.root.add(this.quita);
   }
   /** `m`: where it is in its scene now. */
@@ -148,9 +152,12 @@ const MODOS_VUELO = (descansa: string, datos: ModoCatalogo["datos"]): readonly M
 ];
 
 /** One of those that go round on the dragon's round (aerial-sanctuary/domain/dragon.ts): its clock kept to the round or to the rest. */
-function enSuRonda(modo: string, R: RondaDragon, v: { readonly root: THREE.Object3D; readonly eje: THREE.Object3D; update(t: number, descansa: boolean): void; readonly archivos?: readonly string[]; esperando?(): boolean }): Sujeto {
+function enSuRonda(id: Parameters<typeof poderDeHuesos>[0], modo: string, R: RondaDragon, v: { readonly root: THREE.Object3D; readonly eje: THREE.Object3D; update(t: number, descansa: boolean): void; readonly archivos?: readonly string[]; esperando?(): boolean }): Sujeto {
   const talla = Math.max(R.largo, R.envergadura);
-  const caja = new Traida(TALLA / talla, v.root);
+  const poder = poderDeHuesos(id, v.eje);
+  // (Where its body hangs from, so that both are in the same frame.)
+  (v.eje === v.root ? undefined : v.root)?.add(poder.root);
+  const caja = new Traida(TALLA / talla, ...(v.eje === v.root ? [v.root, poder.root] : [v.root]));
   // (The ice dragon takes 60 s down to its floe.)
   const llega = Math.max(R.transicionS, 60);
   let descansa = modo === "descanso";
@@ -160,7 +167,7 @@ function enSuRonda(modo: string, R: RondaDragon, v: { readonly root: THREE.Objec
   return {
     root: caja.root,
     vuela: true,
-    radio: TALLA * 0.42,
+    radio: TALLA * 0.55,
     centro: 0,
     archivos: v.archivos ?? NADA,
     get esperando() {
@@ -176,6 +183,7 @@ function enSuRonda(modo: string, R: RondaDragon, v: { readonly root: THREE.Objec
       // Its place and its way are left behind; its banks and bows stay.
       const { position: p, rotation: g } = v.eje;
       caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)));
+      poder.acompana(t, dt, descansa);
     },
   };
 }
@@ -183,7 +191,8 @@ function enSuRonda(modo: string, R: RondaDragon, v: { readonly root: THREE.Objec
 function kraken(modo: string): Sujeto {
   const R = rondaKraken();
   const k = new KrakenS2(R, 0);
-  const caja = new Traida(TALLA / TALLA_KRAKEN.total, k.root);
+  const poder = poderDeKraken(k);
+  const caja = new Traida(TALLA / TALLA_KRAKEN.total, k.root, poder.root);
   let acecha = modo === "descanso";
   let t = 0;
   let s = 0;
@@ -192,7 +201,7 @@ function kraken(modo: string): Sujeto {
   return {
     root: caja.root,
     vuela: true,
-    radio: TALLA * 0.42,
+    radio: TALLA * 0.55,
     centro: 0,
     archivos: NADA,
     esperando: false,
@@ -205,6 +214,7 @@ function kraken(modo: string): Sujeto {
       const f = enRonda(R, s - TALLA_KRAKEN.total / 2);
       m.makeBasis(x.set(-f.b.x, -f.b.y, -f.b.z), y.set(f.a.x, f.a.y, f.a.z), z.set(f.t.x, f.t.y, f.t.z)).setPosition(f.p.x, f.p.y, f.p.z);
       caja.desde(m);
+      poder.acompana(t, dt, acecha);
     },
   };
 }
@@ -213,13 +223,14 @@ function kraken(modo: string): Sujeto {
 function dragonOasis(modo: string): Sujeto {
   const { rondaS, descansoS, transicionS } = RONDA_DRAGON_OASIS;
   const d = new DragonOasis();
-  const caja = new Traida(TALLA / LARGO_DRAGON_OASIS.value, d.root);
+  const poder = poderDeHuesos("dragon-oasis", d.root);
+  const caja = new Traida(TALLA / LARGO_DRAGON_OASIS.value, d.root, poder.root);
   let descansa = modo === "descanso";
   let t = 0;
   const m = new THREE.Matrix4();
   const giro = new THREE.Matrix4();
   return {
-    root: caja.root, vuela: true, radio: TALLA * 0.42, centro: 0, archivos: [MODELO_DRAGON_OASIS],
+    root: caja.root, vuela: true, radio: TALLA * 0.55, centro: 0, archivos: [MODELO_DRAGON_OASIS],
     get esperando() {
       return !d.montado;
     },
@@ -233,6 +244,7 @@ function dragonOasis(modo: string): Sujeto {
       // From the middle of its length, which is behind the joint its root stands on.
       const { position: p, rotation: g } = d.root;
       caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)).multiply(giro.makeTranslation(0, 0, (TALLA_DRAGON_OASIS.delante - TALLA_DRAGON_OASIS.detras) / 2)));
+      poder.acompana(t, dt, descansa);
     },
   };
 }
@@ -256,7 +268,7 @@ const GUARDIANES: readonly GuardianDef[] = [
     crea: (modo) => {
       const R = rondaDragonSabMap();
       const d = new DragonSabana(R);
-      return enSuRonda(modo, R, { root: d.root, eje: d.root, update: (t) => d.update(t), archivos: [MODELO_DRAGON_SABANA], esperando: () => !d.montado });
+      return enSuRonda("dragon-sabana", modo, R, { root: d.root, eje: d.root, update: (t) => d.update(t), archivos: [MODELO_DRAGON_SABANA], esperando: () => !d.montado });
     },
   },
   {
@@ -265,7 +277,7 @@ const GUARDIANES: readonly GuardianDef[] = [
     crea: (modo) => {
       const R = rondaDragonPolo();
       const d = new DragonHieloVista(R);
-      return enSuRonda(modo, R, { root: d.root, eje: d.vista.root, update(t, descansa) {
+      return enSuRonda("dragon-hielo", modo, R, { root: d.root, eje: d.vista.root, update(t, descansa) {
         // Its floe waits for it on the sea, far below its round.
         d.tempano.visible = descansa;
         d.update(t);
@@ -283,7 +295,7 @@ const GUARDIANES: readonly GuardianDef[] = [
     crea: (modo) => {
       const R = rondaIchthyotitan();
       const v = new IchthyotitanVista(R);
-      return enSuRonda(modo, R, { root: v.root, eje: v.root, update: (t) => v.update(t) });
+      return enSuRonda("ichthyotitan", modo, R, { root: v.root, eje: v.root, update: (t) => v.update(t) });
     },
   },
   {
@@ -291,7 +303,7 @@ const GUARDIANES: readonly GuardianDef[] = [
     que: "Su cuerpo es una nube con rayos por dentro: vuela alrededor de los molinos", descansa: "Planea dormido en lo alto, como la fragata.",
     crea: (modo) => {
       const R = rondaDragon(buildLayout(1.5, "nubes"), buildMolinos("reino", 1.5));
-      return enSuRonda(modo, R, volador(R, new DragonVista(R)));
+      return enSuRonda("dragon", modo, R, volador(R, new DragonVista(R)));
     },
   },
   {
@@ -299,7 +311,7 @@ const GUARDIANES: readonly GuardianDef[] = [
     que: "El mayor animal que ha volado, un pterosaurio: ronda las columnas de los molinos", descansa: "Planea dormido, con las alas abiertas.",
     crea: (modo) => {
       const R = rondaQuetzal(buildMolinos("isla", 1.5, columnasIsla(1.5)));
-      return enSuRonda(modo, R, volador(R, new DragonVista(R, { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL })));
+      return enSuRonda("quetzalcoatlus", modo, R, volador(R, new DragonVista(R, { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL })));
     },
   },
   {
@@ -309,13 +321,20 @@ const GUARDIANES: readonly GuardianDef[] = [
   },
 ];
 
+/** What its power is made of, in a line. */
+function poderEnPalabras(id: string): string {
+  const p = poderDe(id)!;
+  const emite = [p.rayos && "rayos", p.ondas && "ondas de energía"].filter(Boolean).join(" y ");
+  return `aura, ${emite} y fantasmas de su zona: ${[...new Set(p.fantasmas)].map((f) => NOMBRE_ELEMENTO[f]).join(", ")}`;
+}
+
 const guardian = (g: GuardianDef): EntradaCatalogo => ({
   id: g.id,
   parte: "guardianes",
   nombre: g.nombre,
   clase: "Guardián",
   escenario: g.escenario,
-  modos: MODOS_VUELO(g.descansa, [["Largo", metros(g.largo)]]).map((m) => (m.id === "ronda" ? { ...m, que: `${g.que}.` } : m)),
+  modos: MODOS_VUELO(g.descansa, [["Largo", metros(g.largo)], ["Su poder", poderEnPalabras(g.id)]]).map((m) => (m.id === "ronda" ? { ...m, que: `${g.que}.` } : m)),
   mini: { imagen: g.id },
   crea: g.crea,
 });
@@ -347,6 +366,7 @@ function catastrofe(s: CatastrofeDef): EntradaCatalogo {
         ["Fuerza de cada golpe", `${veces(FORMA[f].fuerza * DEFENSA_CATASTROFE.fuerza)} la de su nivel`],
         ["Energía", `${veces(DEFENSA_CATASTROFE.energia)} la de su nivel: la defensa más poderosa de su santuario`],
         ["Alcance del golpe", `${FORMA[f].radioM} m alrededor de ${FORMA[f].centro === "blanco" ? "a quien golpea" : "sí misma"}`],
+        ...(f === "gigante" ? [["Su poder", poderEnPalabras(`catastrofe-${s.escenario}`)] as const] : []),
         ["Paso", `${veces(FORMA[f].paso)}, sin salir de su base principal`],
       ],
     })),

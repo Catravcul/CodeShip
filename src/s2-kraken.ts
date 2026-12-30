@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { ARMADURA_KRAKEN, BRAZOS_KRAKEN, CORAZONES_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, krakenEnRonda, miradaKraken, placasArmadura, type Elipsoide, type KrakenEnNave, type P3, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { KRAKEN } from "@modules/fauna/data/morfologia/santuario2-protector";
+import { repartir } from "./adapters/three/poder-guardian";
 import { CaraExpresiva } from "./adapters/three/cara-expresiva";
 
 /**
@@ -458,6 +459,15 @@ export class KrakenS2 {
     this.ventosas.count = n;
     this.ventosas.instanceMatrix.needsUpdate = true;
     if (this.placas) this.placas.instanceMatrix.needsUpdate = true;
+  }
+
+  /** The line of its body, from its mantle's tip to its arms', for its power (adapters/three/poder-guardian.ts). */
+  espina(out: THREE.Vector3[]): boolean {
+    const { manto: M, cabeza, corona, brazos } = this.K;
+    const punta = (k: number): THREE.Vector3 => v3(M.c, new THREE.Vector3()).addScaledVector(v3(M.ejes[1], this.w), k * M.semi[1]);
+    const brazo = (f: number): THREE.Vector3 => brazos.reduce((s, J) => s.add(v3(J[Math.round(f * (J.length - 1))]!, this.w)), new THREE.Vector3()).divideScalar(brazos.length);
+    repartir([punta(1), punta(0), v3(cabeza.c, new THREE.Vector3()), v3(corona, new THREE.Vector3()), brazo(0.25), brazo(0.5), brazo(0.75), brazo(1)], out);
+    return true;
   }
 
   /** Its head's middle now (the live checks), in the world. */

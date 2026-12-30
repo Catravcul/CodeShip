@@ -69,6 +69,8 @@ Además del golpe de todas (`extravio` en `data/catastrofe.ts`; los números son
 vuelta entera sobre sí cada 8 s y solo 2 de ellos acierta con el rumbo, y cada segundo andando le cuesta el 2 % de su energía.
 Quien se queda quieto no se cansa. Funciona ya en las reglas; se jugará cuando la Amazonía entre en las guerras.
 
+De gigante lleva también los fantasmas de su zona: [poder-guardianes.md](poder-guardianes.md).
+
 ## Las dos formas (los números son nuestros: `data/catastrofe.ts`)
 
 | | Gigante | Catástrofe |

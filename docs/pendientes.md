@@ -85,6 +85,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS28. Guerras: los comandantes colosales ya están al empezar, no se construyen y perderlos acaba la partida; admite más de uno por santuario (Berón 2026-12-28 04:53, [macrocosmos.md](design/macrocosmos.md) §5.0).
 - [x] LS23. Guerras: solo una de cada insignia y uno de cada Wendigo por bando (Berón 2026-12-27 22:44, [macrocosmos.md](design/macrocosmos.md) §4).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
+- [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).

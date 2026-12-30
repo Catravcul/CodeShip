@@ -1,19 +1,18 @@
-import { conNombre, DOMENICA, jugadoraPropia } from "@modules/personajes/application/jugadora";
+import { conNombre, jugadoraPropia } from "@modules/personajes/application/jugadora";
 
 const ATRIBUTOS = ["aria-label", "title", "alt", "placeholder"];
 
 function nombra(n: Node): void {
   if (n instanceof Text) {
-    if (n.data.includes(DOMENICA)) {
-      const t = conNombre(n.data);
-      if (t !== n.data) n.data = t;
-    }
+    const t = conNombre(n.data);
+    if (t !== n.data) n.data = t;
     return;
   }
   if (!(n instanceof Element)) return;
   for (const a of ATRIBUTOS) {
     const v = n.getAttribute(a);
-    if (v?.includes(DOMENICA) && conNombre(v) !== v) n.setAttribute(a, conNombre(v));
+    const t = v && conNombre(v);
+    if (t && t !== v) n.setAttribute(a, t);
   }
 }
 
@@ -26,7 +25,7 @@ function nombraTodo(raiz: Node): void {
 let puesto = false;
 /**
  * THE TEXTS NAME WHOM IS PLAYED (docs/design/creador-personajes.md §3): the missions, lessons and notices are written
- * with Doménica's name; with a character of the player's own, whatever reaches the page says theirs. In one place, as a
+ * with Doménica's name; with a character of the player's own, whatever reaches the page says theirs, and nothing speaks to them in the feminine. In one place, as a
  * game starts (boot.ts), so that no text has to remember it. What is drawn on a canvas (signs, labels) calls
  * `conNombre` itself.
  */

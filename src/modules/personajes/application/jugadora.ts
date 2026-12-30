@@ -1,3 +1,4 @@
+import { FRASES_NEUTRAS } from "../data/frases-neutras";
 import type { PersonajeGuardado } from "../domain/guardados";
 
 /**
@@ -15,11 +16,17 @@ export function fijarJugadora(p: PersonajeGuardado | undefined): void {
 export const jugadoraPropia = (): PersonajeGuardado | undefined => propia;
 export const nombreJugadora = (): string => propia?.nombre ?? DOMENICA;
 
+const NEUTRA = new Map(FRASES_NEUTRAS);
+const DE_ELLA = new RegExp(FRASES_NEUTRAS.map(([f]) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+
 /**
- * A text of the game with the name of whom is played (docs/design/creador-personajes.md §3): the missions and lessons are
- * written with Doménica's. A name that already holds hers is left alone, so that naming twice changes nothing.
+ * A text of the game as it is said to whom is played (docs/design/creador-personajes.md §3): the missions and lessons are
+ * written for Doménica; for the player's own character, with that name and with no phrase in the feminine
+ * (data/frases-neutras.ts). A name that already holds hers is left alone, so that naming twice changes nothing.
  */
 export function conNombre(texto: string): string {
-  const n = propia?.nombre;
-  return !n || n.includes(DOMENICA) ? texto : texto.replaceAll(DOMENICA, () => n);
+  if (!propia) return texto;
+  const n = propia.nombre;
+  const neutro = texto.replace(DE_ELLA, (f) => NEUTRA.get(f) ?? f);
+  return n.includes(DOMENICA) ? neutro : neutro.replaceAll(DOMENICA, () => n);
 }

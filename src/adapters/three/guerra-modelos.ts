@@ -431,6 +431,8 @@ export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGent
 
 /** An abomination in each pose (tools/blender/abominaciones.py), one unit from its feet to the top of what grows on it: its height is its scale. */
 export const abominacionCampo = (id: string): Promise<EnPoses<PoseGente>> => enPoses(id, 1, POSES_GENTE);
+/** How tall one stands on the field: a little over a freed final boss, so one knows it from afar. */
+export const ABOMINACION_ALTO = TALLA_UNIDAD.jefe * 1.15;
 
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */

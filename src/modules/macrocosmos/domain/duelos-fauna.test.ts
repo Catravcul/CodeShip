@@ -29,21 +29,23 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
     const p = guerra();
     const b = p.bandos[0]!;
     const us = guerreros(p);
-    const leon = adulto(p, "leon");
-    junto(p, us, leon);
+    const gacela = adulto(p, "gacela-thomson");
+    junto(p, us, gacela);
     p.sucesos = [];
-    p.mandar(b, us.map((u) => u.id), { id: leon.id });
+    p.mandar(b, us.map((u) => u.id), { id: gacela.id });
     for (let i = 0; i < 300 && !b.vencidos.length; i++) p.avanza(0.1);
-    expect(b.vencidos).toEqual(["leon"]);
+    expect(b.vencidos).toEqual(["gacela-thomson"]);
     expect(us.some((u) => u.energia < nivel(1).energia)).toBe(true);
     const v = p.sucesos.filter((s) => s.tipo === "vencido");
     expect(v).toHaveLength(1);
-    expect(v[0]).toMatchObject({ bando: 0, especie: "leon", primera: true });
+    expect(v[0]).toMatchObject({ bando: 0, especie: "gacela-thomson", primera: true });
     // Play is no alarm.
     expect(p.sucesos.some((s) => s.tipo === "ataque")).toBe(false);
     const caido = p.fauna.animales.find((a) => a.duelo?.descansa)!;
     expect(p.duelos.puede(caido)).toBe(false);
-    p.avanza(DUELO_FAUNA.descansaS + 1);
+    // Its own still answer; once they are left in peace, it rests and gets up.
+    for (const u of us) Object.assign(u, { x: b.x, z: b.z, orden: { tipo: "quieto" } });
+    p.avanza(DUELO_FAUNA.olvidaS + DUELO_FAUNA.descansaS + 2);
     expect(p.duelos.puede(caido)).toBe(true);
     expect(p.duelos.energia(caido)).toBe(energiaAnimal(caido.largoM));
     expect(p.bandos[1]!.vencidos).toEqual([]);
@@ -107,7 +109,7 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
       const a = adulto(p, e);
       junto(p, us, a);
       for (let i = 0; i < 900 && !b.vencidos.length; i++) {
-        for (const u of us) u.energia = 100;
+        for (const u of us) u.energia = 9999; // (an abomination's blow is too much for them)
         if (i % 20 === 0) p.mandar(b, us.map((u) => u.id), { id: a.id });
         p.avanza(0.1);
       }

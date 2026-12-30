@@ -513,19 +513,18 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   **En el mapa redondo, cada hábitat lleva una señal** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
   dificultad, ahora mismo imagino que todos son nivel 1»): verde, amarillo, naranja, rojo y morado, del 1 al 5
-  (`nivel` de cada grupo en `santuarios-guerra.ts`, 1 si no se dice; el del hábitat es el de su grupo más difícil,
-  `FaunaCampo.nivel`). *Decisión nuestra*: se ven desde el principio, también a oscuras, para saber adónde ir a
-  buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Hoy todos son de nivel 1. Bajo
+  (`nivelGrupo`, §7.8). *Decisión nuestra*: se ven desde el principio, también a oscuras, para saber adónde ir a
+  buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Bajo
   cada animal va su sombra, y la nieve de la guarida y el hielo del respiradero son algo azulados, para que el oso
   blanco se distinga.
 
   **Los que cazan y los que van en manada se distinguen** (Berón 2026-12-27: «tener en cuenta los que atacan/están en
-  pack»), con el mismo color del nivel: un **triángulo** donde hay quien caza y un **rombo** donde van en manada; lo
-  demás (una madre con sus crías, uno suelto que pasta), un punto. En el campo, la misma señal flota sobre cada grupo
-  que se ve (`senales` de `guerra-vista.ts`). *Caza* (real) quien desgarra a su presa según la tabla de alimentación
+  pack»), con el mismo color del nivel: un **triángulo** si el grupo caza y un **rombo** si va en manada; lo
+  demás (una madre con sus crías, uno suelto que pasta), un punto. **Una señal por grupo y solo en el mapa redondo** (Berón
+  2026-12-30, §7.8): sobre los animales, en el campo, no hay ninguna. Las que se pisan se separan (`src/ui/signos-mapa.ts`). *Caza* (real) quien desgarra a su presa según la tabla de alimentación
   (`ALIMENTACION`, «desgarrar-presa»: león, guepardo, oso polar, zorro ártico, leopardo de las nieves; `caza` del
   grupo, lo mira la prueba). *Va en manada* (decisión nuestra) el grupo de 3 adultos o más (`MANADA_DESDE`,
-  `claseFauna`). El hábitat lleva la señal de su peor vecino: quien caza antes que la manada (`FaunaCampo.clase`).
+  `claseFauna`).
   Los animales siguen sin atacar por su cuenta; solo responden a un duelo (§7.2).
 
   Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente), salvo que se les rete (§7.2).
@@ -540,13 +539,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > «Los maestros nivel 2 son el resultado de generar una simbiosis con los animales del santuario, por ende para
 > desbloquearlos sería necesario enfrentar a los animales del santuario».
 
-- Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: solo responde
-  el retado, donde está; a cero de energía se tumba, descansa 60 s y vuelve entero con los suyos. Las crías no juegan.
+- Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: responde
+  **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
+  y, cuando su grupo queda en paz, descansa 60 s y se levanta entero. Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
 - Su energía va por su talla real (de 49 el zorro ártico a 240 el elefante) y su golpe es la décima parte: un león vale
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
-- El rival manda a tres de los suyos a los animales de su tierra, del más pequeño al más grande (`RIVAL.caza`).
+- El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
+  nunca donde hay quimera o abominación. Su héroe, solo a los grupos con menos energía que él.
 
 ### 7.3 El héroe de cada bando (Berón 2026-12-27)
 
@@ -702,15 +703,24 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 > «vamos a agregar quimeras que serían criaturas de nivel3, se colocarían por el mapa junto a los animales de cada hábitat,
 > la quimera es una mezcla de los animales del santuario, se colocaría una en cada pack/rebaño/manada de animales».
 
-- **Dónde**: una en cada grupo de dos o más animales (`llevaQuimera`); quien vive solo (el guepardo, el leopardo) no lleva.
-  Está en el borde de su manada y va con ella, también de viaje. Un animal y su quimera comparten hábitat, no nivel.
-- **Nivel 3**: la energía de una insignia (600) y el golpe de los animales, la décima parte. Dos insignias pueden con ella (una sola se queda cerca);
-  cuatro recién llegados, no; diez, sí. Vencida, descansa 60 s, y su especie cuenta como una más (`vencidos`). El héroe gana
-  con ella la experiencia de su energía.
-- **No ataca por su cuenta** (*lectura nuestra*, como los demás animales, §7.1): responde a quien la reta. Quien reta a su
-  manada no acaba delante de ella: solo se la enfrenta si se la toca.
-- **Cómo se distingue**: una estrella de cuatro puntas naranja, el color del nivel 3, flota sobre ella; en el mapa redondo, un
-  aro naranja rodea la señal del hábitat, que sigue diciendo el nivel de sus animales.
+> Berón 2026-12-30: «deben atacar también juntos, el marcado de dificultad se coloca en base al grupo y no a cada individuo y
+> solo se ve en el mapa, deben haber los grupos que solo tienen animales, los que tienen también quimeras y el último grupo que
+> sería de alta dificultad tendría a una abominación […] son de nivel 5».
+
+- **Tres clases de grupo** (`con` de cada grupo en `santuarios-guerra.ts`; cuáles, *decisión nuestra*). Ya no va una quimera en
+  cada manada. La dificultad es la del grupo entero (`nivelGrupo`, `data/grupos-fauna.ts`), y su color, el del mapa redondo:
+
+  | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
+  | --- | --- | --- |
+  | Solo animales | 1 verde; 2 amarillo desde 350 de energía entre todos | 3 recién llegados; de 5 a 8 |
+  | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | 12 recién llegados o 2 insignias; 18 o 3 |
+  | Con abominación, uno por tierra | 5 morado | 2 jefes finales u 8 insignias |
+
+- **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
+  a la vez. **Sin retarlos no atacan** (*lectura nuestra*, §7.1). Quien los reta acaba con los animales antes que con quien va con ellos.
+- **La quimera**, de nivel 3: la energía de una insignia (600). **La abominación**, de nivel 5: la de un jefe final (3000). El golpe,
+  como el de los animales, la décima parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
+  viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
 - **Quiénes son** (`data/quimeras.ts`; *propuesta nuestra*, Berón no ha dado láminas de quimeras):
 
   | Santuario | Mezcla |

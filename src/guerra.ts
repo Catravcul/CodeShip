@@ -9,7 +9,9 @@ import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, manosDe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { Rival } from "@modules/macrocosmos/domain/rival";
+import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
+import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { CAMARA_FUGA, GuerraVista } from "./adapters/three/guerra-vista";
@@ -33,7 +35,14 @@ export interface BandoSala {
 }
 
 /** A species by its name (the morphology library's). */
-const especie = (id: string): string => quimera(id)?.nombre ?? figuraDeEspecie(id)?.nombre ?? id;
+const especie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? figuraDeEspecie(id)?.nombre ?? id;
+
+/** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
+function conQuien(a: Animal): string {
+  const grandes = a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => especie(o.especie));
+  const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
+  return [a.grande ? `, con ${n} de los suyos` : n > 1 ? `, en un grupo de ${n}` : "", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
+}
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
 const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: CAMARA_FUGA, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
@@ -260,7 +269,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       return vista.senala(animal.x, animal.z, true);
     }
     if (animal && !hud.hoja)
-      return hud.aviso(`${especie(animal.especie)}${animal.cria ? ", cría: no juega" : animal.duelo?.descansa ? ": descansa del duelo" : `${animal.quimera ? ", de nivel 3" : ""}: ${Math.ceil(partida.duelos.energia(animal))} de energía. Elige a tu gente y tócalo para retarlo a un duelo amistoso`}`);
+      return hud.aviso(`${especie(animal.especie)}${animal.cria ? ", cría: no juega" : animal.duelo?.descansa ? ": descansa del duelo" : `${conQuien(animal)}. Elige a tu gente y tócalo para retarlo a un duelo amistoso: su grupo responde junto`}`);
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);

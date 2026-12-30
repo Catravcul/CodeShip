@@ -21,6 +21,7 @@ import { poderDe } from "@modules/poderes/data/poderes";
 import { COLOSAL, PLENA, cambiaTalla, energiaVisible } from "@modules/poderes/domain/talla";
 import { NOMBRE_ELEMENTO } from "@modules/poderes/domain/poder";
 import { nombreEscenario } from "@modules/levels/data/escenarios";
+import { ABOMINACION } from "@modules/macrocosmos/data/grupos-fauna";
 import { ABOMINACIONES, type Abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
@@ -658,7 +659,7 @@ function abominacion(a: Abominacion): EntradaCatalogo {
         id: "campo",
         nombre: "En el campo",
         que: `${a.que} Mezcla de la fauna y la flora de su tierra, con forma humanoide.`,
-        datos: [["Nivel", "5"], ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
+        datos: [["Nivel", String(ABOMINACION.nivel)], ["Energía", String(ABOMINACION.energia)], ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
       },
     ],
     mini: { imagen: a.id },

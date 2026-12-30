@@ -48,6 +48,10 @@ export function siguienteNivel(experiencia: number, tope: Nivel = TOPE): { reado
 export const experienciaDuelo = (energia: number, veces: number): number =>
   Math.round((HEROE.duelo.base + energia * HEROE.duelo.porEnergia) * (veces ? HEROE.duelo.repetido : 1));
 
+/** What of that experience one may take at once: up to its next level and no further, however great whoever it beat (an abomination). */
+export const deUnaVez = (experiencia: number, mas: number): number =>
+  Math.min(mas, ((HEROE.niveles as readonly number[])[nivelHeroe(experiencia) + 1] ?? Infinity) - 1 - experiencia);
+
 export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado";
 /** Whether it may do that training now in a finished building of that kind. */
 export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoFormacion } {

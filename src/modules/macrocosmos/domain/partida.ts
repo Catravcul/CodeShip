@@ -12,7 +12,7 @@ import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, hechizosDeJefe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
+import { deUnaVez, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -1269,7 +1269,7 @@ export class Partida {
       if (!h) continue;
       const veces = h.duelos.get(a.especie) ?? 0;
       h.duelos.set(a.especie, veces + 1);
-      this.experimenta(v, h, experienciaDuelo(energiaLlena(a), veces));
+      this.experimenta(v, h, deUnaVez(h.experiencia, experienciaDuelo(energiaLlena(a), veces)));
     }
     const primera = !b.vencidos.includes(a.especie);
     if (primera) b.vencidos.push(a.especie);

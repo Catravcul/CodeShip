@@ -1,9 +1,10 @@
 import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
+import { ABOMINACION } from "../data/grupos-fauna";
 import { QUIMERA } from "../data/quimeras";
-import type { Animal, FaunaCampo } from "./fauna-campo";
+import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 
-/** An animal's energy when whole: by its size, or a chimera's, by its level. */
-export const energiaLlena = (a: Animal): number => (a.quimera ? QUIMERA.energia : energiaAnimal(a.largoM));
+/** An animal's energy when whole: by its size, or a chimera's or an abomination's, by its level. */
+export const energiaLlena = (a: Animal): number => (a.grande === "abominacion" ? ABOMINACION.energia : a.grande ? QUIMERA.energia : energiaAnimal(a.largoM));
 
 /** What a duel needs to know of the match and to tell it (partida.ts). */
 export interface AnfitrionDuelos {
@@ -15,8 +16,9 @@ export interface AnfitrionDuelos {
 }
 
 /**
- * The friendly duels with the animals of the field (data/duelos-fauna.ts): an adult someone challenges answers them where
- * it stands, gives up at zero, lies down to rest and gets up whole. The others of its group go on with theirs.
+ * The friendly duels with the animals of the field (data/duelos-fauna.ts): when someone challenges an adult, its whole
+ * group answers them together, whoever goes with it too (Berón 2026-12-30: «deben atacar también juntos»). Each one gives
+ * up at zero, lies down to rest and, once its group is at peace, gets up whole. The young stay out of it.
  */
 export class DuelosFauna {
   constructor(
@@ -33,20 +35,35 @@ export class DuelosFauna {
     return a.duelo?.energia ?? energiaLlena(a);
   }
 
-  /** The one to go for when that one cannot be: the nearest of its group that can. Never the group's chimera, far harder: only whoever is sent to it faces it. */
+  /** The one to go for when that one cannot be: the nearest of its group that can; its chimera or its abomination, the last. */
   siguiente(a: Animal): Animal | undefined {
     if (this.puede(a)) return a;
     const d = (o: Animal) => Math.hypot(o.x - a.x, o.z - a.z);
-    return this.fauna.animales.filter((o) => o.manada === a.manada && !o.quimera && !a.quimera && this.puede(o)).sort((x, y) => d(x) - d(y))[0];
+    return a.manada.grupo.filter((o) => this.puede(o)).sort((x, y) => Number(!!x.grande) - Number(!!y.grande) || d(x) - d(y))[0];
+  }
+
+  /** The energy of a whole group, as it is now: what someone who challenges one of it has before them. */
+  energiaGrupo(m: Manada): number {
+    return m.grupo.reduce((n, a) => n + (this.puede(a) ? this.energia(a) : 0), 0);
+  }
+
+  /** Whether any of a group is still up and in a duel. */
+  private enDuelo(m: Manada): boolean {
+    return m.grupo.some((a) => a.duelo && !a.duelo.descansa);
   }
 
   /** Someone's spell on it. Those who challenged it, when it gives up; else none. */
   siente(a: Animal, quien: number, fuerza: number): readonly number[] | undefined {
     if (!this.puede(a)) return undefined;
-    const d = (a.duelo ??= { energia: energiaLlena(a), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: this.p.tiempo + DUELO_FAUNA.golpeS / 2, desde: { x: a.x, z: a.z } });
+    a.manada.rivales.add(quien);
+    for (const o of a.manada.grupo) {
+      if (!this.puede(o)) continue;
+      // Not all at once: each one's first blow in its own moment.
+      o.duelo ??= { energia: energiaLlena(o), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: this.p.tiempo + DUELO_FAUNA.golpeS * (0.5 + (-o.id % 5) / 10) };
+      o.duelo.calma = 0;
+    }
+    const d = a.duelo!;
     d.energia = Math.max(0, d.energia - Math.max(0, fuerza));
-    d.calma = 0;
-    d.reta ??= quien;
     d.rivales.add(quien);
     if (d.energia > 0) return undefined;
     d.descansa = DUELO_FAUNA.descansaS;
@@ -56,22 +73,34 @@ export class DuelosFauna {
   }
 
   avanza(dt: number): void {
-    for (const a of this.fauna.animales) if (a.duelo) this.paso(a, a.duelo, dt);
+    for (const m of this.fauna.manadas) {
+      const siguen = this.enDuelo(m);
+      // At peace, whoever challenged them is forgotten, even while one of them still lies resting.
+      if (!siguen) m.rivales.clear();
+      for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen);
+    }
   }
 
-  private paso(a: Animal, d: NonNullable<Animal["duelo"]>, dt: number): void {
+  private paso(a: Animal, d: NonNullable<Animal["duelo"]>, dt: number, siguen: boolean): void {
     if (d.descansa > 0) {
-      if ((d.descansa -= dt) <= 0) a.duelo = undefined;
+      // While its own are still at it, it does not get up.
+      if (!siguen && (d.descansa -= dt) <= 0) a.duelo = undefined;
       return;
     }
     if ((d.calma += dt) > DUELO_FAUNA.olvidaS) return void (a.duelo = undefined);
     a.andando = false;
-    // Whoever it answered gave up or left: another of those who challenged it, if there is one near.
+    // Whoever it answered gave up or left: the nearest of those who challenged its group, if there is one near.
+    // (From the group, not from each one's place: those of its far side come too.)
+    const m = a.manada;
+    const lejosDelGrupo = (x: number, z: number) => Math.max(0, Math.hypot(x - m.x, z - m.z) - m.anchoM);
     const cerca = (id: number) => {
       const q = this.p.donde(id);
-      return q && Math.hypot(q.x - d.desde.x, q.z - d.desde.z) < DUELO_FAUNA.sueltaM * 1.5 ? q : undefined;
+      return q && lejosDelGrupo(q.x, q.z) < DUELO_FAUNA.sueltaM * 1.5 ? q : undefined;
     };
-    if (d.reta === undefined || !cerca(d.reta)) d.reta = [...d.rivales].find(cerca);
+    if (d.reta === undefined || !cerca(d.reta)) {
+      const lejosDe = (id: number) => Math.hypot(cerca(id)!.x - a.x, cerca(id)!.z - a.z);
+      d.reta = [...m.rivales].filter(cerca).sort((x, y) => lejosDe(x) - lejosDe(y))[0];
+    }
     const q = d.reta === undefined ? undefined : cerca(d.reta);
     if (!q) return;
     const dx = q.x - a.x;
@@ -81,7 +110,7 @@ export class DuelosFauna {
     if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2) {
       const s = Math.min(lejos, DUELO_FAUNA.correMs * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
-      if (Math.hypot(x - d.desde.x, z - d.desde.z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(a.manada, x, z)) Object.assign(a, { x, z, andando: true });
+      if (lejosDelGrupo(x, z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(m, x, z)) Object.assign(a, { x, z, andando: true });
     } else if (this.p.tiempo >= d.proximo) {
       d.proximo = this.p.tiempo + DUELO_FAUNA.golpeS;
       this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe, a);

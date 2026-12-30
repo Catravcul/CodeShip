@@ -86,6 +86,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-oficios button, .gu-fila button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-oficios button[aria-pressed="true"], .gu-insignias button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
+.gu-fila .gu-despide { border-color: #ff9a8888; color: #ffb3a5; }
 .gu-fila .gu-forma.espera { opacity: 0.6; }
 /* The spells of the one chosen: up to four across, each with its sign over its name; what it still cools, on its corner. */
 .gu-hoja.barra .gu-hechizos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; overflow: visible; }

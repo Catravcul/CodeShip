@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { edificio, type Nivel } from "../data/ejercito";
+import { edificio, nivel, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE, MAPA } from "../data/mapa";
 import { ANILLOS, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
@@ -860,6 +860,40 @@ describe("una partida de la guerra amistosa", () => {
     p.mandar(b, [a!.id], { x: b.x, z: b.z + 24 });
     p.avanza(3);
     expect(a!.z).toBeGreaterThan(b.z - 46 + 14);
+  });
+  it("el ejército mandado a casa vuelve a su base y allí se queda, vivo y con su nivel (Berón 2026-12-30: «parece que han desaparecido»)", () => {
+    const p = dos([false, false], true);
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    b.investigadas.push(nivel(5).investigacion!);
+    expect(p.reclutar(b, 5, "guerrero", 0)).toEqual({ ok: true });
+    p.avanza(PARTIDA.reclutaS[5]! + 1);
+    const us = suya(p);
+    const wendigo = us.find((u) => u.secundario)!;
+    wendigo.nivel = 3;
+    wendigo.secundario!.experiencia = 220;
+    const antes = { ids: us.map((u) => u.id), gente: p.gente(b) };
+    // Out on the field, a good way from the base, towards its middle.
+    p.mandar(b, antes.ids, { x: b.x * 0.45, z: b.z * 0.45 });
+    p.avanza(40);
+    const lejos = (u: UnidadGuerra) => Math.hypot(u.x - b.x, u.z - b.z);
+    for (const u of us) expect(lejos(u), u.profesion).toBeGreaterThan(PARTIDA.casaM);
+    p.aCasa(b, antes.ids);
+    p.avanza(90);
+    expect(suya(p).map((u) => u.id)).toEqual(antes.ids);
+    expect(p.gente(b)).toEqual(antes.gente);
+    for (const u of us) {
+      expect(lejos(u), u.profesion).toBeLessThan(PARTIDA.casaM);
+      expect([u.orden.tipo, u.descansa]).toEqual(["quieto", 0]);
+      // In front of the building, as the camera sees it: behind it they would seem gone.
+      expect(u.z, u.profesion).toBeGreaterThan(b.z);
+    }
+    expect([wendigo.nivel, wendigo.secundario!.experiencia]).toEqual([3, 220]);
+    // And there they are, to be sent out again.
+    p.mandar(b, [wendigo.id], { x: b.x * 0.45, z: b.z * 0.45 });
+    p.avanza(40);
+    expect(lejos(wendigo)).toBeGreaterThan(PARTIDA.casaM);
   });
   it("sin edificio principal un bando queda fuera, gana el último, y lo absorbido se reconstruye (el principal, primero)", () => {
     const p = dos();

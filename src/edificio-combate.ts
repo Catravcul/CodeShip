@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { personFigure, type CubeFigure, type PoseAngles } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { APOTEMA, ARENA, DELANTAL, ESCALERA, ISLA, LONA_Y, MESAS, MESAS_JUECES, PUERTA_MEDIA, SALA, arena, enIsla, octa, restaurante, GRADAS, alturaGradas } from "./adapters/three/edificio-combate-art";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type Terreno } from "./escena-propia";
@@ -87,8 +88,7 @@ export function crearEdificio(o: EdificioOpciones): Edificio {
     g.add(f.root);
     return g;
   };
-  const ella = personFigure("Doménica");
-  ella.root.scale.setScalar(0.94);
+  const ella = figuraJugadora(0.94);
   const ellaG = new THREE.Group();
   ellaG.add(ella.root);
   const rival = personFigure("Valeska");
@@ -107,9 +107,8 @@ export function crearEdificio(o: EdificioOpciones): Edificio {
   kushalG.rotation.y = Math.PI * 0.15;
   gente.arena.add(ellaG, rivalG, arbitroG, kushalG);
   // The fight's silhouette and its points of control.
-  const fantasma = personFigure("Doménica");
+  const fantasma = figuraJugadora(0.94, false);
   silueta(fantasma);
-  fantasma.root.scale.setScalar(0.94);
   const fantasmaG = new THREE.Group();
   fantasmaG.add(fantasma.root);
   fantasmaG.visible = false;
@@ -210,9 +209,8 @@ export function crearEdificio(o: EdificioOpciones): Edificio {
   };
   // The kitchen's gap: open the counter band there (drawn as a gap: a hinged flap is ours to add).
 
-  const tercera = o.casa?.tercera ?? { g: new THREE.Group(), f: personFigure("Doménica") };
+  const tercera = o.casa?.tercera ?? { g: new THREE.Group(), f: figuraJugadora(0.94) };
   if (!o.casa) {
-    tercera.f.root.scale.setScalar(0.94);
     tercera.g.add(tercera.f.root);
   }
   const paseo = o.casa?.paseo ?? new Paseo(camera, terrenoArena, tercera);

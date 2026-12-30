@@ -2,7 +2,7 @@ import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { personFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
 import { ARBOLES, SELVA, SOLIMOES, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
@@ -372,8 +372,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const cielo = new DayNight(scene, hemi, sol, { fondo: true, diaCielo: 0xc9d6cf, diaNiebla: 0xbfd0c0, solDia: 2.2, hemiDia: 0.9 });
   let hora = 9;
 
-  const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
-  avatar.f.root.scale.setScalar(0.94);
+  const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo: (x, z) => (Math.abs(x) < R - 2 && Math.abs(z) < R - 2 ? alturaSuelo(x, z) : undefined), agua: aguaEn }, avatar);

@@ -104,7 +104,8 @@ import { buildS1Scene, woodDeck } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
 import { DynamicResolution, depthOptions } from "./adapters/three/resolucion-dinamica";
-import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Walker } from "./adapters/input/walker";
 import { RootMenu } from "./ui/root-menu";
 import { RetoPicker } from "./ui/reto-picker";
@@ -457,8 +458,7 @@ function showPlace(p: "fuera" | "dentro"): void {
 const HALL_SKY = 0x0a0d1c;
 const HALL_FOG = { near: 1200 * (NAVE.r / 1025), far: 4800 * (NAVE.r / 1025) } as const;
 
-const avatar = personFigure("Doménica");
-avatar.root.scale.setScalar(0.92);
+const avatar = figuraJugadora(0.92);
 const rig = new THREE.Group();
 /**
  * T56 (D52): her size scales from her feet (the rig's origin), not from her pelvis (the figure's root, at its height):

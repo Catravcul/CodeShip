@@ -16,11 +16,11 @@ estilo de las otras. Donde la lámina pone cifras o partidas de ejemplo, el jueg
 (`public/icono-*.png`, el árbol de la marca) y la instalación; el repositorio, la dirección web y las claves de guardado
 siguen siendo `codeship`.
 
-- **El marco común**: `src/ui/marco.ts` y `marco.css` (marca, las cinco páginas, vuelta, ajustes; en el móvil, las páginas
+- **El marco común**: `src/ui/marco.ts` y `marco.css` (marca, las seis páginas, vuelta, ajustes; en el móvil, las páginas
   en una barra abajo; paneles `.mc-panel`, botón dorado `.mc-oro`, colores `--mc-*`). Letra Crimson Pro (SIL OFL,
   `src/assets/fuentes/`). Los dibujos dorados, en `src/ui/iconos-menu.ts`.
 - **Las ilustraciones** (`public/portada/*.webp`), recortadas de las que dio Berón el 2026-12-26: `mundo` y
-  `mundo-movil` (los tres ante los santuarios), `historia` (los tres sobre las nubes), `modo-*` (las cuatro entradas),
+  `mundo-movil` (los tres ante los santuarios), `historia` (los tres sobre las nubes), `modo-*` (las entradas; `modo-personaje` es nuestra, con tres personas del creador),
   `retrato-*` y `cara-*` (cada protagonista, con fondo transparente: Historia en el móvil, Guerras y el catálogo),
   `fondo-simulacion`, `fondo-historia`, `guerras` y `fondo-catalogos` (el fondo de cada página), `mini-*` (partidas y
   fichas del mapa) y `flores` (el pie). `tierra-nasa` es la Blue Marble de la NASA (dominio público).
@@ -32,16 +32,16 @@ siguen siendo `codeship`.
 ## Las páginas
 
 Cada carga abre la **portada principal**; el resto se llega desde ella o desde el marco. La dirección guarda la página
-(`#santuarios`, `#historia`, `#guerras`), así que «atrás» del navegador o del móvil vuelve a la portada. Router en
+(`#santuarios`, `#historia`, `#guerras`, `#personaje`), así que «atrás» del navegador o del móvil vuelve a la portada. Router en
 `src/boot.ts`.
 
 | Página | Archivo | Qué tiene |
 | --- | --- | --- |
-| El Mundo (portada) | `src/ui/portada.ts` | «Explorar el mundo» (Simulación en el elemento elegido abajo), las entradas Simulación, Historia, Guerras y Catálogos 3D, y el filtro por elemento, que dice qué escenarios tiene |
+| El Mundo (portada) | `src/ui/portada.ts` | «Explorar el mundo» (Simulación en el elemento elegido abajo), las entradas Simulación, Historia, Guerras, Tu personaje y Catálogos 3D, y el filtro por elemento, que dice qué escenarios tiene |
 | Simulación (mapa del mundo) | `src/ui/start-screen.ts` | La Tierra con su imagen real (`src/ui/globo-tierra.ts`, WebGL sin Three.js; sin él, su silueta) y, debajo, un **carrusel horizontal de elementos** en el orden del canon: tierra, agua, aire, fuego, núcleo, espacio y sol (`modules/levels/data/elementos.ts`). El mapa solo dibuja los santuarios del elemento elegido, cada uno con su emblema. Tocar uno gira el mapa hasta él, lo acerca un poco y abre su **ficha** (`src/ui/ficha-santuario.ts`): imagen, lugar, santuario, clima, una frase, «Más datos» plegado y «Entrar» («Continuar» si hay partida guardada, con «Nueva») y «Cancelar». Sigue su lámina: sin la barra de páginas, solo volver y ajustes |
 | Historia | `src/ui/historia.ts` | Los protagonistas: Doménica («Nueva Aventura», que empieza en el Sol en la primera ranura libre), Kushal y Nevaeh sin campaña todavía; en el móvil, de uno en uno con flechas. Debajo, **las partidas guardadas**: «Continuar» y «Borrar» (confirmado en la fila, nunca `window.confirm`), las dañadas con ⊘ |
 | Guerras | `src/ui/guerras.ts` | Preparar una guerra de 2 a 8 jugadores (nombre, humano o IA, santuario y color), con la isla de sus biomas dibujada (`src/ui/mapa-guerra.ts`) y el resumen. «Crear partida» empieza la guerra (`src/guerra.ts`, [macrocosmos.md](macrocosmos.md) §7), o dice por qué no se puede. El nombre de la partida solo se ve al prepararla |
-| Tu personaje (`#personaje`) | `src/ui/creador-personaje.ts` | Se abre desde Guerras: crear, cambiar y borrar personajes propios ([creador-personajes.md](creador-personajes.md)) |
+| Tu personaje (`#personaje`) | `src/ui/creador-personaje.ts` | Crear, cambiar y borrar personajes propios, y jugar con ellos en modo libre o en Guerras; «volver» lleva a la página de la que se vino ([creador-personajes.md](creador-personajes.md)) |
 | Catálogos 3D | `src/ui/catalogo-marco.ts` | El marco de los cuatro (`?morfologia`, `?personas`, `?guardianes`, `?edificios`): categorías con sus modelos contados (`MODELOS`, los vigila `catalogo-marco.test.ts`), buscador, el modelo con sus mandos, su ficha, «Ver detalles» y la tira de todos; las miniaturas de los animales se dibujan solas (`src/morfologia-miniaturas.ts`) |
 
 **Guardianes, insignias y Wendigos** (Berón 2026-12-27: «una sección que sea justo para ellos […] en lugar de mostrar por

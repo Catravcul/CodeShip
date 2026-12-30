@@ -49,9 +49,11 @@ export interface ArbolesPolo {
 let hechos: ArbolesPolo | undefined;
 
 /** The pole's trees (built once). */
-export function arbolesPolo(): ArbolesPolo {
-  if (hechos) return hechos;
-  const TL = buildTowers(ARBOLES_POLO, 1);
+export const arbolesPolo = (): ArbolesPolo => (hechos ??= armarArboles(ARBOLES_POLO));
+
+/** Trees as the pole has them: all of its own, or one alone (the buildings' catalogue). */
+export function armarArboles(specs: readonly TowerSpec[]): ArbolesPolo {
+  const TL = buildTowers(specs, 1);
   const dy = SUBE_M;
   const floors: Floor[] = TL.world.floors.map((f) => ({ ...f, y: f.y + dy }));
   const waters: Water[] = TL.world.waters.map((w) => ({ ...w, yBottom: w.yBottom + dy, yTop: w.yTop + dy }));
@@ -67,6 +69,5 @@ export function arbolesPolo(): ArbolesPolo {
     const mias = [...floors, ...solids, ...waters].filter((r) => Math.max(Math.abs((r.x0 + r.x1) / 2 - t.x), Math.abs((r.z0 + r.z1) / 2 - t.z)) < 120);
     return { id: t.id, x0: Math.min(...mias.map((r) => r.x0)), x1: Math.max(...mias.map((r) => r.x1)), z0: Math.min(...mias.map((r) => r.z0)), z1: Math.max(...mias.map((r) => r.z1)) };
   });
-  hechos = { TL, world: { floors, waters, solids }, cuartos, estaciones, claros, cajas };
-  return hechos;
+  return { TL, world: { floors, waters, solids }, cuartos, estaciones, claros, cajas };
 }

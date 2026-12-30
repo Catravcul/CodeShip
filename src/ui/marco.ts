@@ -6,18 +6,19 @@ import "./marco.css";
 
 /**
  * EL MARCO DE LOS MENÚS (Berón 2026-12-26, docs/design/referencias/menus/ y docs/design/portada.md): lo que comparten
- * El Mundo, Simulación, Historia, Guerras y los tres catálogos. Arriba, la marca, las cinco páginas (en escritorio), la
- * vuelta y el engranaje con los ajustes de la portada; abajo, en el móvil, las cinco páginas en una barra.
+ * El Mundo, Simulación, Historia, Guerras y los tres catálogos. Arriba, la marca, las seis páginas (en escritorio), la
+ * vuelta y el engranaje con los ajustes de la portada; abajo, en el móvil, las seis páginas en una barra.
  */
 export const MARCA = "CastLove";
 
-export type PaginaMenu = "portada" | "simulacion" | "historia" | "guerras" | "catalogos";
+export type PaginaMenu = "portada" | "simulacion" | "historia" | "guerras" | "personaje" | "catalogos";
 
 const PAGINAS: readonly { readonly id: PaginaMenu; readonly nombre: string; readonly corto: string; readonly hash: string; readonly glifo: string }[] = [
   { id: "portada", nombre: "El Mundo", corto: "Mundo", hash: "", glifo: GLIFO.brujula },
   { id: "simulacion", nombre: "Simulación", corto: "Simulación", hash: "#santuarios", glifo: GLIFO.globo },
   { id: "historia", nombre: "Historia", corto: "Historia", hash: "#historia", glifo: GLIFO.libro },
   { id: "guerras", nombre: "Guerras", corto: "Guerras", hash: "#guerras", glifo: GLIFO.espadas },
+  { id: "personaje", nombre: "Personaje", corto: "Personaje", hash: "#personaje", glifo: GLIFO.persona },
   { id: "catalogos", nombre: "Catálogos", corto: "Catálogos", hash: "?morfologia", glifo: GLIFO.cubo },
 ];
 

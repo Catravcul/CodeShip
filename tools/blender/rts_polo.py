@@ -42,8 +42,10 @@ class Polo(Malla):
         return super().cocida(rayos, lejos, fuerza)
 
     def acaba(self):
-        for m in (self, self.tela, self.vidrio):
-            m.v = [v * METRO for v in m.v]
+        for m in (self, self.tela, self.vidrio, self.mini):
+            if m:
+                m.v = [v * METRO for v in m.v]
+        self.sitios = [(p * METRO, h * METRO, w * METRO) for p, h, w in self.sitios]
         return self
 
     def cara(self, ps, c, sombra=1.0):
@@ -1535,7 +1537,8 @@ def entrenamiento():
     for g in ((l, UP), (d, UP), (d, l)):
         M.tubo([c + (g[0] * math.cos(q) + g[1] * math.sin(q)) * 38 for q in np.linspace(0, TAU, 21)], [0.8], 0xF0FBFF, 3, 20, 0.0)
     M.vidrio.bola(c, 36, 0xA8D0F8, 0xF0F8FF, 14, 7, 0.0)
-    M.krill(c + d * 24, 42 - 90, 66, -0.25, d)
+    with M.adorno(c - UP * 30, 60, 56):
+        M.krill(c + d * 24, 42 - 90, 66, -0.25, d)
 
     # The wings, from the top down: those of the sides in steps, the high ones behind; and those of front and back.
     ala(-90, 265, 250, 54, -88, 84, 47, poses=("corre", "corre", "corre"))  # left, high (behind)

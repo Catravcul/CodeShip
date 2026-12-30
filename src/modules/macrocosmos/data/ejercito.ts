@@ -152,7 +152,7 @@ export interface Edificio {
  * mending it is reckoned from (and rebuilding it after a war): in a match nobody builds it (`nucleo`).
  */
 export const EDIFICIOS: readonly Edificio[] = [
-  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen exploradores y los Wendigos (nivel 5); su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
+  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen exploradores; su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
   { id: "residencias", nombre: "Residencias", papel: "tropa", da: "Población: sube el tope del ejército (como las granjas). No da unidades", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
   { id: "campos", nombre: "Centro de alimentación", papel: "recurso", da: "Alimentos y biomasa. No da unidades", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "cocinas, conservas y huertos", sab: "SAB-006" },
   { id: "invernadero", nombre: "Huerto solar", papel: "recurso", da: "Energía", produce: { energia: 60 }, coste: { energia: 120, materiaTecnica: 60 }, solidez: 600, agua: -2, sab: "SAB-011" },
@@ -164,7 +164,7 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
   { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", nucleo: true, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
   // The other colossal of the underground sanctuary (Berón 2026-12-28: «el santuario tendrá los dos colosales»), which no other has. What it gives is worth the water its brother of Water leaves of BIO-001's (santuarios-guerra.ts `colosal.rinde`; the test looks).
-  { id: "comandante-fuego", nombre: "Comandante del Fuego", papel: "defensa", nucleo: true, da: "El colosal del fuego: con el calor de la tierra da energía, se defiende solo y de él nace la Wendigo (nivel 5)", produce: { energia: 50 }, coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, sab: "BIO-001" },
+  { id: "comandante-fuego", nombre: "Comandante del Fuego", papel: "defensa", nucleo: true, da: "El colosal del fuego: con el calor de la tierra da energía y se defiende solo", produce: { energia: 50 }, coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, sab: "BIO-001" },
 ];
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;

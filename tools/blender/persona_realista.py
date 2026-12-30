@@ -1039,6 +1039,10 @@ def paint_skin(body, eyes, P):
         over(inside, rgbv(0x6a2c2c) * (1 - 0.6 * deep[..., None]), 1.0)
     else:
         lips = soft(e - 1.0, 0.6) * (Y < my + 0.012)
+        if P.get("lipForma"):                               # the real outline instead of the ellipse: both lips thin out to the corners
+            k_ = np.clip(1 - (AX / lw) ** 2, 0, 1)
+            lim = np.where(dz > 0, up_h * k_ ** 0.8 * (1 - 0.18 * np.exp(-(X / 0.0035) ** 2)) * (1 - 0.30 * (AX / lw)), lo_h * k_ ** 0.6)
+            lips = soft(np.abs(dz) - lim, 0.0016) * (AX < lw) * (Y < my + 0.016)
         over(lips, P.get("lipColor", 0x9a5458), P.get("lipAlpha", 0.6))
         seam = soft(np.abs(dz - P.get("seam", 0.0)) - 0.0004, 0.001) * (np.abs(X) < lw * 0.95) * (Y < my + 0.012)
         over(seam, 0x4a2224, 0.5)

@@ -1,4 +1,4 @@
-import { nombreJugadora } from "@modules/personajes/application/jugadora";
+import { conNombre, nombreJugadora } from "@modules/personajes/application/jugadora";
 import type * as THREE from "three";
 import "./cinematica.css";
 import { CINEMATICAS, NARRADORA, JUGADORA, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
@@ -75,7 +75,7 @@ class CinematicaActiva {
     this.started = false;
     document.body.classList.add("en-cinematica");
     this.mostrar(def.titulo);
-    this.lineas = "dialogo" in def && def.dialogo ? def.dialogo : [];
+    this.lineas = "dialogo" in def && def.dialogo ? def.dialogo.map((l) => ({ ...l, texto: conNombre(l.texto) })) : [];
     this.dicho = "";
     this.dlg?.classList.add("hidden");
     if (tipoDe(def) === "video" && "video" in def && def.video) this.ponerVideo(String(def.video));

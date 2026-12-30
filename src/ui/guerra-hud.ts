@@ -3,7 +3,7 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
@@ -51,7 +51,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       ocupado: "Ya hay algo en marcha aquí",
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       combate: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}» del ${edificio(investigacion(antes ?? "")?.edificio ?? "")?.nombre.toLowerCase() ?? "centro de entrenamiento"}`,
-      animales: `Antes, enfréntate a los animales del santuario: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
+      animales: `Antes, enfréntate a los animales del mapa: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
       requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       hecha: "Ya investigada",
       no: "No sabe ese hechizo",
@@ -249,7 +249,7 @@ export class GuerraHud {
     const { partida: p, mio: b } = this.m;
     if (h.tipo === "construir") {
       return `${this.cabeza("Construir", `${p.libres(b).length} solares libres, contando los de los puntos clave donde tienes gente`)}<div class="gu-lista">${EDIFICIOS.filter((e) => !esNucleo(e.id))
-        .map((q) => edificioDe(q.id, b.santuario)!)
+        .map((q) => edificioDe(q.id, b.tierra)!)
         .map((e) => {
           const r = p.puedeConstruir(b, e.id);
           const n = p.edificios.filter((x) => x.bando === b.id && x.tipo === e.id).length;
@@ -260,7 +260,7 @@ export class GuerraHud {
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
-      const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.santuario), quienes: santuarioGuerra(x.santuario)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
+      const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
@@ -291,21 +291,23 @@ export class GuerraHud {
     const { partida: p, mio: b } = this.m;
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
-    const d = edificioDe(e.tipo, dueno.santuario)!;
+    const d = edificioDe(e.tipo, dueno.tierra)!;
+    const jefes = jefesDe(dueno, e.tipo);
+    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))} (nivel 5)` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     const ayuda = mio && this.m.heroe ? htmlAyuda(p, b, this.m.heroe, e.id) : "";
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
-    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>${nucleo}${ayuda}`;
+    if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
     const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
-    html += `<p class="gu-texto">${esc(d.da)}</p>${nucleo}<div data-p="marcha"></div>${ayuda}`;
+    html += `${da}${nucleo}<div data-p="marcha"></div>${ayuda}`;
     if (e.tipo === "principal" && !b.mejora) {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
       html += c
-        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.santuario)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
+        ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
         : `<p class="gu-texto">✓ Grado al máximo</p>`;
     }
     // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
@@ -361,7 +363,7 @@ export class GuerraHud {
       html += ver.map(una).join("");
       if (encadenadas.length > 2) html += `<p class="gu-texto">Y ${encadenadas.length - 2} paquetes más, cada uno tras el anterior.</p>`;
     }
-    if (e.tipo === "biblioteca") html += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m, b.santuario))}</li>`).join("")}</ul>`;
+    if (e.tipo === "biblioteca") html += `<h3 class="gu-titulo">Lo que abre el conocimiento</h3><ul class="gu-marcas">${MARCAS.map((m) => `<li${b.recursos.conocimiento >= m.saber ? " class=\"ya\"" : ""}><b>${RECURSO.conocimiento.icono} ${m.saber}</b> ${esc(desbloquea(m, b.tierra))}</li>`).join("")}</ul>`;
     // One step more: it withstands, gives, houses and waters half as much again.
     const a = ampliacion(e.tipo, paso);
     if (a && !(e as EdificioGuerra).amplia) {
@@ -462,7 +464,7 @@ export class GuerraHud {
     this.abre(undefined);
     const obras = (x: BandoGuerra) => p.porReconstruir(x);
     const lista = (x: BandoGuerra) =>
-      `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificioDe(o.id, x.santuario)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
+      `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificioDe(o.id, x.tierra)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
     this.pon("final", `<div><p class="gu-ceja">GUERRA AMISTOSA · ${reloj(p.tiempo)}</p><h2>${gano ? "Has ganado" : "Esta vez, no"}</h2>
       <p>${gano ? "El edificio principal rival se lo llevó un agujero negro. Nadie se hizo daño: ahora se reconstruye juntos." : `Un agujero negro se llevó tu edificio principal. ${esc(b.nombre)} vuelve a casa a descansar y a reconstruir.`}</p>
       <h3>Por reconstruir</h3><ul>${p.bandos.map(lista).join("")}</ul>

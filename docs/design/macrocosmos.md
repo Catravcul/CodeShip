@@ -705,6 +705,30 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   Taller, la Gestión hídrica y el Hospital, sin lámina, son bóvedas de costillas de marfil y piel violeta hechas por código (`nido`).
 - **Su mundo abierto**: [oasis.md](oasis.md).
 
+### 7.10 El mapa se elige (Berón 2026-12-30)
+
+> «se pueden enfrentar dos santuarios de tierra en un mapa de agua o en uno de aire, lo que cambia es sus comandantes […] el
+> santuario se adapta y pasa a tener el colosal que corresponda al mapa, también los mini que tenga cambian […] un edificio que
+> tenía un árbol de agua lo cambiaría por uno de fuego o de sol dependiendo del mapa, los colores de las banderas debe cambiar al
+> del bando».
+
+- **El selector** está en Guerras («Mapa»): «Según los santuarios», que es lo de siempre (cada uno trae su tierra y donde se tocan
+  dos medios hay barrera), o el mapa de uno de los santuarios de `SANTUARIOS_GUERRA`, juegue o no.
+- **Dos datos por bando** (`BandoGuerra`): `santuario`, de dónde viene, y `tierra`, en qué mapa lucha. Sin elegir, son el mismo.
+  - De la **tierra**: el terreno, los hábitats y su fauna, el medio, los colosales y lo que rinden, y los minis de los puntos clave.
+  - Del **santuario**: los edificios, la gente, las insignias, los Wendigos, el guardián, la catástrofe y los hechizos
+    (*lectura nuestra*). Un Wendigo que nace de un colosal que el mapa no tiene nace del que haya (`casaJefe`).
+- **Los edificios se adaptan con lo que ya había** (`origenDe`): burbuja en el mar o fuera de él, nube para los que se agarran a la
+  roca, poza de mar para los del Polo. El colosal es del mapa, así que nunca las necesita.
+- **Los minis de los edificios** van en su propia malla (`<id>-mini`), con su sitio (`<id>-sitio-<i>`: pie, alto y ancho). En una
+  tierra con otros minis (`mismosMinis`), la guerra no dibuja esa malla y pone en cada sitio los del mapa: árboles de agua, pólipos
+  de fuego, parejas de agua y fuego, o las criaturas solares, que solo salen donde su colosal alimenta, como en el Polo.
+  La Sabana y el reino comparten el mini de agua, así que entre ellos no cambia nada. El árbol de luz de los edificios del fondo
+  cuenta como su mini (*lectura nuestra*).
+- **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
+  `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.
+- Pruebas: `domain/tierra.test.ts`, `src/adapters/three/guerra-adornos.test.ts`, `src/ui/guerras.test.ts`.
+
 ## 8. Lo que queda
 
 - Los demás santuarios en la guerra (selva, nave…), cada uno con sus edificios.

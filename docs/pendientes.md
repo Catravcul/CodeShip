@@ -104,6 +104,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
+- [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
@@ -256,7 +257,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).
 - [x] M8b. «Tu personaje» como héroe en las Guerras: sale el primero al elegirlo.
 - [x] M8c. El creador, fuera de las guerras, y sus personajes también en el modo libre (Berón 2026-12-30, [design/creador-personajes.md](design/creador-personajes.md) §2).
-- [ ] M8d. El color de los labios de los personajes propios cae por encima de la boca (la máscara de `componentes.py`).
+- [x] M8d. El color de los labios de los personajes propios, en su boca (`lipZ` y `lipForma` en `componentes.py`).
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).

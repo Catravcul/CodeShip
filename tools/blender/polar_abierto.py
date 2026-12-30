@@ -119,6 +119,8 @@ class Lujo(Fina, Polo):
 
     #: The height of the plate's people in a room to furnish (None: nowhere), and that room's kind in turns.
     sala_alto = None
+    #: (rts_piezas.py `adorno`)
+    MINIS_APARTE = False
 
     def __init__(self, semilla):
         Polo.__init__(self, semilla)

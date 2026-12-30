@@ -54,6 +54,9 @@ carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los pí
 - **Estandartes** («Banderas de identidad RTS»): su tela, y el campo de los escudos, es una malla aparte (`<id>-tela`), que la guerra
   tiñe del color del bando. Son cuatro, girados 38°, para que se vean de frente y de lado. La lámina de entrenamiento no trae: van en
   mástiles en las puntas de sus alas, con un signo nuestro (alguien que levanta una barra).
+- **Minis de los edificios**: en los tres santuarios que los llevan modelados van en su malla (`<id>-mini`), con su sitio, para que
+  en otro mapa los cambien los suyos ([macrocosmos.md](../design/macrocosmos.md) §7.10). En Blender, `with m.adorno(pie, alto, ancho):`
+  (`rts_piezas.py`). La tela de `sab-001`, `sab-002` y `sab-005` también va aparte, desde el mismo día.
 - **Cristal**: va en otra malla (`<id>-vidrio`), transparente de verdad en la guerra (`materialVidrio`, `guerra-modelos.ts`), con las
   plantas y las salas encendidas detrás.
 - **El cenital cuenta tanto como el alzado**: la guerra se mira desde arriba. En las residencias, el estanque con la beluga del

@@ -47,6 +47,8 @@ export function construidoOasis(): { readonly root: THREE.Group; readonly listo:
       const m = new THREE.Mesh(alumbrada(await ligero(modelo), en, brillo), mat);
       m.name = id;
       root.add(m);
+      const mini = await aparte(modelo, "mini");
+      if (mini) root.add(new THREE.Mesh(alumbrada(mini, en, brillo), mat));
       const tela = await aparte(modelo, "tela");
       if (tela) {
         const t = new THREE.Mesh(tela, new THREE.MeshBasicMaterial({ color: 0x8a5fd8, side: THREE.DoubleSide }));

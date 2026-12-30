@@ -144,20 +144,22 @@ export class MinisGuerra {
       this.banco("krill").pon(id + i, x + Math.sin(a) * r, y + 1.8 * Math.sin(t * 0.8 + id + i * 1.7), z + Math.cos(a) * r, a + (giro * Math.PI) / 2, largoM);
     }
   }
-  /** The mini of its own of a building that stands at (x, y, z), its model drawn `escala` its size (`MINI_PROPIO`). */
+  /** One of that form, `largo` long, that sways with its middle at (x, y, z), seen from its side (the diatoms, from their front). */
+  en(t: number, id: number, forma: FormaMini, x: number, y: number, z: number, largo: number): void {
+    this.uT.value = t;
+    const a = (forma === "diatomeas" ? 0 : Math.PI / 2) + 0.25 * Math.sin(t * 0.3 + id);
+    const h = y + largo * 0.018 * Math.sin(t * 0.8 + id);
+    if (!this.banco(forma).pon(id, x, h, z, a, largo)) return;
+    // The krill, that has no jet of light under it, trails its aurora.
+    if (forma !== "krill" || this.ne >= this.cap) return;
+    const re = largo * 0.55;
+    _q.setFromEuler(_e.set(0, a - Math.PI / 2 + 0.3, 0));
+    this.estelas.setMatrixAt(this.ne++, _m.compose(_v.set(x - largo * 0.3, h, z - re), _q, _s.setScalar(re)));
+  }
+  /** The mini of its own of a building that stands at (x, y, z), its model drawn `escala` its size (`MINI_PROPIO`): over its crown. */
   propio(t: number, id: number, modelo: string, x: number, y: number, z: number, escala: number): void {
     const m = MINI_PROPIO[modelo];
-    if (!m) return;
-    this.uT.value = t;
-    // Over the crown, swaying, seen from its side (the diatoms, from their front).
-    const a = (m.forma === "diatomeas" ? 0 : Math.PI / 2) + 0.25 * Math.sin(t * 0.3 + id);
-    const h = y + (m.y + 0.6 * Math.sin(t * 0.8 + id)) * escala;
-    if (!this.banco(m.forma).pon(id, x, h, z, a, m.largo * escala)) return;
-    // The krill, that has no jet of light under it, trails its aurora.
-    if (m.forma !== "krill") return;
-    const re = m.largo * 0.55 * escala;
-    _q.setFromEuler(_e.set(0, a - Math.PI / 2 + 0.3, 0));
-    this.estelas.setMatrixAt(this.ne++, _m.compose(_v.set(x - m.largo * 0.3 * escala, h, z - re), _q, _s.setScalar(re)));
+    if (m) this.en(t, id, m.forma, x, y + m.y * escala, z, m.largo * escala);
   }
   acaba(): void {
     this.estelas.count = this.ne;

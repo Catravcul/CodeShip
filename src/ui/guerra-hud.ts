@@ -1,3 +1,5 @@
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { ABOMINACION } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
@@ -10,8 +12,9 @@ import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, htmlQuienes, lineaHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { claseDe, enCampo, esNucleo, seLibera, solidezDe, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
+import { SIGNO_PX, aparta } from "./signos-mapa";
 import "./guerra.css";
 
 /**
@@ -20,6 +23,8 @@ import "./guerra.css";
  * was asked for: what may be built, a building's own, or those chosen. Every thing one cannot do says why.
  */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** A species by its name (the morphology library's). */
+const nombreEspecie = (id: string): string => (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
 
 export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
   energia: { icono: "⚡", nombre: "Energía" },
@@ -274,8 +279,8 @@ export class GuerraHud {
         <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
-        <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
-        <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y tienen la energía de una insignia. Solo responden a quien las reta, así que ve con varios.</li>
+        <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
+        <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final). Hay una por tierra.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 5. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
@@ -327,7 +332,10 @@ export class GuerraHud {
       if (!c || !v.investigacion || !v.animales) return "";
       const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
       const saber = saberNivel(n);
-      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del santuario: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}</small>`;
+      // What it will be born of: one of the animals beaten on the map, by chance (domain/partida.ts `especieDeMaestro`).
+      const animales = b.vencidos.filter(esAnimal).map((e) => nombreEspecie(e).toLowerCase());
+      const nace = animales.length ? `<span class="gu-nace">Nace de uno de los animales que has vencido, al azar: ${esc(animales.join(", "))}</span>` : "";
+      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del mapa: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}${nace}</small>`;
     };
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
@@ -416,7 +424,7 @@ export class GuerraHud {
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
     const nombre = !uno ? "" : vivencia(uno) ? quienCrece(this.m.heroe, this.m.mio, uno).nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
-    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? nombreMaestro(uno.profesion) : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
+    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? `${nombreMaestro(uno.profesion)}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> ${uno && vivencia(uno) ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }
@@ -596,37 +604,28 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
-    // The habitats, each the colour of how hard its animals are and the shape of who lives there: a triangle where someone
-    // hunts, a diamond where they go in a herd, a dot for the rest. Seen from the start, so one knows where to look.
-    for (const h of p.terreno.habitats) {
-      const nivel = p.fauna.nivel(h);
-      if (!nivel) continue;
-      const clase = p.fauna.clase(h);
-      const [x, z] = [X(h.x), X(h.z)];
-      g.fillStyle = COLOR_NIVEL_FAUNA[Math.min(nivel, COLOR_NIVEL_FAUNA.length) - 1]!;
+    // The groups of animals, one sign each and only here (Berón 2026-12-30): the colour of how hard the whole group is, and
+    // the shape of who they are, a triangle where they hunt, a diamond where they go in a herd, a dot for the rest. Seen
+    // from the start, at home, so one knows where to look; in sight, where they are.
+    const signos = p.fauna.manadas.map((m) => ({ m, ...(niebla.ve(yo, m.x, m.z) ? { x: X(m.x), z: X(m.z) } : { x: X(m.hogar.x), z: X(m.hogar.z) }) }));
+    aparta(signos, SIGNO_PX);
+    for (const { m, x, z } of signos) {
+      g.fillStyle = COLOR_NIVEL_FAUNA[m.nivel - 1]!;
       g.strokeStyle = "#10181c";
       g.beginPath();
-      if (clase === "caza") {
+      if (m.clase === "caza") {
         g.moveTo(x, z - 5.6);
         g.lineTo(x + 5.4, z + 4);
         g.lineTo(x - 5.4, z + 4);
-      } else if (clase === "manada") {
-        g.moveTo(x, z - 4.6);
-        g.lineTo(x + 4.6, z);
-        g.lineTo(x, z + 4.6);
-        g.lineTo(x - 4.6, z);
-      } else g.arc(x, z, 2.6, 0, 7);
+      } else if (m.clase === "manada") {
+        g.moveTo(x, z - 5);
+        g.lineTo(x + 5, z);
+        g.lineTo(x, z + 5);
+        g.lineTo(x - 5, z);
+      } else g.arc(x, z, 3.6, 0, 7);
       g.closePath();
       g.fill();
       g.stroke();
-      // A ring round it, of its own level's colour: a chimera goes with them.
-      if (!p.fauna.conQuimera(h)) continue;
-      g.strokeStyle = COLOR_NIVEL_FAUNA[QUIMERA.nivel - 1]!;
-      g.lineWidth = 1.6;
-      g.beginPath();
-      g.arc(x, z, 8.2, 0, 7);
-      g.stroke();
-      g.lineWidth = 1;
     }
     const sabidos = [...p.edificios.filter((e) => e.bando === yo || niebla.ve(yo, e.x, e.z)), ...[...niebla.recuerdos[yo]!.values()].filter((e) => !niebla.ve(yo, e.x, e.z))];
     for (const e of sabidos) {

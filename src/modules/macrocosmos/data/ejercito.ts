@@ -59,7 +59,7 @@ export interface NivelGuerrero {
    * those of invocation (`PROFESIONES`.cuerpo, from a half up or below it).
    */
   readonly combate?: { readonly cuerpo: string; readonly invocacion: string };
-  /** How many of the sanctuary's species their side must have faced (`vencidos`). */
+  /** How many species of the map's animals, of whatever biome, their side must have faced (`vencidos`). */
   readonly animales?: number;
   /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;
@@ -213,7 +213,7 @@ export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
 /** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */
 export const COMBATE = {
   /** Reach of each inclination (m). */
-  alcanceM: { cuerpo: 2, invocacion: 14 },
+  alcanceM: { cuerpo: 3, invocacion: 14 },
   /**
    * How far a blow goes, by level (Berón 2026-12-27: «los gigantes y dragones deberían tener ataque por área de impacto
    * antes que ataque directo y los wendigo causan daño a todo lo que tengan cerca en un radio… los de nivel4 hacen daño

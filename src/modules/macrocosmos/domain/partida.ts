@@ -5,16 +5,18 @@ import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
-import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { AIRE, ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { abominacion } from "../data/abominaciones";
+import { quimera } from "../data/quimeras";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, hechizosDeJefe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
+import { deUnaVez, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
-import { Terreno, solaresPunto, type Punto } from "./terreno";
+import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
 
 /**
  * UNA GUERRA AMISTOSA, PASO A PASO (docs/design/macrocosmos.md §7): the pure simulation of a match of 2 to 8 sides on the
@@ -35,6 +37,11 @@ export interface UnidadGuerra extends Cambiante, Hechizado {
   readonly jefe?: number;
   /** The side's hero, who grows (data/heroes.ts). */
   readonly heroe?: Heroe;
+  /**
+   * A master's species: the animal it was born of, one of those its side had beaten on the map when it joined
+   * (`especieDeMaestro`). None: a master with nothing beaten behind it, drawn as one of its sanctuary's.
+   */
+  readonly especie?: string;
   /** What a Wendigo has lived: a secondary hero, it grows too (`HEROE.secundario`). */
   readonly secundario?: Heroe;
   x: number;
@@ -639,7 +646,7 @@ export class Partida {
       const grupo = { x: fin.x, z: fin.z };
       let q: Punto = grupo;
       // Nearer in where a wall cuts the spiral: from the middle, everyone reaches their place.
-      for (let r = 1.9 * Math.sqrt(i); r > 0.5; r /= 2) {
+      for (let r = 2.6 * Math.sqrt(i); r > 0.5; r /= 2) {
         q = this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r));
         if (vuela(u) || this.terreno.recto(fin.x, fin.z, q.x, q.z)) break;
         q = grupo;
@@ -1269,7 +1276,7 @@ export class Partida {
       if (!h) continue;
       const veces = h.duelos.get(a.especie) ?? 0;
       h.duelos.set(a.especie, veces + 1);
-      this.experimenta(v, h, experienciaDuelo(energiaLlena(a), veces));
+      this.experimenta(v, h, deUnaVez(h.experiencia, experienciaDuelo(energiaLlena(a), veces)));
     }
     const primera = !b.vencidos.includes(a.especie);
     if (primera) b.vencidos.push(a.especie);
@@ -1454,7 +1461,7 @@ export class Partida {
 
   /** Out of each other's way, and round the buildings (sliding along their edge, to the side it was heading). */
   private aparta(u: UnidadGuerra, t: Blanco | undefined): void {
-    const aire = 1.3 + u.nivel * 0.35;
+    const aire = AIRE.base + u.nivel * AIRE.nivel;
     const antes = { x: u.x, z: u.z };
     for (const o of this.cerca(u.x, u.z, aire, (o) => o !== u)) {
       const dx = u.x - o.x || (u.id - o.id) * 0.01;
@@ -1465,7 +1472,7 @@ export class Partida {
       u.z += dz * s;
     }
     for (const e of this.edificios) {
-      const r = radioDe(e.tipo) + 0.8;
+      const r = radioDe(e.tipo) + AIRE.muro;
       const dx = u.x - e.x;
       const dz = u.z - e.z;
       const d = Math.hypot(dx, dz) || 0.01;
@@ -1515,7 +1522,7 @@ export class Partida {
   private fueraDe(q: { x: number; z: number }): { x: number; z: number } {
     for (const e of this.edificios) {
       const d = Math.hypot(q.x - e.x, q.z - e.z) || 0.01;
-      const r = radioDe(e.tipo) + 1.6;
+      const r = radioDe(e.tipo) + AIRE.muro + 0.8;
       if (d < r) return { x: e.x + ((q.x - e.x) / d) * r, z: e.z + ((q.z - e.z) / d) * r };
     }
     return q;
@@ -1550,9 +1557,10 @@ export class Partida {
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number, heroe?: Heroe): UnidadGuerra {
     const en = this.puerta(b, heroe ? "principal" : this.casa(b, n, profesion, jefe), i);
+    const especie = n === 2 && !heroe ? especieDeMaestro(b.vencidos, this.siguiente) : undefined;
     // A Wendigo arrives as anyone does, at the first level, and grows (Berón 2026-12-30).
     const secundario = n === 5 ? nuevoHeroe(santuarioGuerra(b.santuario)?.jefes?.[jefe ?? 0]?.modelo ?? "", HEROE.secundario.tope) : undefined;
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: secundario ? 1 : n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(secundario ? { secundario } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: secundario ? 1 : n, profesion, ...(especie ? { especie } : {}), ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(secundario ? { secundario } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     u.energia = this.lleno(u);
     this.unidades.push(u);
     this.porId.set(u.id, { u });
@@ -1564,6 +1572,19 @@ export class Partida {
     return poblacion(this.comoBando(b));
   }
 }
+
+/**
+ * The species a master is born of (Berón 2026-12-30 11:24: «los maestros nacen de los animales vencidos/domesticados,
+ * por lo cual son locales y no dependen del santuario, de momento los maestros nacen random con las especies
+ * conquistadas»): one of the animals its side has beaten on the map, whatever their biome, by a chance that repeats
+ * (`suerte`, the master's id). A chimera and an abomination are mixes, no species to be born of (ours). None beaten, none.
+ */
+export function especieDeMaestro(vencidos: readonly string[], suerte: number): string | undefined {
+  const animales = vencidos.filter(esAnimal);
+  return animales[Math.floor(azar(suerte, animales.length) * animales.length)];
+}
+/** Whether what a side has beaten is an animal of the map, and not one of its mixes (a chimera, an abomination). */
+export const esAnimal = (especie: string): boolean => !quimera(especie) && !abominacion(especie);
 
 /** Every building a side may raise, in the catalogue's order, and every level it may recruit. */
 /** What a side may build: not its cores, which stand from the start. */

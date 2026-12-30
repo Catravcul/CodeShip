@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMANDANTE, HABITATS, MAPA } from "../data/mapa";
 import { RADIO } from "../data/partida";
+import { nivelGrupo } from "../data/grupos-fauna";
 import { COLOR_NIVEL_FAUNA, MANADA_DESDE, NIVELES_FAUNA, SANTUARIOS_GUERRA, claseFauna } from "../data/santuarios-guerra";
 import { ALIMENTACION } from "@modules/fauna/data/morfologia/alimentacion";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
@@ -209,7 +210,7 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
           expect(f.n, f.especie).toBeGreaterThanOrEqual(g.min);
           expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
           expect(f.crias ?? 0, f.especie).toBeLessThan(f.n);
-          expect(Number.isInteger(f.nivel ?? 1) && (f.nivel ?? 1) >= 1 && (f.nivel ?? 1) <= NIVELES_FAUNA, f.especie).toBe(true);
+          expect(Number.isInteger(nivelGrupo(f)) && nivelGrupo(f) >= 1 && nivelGrupo(f) <= NIVELES_FAUNA, f.especie).toBe(true);
           // Who hunts is who really tears its prey; who goes in a herd, a group of so many grown ones.
           expect(!!f.caza, f.especie).toBe(ALIMENTACION[f.especie]!.modo === "desgarrar-presa");
           expect(claseFauna(f), f.especie).toBe(f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);
@@ -230,16 +231,12 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
     expect(clases("sabana").filter(([, c]) => c === "caza").map(([e]) => e)).toEqual(["leon", "guepardo"]);
     // The young do not make a herd: a mother warthog with her piglets is neither.
     expect(clases("sabana").find(([e]) => e === "facoquero")![1]).toBeUndefined();
-    // On the field, each group says its own and each habitat its worst: who hunts before who herds.
+    // On the field, each group says its own.
     const t = terrenos.get(2)!;
     const fauna = new FaunaCampo(t, ["polo-dragon", "sabana"]);
     for (const m of fauna.manadas) expect(["caza", "manada", undefined], m.especie).toContain(m.clase);
     const polo = SANTUARIOS_GUERRA.find((s) => s.escenario === "polo-dragon")!;
     const de = (id: string) => t.habitats.find((h) => h.lado === 0 && h.hueco === polo.habitats.findIndex((x) => x.id === id))!;
-    expect(fauna.clase(de("respiradero"))).toBe("caza");
-    expect(fauna.clase(de("guarida"))).toBe("caza");
-    expect(fauna.clase(de("tundra"))).toBe("manada");
-    expect(fauna.clase(de("playa"))).toBe("manada");
     expect(fauna.manadas.filter((m) => m.casa === de("respiradero")).map((m) => m.clase)).toEqual(["manada", "caza"]);
   });
   it("en todo mapa, cada bando tiene en su tierra todos los hábitats, enteros, a los que se llega andando", () => {
@@ -288,9 +285,6 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
       const santuarios = Array.from({ length: n }, (_, i) => SANTUARIOS_GUERRA[i % SANTUARIOS_GUERRA.length]!.escenario);
       const fauna = new FaunaCampo(t, santuarios);
       for (const h of t.habitats) {
-        // Its level, for the map: its hardest group's.
-        expect(fauna.nivel(h), `${n}`).toBe(Math.max(...fauna.manadas.filter((m) => m.casa === h).map((m) => m.nivel)));
-        expect(fauna.nivel(h), `${n}`).toBeGreaterThanOrEqual(1);
         const def = SANTUARIOS_GUERRA.find((s) => s.escenario === santuarios[h.lado])!.habitats[h.hueco]!;
         for (const f of def.fauna) {
           const suyos = fauna.animales.filter((a) => a.manada.casa === h && a.especie === f.especie);

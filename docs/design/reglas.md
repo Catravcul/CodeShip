@@ -112,7 +112,7 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia), más su bosque de animales fijos. Lo vigila **una prueba
    común para todas las áreas** (`fauna/application/censo-areas.ts` + `.test.ts`: cada área del registro de tallas, con al
    menos K × personas; las que no cumplen, `pendiente` con su porqué: hoy la sabana del 1).
-3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): fuera de los edificios y
+3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): (en las guerras, los animales llevan su propia medida, mayor: Berón 2026-12-30, [macrocosmos.md](macrocosmos.md) §5.2b) fuera de los edificios y
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
    cada planta viva se dibuja **al menos ×2, sin tope** (D175, Berón 2026-12-15; hasta entonces, 20 m: la ballena del 1
    mide ahora 30 m y no cabe por los troncos de 30 m; desde K3 sube por el del árbol de la cima, de 34 m: §2.12). Lo vigila **una prueba común

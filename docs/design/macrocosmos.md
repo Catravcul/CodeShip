@@ -182,8 +182,8 @@ pasivo de convertirse en su forma liberada… solo lo hagan cuando baje del lím
 igual o más poderoso». La regla es la de los jefes (`jefes/domain/liberacion.ts`, [jefes-finales.md](jefes-finales.md)),
 y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizos.ts`):
 
-- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 6,9 m en el campo en su nivel 5; la
-  liberada, 11,5 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
+- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 8,8 m en el campo en su nivel 5; la
+  liberada, 14 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
 - **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
 - **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
@@ -205,11 +205,26 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
 - **Tres requisitos** (`NIVELES[2]`, `puedeReclutar`), cada uno con su marca en la carta del maestro:
   **ciencia** (la investigación «Cuidado de animales» y 250 de conocimiento), **combate** (una investigación del Centro
   de entrenamiento: «Fuerza» para los oficios del cuerpo, como el guerrero; «Yoga» para los de invocación, como el
-  hechicero; `combateDe`) y **animales** (3 especies del santuario vencidas en duelo, §7.2). *Qué investigación de
-  combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple hacia el minuto 5 a 8.
+  hechicero; `combateDe`) y **animales** (3 especies **del mapa** vencidas en duelo, sean del bioma que sean, §7.2).
+  *Qué investigación de combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple
+  hacia el minuto 5 a 8.
+- **De qué animal nace cada maestro** (Berón 2026-12-30 11:24: «los maestros nacen de los animales
+  vencidos/domesticados, por lo cual son locales y no dependen del santuario, de momento los maestros nacen random con
+  las especies conquistadas, de modo que se puede tener mucha variedad de maestros en un mapa que tenga varios biomas»):
+  al unirse, cada maestro toma **al azar una de las especies que su bando ha vencido en ese mapa** (`especieDeMaestro`,
+  `UnidadGuerra.especie`) y la conserva; no depende del santuario del bando. Vale igual para el rival, que caza en su
+  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació («Maestro guerrero (oso polar)»).
+  *Nuestro:* una quimera o una abominación vencidas cuentan para el requisito pero no son especie de la que nacer; el azar se repite (sale
+  del número de la unidad), así que la misma partida da los mismos maestros.
+- **Cómo se ve cada uno**: figura humana con la cabeza y la cola de su animal (`vestirAnimal`) y los colores de su
+  especie (`data/maestros-guerra.ts`: **todas** las especies de todos los hábitats tienen los suyos; lo vigila
+  `santuarios-guerra.test.ts`). El cuerpo mide lo mismo en todos: los cuernos del markhor o las astas del reno se alzan
+  por encima en vez de encogerlo, y la capa y el bastón van por los brazos, no por las antenas (`cuerpoMaestro`). Los
+  maestros de `SantuarioGuerra.maestros` quedan para quien no tenga especie (uno puesto a mano en una prueba).
 - **Nombres**: «Maestro guerrero», «Maestro hechicero» (el adepto, `nombreMaestro`); los demás oficios, «Maestro …».
-- **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 3,7; un maestro, 6,8 (casi el doble);
-  una insignia, 10,5 de largo; un Wendigo, 11,5 de alto; el dragón, 26 de envergadura. El aro del suelo crece igual.
+- **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 5,6; un maestro, 8,6 (la mitad más);
+  una insignia, 13,5 de largo; un Wendigo, 14 de alto; el dragón, 31 de envergadura. El aro del suelo crece igual. Por qué
+  son así frente a los edificios, en §5.2b (`TALLA_UNIDAD` de `data/partida.ts`).
 - **Diseño**: el maestro guerrero es ancho, con hombreras y escudo redondo; el hechicero lleva un bastón con la esfera
   de su santuario encima y una capa de su color. Los maestros de los demás oficios llevan su figura sola.
 
@@ -235,7 +250,7 @@ conocimiento, tope, población o el primer recurso que falte).
 
 **Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
 maestro de la Sabana §09: constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador,
-piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 2 m: el
+piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 3 m: el
 hechicero refuerza sus órganos, células y átomos) y la de **invocación** (campos, teletransporte, proyectiles, 14 m).
 La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %…) y la experiencia puede moverlo
 (`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, por las mejoras compradas en el Centro
@@ -332,9 +347,29 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 
 | Edificio | Alto | Ancho, como mucho | Suelo que ocupa (radio) |
 |---|---|---|---|
-| Todos | 20 m | 19 m | 9,5 m |
-| Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
-| Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
+| Todos | 15 m | 14,25 m | 7,2 m |
+| Edificio maestro y comandante colosal | 19,5 m | 21 m | 10,5 m |
+| Comandante de un punto clave (`COMANDANTE`) | 32 m | 24 m | 12 m |
+
+> Berón, 2026-12-30: «es ideal que las unidades resalten más, puedes ver en Warcraft3 la comparación de tamaño… de modo
+> que no parecen hechos a escala, los edificios supongo que los tendríamos que hacer más pequeños y separados para que
+> puedan pasar las unidades no?; esto pasaría también con los animales del mapa».
+
+- **Las unidades no van a escala con los edificios** (solo en las guerras; el mundo abierto conserva la suya). Un iniciado
+  mide más de un tercio de un edificio (5,6 de 15 m; antes 3,45 de 20, un sexto). Todos los edificios quedan en tres
+  cuartos de lo que eran, con sus proporciones.
+- **Separados**: los anillos de la base, a 35 y 64 m (antes 34 y 60). Entre dos vecinos quedan 11 m o más (antes, desde
+  2,5), por donde pasa cualquiera que ande (`PASO_ENTRE_M`; una prueba cruza la base llena con unidades de todos los niveles).
+- **Los animales** (`largoEnCampo`): 4,2 · largo^0,72 m. Crecen más los pequeños: un zorro ártico pasa de 1,2 a 2,9 m y
+  un elefante, de 13 a 16. Su energía sigue yendo por su talla real.
+- **De Warcraft III**, solo la idea: cada unidad ocupa lo que pide su importancia y no su talla real, porque lo que cuenta es
+  que se lea ([foro de Blizzard](https://us.forums.blizzard.com/en/warcraft3/t/should-certain-units-be-so-gigantic/4010));
+  los edificios de producción dejan un margen a su alrededor y entre dos de ellos pasan todas las unidades
+  ([WC3 Gym](https://warcraft-gym.com/human-base-building-guide/)). Un soldado de a pie tiene 31 de radio
+  ([Hive](https://www.hiveworkshop.com/threads/collision-size.309631)). No se encontró una fuente con el alto de sus edificios: las proporciones son nuestras.
+- Un toque en la cabeza de una unidad cuenta como suyo (`hasta` de `guerra-vista.ts`), y el edificio maestro y el colosal alcanzan 28,5 y 31 m desde
+  su borde, para guardar los mismos solares que antes.
+- Se apartan más unos de otros (`AIRE`) y el golpe de cerca llega a 3 m (antes 2), para que las peleas salgan como antes.
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
   deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
@@ -445,7 +480,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   mapa es igual girado para cada bando, y siempre el mismo para un número de bandos. El guardián (nivel 4) vuela por encima.
 - **Andar**: un campo de distancias por destino, compartido por toda la tropa (`Terreno.campoA`), y tramos rectos entre recodos.
 - **Puntos clave**: uno en el centro, uno cerca de cada base y uno entre cada dos vecinas (5 con dos bandos, 17 con ocho).
-  En cada uno, un **mini comandante del agua** (15 m de radio y 40 de alto; el principal, 14 y 26) con 6 solares, de quien
+  En cada uno, un **mini comandante del agua** (12 m de radio y 32 de alto; el principal, 10,5 y 19,5) con 6 solares, de quien
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
@@ -470,7 +505,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
 - **Edificios de frente a la cámara**, los de todos los bandos: la cámara no gira y así se ve la fachada de las láminas.
 - **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
-  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan al doble de su largo real (reglas §6.3).
+  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan más grandes que en el mundo abierto (`largoEnCampo`, §5.2b).
 - **Hábitats** (Berón 2026-12-27: «muchos animales estaban acumulados en un pasillo, se supone que se deben mover
   libremente por el mapa sin que les importe los humanos, pero sería ideal que tuvieran sus hábitats recreados… como si
   fuesen la sabana original o polo original y sería regla para creación de futuros mapas»; regla §6.5 de
@@ -492,19 +527,18 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   **En el mapa redondo, cada hábitat lleva una señal** del color del nivel de dificultad de sus animales (Berón 2026-12-27:
   «en el mapa deberían ser visibles como los puntos clave de construcción con el color que represente su nivel de
   dificultad, ahora mismo imagino que todos son nivel 1»): verde, amarillo, naranja, rojo y morado, del 1 al 5
-  (`nivel` de cada grupo en `santuarios-guerra.ts`, 1 si no se dice; el del hábitat es el de su grupo más difícil,
-  `FaunaCampo.nivel`). *Decisión nuestra*: se ven desde el principio, también a oscuras, para saber adónde ir a
-  buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Hoy todos son de nivel 1. Bajo
+  (`nivelGrupo`, §7.8). *Decisión nuestra*: se ven desde el principio, también a oscuras, para saber adónde ir a
+  buscarlos; los animales mismos solo se ven donde alcanza la vista de alguien propio. Bajo
   cada animal va su sombra, y la nieve de la guarida y el hielo del respiradero son algo azulados, para que el oso
   blanco se distinga.
 
   **Los que cazan y los que van en manada se distinguen** (Berón 2026-12-27: «tener en cuenta los que atacan/están en
-  pack»), con el mismo color del nivel: un **triángulo** donde hay quien caza y un **rombo** donde van en manada; lo
-  demás (una madre con sus crías, uno suelto que pasta), un punto. En el campo, la misma señal flota sobre cada grupo
-  que se ve (`senales` de `guerra-vista.ts`). *Caza* (real) quien desgarra a su presa según la tabla de alimentación
+  pack»), con el mismo color del nivel: un **triángulo** si el grupo caza y un **rombo** si va en manada; lo
+  demás (una madre con sus crías, uno suelto que pasta), un punto. **Una señal por grupo y solo en el mapa redondo** (Berón
+  2026-12-30, §7.8): sobre los animales, en el campo, no hay ninguna. Las que se pisan se separan (`src/ui/signos-mapa.ts`). *Caza* (real) quien desgarra a su presa según la tabla de alimentación
   (`ALIMENTACION`, «desgarrar-presa»: león, guepardo, oso polar, zorro ártico, leopardo de las nieves; `caza` del
   grupo, lo mira la prueba). *Va en manada* (decisión nuestra) el grupo de 3 adultos o más (`MANADA_DESDE`,
-  `claseFauna`). El hábitat lleva la señal de su peor vecino: quien caza antes que la manada (`FaunaCampo.clase`).
+  `claseFauna`).
   Los animales siguen sin atacar por su cuenta; solo responden a un duelo (§7.2).
 
   Los animales (`domain/fauna-campo.ts`) pasean por su hábitat y **no hacen caso a nadie** (ya no huyen de la gente), salvo que se les rete (§7.2).
@@ -519,13 +553,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > «Los maestros nivel 2 son el resultado de generar una simbiosis con los animales del santuario, por ende para
 > desbloquearlos sería necesario enfrentar a los animales del santuario».
 
-- Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: solo responde
-  el retado, donde está; a cero de energía se tumba, descansa 60 s y vuelve entero con los suyos. Las crías no juegan.
+- Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: responde
+  **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
+  y, cuando su grupo queda en paz, descansa 60 s y se levanta entero. Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
 - Su energía va por su talla real (de 49 el zorro ártico a 240 el elefante) y su golpe es la décima parte: un león vale
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
-- El rival manda a tres de los suyos a los animales de su tierra, del más pequeño al más grande (`RIVAL.caza`).
+- El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
+  nunca donde hay quimera o abominación. Su héroe, solo a los grupos con menos energía que él.
 
 ### 7.3 El héroe de cada bando (Berón 2026-12-27)
 
@@ -569,11 +605,11 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 
 | Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
 |---|---|---|---|---|---|
-| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 3,5 m |
-| 2 | los de un maestro (260) | su esfera | — | 0,75 | 4,5 m |
-| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 5,4 y 8 m |
-| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 6,2 y 9,8 m |
-| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 6,9 y 11,5 m |
+| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 5,6 m |
+| 2 | los de un maestro (260) | su esfera | — | 0,75 | 6,4 m |
+| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 7,2 y 9,8 m |
+| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 8 y 11,9 m |
+| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 8,8 y 14 m |
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
   segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
@@ -629,7 +665,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   que en cualquier mapa: cualquiera entra y construye en sus puntos clave. Las paredes suben de golpe, en repisas, cada
   una con el color de su estrato (`estratos` en `guerra-campo.ts`).
 - **Los puntos clave** son Comandantes del Agua, como en la Sabana, y también lo es su colosal.
-- **Los edificios flotan** a 6 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
+- **Los edificios flotan** a 4,5 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
   reglas ocupan el mismo suelo y los alcanza cualquiera, también cuerpo a cuerpo (`partida.test.ts`). Se tocan en el
   edificio o en su suelo. Son de código (`PROPIAS` y `SENAS` de `guerra-modelos.ts`) hasta tener láminas.
 - **Su gente**: esfera de aire; maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
@@ -654,7 +690,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   en aros cuando alguien la cruza. Los animales no la cruzan: cada tierra guarda un paso de bosque entre sus hábitats
   (`abreFauna`).
 - **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
-  agua flotando a 5,5 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
+  agua flotando a 4,2 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
   fuera); las reglas del edificio son las mismas. **Solo los edificios**: «las unidades son hechiceros y no requieren
   burbujas» (Berón 2026-12-28).
   Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
@@ -681,15 +717,24 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 > «vamos a agregar quimeras que serían criaturas de nivel3, se colocarían por el mapa junto a los animales de cada hábitat,
 > la quimera es una mezcla de los animales del santuario, se colocaría una en cada pack/rebaño/manada de animales».
 
-- **Dónde**: una en cada grupo de dos o más animales (`llevaQuimera`); quien vive solo (el guepardo, el leopardo) no lleva.
-  Está en el borde de su manada y va con ella, también de viaje. Un animal y su quimera comparten hábitat, no nivel.
-- **Nivel 3**: la energía de una insignia (600) y el golpe de los animales, la décima parte. Dos insignias pueden con ella (una sola se queda cerca);
-  cuatro recién llegados, no; diez, sí. Vencida, descansa 60 s, y su especie cuenta como una más (`vencidos`). El héroe gana
-  con ella la experiencia de su energía.
-- **No ataca por su cuenta** (*lectura nuestra*, como los demás animales, §7.1): responde a quien la reta. Quien reta a su
-  manada no acaba delante de ella: solo se la enfrenta si se la toca.
-- **Cómo se distingue**: una estrella de cuatro puntas naranja, el color del nivel 3, flota sobre ella; en el mapa redondo, un
-  aro naranja rodea la señal del hábitat, que sigue diciendo el nivel de sus animales.
+> Berón 2026-12-30: «deben atacar también juntos, el marcado de dificultad se coloca en base al grupo y no a cada individuo y
+> solo se ve en el mapa, deben haber los grupos que solo tienen animales, los que tienen también quimeras y el último grupo que
+> sería de alta dificultad tendría a una abominación […] son de nivel 5».
+
+- **Tres clases de grupo** (`con` de cada grupo en `santuarios-guerra.ts`; cuáles, *decisión nuestra*). Ya no va una quimera en
+  cada manada. La dificultad es la del grupo entero (`nivelGrupo`, `data/grupos-fauna.ts`), y su color, el del mapa redondo:
+
+  | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
+  | --- | --- | --- |
+  | Solo animales | 1 verde; 2 amarillo desde 350 de energía entre todos | 3 recién llegados; de 5 a 8 |
+  | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | 12 recién llegados o 2 insignias; 18 o 3 |
+  | Con abominación, uno por tierra | 5 morado | 2 jefes finales u 8 insignias |
+
+- **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
+  a la vez. **Sin retarlos no atacan** (*lectura nuestra*, §7.1). Quien los reta acaba con los animales antes que con quien va con ellos.
+- **La quimera**, de nivel 3: la energía de una insignia (600). **La abominación**, de nivel 5: la de un jefe final (3000). El golpe,
+  como el de los animales, la décima parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
+  viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
 - **Quiénes son** (`data/quimeras.ts`; *propuesta nuestra*, Berón no ha dado láminas de quimeras):
 
   | Santuario | Mezcla |
@@ -703,7 +748,31 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   La del subterráneo está hecha y sale sola cuando entre su mapa. La lámina de la criatura pálida con musgo es el dragón de
   ese santuario, no su quimera (Berón 2026-12-28 05:01).
 - **Los modelos**: `tools/blender/quimeras.py`, de 11 000 a 15 000 triángulos y de 210 a 280 KB, con las cuatro poses de la gente
-  (quieto, dos pasos y golpe). Miden 5 m y se dibujan al doble, como todos los animales. Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
+  (quieto, dos pasos y golpe). Miden 5 m y se dibujan a 13, con la medida de todos los animales (§5.2b). Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
+
+### 7.8b Las abominaciones (Berón 2026-12-30)
+
+> «el último grupo que sería de alta dificultad tendría a una abominación, las abominaciones son mezclas de la flora y fauna
+> del lugar con forma humanoide, son de nivel 5».
+
+- **Una por santuario en guerra** (`data/abominaciones.ts`, id `abominacion-<escenario>`; su aspecto, *propuesta nuestra*: no hay
+  láminas). Los animales de la mezcla salen de sus hábitats y las plantas, de la flora de su escena.
+- **Que no se confundan**: la quimera va a cuatro patas (o nada) y mezcla solo animales; el Wendigo lleva cráneo, astas y cola. La
+  abominación va erguida, con cara de animal vivo o sin cara, y le crece encima una planta que se reconoce desde la cámara alta.
+
+  | Santuario | Fauna | Flora |
+  | --- | --- | --- |
+  | La Sabana | cabeza de hipopótamo, brazos de jirafa, colmillos de facóquero | una acacia entera en la espalda, piernas de baobab |
+  | El Polo | morsa, brazos de oso polar, patas de reno | manto de musgo, saxífraga púrpura, corona de amapolas de Svalbard |
+  | El reino | cabeza y garras de buitre, pecho de leopardo de las nieves, patas de íbice | ramas de pino azul por alas, espino amarillo, líquenes |
+  | El fondo de la fosa | carne de holoturia, coraza de anfípodo gigante, ofiuras por manos | lirio de mar por cabeza, xenofióforos, plumas de mar |
+  | El subterráneo (`oasis`) | proteo sin ojos, coraza de escarabajo, placas de anfípodo | sombrero de hongo gigante, cristales, setas de luz |
+
+  En la fosa no crecen plantas: hacen de flora los animales fijos y los xenofióforos, como en su escena. Los hongos gigantes y los
+  cristales del oasis son ficción, de las láminas de Berón.
+- **Los modelos**: `tools/blender/abominaciones.py` (sobre el cuerpo de `quimeras.py`), de 16 000 a 20 000 triángulos y de 345 a
+  460 KB, con las cuatro poses de la gente y los pies en y = 0. Para verlos: `node tools/guerra/ver.mjs <carpeta> abominacion-sabana`,
+  y de cerca en Catálogos, Guardianes, «Abominaciones».
 
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
@@ -717,7 +786,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   el aire, una cortina de polvo y vapor que sube entre colmillos de roca, como la boca de una cueva (`DE_ROCA`, `colmillos` de
   `mar-guerra.ts`). El centro del mapa sigue siendo aire libre, salvo que todos sean del mismo medio.
 - **Sus edificios se agarran a la roca** (`Partida.agarra`): en su tierra se dibuja la peña de cada uno (`<modelo>-roca`). En la
-  superficie no hay peña: flotan a 6 m sobre un banco de vapor (`flotaFueraM`). En el mar van en su burbuja de aire. Es solo cómo se
+  superficie no hay peña: flotan a 4,5 m sobre un banco de vapor (`flotaFueraM`). En el mar van en su burbuja de aire. Es solo cómo se
   ven: ocupan el mismo suelo. Los del aire y la tierra se posan en el oasis sin nada; los del mar llevan su burbuja de agua.
 - **Dos colosales desde el principio** (`colosales`), detrás del edificio maestro: el del Agua y el del Fuego. Perder uno basta
   para perder. Entre los dos dan lo que uno solo en los demás, a los precios de siempre: 30 de agua y 50 de energía base (*números

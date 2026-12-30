@@ -102,11 +102,13 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS18. Guerras: sin constructores; los edificios se levantan y se reparan solos, reparar cuesta su parte del coste, y los Wendigos y el héroe ayudan (§5.3); la trampa de recursos da también conocimiento.
 - [x] LS19. Guerras: la forma liberada de los Wendigos como hechizo pasivo, solo al bajar del límite de energía (Berón 2026-12-27 12:11): nacen de hombre o de mujer y se liberan solos ([macrocosmos.md](design/macrocosmos.md) §4.2). Queda que el modo sin optimizar dibuje la forma humana.
 - [x] LS28. Guerras: los comandantes colosales ya están al empezar, no se construyen y perderlos acaba la partida; admite más de uno por santuario (Berón 2026-12-28 04:53, [macrocosmos.md](design/macrocosmos.md) §5.0).
+- [x] LS35. Guerras: cada maestro nace de una de las especies que su bando ha vencido en el mapa, al azar y sea del bioma que sea; todas las especies de los mapas tienen su figura de maestro (Berón 2026-12-30 11:24, [macrocosmos.md](design/macrocosmos.md) §4.3).
 - [x] LS23. Guerras: solo una de cada insignia y uno de cada Wendigo por bando (Berón 2026-12-27 22:44, [macrocosmos.md](design/macrocosmos.md) §4).
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
+- [x] LS35. Guerras: unidades y animales más grandes, edificios más pequeños y separados (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.2b).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
@@ -253,6 +255,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6. Mapas de guerra como Warcraft: grandes, con barreras, vegetación, animales, niebla y puntos clave ([design/macrocosmos.md](design/macrocosmos.md) §7.1).
 - [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
 - [x] M6c. Guerras: una quimera de nivel 3 en cada manada (Berón 2026-12-28, [macrocosmos.md](design/macrocosmos.md) §7.8).
+- [x] M6e. Guerras: los grupos de animales responden juntos, en tres clases (solos, con quimera, con abominación), y su dificultad se marca por grupo y solo en el mapa (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).

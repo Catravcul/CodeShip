@@ -3,6 +3,8 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE, MAPA } from "../data/mapa";
 import { ANILLOS, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { abominacionDe } from "../data/abominaciones";
+import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
 import { nuevoHeroe } from "./heroe";
@@ -309,6 +311,44 @@ describe("una partida de la guerra amistosa", () => {
     const maestro = suya(p).find((u) => u.nivel === 2 && u.profesion === "medico")!;
     const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "convivencia")!;
     expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("convivencia") + 6);
+  });
+  it("un maestro nace de una de las especies que su bando ha vencido en el mapa, al azar entre ellas, sea del bioma que sea y no de las de su santuario (Berón 2026-12-30 11:24)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    b.investigadas.push("cuidado-animales", "yoga");
+    // The Sabana's people, on a map of several biomes: animals of the ice, of the gorge and of the caves beaten. A chimera and an abomination are no species to be born of.
+    const vencidas = ["oso-polar", "ibice", "proteo"];
+    b.vencidos.push(quimeraDe("sabana")!.id, abominacionDe("sabana")!.id, ...vencidas);
+    for (const e of ["convivencia", "residencias", "residencias"]) expect(p.construir(b, e), e).toEqual({ ok: true });
+    p.avanza(60);
+    for (let i = 0; i < 8; i++) {
+      expect(p.reclutar(b, 2, i % 2 ? "medico" : "adepto"), `${i}`).toEqual({ ok: true });
+      p.avanza(PARTIDA.reclutaS[2]! + 1);
+    }
+    const maestros = suya(p).filter((u) => u.nivel === 2);
+    expect(maestros).toHaveLength(8);
+    for (const m of maestros) expect(vencidas).toContain(m.especie);
+    // Random among them: more than one species among eight masters, and none of them of the Sabana.
+    expect(new Set(maestros.map((m) => m.especie)).size).toBeGreaterThan(1);
+    for (const m of maestros) expect(santuarioGuerra("sabana")!.maestros).not.toContain(m.especie);
+    // It is theirs for life: what it was born of does not change with what the side beats later.
+    const antes = maestros.map((m) => m.especie);
+    b.vencidos.push("leon", "cebra");
+    p.avanza(5);
+    expect(maestros.map((m) => m.especie)).toEqual(antes);
+    // Only a master is born of an animal.
+    for (const u of suya(p)) if (u.nivel !== 2) expect(u.especie).toBeUndefined();
+  });
+  it("el rival también: sus maestros nacen de las especies que él ha vencido en el mapa", () => {
+    const p = dos([false, true]);
+    const r = new Rival(p, p.bandos[1]!);
+    const b = p.bandos[1]!;
+    while (p.tiempo < 900 && p.ganador === undefined && !suya(p, 1).some((u) => u.nivel === 2)) (p.avanza(0.5), r.piensa());
+    const maestros = suya(p, 1).filter((u) => u.nivel === 2);
+    expect(maestros.length).toBeGreaterThan(0);
+    for (const m of maestros) expect(b.vencidos).toContain(m.especie);
   });
   it("en cada edificio se encolan investigaciones, hasta el tope de su cola; si un agujero negro se lo lleva, se pierden (Berón 2026-12-27)", () => {
     const p = dos();
@@ -780,6 +820,24 @@ describe("una partida de la guerra amistosa", () => {
     for (const u of us) {
       expect(Math.hypot(u.x - a.x, u.z - a.z)).toBeLessThan(7);
       for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo) - 0.5);
+    }
+  });
+  it("con todos los solares levantados, una tropa de todos los tamaños cruza la base entre los edificios, sin atascarse ni pisar ninguno (Berón 2026-12-30)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const { levantar, nace } = p as unknown as { levantar(b: unknown, tipo: string, solar: number, obra: number): void; nace(b: unknown, n: number, o: string, i: number, jefe?: number): UnidadGuerra };
+    for (const i of p.libres(b).filter((i) => i < PRIMER_SOLAR_PUNTO)) levantar.call(p, b, "residencias", i, 1);
+    for (const lado of [1, -1]) {
+      const us = [...Array(6).fill(1), 2, 2, 3, 3, 5, 5].map((n, i) => Object.assign(nace.call(p, b, n, "guerrero", i, n > 2 ? i % 2 : undefined), { x: b.x - lado * 50 + (i % 4) * 2.5, z: b.z - 6 + Math.floor(i / 4) * 5 }));
+      const a = p.terreno.pisable(b.x + lado * 48, b.z);
+      p.mandar(b, us.map((u) => u.id), a);
+      let falta = 0;
+      for (; falta < 30 && us.some((u) => Math.hypot(u.x - a.x, u.z - a.z) > 16); falta++) {
+        p.avanza(1);
+        for (const u of us) for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo));
+      }
+      expect(falta).toBeLessThan(30);
+      for (const u of us) u.descansa = 9999;
     }
   });
   it("mandados a un edificio en obras, llegan a su lado y vuelven a trabajar; mandados a casa, dejan la pelea", () => {

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
-import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
+import { ESTACIONES, FAUNA_POLO, HINLOPEN, type Estacion } from "@modules/polo/data/hinlopen";
 import { ComandanteSolar } from "./adapters/three/comandante-solar";
 import { YogaSic } from "./sic-yoga";
 import { ReservasPolaresVista } from "./adapters/three/reservas-polares-vista";
@@ -13,7 +13,7 @@ import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
 import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
-import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, cresta, enCharca, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
+import { abrirClaros, icebergs, ponerIcebergs, agua as aguaPolo, bordeAlkefjellet, cresta, enCharca, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
 import { enGuaridaOso, guaridaOso } from "@modules/polo/domain/habitats";
 import { capacidad, hogaresPolo } from "@modules/polo/domain/hogares";
 import { hogarMaestroPolo, puedeEstar } from "@modules/polo/domain/puestos";
@@ -35,7 +35,7 @@ import { jefesDe } from "@modules/jefes/data/jefes";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
 import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
-import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, SITIOS_POLARES, tempanoColosal } from "@modules/polo/data/polares";
+import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, ICEBERGS_POLARES, SITIOS_POLARES, tempanoColosal } from "@modules/polo/data/polares";
 import { PolaresVista } from "./adapters/three/polares-vista";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -156,6 +156,7 @@ export function crearPolo(o: {
   const polares = o.edificios === "polares" ? edificiosPolares() : undefined;
   const AP: ArbolesPolo = polares ?? arbolesPolo();
   // And the open water under the Solar Commander.
+  ponerIcebergs(polares ? ICEBERGS_POLARES : undefined);
   abrirClaros([...AP.claros, CLARO_SOLAR]);
 
   // --- What is big and seen from everywhere: drawn once ---
@@ -301,7 +302,7 @@ export function crearPolo(o: {
     if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
     o.golpe?.(g);
   };
-  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: polares ? polares.claros.filter((c) => c.x === COLOSAL_POLAR.x && c.z === COLOSAL_POLAR.z) : [] });
+  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: polares ? polares.claros : [] });
   scene.add(fauna.root);
   /** The Terreno Polar's reserves of the matrix (earth/ice): the two penguin colonies and the wild ice with the tree's cell. */
   const reservas = polares ? new ReservasPolaresVista({ suelo: (x, z) => sueloPolo(x, z, opciones()) ?? 0, cresta, charca: enCharca }) : undefined;
@@ -467,7 +468,7 @@ export function crearPolo(o: {
   };
   const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
 
-  const berg = (id: string) => ICEBERGS.find((b) => b.id === id)!;
+  const berg = (id: string) => icebergs().find((b) => b.id === id)!;
   const SITIOS: Sitio[] = [
     ...SECCIONES_POLO.map((q) => ({ id: q.id, label: q.nombre, desc: q.desc, x: q.x, z: q.z, r: 30, cat: "Secciones" })),
     { id: "berg:piramide", label: "El iceberg pirámide", desc: "El pináculo de 42 m que se refleja en el agua quieta", x: berg("piramide").x, z: berg("piramide").z, r: 50, cat: "Icebergs" },

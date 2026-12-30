@@ -84,7 +84,7 @@ export class FaunaPolo {
     return f.modo === "nomada" && this.o.evita ? rodear(dondeFuera(f, tMin, fase), this.o.evita) : dondeFuera(f, tMin, fase);
   }
 
-  /** `evita`: what is not sea in this scenario, for the nomads to go round (the Terreno Polar's colossal's floe). */
+  /** `evita`: what is not sea in this scenario, for the nomads to go round (the Terreno Polar: the clearings of its buildings and of its colossal's floe). */
   constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean; nidosGaviota: boolean }; evita?: readonly { readonly x: number; readonly z: number; readonly r: number }[] }) {
 
     this.root.name = "fauna-polo";

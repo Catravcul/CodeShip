@@ -66,6 +66,14 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   Polar, o el árbol solo puede estar bajo el agua? (2026-12-30: se queda en W1 por elección del coordinador, no de
   Berón, hasta que él lo diga; quitarlo de la superficie es borrar su pieza de `reservas-polares.ts` y su vista.)
 
+- [ ] **C13. La Residencia, cinco veces su lámina.** D-TP7 (Berón 2026-12-30): cada edificio polar se agranda entero
+  hasta que su tronco deja 34 m de agua libre. Las láminas v01 no dibujan el tronco igual de ancho: 38 px de radio en
+  Entrenamiento, 24–25 en Ciencias, Cultivo, Convivencia y el Maestro, 17 en la Residencia. Con la misma regla salen
+  edificios de tamaños muy distintos: Entrenamiento, 184 m de alto; los otros cuatro, 280–299 m; la Residencia, 412 m
+  y 309 m de ancho, más del doble que el Comandante Solar colosal (172 m), que el canon llama colosal. Montado como da
+  la regla ([terreno-polar.md](../design/terreno-polar.md), 2026-12-30). ¿Vale así, se iguala la Residencia a los
+  demás (con un tronco más ancho que el de su lámina), o crece también el colosal?
+
 ## Dentro de los propios maestros
 
 - Sabana §01 pone Espacio entre las especializaciones; Universo §08 dice que aún no es civilización aprobada (ver C6).

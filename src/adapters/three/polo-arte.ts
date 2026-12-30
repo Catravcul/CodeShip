@@ -1,7 +1,7 @@
 import { HINLOPEN } from "@modules/polo/data/hinlopen";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FLORA_POLO, ICEBERGS, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
+import { FLORA_POLO, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
 import { centroFamilia, hogarDe, tempanoMorsas } from "@modules/polo/domain/hogares";
 import { alturaNunatak, alturaVentisquero, CONO_M, guaridaOso, guaridasFoca, HUECO_M, LAIR, madriguerasZorro, nidosGaviota, NUNATAK, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 import {
@@ -18,6 +18,7 @@ import {
   enBanquisa,
   frenteGlaciar,
   h01,
+  icebergs,
   ruido,
   tempanos,
   tierraEn,
@@ -348,13 +349,13 @@ export function icebergsArte(): THREE.Group {
   const root = new THREE.Group();
   root.name = "icebergs";
   const geos: THREE.BufferGeometry[] = [];
-  for (const b of ICEBERGS) {
+  for (const b of icebergs()) {
     geos.push(icebergGeo(b));
     if (b.forma === "arco") geos.push(arcoGeo(b));
   }
   const hielo = new THREE.Mesh(mergeGeometries(geos)!, std(0xffffff, { vertexColors: true, roughness: 0.32, emissive: 0x0d4a6e, emissiveIntensity: 0.35 }));
   hielo.name = "icebergs-hielo";
-  const pies = new THREE.Mesh(mergeGeometries(ICEBERGS.map(espolonGeo))!, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
+  const pies = new THREE.Mesh(mergeGeometries(icebergs().map(espolonGeo))!, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85 }));
   pies.name = "icebergs-espolones";
   root.add(hielo, pies);
   return root;

@@ -30,7 +30,7 @@ import { DESCENSO, ETAPAS_SOL, INTERIOR_RADIO_M, LLEGADA_TIERRA, POZO, enProfund
 import { planBox } from "@modules/missions/domain/guia";
 import { SolInterior, TierraProvisional } from "./adapters/three/sol-interior";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
-import { personFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { GuideArrow, GuideWindow, planLabel, planUnit, type GuideStep } from "./ui/mission-guide";
 import { Cine } from "./ui/cinematica";
 import "./ui/lander-cabin.css";
@@ -90,7 +90,7 @@ scene.add(interior.root);
 const LLEGA_RUMBO = Math.PI * 0.85;
 const tierra = new TierraProvisional(`Punto de llegada provisional · ${LLEGADA_TIERRA.etiqueta}`, { x: -Math.sin(LLEGA_RUMBO) * 6 + Math.cos(LLEGA_RUMBO) * 1.8, z: -Math.cos(LLEGA_RUMBO) * 6 - Math.sin(LLEGA_RUMBO) * 1.8, rumbo: LLEGA_RUMBO });
 scene.add(tierra.root);
-const humana = personFigure("Doménica");
+const humana = figuraJugadora();
 // Her figure moves its own root (its walk and its feet on the ground): it is placed through a group of its own.
 const humanaG = new THREE.Group();
 humanaG.add(humana.root);

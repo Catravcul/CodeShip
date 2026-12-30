@@ -24,6 +24,7 @@
 .pt-titulo h1 { text-wrap: balance; }
 .pt-lema { max-width: 330px; margin: 8px 0 12px; font-size: 18px; text-wrap: balance; text-shadow: 0 1px 4px #000; }
 .pt-explorar { width: min(320px, 100%); }
+.pt-entrada:last-child { grid-column: 1 / -1; aspect-ratio: 3; }
 .pt-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
 .pt-entrada { position: relative; display: block; min-width: 0; aspect-ratio: 1.5; padding: 0; text-align: center; text-decoration: none; background: linear-gradient(160deg, #f3d79c, #8a6530 40%, #d9ae5f); border: 0; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); cursor: pointer; }
 .pt-entrada img { position: absolute; inset: 1.5px; width: calc(100% - 3px); height: calc(100% - 3px); object-fit: cover; clip-path: inherit; transition: filter 0.2s; }
@@ -106,18 +107,16 @@
 .gr-heroe div { position: relative; }
 .gr-heroe p { max-width: 280px; margin: 6px auto 0; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
 .gr-config, .gr-previa, .gr-resumen { padding: 14px; }
-.gr-ajustes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.gr-c-nombre { grid-column: 1 / -1; }
+.gr-ajustes { display: grid; grid-template-columns: minmax(0, 1fr) 116px; gap: 10px; }
+.gr-c-mapa { grid-column: 1 / -1; }
 .gr-campo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .gr-caja { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 44px; padding: 0 10px; color: #fff6e2; background: #061016; border: 1px solid #b98f4a99; border-radius: 9px; }
 .gr-caja svg { flex: none; width: 21px; height: 21px; color: var(--mc-oro-claro); }
 .gr-caja select { flex: 1; width: 100%; min-width: 0; min-height: 42px; padding: 0 16px 0 0; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23f6dc9f' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right center / 12px 8px; border: 0; appearance: none; cursor: pointer; }
 .gr-caja option, .gr-caja optgroup { color: #fff6e2; background: #0a1a22; }
 .gr-modelos { margin-top: 10px; }
-.gr-modelos ~ .pg-ayuda { margin-top: 6px; }
-.gr-personaje { padding: 14px; }
-.gr-personaje .gr-hueco { width: 100%; margin-top: 10px; }
-.gr-largo, .gr-sub { display: none; }
+.gr-modelos ~ .pg-ayuda, .gr-ayuda-mapa { margin-top: 6px; }
+.gr-sub { display: none; }
 .gr-bandos { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
 .gr-bando { position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) 44px 80px; gap: 6px; align-items: center; padding: 8px; background: #0d212b; border: 1px solid #b98f4a99; border-left: 4px solid var(--bando); border-radius: 10px; }
 .gr-bando h3 { grid-column: 1 / 4; display: flex; align-items: center; gap: 8px; min-height: 30px; font-size: 18px; color: #fff3d6; }
@@ -175,11 +174,11 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .pt-lema { max-width: 420px; margin: 14px 0 20px; padding-top: 12px; font-size: 22px; border-top: 1px solid #b98f4a99; text-wrap: wrap; }
   .pt-explorar { width: 330px; min-height: 66px; font-size: 22px; }
   /* The four entries lean on one another, as in the design. */
-  .pt-modos { --s: 30px; position: relative; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: -14px; padding: 0 clamp(14px, 1.6vw, 36px); }
+  .pt-modos { --s: 30px; position: relative; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: -14px; padding: 0 clamp(14px, 1.6vw, 36px); }
   .pt-entrada { aspect-ratio: auto; height: clamp(190px, 14.4vw, 290px); clip-path: polygon(var(--s) 0, 100% 0, calc(100% - var(--s)) 100%, 0 100%); }
   .pt-entrada + .pt-entrada { margin-left: calc(var(--s) * -0.68); }
   .pt-entrada:first-child { clip-path: polygon(12px 0, 100% 0, calc(100% - var(--s)) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); }
-  .pt-entrada:last-child { clip-path: polygon(var(--s) 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+  .pt-entrada:last-child { grid-column: auto; aspect-ratio: auto; clip-path: polygon(var(--s) 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
   .pt-entrada i { top: 14px; left: 40px; width: 58px; height: 58px; }
   .pt-entrada:first-child i { left: 22px; }
   .pt-entrada i svg { width: 34px; height: 34px; }
@@ -228,9 +227,7 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .gr-heroe p { max-width: 360px; margin: 10px 0 0; padding-top: 12px; font-size: 21px; border-top: 1px solid #b98f4a99; }
   .gr-config { padding: 18px 26px; }
   .gr-ajustes { grid-template-columns: minmax(0, 1.4fr) 150px minmax(0, 1.4fr); gap: 26px; }
-  .gr-c-nombre { grid-column: auto; }
-  .gr-c-mapa { padding-left: 26px; border-left: 1px solid var(--mc-linea); }
-  .gr-largo { display: inline; }
+  .gr-c-mapa { grid-column: auto; padding-left: 26px; border-left: 1px solid var(--mc-linea); }
   .gr-sub { display: block; margin-top: 14px !important; font-size: 24px; }
   .gr-bandos { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 16px; margin-top: 8px; }
   .gr-bando { grid-template-columns: minmax(0, 1fr) 44px; align-content: start; padding: 12px; border: 1px solid var(--mc-linea); border-top: 3px solid var(--bando); }
@@ -246,9 +243,6 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .gr-hueco { flex-direction: column; min-height: 330px; font-size: 20px; }
   .gr-hueco svg { width: 60px; height: 60px; padding: 14px; border: 2px solid var(--mc-oro-claro); border-radius: 50%; }
   .gr-modelos { max-width: 420px; }
-  .gr-personaje { padding: 16px 26px; }
-  .gr-personaje .gr-hueco { flex-direction: row; min-height: 50px; }
-  .gr-personaje .gr-hueco svg { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 0; }
   .gr-previa { align-self: start; padding: 18px; }
   .gr-mapa { aspect-ratio: 0.92; }
   .gr-mapa canvas { object-fit: cover; }
@@ -256,4 +250,11 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .gr-resumen ul { gap: 6px 48px; }
   .gr-crear { justify-content: center; }
   .gr-crear .mc-oro { min-height: 82px; font-size: 27px; }
+}
+/* Five entries side by side: without room for it, the arrow gives its place to the name. */
+@media (min-width: 900px) and (max-width: 1500px) {
+  .pt-entrada em { display: none; }
+  .pt-entrada span { left: 26px; right: 26px; bottom: 14px; }
+  .pt-entrada b { font-size: clamp(19px, 2vw, 28px); white-space: nowrap; }
+  .pt-entrada small { font-size: clamp(14px, 1.3vw, 18px); }
 }

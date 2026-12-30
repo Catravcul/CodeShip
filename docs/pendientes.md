@@ -14,7 +14,7 @@
 - [ ] TP4b. El colosal, más vueltas: que lata, su halo y su aurora, más capas en la campana, tallos que paren el paso
 - [x] TP5. Los mandos nuevos: las páginas SIC del yoga en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md))
 - [ ] TP5b. Las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas, remo), objetivos de instructor y que el cuerpo sea ella
-- [ ] C11 (Berón). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
+- [x] C11 (Berón, decidido 2026-12-30: se prueban en las salas de yoga; otras áreas, después). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
 - [x] TP6. Las reservas de la matriz: las diez celdas, la colonia de Adelia, la del emperador y el casquete silvestre con el árbol carnívoro
 - [ ] TP6b. Las especies de la matriz que faltan, la jornada y el trato de las familias nuevas, y la jornada de los humanos en estos edificios
 - [ ] C12 (Berón). El árbol carnívoro: en su celda de W1 (matriz de earth/ice) o solo bajo el agua (Cold Sanctuary)
@@ -103,6 +103,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
+- [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).
@@ -254,6 +255,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).
 - [x] M8b. «Tu personaje» como héroe en las Guerras: sale el primero al elegirlo.
+- [x] M8c. El creador, fuera de las guerras, y sus personajes también en el modo libre (Berón 2026-12-30, [design/creador-personajes.md](design/creador-personajes.md) §2).
+- [ ] M8d. El color de los labios de los personajes propios cae por encima de la boca (la máscara de `componentes.py`).
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).

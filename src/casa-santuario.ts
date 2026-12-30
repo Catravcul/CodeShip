@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { DogModel } from "./adapters/three/interior/dog-model";
 import { CatModel } from "./adapters/three/interior/cat-model";
 import { libre } from "./adapters/three/casa-kit";
@@ -133,8 +134,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
       return !p || p === "cubierta" ? undefined : base() + techoDe(p);
     },
   };
-  const tercera = { g: new THREE.Group(), f: personFigure("Doménica") };
-  tercera.f.root.scale.setScalar(0.94);
+  const tercera = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   tercera.g.add(tercera.f.root);
   const paseo = new Paseo(camera, terreno, tercera);
   // The ring in the basement: its own building, in this scene, with this walk (its arena only when she is there).

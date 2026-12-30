@@ -1,6 +1,6 @@
 import { ESCENARIOS, nombreEscenario } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
-import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, colosalesDe, edificioDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { HUMANOS_HEROE } from "@modules/macrocosmos/data/heroes";
 import { PROPIO } from "@modules/personajes/domain/guardados";
 import { opcionHeroe, type OpcionHeroe } from "./heroe-guerra";
@@ -41,6 +41,10 @@ interface Bando {
 /** Whoever plays a room: the sides in order, the person's first. */
 export type SalaGuerra = readonly { readonly nombre: string; readonly escenario: string; readonly color: string; readonly ia: boolean; readonly heroe: OpcionHeroe }[];
 
+/** What fighting on a chosen map changes, told under its selector (macrocosmos.md §7.10). */
+export const cuentaMapa = (mapa: string): string =>
+  `Todos luchan en «${nombreEscenario(mapa)}». Cada santuario conserva sus edificios y su gente; su colosal pasa a ser ${colosalesDe(mapa).map((c) => `el ${edificioDe(c, mapa)!.nombre}`).join(" y ")}, y sus minis, los de este mapa.`;
+
 /** Why this room cannot start yet; none when it can. */
 export function faltaSala(bandos: readonly { readonly nombre: string; readonly tipo: "humano" | "ia"; readonly escenario: string }[]): string | undefined {
   const sin = bandos.find((b) => !santuarioGuerra(b.escenario));
@@ -53,8 +57,8 @@ export function faltaSala(bandos: readonly { readonly nombre: string; readonly t
 /**
  * LA PÁGINA DE GUERRAS (Berón 2026-12-26; su diseño, docs/design/referencias/menus/guerras.jpg; docs/design/portada.md).
  * Se prepara la partida: su nombre, de 2 a 8 jugadores, humanos o IA, cada uno con su nombre, el santuario (escenario)
- * del que viene y su color; la vista previa dibuja la isla con los biomas de los elegidos (mapa-guerra.ts), como hará el
- * mapa de la guerra (sin editor de mapas). El objetivo es el del macrocosmos: derribar el edificio principal rival.
+ * del que viene y su color, y el mapa: el de un santuario o el de todos ellos juntos; la vista previa dibuja la isla con
+ * los biomas de los elegidos (mapa-guerra.ts), como hará el mapa de la guerra (sin editor de mapas). El objetivo es el del macrocosmos: derribar el edificio principal rival.
  * «Crear partida» empieza la guerra (src/guerra.ts); si aún no se puede, sale apagado con su porqué (`faltaSala`).
  */
 export class Guerras {
@@ -69,9 +73,13 @@ export class Guerras {
   private aviso = "";
   /** Every unit with its whole model (docs/design/macrocosmos.md §7.4). */
   private completos = false;
+  /** The escenario whose land the war is on; none: each side's own (docs/design/macrocosmos.md §7.10). */
+  private mapa = "";
   /** The side whose colours are open, and the one choosing its hero. */
   private paleta: number | undefined;
   private eligiendo: number | undefined;
+  /** The side that went to make its hero. */
+  private creando: number | undefined;
   /** Heroes besides the sanctuaries' own (those the player made): offered first. */
   propios: () => readonly OpcionHeroe[] = () => [];
   /** The biomes the map was last drawn with: it is only drawn again when they change. */
@@ -82,9 +90,8 @@ export class Guerras {
 
   constructor(
     root: HTMLElement,
-    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
-    private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean }) => void,
-    private readonly personaje: () => void,
+    private readonly ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
+    private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean; readonly mapa?: string }) => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
@@ -111,6 +118,7 @@ export class Guerras {
 
   open(): void {
     this.aviso = "";
+    this.creando = undefined;
     this.alDia();
     this.render();
     this.el.classList.remove("hidden");
@@ -127,6 +135,22 @@ export class Guerras {
       b.heroe = propios.find((h) => h.id === antes.id) ?? HEROES.find((h) => !this.bandos.some((x) => x.heroe.id === h.id))!;
       if (b.nombre === antes.nombre) b.nombre = b.heroe.nombre;
     }
+  }
+
+  /** The side that went to make a hero, or the person's, takes this one (from the character creator); whoever had it takes theirs. */
+  conHeroe(id: string): void {
+    const h = [...this.propios(), ...HEROES].find((x) => x.id === id);
+    const b = this.bandos.find((x) => x.id === this.creando) ?? this.bandos.find((x) => x.tipo === "humano") ?? this.bandos[0]!;
+    if (!h || b.heroe.id === id) return;
+    const otro = this.bandos.find((x) => x.heroe.id === id);
+    if (otro) this.ponHeroe(otro, b.heroe);
+    this.ponHeroe(b, h);
+  }
+
+  /** The side goes by its hero's name, unless it was given one. */
+  private ponHeroe(b: Bando, h: OpcionHeroe): void {
+    if (b.nombre === b.heroe.nombre) b.nombre = h.nombre;
+    b.heroe = h;
   }
 
   hide(): void {
@@ -173,13 +197,15 @@ export class Guerras {
         <label class="gr-caja gr-tipo">${b.tipo === "humano" ? GLIFO.persona : GLIFO.robot}<select data-campo="tipo" aria-label="Quién juega el jugador ${n}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Humano</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>IA</option></select></label>
         <label class="gr-caja gr-santuario">${GLIFO_ELEMENTO[elemento]}<select data-campo="escenario" aria-label="Santuario del jugador ${n}">${opciones}</select></label>
         <button class="gr-cara" data-elegir aria-expanded="${elige}" aria-label="Héroe del jugador ${n}: ${esc(b.heroe.nombre)}. Cambiar">${cara(b.heroe)}<span>${esc(b.heroe.nombre)} ▾</span></button>
-        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}</div></div>` : ""}
+        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}<button data-personaje>${GLIFO.mas}<span>Crear el tuyo</span></button></div></div>` : ""}
       </article>`;
   }
 
   private render(): void {
     const n = this.bandos.length;
-    const biomas = [...new Set(this.bandos.map((b) => b.escenario))].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
+    const tierras = this.bandos.map((b) => this.mapa || b.escenario);
+    const santuarios = new Set(this.bandos.map((b) => b.escenario)).size;
+    const biomas = [...new Set(tierras)].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
     const falta = faltaSala(this.bandos);
     const nota = falta ?? this.aviso;
     const lleno = n >= MAXIMO;
@@ -194,8 +220,9 @@ export class Guerras {
         <div class="gr-ajustes">
           <label class="gr-campo gr-c-nombre"><span>Nombre de la partida</span><input class="gr-caja" data-campo="sala" value="${esc(this.sala)}" maxlength="40" /></label>
           <label class="gr-campo"><span>Jugadores</span><span class="gr-caja">${GLIFO.grupo}<select data-campo="cuantos" aria-label="Número de jugadores">${Array.from({ length: MAXIMO - 1 }, (_, i) => `<option${i + 2 === n ? " selected" : ""}>${i + 2}</option>`).join("")}</select></span></label>
-          <div class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<span>Generado<span class="gr-largo"> automáticamente</span></span></span></div>
+          <label class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<select data-campo="mapa"><option value="">Según los santuarios</option>${SANTUARIOS_GUERRA.map((s) => `<option value="${s.escenario}"${s.escenario === this.mapa ? " selected" : ""}>${esc(nombreEscenario(s.escenario))}</option>`).join("")}</select></span></label>
         </div>
+        ${this.mapa ? `<p class="pg-ayuda gr-ayuda-mapa">${esc(cuentaMapa(this.mapa))}</p>` : ""}
         <label class="gr-campo gr-modelos"><span>Modelos de las unidades</span><span class="gr-caja">${GLIFO.cubo}<select data-campo="modelos"><option value="ligeros"${this.completos ? "" : " selected"}>Ligeros</option><option value="completos"${this.completos ? " selected" : ""}>Completos, sin optimizar</option></select></span></label>
         ${this.completos ? `<p class="pg-ayuda">Cada unidad con el modelo de su santuario. Pesa mucho: baja varias decenas de MB y puede ir lento con ejércitos grandes, sobre todo en el móvil.</p>` : ""}
         <h2 class="gr-sub">Jugadores</h2>
@@ -205,25 +232,20 @@ export class Guerras {
       <section class="gr-previa mc-panel" aria-labelledby="gr-previa-t">
         <h2 class="pg-seccion" id="gr-previa-t">Vista previa del mapa</h2>
         <div class="gr-mapa" role="img" aria-label="Vista previa: ${esc(biomas.map((e) => e.nombre).join(", "))}">${this.bandos.map(marca).join("")}</div>
-        <p>Mapa generado según los santuarios participantes</p>
+        <p>${this.mapa ? `Todo el mapa es «${esc(nombreEscenario(this.mapa))}»` : "Mapa generado según los santuarios participantes"}</p>
       </section>
       <section class="gr-resumen mc-panel" aria-labelledby="gr-resumen-t">
         <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
-        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${biomas.length}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
+        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${santuarios}</li><li>${GLIFO.mapa}Mapa: ${this.mapa ? esc(nombreEscenario(this.mapa)) : "según los santuarios"}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
         <p class="pg-ayuda">Gana quien derribe el edificio principal rival, todos contra todos.</p>
-      </section>
-      <section class="gr-personaje mc-panel" aria-labelledby="gr-personaje-t">
-        <h2 class="pg-seccion" id="gr-personaje-t">Tu personaje</h2>
-        <p class="pg-ayuda">Elige su cara, su cuerpo, su peinado y su ropa. Después, toca el retrato de tu jugador para que sea tu héroe.</p>
-        <button class="gr-hueco" data-personaje>${GLIFO.persona}<span>Crear personaje</span></button>
       </section>
       <div class="gr-crear">
         ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
         <button class="mc-oro" data-crear${falta ? " disabled" : ""}>${GLIFO.espadas}<span>Crear partida</span></button>
       </div>`;
-    const mapa = this.bandos.map((b) => b.escenario).join();
+    const mapa = tierras.join();
     if (mapa !== this.dibujado) {
-      pintarMapa(this.lienzo, this.bandos.map((b) => b.escenario));
+      pintarMapa(this.lienzo, tierras);
       this.dibujado = mapa;
     }
     this.cuerpo.querySelector(".gr-mapa")!.prepend(this.lienzo);
@@ -254,9 +276,12 @@ export class Guerras {
       const sala = [...this.bandos].sort((x, y) => Number(x.tipo === "ia") - Number(y.tipo === "ia"));
       b.disabled = true;
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
-      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe })), { completos: this.completos });
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe })), { completos: this.completos, ...(this.mapa ? { mapa: this.mapa } : {}) });
     }
-    if (b.dataset.personaje !== undefined) return this.personaje();
+    if (b.dataset.personaje !== undefined) {
+      this.creando = this.bando(b)?.id;
+      return this.ir("personaje");
+    }
     const suyo = this.bando(b);
     if (b.dataset.anadir !== undefined && this.bandos.length < MAXIMO) {
       this.anadir();
@@ -269,9 +294,7 @@ export class Guerras {
     if (!suyo) return;
     if (b.dataset.elegir !== undefined || b.dataset.heroe) {
       const h = [...this.propios(), ...HEROES].find((x) => x.id === b.dataset.heroe);
-      // The side goes by its hero's name, unless it was given one.
-      if (h && suyo.nombre === suyo.heroe.nombre) suyo.nombre = h.nombre;
-      if (h) suyo.heroe = h;
+      if (h) this.ponHeroe(suyo, h);
       this.eligiendo = this.eligiendo === suyo.id ? undefined : suyo.id;
       this.repinta(`[data-bando="${suyo.id}"] .gr-cara`);
       return this.cuerpo.querySelector(".gr-heroes")?.scrollIntoView({ block: "center" });
@@ -291,6 +314,10 @@ export class Guerras {
       while (this.bandos.length < n) this.anadir();
       this.bandos.length = n;
       return this.repinta('[data-campo="cuantos"]');
+    }
+    if (s.dataset.campo === "mapa") {
+      this.mapa = s.value;
+      return this.repinta('[data-campo="mapa"]');
     }
     if (s.dataset.campo === "modelos") {
       this.completos = s.value === "completos";

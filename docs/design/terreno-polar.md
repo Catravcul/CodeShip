@@ -110,9 +110,12 @@ con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
 
 En su nodo (el sitio del Solar en el polo del dragón), en lugar de la medusa de aquel, el colosal del estudio
 `Comandante-Solar-Polar_estudio-ortogonal_v02.png` (en desarrollo: propuesta de earth/ice): lirios y capullos encendidos,
-campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos con hojas negras y raíces con fresas.
+campana de aurora con volantes, núcleo negro a medio velar, bosque de tentáculos ramificados con sus hojas negras y
+raíces con fresas. **Las hojas negras nacen de los tentáculos** (Berón 2026-12-30; el dossier de earth/ice del mismo
+día: «nacen directamente de las ramificaciones y se orientan hacia la luz»): cada una sale con su tallo de un tentáculo,
+también de los doce que cuelgan del borde de la campana; ya no hay hojas que salgan de las raíces.
 
-- **Modelo**: `polar-comandante` (`tools/blender/polar_solar.py`), 118 000 triángulos, 1,2 MB. Su forma es la del ligero de
+- **Modelo**: `polar-comandante` (`tools/blender/polar_solar.py`), 123 000 triángulos, 1,2 MB. Su forma es la del ligero de
   la guerra (`rts_polo_solar.py`, del mismo estudio), con las piezas finas: pétalos de trece filas con sus venas de luz,
   hojas negras de once costillas con sus nervios, volantes al doble de puntos, lo redondo, redondo. Añade el velo que
   cuelga bajo la campana y las motas de luz que suben de él.
@@ -127,11 +130,12 @@ campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos co
   él, a la luz del día; el velo, traslúcido. Llega el primero. Los mini que rondan cada edificio siguen siendo los del
   Comandante Solar (`ComandanteSolar` con `colosal: false`), y bajo el mar siguen los vientres de las insignias.
 - **Se llega** andando por el hielo o nadando, por «Ir» del Mapa, o en alfombra: tiene su estación en el borde sur, a la
-  que se vuela desde cada cubierta. Las alfombras lo rodean: su cuerpo es sólido por encima de 8 m (tres cajas: el bosque,
-  la campana y la corona, `CUERPO_COLOSAL_M`), así que tampoco ella lo atraviesa volando; por debajo, en la nieve, se anda
-  entre sus tallos.
+  que se vuela desde cada cubierta. Las alfombras lo rodean: su cuerpo es sólido por encima de 8 m (cuatro cajas: los
+  tentáculos con sus hojas, abajo y arriba, la campana y la corona, `CUERPO_COLOSAL_M`, medidas sobre el modelo: las
+  hojas llegan a 67 m del eje por debajo de 30 m de alto y a 56 m hasta el borde de la campana), así que tampoco ella lo
+  atraviesa volando; por debajo, en la nieve, se anda entre sus tentáculos.
 - **En qué no es igual al estudio**: la campana es más pálida y con menos capas de volantes; no se mueve (la medusa del
-  polo late: es un sombreado; este es un modelo); sin halo de luz propio ni aurora en el cielo; los tallos y las raíces
+  polo late: es un sombreado; este es un modelo); sin halo de luz propio ni aurora en el cielo; los tentáculos y las raíces
   no paran el paso a pie, y lo que para el vuelo son cajas, no su forma.
 
 ![El colosal: el estudio y el modelo en sus mismas vistas](../screenshots/terreno-polar-comandante.jpg)
@@ -192,7 +196,7 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
   sus fichas 00–20); los árboles de los invernaderos son menos frondosos que el verde de la lámina; los invernaderos con
   cuarto encendido no tienen el cuarto amueblado. Los puntales del Centro de Entrenamiento, más finos que en la lámina.
 - **El colosal, más vueltas**: que lata (el sombreado de la medusa del polo, sobre el modelo), su halo y su aurora, más
-  capas en la campana, y que sus tallos paren el paso.
+  capas en la campana, y que sus tentáculos paren el paso.
 - **Los mandos nuevos (SIC), más rebanadas**: el yoga ya se juega con las páginas de mandos del cuerpo
   ([sic-yoga.md](sic-yoga.md)); faltan las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas,
   remo), los objetivos de instructor y que el cuerpo sea ella y no un maniquí. Los aparatos ya están en las salas.

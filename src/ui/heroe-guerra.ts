@@ -50,7 +50,7 @@ function porqueNo(m: string, grado: number): string {
 
 /** The training that comes after, in order, and the way out of it all. */
 function htmlCola(p: Partida, b: BandoGuerra, h: NonNullable<UnidadGuerra["heroe"]>): string {
-  const cola = h.cola.map((c, i) => `${i + 1}. ${esc(actividadDe(c.actividad, b.santuario)!.nombre)} (${esc(edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.santuario)?.nombre ?? "ya no está")})`);
+  const cola = h.cola.map((c, i) => `${i + 1}. ${esc(actividadDe(c.actividad, b.tierra)!.nombre)} (${esc(edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
   return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : ""}${h.dentro || cola.length ? `<div class="gu-fila"><button data-a="sacar">Dejar de formarse</button></div>` : ""}`;
 }
 
@@ -67,7 +67,7 @@ export function htmlAyuda(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: number
 /** What the hero may train at in this building, a card each; what they have done, in one line. */
 export function htmlFormacion(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: number, tipo: string): string {
   const h = p.heroeDe(b)?.heroe;
-  const todas = formacionDe(tipo).map((a) => actividadDe(a.id, b.santuario)!);
+  const todas = formacionDe(tipo).map((a) => actividadDe(a.id, b.tierra)!);
   if (!h || !todas.length) return "";
   const hechas = todas.filter((a) => h.formadas.includes(a.id));
   const ocupada = !!h.dentro || h.cola.length > 0 || p.heroeDe(b)!.orden.tipo === "formarse" || p.heroeDe(b)!.descansa > 0;
@@ -81,5 +81,5 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, o: OpcionHeroe, id: nu
 /** The bar of what the hero does inside this building now, if it is here. */
 export function formandose(p: Partida, b: BandoGuerra, id: number): { readonly texto: string; readonly k: number } | undefined {
   const d = p.heroeDe(b)?.heroe?.dentro;
-  return d?.edificio === id ? { texto: `${esc(actividadDe(d.actividad, b.santuario)!.nombre)}: faltan ${Math.ceil(d.falta)} s`, k: 1 - d.falta / d.total } : undefined;
+  return d?.edificio === id ? { texto: `${esc(actividadDe(d.actividad, b.tierra)!.nombre)}: faltan ${Math.ceil(d.falta)} s`, k: 1 - d.falta / d.total } : undefined;
 }

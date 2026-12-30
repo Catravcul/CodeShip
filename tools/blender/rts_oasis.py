@@ -294,8 +294,9 @@ def pareja_en(M, izq, der, r, h, w, cae=True):
     for p, fuego in ((izq, False), (der, True)):
         p = V(*p)
         M.cubierta(p, r, 18, r * 1.1, 7, 2, 2, remate=fuego)
-        M.torno(p[0], p[2], [(0.02, p[1] + 0.5, FUEGO3 if fuego else AGUA3), (r * 0.72, p[1] + 0.4, FUEGO if fuego else AGUA)], AGUA, 14, 0.0)
-        M.arbolito(p + UP * 0.5, h, w, fuego, 5, 4, 6, 6, suelo=p[1] + 0.5)
+        with M.adorno(p + UP * 0.4, h, r * 1.6):
+            M.torno(p[0], p[2], [(0.02, p[1] + 0.5, FUEGO3 if fuego else AGUA3), (r * 0.72, p[1] + 0.4, FUEGO if fuego else AGUA)], AGUA, 14, 0.0)
+            M.arbolito(p + UP * 0.5, h, w, fuego, 5, 4, 6, 6, suelo=p[1] + 0.5)
         if cae and not fuego:
             M.cascada(p + V(0, 0.4, r * 0.98), 0.8, r * 0.75)
             for s in (-1, 1):
@@ -403,15 +404,17 @@ def ciencias():
         M.cubierta((s * 14, 49, 9), 5.5, 12, 6, 4, 2, 1)
         for i in range(3):
             M.gota((s * (21 + i * 4), 44 + (i % 2), -4), 0.9, (0x2FA8F0, 0xE0F8FF) if s < 0 else (FUEGO2, LUZ))
-    M.helice((-25, 32, 7), 27, 6.0, 1.5, g=1.5)
-    M.cinta([(-25, 58, 7), (-25, 32, 7)], 2.2, AGUA3, V(0, 0, 1), 1, 0.0)
-    M.torno(-25, 6, [(0.02, 31.7, AGUA3), (9.5, 31.6, AGUA)], AGUA, 14, 0.0)
+    with M.adorno((-25, 31.6, 7), 27, 18):
+        M.helice((-25, 32, 7), 27, 6.0, 1.5, g=1.5)
+        M.cinta([(-25, 58, 7), (-25, 32, 7)], 2.2, AGUA3, V(0, 0, 1), 1, 0.0)
+        M.torno(-25, 6, [(0.02, 31.7, AGUA3), (9.5, 31.6, AGUA)], AGUA, 14, 0.0)
     M.cascada((-25, 31.4, 18.4), 0.8, 9)
     M.cascada((-36, 31.4, 12), 0.8, 2.4, -60)
-    M.atomo((25, 46.5, 8), 11.5, True)
-    M.torno(25, 6, [(0.02, 31.9, FUEGO3), (8, 31.6, FUEGO)], FUEGO, 12, 0.0)
-    for i in range(6):
-        M.llama(V(25, 31.6, 7) + dirs(i * 60)[0] * 5, 7 if i % 2 else 5, 1.0, True, i * 60, 0.2)
+    with M.adorno((25, 31.6, 7), 27, 18):
+        M.atomo((25, 46.5, 8), 11.5, True)
+        M.torno(25, 6, [(0.02, 31.9, FUEGO3), (8, 31.6, FUEGO)], FUEGO, 12, 0.0)
+        for i in range(6):
+            M.llama(V(25, 31.6, 7) + dirs(i * 60)[0] * 5, 7 if i % 2 else 5, 1.0, True, i * 60, 0.2)
     # The rings of one dome and the telescope of the other.
     c = V(-27, 73, 0)
     for k, (e, f) in enumerate(((V(1, 0.3, 0), V(0, 0.2, 1)), (V(0.8, -0.5, 0.2), V(0.2, 0.6, 0.8)))):
@@ -482,13 +485,15 @@ def fuego_y_agua():
         M.hueso([(s * 18, Y + 18, 13), (s * 22, Y + 30, 6), (s * 20, Y + 40, 0)], [1.6, 1.3, 1.8], HUESO, HUESO2)
         if fuego:  # its cave
             M.malla([[p + V(math.sin(q) * 11.5 * k, max(0, math.cos(q)) * 19 * k, -9 + 4 * k) for q in np.linspace(-1.5, 1.5, 9)] for k in (0.02, 0.6, 1.0)], np.array([lin(0xFFA030), lin(0xB83C0C), lin(0x3A1410)]), 0.0, False)
-            M.fuente(p, 8, True)
-            for i in range(9):
-                k = 0.0 if i == 0 else 4.4
-                M.llama(p + dirs(i * 45)[0] * k + UP * 1, 17 if i == 0 else 13 if i % 2 else 9, 2.2, True, i * 45, 0.28)
+            with M.adorno(p + UP * 0.4, 19, 17):
+                M.fuente(p, 8, True)
+                for i in range(9):
+                    k = 0.0 if i == 0 else 4.4
+                    M.llama(p + dirs(i * 45)[0] * k + UP * 1, 17 if i == 0 else 13 if i % 2 else 9, 2.2, True, i * 45, 0.28)
         else:
-            M.fuente(p, 10, False)
-            M.arbolito(p + UP * 1, 22, 19, False, 5, 3, 6, 8, suelo=p[1] + 1)
+            with M.adorno(p + UP * 0.4, 23, 19):
+                M.fuente(p, 10, False)
+                M.arbolito(p + UP * 1, 22, 19, False, 5, 3, 6, 8, suelo=p[1] + 1)
             M.cascada(p + V(0, 0.4, 11.8), 0.8, 8)
             for g in (-55, 50):
                 M.cascada(p + dirs(g)[0] * 11.8 + UP * 0.4, 0.8, 2.4, g)
@@ -566,11 +571,13 @@ def convivencia():
     for s, fuego in ((-1, False), (1, True)):
         p = V(s * 28, Y + 9, 14)
         M.cubierta(p, 11, 18, 11, 7, 2, 3, remate=fuego)
-        M.torno(p[0], p[2], [(0.02, p[1] + 0.5, FUEGO3 if fuego else AGUA3), (8.6, p[1] + 0.4, FUEGO if fuego else AGUA)], AGUA, 14, 0.0)
-        if fuego:
-            M.loto(p + UP * 8, 11, 15, 8, 7.5)
-        else:
-            M.medusa(p + UP * 16, 8.6, 15, 9, 0.1)
+        with M.adorno(p + UP * 0.4, 23, 18):
+            M.torno(p[0], p[2], [(0.02, p[1] + 0.5, FUEGO3 if fuego else AGUA3), (8.6, p[1] + 0.4, FUEGO if fuego else AGUA)], AGUA, 14, 0.0)
+            if fuego:
+                M.loto(p + UP * 8, 11, 15, 8, 7.5)
+            else:
+                M.medusa(p + UP * 16, 8.6, 15, 9, 0.1)
+        if not fuego:
             M.cascada(p + V(-2, 0.4, 10.8), 0.8, 7.5)
             M.cascada(p + dirs(-70)[0] * 10.8 + UP * 0.4, 0.8, 2.4, -70)
         # behind it, a pavilion on its own deck
@@ -638,12 +645,14 @@ def alimentacion():
         p = V(s * 14.5, 23, 21)
         M.cubierta(p, 7.4, 14, 8, 5, 2, 2, remate=fuego)
         M.hueso([p - V(0, 2, 5), (s * 9, 24, 10), (s * 5, 27, 6)], [1.4, 1.1, 1.4], HUESO, HUESO2)
-        if fuego:
-            M.loto(p + UP * 4.5, 6, 9, 7, 4)
-            for i in range(3):
-                M.bola(p + dirs(i * 120)[0] * 3.4 + UP * 5, 1.9, FUEGO, FUEGO3, 6, 4, 0.0)
-        else:
-            M.medusa(p + UP * 9, 5.2, 8.5, 8, 0.05, True)
+        with M.adorno(p + UP * 0.4, 14, 11):
+            if fuego:
+                M.loto(p + UP * 4.5, 6, 9, 7, 4)
+                for i in range(3):
+                    M.bola(p + dirs(i * 120)[0] * 3.4 + UP * 5, 1.9, FUEGO, FUEGO3, 6, 4, 0.0)
+            else:
+                M.medusa(p + UP * 9, 5.2, 8.5, 8, 0.05, True)
+        if not fuego:
             M.cascada(p + V(0, 0.4, 7.2), 0.8, 6)
     # Its roofs and its shield.
     for s in (-1, 1):
@@ -710,13 +719,14 @@ def cultivo():
         M.cascada(dirs(a)[0] * R + UP * (y + 1), 0.8, 2.6, a)
     for s in (-1, 1):  # its suns
         c = V(s * 15, 68, 27)
-        M.bola(c, 3.2, FUEGO2, 0xFFFBD0, 9, 6, 0.0)
-        for i in range(10):
-            q = i / 10 * TAU
-            e = V(math.sin(q), math.cos(q), 0)
-            w = V(e[1], -e[0], 0) * 0.8
-            M.pon([c + e * 3 - w, c + e * 3 + w, c + e * (6.2 if i % 2 else 5)], [(0, 1, 2)], FUEGO3, 0.0)
-        M.tubo([c + V(math.sin(q), math.cos(q), 0) * 6.6 for q in np.linspace(0, TAU, 19)], [0.45], FUEGO2, 4, 18, 0.0)
+        with M.adorno(c - UP * 6.6, 13.2, 13.2):
+            M.bola(c, 3.2, FUEGO2, 0xFFFBD0, 9, 6, 0.0)
+            for i in range(10):
+                q = i / 10 * TAU
+                e = V(math.sin(q), math.cos(q), 0)
+                w = V(e[1], -e[0], 0) * 0.8
+                M.pon([c + e * 3 - w, c + e * 3 + w, c + e * (6.2 if i % 2 else 5)], [(0, 1, 2)], FUEGO3, 0.0)
+            M.tubo([c + V(math.sin(q), math.cos(q), 0) * 6.6 for q in np.linspace(0, TAU, 19)], [0.45], FUEGO2, 4, 18, 0.0)
         M.hueso([c - V(0, 0, 3), (s * 12, 74, 16), (s * 6, 80, 4)], [0.7, 1.1, 1.6], HUESO2)
     # Its point of violet petals.
     for i in range(7):
@@ -813,16 +823,18 @@ def brote():
         M.pon([m, *ps], [(0, i + 1, (i + 1) % len(ps) + 1) for i in range(len(ps))], tono, 0.0)
     signo_brote(pinta)
     # The dragon of water, in front, and that of fire in its vault.
-    M.fuente((-6, Y, 14), 8.6, False)
-    M.sierpe((-6, Y + 1.2, 14), 21, False, 1)
+    with M.adorno((-6, Y + 0.2, 14), 22, 17):
+        M.fuente((-6, Y, 14), 8.6, False)
+        M.sierpe((-6, Y + 1.2, 14), 21, False, 1)
     for i in range(6):
         M.cristal(V(-6, Y, 14) + dirs(i * 60 + 30)[0] * 10, 3.6, 0x2FC4F0)
     p = V(33, Y, 5)
     M.torno(p[0], p[2], [(0.02, Y + 0.3, 0xFFC060), (13, Y + 0.2, 0xE8842A)], AMBAR, 18, 0.0)
     M.malla([[p + V(math.sin(q) * 13 * k, max(0, math.cos(q)) * 24 * k, -7 + 5 * k) for q in np.linspace(-1.55, 1.55, 11)] for k in (0.02, 0.62, 1.0)], np.array([lin(0xFFA838), lin(0xB8400C), lin(0x4A1818)]), 0.0, False)
     M.hueso([p + V(math.sin(q) * 14.5, max(0, math.cos(q)) * 25.5, 1) for q in np.linspace(-1.57, 1.57, 11)], [2.0], HUESO, HUESO2, 6, 18)
-    M.fuente(p + V(0, 0, 4), 7, True)
-    M.sierpe(p + V(0, 1.2, 4), 18, True, -1)
+    with M.adorno(p + V(0, 0.3, 4), 19, 15):
+        M.fuente(p + V(0, 0, 4), 7, True)
+        M.sierpe(p + V(0, 1.2, 4), 18, True, -1)
     M.ala((22, Y + 25, -1), 82, 33, 27, 7, 14, gira=-18, vela=True)
     M.ala((26, Y + 34, -8), 96, 24, 20, 5, 8, gira=-10, vela=True)
     M.galeria((26, Y + 32, -5), 10, 7, 60)

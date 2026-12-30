@@ -2,6 +2,7 @@ import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { ComandanteSolar } from "./adapters/three/comandante-solar";
@@ -260,8 +261,7 @@ export function crearPolo(o: {
   let naciendo = false;
   const lejosDelSolar = (): number => Math.hypot(paseo.x - SOLAR.x, paseo.z - SOLAR.z);
 
-  const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
-  avatar.f.root.scale.setScalar(0.94);
+  const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, avatar);
@@ -485,7 +485,7 @@ export function crearPolo(o: {
         })
       : []),
     polares
-      ? { id: "comandante-solar", label: "El Comandante Solar", desc: "El colosal del estudio de la carpeta de hielo: lirios y capullos encendidos sobre su campana de aurora, el núcleo negro a medio velar, el bosque de tallos con hojas negras y las raíces con fresas sobre la nieve de su témpano, que se camina; de él salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" }
+      ? { id: "comandante-solar", label: "El Comandante Solar", desc: "El colosal del estudio de la carpeta de hielo: lirios y capullos encendidos sobre su campana de aurora, el núcleo negro a medio velar, el bosque de tentáculos con sus hojas negras y las raíces con fresas sobre la nieve de su témpano, que se camina; de él salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" }
       : { id: "comandante-solar", label: "El Comandante Solar", desc: "La medusa colosal de luz que es el sol del santuario: sus flores en la cima, el reactor negro bajo la campana y las fresas a lo largo de los tentáculos; de ella salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
     { id: "bajo-comandante", label: "Bajo el Comandante Solar", desc: "En el mar, al final de sus tentáculos: las burbujas donde se forman las insignias del hielo. Se bucea con X (bajar) y A (subir)", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
     { id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" },

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { clampToFloor, floorPath, nearestStation, roomAisles, type CabinLayout, type CabinStation, type FloorPoint } from "@modules/lander-cabin/domain/cabin";
-import { CubeFigure, personFigure, POSES } from "./adapters/three/interior/figure";
+import { CubeFigure, POSES } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { roomHopAt, roomHops, type RoomHop } from "@modules/gravity/domain/room-hops";
 import { StepShow } from "./adapters/three/interior/step-show";
 import { retoFrame, retoVisual, sheetLens } from "./adapters/three/interior/reto-focus";
@@ -89,7 +90,7 @@ export abstract class WalkRoom<Id extends string> {
   active = false;
   protected readonly ui: HTMLElement;
   protected readonly menu: RootMenu;
-  protected readonly avatar = personFigure("Doménica");
+  protected readonly avatar = figuraJugadora(0.92);
   private readonly walker: Walker;
   private readonly rig = new THREE.Group();
   private readonly machine: HTMLElement;
@@ -177,7 +178,6 @@ export abstract class WalkRoom<Id extends string> {
       this.scene.add(hit);
       this.hits.push(hit);
     }
-    this.avatar.root.scale.setScalar(0.92);
     this.rig.add(this.avatar.root);
     this.scene.add(this.rig);
     this.walker = new Walker(root, { move: `${opts.cls}-move room-move`, look: `${opts.cls}-look room-look`, moveLabel: "Moverse" }, moveJoystick(opts.area ?? "cabina-lm"));

@@ -4,6 +4,7 @@
  * Nevaeh is the Magnate of Cold Sanctuary. Doménica's portrait is the designer's own drawing
  * (src/assets/domenica-face.webp, 100×100).
  */
+import { DOMENICA as DOMENICA_ID, jugadoraPropia } from "@modules/personajes/application/jugadora";
 import domenicaFace from "../assets/domenica-face.webp";
 
 /** Doménica's long lavender hair, sampled from her portrait (used by the 3D figure too). */
@@ -40,10 +41,14 @@ const initial = (name: string) =>
   frame(`<path d="M10 50c3-11 11-15 18-15s15 4 18 15" fill="#7fdcff"/><circle cx="28" cy="22" r="10" fill="#c99a76"/>
   <text x="46" y="52" font-size="12" font-family="monospace" fill="#ffd27f">${name[0]?.replace(/[<&>]/g, "") ?? "?"}</text>`);
 
-const DOMENICA = `<img class="portrait-img" src="${domenicaFace}" alt="" width="56" height="56" style="border-radius:50%;border:2px solid #7fdcff;object-fit:cover;background:#1d3b52">`;
+const retrato = (src: string) => `<img class="portrait-img" src="${src}" alt="" width="56" height="56" style="border-radius:50%;border:2px solid #7fdcff;object-fit:cover;background:#1d3b52">`;
+const DOMENICA = retrato(domenicaFace);
 
 export function portrait(name: string): string {
-  if (name === "Doménica") return DOMENICA;
+  if (name === DOMENICA_ID) {
+    const p = jugadoraPropia();
+    return !p ? DOMENICA : p.cara ? retrato(p.cara) : initial(p.nombre);
+  }
   if (name === "Nevaeh") return NEVAEH;
   if (name === "Kushal") return KUSHAL;
   return initial(name);

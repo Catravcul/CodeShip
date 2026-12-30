@@ -57,6 +57,8 @@ export interface Compartimento {
   readonly personas: readonly Persona[];
   readonly lugares: readonly Lugar[];
   readonly animales: readonly Animales[];
+  /** The street's eco-farm, whose model comes later. */
+  readonly granja?: GranjaEcologica;
   /** Water (the dogs' pool): its surface height and where it is. */
   readonly agua?: { readonly y: number; readonly en: (x: number, z: number) => boolean; readonly fondo: number };
   /** Where she can walk beyond the plate (a terrace, the roof, the street). */
@@ -1658,6 +1660,7 @@ function exterior(): Compartimento {
   letrero(k, "Casa Santuario", ENTRADA.x, 3.4, Z1 + 2.91, 3.4, 0.5, 0, "#1e2420", "#d9b779");
   return {
     kit: k.cerrar(),
+    granja,
     personas: [{ nombre: "Paseante", x: -10, z: 22.6, yaw: 0, pose: "sit" }],
     lugares: [
       { id: "exterior", label: "Exterior: la torre de terrazas", desc: "Torre de cristal de diez plantas sobre el ring del sótano con terrazas voladas de 3 m llenas de jardín (como el Bosco Verticale), núcleo de piedra y cubierta con paneles", x: 0, z: 24, r: 10, ve: { x: 6, z: 39, yaw: 0.1 } },

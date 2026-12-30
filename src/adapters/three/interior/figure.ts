@@ -13,6 +13,7 @@ import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId, type JointSpec } from
 import { headGear } from "./figure-gear";
 import { articulacionesDe, modeloDePersona, modeloSobre, ponerHombros, urlModeloPersona, type PersonaModelada } from "../persona-modelo";
 import { uniformeSobre, urlUniformePara, vestirModelo } from "../uniforme-modelo";
+import type { CuerpoPropio } from "../cuerpo-propio";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
   type BodyShape,
@@ -270,6 +271,7 @@ export class CubeFigure {
     this.cargaModelo++;
     this.modelo?.parent?.remove(this.modelo);
     this.modelo = undefined;
+    this.propio = undefined;
     for (const o of this.drawn) o.parent?.remove(o);
     this.drawn = [];
     this.garments = [];
@@ -340,6 +342,10 @@ export class CubeFigure {
   /** The person's Blender model (persona-modelo.ts), skinned on this figure's joints, once it has loaded. */
   private modelo?: THREE.Object3D;
   private modeloDe?: PersonaModelada;
+  /** The player's own character, when the model is theirs (cuerpo-propio.ts). */
+  private propio?: CuerpoPropio;
+  /** Their size against the figure's 1.78 m (`ponerTalla`). */
+  private talla = 1;
   /** The skeleton the asanas and the exercises are solved on: the figure's, or with the shoulders of the model on show. */
   private readonly esqueleto: { joints: readonly JointSpec[] } = { joints: CUBE_FIGURE.joints };
   private cargaModelo = 0;
@@ -353,10 +359,27 @@ export class CubeFigure {
   modelar(nombre: string): void {
     const id = modeloDePersona(nombre);
     if (!id) return;
-    const token = ++this.cargaModelo;
     this.modeloPedido = id;
+    this.poner(modeloSobre(id, (this.jointMap ??= this.joints())), id);
+  }
+
+  /** The same with a character the player made. */
+  modelarCon(c: CuerpoPropio): void {
+    this.propio = c;
+    this.poner(c.modelo((this.jointMap ??= this.joints())));
+  }
+
+  /** Someone taller or shorter, the feet still on the floor: the pelvis goes up with the legs. */
+  ponerTalla(k: number): void {
+    this.talla = k;
+    this.root.scale.setScalar(k);
+    this.apply();
+  }
+
+  private poner(carga: Promise<THREE.Object3D | undefined>, id?: PersonaModelada): void {
+    const token = ++this.cargaModelo;
     this.esperaModelo = true;
-    this.modeloListo = modeloSobre(id, (this.jointMap ??= this.joints())).then((m) => {
+    this.modeloListo = carga.then((m) => {
       if (token !== this.cargaModelo) return;
       this.esperaModelo = false;
       if (!m) return;
@@ -385,6 +408,7 @@ export class CubeFigure {
 
   /** The files her look needs now (descarga.ts tells how they go); "" is a uniform's, unknown until her model is here. */
   get archivos(): readonly string[] {
+    if (this.propio) return this.propio.archivos(this.outfit?.uniforme);
     if (!this.modeloPedido) return [];
     const u = this.outfit?.uniforme;
     const uniforme = !u ? undefined : this.modelo ? urlUniformePara(this.modelo, u) : "";
@@ -406,7 +430,8 @@ export class CubeFigure {
     }
     let p = this.uniformes.get(id);
     if (!p) {
-      p = uniformeSobre(m, id, (this.jointMap ??= this.joints()));
+      const j = (this.jointMap ??= this.joints());
+      p = this.propio ? this.propio.uniforme(id, j) : uniformeSobre(m, id, j);
       this.uniformes.set(id, p);
     }
     void p.then((u) => {
@@ -424,7 +449,8 @@ export class CubeFigure {
       if (!u.parent) this.root.add(u);
       u.visible = true;
     }
-    if (this.modelo) vestirModelo(this.modelo, id);
+    if (this.modelo && this.propio) this.propio.vestir(this.modelo, id);
+    else if (this.modelo) vestirModelo(this.modelo, id);
     this.verModelo();
   }
 
@@ -732,7 +758,7 @@ export class CubeFigure {
 
   private apply(): void {
     const c = this.current;
-    this.root.position.y = c.rootY;
+    this.root.position.y = c.rootY * this.talla;
     this.root.rotation.x = c.rootX;
     this.root.rotation.z = c.rootZ ?? 0;
     this.torso.rotation.x = c.torso;
@@ -772,7 +798,7 @@ export class CubeFigure {
       const q = g[j].quaternion;
       rot[j] = new Quat(q.w, q.x, q.y, q.z);
     }
-    return { rot, pelvis: new Vec3(this.root.position.x, this.root.position.y, this.root.position.z), hipX: Math.abs(this.hips[0]!.position.x) };
+    return { rot, pelvis: new Vec3(this.root.position.x / this.talla, this.root.position.y / this.talla, this.root.position.z / this.talla), hipX: Math.abs(this.hips[0]!.position.x) };
   }
 
   private write(p: BodyPose): void {
@@ -781,7 +807,7 @@ export class CubeFigure {
       const q = p.rot[j];
       g[j].quaternion.set(q.x, q.y, q.z, q.w);
     }
-    this.root.position.set(p.pelvis.x, p.pelvis.y, p.pelvis.z);
+    this.root.position.set(p.pelvis.x * this.talla, p.pelvis.y * this.talla, p.pelvis.z * this.talla);
     this.hips[0]!.position.x = p.hipX;
     this.hips[1]!.position.x = -p.hipX;
   }

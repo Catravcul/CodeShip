@@ -55,7 +55,7 @@ Reglas de edificios y pisos, indexadas: [edificios-y-pisos.md](edificios-y-pisos
 
 ## 4. Acciones, retos y animaciones
 
-1. **Todo se hace con retos de código**: cocinar, cuidar, reparar, mantener, cambiar piezas, yoga, dormir…
+1. **Todo se hace con retos de código**: cocinar, cuidar, reparar, mantener, cambiar piezas, yoga, dormir… Excepción en prueba (Berón, 2026-12-30, [D-C11](../canon/decisiones.md)): en las salas de yoga, los mandos del cuerpo ([sic-yoga.md](sic-yoga.md)).
 2. **Cada paso de un reto tiene animación en su entorno real.** Ella está ante la máquina y se le ven las manos y el objeto, y nada atraviesa nada. Toda animación se revisa en vivo con capturas, no solo con tests.
 3. **Mientras hay un reto abierto solo se ven la hoja del reto y la escena.** Lo que el reto necesite mostrar, como el plan de un viaje, va dentro de la hoja o de la escena.
 4. **La «Vista panel» de los retos no se cambia.** Los cambios que pida el diseñador para el HUD van solo a la vista HUD, que debe estar disponible en todos los retos, incluidos los planos.

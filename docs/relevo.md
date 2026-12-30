@@ -124,8 +124,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   nacen de los tentáculos, cuatro ejercicios de yoga más, tronco de 34 × 34 m, base común); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
   uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
   aurora, más capas en la campana); TP5b las otras rebanadas del ciclo de aprendizaje (jaula, cinta, anillas, remo).
-- **Decisiones de Berón:** ninguna nueva; espera la suya C11 (el yoga con código, regla 4.1, o con los mandos del
-  cuerpo: [contradicciones](canon/contradicciones.md)). Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
+- **Decisiones de Berón:** D-C11 (2026-12-30): los mandos del cuerpo se prueban en las salas de yoga; otras áreas,
+  después. Las hojas negras del colosal nacen de los tentáculos. Espera la suya C12 (dónde vive el árbol carnívoro:
+  [contradicciones](canon/contradicciones.md)). Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
   la medida de la lámina (0,2 m por píxel: 73–100 m de ancho, troncos de 9–15 m); la auditoría de earth/ice deja
   pendiente el tronco de Ø 34 m (TP7).
 - **Cómo seguir:** `python3 tools/blender/polar_abierto.py [polar-<edificio> …]` (escribe `public/modelos/polar/` y

@@ -113,24 +113,29 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   renders «en mismas vistas que plantillas para comprobar igualdad». Los guardianes y el RTS van en otros hilos.
 - **Hecho:** el escenario `terreno-polar` (seis edificios en los nodos del plano v04, pisos, muelles, alfombras), los
   seis modelos detallados y su bucle ([terreno-polar.md](design/terreno-polar.md)); el Centro de Entrenamiento con sus
-  salas por ficha; los otros cinco con muebles de sus fichas dentro de los invernaderos y en las terrazas libres.
+  salas por ficha; los otros cinco con muebles de sus fichas dentro de los invernaderos y en las terrazas libres; el
+  Comandante Solar colosal del estudio v02 en su témpano caminable (`tools/blender/polar_solar.py`).
 - **Cambios mínimos fuera de lo mío:** `src/polo.ts` y `src/escena-suelta.ts` (la opción `edificios: "polares"`),
   `escenarios.ts`, `boot.ts`, portadas y sus pruebas (el escenario nuevo). `tools/blender/rts_polo.py` no se toca: el
   generador lo usa y le cambia la clase y `terraza` mientras corre.
-- **Pendiente** (en orden): TP4 el Comandante Solar colosal del estudio v02; TP5 los mandos SIC del yoga y el ciclo de
+- **Pendiente** (en orden): TP5 los mandos SIC del yoga y el ciclo de
   aprendizaje; TP6 los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
-  uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento).
+  uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
+  aurora, más capas en la campana).
 - **Decisiones de Berón:** ninguna nueva. Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
   la medida de la lámina (0,2 m por píxel: 73–100 m de ancho, troncos de 9–15 m); la auditoría de earth/ice deja
   pendiente el tronco de Ø 34 m (TP7).
 - **Cómo seguir:** `python3 tools/blender/polar_abierto.py [polar-<edificio> …]` (escribe `public/modelos/polar/` y
   `src/modules/polo/data/polares-pisos.ts`); `npx vite --port 5199 --strictPort` y
+  `python3 tools/blender/polar_solar.py` (el colosal);
   `python3 tools/polar/comparar.py <carpeta de láminas> <salida> [ids] [--cerca]` (las láminas, en los archivos del
   proyecto, carpeta `laminas-polo-rts`); `VISTAS=<json> node tools/polar/ver.mjs <salida>` para vistas sueltas. Pruebas:
   `npx vitest run src/modules/polo/data/polares.test.ts`. En vivo: el escenario «Terreno Polar» del santuario 1
   (`sessionStorage["codeship.escenario"] = {"escenario":"terreno-polar"}`), `prueba.polaresVista.listos`.
 - **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para el bucle).
-- **Ojo:** las medidas de `invernadero` son medias (medio largo, medio ancho). Lo que `Lujo` añade tras una pieza de la
+- **Ojo:** quien nada solo alcanza un piso bajo con `salir` (TerrenoArboles; solo en el Terreno Polar); el témpano no es
+  hielo del estrecho (`hielo.ts` no lo conoce: debajo se bucea). El suelo del paseo solo cuenta dentro de `cajas` (por eso el témpano tiene la suya, que no se da a los mini);
+  `pisoBajoElla` descarta los pisos a menos de 1 m salvo el témpano. Las medidas de `invernadero` son medias (medio largo, medio ancho). Lo que `Lujo` añade tras una pieza de la
   lámina va con `_mudo` para no anotarse como ocupado. Si cambia `rts_polo.py` (hilo de la guerra), regenerar los seis:
   heredan su silueta. `polares-pisos.ts` se genera: no se edita a mano. Las alfombras no se han volado en vivo, solo
   sus rutas en la prueba.

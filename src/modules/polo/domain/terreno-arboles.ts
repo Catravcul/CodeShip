@@ -51,6 +51,12 @@ export class TerrenoArboles implements SueloBase {
     private readonly cajas: readonly Rect[],
     /** Her height now (her feet), m. */
     private readonly y: () => number,
+    /**
+     * Floating at the sea's top she reaches the floors up to this far over it, m (escena-propia.ts `SALIR_AGUA_M`: she
+     * hauls herself onto a pontoon or a floe put there, as onto the strait's ice). Undefined: only a step over her feet,
+     * which are under the water (the tree-buildings of the polo of the dragon: their roots go down into the sea).
+     */
+    private readonly salir?: number,
   ) {
     this.pisos = new Rejilla(w.floors);
     this.solidos = new Rejilla(w.solids);
@@ -82,9 +88,16 @@ export class TerrenoArboles implements SueloBase {
     if (!this.cerca(x, z)) return b;
     const y = this.y();
     if (this.pared(x, y, z)) return undefined;
-    const f = this.piso(x, z, y);
+    const f = this.piso(x, z, this.alcanza(x, z, y));
     if (!f) return b;
     return b === undefined ? f.y : Math.max(b, f.y);
+  }
+
+  /** The height her step is taken from: her feet, or, floating at the sea's top, what she can haul herself onto. */
+  private alcanza(x: number, z: number, y: number): number {
+    if (this.salir === undefined) return y;
+    const mar = this.base.agua(x, z);
+    return mar !== undefined && y < mar && y >= mar - BAJO_MAR ? Math.max(y, mar + this.salir - PASO) : y;
   }
 
   /** She is down in the sea there: what a diver swims in, also where a trunk's water comes down into it. */

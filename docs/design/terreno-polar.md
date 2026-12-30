@@ -106,6 +106,36 @@ con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
 - **La silueta** es la de los modelos de guerra. Donde la lámina no concuerda consigo misma (el frente del Centro de
   Entrenamiento no dibuja las alas de delante que sí dibujan sus laterales), se sigue lo que ya decidió ese modelo.
 
+## El Comandante Solar colosal (estudio v02)
+
+En su nodo (el sitio del Solar en el polo del dragón), en lugar de la medusa de aquel, el colosal del estudio
+`Comandante-Solar-Polar_estudio-ortogonal_v02.png` (en desarrollo: propuesta de earth/ice): lirios y capullos encendidos,
+campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos con hojas negras y raíces con fresas.
+
+- **Modelo**: `polar-comandante` (`tools/blender/polar_solar.py`), 118 000 triángulos, 1,2 MB. Su forma es la del ligero de
+  la guerra (`rts_polo_solar.py`, del mismo estudio), con las piezas finas: pétalos de trece filas con sus venas de luz,
+  hojas negras de once costillas con sus nervios, volantes al doble de puntos, lo redondo, redondo. Añade el velo que
+  cuelga bajo la campana y las motas de luz que suben de él.
+- **Medida**: la de las láminas de los edificios (0,2 m por píxel): 172 m de alto, campana de 43 m de radio, raíces hasta
+  76 m. (La medusa del polo del dragón mide 141 m a la cima de la campana.)
+- **Su témpano**: el estudio lo dibuja sobre la nieve y el nodo cae en el mar: está sobre un témpano de nieve de 90 m de
+  radio, que se camina (0,44 m sobre el mar; por el oeste toca la banquisa). Quien nada sube a él, y a los pontones de
+  los muelles, como al hielo del estrecho (`TerrenoArboles` con `salir`: hasta 0,8 m sobre el mar); quien bucea pasa por
+  debajo, hasta los vientres de las insignias. Las orcas nómadas, cuyo rodeo lo cruzaba, lo rodean (`rodear`, hogares.ts). En él, como en el
+  estudio: dos iglús, gente a su tamaño (recogen fresas, con sus cajones y trineos), renos y farolas.
+- **En la escena** (`PolaresVista`): lo que es luz se dibuja sin sombra (no depende de la hora); el témpano y lo que hay en
+  él, a la luz del día; el velo, traslúcido. Llega el primero. Los mini que rondan cada edificio siguen siendo los del
+  Comandante Solar (`ComandanteSolar` con `colosal: false`), y bajo el mar siguen los vientres de las insignias.
+- **Se llega** andando por el hielo o nadando, por «Ir» del Mapa, o en alfombra: tiene su estación en el borde sur, a la
+  que se vuela desde cada cubierta. Las alfombras lo rodean: su cuerpo es sólido por encima de 8 m (tres cajas: el bosque,
+  la campana y la corona, `CUERPO_COLOSAL_M`), así que tampoco ella lo atraviesa volando; por debajo, en la nieve, se anda
+  entre sus tallos.
+- **En qué no es igual al estudio**: la campana es más pálida y con menos capas de volantes; no se mueve (la medusa del
+  polo late: es un sombreado; este es un modelo); sin halo de luz propio ni aurora en el cielo; los tallos y las raíces
+  no paran el paso a pie, y lo que para el vuelo son cajas, no su forma.
+
+![El colosal: el estudio y el modelo en sus mismas vistas](../screenshots/terreno-polar-comandante.jpg)
+
 ## Caminarlo
 
 - Los pisos de cada modelo (cada losa, la cubierta, el mirador del anillo, los muelles y sus peldaños) son suelo: se
@@ -124,9 +154,8 @@ con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
   por edificio y no módulo a módulo (Ciencias tiene más de sesenta módulos CP; Convivencia, FOR/COM/GUA/ART/JAR; Cultivo,
   sus fichas 00–20); los árboles de los invernaderos son menos frondosos que el verde de la lámina; los invernaderos con
   cuarto encendido no tienen el cuarto amueblado. Los puntales del Centro de Entrenamiento, más finos que en la lámina.
-- **El Comandante Solar colosal del estudio v02** a todo detalle (campana medusoide, núcleo negro velado, bosque de
-  tentáculos con hojas negras, flores, raíces con fresas). Hoy es el del polo del dragón; la versión ligera de guerra ya
-  es la v02 (`tools/blender/rts_polo_solar.py`).
+- **El colosal, más vueltas**: que lata (el sombreado de la medusa del polo, sobre el modelo), su halo y su aurora, más
+  capas en la campana, y que sus tallos paren el paso.
 - **Los mandos nuevos (SIC)**: las páginas de mandos del cuerpo para el yoga (84 canales de articulación, 8 por página en
   horizontal y 6 en vertical, sin macros de postura) y el ciclo de aprendizaje «tarea → inspección → preparación → acción →
   señal → interpretación → restablecimiento» con sus primeras rebanadas (jaula de fuerza, cinta, anillas, remo, yoga). Los

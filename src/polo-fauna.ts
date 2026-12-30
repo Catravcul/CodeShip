@@ -8,7 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { centroFamilia, dondeFuera, hogaresPolo, marAbierto, type Fuera } from "@modules/polo/domain/hogares";
+import { centroFamilia, dondeFuera, hogaresPolo, marAbierto, rodear, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
@@ -79,7 +79,14 @@ export class FaunaPolo {
   /** Those someone else draws now (the ones in a friendly duel). */
   ocultos: ReadonlySet<string> = new Set();
 
-  constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean; nidosGaviota: boolean } }) {
+  /** Where a father away is: on his loop (hogares.ts `dondeFuera`), round what this scenario has in it. */
+  private fuera(f: Fuera, tMin: number, fase = 0): { x: number; z: number } {
+    return f.modo === "nomada" && this.o.evita ? rodear(dondeFuera(f, tMin, fase), this.o.evita) : dondeFuera(f, tMin, fase);
+  }
+
+  /** `evita`: what is not sea in this scenario, for the nomads to go round (the Terreno Polar's colossal's floe). */
+  constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void; estacion(): Opciones & { araosEnCornisa: boolean; nidosGaviota: boolean }; evita?: readonly { readonly x: number; readonly z: number; readonly r: number }[] }) {
+
     this.root.name = "fauna-polo";
   }
 
@@ -136,7 +143,7 @@ export class FaunaPolo {
           const f = new FiguraMorfologica(m, { escala: FUERA * mi.escala });
           const largo = m.largo.valor * FUERA * mi.escala;
           const fase = fu.ruta ? (-k * largo * 1.6) / fu.ruta.r : 0;
-          const p0 = dondeFuera(fu, this.t / 60, fase);
+          const p0 = this.fuera(fu, this.t / 60, fase);
           const p = fu.modo === "cerca" ? { x: p0.x + (k % 3) * largo * 0.5, z: p0.z + Math.floor(k / 3) * largo * 0.5 } : p0;
           // The walrus bulls lie on the beach; the seal male by his hole; the reindeer bull grazes round his spot.
           const r = fu.modo === "cerca" && h.especie === "reno" ? 6 : 0.01;
@@ -234,7 +241,7 @@ export class FaunaPolo {
         [{ rol: fu.rol }, ...(fu.grupo ?? [])].forEach((mi, k) => {
           const id = `${h.especie}:padre:${k}`;
           const a = this.animales.find((q) => q.id === id);
-          const p = a?.p ?? dondeFuera(fu, this.t / 60, a?.fase ?? 0);
+          const p = a?.p ?? this.fuera(fu, this.t / 60, a?.fase ?? 0);
           out.push({ id, especie: h.especie, rol: mi.rol, familia: -1, x: p.x, z: p.z, donde: fu.modo, vivo: !!a });
         });
     }
@@ -311,7 +318,7 @@ export class FaunaPolo {
       } else if (a.fuera?.modo === "nomada") {
         // A nomad father on his loop (hogares.ts dondeFuera), facing the way he goes.
         const antes = a.p;
-        a.p = dondeFuera(a.fuera, this.t / 60, a.fase ?? 0);
+        a.p = this.fuera(a.fuera, this.t / 60, a.fase ?? 0);
         g.rotation.y = Math.atan2(a.p.x - antes.x, a.p.z - antes.z);
       } else if (a.medio === "acantilado") {
         // On its ledge: it stands, preens, bows to its mate (the library's gestures), facing the sea.

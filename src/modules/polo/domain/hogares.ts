@@ -254,6 +254,20 @@ export function dondeFuera(f: Fuera, tMin: number, fase = 0): { x: number; z: nu
   return { x: f.x + Math.cos(a) * f.ruta.r, z: f.z + Math.sin(a) * f.ruta.r };
 }
 
+/**
+ * A nomad's place, round what is not sea for him in a scenario (the Terreno Polar's colossal's floe, in the orcas' loop):
+ * inside a circle to avoid, out at its edge the way he was from its middle, so he goes round it and takes his loop again.
+ */
+export function rodear(p: { readonly x: number; readonly z: number }, evita: readonly { readonly x: number; readonly z: number; readonly r: number }[]): { x: number; z: number } {
+  for (const c of evita) {
+    const d = Math.hypot(p.x - c.x, p.z - c.z);
+    if (d >= c.r) continue;
+    const [ux, uz] = d > 1e-6 ? [(p.x - c.x) / d, (p.z - c.z) / d] : [1, 0];
+    return { x: c.x + ux * c.r, z: c.z + uz * c.r };
+  }
+  return { x: p.x, z: p.z };
+}
+
 /** Where family `f` of a home's pack lives (0: the home itself): along the ledge, on the next nest, round the floe… */
 export function centroFamilia(h: Hogar, f: number): { x: number; z: number; alto?: number } {
   if (f === 0) return { x: h.x, z: h.z, ...(h.alto !== undefined ? { alto: h.alto } : {}) };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_POLO } from "../data/hinlopen";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
-import { capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE } from "./hogares";
+import { capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE, rodear } from "./hogares";
 import { lugar } from "./hielo";
 
 describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)", () => {
@@ -14,6 +14,26 @@ describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)
       expect(h.miembros.some((m) => m.escala < 1), h.especie).toBe(true);
       expect(h.fuente.length, h.especie).toBeGreaterThan(20);
     }
+  });
+
+  it("un nómada rodea lo que no es mar para él: dentro de un círculo que evitar, sale a su borde por donde iba", () => {
+    const evita = [{ x: -50, z: 36, r: 98 }];
+    expect(rodear({ x: 200, z: 0 }, evita)).toEqual({ x: 200, z: 0 }); // outside: as it was
+    const p = rodear({ x: -50 + 30, z: 36 + 40 }, evita);
+    expect(Math.hypot(p.x + 50, p.z - 36)).toBeCloseTo(98, 6);
+    expect(Math.atan2(p.z - 36, p.x + 50)).toBeCloseTo(Math.atan2(40, 30), 6); // out the way it was from the middle
+    const c = rodear({ x: -50, z: 36 }, evita); // at its very middle: out, anywhere
+    expect(Math.hypot(c.x + 50, c.z - 36)).toBeCloseTo(98, 6);
+    // The orca fathers' loop crosses the Terreno Polar's colossal's floe: with it to avoid, never inside it.
+    const orca = hogaresPolo().find((h) => h.especie === "orca")!.fuera.find((f) => f.modo === "nomada")!;
+    let dentro = 0;
+    for (let t = 0; t < orca.ruta!.vueltaMin; t += 0.05) {
+      const q = dondeFuera(orca, t);
+      if (Math.hypot(q.x + 50, q.z - 36) < 97.9) dentro++;
+      const r = rodear(q, evita);
+      expect(Math.hypot(r.x + 50, r.z - 36)).toBeGreaterThan(97.9);
+    }
+    expect(dentro).toBeGreaterThan(0);
   });
 
   it("cada hogar está dentro de la barrera y en el sitio de su especie", () => {

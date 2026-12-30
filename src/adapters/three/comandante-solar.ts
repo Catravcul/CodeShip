@@ -124,9 +124,11 @@ export class ComandanteSolar {
   private readonly uT = { value: 0 };
   private readonly uDia = { value: 1 };
 
-  constructor(sitios: readonly Servido[] = []) {
+  /** `colosal: false`: only its minis (the Terreno Polar has its own colossal, a model: polares-vista.ts). */
+  constructor(sitios: readonly Servido[] = [], colosal = true) {
     this.root.name = "comandante-solar";
     const cuerpo = new THREE.Group();
+    cuerpo.visible = colosal;
     cuerpo.position.set(SOLAR.x, SOLAR.y, SOLAR.z);
     this.root.add(cuerpo);
     const { uT } = this;

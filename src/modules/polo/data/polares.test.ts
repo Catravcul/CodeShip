@@ -4,7 +4,7 @@ import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { abrirClaros, lugar, suelo } from "../domain/hielo";
 import { CLARO_SOLAR, SOLAR } from "../domain/comandante-solar";
 import { TerrenoArboles } from "../domain/terreno-arboles";
-import { CIELO_POLAR_M, edificiosPolares, enSitio, SITIOS_POLARES, tiras } from "./polares";
+import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, tempanoColosal, enSitio, SITIOS_POLARES, tiras } from "./polares";
 import { MEDIDAS_POLARES } from "./polares-pisos";
 
 const O = { charcasLiquidas: false, araosEnCornisa: false, guaridas: false, nidosGaviota: false };
@@ -20,7 +20,7 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
   it("cada modelo está en public/modelos/polar", async () => {
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
-    for (const s of SITIOS_POLARES) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.modelo).toBe(true);
+    for (const s of [...SITIOS_POLARES, COLOSAL_POLAR]) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.modelo).toBe(true);
   });
 
   it("están en los nodos del plano v04: cinco, los sitios de los edificios-árbol; el Maestro, en el nuevo", () => {
@@ -47,9 +47,10 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
         for (const k of [0.3, 0.6, 0.9, 1]) {
           const [x, z] = [c.x + Math.sin((a * Math.PI) / 180) * (c.r - 8) * k, c.z + Math.cos((a * Math.PI) / 180) * (c.r - 8) * k];
           expect(["mar", "banquisa"], `${c.x},${c.z} a ${a}° × ${k}: ${lugar(x, z)}`).toContain(lugar(x, z));
-          expect(suelo(x, z, O) ?? -99, `${c.x},${c.z} a ${a}° × ${k}`).toBeLessThan(-1); // the sea's bed: no floe there
+          // the sea's bed: no floe there (the colossal's own floe may touch the pack ice to its west: it is walked onto from it)
+          if (c.x !== COLOSAL_POLAR.x || c.z !== COLOSAL_POLAR.z) expect(suelo(x, z, O) ?? -99, `${c.x},${c.z} a ${a}° × ${k}`).toBeLessThan(-1);
         }
-      for (const d of [...EP.claros, CLARO_SOLAR]) if (d !== c) expect(Math.hypot(d.x - c.x, d.z - c.z), `${c.x},${c.z} y ${d.x},${d.z}`).toBeGreaterThan(c.r + d.r - 8);
+      for (const d of EP.claros) if (d !== c) expect(Math.hypot(d.x - c.x, d.z - c.z), `${c.x},${c.z} y ${d.x},${d.z}`).toBeGreaterThan(c.r + d.r - 8);
     }
   });
 
@@ -103,7 +104,7 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
   });
 
   it("de cualquier estación se vuela a cualquier otra del edificio, y de cubierta a cubierta, sin pasar del cielo de las alfombras ni salir de sus carriles", () => {
-    const w = { ...EP.world, towers: [] };
+    const w = { ...EP.world, towers: EP.torres };
     const pares = SITIOS_POLARES.flatMap((s) => {
       const suyas = EP.estaciones.filter((e) => e.tower === s.id);
       return suyas.flatMap((a) => suyas.filter((b) => b !== a).map((b) => [a, b] as const));
@@ -115,6 +116,65 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
       expect(ruta.length, `${a.id} → ${b.id}`).toBeGreaterThan(1);
       expect(Math.max(...ruta.map((p) => p.y)), `${a.id} → ${b.id}`).toBeLessThanOrEqual(CIELO_POLAR_M + 0.01);
     }
+  });
+
+  it("el Comandante Solar colosal está en su nodo, sobre su témpano: se camina, tiene su claro y su estación de alfombras, a la que se vuela desde cada cubierta", () => {
+    const m = MEDIDAS_POLARES[COLOSAL_POLAR.modelo]!;
+    expect(m.alto).toBeGreaterThan(150); // the study's, at the plates' measure (0,2 m a pixel)
+    expect([COLOSAL_POLAR.x, COLOSAL_POLAR.z]).toEqual([SOLAR.x, SOLAR.z]);
+    const t = m.pisos[0]!;
+    const r = Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z)));
+    const T = new TerrenoArboles({ suelo: (x, z) => suelo(x, z, O), agua: () => 0, techo: () => undefined }, EP.world, EP.cajas, () => t.y + 1);
+    // across its snow, edge to edge, on one level
+    for (let q = -r + 1; q < r - 1; q += 0.5) {
+      expect(T.suelo(SOLAR.x + q, SOLAR.z), `x ${q}`).toBeCloseTo(t.y, 2);
+      expect(T.suelo(SOLAR.x, SOLAR.z + q), `z ${q}`).toBeCloseTo(t.y, 2);
+    }
+    expect(EP.claros.some((c) => c.x === SOLAR.x && c.z === SOLAR.z && c.r >= Math.max(r, CLARO_SOLAR.r))).toBe(true);
+    const e = EP.estaciones.filter((q) => q.tower === COLOSAL_POLAR.id);
+    expect(e.map((q) => [q.kind, q.reach])).toEqual([["pie", "santuario"]]);
+    expect(Math.hypot(e[0]!.x - SOLAR.x, e[0]!.z - SOLAR.z)).toBeLessThan(r - 1); // its pad, on the snow
+    expect(Math.hypot(e[0]!.lane.x - SOLAR.x, e[0]!.lane.z - SOLAR.z)).toBeGreaterThan(r + 1); // its lane, off it
+    expect(EP.areas.some((a) => a.id === e[0]!.area)).toBe(true);
+  });
+
+  it("quien nada sube al témpano y a los pontones de los muelles (hasta 0,8 m sobre el mar); quien bucea pasa por debajo", () => {
+    const t = tempanoColosal();
+    const base = { suelo: (p: number, q: number) => suelo(p, q, O), agua: () => 0, techo: () => undefined };
+    const [x, z] = [SOLAR.x + t.r - 20, SOLAR.z]; // (east of it: open sea under it)
+    expect(suelo(x, z, O)).toBeLessThan(-1);
+    const en = (y: number, salir?: number) => new TerrenoArboles(base, EP.world, EP.cajas, () => y, salir);
+    expect(en(-1.3, 0.8).suelo(x, z)).toBe(t.bordo); // floating at the sea's top: the snow is before her
+    expect(en(-5, 0.8).suelo(x, z)).toBeLessThan(-1); // diving: under it, to the wombs of the insignias
+    expect(en(-1.3).suelo(x, z)).toBeLessThan(-1); // (without it, as in the polo of the dragon: a floor a step over her feet only)
+    for (const s of SITIOS_POLARES) {
+      const muelles = MEDIDAS_POLARES[s.modelo]!.pisos.filter((p) => p.nombre === "Muelle");
+      expect(muelles.length, s.id).toBeGreaterThan(0);
+      for (const m of muelles) {
+        const c = enSitio(s, m.borde.reduce((n, q) => n + q[0], 0) / m.borde.length, m.borde.reduce((n, q) => n + q[1], 0) / m.borde.length);
+        expect(m.y, s.id).toBeLessThanOrEqual(0.8);
+        expect(en(-1.3, 0.8).suelo(c.x, c.z), s.id).toBeCloseTo(m.y, 2);
+      }
+    }
+  });
+
+  it("las alfombras rodean al colosal: ninguna ruta entre cubiertas, ni a su témpano, pasa por su cuerpo", () => {
+    const w = { ...EP.world, towers: EP.torres };
+    const pies = EP.estaciones.filter((e) => e.kind === "pie");
+    expect(pies).toHaveLength(7);
+    for (const a of pies)
+      for (const b of pies) {
+        if (a === b) continue;
+        const ruta = carpetRoute(w, a, b, CIELO_POLAR_M);
+        for (let i = 1; i < ruta.length; i++) {
+          const [p, q] = [ruta[i - 1]!, ruta[i]!];
+          const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z)));
+          for (let k = 0; k <= n; k++) {
+            const [px, py, pz] = [p.x + ((q.x - p.x) * k) / n, p.y + ((q.y - p.y) * k) / n, p.z + ((q.z - p.z) * k) / n];
+            if (py > 8) expect(Math.max(Math.abs(px - SOLAR.x), Math.abs(pz - SOLAR.z)), `${a.id} → ${b.id}`).toBeGreaterThan(30);
+          }
+        }
+      }
   });
 
   it("las salas del Centro de Entrenamiento son las de sus fichas", () => {

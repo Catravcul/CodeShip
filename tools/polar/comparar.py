@@ -28,6 +28,7 @@ PLANTILLA = {
     "polar-convivencia": "polo-rts-convivencia",
     "polar-maestro": "polo-rts-maestro",
     "polar-residencias": "polo-rts-residencias",
+    "polar-comandante": "polo-rts-comandante",
 }
 FONDO = 0xE6ECF7
 COLS, FILAS = 3, 2

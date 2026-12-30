@@ -1,12 +1,13 @@
 import * as THREE from "three";
-import { giroPolar, SITIOS_POLARES, type SitioPolar } from "@modules/polo/data/polares";
-import { AZUL_BANDERA, materialPolar, modeloPolar, vidrioPolar } from "./polar-modelos";
+import { COLOSAL_POLAR, giroPolar, SITIOS_POLARES, type SitioPolar } from "@modules/polo/data/polares";
+import { AZUL_BANDERA, luzPolar, materialPolar, modeloPolar, veloPolar, vidrioPolar } from "./polar-modelos";
 
 /**
  * LOS EDIFICIOS POLARES EN LA ESCENA (el Terreno Polar, docs/design/terreno-polar.md): cada modelo detallado en su nodo
  * del plano v04, sobre el mar (su línea de flotación es el cero del modelo), girado hacia el Comandante Solar colosal.
  * Se descargan uno tras otro, el más cercano a ella primero, y cada uno aparece al llegar; con tres materiales para los
- * seis (el cuerpo, la tela de las banderas en el azul de las láminas y el cristal).
+ * seis (el cuerpo, la tela de las banderas en el azul de las láminas y el cristal). Con ellos, el Comandante Solar colosal
+ * del estudio v02 en su témpano (`colosal`), que llega el primero: lo que es luz, sin sombra; su témpano, a la luz del día.
  */
 export class PolaresVista {
   readonly root = new THREE.Group();
@@ -16,11 +17,28 @@ export class PolaresVista {
   private readonly tela = materialPolar();
   private readonly vidrio = vidrioPolar();
 
-  constructor(cerca: { readonly x: number; readonly z: number } = { x: 0, z: 0 }, sitios: readonly SitioPolar[] = SITIOS_POLARES) {
+  constructor(cerca: { readonly x: number; readonly z: number } = { x: 0, z: 0 }, sitios: readonly SitioPolar[] = SITIOS_POLARES, colosal = true) {
     this.root.name = "edificios-polares";
     this.tela.color.set(AZUL_BANDERA);
     const orden = [...sitios].sort((a, b) => Math.hypot(a.x - cerca.x, a.z - cerca.z) - Math.hypot(b.x - cerca.x, b.z - cerca.z));
     this.listos = (async () => {
+      // (If the colossal does not come, the six still do; who waits on `listos` is told at the end.)
+      let fallo: unknown;
+      const suyo = colosal ? await modeloPolar(COLOSAL_POLAR.modelo).catch((e: unknown) => void (fallo = e)) : undefined;
+      if (suyo) {
+        const m = suyo;
+        const g = new THREE.Group();
+        g.name = "polar:comandante";
+        g.position.set(COLOSAL_POLAR.x, 0, COLOSAL_POLAR.z);
+        g.add(new THREE.Mesh(m.cuerpo, luzPolar()));
+        if (m.tela) g.add(new THREE.Mesh(m.tela, this.cuerpo));
+        if (m.vidrio) {
+          const v = new THREE.Mesh(m.vidrio, veloPolar());
+          v.renderOrder = 3;
+          g.add(v);
+        }
+        this.root.add(g);
+      }
       for (const s of orden) {
         const m = await modeloPolar(s.modelo);
         const g = new THREE.Group();
@@ -36,6 +54,7 @@ export class PolaresVista {
         }
         this.root.add(g);
       }
+      if (fallo) throw fallo;
     })();
     this.listos.catch(() => undefined);
   }

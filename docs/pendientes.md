@@ -10,7 +10,8 @@
 - [x] TP2. Los seis modelos detallados y su bucle de comparación con las láminas (`tools/blender/polar_abierto.py`, `tools/polar/comparar.py`); el Centro de Entrenamiento, con sus salas por ficha
 - [x] TP3. Los muebles por ficha de Ciencias, Cultivo, Convivencia, Maestro y Residencia: dentro de los invernaderos y en las terrazas donde la lámina deja sitio
 - [ ] TP3b. Más vueltas del bucle: los módulos uno a uno (CP de Ciencias, fichas 00–20 de Cultivo…), los cuartos encendidos por dentro, más verde en los invernaderos; los puntales del Centro de Entrenamiento
-- [ ] TP4. El Comandante Solar colosal del estudio v02, a todo detalle
+- [x] TP4. El Comandante Solar colosal del estudio v02, a todo detalle, en su témpano caminable (`tools/blender/polar_solar.py`)
+- [ ] TP4b. El colosal, más vueltas: que lata, su halo y su aurora, más capas en la campana, tallos que paren el paso
 - [ ] TP5. Los mandos nuevos (páginas SIC del yoga) y el ciclo de aprendizaje con sus primeras rebanadas
 - [ ] TP6. Los hábitats de la matriz (pingüinos, hielo silvestre) y la jornada de los humanos en estos edificios
 - [ ] TP7. De Berón: el lumen del tronco (Ø 34 m de la base común frente a los 9–15 m de las láminas)

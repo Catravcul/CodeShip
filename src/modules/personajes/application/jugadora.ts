@@ -14,3 +14,12 @@ export function fijarJugadora(p: PersonajeGuardado | undefined): void {
 /** The player's own character being played; undefined, Doménica. */
 export const jugadoraPropia = (): PersonajeGuardado | undefined => propia;
 export const nombreJugadora = (): string => propia?.nombre ?? DOMENICA;
+
+/**
+ * A text of the game with the name of whom is played (docs/design/creador-personajes.md §3): the missions and lessons are
+ * written with Doménica's. A name that already holds hers is left alone, so that naming twice changes nothing.
+ */
+export function conNombre(texto: string): string {
+  const n = propia?.nombre;
+  return !n || n.includes(DOMENICA) ? texto : texto.replaceAll(DOMENICA, () => n);
+}

@@ -1,4 +1,4 @@
-import { LEVELS } from "@modules/levels/data/levels";
+import { LEVELS, type LevelId } from "@modules/levels/data/levels";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
@@ -6,6 +6,7 @@ import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/a
 import { ZONA_KEY, fijarNivelEscena, fijarPuntoNave, fijarZonaEscena, type LlegadaEscena, type ZonaEscena } from "./nivel-escena";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
+import { nombraJugadora } from "./ui/nombra-jugadora";
 import { StartScreen, type StartChoice, type StartSaves } from "./ui/start-screen";
 import { PROPIO } from "@modules/personajes/domain/guardados";
 import { fijarJugadora } from "@modules/personajes/application/jugadora";
@@ -48,6 +49,12 @@ try {
   /* private mode: Doménica */
 }
 
+/** The cover of what loads; from here on the texts name whom is played (ui/nombra-jugadora.ts). */
+function cubre(id: LevelId, zona?: string): void {
+  nombraJugadora();
+  showLoading(id, document.body, zona);
+}
+
 /** A kept game's settings go back to their keys before the game reads them (scale and spacing build the interiors). */
 function restoreSettings(slot: SaveSlot): void {
   const s = isRecord(slot.state) ? slot.state.settings : undefined;
@@ -85,7 +92,7 @@ function goOn(): boolean {
   restoreSettings(slot);
   startSession({ slotId: slot.id, resume: slot });
   performance.mark("codeship-inicio-elegido");
-  showLoading("espacio");
+  cubre("espacio");
   void import("./main");
   return true;
 }
@@ -119,7 +126,7 @@ function goThroughClouds(): boolean {
   fijarZonaEscena(p.zona, { como: p.como ?? "mapa", ...(p.punto ? { punto: p.punto } : {}), ...(en ? { en } : {}) });
   performance.mark("codeship-inicio-elegido");
   // A7: the cover of the zone she arrives in, with its name.
-  showLoading("aereo", document.body, p.zona);
+  cubre("aereo", p.zona);
   void import("./aerial-sanctuary");
   return true;
 }
@@ -166,7 +173,7 @@ function goFromSun(): boolean {
  * in (no arrival of the door); `punto`: in the 2's ship, the way point she arrives at (back from a gate's escenario).
  */
 function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly punto?: string } = {}): void {
-  showLoading(e.nivel, document.body, e.id);
+  cubre(e.nivel, e.id);
   switch (e.carga) {
     case "s2-nave":
       fijarNivelEscena(2);

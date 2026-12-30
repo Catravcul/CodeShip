@@ -22,7 +22,7 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
-import { GENTE_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini } from "./guerra-modelos";
+import { GENTE_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, type OficioMaestro } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -72,7 +72,9 @@ const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1.5, 2.6, 
 /** The masters with a figure of their own; the others wear their animal's alone. */
 /** How high over each level its energy bar goes (m). */
 const ALTO_BARRA = [0, GENTE_ALTO + 0.9, TALLA_UNIDAD.maestro + 1.6, TALLA_UNIDAD.insigniaAlto + 0.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2] as const;
-const oficioMaestro = (u: UnidadGuerra): string => (u.profesion === "guerrero" || u.profesion === "adepto" ? `|${u.profesion}` : "");
+const oficioDe = (u: UnidadGuerra): OficioMaestro | undefined => (u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined);
+/** The instances a master is drawn with: its species and its trade; a sorcerer's, its sanctuary's too, for its sphere is of that colour. */
+const claveMaestro = (especie: string, u: UnidadGuerra, santuario: string): string => `2|${especie}|${oficioDe(u) ?? ""}|${u.profesion === "adepto" ? santuario : ""}`;
 
 interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; /** How high over the ground it lands (a floating building). */ readonly alto?: number; t: number }
 
@@ -335,11 +337,6 @@ export class GuerraVista {
     // Each side's people of more power.
     for (const s of new Set(p.bandos.map((b) => b.santuario))) {
       const sg = santuarioGuerra(s)!;
-      const esfera = hechizo(`esfera-${sg.esfera}`)!.color;
-      for (const m of sg.maestros) {
-        this.criaturas.set(`2|${m}`, this.nueva(new Tanda(maestro(m), this.mat, 120)));
-        for (const o of ["guerrero", "adepto"] as const) this.criaturas.set(`2|${m}|${o}`, this.nueva(new Tanda(maestro(m, o, esfera), this.mat, 120)));
-      }
       // Its six insignias, each its own animal: they are told apart by their shape.
       sg.insignias.forEach((q, i) => this.criaturas.set(`3|${s}|${i}`, this.nueva(new Tanda(insignia(q.especie), this.mat, 60))));
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
@@ -781,7 +778,7 @@ export class GuerraVista {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, santuario, humano, heroe: u.heroe?.id, receta },
+      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id, receta },
       { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
@@ -847,10 +844,8 @@ export class GuerraVista {
       this.gente.get(`${pose}-gorro`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
       if (u.heroe || humano) alto = GENTE_ALTO * k + 0.9;
     } else {
-      const ms = santuarioGuerra(s)!.maestros;
-      const m = ms[u.id % ms.length]!;
       const buzo = n.nada && claseDe(u) === 2;
-      const t = buzo ? this.maestroBuzo(m, u, s, pose as PoseAgua) : this.criaturas.get(claseDe(u) === 2 ? `2|${m}${oficioMaestro(u)}` : u.nivel === 3 || u.secundario ? `${claseDe(u)}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
+      const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(u.nivel === 3 || u.secundario ? `${claseDe(u)}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
       const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
@@ -918,13 +913,23 @@ export class GuerraVista {
   }
 
   /** A master in the wetsuit, in one of the poses of under water: made the first time one is seen so. */
-  private maestroBuzo(id: string, u: UnidadGuerra, santuario: string, pose: PoseAgua): Tanda {
-    const k = `2|${id}${oficioMaestro(u)}|${pose}`;
+  private maestroBuzo(u: UnidadGuerra, santuario: string, pose: PoseAgua): Tanda {
+    const id = especieMaestro(u, santuario);
+    const k = `${claveMaestro(id, u, santuario)}|${pose}`;
     let t = this.criaturas.get(k);
-    if (!t) {
-      const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
-      this.criaturas.set(k, (t = this.nueva(new Tanda(maestroAgua(id, pose, oficio, hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
-    }
+    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestroAgua(id, pose, oficioDe(u), hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
+    return t;
+  }
+
+  /**
+   * A master's instances: those of the animal it was born of, which may be any the map has (Berón 2026-12-30 11:24), so
+   * they are made when the first of them shows up; with what its trade carries, in its sanctuary's colour.
+   */
+  private tandaMaestro(u: UnidadGuerra, santuario: string): Tanda {
+    const id = especieMaestro(u, santuario);
+    const k = claveMaestro(id, u, santuario);
+    let t = this.criaturas.get(k);
+    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestro(id, oficioDe(u), hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
     return t;
   }
 

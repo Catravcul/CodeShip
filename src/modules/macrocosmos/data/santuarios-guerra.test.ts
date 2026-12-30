@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
-import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
-import { MAESTROS_GUERRA } from "./maestros-guerra";
+import { MAESTROS_GUERRA, maestroGuerra } from "./maestros-guerra";
 import { COMANDANTE } from "./mapa";
 import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, rindeColosal, traeClave } from "./santuarios-guerra";
 
@@ -25,6 +25,22 @@ describe("lo que cada santuario lleva a la guerra", () => {
     for (const c of colosalesDe(s.escenario)) expect(edificio(c)?.nucleo, c).toBe(true);
     for (const j of s.jefes ?? []) if (j.casa) expect(colosalesDe(s.escenario), j.nombre).toContain(j.casa);
     for (const m of [...Object.values(s.modelos), s.guardian.modelo, s.catastrofe.modelo, ...(s.jefes ?? []).flatMap((j) => [j.modelo, `${j.modelo}-humano`, `${j.modelo}-humano-agua`]), ...(s.colosal?.mini ? [s.colosal.mini] : []), ...(s.colosal?.pareja?.minis ?? [])]) expect(existsSync(`public/modelos/guerra/${m}.glb.gz`), m).toBe(true);
+  });
+  it("de cualquier animal de un mapa puede nacer un maestro: cada especie de cada hábitat tiene su figura humana y su cabeza (Berón 2026-12-30 11:24)", () => {
+    const propias = new Set(MAESTROS_GUERRA.map((m) => m.id));
+    for (const s of SANTUARIOS_GUERRA)
+      for (const e of new Set(s.habitats.flatMap((h) => h.fauna.map((f) => f.especie)))) {
+        expect(propias.has(e), `${s.escenario}: ${e} sin figura de maestro (maestros-guerra.ts)`).toBe(true);
+        // Its head goes on the human figure: the morphology must have a skull, or a head in one piece.
+        expect(morfologia(e)?.esqueleto.some((h) => h.id === "craneo" || h.id === "cabeza"), e).toBe(true);
+        const { altura, piel, ropa, pantalon } = maestroGuerra(e).humana;
+        expect(altura, e).toBeGreaterThan(1.5);
+        expect(altura, e).toBeLessThan(2.1);
+        // Told apart at a glance: its clothes are not its skin's colour.
+        expect(new Set([piel, ropa, pantalon]).size, e).toBe(3);
+      }
+    // And one the catalogue does not know yet still has a look, so nothing breaks while its own is missing.
+    expect(maestroGuerra("una-especie-nueva")).toMatchObject({ id: "una-especie-nueva", humana: { altura: expect.any(Number) } });
   });
   it("en cada tierra, los puntos clave llevan el comandante de su santuario; en la de nadie, el del Agua", () => {
     expect(comandanteDe("fondo")).toMatchObject({ nombre: "Comandante del Fuego Abisal", mini: "abismo-mini" });

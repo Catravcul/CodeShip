@@ -446,15 +446,46 @@ async function enPoses<K extends string>(archivo: string, alto: number, poses: r
 
 /** The masters drawn each in their own way; those of the other trades, as their animal alone. */
 export type OficioMaestro = "guerrero" | "adepto";
+/**
+ * The animal a master is drawn as: the one it was born of (domain/partida.ts `especieDeMaestro`: one its side beat on the
+ * map); with none, one of its sanctuary's own, always the same for it.
+ */
+export function especieMaestro(u: { readonly id: number; readonly especie?: string }, santuario: string): string {
+  const suyos = santuarioGuerra(santuario)!.maestros;
+  return u.especie ?? suyos[u.id % suyos.length]!;
+}
 /** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
 export function figuraMaestro(id: string, ancho = 0.15, agua = false): CubeFigure {
+  const f = humanoMaestro(id, ancho, agua);
+  vestirAnimal(f, id);
+  f.pose("stand");
+  return f;
+}
+/** Their human body, before their animal's head goes on it. */
+function humanoMaestro(id: string, ancho: number, agua: boolean): CubeFigure {
   const { piel, ropa, pantalon } = maestroGuerra(id).humana;
   const f = new CubeFigure(piel, agua ? NEOPRENO : ropa, piel);
   f.dress({ hairStyle: "rapado", hair: piel, skin: piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: agua ? NEOPRENO : ropa, pants: agua ? NEOPRENO : pantalon, shoes: agua ? ALETA : 0x2a2420, jaw: 0.8 });
   if (agua) f.wear(BUCEO);
-  vestirAnimal(f, id);
-  f.pose("stand");
   return f;
+}
+const CUERPOS = new Map<number, { readonly alto: number; readonly brazo: number }>();
+/**
+ * A master's human body alone, as the figure stands before it is scaled: how tall it is and how far its arms reach from
+ * its middle. Their size on the field and what their trade carries go by it, not by their animal's head: a master may
+ * be born of any animal of the map (Berón 2026-12-30 11:24), and the markhor's horns or the reindeer's antlers stand
+ * over the body instead of shrinking who wears them, as the shrimp's feelers do not widen its cape.
+ */
+export function cuerpoMaestro(oficio?: OficioMaestro): { readonly alto: number; readonly brazo: number } {
+  const ancho = anchoMaestro(oficio);
+  let c = CUERPOS.get(ancho);
+  if (!c) {
+    const f = humanoMaestro("", ancho, false);
+    f.pose("stand");
+    const b = new THREE.Box3().setFromObject(f.root);
+    CUERPOS.set(ancho, (c = { alto: b.max.y, brazo: b.max.x }));
+  }
+  return c;
 }
 /** How stout each master is: the warrior, broad. */
 export const anchoMaestro = (oficio?: OficioMaestro): number => (oficio === "guerrero" ? 0.75 : 0.15);
@@ -485,12 +516,15 @@ export function aviosMaestro(id: string, oficio: OficioMaestro, esfera: number, 
 /** A master on the field: the warrior and the sorcerer each in their own way, the other trades as their figure alone. */
 export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
   const H = TALLA_UNIDAD.maestro;
-  const g = encaja(bakeFigure(figuraMaestro(id, anchoMaestro(oficio)).root)!, { alto: H });
+  const c = cuerpoMaestro(oficio);
+  // Its body, `H` tall: whatever its animal's head adds stands over that (`cuerpoMaestro`).
+  const todo = bakeFigure(figuraMaestro(id, anchoMaestro(oficio)).root)!;
+  todo.computeBoundingBox();
+  const g = encaja(todo, { alto: (H * (todo.boundingBox!.max.y - todo.boundingBox!.min.y)) / c.alto });
   if (!oficio) return g;
-  g.computeBoundingBox();
   const cuerpo = g.index ? g.toNonIndexed() : g;
   for (const k of Object.keys(cuerpo.attributes)) if (k !== "position" && k !== "color") cuerpo.deleteAttribute(k);
-  return une([cuerpo, ...aviosMaestro(id, oficio, esfera, g.boundingBox!.max.x, H)]);
+  return une([cuerpo, ...aviosMaestro(id, oficio, esfera, (c.brazo * H) / c.alto, H)]);
 }
 
 /** How wide an insignia of this box is drawn: those taller than wide (the corals), only as wide as keeps them under their height. */
@@ -505,7 +539,7 @@ export function anchoInsignia(b: THREE.Box3): number {
 export function maestroAgua(id: string, pose: PoseAgua, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
   const H = TALLA_UNIDAD.maestro;
   const f = figuraMaestro(id, anchoMaestro(oficio), true);
-  const alto = new THREE.Box3().setFromObject(f.root).max.y;
+  const { alto } = cuerpoMaestro(oficio);
   const nada = pose === "nado1" || pose === "nado2";
   const s = pose === "nado2" ? 1 : -1;
   f.poseAngles(P(

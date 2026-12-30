@@ -424,7 +424,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // the insignia, the pangolin (O1/O16: fauna/application/guardias.ts), whose young grow in the lake of the Commander of Water. ---
   const dragon = new DragonSabana(rondaDragonSabMap());
   const pareja = PAREJAS[EMBLEMA_SABANA.id]!;
-  const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, pose: (s) => posePangolin(0.12 * s, s) });
+  const pangolin = new InsigniaVuelo({ especie: EMBLEMA_SABANA.especie, cuerpo: enLaEstela(EMBLEMA_SABANA.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, pose: (s) => posePangolin(0, s) });
   const poder = poderDeHuesos("dragon-sabana", dragon.root);
   scene.add(dragon.root, poder.root, pangolin.root);
   pangolin.update(0);

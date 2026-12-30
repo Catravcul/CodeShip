@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { ElementalesVista } from "./adapters/three/elementales";
+import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import type { TrainerCrowd } from "./adapters/three/s3-trainers";
 import type { Actor } from "./adapters/three/s3-stage";
@@ -33,6 +34,7 @@ interface Persona {
   fase: "va" | "clase" | "vuelve";
   zancada: number;
   lanza: number;
+  impulso?: ImpulsoVuelo;
 }
 
 export interface SalidaMontana {
@@ -141,6 +143,7 @@ export class S3Clase {
       if (q.fase === "vuelve" && q.i >= q.camino.length) {
         q.actor.rig.position.copy(q.origen);
         this.o.crowd.lend(q.p.quien.id, false);
+        q.impulso?.dispose();
         this.personas.splice(this.personas.indexOf(q), 1);
       }
     }
@@ -180,8 +183,9 @@ export class S3Clase {
       }
       q.lanza = Math.max(0, q.lanza - dt);
       if (q.lanza > 0) fig.pose("reach");
-      else fig.fly(q.zancada, false);
+      else fig.fly(q.zancada / 6, { adelante: 0, lado: 0 });
       fig.update(dt);
+      this.impulsa(q, dt);
       return;
     }
     if (t.tunel) {
@@ -204,8 +208,16 @@ export class S3Clase {
       rig.position.z += (dz / d) * go;
       rig.rotation.y = Math.atan2(dx, dz);
     }
-    fig.fly(q.zancada, true, { climb: Math.atan2(dy, Math.max(Math.hypot(dx, dz), 1e-6)), superhero: true });
+    fig.fly(q.zancada / 6, { adelante: Math.hypot(dx, dz) / Math.max(d, 1e-6), lado: 0 }, true);
     fig.update(dt);
+    this.impulsa(q, dt);
+  }
+
+  /** El aire que aparta y los impulsos que da (impulso-vuelo.ts). */
+  private impulsa(q: Persona, dt: number): void {
+    const rig = q.actor.rig;
+    if (!q.impulso && rig.parent) rig.parent.add((q.impulso = new ImpulsoVuelo()).root);
+    q.impulso?.update(dt, rig.position, 1.7);
   }
 
   /** Para los recorridos: dónde es, quiénes enseñan hoy y dónde están las personas. */

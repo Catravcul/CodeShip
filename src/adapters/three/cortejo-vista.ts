@@ -16,9 +16,11 @@ import { FiguraMorfologica } from "./morfologia";
 /** Poses of the gesture, how long they span (s), played there and back so that it never jumps. */
 const POSES = 10;
 const TRAMO_S = 1.6;
-const GESTOS: readonly GestoId[] = ["volar", "nadar", "andar", "calma"];
+/** In the air, who has wings beats them and the rest are carried, still (magia/domain/impulso.ts: flying is not swimming). */
+const GESTOS = { aire: ["volar", "calma"], agua: ["volar", "nadar", "andar", "calma"] } as const satisfies Record<string, readonly GestoId[]>;
+const EN_AGUA: ReadonlySet<string> = new Set(["nave", "fondo"]);
 
-export const gestoDeCortejo = (m: Morfologia): GestoId => GESTOS.find((g) => m.movimiento.gestos.includes(g)) ?? "calma";
+export const gestoDeCortejo = (m: Morfologia, enAgua = false): GestoId => GESTOS[enAgua ? "agua" : "aire"].find((g) => m.movimiento.gestos.includes(g)) ?? "calma";
 
 /** At most this many triangles each; over it, the smallest pieces go first (the octopus has hundreds of suckers). */
 export const TRIANGULOS_CORTEJO = 8000;
@@ -41,11 +43,11 @@ function aligerar(f: FiguraMorfologica): void {
 }
 
 /** Its figure in its poses, one unit long, its middle at the origin, no wider than its ball. */
-export function geometriaCortejo(especie: string): THREE.BufferGeometry {
+export function geometriaCortejo(especie: string, enAgua = false): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
   const f = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
   aligerar(f);
-  const gesto = gestoDeCortejo(m);
+  const gesto = gestoDeCortejo(m, enAgua);
   const poses: THREE.BufferGeometry[] = [];
   for (let i = 0; i < POSES; i++) {
     f.animar(gesto, (i * TRAMO_S) / (POSES - 1));
@@ -128,7 +130,7 @@ export class CortejoVista {
     // One figure made each frame, not all at once: the scene opens without a stop.
     const falta = this.defs[this.unas.length];
     if (falta) {
-      const malla = new THREE.Mesh(geometriaCortejo(falta.especie), this.mat);
+      const malla = new THREE.Mesh(geometriaCortejo(falta.especie, EN_AGUA.has(this.escenario)), this.mat);
       const largo = largoEnCortejo(falta, this.c);
       malla.name = falta.id;
       malla.scale.setScalar(largo);

@@ -40,6 +40,7 @@ import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { EMBLEMA_POLO, EXPLOTADA_MORSA } from "@modules/polo/application/personajes";
 import { PAREJAS, enLaEstela } from "@modules/fauna/application/guardias";
 import { MAESTROS_POLO } from "@modules/maestros/data/polo";
+import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { InsigniaVuelo } from "./adapters/three/insignia-vuelo";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { PersonasPolo } from "./polo-personas";
@@ -358,7 +359,7 @@ export function crearPolo(o: {
   scene.add(dragon.root);
   // By its head the insignia, the walrus (O1/O16: fauna/application/guardias.ts), whose young grows in its sphere.
   const pareja = PAREJAS[EMBLEMA_POLO.id]!;
-  const morsa = new InsigniaVuelo({ especie: EMBLEMA_POLO.especie, cuerpo: enLaEstela(EMBLEMA_POLO.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_MORSA, gesto: "nadar", sinNiebla: true });
+  const morsa = new InsigniaVuelo({ especie: EMBLEMA_POLO.especie, cuerpo: enLaEstela(EMBLEMA_POLO.id).cuerpo, adulto: pareja.adulto, nace: pareja.nace, esfera: ESFERA_MORSA, gesto: "calma", sinNiebla: true });
   scene.add(morsa.root);
   morsa.update(0);
   // And the other five insignias, round its head (modules/insignias/application/cortejos.ts).
@@ -426,10 +427,13 @@ export function crearPolo(o: {
   /** The man on his round: walking on the ice, flying (the grimorio) as soon as he is off it (the figure eases from one to the other). */
   const moverGuardianHumano = (dt: number): void => {
     zancadaGuardian += HEROE_WENDIGO.pasoMs.value * dt * 3;
-    if (guardian.enVuelo > 0) guardianHumano.f.fly(zancadaGuardian, true, { climb: 0, superhero: true });
+    const vuela = guardian.enVuelo > 0;
+    if (vuela) guardianHumano.f.fly(t, { adelante: 1, lado: 0 });
     else guardianHumano.f.walk(zancadaGuardian, 1);
     guardianHumano.f.update(dt);
   };
+  const impulsoGuardian = new ImpulsoVuelo();
+  scene.add(impulsoGuardian.root);
   // The other one, the woman (her sheet, Berón 2026-12-26), stands in the middle of his round, facing where she arrives.
   const jefes = new JefesEscena({
     jefes: jefesDe("polo-dragon"),
@@ -575,6 +579,7 @@ export function crearPolo(o: {
       // On the ground under it (the pack is not flat everywhere).
       guardian.root.position.y += sueloPolo(guardian.root.position.x, guardian.root.position.z, opciones()) ?? 0;
       const lejos = guardian.root.position.distanceTo(o.camera.position);
+      impulsoGuardian.update(dt, guardian.enVuelo > 0 && lejos < 300 ? guardian.root.position : undefined, HEROE_WENDIGO.altoHumanoM.value);
       if (!vistaGuardian && lejos < VER_JEFE_M) vistaGuardian = hacerVistaGuardian();
       if (vistaGuardian) {
         const r = guardian.root;

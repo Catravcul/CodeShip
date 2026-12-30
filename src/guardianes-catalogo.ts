@@ -316,7 +316,7 @@ const GUARDIANES: readonly GuardianDef[] = [
   },
   {
     escenario: "oasis", id: "dragon-oasis", nombre: "El dragón del oasis", largo: LARGO_DRAGON_OASIS.value,
-    que: "Largo como una anguila, de branquias rosadas como el proteo, piel de travertino y musgo en el lomo: nada en el aire de la caverna", descansa: "Dormido, a la deriva bajo la bóveda.",
+    que: "Largo como una anguila, de branquias rosadas como el proteo, piel de travertino y musgo en el lomo: vuela por la caverna sin mover el cuerpo", descansa: "Dormido, a la deriva bajo la bóveda.",
     crea: dragonOasis,
   },
 ];

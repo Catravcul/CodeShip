@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { rumboDe } from "@modules/magia/domain/impulso";
+import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import type { CubeFigure } from "./adapters/three/interior/figure";
 import type { SerEnEscena } from "./grimorio-jugadora";
 import { BUCEO_MS, FLOTA_M, bucear } from "@modules/sabana/domain/buceo";
@@ -112,6 +114,10 @@ export interface Terreno {
 }
 
 const EYE = 1.6;
+const ALTO_FIGURA_M = 1.7;
+const QUIETA = { x: 0, y: 0, z: 0 } as const;
+/** From this speed she flies leaning far into it (the fast gears). */
+const VUELO_RAPIDO_MS = 30;
 /** How high over the water an edge can be for her to climb out of it swimming, m (an arm's reach: ~0,8 m). */
 export const SALIR_AGUA_M = 0.8;
 
@@ -134,6 +140,9 @@ export class Paseo {
     return typeof b === "function" ? b.call(this.terreno, this.x, this.z) : !!b;
   }
   private paso = 0;
+  private reloj = 0;
+  /** Made the first time she flies. */
+  private impulso?: ImpulsoVuelo;
   /**
    * Knocked down (an animal's charge or hold: Berón 2026-12-17 16:18 «me tocaron pero no me derrumbaban realmente»):
    * seconds left on the ground. She cannot walk; the eye drops to the ground and tilts; her figure lies prone.
@@ -237,12 +246,15 @@ export class Paseo {
     const look = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
     if (this.figura) {
       const { g: fg, f } = this.figura;
+      // The air she parts and the impulses she gives, also seen from her own eyes.
+      if (this.volando && !this.impulso && fg.parent) fg.parent.add((this.impulso = new ImpulsoVuelo()).root);
+      this.impulso?.update(dt, this.volando ? this : undefined, ALTO_FIGURA_M);
       fg.visible = m.tercera;
       fg.position.set(this.x, this.y, this.z);
       fg.rotation.y = this.yaw + Math.PI;
       this.paso += mov * 3;
       if (caida) f.pose("cobra");
-      else if (this.volando) f.fly(this.paso * 0.1, mov > 0, { climb: 0, superhero: false });
+      else if (this.volando) f.fly((this.reloj += dt), rumboDe(this.impulso?.velocidad ?? QUIETA, this.yaw), m.velocidad >= VUELO_RAPIDO_MS);
       else if (this.nada) f.swim(this.paso, mov > 0);
       else f.walk(this.paso, mov > 0 ? 1 : 0);
       f.update(dt, 6);

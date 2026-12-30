@@ -73,23 +73,40 @@ describe("CubeFigure on Cold Sanctuary's skeleton (docs/design/esqueleto.md)", (
     expect(boxes(f)).toEqual(fresh);
   });
 
-  it("flies with the swim (gravedad-s3.md): laid along her way at her middle, upright climbing straight up, floating still", () => {
+  const lleva = (f: CubeFigure, hace: (i: number) => void) => {
+    for (let i = 0; i < 90; i++) hace(i), f.update(0.05, 10);
+  };
+  const FINALES = ["ForearmLeft", "ForearmRight", "ShinLeft", "ShinRight", "ShoulderLeft", "ShoulderRight", "ThighLeft", "ThighRight"] as const;
+
+  it("swims in deep water laid along her way at her middle, upright straight up", () => {
     const f = new CubeFigure(0xe8b48f, 0x2f7f8f, 0xb9a3d9, true);
-    for (let i = 0; i < 60; i++) {
-      f.fly(i * 0.1, true, { climb: 0 });
-      f.update(0.05, 10);
-    }
+    lleva(f, (i) => f.bucea(i * 0.1, true, { climb: 0 }));
     expect(f.root.rotation.x).toBeCloseTo(Math.PI / 2, 2);
     expect(f.root.position.y).toBeCloseTo(0.9, 2);
-    for (let i = 0; i < 60; i++) {
-      f.fly(i * 0.1, true, { climb: Math.PI / 2, superhero: true });
-      f.update(0.05, 10);
-    }
+    lleva(f, (i) => f.bucea(i * 0.1, true, { climb: Math.PI / 2, superhero: true }));
     expect(f.root.rotation.x).toBeCloseTo(0, 2);
-    for (let i = 0; i < 60; i++) {
-      f.fly(i * 0.1, false);
-      f.update(0.05, 10);
+  });
+
+  it("flies without moving a limb (Berón 2026-12-30: «el vuelo no será nadando»): only leaning where it goes", () => {
+    const f = new CubeFigure();
+    for (const [rumbo, rapido] of [[{ adelante: 0, lado: 0 }, false], [{ adelante: 1, lado: 0 }, true], [{ adelante: 0, lado: 1 }, false]] as const) {
+      let i0 = 0;
+      lleva(f, () => f.fly((i0 += 0.05), rumbo, rapido));
+      const antes = FINALES.map((j) => f.articulaciones[j].quaternion.clone());
+      let mueve = 0;
+      for (let k = 0; k < 120; k++) {
+        f.fly((i0 += 0.05), rumbo, rapido);
+        f.update(0.05, 10);
+        FINALES.forEach((j, n) => (mueve = Math.max(mueve, f.articulaciones[j].quaternion.angleTo(antes[n]!))));
+      }
+      expect(mueve).toBeLessThan(0.1);
+      // Leaning, never lying as one who swims.
+      expect(f.root.rotation.x).toBeLessThan(Math.PI / 3);
+      expect(f.root.rotation.x > 0.2).toBe(rumbo.adelante > 0);
+      expect(f.root.rotation.z > 0.1).toBe(rumbo.lado > 0);
     }
-    expect(f.root.rotation.x).toBeCloseTo(0, 2);
+    f.pose("stand");
+    lleva(f, () => undefined);
+    expect(f.root.rotation.z).toBeCloseTo(0, 3);
   });
 });

@@ -23,7 +23,7 @@ describe("el cortejo dibujado", () => {
         mueve = Math.max(mueve, Math.hypot(p.getX(k) - a.getX(k), p.getY(k) - a.getY(k), p.getZ(k) - a.getZ(k)));
       }
       expect(r, i.especie).toBeLessThanOrEqual(RADIO_CORTEJO + 1e-4);
-      expect(mueve, `${i.especie}: se mueve`).toBeGreaterThan(0.004);
+      expect(mueve, `${i.especie}: se mueve`).toBeGreaterThan(0.002); // (in the air, who has no wings only breathes)
     }
   });
   it("los insectos vuelan con sus alas, que en su figura son translúcidas", () => {

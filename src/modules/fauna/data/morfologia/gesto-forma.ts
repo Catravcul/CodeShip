@@ -11,7 +11,8 @@ import type { GestoId, Hueso, Morfologia } from "./tipos";
  * - **Con «Volar»** (en el aire o bajo el agua: el hechizo vuela igual en los dos) y **cayendo**: las formas con alas
  *   vuelan con las suyas (el gesto «volar» de su especie: el aleteo a su ritmo, los dos pares desfasados de la libélula,
  *   las patas recogidas, el cuerpo tendido); las que solo planean (el patagio), planean; las que no tienen alas (la
- *   hormiga) «nadan» en el aire, como la figura humana (FICCIÓN: el hechizo las lleva).
+ *   hormiga) van quietas, como la figura humana (Berón 2026-12-30: volar es darse impulsos, no nadar: magia/domain/impulso.ts;
+ *   FICCIÓN), y dentro del agua nadan.
  * - **Bajo el agua sin «Volar»**: nadan (las patas recogidas; los insectos, como la ninfa de libélula).
  * - **En el suelo**: andan con el paso al ritmo de lo que avanzan (no a su ritmo de siempre: a 6,5 m/s y más con las
  *   marchas, sus patas resbalaban) o se quedan en calma.
@@ -58,7 +59,7 @@ export function morfologiaDeForma(m: Morfologia): Morfologia {
 export function gestoDeForma(m: Morfologia, s: EstadoForma): GestoId {
   const v = vueloDe(m);
   let g: GestoId;
-  if (s.vuela || (s.cae && v !== "ninguno")) g = v === "aleteo" ? "volar" : v === "planeo" ? "planear" : "nadar";
+  if (s.vuela || (s.cae && v !== "ninguno")) g = v === "aleteo" ? "volar" : v === "planeo" ? "planear" : s.en === "agua" ? "nadar" : "calma";
   else if (s.en === "agua") g = "nadar";
   else g = s.anda ? "andar" : "calma";
   return gestoDe(morfologiaDeForma(m), g);

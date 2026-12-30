@@ -77,12 +77,15 @@ export class MandosSic {
     const pie = document.createElement("div");
     pie.className = "sic-pie";
     this.camino.className = "sic-camino";
-    const boton = (texto: string, titulo: string, al: () => void): HTMLButtonElement => {
+    const boton = (texto: string, titulo: string, al: () => void, guarda = false): HTMLButtonElement => {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = texto;
       b.setAttribute("aria-label", titulo);
-      b.addEventListener("click", al);
+      b.addEventListener("click", () => {
+        if (!guarda) this.lista.hidden = true; // (any button but the list's own puts the list away)
+        al();
+      });
       return b;
     };
     this.lista.className = "sic-lista";
@@ -109,13 +112,14 @@ export class MandosSic {
       boton("›", "Página siguiente", () => oye.alPagina(1)),
       boton("‹ Fase", "Fase anterior", () => oye.alFase(-1)),
       boton("Fase ›", "Fase siguiente", () => oye.alFase(1)),
-      boton("Ejercicio", "Elegir ejercicio", () => (this.lista.hidden = !this.lista.hidden)),
+      boton("Ejercicio", "Elegir ejercicio", () => (this.lista.hidden = !this.lista.hidden), true),
       boton("Revisar", "Revisar la fase", () => oye.alRevisar()),
       boton("Restablecer", "Restablecer el cuerpo", () => oye.alRestablecer()),
       boton("Salir", "Salir de los mandos del cuerpo", () => oye.alSalir()),
     );
-    // (Turning the camera, or any other button, puts the list away.)
+    // (Turning the camera, a pad or any other button puts the list away.)
     orbita.addEventListener("pointerdown", () => (this.lista.hidden = true));
+    for (const col of [this.izq, this.der]) col.addEventListener("pointerdown", () => (this.lista.hidden = true), true);
     const abajo = document.createElement("div");
     abajo.className = "sic-abajo";
     abajo.append(this.lista, this.aviso, pie);
@@ -167,7 +171,8 @@ export class MandosSic {
     const planos = p.canales.map((c) => (c ? (s.plano[c] ?? 0) : "")).join("");
     const camino = `${clave}:${s.movidos.join(",")}`;
     this.pagina.textContent = `${p.id} / ${ps.length} · ${p.nombre}`;
-    this.fase.textContent = `${ejercicioDe(s).titulo.split(/ · |; | y /)[0]} · Fase ${f.id} · ${f.nombre} · ${CICLO.indexOf(s.paso) + 1}/${CICLO.length} ${s.paso}`;
+    // (One row: what is cut where it does not fit is the end, so the phase's name goes last — it is also said below on entering it.)
+    this.fase.textContent = `${CICLO.indexOf(s.paso) + 1}/${CICLO.length} ${s.paso} · ${ejercicioDe(s).titulo.split(/ · |; | y /)[0]} · Fase ${f.id} · ${f.nombre}`;
     if (s.ejercicio !== this.elegido) {
       this.elegido = s.ejercicio;
       [...this.lista.children].forEach((b, k) => b.setAttribute("aria-selected", String(k === s.ejercicio)));

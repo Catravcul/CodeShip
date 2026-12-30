@@ -31,7 +31,7 @@ import { jefesDe } from "@modules/jefes/data/jefes";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
 import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
-import { edificiosPolares, SITIOS_POLARES } from "@modules/polo/data/polares";
+import { CIELO_POLAR_M, edificiosPolares, SITIOS_POLARES } from "@modules/polo/data/polares";
 import { PolaresVista } from "./adapters/three/polares-vista";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -229,7 +229,7 @@ export function crearPolo(o: {
   scene.add(alfombra);
   const volarAlfombra = (from: CarpetStation, to: CarpetStation): void => {
     siguiendo.parar();
-    viaje = { way: route(carpetRoute({ ...AP.world, towers: AP.TL.towers }, from, to)), s: 0, to };
+    viaje = { way: route(carpetRoute({ ...AP.world, towers: AP.TL.towers }, from, to, polares ? CIELO_POLAR_M : undefined)), s: 0, to };
     o.say(`En alfombra hacia ${to.kind === "piso" ? to.label : `${to.label.toLowerCase()} de ${to.building}`}`, 3);
   };
   const ponerEn = (st: CarpetStation): void => {

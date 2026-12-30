@@ -4,7 +4,7 @@ import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { abrirClaros, lugar, suelo } from "../domain/hielo";
 import { CLARO_SOLAR, SOLAR } from "../domain/comandante-solar";
 import { TerrenoArboles } from "../domain/terreno-arboles";
-import { edificiosPolares, enSitio, SITIOS_POLARES, tiras } from "./polares";
+import { CIELO_POLAR_M, edificiosPolares, enSitio, SITIOS_POLARES, tiras } from "./polares";
 import { MEDIDAS_POLARES } from "./polares-pisos";
 
 const O = { charcasLiquidas: false, araosEnCornisa: false, guaridas: false, nidosGaviota: false };
@@ -82,18 +82,38 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
     }
   });
 
-  it("cada piso con estación tiene su plataforma sobre él y su carril fuera, libre; y de la cubierta se vuela a todos", () => {
+  it("cada estación tiene su plataforma sobre su piso, con sitio para estar de pie, y su carril fuera, libre hasta el cielo de las alfombras", () => {
     for (const s of SITIOS_POLARES) {
       const suyas = EP.estaciones.filter((e) => e.tower === s.id);
       expect(suyas.length, s.id).toBeGreaterThan(4);
       expect(suyas.filter((e) => e.kind === "pie").length, s.id).toBe(1);
+      expect(suyas.filter((e) => e.kind === "copa").length, s.id).toBe(1);
       expect(new Set(suyas.map((e) => e.id)).size).toBe(suyas.length);
       for (const e of suyas) {
+        const sobre = (x: number, z: number) => EP.world.floors.filter((f) => f.y > e.y + 0.5 && x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1).map((f) => f.y);
         expect(EP.world.floors.some((f) => f.area === e.area && Math.abs(f.y - e.y) < 0.01 && e.x >= f.x0 && e.x <= f.x1 && e.z >= f.z0 && e.z <= f.z1), e.id).toBe(true);
-        expect(e.lane.hi, e.id).toBeGreaterThan(e.lane.lo);
+        expect(Math.min(Infinity, ...sobre(e.x, e.z)) - e.y, `${e.id}: una losa encima`).toBeGreaterThan(2.5);
+        expect(sobre(e.lane.x, e.lane.z), `${e.id}: su carril`).toEqual([]);
+        expect(e.lane.hi, e.id).toBe(CIELO_POLAR_M);
+        expect(e.lane.lo, e.id).toBeLessThan(e.lane.hi);
+        // no other station of the building on the same pad (its window would open instead)
+        for (const o of suyas) if (o !== e) expect(Math.abs(o.y - e.y) < 1.3 && Math.hypot(o.x - e.x, o.z - e.z) < 9, `${e.id} y ${o.id}`).toBe(false);
       }
-      const pie = suyas.find((e) => e.kind === "pie")!;
-      for (const e of suyas) if (e !== pie) expect(carpetRoute({ ...EP.world, towers: [] }, pie, e).length, e.id).toBeGreaterThan(1);
+    }
+  });
+
+  it("de cualquier estación se vuela a cualquier otra del edificio, y de cubierta a cubierta, sin pasar del cielo de las alfombras ni salir de sus carriles", () => {
+    const w = { ...EP.world, towers: [] };
+    const pares = SITIOS_POLARES.flatMap((s) => {
+      const suyas = EP.estaciones.filter((e) => e.tower === s.id);
+      return suyas.flatMap((a) => suyas.filter((b) => b !== a).map((b) => [a, b] as const));
+    });
+    const pies = EP.estaciones.filter((e) => e.kind === "pie");
+    for (const a of pies) for (const b of pies) if (a !== b) pares.push([a, b]);
+    for (const [a, b] of pares) {
+      const ruta = carpetRoute(w, a, b, CIELO_POLAR_M);
+      expect(ruta.length, `${a.id} → ${b.id}`).toBeGreaterThan(1);
+      expect(Math.max(...ruta.map((p) => p.y)), `${a.id} → ${b.id}`).toBeLessThanOrEqual(CIELO_POLAR_M + 0.01);
     }
   });
 

@@ -59,6 +59,12 @@ const ESTACION_M2 = 150;
 /** How far inside its edge a station's pad is, and how far outside its lane, m. */
 const DENTRO_M = 2.6;
 const FUERA_M = 5;
+/** She needs this much clear over a station's pad, m (two slabs of one deck are 1 to 2 m apart: only the upper one is stood on). */
+const CABEZA_M = 2.5;
+/** Two stations of a building are never this near (the same pad would open the other's window: alfombras.ts `stationAt`), m. */
+const APARTE_M = { alto: 1.3, planta: 9 } as const;
+/** The carpets' sky way here: over the highest of the six, m (every station's lane is clear up to it). */
+export const CIELO_POLAR_M = Math.ceil(Math.max(...Object.values(MEDIDAS_POLARES).map((m) => m.alto))) + 12;
 
 const area = (b: readonly (readonly [number, number])[]): number => Math.abs(b.reduce((s, [x, z], i) => s + x * b[(i + 1) % b.length]![1] - b[(i + 1) % b.length]![0] * z, 0)) / 2;
 
@@ -141,11 +147,15 @@ export function edificiosPolares(): EdificiosPolares {
     const r = m.tronco.r * 0.72;
     waters.push({ id: `${s.id}-tronco`, x0: s.x - r, x1: s.x + r, z0: s.z - r, z1: s.z + r, yBottom: -12, yTop: m.tronco.y1, area: `${s.id}:tronco`, open: true });
     // A station on each deck with a name or big enough: its pad inside the edge that is clearest above and farthest out.
-    const sobre = (x: number, z: number, y: number): number => Math.min(m.alto + 12, ...mios.filter((f) => f.y > y + 0.5 && x >= f.x0 - 1.5 && x <= f.x1 + 1.5 && z >= f.z0 - 1.5 && z <= f.z1 + 1.5).map((f) => f.y - 2.5));
-    const bajo = (x: number, z: number, y: number): number => Math.max(3, ...mios.filter((f) => f.y < y - 0.5 && x >= f.x0 - 1.5 && x <= f.x1 + 1.5 && z >= f.z0 - 1.5 && z <= f.z1 + 1.5).map((f) => f.y + 2.5));
-    for (const e of conEstacion) {
+    // A station on each deck with a name or big enough, the biggest first: its pad inside an edge with room to stand, its
+    // lane outside it and clear up to the sky way (no other deck of the building over it), the farthest out of those.
+    const cerca = (f: Floor, x: number, z: number): boolean => x >= f.x0 - 1.5 && x <= f.x1 + 1.5 && z >= f.z0 - 1.5 && z <= f.z1 + 1.5;
+    const libreArriba = (x: number, z: number, y: number, hasta: number): boolean => !mios.some((f) => f.y > y + 0.5 && f.y < hasta && cerca(f, x, z));
+    const bajo = (x: number, z: number, y: number): number => Math.max(3, ...mios.filter((f) => f.y < y - 0.5 && cerca(f, x, z)).map((f) => f.y + 2.5));
+    const suyas: CarpetStation[] = [];
+    for (const e of [...conEstacion].sort((p, q) => Number(q.p.nombre !== "") - Number(p.p.nombre !== "") || area(q.p.borde) - area(p.p.borde))) {
       const c = { x: e.b.reduce((t, q) => t + q.x, 0) / e.b.length, z: e.b.reduce((t, q) => t + q.z, 0) / e.b.length };
-      let mejor: { pad: { x: number; z: number }; out: { x: number; z: number }; lane: { x: number; z: number }; hi: number; lejos: number } | undefined;
+      let mejor: { pad: { x: number; z: number }; out: { x: number; z: number }; lane: { x: number; z: number }; lejos: number } | undefined;
       e.b.forEach((p, i) => {
         const q = e.b[(i + 1) % e.b.length]!;
         const mid = { x: (p.x + q.x) / 2, z: (p.z + q.z) / 2 };
@@ -154,21 +164,25 @@ export function edificiosPolares(): EdificiosPolares {
         let n = { x: (q.z - p.z) / largo, z: -(q.x - p.x) / largo };
         if (n.x * (mid.x - c.x) + n.z * (mid.z - c.z) < 0) n = { x: -n.x, z: -n.z };
         const out = Math.abs(n.x) > Math.abs(n.z) ? { x: Math.sign(n.x), z: 0 } : { x: 0, z: Math.sign(n.z) };
+        const pad = { x: mid.x - n.x * DENTRO_M, z: mid.z - n.z * DENTRO_M };
         const lane = { x: mid.x + out.x * FUERA_M, z: mid.z + out.z * FUERA_M };
-        const hi = sobre(lane.x, lane.z, e.p.y);
+        if (!libreArriba(pad.x, pad.z, e.p.y, e.p.y + CABEZA_M) || !libreArriba(lane.x, lane.z, e.p.y, Infinity)) return;
+        if (suyas.some((o) => Math.abs(o.y - e.p.y) < APARTE_M.alto && Math.hypot(o.x - pad.x, o.z - pad.z) < APARTE_M.planta)) return;
         const lejos = Math.hypot(mid.x - s.x, mid.z - s.z);
-        if (!mejor || hi > mejor.hi + 0.5 || (hi > mejor.hi - 0.5 && lejos > mejor.lejos)) mejor = { pad: { x: mid.x - n.x * DENTRO_M, z: mid.z - n.z * DENTRO_M }, out, lane, hi, lejos };
+        if (!mejor || lejos > mejor.lejos) mejor = { pad, out, lane, lejos };
       });
       if (!mejor) continue;
       const cubierta = e.p.nombre === "Cubierta";
-      const cima = e.p.y === Math.max(...conEstacion.map((q) => q.p.y));
-      estaciones.push({
-        id: `${e.area}:alfombras`, area: e.area, tower: s.id, building: s.nombre, kind: cubierta ? "pie" : cima ? "copa" : "piso", label: e.label,
-        x: mejor.pad.x, y: e.p.y, z: mejor.pad.z, out: mejor.out, reach: cubierta || cima ? "santuario" : "edificio",
-        lane: { x: mejor.lane.x, z: mejor.lane.z, lo: bajo(mejor.lane.x, mejor.lane.z, e.p.y), hi: mejor.hi },
+      suyas.push({
+        id: `${e.area}:alfombras`, area: e.area, tower: s.id, building: s.nombre, kind: cubierta ? "pie" : "piso", label: e.label,
+        x: mejor.pad.x, y: e.p.y, z: mejor.pad.z, out: mejor.out, reach: cubierta ? "santuario" : "edificio",
+        lane: { x: mejor.lane.x, z: mejor.lane.z, lo: bajo(mejor.lane.x, mejor.lane.z, e.p.y), hi: CIELO_POLAR_M },
       });
       areas.push({ id: e.area, label: e.label, edificio: s.nombre });
     }
+    // Its highest is its crown: from there, as from its deck, the carpets reach the other buildings.
+    const cima = suyas.reduce((m, q) => (q.kind === "piso" && (!m || q.y > m.y) ? q : m), undefined as CarpetStation | undefined);
+    estaciones.push(...suyas.map((q) => (q === cima ? { ...q, kind: "copa" as const, reach: "santuario" as const } : q)).sort((p, q) => p.y - q.y));
     const todo = bordes.flat();
     claros.push({ x: s.x, z: s.z, r: Math.max(...todo.map((p) => Math.hypot(p.x - s.x, p.z - s.z))) + CLARO_MARGEN_M });
     cajas.push({ id: s.id, x0: Math.min(...todo.map((p) => p.x)) - 2, x1: Math.max(...todo.map((p) => p.x)) + 2, z0: Math.min(...todo.map((p) => p.z)) - 2, z1: Math.max(...todo.map((p) => p.z)) + 2 });

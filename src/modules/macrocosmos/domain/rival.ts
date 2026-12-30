@@ -59,6 +59,7 @@ export class Rival {
     this.trabajo();
     const punto = this.asienta();
     this.casa(punto);
+    this.obras();
     this.explora();
     this.caza();
     for (const u of p.crecientes(b)) this.crece(u);
@@ -208,6 +209,8 @@ export class Rival {
   private crece(u: UnidadGuerra): void {
     const { p, b } = this;
     // Lending a hand where the work has stopped, it is as good as free.
+    // Working with little breath left, it stops to get it back.
+    if (u.orden.tipo === "obrar" && u.energia < p.lleno(u) * 0.3) return p.mandar(b, [u.id], { x: u.x, z: u.z });
     const taller = u.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
     const parada = !!taller && !p.adelanta(taller);
     // (its wave over, and nobody before it, it is back to its training)
@@ -218,7 +221,8 @@ export class Rival {
     // With nothing to learn, or to pay for it with, it goes hunting whom its side has not beaten yet; before the hunts begin, or tired from one, it lends a hand in the works near home.
     const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
     const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
-    if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
+    // (Work tires: only with breath to spare.)
+    if (obra && !caza && u.energia >= p.lleno(u) * 0.5) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
     const toca = this.grandeQueToca()?.manada;
     const [presa] = p.fauna.animales
@@ -232,11 +236,25 @@ export class Rival {
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
-  /** To the shortest training left for that one (Nevaeh's lessons first, if she is in sight), if its side can pay for it and still keep something for the rest. */
+  /** Nothing goes up or is mended by itself: a few of those with nothing better to do go to each work near home, the nearest ones; and one to each further away, if nobody is at it. */
+  private obras(): void {
+    const { p, b } = this;
+    if (this.marcha) return;
+    const cerca = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z) < PARTIDA.casaM * 1.5;
+    const libres = p.unidades.filter((u) => u.bando === b.id && enCampo(u) && !u.forma && !u.cansada && !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && cerca(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
+    for (const e of p.edificios.filter((x) => x.bando === b.id && p.adelanta(x)).sort((x, y) => Number(x.obra >= 1) - Number(y.obra >= 1))) {
+      const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
+      const van = libres.sort((x, y) => lejos(x) - lejos(y)).splice(0, Math.max(0, (cerca(e) ? RIVAL.obreros : 1) - p.obreros(e).length));
+      if (van.length) p.mandar(b, van.map((u) => u.id), { id: e.id });
+    }
+  }
+
+  /** To the shortest training left for that one (Nevaeh's lessons first, if she is in sight), if its side can pay for it and still keep something for the rest (its hero's and its Wendigos' come first: they are paid with whatever there is). */
   private aprende(u: UnidadGuerra): boolean {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
-    const sobra = (que: string) => Object.entries(p.precioFormarse(u, que)).every(([k, v]) => b.recursos[k as "energia"] >= v + RIVAL.guarda);
+    const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
+    const sobra = (que: string) => Object.entries(p.precioFormarse(u, que)).every(([k, v]) => b.recursos[k as "energia"] >= v + guarda);
     const [clase] = [p.nevaeh, ...p.edificios.filter((e) => e.bando === b.id)]
       .flatMap((e) => ("tipo" in e ? FORMACION.filter((a) => a.edificio === e.tipo) : LECCIONES).map((a) => ({ a, e })))
       .filter(({ a, e }) => p.puedeFormarse(b, e.id, a.id, u).ok && sobra(a.id))
@@ -286,7 +304,14 @@ export class Rival {
     if (punto === undefined) return undefined;
     const q = p.terreno.puntos[punto]!;
     if (this.guardia.length < RIVAL.puntos.guardia) this.guardia.push(...this.libres().filter((u) => claseDe(u) <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.puntos.guardia - this.guardia.length).map((u) => u.id));
-    const van = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.orden.tipo === "quieto" && Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
+    const quietos = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.orden.tipo === "quieto");
+    // Something of its own half up there (they were beaten, or called away): back to it.
+    const obra = p.edificios.find((e) => e.bando === b.id && e.obra < 1 && Math.hypot(e.x - q.x, e.z - q.z) < COMANDANTE.claroM);
+    if (obra) {
+      if (quietos.length) p.mandar(b, quietos.map((u) => u.id), { id: obra.id });
+      return punto;
+    }
+    const van = quietos.filter((u) => Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
     if (van.length) p.mandar(b, van.map((u) => u.id), q);
     return punto;
   }
@@ -334,7 +359,11 @@ export class Rival {
           continue;
         }
         r = p.puedeConstruir(b, t);
-        if (r.ok) p.construir(b, t, REPETIBLES.has(t) ? this.solarEn(punto) : undefined);
+        if (r.ok) {
+          // At a key place, those who hold it; at home, `obras` sends more.
+          const solar = REPETIBLES.has(t) ? this.solarEn(punto) : undefined;
+          p.construir(b, t, solar, solar === undefined ? [] : this.guardia);
+        }
       }
       // Done, or under way, or not its turn yet: on to the next. A tier or a price it lacks: it waits for it.
       if (r.ok && !t.includes(":")) break;

@@ -156,6 +156,9 @@ class Tanda {
   }
 }
 
+/** The bar of whoever is worn out by their own doings (data/partida.ts `CANSA`). */
+const CANSADO = 0x9fb4d8;
+
 export class GuerraVista {
   readonly escena = new THREE.Scene();
   readonly campo: CampoGuerra;
@@ -621,8 +624,8 @@ export class GuerraVista {
     return s;
   }
 
-  /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
-  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera): void {
+  /** Draws the match as it is now. `elegidas`: the ids with a white ring; `mirado`: whoever is looked at, not one's own, with a gold one. */
+  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera, mirado?: number): void {
     this.t += dt;
     this.completos?.empieza(dt, camara);
     this.campo.frame(this.t);
@@ -706,6 +709,12 @@ export class GuerraVista {
     for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
     for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
+    // Who is looked at (a rival, an animal): a gold ring that beats.
+    const m = mirado === undefined ? undefined : (p.blanco(mirado)?.u ?? p.blanco(mirado)?.a);
+    if (m && this.veo(m.x, m.z)) {
+      const r = ("campoM" in m ? 1.3 + m.campoM * 0.5 : 1.6 * talla(m) + (claseDe(m) >= 3 ? 2.4 : 0)) * (1 + 0.05 * Math.sin(this.t * 5));
+      for (const k of [1, 1.07]) this.aros.pon(m.x, 0.28, m.z, 0, r * k, 1, r * k, _c.set(0xffd257));
+    }
     this.magnate();
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
@@ -850,7 +859,7 @@ export class GuerraVista {
       if (h.donde === "pasivo" && h.radioM) this.halos.pon(u.x, 0.22, u.z, 0, h.radioM * (0.97 + 0.03 * Math.sin(this.t * 2 + u.id)), 1, undefined, _c.set(h.color));
     }
     // Lending a hand in a building, its arms up now and then.
-    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
+    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && !u.cansada && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
     let alto = altoBarra(u, crece, humano);
     const n = this.nado(u, lanza, crece, humano, dt);
@@ -902,7 +911,7 @@ export class GuerraVista {
     if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
     this.rol(u, alto, r, elegida && sola);
     const lleno = this.p.lleno(u);
-    if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno);
+    if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno, u.cansada ? CANSADO : undefined);
   }
 
   /** Nevaeh, where one sees her: her figure, as tall as the last level, a ring of light and her face over it; just come, a wave goes out from her. */

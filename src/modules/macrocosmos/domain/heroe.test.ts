@@ -93,7 +93,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     q.avanza(5);
     expect([u.heroe!.cola, u.heroe!.dentro, u.orden.tipo]).toEqual([[], undefined, "quieto"]);
   });
-  it("ayuda a construir y a reparar: más rápido con cada nivel, sin ganar experiencia, y sigue con el siguiente", () => {
+  it("construye y repara más rápido con cada nivel, y al acabar sigue con la obra más cercana, no con lo gastado", () => {
     const tarda = (n: number) => {
       const p = guerra();
       const b = p.bandos[0]!;
@@ -103,20 +103,25 @@ describe("el héroe (Berón 2026-12-27)", () => {
       e.calma = 99;
       Object.assign(b.recursos, { energia: 9999, biomasa: 9999, materiaTecnica: 9999, alimentos: 9999 });
       if (n) Object.assign(h, { nivel: n, energia: p.lleno({ bando: 0, nivel: n as 1 }), x: e.x, z: e.z + 14 }), (h.heroe!.experiencia = HEROE.niveles[n - 1]!), p.mandar(b, [h.id], { id: e.id });
-      const de = h.heroe!.experiencia;
       while (p.pideManos(e) && p.tiempo < 200) p.avanza(0.1);
-      return { s: p.tiempo, da: h.heroe!.experiencia - de, p, h };
+      return { s: p.tiempo, p, h };
     };
     const [sin, uno, seis] = [tarda(0), tarda(1), tarda(6)];
-    expect(uno.s).toBeLessThan(sin.s * 0.75);
+    // Nobody at it, it is never mended.
+    expect(sin.s).toBeGreaterThanOrEqual(200);
+    expect(uno.s).toBeLessThan(100);
     expect(seis.s).toBeLessThan(uno.s * 0.6);
-    expect([uno.da, seis.da]).toEqual([0, 0]);
     const { p, h } = uno;
     const otro = casa(p, "principal");
     Object.assign(otro, { solidez: otro.solidez - 500, calma: 99 });
     h.orden = { tipo: "obrar", edificio: casa(p, "taller").id };
     p.avanza(0.2);
-    expect(h.orden).toEqual({ tipo: "obrar", edificio: otro.id });
+    expect(h.orden.tipo).toBe("quieto");
+    const obra = casa(p, "residencias");
+    Object.assign(obra, { obra: 0.1, x: h.x + 20, z: h.z });
+    h.orden = { tipo: "obrar", edificio: casa(p, "taller").id };
+    p.avanza(0.2);
+    expect(h.orden).toEqual({ tipo: "obrar", edificio: obra.id });
     // Sent to help, its queue of training is forgotten too.
     p.mandar(p.bandos[0]!, [h.id], h);
     p.formar(p.bandos[0]!, otro.id, "acogida");
@@ -362,15 +367,6 @@ describe("los Wendigos, héroes secundarios (Berón 2026-12-30)", () => {
     p.dejaFormarse(b, ella);
     expect([ella.orden.tipo, ella.secundario!.cola]).toEqual(["quieto", []]);
   });
-  it("echa una mano en las obras, menos que un héroe de su nivel, y no gana experiencia con ello", () => {
-    const { p, b, w } = conWendigos();
-    const h = p.heroeDe(b)!;
-    for (const n of [1, 3, 5] as const) expect(manosDe({ ...w[0]!, nivel: n })).toBe(manosDe({ ...h, nivel: n }) * HEROE.secundario.manos);
-    p.construir(b, "biblioteca");
-    p.mandar(b, [w[0]!.id], { id: casa(p, "biblioteca").id });
-    p.avanza(20);
-    expect([w[0]!.secundario!.experiencia, w[1]!.secundario!.experiencia, h.heroe!.experiencia]).toEqual([0, 0, 0]);
-  });
   it("los del rival también llegan en el nivel 1 y suben", { timeout: 30000 }, () => {
     const p = guerra(["kushal", "lale"], true);
     const rs = p.bandos.map((b) => new Rival(p, b));
@@ -418,7 +414,7 @@ describe("todos los miembros del santuario suben de nivel (Berón 2026-12-30 14:
     p.avanza(40);
     expect([u.miembro!.formadas, u.miembro!.experiencia]).toEqual([["acogida"], actividad("acogida")!.da * HEROE.ritmo]);
     aprende(p, u, HEROE.niveles[2]);
-    expect([u.nivel, p.lleno(u), u.energia, vuela(u), manosDe(u)]).toEqual([3, nivel(3).energia, nivel(3).energia, false, 0]);
+    expect([u.nivel, p.lleno(u), u.energia, vuela(u), manosDe(u)]).toEqual([3, nivel(3).energia, nivel(3).energia, false, PARTIDA.ayuda[2]]);
     expect([p.gente(b), p.unidades.filter((x) => claseDe(x) === 1).length]).toEqual(antes);
     // At its last level there is nothing more to learn.
     aprende(p, u, 99999);

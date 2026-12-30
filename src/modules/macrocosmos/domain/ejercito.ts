@@ -206,7 +206,7 @@ export function inclinacion(u: Unidad): { readonly cuerpo: number; readonly invo
  */
 export function ataque(b: Bando, u: Unidad, modo: "cuerpo" | "invocacion"): { readonly fuerza: number; readonly alcanceM: number } {
   const k = mejora(b, modo === "cuerpo" ? "fuerzaCuerpo" : "fuerzaInvocacion") * mejora(b, "fuerza");
-  return { fuerza: (nivel(u.nivel).energia / 10) * inclinacion(u)[modo] * k, alcanceM: COMBATE.alcanceM[modo] };
+  return { fuerza: nivel(u.nivel).energia * COMBATE.golpe * inclinacion(u)[modo] * k, alcanceM: COMBATE.alcanceM[modo] };
 }
 
 /** How far round where it falls a blow of that level lands (m); 0: only on its target (`COMBATE.porNivel`). */

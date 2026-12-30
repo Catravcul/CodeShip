@@ -152,7 +152,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
       const p = dos();
       const [a, c] = suya(p) as [UnidadGuerra, UnidadGuerra];
       solos(p, [[a, rol], [c, "guerrero"]]);
-      c.energia = herido ? 1 : 100;
+      c.energia = herido ? 1 : p.lleno(c);
       p.avanza(2);
       return a.roles[rol]!;
     };
@@ -238,5 +238,16 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     r.piensa();
     expect(suya(p).filter((u) => u.profesion === "explorador")).toHaveLength(1);
     expect(suya(p).every((u) => !u.rota)).toBe(true);
+  });
+  it("dos médicos juntos no se curan el uno al otro sin fin: cansados de curar, descansan", () => {
+    const p = dos();
+    const [a, c] = suya(p);
+    solos(p, [[a!, "medico"], [c!, "medico"]]);
+    a!.energia -= 20;
+    p.avanza(60);
+    expect([a!.energia, c!.energia]).toEqual([p.lleno(a!), p.lleno(c!)]);
+    const antes = a!.trabajo;
+    p.avanza(10);
+    expect(a!.trabajo).toBe(antes);
   });
 });

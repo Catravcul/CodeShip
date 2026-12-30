@@ -100,6 +100,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS38. Guerras: todas las unidades llegan al nivel 8 y se distinguen por sus hechizos especiales, activos o pasivos (insignias 1, guardianes 2, Wendigos 3, héroes 4; Berón 2026-12-30 15:34, [design/macrocosmos.md](design/macrocosmos.md) §4.2).
 - [x] LS40. Guerras: los edificios producen con gente dentro (2 puestos, 3 una vez mejorados, y automáticos al ampliarlos al máximo); rinde más quien más nivel tiene, y el rival también llena sus puestos (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §5.2c).
 - [x] LS39. Guerras: solo se sube de nivel con formaciones, que cuestan recursos por persona y nivel; al 8, solo con Nevaeh, escondida en el mapa (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §7.3 y §7.3.3).
+- [x] LS40. Guerras: el marco de cada unidad, propia, rival o animal, con sus stats y su cara en 3D animada (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §7.12).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).
@@ -267,6 +268,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] M6j. Guerras: el uniforme del rol también en el héroe y los jefes humanos (hoy, su ropa); los modelos ligeros habría que hornearlos por uniforme (`tools/guerra/heroes.mjs`).
 - [x] M6g. Guerras: hechizos de quimeras y abominaciones, y el de mayor nivel entrena a su grupo (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
+- [x] M6j. Guerras: construye y repara la gente (elegida, o la más cercana), todas las acciones cansan y la energía de los niveles se dobla (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.3 y §5.4).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).

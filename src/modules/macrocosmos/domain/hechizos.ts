@@ -25,8 +25,8 @@ export function especialesDe(santuario: string, quien: Nivel | "heroe", jefe: nu
   return [];
 }
 
-/** Why a spell cannot be cast now: not its own, resting, silenced, still cooling, too far, or a resource short. */
-export type MotivoHechizo = "no" | "descansa" | "calla" | "enfria" | "lejos" | Recurso;
+/** Why a spell cannot be cast now: not its own, resting, worn out, silenced, still cooling, too far, or a resource short. */
+export type MotivoHechizo = "no" | "descansa" | "cansada" | "calla" | "enfria" | "lejos" | Recurso;
 
 /** What spells have left on someone, each until that second of the match. */
 export interface Hechizado {

@@ -4,7 +4,8 @@
  * light model in the field's four poses (public/modelos/guerra/heroe-<id>.glb.gz). And, the same way, the final bosses in
  * their human form (public/modelos/guerra/<modelo>-humano.glb.gz; `jefes`: only them). Run it again when a person's model changes:
  * Each one has a second file, `-agua`: in the wetsuit, swimming (`agua`: only those).
- *   npx vite --port 5199 &   then   node tools/guerra/heroes.mjs [agua] [lale …] | jefes
+ * The final bosses' faces, for their button in the war, are public/portada/cara-<modelo>.webp (`jefes caras`: only those).
+ *   npx vite --port 5199 &   then   node tools/guerra/heroes.mjs [agua] [lale …] | jefes [caras]
  */
 import { writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -15,7 +16,8 @@ const PINTADAS = ["domenica", "kushal", "nevaeh"];
 const PUBLICO = new URL("../../public/", import.meta.url);
 const URL_JUEGO = process.env.URL ?? "http://localhost:5199/";
 const soloAgua = process.argv.includes("agua");
-const pedidos = process.argv.slice(2).filter((a) => a !== "agua");
+const soloCaras = process.argv.includes("caras");
+const pedidos = process.argv.slice(2).filter((a) => a !== "agua" && a !== "caras");
 const nav = await chromium.launch();
 const pagina = async () => {
   const p = await nav.newPage();
@@ -33,13 +35,13 @@ await Promise.all(
     const p = await q;
     for (let id = cola.shift(); id; id = cola.shift()) {
       try {
-        for (const agua of soloAgua ? [true] : [false, true]) {
+        for (const agua of soloCaras ? [] : soloAgua ? [true] : [false, true]) {
           const r = await p.evaluate(async ([i, a]) => (await import("/tools/guerra/heroes-pagina.ts")).cuerpo(i, a), [id, agua]);
           const gz = gzipSync(Buffer.from(r.glb, "base64"), { level: 9 });
           writeFileSync(new URL(`modelos/guerra/${archivo.get(id) ?? `heroe-${id}`}${agua ? "-agua" : ""}.glb.gz`, PUBLICO), gz);
           console.log(`${id}${agua ? " (agua)" : ""}: ${r.antes} → ${r.despues} triángulos, ${Math.round(gz.length / 1024)} KB`);
         }
-        if (!soloAgua && !PINTADAS.includes(id) && !archivo.has(id)) writeFileSync(new URL(`portada/cara-${id}.webp`, PUBLICO), Buffer.from(await p.evaluate(async (i) => (await import("/tools/guerra/heroes-pagina.ts")).cara(i), id), "base64"));
+        if (!soloAgua && !PINTADAS.includes(id)) writeFileSync(new URL(`portada/cara-${archivo.get(id)?.replace("-humano", "") ?? id}.webp`, PUBLICO), Buffer.from(await p.evaluate(async (i) => (await import("/tools/guerra/heroes-pagina.ts")).cara(i), id), "base64"));
       } catch (e) {
         fallos.push(id);
         console.error(id, e.message);

@@ -112,7 +112,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(saberNivel(4)).toBeGreaterThan(saberNivel(3));
     expect(saberNivel(3)).toBeGreaterThan(saberNivel(2));
     // The first final boss asks for none; the next ones, for more and more.
-    expect([0, 1].map((t) => saberNivel(5, t))).toEqual([...HEROES.conocimientoPorHeroe]);
+    expect(saberNivel(5)).toBe(0);
     expect(HEROES.gradoPorHeroe).toHaveLength(NIVELES[4]!.tope!);
   });
   it("el agua es un sistema secundario: no se gasta, pero sin ella los productores rinden menos", () => {
@@ -199,7 +199,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     const paquetes = investigacionesDe("biblioteca");
     expect(paquetes).toHaveLength(10);
     for (const p of paquetes) expect(p.efecto.conocimiento).toBeGreaterThan(0);
-    expect(SABER_TOTAL).toBeGreaterThanOrEqual(Math.max(...MARCAS.map((m) => m.saber), ...HEROES.conocimientoPorHeroe));
+    expect(SABER_TOTAL).toBeGreaterThanOrEqual(Math.max(...MARCAS.map((m) => m.saber)));
     // In order: the second asks for the first; and each one, for its price.
     const centro = { ...base, edificios: [...base.edificios, "biblioteca"] };
     expect(puedeInvestigar(base, "fundamentos")).toEqual({ ok: false, motivo: "edificio" });

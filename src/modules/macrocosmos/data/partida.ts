@@ -20,12 +20,12 @@ export const PARTIDA = {
   /**
    * A building goes up by itself, at this much strength per second (Berón 2026-12-27 12:11: «los edificios se
    * construían solos y eso es correcto… se debe retirar al constructor como unidad»). Each hand beside it adds half
-   * again, up to `manos`: the hands are the final bosses' and the hero's (`ayuda`: how many each one counts for).
+   * again, up to `manos`: the hands are the hero's and, at a share (data/heroes.ts `HEROE.secundario`), the Wendigos'.
    */
   obraSolidezS: 100,
   manos: 6,
   /** The hero, more with each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
-  ayuda: { jefe: 1, heroe: [1, 1.5, 2, 2.5, 3, 4] },
+  ayuda: [1, 1.5, 2, 2.5, 3, 4],
   /** How near a building's edge its helpers must stand (m). */
   ayudaM: 8,
   /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */
@@ -33,7 +33,7 @@ export const PARTIDA = {
   /** Recruits waiting in one building's queue at most. */
   cola: 5,
   /** Time each level takes to join (s). */
-  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 40 } as Readonly<Partial<Record<Nivel, number>>>,
+  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 20 } as Readonly<Partial<Record<Nivel, number>>>,
   /** The main building's next tier: what it costs and how long it takes (its price per tier was not in the canon). */
   grados: { 2: { coste: { energia: 300, biomasa: 120, materiaTecnica: 160 }, s: 25 }, 3: { coste: { energia: 600, biomasa: 240, materiaTecnica: 360 }, s: 40 } } as Readonly<Record<2 | 3, { readonly coste: Precio; readonly s: number }>>,
   /** Between one spell and the next (s), and the share of a spell a building feels. */
@@ -96,9 +96,9 @@ export const RIVAL = {
    * does not stop the next thing.
    */
   plan: [
-    "gimnasio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
+    "gimnasio", "inv:grimorio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
     "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
-    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
+    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:tecnicas", "inv:sinergia",
     "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
@@ -116,9 +116,9 @@ export const RIVAL = {
   crece: 1.3,
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
-  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), so many at a time, until it has beaten so many species. */
+  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for, until it has beaten so many species. */
   caza: { desdeS: 60, van: 3, porCada: 90, especies: 5 },
-  /** The level its hero goes with the waves from. */
+  /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],

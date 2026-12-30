@@ -1,6 +1,6 @@
 """THE COLOSSAL SOLAR COMMANDER OF THE WAR, from the study Berón approved on 2026-12-30 (earth/ice, «Comandante-Solar-Polar_estudio-
 ortogonal_v02.png»; docs/design/comandante-solar.md «En la guerra»): lilies and lit buds over a frilled bell of aurora, its black core
-half veiled, a wood of tentacles with black leaves, and roots spread over the snow with bunches of strawberries at their ends.
+half veiled, a wood of tentacles that the black leaves are born of, and roots spread over the snow with bunches of strawberries at their ends.
 
     python3 tools/blender/rts_edificios.py polo-rts-comandante
 
@@ -137,6 +137,13 @@ class Solar(Polo):
             self.malla(f, np.array([[lin(NEGRO), mezcla(NEGRO, brillo, 0.35 if s < 0 else 0.9), mezcla(NEGRO, 0x9C86D8, 0.3)]] * 6), 0.35, False)
         self.malla([[m - l * 0.9 + n * 0.8, m + l * 0.9 + n * 0.8] for m in c], 0xE9CFA4, 0.0, False)
 
+    def brote(self, p, d, grueso, largo, ancho, arriba=UP):
+        """A black leaf born of a tentacle `grueso` thick whose middle is at `p`: its stalk comes out of it, up and towards `d`."""
+        d = uni(d)
+        o = p + d * (grueso + 8) + UP * 8
+        self.tubo([p, p + d * grueso + UP * 2, o], [2.6, 2.2, 1.5], CREMA, 4, 2, 0.3)
+        self.hoja_negra(o - uni(d + UP * 0.5) * 1.5, d + UP * 0.5, largo, ancho, arriba)
+
     def fresas(self, p, n, r):
         """A bunch of strawberries lying on the snow, their leaves over them."""
         for i in range(n):
@@ -187,44 +194,57 @@ def comandante():
         M.fresas(puntas[1] + UP * 1, 3, 13.5)
         if i % 3 == 0:
             M.fresas(puntas[2] + d * 14 + UP * 1, 1, 9)
-        # The black leaves of the plan, rising round the bell from the roots.
-        for g, r0, h in ((-0.5, 188, 26), (0.5, 212, 20)):
-            e, _ = dirs(a + g * 360 / n * 0.9)
-            o = e * r0 + UP * h
-            M.tubo([mitad * 0.72 + UP * 6, o - e * 14 + UP * 2, o], [2.6, 2], CREMA, 4, 3, 0.5)
-            M.hoja_negra(o, e + UP * 0.42, az.uniform(84, 102), 27)
-    # ── The wood under the bell ─────────────────────────────────────────────────────────────────────────────────────
+    # ── The wood under the bell: every black leaf is born of a tentacle (Berón 2026-12-30) ───────────────────────────
+    def techo(q, a):
+        """Where the inner skirt is over a tentacle `q` from the middle at `a`°, lifted in front: it hangs from there."""
+        v = min(1.0, max(0.0, (q - 96) / 84))
+        return float(np.interp(q, [96, 138, 168, 180], [470, 420, 376, 336])) + 150 * v * math.exp(-((((a + 180) % 360) - 180) / 34.4) ** 2) + 8
+
     for s in (-1, 1):
-        for k in range(4):  # each trunk, four strands that twist about one another
+        hebras = []
+        for k in range(4):  # each trunk, four strands that twist about one another, up past the core into the bell
             g = k / 4 * TAU
             q = lambda y, r, w: V(s * w + math.sin(g + y * 0.0105 * s) * r, y, math.cos(g + y * 0.0105 * s) * r)
-            M.rama([q(0, 34, 78), q(40, 17, 78), q(120, 11, 74), q(210, 12, 84), q(300, 12, 72), q(380, 16, 52), q(452, 26, 40)], [13, 10, 8, 6.6, 6, 6, 5], 20, 6)
+            pts = [q(0, 34, 78), q(40, 17, 78), q(120, 11, 74), q(210, 12, 84), q(300, 12, 72), q(380, 16, 52), q(452, 26, 44), q(545, 14, 26)]
+            M.rama(pts, [13, 10, 8, 6.6, 6, 6, 5, 4], 23, 6)
+            hebras.append(curva(pts, 90))
+
+        def hebra(y, d):
+            """The strand of this trunk that is outermost towards `d` at that height, and where."""
+            return max((C[int(np.argmin(np.abs(C[:, 1] - y)))] for C in hebras), key=lambda p: p @ d)
+
         for y, a in ((92, 40), (150, -30), (196, 120), (238, 20), (286, -60), (330, 60), (128, 200), (262, 210), (172, 60), (314, 180)):
             d, _ = dirs(a * s)
             d = uni(d + V(s * 0.35, 0, 0.15))
-            p = V(s * 78, y, 0) + d * 14
-            M.tubo([p, p + d * 13 + UP * 9], [2.2, 1.6], CREMA, 4, 1, 0.4)
-            M.hoja_negra(p + d * 13 + UP * 9, d + UP * 0.35, az.uniform(58, 72), 17, V(s * 0.3, 0.6, 1 if d[2] > -0.3 else -1))
+            M.brote(hebra(y, d), d, 6.5, az.uniform(58, 72), 17, V(s * 0.3, 0.6, 1 if d[2] > -0.3 else -1))
         for y, a, r in ((214, 16, 30), (252, 74 * s if s > 0 else -80, 24), (250, 196, 26)):
             d, _ = dirs(a)
-            M.lirio(V(s * 78, y, 0) + d * 24, d + UP * 0.5, r, 6, 5)
-    for i in range(10):  # slender stems about them, up to the skirt
-        a = i * 36 + 18
+            p = hebra(y, d)
+            M.tubo([p, p + d * 12 + UP * 6], [3, 2.2], CREMA, 4, 1, 0.3)
+            M.lirio(p + d * 12 + UP * 6, d + UP * 0.5, r, 6, 5)
+    for i in range(22):  # slender ones about them: ten under the inner skirt, and twelve from the hem, whose leaves reach past the bell
+        fuera = i >= 10
+        a = (i - 10) * 30 + 15 if fuera else i * 36 + 18
+        if fuera and abs(((a + 180) % 360) - 180) < 20:
+            a += 11 if a < 180 else -11  # (clear of the core, in front)
         d, l = dirs(a)
-        r = 150 if i % 2 else 128
-        pts = [d * (r + 6), d * (r - 6) + l * 7 + UP * 90, d * (r + 5) - l * 6 + UP * 190, d * (r - 2) + l * 4 + UP * 290, d * r * 0.93 + UP * 392]
+        if fuera:
+            pts = [d * 190, d * 197 + l * 8 + UP * 90, d * 190 - l * 7 + UP * 190, d * 198 + l * 5 + UP * 290, d * 192 + UP * 380, d * 172 + UP * 474]
+        else:
+            r = 150 if i % 2 else 128
+            pts = [d * (r + 6), d * (r - 6) + l * 7 + UP * 90, d * (r + 5) - l * 6 + UP * 190, d * (r - 2) + l * 4 + UP * 290, d * r * 0.85 + UP * techo(r * 0.85, a)]
         M.rama(pts, [5.4, 4.2, 3.4, 3], 14, 5)
-        C = curva(pts, 40)
-        for k, y in enumerate(np.linspace(60, 330, 7)):
-            p = C[int(np.argmin(np.abs(C[:, 1] - y)))]
-            e = uni(d * 0.4 + l * (1 if k % 2 else -1))
-            M.tubo([p, p + e * 9 + UP * 7], [1.8, 1.3], CREMA, 3, 1, 0.4)
-            M.hoja_negra(p + e * 9 + UP * 7, e + UP * 0.35, az.uniform(58, 74), 18, d + UP * 0.6)
+        C = curva(pts, 60)
+        for k, y in enumerate(np.linspace(70, 330, 5) + (i % 3) * 14):
+            e = d * (1 if fuera else 0.4) + l * (0.7 if k % 2 else -0.7)
+            largo = az.uniform(84, 100) * (1.08 - k * 0.05) if fuera else az.uniform(60, 76)
+            M.brote(C[int(np.argmin(np.abs(C[:, 1] - y)))], e, 3.6, largo, largo * 0.27, UP + d * 0.3 if fuera else d + UP * 0.6)
     for i in range(30):  # and the threads, straight down
         a = i * 137.5
         d, _ = dirs(a)
         r = 30 + 130 * math.sqrt((i + 0.5) / 30)
-        M.tubo([d * r + UP * 430, d * r + UP * 215, d * r], [0.9], 0xFFEFD6, 3, 2, 0.0, 0xE6D2FF)
+        y = min(techo(r, a), 488)
+        M.tubo([d * r + UP * y, d * r + UP * y / 2, d * r], [0.9], 0xFFEFD6, 3, 2, 0.0, 0xE6D2FF)
     # ── The core, black, its light round it ─────────────────────────────────────────────────────────────────────────
     M.bola((0, 446, 40), 43, 0x000000, 0x000000, 16, 10, 0.0)
     for r, g, c in ((45, 2.6, 0xFFD070), (48.5, 1.5, 0xFF9E3A)):

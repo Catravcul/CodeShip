@@ -444,7 +444,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
-  que combaten; luego se toca el suelo o un rival. Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
+  que combaten; luego se toca el suelo o un rival. **«🏠 A casa»** hace volver a los elegidos a su base, donde esperan vivos
+  y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba); **«Despedir»**, aparte y con un segundo toque para confirmar, los
+  saca del ejército para siempre y libera su sitio en la población (`Partida.despide`; al héroe, nunca). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
 - **Oficios** (`OFICIOS`): estratega, piloto, médico y explorador ayudan a los de
   alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
@@ -581,7 +583,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Se elige en la página de Guerras**, tocando el retrato de cada jugador: los 34 humanos de los santuarios
   (`data/heroes.ts` `HUMANOS_HEROE`), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
   `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
-- **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le manda a casa. En nivel 1 es un
+- **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le puede despedir. En nivel 1 es un
   guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
@@ -621,7 +623,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
   segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
-  20 s (antes 40). Solo hay uno de cada; si se le manda a casa, el que se llame después empieza otra vez en el 1.
+  20 s (antes 40). Solo hay uno de cada; mandado a casa conserva su nivel, y si se le **despide**, el que se llame después empieza otra vez en el 1.
 - **La forma liberada llega en el 3** porque es el primer nivel en que nadie del ejército es ya una persona (las insignias).
 - **En el código**: `UnidadGuerra.secundario` es lo que ha vivido (un `Heroe` con `tope` 5) y `heroe`, solo el principal;
   `vivencia(u)` da el de cualquiera de los dos y `claseDe(u)` dice que un Wendigo es siempre de la fila 5 de `NIVELES`.

@@ -975,6 +975,28 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   (agricultor, científico…) siguen sin ser puestos del tablero, por la regla del 2026-12-27.
 - Código: `data/roles.ts`, `domain/roles.ts` (pruebas, `roles.test.ts`), `ui/roles-guerra.ts`, `adapters/three/guerra-roles.ts`.
 
+### 7.12 El marco de una unidad (Berón 2026-12-30 17:05)
+
+> «en Warcraft al seleccionar a una unidad amiga o enemiga se mostraba su marco y stats, debemos incorporarlo y es ideal que en
+> el marco se vea su animación 3d de la cara».
+
+- **De quién sale**: de los tuyos al elegirlos (de varios, la cara del de más categoría y la energía de todos juntos), de un rival
+  o un animal al tocarlo sin nadie elegido, y de Nevaeh en su hoja. Con gente elegida, tocar a un rival sigue siendo mandarla contra
+  él; **mantener el dedo** (0,45 s) lo mira sin mandar a nadie, y al cerrar vuelve tu tropa (*lectura nuestra*). A quien se mira lo
+  rodea un aro dorado doble. Un rival que se pierde en la niebla cierra su marco.
+- **Las stats** (`domain/ficha.ts`): energía, fuerza (lo que quita su golpe), aguante, alcance, paso y estados (frenada, aturdida,
+  protegida, en furia, animada, con un médico o un estratega cerca). Salen de las mismas funciones que mueven la partida: si cambia
+  una regla en `domain/`, cambia aquí. Mirar no cambia nada (`Partida.apoyo` lee la ayuda sin que nadie aprenda). Tocar un número
+  dice qué es. De un rival o un animal se ven también sus hechizos, sin nada que mandar.
+- **La cara** es la de su figura en el campo, con el uniforme de su rol (bajo el agua, el guerrero con el traje de nado): quién es
+  lo dice `retratadoDe` (`ui/marco-unidad.ts`) y su busto lo hace `bustoDe` (`src/retratos-guerra.ts`, `adapters/three/bustos.ts`).
+  Respira, mira a los lados, parpadea y saluda al elegirla; cansada (menos del 30 % de energía) cabecea con los párpados caídos, y
+  peleando se tensa (`domain/gesto-retrato.ts`).
+- **Lo que cuesta**: un lienzo propio y pequeño a 30 fps (`adapters/three/retrato-guerra.ts`), que se descarga la primera vez que se
+  elige a alguien, guarda los tres últimos bustos y no dibuja si no hay marco. Mientras llega, o si falla, se ve su foto o su signo.
+- Las criaturas de una pieza (quimeras, abominaciones, gigantes) no tienen huesos en la cara: dónde la tienen está en `ROSTROS`.
+- Pruebas: `domain/ficha.test.ts`, `src/ui/marco-unidad.test.ts` (cada unidad y cada animal de los mapas tiene cara).
+
 ## 8. Lo que queda
 
 - Los demás santuarios en la guerra (selva, nave…), cada uno con sus edificios.

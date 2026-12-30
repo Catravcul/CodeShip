@@ -124,6 +124,16 @@ export class CatastrofeVista {
     return !!this.piezas.cuerpo;
   }
 
+  /** Where its storm's eyes are: how high, how far to the front, and how big. */
+  get ojosEn(): Tormenta["ojos"] {
+    return this.viento.ojos;
+  }
+
+  /** Without its aura and its rays: for who looks at it from near. */
+  sinPoder(): void {
+    this.poder.root.removeFromParent();
+  }
+
   /** Fetches its giant; if that fails, again in a while (meanwhile it is seen as a small storm). */
   private trae(): void {
     this.otraVez = Infinity;

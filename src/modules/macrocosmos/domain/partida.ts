@@ -1315,7 +1315,7 @@ export class Partida {
   // ── The roles (data/roles.ts) ──────────────────────────────────────────────────────────────────────────────────────
   /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. They help others, never themselves. */
   private ayuda(u: UnidadGuerra, rol: "medico" | "estratega"): number {
-    const quienes = this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
+    const quienes = this.quienesAyudan(u, rol);
     if (!quienes.length) return 0;
     for (const o of quienes) {
       // Healing tires, however many it heals at once.
@@ -1324,6 +1324,14 @@ export class Partida {
     }
     (u.ayudada ??= {})[rol] = this.tiempo;
     return suma(quienes.map((o) => nivelRol(o)));
+  }
+
+  private quienesAyudan(u: UnidadGuerra, rol: "medico" | "estratega"): UnidadGuerra[] {
+    return this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
+  }
+  /** The help it would have now, only looked at: no one learns from it (its frame, domain/ficha.ts). */
+  apoyo(u: UnidadGuerra, rol: "medico" | "estratega"): number {
+    return suma(this.quienesAyudan(u, rol).map((o) => nivelRol(o)));
   }
 
   /** Its role, learnt by doing it; and, its working day over and out of the fight, the next one if it rotates. */

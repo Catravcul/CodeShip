@@ -9,7 +9,7 @@ const M = (id: string) => morfologia(id)!;
 const volando = (en: EstadoForma["en"]): EstadoForma => ({ en, vuela: true, anda: true });
 const DOMENICA = { id: "domenica", pelo: 0x9f86d6, piel: 0xf0c4a4, ojos: 0x5a3420, ropa: 0x4f9f3c, peloLargo: true };
 
-describe("T79 (D101): las formas con alas vuelan con las suyas; las demás «nadan» en el aire", () => {
+describe("T79 (D101): las formas con alas vuelan con las suyas; las demás van quietas en el aire", () => {
   it("de los datos de la morfología: alas en el esqueleto y el gesto de volar o planear de su especie", () => {
     for (const id of ESPECIES_FORMA) expect(vueloDe(M(id)), id).toBe(id === "hormiga" ? "ninguno" : "aleteo");
     // Todas las especies: aleteo si tienen «volar» (o «cernirse») y alas; sin alas nunca vuelan.
@@ -28,14 +28,13 @@ describe("T79 (D101): las formas con alas vuelan con las suyas; las demás «nad
   it("con «Volar», en el aire Y bajo el agua, la libélula, la abeja y las demás aladas vuelan (antes, bajo el agua, andaban)", () => {
     for (const id of ESPECIES_FORMA) {
       const m = humanoEnForma(M(id), DOMENICA);
-      const esperado = id === "hormiga" ? "nadar" : "volar";
-      expect(gestoDeForma(m, volando("aire")), id).toBe(esperado);
-      expect(gestoDeForma(m, volando("agua")), id).toBe(esperado);
+      expect(gestoDeForma(m, volando("aire")), id).toBe(id === "hormiga" ? "calma" : "volar");
+      expect(gestoDeForma(m, volando("agua")), id).toBe(id === "hormiga" ? "nadar" : "volar");
     }
   });
 
-  it("la hormiga (sin alas) nada en el aire con el hechizo, como la figura humana; bajo el agua sin hechizo nadan todos", () => {
-    expect(gestoDeForma(M("hormiga"), volando("aire"))).toBe("nadar");
+  it("la hormiga (sin alas) va quieta en el aire con el hechizo, como la figura humana (Berón 2026-12-30: volar no es nadar); bajo el agua sin hechizo nadan todos", () => {
+    expect(gestoDeForma(M("hormiga"), volando("aire"))).toBe("calma");
     for (const id of ESPECIES_FORMA) expect(gestoDeForma(M(id), { en: "agua", vuela: false, anda: true }), id).toBe("nadar");
   });
 

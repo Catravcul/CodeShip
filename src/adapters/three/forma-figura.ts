@@ -14,7 +14,7 @@ import { lookOf, type Look } from "@modules/sanctuary-one/data/looks";
  * dedos, en la postura y con las extremidades de la especie), del largo de su estatura por su talla, en el mismo `rig` (sigue
  * su sitio, su giro y la primera persona). Una figura por forma, hecha la primera vez que se toma (≈ 150 bloques); se
  * anima con el gesto de lo que hace (T79, D101: fauna/data/morfologia/gesto-forma.ts): con «Volar», en el aire o bajo
- * el agua, las aladas vuelan con sus alas y las patas recogidas y las demás nadan en el aire; andando, el paso va al
+ * el agua, las aladas vuelan con sus alas y las patas recogidas y las demás van quietas en el aire (en el agua nadan); andando, el paso va al
  * ritmo de lo que avanza (con las marchas) y no salta de andar a quieta al chocar.
  */
 export class FormaFigura {

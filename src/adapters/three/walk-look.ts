@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import type { Rumbo } from "@modules/magia/domain/impulso";
 import type { CubeFigure } from "./interior/figure";
 import type { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import type { Body } from "@modules/aerial-sanctuary/domain/walk";
@@ -10,18 +11,18 @@ import { ESCALA_NAVE } from "@modules/aerial-sanctuary/data/tallas-nave";
  */
 
 /**
- * Her pose this frame: seated in lotus, flying (sanctuary 3's gravity control: the swim's, `CubeFigure.fly`), swimming,
+ * Her pose this frame: seated in lotus, flying (`CubeFigure.fly`: still, leaning where it goes; under the water she swims, `bucea`), swimming,
  * falling, landing, jumping, sprinting or walking.
  */
 export function poseOnFoot(
   avatar: CubeFigure,
   walk: FreeWalk,
-  o: { body: Body; moving: boolean; sprinting: boolean; lotus: boolean; clock: number; flying?: { readonly climb: number; readonly superhero: boolean } },
+  o: { body: Body; moving: boolean; sprinting: boolean; lotus: boolean; clock: number; flying?: { readonly climb: number; readonly superhero: boolean; readonly rumbo: Rumbo; readonly agua: boolean } },
   dt: number,
 ): void {
   const j = walk.jump;
   if (o.lotus) avatar.pose("lotus");
-  else if (o.flying) avatar.fly(o.clock * (o.moving ? 3 : 2.5), o.moving, o.flying);
+  else if (o.flying) o.flying.agua ? avatar.bucea(o.clock * (o.moving ? 3 : 2.5), o.moving, o.flying) : avatar.fly(o.clock, o.flying.rumbo, o.flying.superhero);
   else if (o.body.motion === "agua") avatar.swim(o.moving ? walk.stride : o.clock * 2.5, o.moving);
   else if (walk.falling) avatar.pose("reach");
   else if (walk.landing) avatar.jump("amortiguar");
@@ -30,7 +31,7 @@ export function poseOnFoot(
   else avatar.walk(walk.stride, o.moving ? 1 : 0);
   // Fast easing while running, jumping, falling or swimming, so a 4,5-steps-a-second stride and a 0,6 s jump show whole.
   // Flying a little slower, so her body tilts smoothly as her way turns up or down.
-  avatar.update(dt, o.flying ? 10 : j || o.sprinting || walk.falling || walk.landing || o.body.motion === "agua" ? 16 : 3);
+  avatar.update(dt, o.flying ? (o.flying.agua ? 10 : 6) : j || o.sprinting || walk.falling || walk.landing || o.body.motion === "agua" ? 16 : 3);
 }
 
 /**

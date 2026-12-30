@@ -52,6 +52,10 @@ const VUELO_S = 0.32;
 /** How far behind its middle the camera stands, in times its height (it never turns). */
 export const CAMARA_FUGA = 0.78;
 const GUARDIAN_ALTO = 13;
+/** The guardians that beat wings; the others are carried by their impulses, still (magia/domain/impulso.ts: flying is not swimming). */
+const CON_ALAS: ReadonlySet<string> = new Set(["dragon", "dragon-hielo"]);
+/** A flying guardian's impulses: how often (s), and the colour of the air they throw. */
+const IMPULSO_GUARDIAN = { cadaS: 1.1, color: 0x9fdcff } as const;
 /**
  * How many times bigger than at level 1 the hero stands at each (Berón 2026-12-27: «al llegar a niveles elevados deberían ser
  * grandes y visibles»): as the others at first, as a master at the second, as a final boss at the fifth, over all at the sixth.
@@ -106,6 +110,13 @@ class Tanda {
     this.mesh.setMatrixAt(this.n, _m.compose(_v.set(x, y, z), _q.setFromAxisAngle(Y, yaw), _s.set(sx, sy, sz)));
     if (color) this.mesh.setColorAt(this.n, color);
     this.n++;
+  }
+  /** One that opens towards `hacia` (unit): its own +Y goes there. */
+  ponHacia(x: number, y: number, z: number, hacia: THREE.Vector3, s: number, color: THREE.Color): void {
+    if (this.n >= this.cap) return;
+    _q.setFromUnitVectors(Y, hacia);
+    this.mesh.setMatrixAt(this.n, _m.compose(_v.set(x, y, z), _q, _s.set(s, s, s)));
+    this.mesh.setColorAt(this.n++, color);
   }
   /** The same, leaning forward by `cabeceo` about the middle of its `alto`. */
   ponInclinado(x: number, y: number, z: number, yaw: number, cabeceo: number, alto: number, sx: number, sy = sx): void {
@@ -195,6 +206,8 @@ export class GuerraVista {
   private readonly barras: Tanda;
   private readonly bolas: Tanda;
   private readonly ondas: Tanda;
+  /** The rings of air a guardian in flight throws behind and under it. */
+  private readonly impulsos: Tanda;
   private readonly charcos: Tanda;
   private readonly aros: Tanda;
   private readonly sitios: Tanda;
@@ -254,6 +267,7 @@ export class GuerraVista {
     this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
+    this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
@@ -704,7 +718,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.pozas, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.pozas, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -865,14 +879,16 @@ export class GuerraVista {
       const buzo = n.nada && u.nivel === 2;
       const t = buzo ? this.maestroBuzo(m, u, s, pose as PoseAgua) : this.criaturas.get(u.nivel === 2 ? `2|${m}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
+      const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
       if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.nivel === 5 ? TALLA_UNIDAD.jefe * k : 4, k);
-      else t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
       alto = ALTO_BARRA[u.nivel]!;
     }
     if (!vuela(u)) alto += n.agua * n.sube * 0.45;
+    else if (!u.forma) this.impulsa(u, GUARDIAN_ALTO);
     const cara = u.heroe && this.retratos.get(u.bando);
     if (cara) {
       cara.visible = true;
@@ -882,6 +898,16 @@ export class GuerraVista {
     if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 1.6 + u.nivel * 0.8, u.energia / lleno);
+  }
+
+  /** In flight: two rings of air going out, behind if it is on its way and under it if it is still, widening and dying away. */
+  private impulsa(u: UnidadGuerra, y: number): void {
+    const [fx, fy, fz] = u.andando ? [-Math.sin(u.yaw) * 0.9, -0.44, -Math.cos(u.yaw) * 0.9] : [0, -1, 0];
+    for (const n of [0, 0.5]) {
+      const p = (this.t / (2 * IMPULSO_GUARDIAN.cadaS) + u.id * 0.37 + n) % 1;
+      const d = (u.andando ? 9 : 2) + 8 * p;
+      this.impulsos.ponHacia(u.x + fx * d, y + fy * d, u.z + fz * d, _s.set(fx, fy, fz), 3 + 4.5 * p, _c.set(IMPULSO_GUARDIAN.color).multiplyScalar(Math.min(1, p * 8) * (1 - p) ** 1.5));
+    }
   }
 
   /** Crossing the barrier, the water opens in rings. */

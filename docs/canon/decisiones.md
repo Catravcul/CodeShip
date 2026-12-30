@@ -258,6 +258,18 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 14:51 — la hoja de los edificios por listas y la trampa de invencibilidad
+
+> «agrega trampa de invencibilidad; los insignia deberían aparecer en lista […] en los edificios muestra listas
+> separadas para ver formaciones, mejoras y unidades».
+
+- La hoja de un edificio de la guerra separa **unidades, mejoras y formaciones** en tres listas; las **seis insignias**
+  salen en lista, una carta cada una.
+- Hay una cuarta trampa para probar: **invencibles**.
+- *Lecturas nuestras:* las listas son pestañas y solo se ve una; en «Mejoras» van el grado, las investigaciones y la
+  ampliación; la trampa es un interruptor como las otras y cubre a la gente y a los edificios propios (el coordinador
+  la leyó como unos segundos sin daño; Berón dirá). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.
+
 ## 2026-12-30 — el poder de los guardianes se ve
 
 > «Para los guardianes sus tamaños no hace falta que concuerden pero sí su resultado final debe demostrar su poder […] sus

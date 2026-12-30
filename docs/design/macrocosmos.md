@@ -435,7 +435,7 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 - **Cansarse no rinde a nadie** (*nuestro*): al 5 % se queda **sin aliento** (barra azul), deja de pelear, lanzar, curar y
   construir, y vuelve al llegar al 30 %. Se recobra en calma, que ahora cuenta también lo que hace uno mismo.
 - **Equilibrio**: con el doble de aguante los asedios salían más fáciles, y las defensas de los edificios pegan también el doble.
-  En ocho guerras entre rivales automáticos, la media pasa de unos 14 a unos 18 minutos, y la gente está sin aliento un 2 a 5 % del tiempo.
+  En ocho guerras entre rivales automáticos, la media pasa de unos 14 a unos 19 minutos, y la gente está sin aliento un 3 a 5 % del tiempo.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 

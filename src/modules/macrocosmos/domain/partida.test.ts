@@ -216,6 +216,44 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(3);
     expect([p.obreros(obra).length, obra.espera]).toEqual([1, false]);
   });
+  it("la obra que espera no se lleva a quien va a otro sitio ni a quien tiene formaciones en cola", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const [u, o] = suya(p);
+    quedaSolo(p, u!);
+    u!.descansa = 9999;
+    expect(p.construir(b, "biblioteca").ok).toBe(true);
+    const obra = p.edificios.at(-1)!;
+    u!.descansa = 0;
+    p.mandar(b, [u!.id], { x: b.x, z: b.z + 60 });
+    p.avanza(1.5);
+    expect([u!.orden.tipo, p.obreros(obra).length]).toEqual(["ir", 0]);
+    // (asked for, it does turn round)
+    expect(p.llama(b, obra.id)).toBe(u);
+    Object.assign(u!, { descansa: 9999, orden: { tipo: "quieto" } });
+    o!.descansa = 0;
+    o!.miembro!.cola.push({ edificio: p.edificios[0]!.id, actividad: "acogida", pagado: {} } as never);
+    expect(p.llama(b, obra.id)).toBeUndefined();
+  });
+  it("reparar cansa según lo que se repara: sin con qué pagar, casi nada", () => {
+    const gasta = (tiene: number) => {
+      const p = dos();
+      const e = p.edificios.find((x) => x.bando === 0 && x.tipo === "taller")!;
+      const u = suya(p)[0]!;
+      // (Nothing else comes in.)
+      for (const x of p.edificios) if (x !== e) x.obra = 0.01;
+      Object.assign(e, { solidez: 100, calma: 99 });
+      Object.assign(u, { x: e.x + radioDe("taller") + 2, z: e.z });
+      p.mandar(p.bandos[0]!, [u.id], { id: e.id });
+      for (let i = 0; i < 50; i++) {
+        for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) p.bandos[0]!.recursos[k] = tiene;
+        p.avanza(0.1);
+      }
+      return p.lleno(u) - u.energia;
+    };
+    expect(gasta(9e4)).toBeGreaterThan(5);
+    expect(gasta(1e-4)).toBeLessThan(1);
+  });
   it("todo lo que uno hace le cansa, sin rendirlo: agotado no golpea ni construye hasta recuperar el aliento; andar no cansa", () => {
     const p = dos();
     const b = p.bandos[0]!;
@@ -1186,6 +1224,19 @@ describe("el rival", () => {
     }
     return p;
   };
+  it("lo que deja a medio levantar en un punto clave lo retoma su guardia", { timeout: 30000 }, () => {
+    const p = dos([false, true]);
+    const b = p.bandos[1]!;
+    const r = new Rival(p, b);
+    const lejos = () => p.edificios.find((e) => e.bando === 1 && e.obra < 1 && Math.hypot(e.x - b.x, e.z - b.z) > PARTIDA.casaM * 1.5 && p.manos(e) > 0);
+    while (!lejos() && p.tiempo < 500) p.avanza(0.5), r.piensa();
+    const e = lejos()!;
+    expect(e).toBeDefined();
+    // Called away from it.
+    for (const u of p.obreros(e)) u.orden = { tipo: "quieto" };
+    for (let t = 0; t < 120 && e.obra < 1; t += 0.5) p.avanza(0.5), r.piensa();
+    expect(e.obra).toBe(1);
+  });
   it("su plan son edificios que existen, y solo repite los que se pueden repetir", () => {
     expect(planValido()).toBe(true);
     // Its cores stand from the start: it builds none (Berón 2026-12-28 04:53), and its plan climbs to the tier its colossal's insignias ask for.

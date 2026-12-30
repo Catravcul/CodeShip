@@ -163,8 +163,11 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     tropa() {
       mando.construir(undefined);
-      // Whoever is on the way to train, or lending a hand to a building, goes on; the catastrophe stays in its base.
-      const us = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !vivencia(u)?.cola.length);
+      // Whoever is on the way to train, or at work on a building, goes on; the catastrophe stays in its base.
+      const libres = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && !vivencia(u)?.cola.length);
+      const ociosas = libres.filter((u) => u.orden.tipo !== "obrar");
+      // (All of them at work: those, then.)
+      const us = ociosas.length ? ociosas : libres;
       if (!us.length) return hud.aviso("Aún no tienes tropa: los residentes salen del Edificio maestro", "mal");
       elige(us);
     },

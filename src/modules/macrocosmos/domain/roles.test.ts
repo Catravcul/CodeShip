@@ -195,4 +195,15 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     expect(suya(p).filter((u) => u.profesion === "explorador")).toHaveLength(1);
     expect(suya(p).every((u) => !u.rota)).toBe(true);
   });
+  it("dos médicos juntos no se curan el uno al otro sin fin: cansados de curar, descansan", () => {
+    const p = dos();
+    const [a, c] = suya(p);
+    solos(p, [[a!, "medico"], [c!, "medico"]]);
+    a!.energia -= 20;
+    p.avanza(60);
+    expect([a!.energia, c!.energia]).toEqual([p.lleno(a!), p.lleno(c!)]);
+    const antes = a!.trabajo;
+    p.avanza(10);
+    expect(a!.trabajo).toBe(antes);
+  });
 });

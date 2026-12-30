@@ -513,14 +513,15 @@ export class Partida {
 
   /**
    * Sends one more to work on that building of its side, if it has work: the nearest by road, of those with nothing else to do; if
-   * all are busy, of those on their way somewhere. Nobody leaves for it a fight, another building or their training.
+   * all are busy, of those on their way somewhere, unless only the idle ones are wanted (`libres`). Nobody leaves for it a
+   * fight, another building or their training, the ones in line included.
    */
-  llama(b: BandoGuerra, id: number): UnidadGuerra | undefined {
+  llama(b: BandoGuerra, id: number, libres = false): UnidadGuerra | undefined {
     const e = this.porId.get(id)?.e;
     if (!e || e.bando !== b.id || !this.pideManos(e)) return undefined;
     const lejos = (u: UnidadGuerra) => (vuela(u) ? Math.hypot(u.x - e.x, u.z - e.z) : this.terreno.distancia(u.x, u.z, e));
     const [u] = this.unidades
-      .filter((u) => enCampo(u) && !u.cansada && u.rival === undefined && (u.orden.tipo === "quieto" || u.orden.tipo === "ir") && this.puedeObrar(u, e))
+      .filter((u) => enCampo(u) && !u.cansada && u.rival === undefined && (u.orden.tipo === "quieto" || (!libres && u.orden.tipo === "ir")) && !vivencia(u)?.cola.length && this.puedeObrar(u, e))
       .map((u) => ({ u, ocupada: u.orden.tipo !== "quieto", d: lejos(u) }))
       .sort((x, y) => Number(x.ocupada) - Number(y.ocupada) || x.d - y.d);
     if (u) this.mandar(b, [u.u.id], { id });
@@ -1048,7 +1049,8 @@ export class Partida {
     const manos = this.pideManos(e) ? this.manos(e) : 0;
     const prisa = manos ? ((1 + manos) / 2) * this.factor(b, "obra") : 0;
     if (e.obra < 1) {
-      if (e.espera && this.pasos % 5 === e.id % 5) this.llama(b, e.id);
+      // (Waiting, it takes nobody from where they were told to go since.)
+      if (e.espera && this.pasos % 5 === e.id % 5) this.llama(b, e.id, true);
       if (!manos) return;
       for (const u of this.obrando(e)) this.cansa(u, CANSA.obraS * dt);
       const sube = ((PARTIDA.obraSolidezS * obra) / total) * prisa;
@@ -1066,7 +1068,8 @@ export class Partida {
       const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
       this.paga(b, reparacion(e.tipo, sube / total));
       e.solidez += sube;
-      for (const u of this.obrando(e)) this.cansa(u, CANSA.reparaS * dt);
+      // What could not be paid was not done, and tires nobody.
+      if (quiere > 0) for (const u of this.obrando(e)) this.cansa(u, (CANSA.reparaS * dt * sube) / quiere);
     }
     if (e.investiga && (e.investiga.falta -= obra) <= 0) {
       const { id } = e.investiga;
@@ -1115,7 +1118,8 @@ export class Partida {
     const lleno = this.lleno(u);
     if (u.calma > PARTIDA.calmaS && this.tiempo - (u.faena ?? -99) > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
     this.liberacion(u);
-    if (u.energia < lleno) {
+    // (A medic tired of healing rests, or two of them would heal each other for ever.)
+    if (u.energia < lleno && !(u.profesion === "medico" && u.calma > PARTIDA.calmaS)) {
       const s = this.ayuda(u, "medico");
       if (s) u.energia = Math.min(lleno, u.energia + curaCon(s, lleno) * dt);
     }

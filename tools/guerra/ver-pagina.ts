@@ -24,6 +24,8 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
     m.color.set(id.startsWith("oasis-") ? 0x5a1488 : 0x0f4a86); // the plates' violet or blue; in the war, its side's
     s.add(new THREE.Mesh(paño, m));
   }
+  const mini = await aparte(id, "mini");
+  if (mini) s.add(new THREE.Mesh(mini, materialGuerra()));
   const roca = await aparte(id, "roca");
   if (roca && !new URLSearchParams(location.search).has("sin-roca")) s.add(new THREE.Mesh(roca, materialGuerra()));
   if (MINI_PROPIO[id]) {

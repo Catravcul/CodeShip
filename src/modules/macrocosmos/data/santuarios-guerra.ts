@@ -478,6 +478,20 @@ export const CATASTROFE = 1;
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
 /** The colossal commanders a sanctuary starts with (Berón 2026-12-28 04:53): one, BIO-001's or its own, unless it says more. */
 export const colosalesDe = (escenario: string): readonly string[] => santuarioGuerra(escenario)?.colosales ?? ["comandante"];
+/** A side by where it comes from and whose map it fights on (`tierra`; Berón 2026-12-30: «el santuario se adapta y pasa a tener el colosal que corresponda al mapa, también los mini»). */
+export interface EnTierra {
+  readonly santuario: string;
+  readonly tierra: string;
+}
+/** Whose a building of that side is: its own sanctuary's, but for the colossals, the map's. */
+export const origenDe = (b: EnTierra, tipo: string): string => (edificio(tipo)?.nucleo ? b.tierra : b.santuario);
+/** The building a final boss is born of, where that is not the main one: its own colossal, or the map's only one. */
+export function casaJefe(b: EnTierra, jefe: number): string | undefined {
+  const casa = santuarioGuerra(b.santuario)?.jefes?.[jefe]?.casa;
+  return casa && !colosalesDe(b.tierra).includes(casa) ? "comandante" : casa;
+}
+/** Whether two lands have the same small commanders: then a building keeps on one those it has on the other. */
+export const mismosMinis = (a: string, b: string): boolean => comandanteDe(a).mini === comandanteDe(b).mini;
 /** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */
 export function edificioDe(id: string, escenario: string): Edificio | undefined {
   const e = edificio(id);

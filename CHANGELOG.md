@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Guerras: el mapa se elige** (Berón): además de «Según los santuarios», todos pueden luchar en el mapa de uno. Cada santuario conserva sus edificios y su gente; su colosal y sus minis, también los que adornan los edificios, pasan a ser los del mapa. Las banderas de la Sabana toman ya el color del bando, como las demás ([macrocosmos §7.10](docs/design/macrocosmos.md)).
 - **Terreno Polar, los mandos nuevos del yoga** (Berón): en la sala de Yoga del Centro de Entrenamiento se abre el cuerpo con sus mandos por páginas, un mando por articulación (84 canales, 8 por página en horizontal y 6 en vertical), sin posturas automáticas; el ejemplo es Tadasana y no se evalúa hasta que un instructor escriba sus objetivos ([sic-yoga.md](docs/design/sic-yoga.md)).
 - **Terreno Polar, el Comandante Solar colosal del estudio v02**: lirios, campana de aurora, núcleo negro, bosque de hojas negras y raíces con fresas, de 172 m, sobre un témpano de nieve que se camina, con iglús, gente y renos; con su estación de alfombras ([terreno-polar.md](docs/design/terreno-polar.md)).
 - **Terreno Polar, los otros cinco edificios amueblados**: cada invernadero es ahora una sala con su pasillo, sus jardineras y los muebles de su edificio (laboratorio, hidroponía, comedor y guardería, archivo y taller, rincones de estar), y las terrazas libres también ([terreno-polar.md](docs/design/terreno-polar.md)).

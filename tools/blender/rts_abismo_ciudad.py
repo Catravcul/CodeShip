@@ -335,7 +335,8 @@ def residencias():
     Y = 50.0
     Q, _ = camara(M, (0, Y, 0), 21, 0, None, AMBAR, h=26, f=19, ph0=66, nu=14, nv=4, suelo=-0.56, g=1.7, luces=0.16, pared=(0x3A3A78, 0x2E5A8A, 0x3A6A9A, 0x5A5AA8))
     p = Q(0, 0, 0.05)
-    arbol(M, p, 33, 18, 10, 0.55)
+    with M.adorno(p, 33, 20):
+        arbol(M, p, 33, 18, 10, 0.55)
     for s, y0, y1 in ((-1, 0.12, 0.5), (1, 0.5, 0.3)):  # the ramp that climbs round the tree
         g = np.linspace(8, 84, 9)
         F = [[Q(s * math.sin(rad(a)) * k, y0 + (y1 - y0) * i / 8, 0.62 * math.cos(rad(a)) * k - 0.02) for i, a in enumerate(g)] for k in (0.68, 0.9)]
@@ -388,7 +389,8 @@ def ciencias():
     sala = (0x24344E, 0x34527A, 0x3E6E94, 0x7FB4D0)
     noche = (0x20305A, 0x16466E, 0x1C6A94, 0x3A8CB8)
     Q, _ = camara(M, (0, Y, 0), 25, 0, None, 0x7FB8E0, h=23, f=23, ph0=62, nu=16, nv=4, suelo=-0.5, g=1.8, luces=0.12, pared=noche, solado=0x5A86B0)
-    arbol(M, Q(0, 0.06, 0.02), 26, 19, 10, 0.6, (FLOR, FLOR, [0xFFB0E0, 0xF070C8]))
+    with M.adorno(Q(0, 0.06, 0.02), 26, 20):
+        arbol(M, Q(0, 0.06, 0.02), 26, 19, 10, 0.6, (FLOR, FLOR, [0xFFB0E0, 0xF070C8]))
     q = Q(0, 0, 0.02)
     M.torno(q[0], q[2], [(8, q[1], 0x506A90), (8, q[1] + 1.8, 0xDCE6F2), (6.6, q[1] + 1.8, ROSA), (0.01, q[1] + 2.4, FLOR[1])], LAB, 16, 0.0)
     g = np.linspace(-80, 80, 15)  # the gallery with its screens

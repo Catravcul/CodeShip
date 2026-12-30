@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { AZUL_BANDERA, materialPolar, modeloPolar, vidrioPolar } from "../../src/adapters/three/polar-modelos";
+import { AZUL_BANDERA, COLOSAL_POLAR_MODELO, luzPolar, materialPolar, modeloPolar, veloPolar, vidrioPolar } from "../../src/adapters/three/polar-modelos";
 
 /** One look at a model: the camera's turn round it (0: in front, +z), its height in degrees, the picture's size; with `entero` (the size of the whole picture this one is a piece of), `zoom` times nearer, its middle at (`cx`, `cy`) of the whole (−1…1). */
 export interface Vista { readonly giro: number; readonly grados: number; readonly w: number; readonly h: number; readonly fondo?: number; readonly zoom?: number; readonly cx?: number; readonly cy?: number; readonly entero?: readonly [number, number] }
@@ -14,11 +14,12 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   const m = await modeloPolar(id);
   m.cuerpo.computeBoundingBox();
   const caja = m.cuerpo.boundingBox!;
-  s.add(sol, new THREE.Mesh(m.cuerpo, materialPolar()));
-  if (m.vidrio) s.add(new THREE.Mesh(m.vidrio, vidrioPolar()));
+  const colosal = id === COLOSAL_POLAR_MODELO;
+  s.add(sol, new THREE.Mesh(m.cuerpo, colosal ? luzPolar() : materialPolar()));
+  if (m.vidrio) s.add(new THREE.Mesh(m.vidrio, colosal ? veloPolar() : vidrioPolar()));
   if (m.tela) {
     const t = materialPolar();
-    t.color.set(AZUL_BANDERA);
+    if (!colosal) t.color.set(AZUL_BANDERA);
     s.add(new THREE.Mesh(m.tela, t));
   }
   const centro = caja.getCenter(new THREE.Vector3());

@@ -4,7 +4,7 @@ import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { abrirClaros, lugar, suelo } from "../domain/hielo";
 import { CLARO_SOLAR, SOLAR } from "../domain/comandante-solar";
 import { TerrenoArboles } from "../domain/terreno-arboles";
-import { CIELO_POLAR_M, edificiosPolares, enSitio, SITIOS_POLARES, tiras } from "./polares";
+import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, enSitio, SITIOS_POLARES, tiras } from "./polares";
 import { MEDIDAS_POLARES } from "./polares-pisos";
 
 const O = { charcasLiquidas: false, araosEnCornisa: false, guaridas: false, nidosGaviota: false };
@@ -20,7 +20,7 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
   it("cada modelo está en public/modelos/polar", async () => {
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { existsSync } = (await import("node:fs")) as { existsSync(p: string): boolean };
-    for (const s of SITIOS_POLARES) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.modelo).toBe(true);
+    for (const s of [...SITIOS_POLARES, COLOSAL_POLAR]) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.modelo).toBe(true);
   });
 
   it("están en los nodos del plano v04: cinco, los sitios de los edificios-árbol; el Maestro, en el nuevo", () => {
@@ -47,9 +47,10 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
         for (const k of [0.3, 0.6, 0.9, 1]) {
           const [x, z] = [c.x + Math.sin((a * Math.PI) / 180) * (c.r - 8) * k, c.z + Math.cos((a * Math.PI) / 180) * (c.r - 8) * k];
           expect(["mar", "banquisa"], `${c.x},${c.z} a ${a}° × ${k}: ${lugar(x, z)}`).toContain(lugar(x, z));
-          expect(suelo(x, z, O) ?? -99, `${c.x},${c.z} a ${a}° × ${k}`).toBeLessThan(-1); // the sea's bed: no floe there
+          // the sea's bed: no floe there (the colossal's own floe may touch the pack ice to its west: it is walked onto from it)
+          if (c.x !== COLOSAL_POLAR.x || c.z !== COLOSAL_POLAR.z) expect(suelo(x, z, O) ?? -99, `${c.x},${c.z} a ${a}° × ${k}`).toBeLessThan(-1);
         }
-      for (const d of [...EP.claros, CLARO_SOLAR]) if (d !== c) expect(Math.hypot(d.x - c.x, d.z - c.z), `${c.x},${c.z} y ${d.x},${d.z}`).toBeGreaterThan(c.r + d.r - 8);
+      for (const d of EP.claros) if (d !== c) expect(Math.hypot(d.x - c.x, d.z - c.z), `${c.x},${c.z} y ${d.x},${d.z}`).toBeGreaterThan(c.r + d.r - 8);
     }
   });
 
@@ -115,6 +116,26 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
       expect(ruta.length, `${a.id} → ${b.id}`).toBeGreaterThan(1);
       expect(Math.max(...ruta.map((p) => p.y)), `${a.id} → ${b.id}`).toBeLessThanOrEqual(CIELO_POLAR_M + 0.01);
     }
+  });
+
+  it("el Comandante Solar colosal está en su nodo, sobre su témpano: se camina, tiene su claro y su estación de alfombras, a la que se vuela desde cada cubierta", () => {
+    const m = MEDIDAS_POLARES[COLOSAL_POLAR.modelo]!;
+    expect(m.alto).toBeGreaterThan(150); // the study's, at the plates' measure (0,2 m a pixel)
+    expect([COLOSAL_POLAR.x, COLOSAL_POLAR.z]).toEqual([SOLAR.x, SOLAR.z]);
+    const t = m.pisos[0]!;
+    const r = Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z)));
+    const T = new TerrenoArboles({ suelo: (x, z) => suelo(x, z, O), agua: () => 0, techo: () => undefined }, EP.world, EP.cajas, () => t.y + 1);
+    // across its snow, edge to edge, on one level
+    for (let q = -r + 1; q < r - 1; q += 0.5) {
+      expect(T.suelo(SOLAR.x + q, SOLAR.z), `x ${q}`).toBeCloseTo(t.y, 2);
+      expect(T.suelo(SOLAR.x, SOLAR.z + q), `z ${q}`).toBeCloseTo(t.y, 2);
+    }
+    expect(EP.claros.some((c) => c.x === SOLAR.x && c.z === SOLAR.z && c.r >= Math.max(r, CLARO_SOLAR.r))).toBe(true);
+    const e = EP.estaciones.filter((q) => q.tower === COLOSAL_POLAR.id);
+    expect(e.map((q) => [q.kind, q.reach])).toEqual([["pie", "santuario"]]);
+    expect(Math.hypot(e[0]!.x - SOLAR.x, e[0]!.z - SOLAR.z)).toBeLessThan(r - 1); // its pad, on the snow
+    expect(Math.hypot(e[0]!.lane.x - SOLAR.x, e[0]!.lane.z - SOLAR.z)).toBeGreaterThan(r + 1); // its lane, off it
+    expect(EP.areas.some((a) => a.id === e[0]!.area)).toBe(true);
   });
 
   it("las salas del Centro de Entrenamiento son las de sus fichas", () => {

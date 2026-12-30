@@ -1197,15 +1197,22 @@ export interface EdificioMedido { readonly alto: number; readonly tronco: { read
 export const MEDIDAS_POLARES: Readonly<Record<string, EdificioMedido>> = """
 
 
-if __name__ == "__main__":
-    ids = [a for a in sys.argv[1:] if not a.startswith("-")] or list(EXTRAS)
-    ruta = os.path.join(RAIZ, "src", "modules", "polo", "data", "polares-pisos.ts")
-    todos = json.loads(open(ruta).read().split(" = ", 1)[1].rstrip().rstrip(";")) if os.path.exists(ruta) else {}
+RUTA_PISOS = os.path.join(RAIZ, "src", "modules", "polo", "data", "polares-pisos.ts")
+
+
+def guarda_todo(hechos):
+    """Writes each model (`{id: (its mesh, its measures)}`) and the measures of all (those of the others stay)."""
+    todos = json.loads(open(RUTA_PISOS).read().split(" = ", 1)[1].rstrip().rstrip(";")) if os.path.exists(RUTA_PISOS) else {}
     os.makedirs(os.path.join(RAIZ, "public", "modelos", "polar"), exist_ok=True)
-    for k in ids:
-        M = construye(k)
-        todos[k] = medidas(M)  # (before `guarda`: in metres already, after `acaba`)
+    for k, (M, m) in hechos.items():
+        todos[k] = m
         n, b, t = M.guarda(os.path.join(RAIZ, "public", "modelos", "polar", f"{k}.glb.gz"), k)
-        print(f"{k}: {n} triángulos, {b // 1024} kB, {t[0]:.0f} × {t[1]:.0f} × {t[2]:.0f} m, {len(todos[k]['pisos'])} pisos", flush=True)
-    with open(ruta, "w") as h:
+        print(f"{k}: {n} triángulos, {b // 1024} kB, {t[0]:.0f} × {t[1]:.0f} × {t[2]:.0f} m, {len(m['pisos'])} pisos", flush=True)
+    with open(RUTA_PISOS, "w") as h:
         h.write(CABECERA + json.dumps(dict(sorted(todos.items())), separators=(",", ":"), ensure_ascii=False) + ";\n")
+
+
+if __name__ == "__main__":
+    for k in [a for a in sys.argv[1:] if not a.startswith("-")] or list(EXTRAS):
+        M = construye(k)
+        guarda_todo({k: (M, medidas(M))})  # (the measures before `guarda`: in metres already, after `acaba`)

@@ -31,7 +31,7 @@ import { jefesDe } from "@modules/jefes/data/jefes";
 import { JefeFinalVista } from "./adapters/three/jefe-final";
 import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
-import { CIELO_POLAR_M, edificiosPolares, SITIOS_POLARES } from "@modules/polo/data/polares";
+import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, SITIOS_POLARES } from "@modules/polo/data/polares";
 import { PolaresVista } from "./adapters/three/polares-vista";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
@@ -199,7 +199,7 @@ export function crearPolo(o: {
 
   // --- The Solar Commander (Berón 2026-12-27), the sanctuary's sun: the colossal over the strait, its minis round every
   // tree, and under the sea, at the ends of its tentacles, the bubbles where the ice's insignias form. ---
-  const solar = new ComandanteSolar(servidos(AP.cajas, (id) => polares?.altos[id] ?? AP.TL.towers.find((q) => q.id === id)!.rootHeight));
+  const solar = new ComandanteSolar(servidos(polares ? AP.cajas.filter((c) => c.id !== COLOSAL_POLAR.id) : AP.cajas, (id) => polares?.altos[id] ?? AP.TL.towers.find((q) => q.id === id)!.rootHeight), !polares);
   scene.add(solar.root);
   const vientres = new VientresColosal(insigniasDe("polo-dragon"), CUNA_POLO);
   scene.add(vientres.root);
@@ -416,7 +416,9 @@ export function crearPolo(o: {
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
-    { id: "comandante-solar", label: "El Comandante Solar", desc: "La medusa colosal de luz que es el sol del santuario: sus flores en la cima, el reactor negro bajo la campana y las fresas a lo largo de los tentáculos; de ella salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
+    polares
+      ? { id: "comandante-solar", label: "El Comandante Solar", desc: "El colosal del estudio de la carpeta de hielo: lirios y capullos encendidos sobre su campana de aurora, el núcleo negro a medio velar, el bosque de tallos con hojas negras y las raíces con fresas sobre la nieve de su témpano, que se camina; de él salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" }
+      : { id: "comandante-solar", label: "El Comandante Solar", desc: "La medusa colosal de luz que es el sol del santuario: sus flores en la cima, el reactor negro bajo la campana y las fresas a lo largo de los tentáculos; de ella salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
     { id: "bajo-comandante", label: "Bajo el Comandante Solar", desc: "En el mar, al final de sus tentáculos: las burbujas donde se forman las insignias del hielo. Se bucea con X (bajar) y A (subir)", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
     { id: "dragon-hielo", label: "El dragón de hielo (guardián)", desc: "El guardián del polo: baila su ronda alrededor, fuera de la ventisca, sobre los edificios-árbol; te lleva al borde de la calma, mirándolo", x: 0, z: 0, r: 1, cat: "Personajes" },
     ...AP.estaciones
@@ -649,7 +651,12 @@ export function crearPolo(o: {
       }
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
       const maestro = maestros.anteEl(id);
-      if (id === "comandante-solar") {
+      if (id === "comandante-solar" && polares) {
+        // On its floe, at its southern edge, looking up at it.
+        paseo.poner(SOLAR.x, SOLAR.z + 78, 0);
+        paseo.pitch = Math.atan2(70, 78);
+        o.say("El Comandante Solar: el sol del santuario del hielo, sobre su témpano", 4);
+      } else if (id === "comandante-solar") {
         // From the ice nearest it, looking up at its bell.
         ponerJunto(SOLAR.x, SOLAR.z, CAMPANA.r * 2.4);
         paseo.pitch = Math.atan2(75, lejosDelSolar());
@@ -809,7 +816,7 @@ export function crearPolo(o: {
   function pisoBajoElla(): Floor | undefined {
     if (paseo.volando) return undefined;
     const f = terreno.piso(paseo.x, paseo.z);
-    return !f || Math.abs(f.y - paseo.y) > 0.7 || f.y < 1 ? undefined : f;
+    return !f || Math.abs(f.y - paseo.y) > 0.7 || (f.y < 1 && f.area !== COLOSAL_POLAR.area) ? undefined : f; // (the colossal's floe is low, and is a place)
   }
   /** Its area (its rooms in glass; the crown, open to the sky, has no carpet stop of its own floor's name). */
   function areaAhora(f = pisoBajoElla()): { readonly id: string; readonly label: string } | undefined {

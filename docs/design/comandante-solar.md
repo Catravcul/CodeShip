@@ -47,7 +47,8 @@ medidas, nuestras.
 - **El colosal** es `polo-rts-comandante` (`tools/blender/rts_polo_solar.py`), del estudio ortogonal v02 de la carpeta
   `earth/ice` (2026-12-30): lirios y capullos encendidos, campana de aurora con volantes, núcleo negro a medio velar, bosque de
   tentáculos con hojas negras, y raíces por la nieve con racimos de fresas. Está sobre la nieve; a su pie sigue el agua que
-  derrite, con las burbujas de las insignias. El Comandante Solar del Polo de mundo abierto no cambia.
+  derrite, con las burbujas de las insignias. El Comandante Solar del Polo de mundo abierto no cambia; el del
+  Terreno Polar es este mismo estudio a todo detalle, en su témpano ([terreno-polar.md](terreno-polar.md)).
 - **Cada edificio tiene su propio mini**, de una forma que lo distingue (base común del 2026-12-30; formas del plano conceptual
   del terreno): ballena en el maestro, krill en ciencias, diatomeas en cultivo, orca en entrenamiento, oso en residencias y petrel
   en convivencia (`MINI_PROPIO`, `solar-guerra.ts`; dibujo en `solar-minis.ts`). El mini es lo que le da su energía: el edificio que no

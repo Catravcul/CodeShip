@@ -39,6 +39,13 @@ export const SITIOS_POLARES: readonly SitioPolar[] = [
   { id: "maestro", modelo: "polar-maestro", nombre: "Edificio Maestro Polar (el Atrio de Origen)", x: -300, z: -470, porque: "el nodo nuevo del plano v04, al noroeste, en agua libre junto a la residencia" },
 ];
 
+/**
+ * The colossal Solar Commander of the study v02 (tools/blender/polar_solar.py), at the plan's node (the Solar's place in
+ * the polo of the dragon): on its floe of snow, which is walked on. Its front (the model's +z, where its bell lifts
+ * over its core) looks south, to where she comes from.
+ */
+export const COLOSAL_POLAR = { id: "comandante", modelo: "polar-comandante", nombre: "Comandante Solar colosal", x: SOLAR.x, z: SOLAR.z, area: "comandante:tempano" } as const;
+
 /** Its turn (radians round the vertical, as three.js turns it): its front, the model's +z, looks at the colossal Solar Commander. */
 export const giroPolar = (s: { readonly x: number; readonly z: number }): number => Math.atan2(SOLAR.x - s.x, SOLAR.z - s.z);
 
@@ -64,7 +71,7 @@ const CABEZA_M = 2.5;
 /** Two stations of a building are never this near (the same pad would open the other's window: alfombras.ts `stationAt`), m. */
 const APARTE_M = { alto: 1.3, planta: 9 } as const;
 /** The carpets' sky way here: over the highest of the six, m (every station's lane is clear up to it). */
-export const CIELO_POLAR_M = Math.ceil(Math.max(...Object.values(MEDIDAS_POLARES).map((m) => m.alto))) + 12;
+export const CIELO_POLAR_M = Math.ceil(Math.max(...SITIOS_POLARES.map((s) => MEDIDAS_POLARES[s.modelo]!.alto))) + 12;
 
 const area = (b: readonly (readonly [number, number])[]): number => Math.abs(b.reduce((s, [x, z], i) => s + x * b[(i + 1) % b.length]![1] - b[(i + 1) % b.length]![0] * z, 0)) / 2;
 
@@ -186,6 +193,23 @@ export function edificiosPolares(): EdificiosPolares {
     const todo = bordes.flat();
     claros.push({ x: s.x, z: s.z, r: Math.max(...todo.map((p) => Math.hypot(p.x - s.x, p.z - s.z))) + CLARO_MARGEN_M });
     cajas.push({ id: s.id, x0: Math.min(...todo.map((p) => p.x)) - 2, x1: Math.max(...todo.map((p) => p.x)) + 2, z0: Math.min(...todo.map((p) => p.z)) - 2, z1: Math.max(...todo.map((p) => p.z)) + 2 });
+  }
+  // The colossal's floe: its snow to walk, its clearing in the sea, and a landing of the carpets at its southern edge
+  // (reached from every deck, as a deck is; the carpets fly lower than its bell, round it).
+  {
+    const c = COLOSAL_POLAR;
+    const t = MEDIDAS_POLARES[c.modelo]!.pisos[0]!;
+    const r = Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z)));
+    const area = c.area;
+    tiras(t.borde.map(([x, z]) => ({ x: c.x + x, z: c.z + z })), TIRA_M).forEach((q, j) => floors.push({ id: `${c.id}:0:${j}`, ...q, y: t.y, area }));
+    claros.push({ x: c.x, z: c.z, r: r / 0.93 + CLARO_MARGEN_M });
+    areas.push({ id: area, label: t.nombre, edificio: c.nombre });
+    cajas.push({ id: c.id, x0: c.x - r - 2, x1: c.x + r + 2, z0: c.z - r - 2, z1: c.z + r + 2 }); // (the walk takes its floors inside these)
+    estaciones.push({
+      id: `${area}:alfombras`, area, tower: c.id, building: c.nombre, kind: "pie", label: t.nombre,
+      x: c.x, y: t.y, z: c.z + r - DENTRO_M * 2, out: { x: 0, z: 1 }, reach: "santuario",
+      lane: { x: c.x, z: c.z + r + FUERA_M, lo: 3, hi: CIELO_POLAR_M },
+    });
   }
   hechos = { TL: buildTowers([], 1), world: { floors, waters, solids }, cuartos: [], estaciones, claros, cajas, altos, areas };
   return hechos;

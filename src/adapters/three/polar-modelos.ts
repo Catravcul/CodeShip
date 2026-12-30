@@ -40,5 +40,9 @@ export function modeloPolar(id: string): Promise<ModeloPolar> {
 /** Their materials: matt and faceted like everything built by hand here, and a glass one sees through. */
 export const materialPolar = (): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
 export const vidrioPolar = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false });
+/** The colossal Solar Commander's (tools/blender/polar_solar.py): what is light is drawn unlit; its veil is seen through. */
+export const COLOSAL_POLAR_MODELO = "polar-comandante";
+export const luzPolar = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+export const veloPolar = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false });
 /** The blue of the plates' banners (in the war, its side's colour). */
 export const AZUL_BANDERA = 0x0f4a86;

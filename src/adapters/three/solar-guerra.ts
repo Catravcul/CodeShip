@@ -35,7 +35,7 @@ export const MINI_PROPIO: Readonly<Record<string, { readonly forma: FormaMini; r
   "polo-rts-maestro": { forma: "ballena", y: 92, largo: 36 },
   "polo-rts-ciencias": { forma: "krill", y: 88.5, largo: 27 },
   "polo-rts-cultivo": { forma: "diatomeas", y: 95, largo: 26 },
-  "polo-rts-entrenamiento": { forma: "orca", y: 110, largo: 44 },
+  "polo-rts-entrenamiento": { forma: "orca", y: 117, largo: 44 },
   "polo-rts-residencias": { forma: "oso", y: 91, largo: 28 },
   "polo-rts-convivencia": { forma: "petrel", y: 91, largo: 27 },
 };

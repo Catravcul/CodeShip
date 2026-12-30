@@ -51,6 +51,11 @@ carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los pí
   base en los seis, un escudo de función gigante en el suelo de la base, delante y detrás (`Polo.emblema`), un mini propio por
   edificio y cada uno flotando en su poza de mar (`enMar`, `pozaHielo`). Las plantas asimétricas (maestro en tríada, «Escudo florecido»)
   son propuestas sin aprobar y no se usan.
+- **Tronco de Ø 34 m de agua libre** (base común de `earth/ice`, 2026-12-30; Berón eligió «Agrandar también el exterior»): las láminas v01
+  lo dibujan de 7 a 15 m, así que aquí **el modelo ya no coincide con ellas en el ancho**. Cada edificio dice el radio del agua de su
+  lámina (`Polo.ensancha`), y todo lo que rodea el tronco se aleja lo que este crece (`crece`: de 10,4 a 14,6 m), sin escalar las
+  piezas ni cambiar alturas ni pisos. Pared de 1 m (nuestra). Las losas redondas son anillos: el agua sigue por dentro. Los
+  anillos de plantas y barandillas llevan más piezas (`mas`). En ciencias, el telescopio se apoya en una plataforma sobre cuatro vigas.
 - **Estandartes** («Banderas de identidad RTS»): su tela, y el campo de los escudos, es una malla aparte (`<id>-tela`), que la guerra
   tiñe del color del bando. Son cuatro, girados 38°, para que se vean de frente y de lado. La lámina de entrenamiento no trae: van en
   mástiles en las puntas de sus alas, con un signo nuestro (alguien que levanta una barra).

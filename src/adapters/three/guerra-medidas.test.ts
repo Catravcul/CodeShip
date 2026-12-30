@@ -31,8 +31,9 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
         expect(alto).toBeGreaterThanOrEqual(m.altoM * (1 - MEDIDAS.margen));
         expect(alto).toBeLessThanOrEqual(m.altoM + 0.01);
         const lado = Math.max(t.x, t.z);
-        expect(lado).toBeLessThanOrEqual(m.anchoM + 0.01);
-        expect(lado).toBeGreaterThanOrEqual(m.anchoM * MEDIDAS.delgado);
+        const ancho = s.anchosM?.[e.id] ?? m.anchoM;
+        expect(lado).toBeLessThanOrEqual(ancho + 0.01);
+        expect(lado).toBeGreaterThanOrEqual(ancho * MEDIDAS.delgado);
       });
     }
   it("cada uno cabe en el suelo que ocupa, y dos vecinos no se pisan", () => {
@@ -43,5 +44,12 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
     expect(q - r).toBeGreaterThan(mayor + otro);
     expect(r).toBeGreaterThan(RADIO.principal + mayor);
     for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k)).toBeGreaterThan(mayor + otro);
+    // One drawn wider than its ground (its wings, overhead) still leaves a way between it and the widest neighbour.
+    for (const s of SANTUARIOS_GUERRA)
+      for (const a of Object.values(s.anchosM ?? {})) {
+        expect(r - RADIO.principal - a / 2).toBeGreaterThan(4);
+        expect(q - r - mayor - a / 2).toBeGreaterThan(1.5); // (a colossal behind it, on the other ring: 2.5 for the rest)
+        for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k) - mayor - a / 2).toBeGreaterThan(4);
+      }
   });
 });

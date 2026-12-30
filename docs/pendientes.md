@@ -256,7 +256,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M8. La guerra sin optimizar y el creador de personajes por piezas ([design/macrocosmos.md](design/macrocosmos.md) §7.4, [design/creador-personajes.md](design/creador-personajes.md)).
 - [x] M8b. «Tu personaje» como héroe en las Guerras: sale el primero al elegirlo.
 - [x] M8c. El creador, fuera de las guerras, y sus personajes también en el modo libre (Berón 2026-12-30, [design/creador-personajes.md](design/creador-personajes.md) §2).
-- [ ] M8d. El color de los labios de los personajes propios cae por encima de la boca (la máscara de `componentes.py`).
+- [x] M8d. El color de los labios de los personajes propios, en su boca (`lipZ` y `lipForma` en `componentes.py`).
 - [ ] M5. Guerras: probarla en un iPhone de verdad (fluidez con 8 bandos) y ajustar el equilibrio con lo que diga Berón.
 - [ ] M4. (Hecho: el guardián del polo es el dragón de hielo.) Gigantes elementales por santuario.
 - [ ] M5. Héroes 2 y 3 (por diseñar con Berón).

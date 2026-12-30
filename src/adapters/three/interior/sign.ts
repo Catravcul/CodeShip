@@ -1,7 +1,9 @@
+import { conNombre } from "@modules/personajes/application/jugadora";
 import * as THREE from "three";
 
 /** A floating label (sprite) with white text on a dark rounded plate, 0.32 m tall. */
-export function textSign(text: string): THREE.Sprite {
+export function textSign(texto: string): THREE.Sprite {
+  const text = conNombre(texto);
   const c = document.createElement("canvas");
   const ctx = c.getContext("2d")!;
   const font = "bold 44px system-ui, sans-serif";

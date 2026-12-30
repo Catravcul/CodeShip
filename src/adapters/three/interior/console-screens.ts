@@ -1,3 +1,5 @@
+import { conNombre } from "@modules/personajes/application/jugadora";
+
 /**
  * What each bridge screen shows, painted on its cell of the room's atlas (docs/design/puente.md §Pantallas):
  * a title bar and the shape of its page (the plot table's trajectory display, the thrusters' grid, the
@@ -39,7 +41,7 @@ export function paintScreen(x: CanvasRenderingContext2D, r: Rect, kind: ScreenKi
     const warn = l.startsWith("!");
     const good = l.startsWith("+");
     x.fillStyle = warn ? C.warn : good ? C.ok : C.text;
-    x.fillText(warn || good ? l.slice(1) : l, r.x + 16, r.y + r.h - 16 - (Math.min(3, lines.length) - 1 - i) * 28);
+    x.fillText(conNombre(warn || good ? l.slice(1) : l), r.x + 16, r.y + r.h - 16 - (Math.min(3, lines.length) - 1 - i) * 28);
   });
   x.restore();
 }

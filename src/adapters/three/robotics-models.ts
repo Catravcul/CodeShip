@@ -1,3 +1,4 @@
+import { conNombre } from "@modules/personajes/application/jugadora";
 import * as THREE from "three";
 
 const mat = (color: number, emissive = 0x000000, metal = 0.4) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: metal, emissive });
@@ -150,7 +151,8 @@ export function oruBox(sizeM: number, color = 0xd9b24a, name = "Pieza"): THREE.M
  * A label in the scene (a sprite of constant size on screen, so it stays on screen with the challenge sheet, reglas.md §4.3): the name and
  * its source's agency, readable on a phone.
  */
-export function sceneLabel(text: string, screenH = 0.042): THREE.Sprite {
+export function sceneLabel(texto: string, screenH = 0.042): THREE.Sprite {
+  const text = conNombre(texto);
   const c = document.createElement("canvas");
   const g = c.getContext("2d")!;
   const font = "600 40px system-ui, sans-serif";

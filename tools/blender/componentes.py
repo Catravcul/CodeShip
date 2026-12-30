@@ -65,10 +65,11 @@ DE_PELO = ("hair", "short", "wavy", "curl", "crop", "capTuck", "sideLocks", "rin
            "sideburn", "scalpSoft", "curtain", "fade", "bun")
 SIN = ("hairRough", "hairColor")
 
+# (`lipZ`: the line between the lips lies this far from the mouth's landmark; without it the colour sits on the upper lip)
 CARA = {
-    "hombre": dict(base="hombre", armX=0.235, eyes=0x3A2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0006, lidsOver=True, gazeUp=3.0, lipW=0.031, lipUp=0.0060, lipLo=0.0084,
+    "hombre": dict(base="hombre", armX=0.235, eyes=0x3A2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0006, lidsOver=True, gazeUp=3.0, lipW=0.031, lipUp=0.0085, lipLo=0.0112, lipZ=-0.0030, lipForma=True,
                    lipAlpha=0.42, lipCurve=0.0015, blush=0.14, browArch=0.85, browThick=0.0036, browAlpha=0.9, browNoise=0.25, lashW=0.0018, irisDeg=33, bodyDecimate=0),
-    "mujer": dict(base="mujer", armX=0.23, eyes=0x3A2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0004, lidsOver=True, gazeUp=3.0, lipW=0.028, lipUp=0.0068, lipLo=0.0092,
+    "mujer": dict(base="mujer", armX=0.23, eyes=0x3A2418, eyeTex=True, eyeScale=0.97, eyeBack=0.0004, lidsOver=True, gazeUp=3.0, lipW=0.028, lipUp=0.0122, lipLo=0.0116, lipZ=-0.0065, lipForma=True,
                   lipAlpha=0.55, lipCurve=0.0020, blush=0.24, browArch=1.15, browThick=0.0026, browAlpha=0.85, browNoise=0.25, lashW=0.0022, lashOut=0.3, irisDeg=36, bodyDecimate=0,
                   # a softer face than the base mesh's: a narrower jaw and nose, a smaller chin, fuller lips, more open eyes
                   face=[("move", "jaw", (0.026, 0.045, 0.032), (-0.0060, 0.0, 0.0)), ("move", "chin", (0.018, 0.03, 0.014), (-0.0055, 0, 0), (0.030, 0.012, 0.0)),

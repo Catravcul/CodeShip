@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Tu personaje, con su nombre y con los labios en su sitio**: jugando con uno propio, las misiones, las lecciones y los letreros dicen su nombre y no «Doménica», y el color de los labios cubre los dos labios, no la piel de encima ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **Se vuela a impulsos, ya no nadando** (Berón): el cuerpo va quieto, el aire de delante se aparta y cada impulso abre un anillo de energía al lado contrario, en cualquier dirección y sin girarse. Vale para Doménica, el Wendigo del Polo, la clase de elementales y los guardianes sin alas, también en las guerras; bajo el agua se sigue nadando ([vuelo-impulsos.md](docs/design/vuelo-impulsos.md)).
 - **Guerras: el mapa se elige** (Berón): además de «Según los santuarios», todos pueden luchar en el mapa de uno. Cada santuario conserva sus edificios y su gente; su colosal y sus minis, también los que adornan los edificios, pasan a ser los del mapa. Las banderas de la Sabana toman ya el color del bando, como las demás ([macrocosmos §7.10](docs/design/macrocosmos.md)).
 - **Terreno Polar, las hojas negras del colosal nacen de los tentáculos** (Berón): el modelo del mundo abierto se ha vuelto a generar con la forma corregida, y lo que no se atraviesa volando se ha ensanchado hasta donde llegan ahora las hojas.

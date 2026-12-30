@@ -50,8 +50,10 @@ partida empezada con otro.
   o el personaje con su altura, su ropa y los uniformes del juego ajustados a él (`cuerpo-propio.ts`).
 - Mientras cargan sus piezas, con ropa sin uniforme modelado (la túnica de los microcosmos) y en el retrato de los
   diálogos, sale la figura esculpida con sus colores (`domain/aspecto.ts`).
-- Los textos de las misiones y de los santuarios siguen hablando de Doménica, y los ojos en primera persona van a la
-  altura de ella.
+- Los textos están escritos con el nombre de Doménica; con un personaje propio, lo que llega a la página dice el suyo
+  (`ui/nombra-jugadora.ts`, un solo sitio), y los letreros dibujados en lienzo pasan por `conNombre`. El género de las
+  frases («una ofanim», «ella») sigue siendo el de Doménica.
+- Los ojos en primera persona van a la altura de ella.
 
 ## 3. Las tropas
 

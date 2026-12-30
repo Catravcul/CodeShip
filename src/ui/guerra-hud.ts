@@ -13,7 +13,7 @@ import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import { SIGNO_PX, aparta } from "./signos-mapa";
 import "./guerra.css";

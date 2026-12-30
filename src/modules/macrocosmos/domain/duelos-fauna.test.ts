@@ -120,6 +120,8 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
     for (const s of SANTUARIOS_GUERRA) {
       const p = guerra(s.escenario);
       const r = new Rival(p, p.bandos[1]!);
+      // (the other side, that nobody plays, must not be beaten before the hunts are over)
+      p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!.solidez = 1e9;
       const hay = new Set(s.habitats.flatMap((h) => h.fauna.map((f) => f.especie))).size;
       while (p.tiempo < 600 && p.ganador === undefined && p.bandos[1]!.vencidos.length < Math.min(hay, RIVAL.caza.especies)) (p.avanza(0.5), r.piensa());
 

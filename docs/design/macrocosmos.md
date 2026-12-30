@@ -291,7 +291,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Residencias | SAB-004 | población | +12 de población | nadie |
 | Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
 | Huerto solar | SAB-011 | recurso | energía | — |
-| Taller | SAB-009 | recurso | materia técnica | pilotos |
+| Taller | SAB-009 | recurso | materia técnica | — |
 | Gestión hídrica | SAB-012 | recurso | agua | — |
 | Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
@@ -681,9 +681,9 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
 - Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
   `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
-- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
-  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro (con las hombreras y el escudo del
-  guerrero, o el bastón y la capa del hechicero) y de la insignia. **4**: el
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su rol
+  (§7.11, [creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro con el uniforme de su rol (y las hombreras y el escudo del
+  guerrero, o el bastón del hechicero) y de la insignia. **4**: el
   dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario, con el modelo de
   la persona que son en paz y el de su forma liberada. El guardián catástrofe es el mismo en los dos
   modos, y también los edificios, el campo y los animales.
@@ -743,12 +743,13 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   (`abreFauna`).
 - **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
   agua flotando a 4,2 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
-  fuera); las reglas del edificio son las mismas. **Solo los edificios**: «las unidades son hechiceros y no requieren
-  burbujas» (Berón 2026-12-28).
+  fuera); las reglas del edificio son las mismas.
   Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
-- **Bajo el agua todos nadan** (Berón 2026-12-28: «sería ideal que las unidades dentro del agua se muevan nadando, de hecho
-  podrían allí todos usar los uniformes de agua»): la gente, los maestros, los héroes y los jefes en su forma humana, a crol
-  y con el traje de buceo (PER-001.11), sean del santuario que sean; quietos, flotan de pie. Las insignias y las bestias
+- **Bajo el agua, los guerreros nadan y los demás van en burbuja** (Berón 2026-12-30 17:05: «bajo el agua los guerreros se
+  siguen moviendo con el traje de nado y los demás usan la burbuja para poder llevar sus uniformes especiales como médico o
+  mago»; cambia lo del 2026-12-28, cuando nadaban todos y solo los edificios llevaban burbuja): los guerreros, a crol y con
+  el traje de buceo (PER-001.11), quietos, flotan de pie; los demás roles, de pie en una burbuja de aire a su medida, con su
+  uniforme. Vale para la gente, los maestros, los héroes y los jefes en su forma humana, sean del santuario que sean. Las insignias y las bestias
   liberadas, a su manera y sin traje. Solo cambia el dibujo, no la velocidad (`nado` de `guerra-vista.ts`, `genteAgua`,
   `maestroAgua`; los héroes, en `heroe-<id>-agua.glb.gz`, de `tools/guerra/heroes.mjs`). La catástrofe sigue a pie.
 - **Cómo se pinta** (`mar-guerra.ts`, `guerra-niebla.ts`): todo lo que está bajo el agua toma su azul y una luz que se
@@ -912,13 +913,21 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
 | Rol | Da |
 |---|---|
-| 🛡️ Guerrero | siente un 20 % → 41 % menos cada golpe; golpea hasta un 35 % más fuerte |
+| 🛡️ Guerrero | sus propias stats físicas: golpea un 20 % → 41 % más fuerte, siente un 20 % → 41 % menos cada golpe y anda un 10 % → 21 % más rápido |
 | ⭐ Adepto | golpea de lejos, hasta un 35 % más fuerte; desde el nivel de rol 2, la esfera de su santuario (se suma a los hechizos propios) |
 | ➕ Médico | a cada uno de los cercanos, 4 de energía por segundo más un 1 % de la suya, ×1 → ×2; los rendidos a su lado descansan un 40 % → 70 % menos |
-| 🚩 Estratega | los cercanos golpean un 15 % → 31 % más fuerte |
+| 🚩 Estratega | los cercanos golpean un 15 % → 31 % más fuerte y sienten un 12 % → 25 % menos cada golpe |
 | 🧭 Explorador | anda un 40 % → 82 % más rápido y ve un 60 % → 123 % más lejos |
-| ⏩ Piloto | él y los cercanos van un 30 % → 62 % más rápido |
 
+- **El piloto ya no es un rol** (Berón 2026-12-30 17:05: «el rol de estratega incrementará el ataque y defensa, el de piloto se
+  retira, el de guerrero incrementa stats físicas propias, el de adepto lanza ataques a distancia»). Sigue en `PROFESIONES`,
+  como profesión del maestro de la Sabana.
+- **Cada rol, con su uniforme** (mismo mensaje: «tenemos los uniformes y se deben usar para representar el rol, los magos usarán
+  uniformes de científico, los guerreros el de entrenamiento»): `ROPA_OFICIO` de `personajes/data/piezas.ts`. Guerrero,
+  entrenamiento; adepto (el «mago», *lectura nuestra*), la bata de informática, porque ninguna lámina se llama «científico» y
+  la blanca es la del médico; médico, médico; estratega, guardias, y explorador, huerto (*decisión nuestra*). Los llevan los
+  residentes y los maestros, en los modelos completos y en los ligeros (`gente` de `guerra-modelos.ts`, con los colores de
+  `prendaDe`). El héroe y los jefes conservan su ropa, para que se les reconozca.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
   nivel; las mismas casillas salen al elegir a alguien. En el campo, cada uno lleva la marca de su rol, que late cuando

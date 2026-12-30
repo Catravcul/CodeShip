@@ -150,7 +150,7 @@ button.gu-aviso { min-height: 44px; }
 }
 
 /* The roles (roles-guerra.ts): the cells of those chosen, and the board with a row for each one. */
-.gu-roles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 6px; }
+.gu-roles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0 0 6px; }
 .gu-roles button, .gu-tabla-fila button { min-height: 44px; padding: 0; background: #ffffff10; border: 1px solid var(--linea); border-radius: 9px; font-variant-numeric: tabular-nums; }
 .gu-roles button { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .gu-roles i, .gu-tabla-cabeza i { font-style: normal; font-size: 17px; }
@@ -160,7 +160,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-rota[aria-pressed="false"] { filter: grayscale(1); opacity: 0.55; }
 .gu-hoja.barra .gu-que b { display: block; }
 .gu-tabla { font-size: 13px; }
-.gu-tabla-fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(7, 36px); gap: 3px; align-items: stretch; margin-bottom: 3px; }
+.gu-tabla-fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(6, 38px); gap: 3px; align-items: stretch; margin-bottom: 3px; }
 .gu-tabla-cabeza { position: sticky; top: 60px; z-index: 1; padding: 4px 0; background: #101a16; font-size: 11.5px; color: var(--gris); }
 .gu-tabla-cabeza > * { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .gu-tabla-cabeza > span:first-child { align-items: flex-start; }

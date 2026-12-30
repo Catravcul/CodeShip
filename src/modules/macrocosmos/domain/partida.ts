@@ -17,7 +17,7 @@ import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pas
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { deUnaVez, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
-import { aguantePropio, curaCon, fuerzaCon, golpePropio, nivelRol, pasoCon, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
+import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
 
@@ -1227,9 +1227,9 @@ export class Partida {
   }
 
   // ── The roles (data/roles.ts) ──────────────────────────────────────────────────────────────────────────────────────
-  /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. The pilot goes along with its own; the others help others. */
-  private ayuda(u: UnidadGuerra, rol: "medico" | "estratega" | "piloto"): number {
-    const quienes = this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && (o !== u || rol === "piloto"));
+  /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. They help others, never themselves. */
+  private ayuda(u: UnidadGuerra, rol: "medico" | "estratega"): number {
+    const quienes = this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u);
     if (!quienes.length) return 0;
     for (const o of quienes) o.trabajo = this.tiempo;
     (u.ayudada ??= {})[rol] = this.tiempo;
@@ -1457,7 +1457,7 @@ export class Partida {
   private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
     // The tester's trick (Berón 2026-12-30 14:51: «agrega trampa de invencibilidad»): nothing spends its side's people.
     if (this.bandos[u.bando]!.trampas.invencible) return;
-    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u));
+    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u) * defensaCon(this.ayuda(u, "estratega")));
     u.energia = r.energia;
     u.calma = 0;
     if (avisa) this.avisa(u.bando, u.x, u.z);
@@ -1567,7 +1567,7 @@ export class Partida {
     const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
-    const v = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * pasoCon(this.ayuda(u, "piloto")) * this.factor(this.bandos[u.bando]!, "paso");
+    const v = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * this.factor(this.bandos[u.bando]!, "paso");
     if (u.profesion === "explorador") u.trabajo = this.tiempo;
     const p = Math.min(d, v * dt);
     const e = this.extravia(u);

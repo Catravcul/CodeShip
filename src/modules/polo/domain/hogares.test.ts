@@ -40,6 +40,13 @@ describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)
     const claros = [{ x: -250, z: -460, r: 132 }, { x: -50, z: -240, r: 110 }, { x: -280, z: -170, r: 104 }];
     expect(apartar({ x: 400, z: 300 }, 40, claros)).toEqual({ x: 400, z: 300 });
     expect(apartar({ x: 400, z: 300 }, 40, [])).toEqual({ x: 400, z: 300 });
+    // a nomad (no circle of his own) where two clearings overlap: out of both, not out of one into the other
+    const dos = [{ x: 0, z: 0, r: 100 }, { x: 190, z: 0, r: 100 }];
+    for (const p of [{ x: 95, z: 3 }, { x: 92, z: -20 }, { x: 99, z: 0.5 }, { x: 60, z: 10 }]) {
+      const c = apartar(p, 0, dos);
+      for (const q of dos) expect(Math.hypot(c.x - q.x, c.z - q.z), `${p.x},${p.z}`).toBeGreaterThan(q.r - 0.01);
+    }
+    expect(apartar({ x: 60, z: 10 }, 0, [dos[0]!])).toEqual(rodear({ x: 60, z: 10 }, [dos[0]!]));
     // one clearing: out by the shortest way
     const uno = apartar({ x: -250 + 100, z: -460 }, 36, claros);
     expect(uno.x).toBeCloseTo(-250 + 168, 6);

@@ -8,7 +8,7 @@ import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
 import type { SeccionPolo } from "@modules/polo/domain/secciones";
-import { apartar, centroFamilia, dondeFuera, hogaresPolo, marAbierto, rodear, type Fuera } from "@modules/polo/domain/hogares";
+import { apartar, centroFamilia, dondeFuera, hogaresPolo, marAbierto, type Fuera } from "@modules/polo/domain/hogares";
 
 /**
  * LOS ANIMALES DEL POLO: UNA FAMILIA POR ESPECIE, EN SU HOGAR (Berón 2026-12-17 14:58: «solo una familia por cada animal,
@@ -81,7 +81,8 @@ export class FaunaPolo {
 
   /** Where a father away is: on his loop (hogares.ts `dondeFuera`), round what this scenario has in it. */
   private fuera(f: Fuera, tMin: number, fase = 0): { x: number; z: number } {
-    return f.modo === "nomada" && this.o.evita ? rodear(dondeFuera(f, tMin, fase), this.o.evita) : dondeFuera(f, tMin, fase);
+    // (`apartar`, not `rodear`: out of one clearing he may be in its neighbour's, where two nearly meet)
+    return f.modo === "nomada" && this.o.evita ? apartar(dondeFuera(f, tMin, fase), 0, this.o.evita) : dondeFuera(f, tMin, fase);
   }
 
   /** `evita`: what is not sea in this scenario, for the nomads to go round (the Terreno Polar: the clearings of its buildings and of its colossal's floe). */

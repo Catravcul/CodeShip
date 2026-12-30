@@ -369,6 +369,9 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 - **El nivel de quien trabaja**: cada nivel por encima del primero suma un 25 % a su parte (`TRABAJO.porNivel`,
   `pesoTrabajo` y `rendimiento` en `domain/trabajo.ts`).
 - **Quién trabaja**: residentes y maestros. El héroe, los Wendigos, las insignias y los guardianes, no.
+- **En su hoja**, entre la cabecera y las listas, una caja siempre presente y de un alto (§7.13, sin saltos): cuántos
+  trabajan, cuánto rinde y los dos botones; automatizado, la misma caja con los botones apagados. `tools/guerra/saltos.mjs`
+  lo mide (casos «huerto»).
 - **Cómo se entra**: con gente elegida, tocar el edificio (entran los que quepan, los más cercanos primero); o en su hoja,
   «Entra el más cercano» (uno cada vez, de los que no hacen nada) y «Sale uno». `Partida.trabajar`, `entra`, `sacar` y
   `trabajo(e)`; la orden es `trabajar` y quien está dentro lleva `trabaja` (el id del edificio).
@@ -1028,6 +1031,25 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   elige a alguien, guarda los tres últimos bustos y no dibuja si no hay marco. Mientras llega, o si falla, se ve su foto o su signo.
 - Las criaturas de una pieza (quimeras, abominaciones, gigantes) no tienen huesos en la cara: dónde la tienen está en `ROSTROS`.
 - Pruebas: `domain/ficha.test.ts`, `src/ui/marco-unidad.test.ts` (cada unidad y cada animal de los mapas tiene cara).
+
+### 7.13 Sin saltos en la interfaz (Berón 2026-12-30 17:41)
+
+> «Es ideal que no existan saltos en el layout, un ejemplo es la barra que aparece y desaparece para cargar unidades o mejoras o
+> formaciones».
+
+La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve ningún botón**.
+
+- **La hoja de un edificio** tiene alto fijo (`.gu-hoja.fija`). En su cabecera, dos líneas de estado, el sitio de «Reparar» (se ve
+  solo cuando hace falta) y la **franja de carga** (`marcha`), siempre presente: lo que está en marcha va en una línea, uno al lado
+  de otro, y se desliza con el dedo. Debajo, las listas; lo que cuenta el edificio va al final.
+- **Las cartas** guardan su sitio mientras la hoja está abierta: lo comprado y lo terminado se queda ahí, con su estado junto al
+  precio (`siguen`), y lo que abre sale detrás. Que falte un recurso se dice en la línea del precio, y ninguna encoge (`sostiene`).
+- **Las formaciones** se ven siempre todas, hechas o no, y «Dejarlo» está siempre en el mismo sitio.
+- **Los avisos** no se empujan: el que se va deja su hueco hasta que otro lo ocupa (`aviso`).
+- **La barra de la tropa** reserva las líneas que cambian (estados, experiencia, lo que da el rol), y los Wendigos van
+  al lado del héroe en vertical, haya barra o no, sin tocar los avisos.
+- **Se mide** con `node tools/guerra/saltos.mjs` (el servidor de Vite en marcha): repasa las situaciones en vivo y lista qué se mueve.
+  Al añadir algo a la interfaz de la guerra, añade ahí su caso.
 
 ## 8. Lo que queda
 

@@ -8,17 +8,17 @@ import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, manosDe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import type { Animo } from "@modules/macrocosmos/domain/ficha";
 import { especialesDe } from "@modules/macrocosmos/domain/hechizos";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
-import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
-import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { CAMARA_FUGA, GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
 import { alumnosDe, claveAlumno, conNombre, quienCrece, quienesVan, subenJuntos, type OpcionHeroe } from "./ui/heroe-guerra";
+import { nombreEspecie as especie } from "./ui/marco-unidad";
 import { GuerraHud, desbloquea, porque, type MandoGuerra } from "./ui/guerra-hud";
 
 /**
@@ -35,21 +35,8 @@ export interface BandoSala {
   readonly heroe?: OpcionHeroe;
 }
 
-/** A species by its name (the morphology library's). */
-const especie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? figuraDeEspecie(id)?.nombre ?? id;
-
-/** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
-function conQuien(a: Animal): string {
-  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande).map((o) => especie(o.especie)))];
-  const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
-  return [n > 1 ? `, en un grupo de ${n}` : "", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
-}
-
-/** What is told of an animal one taps with nobody chosen: how strong it is, who answers with it and, of a chimera or an abomination, what it can do. */
-const cuentaDe = (a: Animal): string =>
-  a.grande
-    ? `${especie(a.especie)}, de nivel ${a.nivel}: lanza ${a.hechizos.map((id) => hechizo(id)!.nombre).join(", ")}, y entrena a los suyos. Elige a tu gente y tócala: su grupo responde junto`
-    : `${especie(a.especie)}, de nivel ${a.nivel}${conQuien(a)}. Elige a tu gente y tócalo para retarlo a un duelo amistoso: su grupo responde junto`;
+/** How long a finger rests on someone to look at them without letting go of one's own (ms). */
+const MANTIENE_MS = 450;
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
 const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: CAMARA_FUGA, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
@@ -94,7 +81,19 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   let velocidad = 1;
   let acabada = false;
 
+  /** The living face in the frame (retratos-guerra.ts), fetched the first time someone is looked at. */
+  let caras: typeof import("./retratos-guerra") | undefined;
+  let retrato: InstanceType<typeof import("./retratos-guerra").RetratoGuerra> | undefined;
+  let trae: Promise<void> | undefined;
+  let retratado: { readonly sitio: HTMLElement; readonly animo: Animo } | undefined;
+
   const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && enCampo(u));
+  /** Looks at a rival or an animal: its frame, whoever is chosen still chosen. */
+  const mirar = (id: number): void => {
+    mando.construir(undefined);
+    hud.abre({ tipo: "mira", id });
+    retrato?.saluda();
+  };
   const elige = (us: readonly UnidadGuerra[]): void => {
     elegidas.clear();
     for (const u of us) elegidas.add(u.id);
@@ -116,6 +115,21 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     mio,
     colores,
     ...(bandos[0]!.heroe ? { heroe: bandos[0]!.heroe } : {}),
+    heroes: bandos.map((b) => b.heroe),
+    retrata(sitio, q, animo) {
+      if (!sitio || !q) return void (retratado = undefined);
+      retratado = { sitio, animo: animo ?? "paz" };
+      if (retrato) {
+        if (retrato.canvas.parentElement !== sitio) sitio.append(retrato.canvas);
+        retrato.muestra(JSON.stringify(q), () => caras!.bustoDe(q));
+      } else trae ??= import("./retratos-guerra").then((m) => {
+        if (vivo) (caras = m), (retrato = new m.RetratoGuerra());
+      }, (err: unknown) => {
+        // Without it, its picture stays; the next one chosen asks again.
+        console.warn("retratos:", err);
+        trae = undefined;
+      });
+    },
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),
     construir(tipo) {
       obra = tipo;
@@ -279,9 +293,11 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const mias = mando.elegidas();
     if (t && t.bando !== mio.id && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
+      hud.abre({ tipo: "tropa" });
       return vista.senala(t.x, t.z, true);
     }
     if (t && "nivel" in t && t.bando === mio.id) return elige([t]);
+    if (t && "nivel" in t) return mirar(t.id);
     // One of its own with work to do, and who lends a hand chosen (a final boss, the hero): they go and help.
     const suyo = t && "tipo" in t && t.bando === mio.id ? partida.blanco(t.id)?.e : undefined;
     if (t && suyo && partida.pideManos(suyo) && mias.some((u) => manosDe(u) > 0)) {
@@ -296,12 +312,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const animal = vista.animalBajo(q.x, q.z);
     if (animal && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: animal.id });
+      hud.abre({ tipo: "tropa" });
       return vista.senala(animal.x, animal.z, true);
     }
-    if (animal && !hud.hoja)
-      return hud.aviso(animal.cria ? `${especie(animal.especie)}, cría: no juega` : animal.duelo?.descansa ? `${especie(animal.especie)}: descansa del duelo` : cuentaDe(animal));
+    if (animal) return mirar(animal.id);
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
+      if (hud.hoja?.tipo === "mira") hud.abre({ tipo: "tropa" });
       vista.senala(q.x, q.z, false);
       if (mias.some((u) => u.forma) && Math.hypot(q.x - mio.x, q.z - mio.z) > BASE_CATASTROFE.radioM) hud.aviso(`${santuarioGuerra(mio.santuario)!.catastrofe.nombre} no sale de tu base principal: espera en su borde (en catástrofe alcanza más lejos)`);
     } else if (hud.hoja) hud.abre(undefined);
@@ -315,7 +332,18 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   recuadro.className = "gu-recuadro";
   recuadro.hidden = true;
   document.body.appendChild(recuadro);
-  const dedos = new Map<number, { x: number; y: number; x0: number; y0: number }>();
+  const dedos = new Map<number, { x: number; y: number; x0: number; y0: number; /** Its long press, waiting. */ espera?: number; /** It has already looked at someone. */ miro?: boolean }>();
+  /** The finger that rests on a rival or an animal: their frame, without sending anyone. */
+  const mantiene = (id: number): void => {
+    const d = dedos.get(id);
+    if (!d || varios || obra || apunta || acabada || Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) return;
+    const q = punto(d.x, d.y);
+    const t = q && vista.bajo(q.x, q.z);
+    const quien = t && "nivel" in t && t.bando !== mio.id ? t.id : q && !t ? vista.animalBajo(q.x, q.z)?.id : undefined;
+    if (quien === undefined) return;
+    d.miro = true;
+    mirar(quien);
+  };
   let pellizco = 0;
   let varios = false;
   const abierto = () => {
@@ -326,8 +354,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   const alza = (e: PointerEvent, cancela: boolean): void => {
     const d = dedos.get(e.pointerId);
     dedos.delete(e.pointerId);
+    clearTimeout(d?.espera);
     recuadro.hidden = true;
-    if (!d || cancela || varios) return void (varios = dedos.size > 0);
+    if (!d || d.miro || cancela || varios) return void (varios = dedos.size > 0);
     if (Math.hypot(d.x - d.x0, d.y - d.y0) < 10) return toca(d.x, d.y);
     if (obra || acabada) return;
     const [x0, x1] = [Math.min(d.x, d.x0), Math.max(d.x, d.x0)];
@@ -343,7 +372,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   };
   lienzo.addEventListener("pointerdown", (e) => {
     lienzo.setPointerCapture(e.pointerId);
-    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, espera: window.setTimeout(mantiene, MANTIENE_MS, e.pointerId) });
     if (dedos.size === 2) (varios = true), (pellizco = abierto()), (recuadro.hidden = true);
   });
   lienzo.addEventListener("pointermove", (e) => {
@@ -355,7 +384,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const a = abierto();
       if (a && pellizco) mira.alto = Math.min(CAMARA.max, Math.max(cerca, (mira.alto * pellizco) / a));
       pellizco = a;
-    } else if (!obra && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
+    } else if (!obra && !d.miro && Math.hypot(d.x - d.x0, d.y - d.y0) >= 10) {
       recuadro.hidden = false;
       Object.assign(recuadro.style, { left: `${Math.min(d.x, d.x0)}px`, top: `${Math.min(d.y, d.y0)}px`, width: `${Math.abs(d.x - d.x0)}px`, height: `${Math.abs(d.y - d.y0)}px` });
     }
@@ -458,12 +487,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
     camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
     camara.lookAt(mira.x, 0, mira.z);
-    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined, camara);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined, camara, hud.hoja?.tipo === "mira" ? hud.hoja.id : undefined);
     renderer.render(vista.escena, camara);
     const antesR = nitidez.pixelRatio;
     nitidez.frame(ahora);
     if (nitidez.pixelRatio !== antesR) tamano();
     hud.frame(ahora);
+    if (retratado?.sitio.isConnected) retrato?.frame(ahora, retratado.animo);
   };
   const cierra = (): void => {
     if (!vivo) return;
@@ -473,6 +503,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     removeEventListener("keydown", tecla);
     removeEventListener("keyup", tecla);
     hud.cierra();
+    retrato?.dispose();
     recuadro.remove();
     lienzo.remove();
     vista.dispose();
@@ -483,5 +514,5 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   addEventListener("popstate", cierra);
   hud.abre({ tipo: "ayuda" });
   requestAnimationFrame(cuadro);
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, renderer, mira, camara, hud, mando, elige } });
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, renderer, mira, camara, hud, mando, elige, mirar, retrato: () => retrato } });
 }

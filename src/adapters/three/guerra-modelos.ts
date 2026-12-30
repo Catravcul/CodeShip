@@ -294,6 +294,9 @@ const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
 
+/** A creature with a mesh for each pose, standing still, in the metres it was made in (tools/blender/quimeras.py, abominaciones.py). */
+export const quietoDe = async (id: string): Promise<THREE.BufferGeometry> => (await mallas(id)).get("quieto")!;
+
 /** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, its glass, the crag it grips in its own land (rts_oasis.py): over the ground, or under the sea, it floats without it, and the small Commanders that adorn it, those of its own land (`sitiosDe`). */
 export const aparte = async (id: string, que: "tela" | "vidrio" | "roca" | "mini"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
 

@@ -1,4 +1,3 @@
-import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { ABOMINACION, haVencido } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
@@ -13,7 +12,10 @@ import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
+import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
+import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
@@ -30,8 +32,6 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 type ListaEdificio = "unidades" | "mejoras" | "formaciones";
 /** How many cards a list holds: what its tab tells. */
 const cartasDe = (html: string): number => html.split('class="gu-carta"').length - 1;
-/** A species by its name (the morphology library's). */
-const nombreEspecie = (id: string): string => (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
 
 export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
   energia: { icono: "⚡", nombre: "Energía" },
@@ -84,7 +84,7 @@ const precio = (c: Precio, r: BandoGuerra["recursos"]): string =>
 const redondo = (c: Precio): Precio => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(1, Math.round(v))]));
 const reloj = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { /** The board of roles (roles-guerra.ts). */ readonly tipo: "roles" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
+export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { /** A rival or an animal, looked at (marco-unidad.ts). */ readonly tipo: "mira"; readonly id: number } | { /** The board of roles (roles-guerra.ts). */ readonly tipo: "roles" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
 
 export interface MandoGuerra {
   readonly partida: Partida;
@@ -93,6 +93,10 @@ export interface MandoGuerra {
   /** Who one's hero is, if one has any. */
   readonly heroe?: OpcionHeroe;
   elegidas(): readonly UnidadGuerra[];
+  /** Each side's hero, as chosen in the room. */
+  readonly heroes: Heroes;
+  /** Puts in that slot the living face of whoever the frame is about (none: nobody is looked at). */
+  retrata(sitio: HTMLElement | undefined, q?: Retratado, animo?: Animo): void;
   /** Starts choosing a plot for this building (or stops, with none). */
   construir(tipo: string | undefined): void;
   /** `jefe`: at level 5, which of its sanctuary's final bosses. */
@@ -242,7 +246,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
     if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "vida-heroe"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "vida-heroe", "stats", "estados"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -264,10 +268,12 @@ export class GuerraHud {
     if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();
     if (this.hoja?.tipo === "tropa" && !us.length) this.hoja = undefined;
+    const mirado = this.mirado();
+    if (this.hoja?.tipo === "mira" && !mirado) this.hoja = us.length ? { tipo: "tropa" } : undefined;
     const el = this.el.querySelector(".gu-hoja")!;
     el.classList.toggle("hidden", !this.hoja);
     // Those chosen take one line over the controls: the camera and the field stay at hand to send them.
-    const barra = this.hoja?.tipo === "tropa";
+    const barra = this.hoja?.tipo === "tropa" || this.hoja?.tipo === "mira";
     el.classList.toggle("barra", barra);
     el.classList.toggle("alta", this.hoja?.tipo === "roles");
     this.el.classList.toggle("con-barra", barra);
@@ -275,8 +281,38 @@ export class GuerraHud {
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
     this.arriba();
     if (this.hoja?.tipo === "tropa") this.vivos(us);
+    this.retrata(us, mirado);
     if (this.hoja?.tipo === "edificio") this.marcha(p.sabe(b, this.hoja.id)!);
     this.mapa();
+  }
+
+  /** The rival or the animal looked at, while it is there and in sight. */
+  mirado(): { readonly u?: UnidadGuerra; readonly a?: Animal } | undefined {
+    if (this.hoja?.tipo !== "mira") return undefined;
+    const { partida: p, mio: b } = this.m;
+    const q = p.blanco(this.hoja.id);
+    const x = q?.u ?? q?.a;
+    if (!q || !x || (q.u && !enCampo(q.u)) || (q.u?.bando !== b.id && !p.niebla.ve(b.id, x.x, x.z))) return undefined;
+    return q.u ? { u: q.u } : { a: q.a! };
+  }
+
+  /** Its face, its energy and its numbers now. */
+  private retrata(us: readonly UnidadGuerra[], mirado: { readonly u?: UnidadGuerra; readonly a?: Animal } | undefined): void {
+    const sitio = this.el.querySelector<HTMLElement>(".gu-hoja [data-cara]") ?? undefined;
+    const { partida: p, heroes } = this.m;
+    const g = this.hoja?.tipo === "tropa" ? juntos(p, us) : undefined;
+    const q = mirado ?? (g && { u: g.cara });
+    if (!q || !sitio) return this.m.retrata(undefined);
+    const f = fichaDeQuien(p, q);
+    this.m.retrata(sitio, q.u ? retratadoDe(p, q.u, heroes) : retratadoAnimal(q.a!), f.animo);
+    const [energia, lleno] = g ? [g.energia, g.lleno] : [f.energia, f.lleno];
+    const vida = this.el.querySelector<HTMLElement>("[data-vida]")!;
+    vida.style.setProperty("--k", (energia / lleno).toFixed(3));
+    vida.dataset.queda = energia / lleno > 0.55 ? "bien" : energia / lleno > 0.25 ? "justa" : "poca";
+    this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía`);
+    if (g && us.length > 1) return;
+    this.pon("stats", htmlStats(f));
+    this.pon("estados", htmlEstados(f));
   }
 
   /** One line over the controls: what to do now (none: hidden). */
@@ -302,6 +338,7 @@ export class GuerraHud {
     }
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
+    if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes);
     if (h.tipo === "roles") return this.cabeza("Roles", "Todos saben hacer de todo") + htmlTablero(p, b, (u) => quienCrece(this.m.heroe, b, u).nombre);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
@@ -313,6 +350,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Roles</b> (arriba, junto a la población 👥): cualquiera puede cubrir cualquier puesto. Tus residentes rotan solos cada jornada; en el tablero (o al elegir a alguien) decides quién se queda fijo, por ejemplo siempre de médico. El nivel de rol va aparte del general: cuanto más trabaja en algo, más ayuda.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
+        <li><b>El marco</b> de quien eliges enseña su cara, su nivel, su energía y sus números: fuerza ⚔, aguante 🛡, alcance 🎯 y paso 👟 (toca uno y te dice qué es). Sin gente elegida, toca a un <b>rival</b> o a un <b>animal</b> para ver el suyo; con gente elegida, mantén el dedo sobre él.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
@@ -460,8 +498,13 @@ export class GuerraHud {
   private htmlTropa(us: readonly UnidadGuerra[]): string {
     const por = NIVELES.map((n) => [n, us.filter((u) => claseDe(u) === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
-    const quien = uno ? `${esc(quienCrece(this.m.heroe, this.m.mio, uno).nombre)}${uno.especie ? ` (${esc(nombreEspecie(uno.especie).toLowerCase())})` : ""}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> ${uno ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${htmlRoles(us)}${this.htmlHechizos(uno)}
+    const { partida: p, mio: b, heroes, colores } = this.m;
+    // Of several, the one of the highest line shows their face.
+    const u = uno ?? juntos(p, us)!.cara;
+    const o = quienCrece(this.m.heroe, b, u);
+    const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
+    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival o a un animal", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
+    return `${marco}${htmlRoles(us)}${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
   }
 
@@ -495,7 +538,6 @@ export class GuerraHud {
 
   /** What runs by the second about those chosen, apart from the buttons (so none is replaced under a finger). */
   private vivos(us: readonly UnidadGuerra[]): void {
-    if (us.length === 1) this.pon("energia", `${Math.ceil(us[0]!.energia)} de ${Math.round(this.m.partida.lleno(us[0]!))} de energía`);
     if (us.length === 1) for (const id of us[0]!.hechizos.filter((x) => hechizo(x)!.donde !== "pasivo")) {
       const { partida: p, mio: b } = this.m;
       const s = Math.ceil(Math.max(us[0]!.listos[id] ?? 0, us[0]!.conjura) - p.tiempo);
@@ -584,13 +626,15 @@ export class GuerraHud {
       const h = hechizo(d.pasivo)!;
       this.aviso(`${h.icono} ${h.nombre}: ${h.da}`);
     }
+    else if (d.stat) this.aviso(d.stat);
     else if (d.a === "pasivo") this.aviso(`${FORMA_LIBERADA.icono} ${FORMA_LIBERADA.nombre}: ${FORMA_LIBERADA.da}`);
     else if (d.a === "velocidad") m.cambiaVelocidad();
     else if (d.a === "cancelar") m.construir(undefined);
     else if (d.a === "pausa") this.hoja = { tipo: "pausa" };
     else if (d.a === "cerrar") {
       if (this.hoja?.tipo === "tropa") m.soltar();
-      this.hoja = undefined;
+      // Looking at someone else does not let go of one's own.
+      this.hoja = this.hoja?.tipo === "mira" && m.elegidas().length ? { tipo: "tropa" } : undefined;
     } else if (d.a === "otra") m.otra();
     else if (d.a === "salir") m.salir();
     else return;

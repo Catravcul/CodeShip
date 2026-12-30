@@ -1,0 +1,144 @@
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { abominacion } from "@modules/macrocosmos/data/abominaciones";
+import type { Forma } from "@modules/macrocosmos/data/catastrofe";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { quimera } from "@modules/macrocosmos/data/quimeras";
+import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
+import { fichaAnimal, fichaDe, type Ficha } from "@modules/macrocosmos/domain/ficha";
+import { claseDe, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
+import { carasDe, type Receta } from "@modules/personajes/domain/receta";
+import { quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { nombreRol } from "./roles-guerra";
+
+/**
+ * A UNIT'S FRAME (Berón 2026-12-30 17:05: «en Warcraft al seleccionar a una unidad amiga o enemiga se mostraba su marco y
+ * stats, debemos incorporarlo y es ideal que en el marco se vea su animación 3d de la cara»; docs/design/macrocosmos.md
+ * §7.12): of one's own, a rival's or an animal, its face over its side's colour, its level, its energy and its numbers
+ * (domain/ficha.ts). The face is drawn apart (src/retratos-guerra.ts), from who it is (`Retratado`); while it comes, or
+ * where it cannot, its picture or its sign.
+ */
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const PORTADA = `${import.meta.env.BASE_URL}portada/`;
+
+/** Whose face it is: what tells it from any other. */
+export type Retratado =
+  | { readonly tipo: "receta"; readonly receta: Receta; readonly agua: boolean }
+  | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean }
+  | { readonly tipo: "maestro"; readonly especie: string; readonly oficio?: string; readonly esfera: number; readonly agua: boolean }
+  | { readonly tipo: "animal"; readonly especie: string }
+  | { readonly tipo: "criatura"; readonly id: string }
+  | { readonly tipo: "guardian"; readonly escenario: string }
+  | { readonly tipo: "catastrofe"; readonly escenario: string; readonly forma: Forma }
+  | { readonly tipo: "liberado"; readonly modelo: string };
+
+/** Each side's hero as it was chosen in the room, by the side's place. */
+export type Heroes = readonly (OpcionHeroe | undefined)[];
+
+/** Who a unit is to look at: the same face and clothes it has on the field (adapters/three/guerra-completos.ts). */
+export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retratado {
+  const { santuario } = p.bandos[u.bando]!;
+  const s = santuarioGuerra(santuario)!;
+  const agua = p.terreno.bajoAgua(u.x, u.z);
+  const clase = claseDe(u);
+  const i = u.jefe ?? 0;
+  if (u.heroe) {
+    const receta = heroes[u.bando]?.receta;
+    return receta ? { tipo: "receta", receta, agua } : { tipo: "persona", nombre: u.heroe.id, agua };
+  }
+  if (u.secundario) return u.liberado ? { tipo: "liberado", modelo: s.jefes![i]!.modelo } : { tipo: "persona", nombre: s.jefes![i]!.humano, agua };
+  if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
+  if (clase === 4) return { tipo: "guardian", escenario: santuario };
+  if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
+  if (clase === 2) {
+    const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
+    return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, ...(oficio ? { oficio } : {}), esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
+  }
+  const caras = carasDe(santuario);
+  return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
+}
+export const retratadoAnimal = (a: Animal): Retratado => (a.grande ? { tipo: "criatura", id: a.especie } : { tipo: "animal", especie: a.especie });
+
+const SIGNO: Readonly<Record<Retratado["tipo"], string>> = { receta: "🧑", persona: "🧑", maestro: "🐾", animal: "🐾", criatura: "👾", guardian: "🐉", catastrofe: "🌪", liberado: "👹" };
+/** What is seen until the face comes: a picture there already is, or its sign. */
+export function deMientras(q: Retratado, cara?: string): string {
+  const foto = cara ?? (q.tipo === "criatura" ? `${PORTADA}guardian-${q.id}.webp` : q.tipo === "catastrofe" ? `${PORTADA}guardian-catastrofe-${q.escenario}.webp` : undefined);
+  return foto ? `<img src="${esc(foto)}" alt="">` : `<i>${SIGNO[q.tipo]}</i>`;
+}
+
+/** A species by its name (the morphology library's), or a creature by its own. */
+export const nombreEspecie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
+
+/** A number for the eye: whole, or with a decimal comma when it is small. */
+const cifra = (n: number): string => (n >= 10 ? String(Math.round(n)) : String(Number(n.toFixed(1))).replace(".", ","));
+
+/** Its numbers, each with its sign and what it is (a tap tells it). */
+export function htmlStats(f: Ficha): string {
+  const una = (icono: string, valor: string, que: string) => `<button data-stat="${esc(que)}" aria-label="${esc(que)}"><i>${icono}</i>${valor}</button>`;
+  return [
+    una("⚔", cifra(f.golpe), `Fuerza: cada golpe suyo quita unos ${cifra(f.golpe)} de energía${f.areaM ? `, también a quien esté a ${cifra(f.areaM)} m` : ""}`),
+    una("🛡", `${Math.round((1 - f.siente) * 100)} %`, f.siente < 1 ? `Aguante: siente un ${Math.round((1 - f.siente) * 100)} % menos de cada golpe` : "Aguante: siente cada golpe entero"),
+    una("🎯", `${cifra(f.alcanceM)} m`, `Alcance: golpea hasta a ${cifra(f.alcanceM)} m`),
+    una("👟", cifra(f.pasoMs), f.pasoMs ? `Paso: ${cifra(f.pasoMs)} m por segundo` : "Paso: ahora no puede moverse"),
+  ].join("");
+}
+export const htmlEstados = (f: Ficha): string => f.estados.map((e) => `<span>${e.icono} ${esc(e.texto)}</span>`).join("");
+
+/** What the frame is told of who is in it; what runs by the second goes apart, by its `data-p` (guerra-hud.ts `vivos`). */
+export interface Marco {
+  readonly nombre: string;
+  /** What it is and whose. */
+  readonly sub: string;
+  readonly nivel: number;
+  readonly color: string;
+  readonly retratado: Retratado;
+  readonly cara?: string;
+  /** Over a bar of several, no numbers of one alone. */
+  readonly varios?: boolean;
+  /** Under its numbers: what it has lived, or what to do with it. */
+  readonly pie?: string;
+}
+export function htmlMarco(m: Marco): string {
+  return `<div class="gu-marco" style="--bando:${m.color}"><div class="gu-cara" data-cara>${deMientras(m.retratado, m.cara)}<b aria-label="Nivel ${m.nivel}">${m.nivel}</b></div>
+    <div class="gu-ficha"><p class="gu-nombre"><b>${esc(m.nombre)}</b> ${esc(m.sub)}</p>
+    <div class="gu-vida" data-vida><span data-p="energia"></span></div>
+    ${m.varios ? "" : `<div class="gu-stats" data-p="stats"></div><div class="gu-estados" data-p="estados"></div>`}${m.pie ?? ""}</div></div>`;
+}
+
+/** The spells of someone who is not one's own, to read: a tap tells each. */
+function htmlSabe(ids: readonly string[]): string {
+  const hs = [...ids.map((id) => hechizo(id)!)];
+  if (!hs.length) return "";
+  return `<div class="gu-fila gu-hechizos" role="group" aria-label="Sus hechizos">${hs.map((h) => `<button class="gu-hechizo pasivo" data-pasivo="${h.id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`).join("")}</div>`;
+}
+
+/** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
+function conQuien(a: Animal): string {
+  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => nombreEspecie(o.especie)))];
+  const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
+  return [n > 1 ? `Va en un grupo de ${n}` : "Va a su aire", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
+}
+export function notaAnimal(a: Animal): string {
+  if (a.cria) return "Una cría: no juega.";
+  return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;
+}
+
+/** Someone who is not one's own, looked at: a rival or an animal. */
+export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly a?: Animal }, colores: readonly string[], heroes: Heroes): string {
+  const cerrar = `<button class="gu-cierra" data-a="cerrar" aria-label="Cerrar">✕</button>`;
+  if (q.a) {
+    const a = q.a;
+    const que = a.grande === "quimera" ? "Quimera" : a.grande ? "Abominación" : "Animal en libertad";
+    return htmlMarco({ nombre: nombreEspecie(a.especie), sub: que, nivel: a.nivel, color: "#5d7a4a", retratado: retratadoAnimal(a), pie: `<p class="gu-nota">${esc(notaAnimal(a))}</p>` }) + htmlSabe(a.hechizos) + cerrar;
+  }
+  const u = q.u!;
+  const b = p.bandos[u.bando]!;
+  const o = quienCrece(heroes[u.bando], b, u);
+  const nombre = o.nombre + (u.especie ? ` (${nombreEspecie(u.especie).toLowerCase()})` : "");
+  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos) + cerrar;
+}
+
+/** The numbers of either. */
+export const fichaDeQuien = (p: Partida, q: { readonly u?: UnidadGuerra; readonly a?: Animal }): Ficha => (q.u ? fichaDe(p, q.u) : fichaAnimal(p, q.a!));

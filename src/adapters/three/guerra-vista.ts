@@ -606,8 +606,8 @@ export class GuerraVista {
     return s;
   }
 
-  /** Draws the match as it is now. `elegidas`: the ids with a white ring. */
-  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera): void {
+  /** Draws the match as it is now. `elegidas`: the ids with a white ring; `mirado`: whoever is looked at, not one's own, with a gold one. */
+  frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera, mirado?: number): void {
     this.t += dt;
     this.completos?.empieza(dt, camara);
     this.campo.frame(this.t);
@@ -691,6 +691,12 @@ export class GuerraVista {
     for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
     for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
+    // Who is looked at (a rival, an animal): a gold ring that beats.
+    const m = mirado === undefined ? undefined : (p.blanco(mirado)?.u ?? p.blanco(mirado)?.a);
+    if (m && this.veo(m.x, m.z)) {
+      const r = ("campoM" in m ? 1.3 + m.campoM * 0.5 : 1.6 * talla(m) + (claseDe(m) >= 3 ? 2.4 : 0)) * (1 + 0.05 * Math.sin(this.t * 5));
+      for (const k of [1, 1.07]) this.aros.pon(m.x, 0.28, m.z, 0, r * k, 1, r * k, _c.set(0xffd257));
+    }
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
       this.catastrofes.delete(id);

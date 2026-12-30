@@ -1,0 +1,65 @@
+import { existsSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
+import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
+import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
+import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { ROSTROS } from "../adapters/three/bustos";
+import { BESTIAS_GUERRA } from "../adapters/three/guerra-completos";
+import { modeloDePersona } from "../adapters/three/persona-modelo";
+import { CATALOGO_GUARDIANES } from "../guardianes-catalogo";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { htmlMarco, htmlMirado, retratadoAnimal, retratadoDe, type Retratado } from "./marco-unidad";
+
+const partida = (s: string) => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i} <b>`, santuario: s, ia: false, heroe: "domenica" })), conJefes: true });
+const hayCara = (q: Retratado): boolean => {
+  switch (q.tipo) {
+    case "persona": return !!modeloDePersona(q.nombre);
+    case "maestro": case "animal": return !!figuraDeEspecie(q.especie);
+    case "criatura": return !!ROSTROS[q.id];
+    case "guardian": return CATALOGO_GUARDIANES.some((e) => e.escenario === q.escenario && e.parte === "guardianes" && !e.id.startsWith("catastrofe-"));
+    case "catastrofe": return CATASTROFES.some((c) => c.escenario === q.escenario);
+    case "liberado": return !!BESTIAS_GUERRA[q.modelo];
+    case "receta": return true;
+  }
+};
+
+describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
+  it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("en %s, cada unidad y cada animal tiene su cara", (s) => {
+    const p = partida(s);
+    const b = p.bandos[0]!;
+    const base = p.unidades.find((u) => u.bando === 0 && !u.heroe)!;
+    const otra = (mas: Partial<UnidadGuerra>) => ({ ...base, ...mas }) as UnidadGuerra;
+    const jefe = { clase: 5, secundario: { id: "x", experiencia: 0, formadas: [], cola: [] } } as unknown as Partial<UnidadGuerra>;
+    const todas = [
+      ...p.unidades, ...[2, 3].flatMap((c) => Array.from({ length: 6 }, (_, i) => otra({ id: 100 + i, clase: c as 2 | 3, jefe: i }))),
+      otra({ clase: 4, jefe: 0 }), otra({ clase: 4, jefe: 1, forma: "gigante" }), otra({ clase: 4, jefe: 1, forma: "catastrofe" }),
+      ...[0, 1].flatMap((i) => [otra({ ...jefe, jefe: i }), otra({ ...jefe, jefe: i, liberado: true })]),
+    ];
+    for (const u of todas) expect(hayCara(retratadoDe(p, u, [])), JSON.stringify(retratadoDe(p, u, []))).toBe(true);
+    for (const a of p.fauna.animales) expect(hayCara(retratadoAnimal(a)), a.especie).toBe(true);
+    expect(b.santuario).toBe(s);
+  });
+  it("cada quimera y cada abominación con mapa de guerra dice dónde está su cara, y tiene su foto mientras llega", () => {
+    for (const q of [...QUIMERAS, ...ABOMINACIONES]) if (SANTUARIOS_GUERRA.some((s) => s.escenario === q.escenario)) {
+      expect(ROSTROS[q.id], q.id).toBeDefined();
+      expect(existsSync(`public/portada/guardian-${q.id}.webp`), q.id).toBe(true);
+    }
+    for (const s of SANTUARIOS_GUERRA) expect(existsSync(`public/portada/guardian-catastrofe-${s.escenario}.webp`)).toBe(true);
+  });
+  it("de un rival enseña el suyo, sin nada que mandar; los nombres no meten HTML", () => {
+    const p = partida("sabana");
+    const u = p.unidades.find((x) => x.bando === 1 && x.heroe)!;
+    const html = htmlMirado(p, { u }, ["#111111", "#222222"], []);
+    expect(html).toContain("--bando:#222222");
+    expect(html).toContain("B1 &lt;b&gt;");
+    expect(html).not.toMatch(/data-(rol|hechizo)=|data-a="(casa|despedir)"/);
+    expect(html).toContain('data-a="cerrar"');
+  });
+  it("de varios, no da los números de uno solo", () => {
+    const m = { nombre: "3 elegidos", sub: "", nivel: 1, color: "#fff", retratado: { tipo: "animal", especie: "leon" } as const };
+    expect(htmlMarco(m)).toContain('data-p="stats"');
+    expect(htmlMarco({ ...m, varios: true })).not.toContain('data-p="stats"');
+  });
+});

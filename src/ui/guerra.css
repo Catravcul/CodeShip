@@ -93,6 +93,8 @@ button.gu-aviso { min-height: 44px; }
 .gu-hoja.barra .gu-hechizos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; overflow: visible; }
 /* The hero, grown, has five: still one row. */
 .gu-hoja.barra .gu-hechizos:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+/* The hero at the end of their way, and a freed Wendigo, six. */
+.gu-hoja.barra .gu-hechizos:has(> :nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
 .gu-fila .gu-hechizo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 3px; border-radius: 12px; border-color: var(--tono, var(--oro)); background: color-mix(in srgb, var(--tono, #fff) 16%, transparent); font-weight: 700; }
 .gu-fila .gu-hechizo i { font-style: normal; font-size: 21px; line-height: 1; }
 .gu-fila .gu-hechizo span { font-size: 10.5px; line-height: 1.1; text-align: center; text-wrap: balance; }

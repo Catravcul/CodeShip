@@ -339,14 +339,14 @@ describe("una partida de la guerra amistosa", () => {
     p.avanza(5);
     expect(maestros.map((m) => m.especie)).toEqual(antes);
     // Only a master is born of an animal.
-    for (const u of suya(p)) if (u.nivel !== 2) expect(u.especie).toBeUndefined();
+    for (const u of suya(p)) if (u.clase !== 2) expect(u.especie).toBeUndefined();
   });
   it("el rival también: sus maestros nacen de las especies que él ha vencido en el mapa", () => {
     const p = dos([false, true]);
     const r = new Rival(p, p.bandos[1]!);
     const b = p.bandos[1]!;
-    while (p.tiempo < 900 && p.ganador === undefined && !suya(p, 1).some((u) => u.nivel === 2)) (p.avanza(0.5), r.piensa());
-    const maestros = suya(p, 1).filter((u) => u.nivel === 2);
+    while (p.tiempo < 900 && p.ganador === undefined && !suya(p, 1).some((u) => u.clase === 2)) (p.avanza(0.5), r.piensa());
+    const maestros = suya(p, 1).filter((u) => u.clase === 2);
     expect(maestros.length).toBeGreaterThan(0);
     for (const m of maestros) expect(b.vencidos).toContain(m.especie);
   });

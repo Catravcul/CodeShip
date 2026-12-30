@@ -9,8 +9,9 @@ import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santu
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
+import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, htmlQuienes, lineaHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
@@ -100,10 +101,10 @@ export interface MandoGuerra {
   tropa(): void;
   /** Chooses the hero (or that Wendigo) and takes the camera to them; training, to their building. */
   alHeroe(u?: number): void;
-  /** Sends the hero (or that Wendigo) into that building to train. */
-  formar(id: number, actividad: string, u?: number): void;
-  /** The hero (or that Wendigo) leaves the training, and what was asked for after it. */
-  sacarHeroe(u?: number): void;
+  /** Sends those (ui/heroe-guerra.ts `Alumnos.clave`; none said, the hero) into that building to train. */
+  formar(id: number, actividad: string, quienes?: string): void;
+  /** They leave the training, and what was asked for after it. */
+  dejarFormarse(quienes?: string): void;
   /** Sends the hero (or that Wendigo) to lend a hand in that building. */
   ayudar(id: number, u?: number): void;
   soltar(): void;
@@ -136,8 +137,8 @@ export class GuerraHud {
    * has not the list chosen.
    */
   private lista: { readonly id: number; readonly cual: ListaEdificio } | undefined;
-  /** Whose training the buildings' sheets show: the hero, or the Wendigo chosen last. */
-  private alumno: number | undefined;
+  /** Whose training the buildings' sheets show: the hero's, or of those chosen last (`Alumnos.clave`). */
+  private alumno: string | undefined;
   private abierta = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
@@ -289,8 +290,9 @@ export class GuerraHud {
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final). Hay una por tierra.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
-        ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 5. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 7, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
+        ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 6. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
+        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en los edificios (lista «Formaciones»; elige arriba a quién) o rétalos con los animales. Los que reclutas llegan al ${HEROE.topes[1]}; las insignias, al ${HEROE.topes[3]}; los guardianes, al ${HEROE.topes[4]}. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -313,7 +315,7 @@ export class GuerraHud {
     const dueno = p.bandos[e.bando]!;
     const d = edificioDe(e.tipo, dueno.tierra)!;
     const jefes = jefesDe(dueno, e.tipo);
-    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el 5` : ""}</p>`;
+    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el ${HEROE.topes[5]}` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
@@ -350,7 +352,7 @@ export class GuerraHud {
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number, nota = "") => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>${n === 5 ? "nivel 1, sube hasta el 5" : `nivel ${n}`}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${HEROE.topes[n]}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
@@ -368,8 +370,7 @@ export class GuerraHud {
       }),
     ];
     const unidades = gente.join("");
-    const alumno = crecen.find(([u]) => u.id === this.alumno) ?? crecen[0];
-    const formaciones = alumno ? htmlFormacion(p, b, ...alumno, e.id, e.tipo, htmlQuienes(crecen, alumno[0])) : "";
+    const formaciones = htmlFormacion(p, b, alumnosDe(p, b, this.m.heroe), this.alumno, e.id, e.tipo);
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
@@ -433,11 +434,8 @@ export class GuerraHud {
   private htmlTropa(us: readonly UnidadGuerra[]): string {
     const por = NIVELES.map((n) => [n, us.filter((u) => claseDe(u) === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
-    const sg = santuarioGuerra(this.m.mio.santuario)!;
-    // Those of more power, by their name.
-    const nombre = !uno ? "" : vivencia(uno) ? quienCrece(this.m.heroe, this.m.mio, uno).nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
-    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? `${nombreMaestro(uno.profesion)}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> ${uno && vivencia(uno) ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
+    const quien = uno ? `${esc(quienCrece(this.m.heroe, this.m.mio, uno).nombre)}${uno.especie ? ` (${esc(nombreEspecie(uno.especie).toLowerCase())})` : ""}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
+    return `<p><b>${quien}</b> ${uno ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }
 
@@ -476,7 +474,7 @@ export class GuerraHud {
       this.pon("pasivo", us[0]!.liberado ? "×2" : "");
       this.el.querySelector(".gu-hechizo.pasivo")?.classList.toggle("activo", !!us[0]!.liberado);
     }
-    if (us.length === 1 && vivencia(us[0]!)) this.pon("vida-heroe", lineaHeroe(us[0]!));
+    if (us.length === 1) this.pon("vida-heroe", lineaHeroe(us[0]!));
     const u = us.find((x) => x.forma);
     if (!u) return;
     const s = Math.ceil(u.recarga ?? 0);
@@ -519,13 +517,13 @@ export class GuerraHud {
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "heroe") {
-      this.alumno = Number(d.u);
-      m.alHeroe(this.alumno);
+      this.alumno = `u${d.u}`;
+      m.alHeroe(Number(d.u));
     }
     else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id, Number(d.u));
-    else if (d.a === "sacar") m.sacarHeroe(this.alumno);
+    else if (d.a === "sacar") m.dejarFormarse(this.alumno);
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma, this.alumno);
-    else if (d.alumno) this.alumno = Number(d.alumno);
+    else if (d.alumno) this.alumno = d.alumno;
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);

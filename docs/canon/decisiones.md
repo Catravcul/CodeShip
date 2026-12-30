@@ -258,6 +258,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 14:51 — todos los miembros del santuario suben de nivel
+
+> «la base del mundo abierto es que todos los miembros del santuario pueden subir de nivel, entonces en el rts todos los miembros
+> del santuario (unidades) una vez formadas son parte del santuario y pueden subir de nivel hasta el 4, excepto los insignia
+> que podrán subir hasta el 5, los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7».
+
+- Insignias y guardianes conservan el nivel con que nacen (3 y 4). A igual nivel, un Wendigo es tan alto como el héroe.
+- *Lecturas nuestras:* el ritmo, los números del nivel 7 y los hechizos nuevos. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3.2.
+
 ## 2026-12-30 14:51 — la hoja de los edificios por listas y la trampa de invencibilidad
 
 > «agrega trampa de invencibilidad; los insignia deberían aparecer en lista […] en los edificios muestra listas

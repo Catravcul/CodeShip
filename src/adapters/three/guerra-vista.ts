@@ -22,7 +22,7 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
-import { GENTE_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, type OficioMaestro } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, type OficioMaestro } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -56,22 +56,30 @@ const CON_ALAS: ReadonlySet<string> = new Set(["dragon", "dragon-hielo"]);
 /** A flying guardian's impulses: how often (s), and the colour of the air they throw. */
 const IMPULSO_GUARDIAN = { cadaS: 1.1, color: 0x9fdcff } as const;
 /**
- * How many times bigger than at level 1 the hero stands at each (Berón 2026-12-27: «al llegar a niveles elevados deberían ser
- * grandes y visibles»): as the others at first, as a master at the second, as a final boss at the fifth, over all at the sixth.
+ * How many times bigger than at level 1 a person stands at each, whoever they are: the hero (Berón 2026-12-27: «al llegar a
+ * niveles elevados deberían ser grandes y visibles»), a Wendigo as a man or a woman and those recruited (Berón 2026-12-30
+ * 14:51: «la escala por niveles es similar en humanos, de modo que los héroes de nivel 5 tienen el mismo tamaño»). At the
+ * second, as a master; at the fifth, as a final boss.
  */
-const HEROE_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 16].map((m) => m / TALLA_UNIDAD.gente);
-/**
- * How much of a final boss's size (`TALLA_UNIDAD.jefe`, `jefeHumano`) a Wendigo has at each level (Berón 2026-12-30: they
- * arrive at level 1): the man or the woman, from as tall as anyone; freed, which is from the third on, already a beast.
- */
-const WENDIGO_TALLA: Readonly<Record<"humano" | "libre", readonly number[]>> = { humano: [0, TALLA_UNIDAD.gente / TALLA_UNIDAD.jefeHumano, 0.73, 0.82, 0.91, 1], libre: [0, 0.5, 0.6, 0.7, 0.85, 1] };
-const tallaWendigo = (u: UnidadGuerra, humano: boolean): number => (u.secundario ? WENDIGO_TALLA[humano ? "humano" : "libre"][u.nivel]! : 1);
+const PERSONA_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 16, 18].map((m) => m / TALLA_UNIDAD.gente);
+/** How much taller a Wendigo's freed form is than its man or woman, and what an insignia and a guardian grow with each level over the one they are born with. */
+const CRECE_TALLA = { libre: 1.25, bestia: 0.15 } as const;
+/** How many times its kind's own size (`TALLA_UNIDAD`) someone has at their level. */
+const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number => {
+  const persona = PERSONA_TALLA[u.nivel]!;
+  const c = claseDe(u);
+  if (c === 1) return persona;
+  if (c === 2) return persona / PERSONA_TALLA[2]!;
+  if (c === 5) return (persona * TALLA_UNIDAD.gente * (humano ? 1 : CRECE_TALLA.libre)) / (humano ? TALLA_UNIDAD.jefeHumano : TALLA_UNIDAD.jefe);
+  return 1 + (u.nivel - c) * CRECE_TALLA.bestia;
+};
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
-const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.9 * HEROE_TALLA[u.nivel]! : [0, 1.7, 2.9, 5.6, 7.2, 5.6, 5.6][claseDe(u)]! * tallaWendigo(u, !u.liberado));
-const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1.5, 2.6, 4.8, 8, 4.8, 4.8][claseDe(u)]! * tallaWendigo(u, !u.liberado));
+const pisa = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? 1.9 * PERSONA_TALLA[u.nivel]! : [0, 1.7, 2.9, 5.6, 7.2, 5.6][claseDe(u)]! * talla(u));
+const alcanza = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? pisa(u) : [0, 1.5, 2.6, 4.8, 8, 4.8][claseDe(u)]! * talla(u));
 /** The masters with a figure of their own; the others wear their animal's alone. */
-/** How high over each level its energy bar goes (m). */
-const ALTO_BARRA = [0, GENTE_ALTO + 0.9, TALLA_UNIDAD.maestro + 1.6, TALLA_UNIDAD.insigniaAlto + 0.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2] as const;
+/** How high its energy bar goes over someone `k` times their kind's size (m). */
+const altoBarra = (u: UnidadGuerra, k: number, humano = !!u.secundario && !u.liberado): number =>
+  humano ? JEFE_HUMANO_ALTO * k + 0.9 : [0, GENTE_ALTO * k + 0.9, TALLA_UNIDAD.maestro * k + 1.6, TALLA_UNIDAD.insigniaAlto * k + 0.5, GUARDIAN_ALTO + 7 * k, TALLA_UNIDAD.jefe * k + 2][claseDe(u)]!;
 const oficioDe = (u: UnidadGuerra): OficioMaestro | undefined => (u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined);
 /** The instances a master is drawn with: its species and its trade; a sorcerer's, its sanctuary's too, for its sphere is of that colour. */
 const claveMaestro = (especie: string, u: UnidadGuerra, santuario: string): string => `2|${especie}|${oficioDe(u) ?? ""}|${u.profesion === "adepto" ? santuario : ""}`;
@@ -798,9 +806,8 @@ export class GuerraVista {
     const libre = u.secundario ? this.liberandose(u, dt) : 1;
     // The man or the woman swells as it goes; just freed, it grows into its size.
     const humano = libre < 0.5;
-    const crece = (humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1)) * tallaWendigo(u, humano);
-    const altoBarra = u.secundario ? TALLA_UNIDAD.jefe * crece + 2 : ALTO_BARRA[u.nivel]!;
-    const r = pisa(u) * (0.6 + 0.4 * libre);
+    const crece = (humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1)) * talla(u, humano);
+    const r = pisa(u);
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
     // What spells have left on it: held or slowed, sheltered, in fury, silenced.
@@ -812,7 +819,7 @@ export class GuerraVista {
     // Lending a hand in a building, its arms up now and then.
     const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
-    let alto: number = ALTO_BARRA[1];
+    let alto = altoBarra(u, crece, humano);
     const n = this.nado(u, lanza, crece, humano, dt);
     const paso = Math.sin(ritmo) > 0;
     const seca = lanza ? "hechizo" : u.andando ? (paso ? "paso1" : "paso2") : "quieto";
@@ -825,35 +832,29 @@ export class GuerraVista {
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
-    } else if (this.entero(u, s, lanza, u.heroe ? HEROE_TALLA[u.nivel]! : crece, humano, n)) {
-      alto = u.heroe ? GENTE_ALTO * HEROE_TALLA[u.nivel]! + 0.9 : humano ? TALLA_UNIDAD.jefeHumano * crece + 0.9 : altoBarra;
+    } else if (this.entero(u, s, lanza, crece, humano, n)) {
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (jefe) {
       jefe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
-      alto = TALLA_UNIDAD.jefeHumano * crece + 0.9;
     } else if (heroe) {
-      const k = HEROE_TALLA[u.nivel]!;
-      heroe.pon(u.x, n.y + y * k, u.z, u.yaw, k);
+      heroe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
       // A gold ring round its side's: who the hero is, seen from up here.
       this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
-      alto = GENTE_ALTO * k + 0.9;
-    } else if (u.nivel === 1 || u.heroe || humano) {
-      const k = u.heroe ? HEROE_TALLA[u.nivel]! : humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : 1;
+    } else if (claseDe(u) === 1 || humano) {
+      const k = humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : crece;
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
       this.gente.get(`${pose}-ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
       this.gente.get(`${pose}-gorro`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
-      if (u.heroe || humano) alto = GENTE_ALTO * k + 0.9;
     } else {
       const buzo = n.nada && claseDe(u) === 2;
-      const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(u.nivel === 3 || u.secundario ? `${claseDe(u)}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
+      const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(enAire ? `4|${s}` : `${claseDe(u)}|${s}|${u.jefe ?? 0}`);
       const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
-      if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.secundario ? TALLA_UNIDAD.jefe * k : 4, k);
+      if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, (u.secundario ? TALLA_UNIDAD.jefe : 4) * k, k);
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
-      alto = altoBarra;
     }
     // A silver ring round a Wendigo's, so it is found among the others from its first level.
     if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
@@ -901,7 +902,7 @@ export class GuerraVista {
     const va = dentro && u.andando && !lanza ? 1 : 0;
     m.tumbado += Math.sign(va - m.tumbado) * Math.min(Math.abs(va - m.tumbado), dt / 0.6);
     if (!m.agua) return EN_SECO;
-    const alto = u.heroe ? TALLA_UNIDAD.gente * HEROE_TALLA[u.nivel]! : humano ? TALLA_UNIDAD.jefeHumano * crece : [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 5, 0, TALLA_UNIDAD.jefe * crece][claseDe(u)]!;
+    const alto = (humano ? TALLA_UNIDAD.jefeHumano : [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 5, 0, TALLA_UNIDAD.jefe][claseDe(u)]!) * crece;
     const bestia = !u.heroe && (claseDe(u) === 3 || (!!u.secundario && !humano));
     const sube = 1.2 + alto * (bestia ? 0.12 : 0.4);
     const mece = Math.sin(this.t * 1.5 + u.id * 1.7);
@@ -998,7 +999,7 @@ export class GuerraVista {
   /** The same for a unit; one in the air, by its body or by its ring on the ground, not by the way between. */
   private hastaUnidad(u: UnidadGuerra, x: number, z: number): number {
     if (vuela(u) && !u.forma) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - GUARDIAN_ALTO * CAMARA_FUGA }, 0, x, z));
-    return this.hasta(u, u.forma ? 20 : u.heroe ? GENTE_ALTO * HEROE_TALLA[u.nivel]! : u.secundario ? (u.liberado ? TALLA_UNIDAD.jefe : TALLA_UNIDAD.jefeHumano) * tallaWendigo(u, !u.liberado) : ALTO_BARRA[u.nivel]!, x, z);
+    return this.hasta(u, u.forma ? 20 : altoBarra(u, talla(u)), x, z);
   }
 
   /** The animal it sees under a point of the ground, if any; a chimera or an abomination, far harder than its herd, only when none of the others is there. */

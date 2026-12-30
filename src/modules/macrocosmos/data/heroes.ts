@@ -1,4 +1,4 @@
-import type { Grado } from "./ejercito";
+import type { Grado, Nivel } from "./ejercito";
 
 /**
  * EL HÉROE DE CADA BANDO (Berón 2026-12-27; docs/design/macrocosmos.md §7.3): «podemos agregar a cada santuario un héroe que
@@ -32,7 +32,7 @@ export const HEROE_PROPIO = "propio:";
 
 export const HEROE = {
   /** The experience each level asks for, from 1 to 6. All the training there is falls short of the last one: the animals are needed too. */
-  niveles: [0, 90, 220, 400, 630, 900],
+  niveles: [0, 90, 220, 400, 630, 900, 1250],
   /** What beating an animal gives: this and a share of its energy; a species already beaten, this part of it. */
   duelo: { base: 8, porEnergia: 0.25, repetido: 1 / 3 },
   /** What building and mending teach it, for each point of a building's strength that is its own doing (a Workshop, alone at level 1: about 5). */
@@ -40,12 +40,19 @@ export const HEROE = {
   /** Done with one, it goes on by itself to another building in need this near (m). */
   obraSigueM: 60,
   /**
-   * The Wendigos, secondary heroes (Berón 2026-12-30: «los wendigos ahora también deben crearse en nivel 1, son héroes
-   * secundarios de modo que solo llegan a nivel 5 mientras el héroe principal llega a nivel 6»): the last level they
-   * reach, on the same experience as the hero. Ours: the level their freed form comes with, the first at which nobody of
-   * the army is a person any more (the insignias'); and how much of a hero's hand theirs is worth in a building.
+   * The last level each kind reaches, by the line of the army it joined as (Berón 2026-12-30 14:51: «todos los miembros
+   * del santuario (unidades) una vez formadas son parte del santuario y pueden subir de nivel hasta el 4, excepto los
+   * insignia que podrán subir hasta el 5, los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7»); the
+   * hero's is the last of `niveles`.
    */
-  secundario: { tope: 5, libera: 3, manos: 0.5 },
+  topes: { 1: 4, 2: 4, 3: 5, 4: 6, 5: 6 } as Readonly<Partial<Record<Nivel, Nivel>>>,
+  /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out). */
+  ritmo: 0.5,
+  /**
+   * The Wendigos, secondary heroes. Ours: the level their freed form comes with, the first at which nobody of the army
+   * used to be a person (the insignias'); and how much of a hero's hand theirs is worth in a building.
+   */
+  secundario: { libera: 3, manos: 0.5 },
 } as const;
 
 /** What a hero does inside a building to train: once each. */

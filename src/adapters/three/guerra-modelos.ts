@@ -410,13 +410,15 @@ export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; re
 
 /** How tall one is on the field at level 1, with their hat. */
 export const GENTE_ALTO = (TALLA_UNIDAD.gente * 3.7) / GENTE_HECHA_M;
+/** A final boss as a man or a woman, by the same measure (with it they are as tall as a hero of their level: Berón 2026-12-30 14:51). */
+export const JEFE_HUMANO_ALTO = (TALLA_UNIDAD.jefeHumano * GENTE_ALTO) / TALLA_UNIDAD.gente;
 /** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
 export const heroe = (id: string): Promise<EnPoses<PoseGente>> => enPoses(`heroe-${id}`, GENTE_ALTO, POSES_GENTE);
 /** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */
-export const jefeHumano = (modelo: string): Promise<EnPoses<PoseGente>> => enPoses(`${modelo}-humano`, TALLA_UNIDAD.jefeHumano, POSES_GENTE);
+export const jefeHumano = (modelo: string): Promise<EnPoses<PoseGente>> => enPoses(`${modelo}-humano`, JEFE_HUMANO_ALTO, POSES_GENTE);
 /** The same two under water, in the wetsuit (the same files, `-agua`; tools/guerra/heroes.mjs agua). */
 export const heroeAgua = (id: string): Promise<EnPoses<PoseAgua>> => enPoses(`heroe-${id}-agua`, GENTE_ALTO, POSES_AGUA);
-export const jefeHumanoAgua = (modelo: string): Promise<EnPoses<PoseAgua>> => enPoses(`${modelo}-humano-agua`, TALLA_UNIDAD.jefeHumano, POSES_AGUA);
+export const jefeHumanoAgua = (modelo: string): Promise<EnPoses<PoseAgua>> => enPoses(`${modelo}-humano-agua`, JEFE_HUMANO_ALTO, POSES_AGUA);
 
 /** A chimera in each pose (tools/blender/quimeras.py), one unit from its snout to its tail: like `animalCampo`, its length is its scale. */
 export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>> {

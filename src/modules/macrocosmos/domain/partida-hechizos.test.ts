@@ -34,7 +34,7 @@ function rival(p: Partida, i: number, x: number, z: number, energia = 1e4, b = 1
 const quieta = (p: Partida) => p.avanza(PARTIDA.pasoS);
 
 describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
-  it("cada Wendigo de cada santuario lleva cuatro: el primero, una esfera elemental; los maestros hechiceros, la esfera de su santuario", () => {
+  it("cada Wendigo de cada santuario lleva cinco: el primero, una esfera elemental; los maestros hechiceros, la esfera de su santuario", () => {
     expect(new Set(HECHIZOS.map((h) => h.id)).size).toBe(HECHIZOS.length);
     for (const h of HECHIZOS) {
       expect(h.donde === "propio" || h.alcanceM! > 0, h.id).toBe(true);
@@ -48,8 +48,8 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
       expect(hechizosDe(s.escenario, 2, "guerrero")).toEqual([]);
       expect(hechizosDe(s.escenario, 1, "adepto")).toEqual([]);
       for (const [i, j] of (s.jefes ?? []).entries()) {
-        const suyos = hechizosDeJefe(s.escenario, i, 5);
-        expect(suyos, j.nombre).toHaveLength(4);
+        const suyos = hechizosDeJefe(s.escenario, i, 6);
+        expect(suyos, j.nombre).toHaveLength(5);
         expect(suyos).toEqual(HECHIZOS_DE_JEFE[j.modelo]);
         for (const id of suyos) expect(hechizo(id), id).toBeDefined();
         expect(suyos[0]!.startsWith("esfera-"), j.nombre).toBe(true);

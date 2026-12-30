@@ -125,7 +125,122 @@ class Lujo(Fina, Polo):
         self.tela, self.vidrio = Fina(semilla), Fina(semilla)
         self.suelos = []
         self.turno = {}
-        self._quieto = 0
+        #: The terraces (rts_polo's `terraza`) and what the plate puts on them: what is added goes where nothing is.
+        self.terrazas = []
+        self.ocupado = []
+        self._mudo = 0
+
+    def ocupa(self, p, r):
+        if not self._mudo:
+            self.ocupado.append((float(p[0]), float(p[1]), float(p[-1]), float(r)))
+
+    #: What goes inside each building's glass houses, along their aisle: (what, the least height of the house, its least half width).
+    DENTRO = {
+        "ciencias": (("mesa_lab", 14, 0), ("mesa_holo", 16, 30), ("mesa_lab", 14, 0), ("estanteria", 18, 0), ("banco", 0, 0)),
+        "cultivo": (("hidroponia", 18, 0), ("torre_cultivo", 18, 0), ("cajones", 0, 0), ("hidroponia", 18, 0)),
+        "convivencia": (("mesa_redonda", 0, 30), ("sofa", 0, 0), ("caballete", 14, 0), ("mesa_redonda", 0, 30), ("banco", 0, 0)),
+        "maestro": (("banco_taller", 16, 0), ("estanteria", 18, 0), ("mesa_redonda", 0, 30), ("sofa", 0, 0)),
+        "residencias": (("sofa", 0, 0), ("mesa_redonda", 0, 30), ("tumbona", 0, 0), ("sofa", 0, 0)),
+    }
+    que = None
+    _sin_plantas = 0
+    _dentro = 0
+
+    def bola(self, *a, **k):
+        if not self._sin_plantas:
+            super().bola(*a, **k)
+
+    def roseta(self, *a, **k):
+        if not self._sin_plantas:
+            super().roseta(*a, **k)
+
+    def invernadero(self, c, a, largo, ancho, alto, dentro=rts_polo.HOJA, *mas, **k):
+        """rts_polo's glass house, and inside it, in place of its mass of green, a room of its building: an aisle with what its sheets
+        list, between two rows of planters with a tree or a bush each (the plate's green, at its size)."""
+        self.ocupa(c, max(largo, ancho) * 1.02)  # (they are half its length and half its width)
+        cuarto = k.get("cuarto", mas[4] if len(mas) > 4 else False)
+        if cuarto or self.que not in self.DENTRO:
+            return super().invernadero(c, a, largo, ancho, alto, dentro, *mas, **k)
+        self._sin_plantas += 1
+        super().invernadero(c, a, largo, ancho, alto, dentro, *mas, **k)
+        self._sin_plantas -= 1
+        self._mudo += 1
+        F = Marco(self, V(*c) + UP * 1.6, a)
+        paso = max(4.6, ancho * 0.3)
+        F.cara([(-paso, 0, -largo * 0.86), (paso, 0, -largo * 0.86), (paso, 0, largo * 0.86), (-paso, 0, largo * 0.86)], 0xF2ECDD, 0.5)
+        F.cara([(-0.3, 0.05, -largo * 0.84), (0.3, 0.05, -largo * 0.84), (0.3, 0.05, largo * 0.84), (-0.3, 0.05, largo * 0.84)], 0xE6B13A, 0.3)
+        verdes = [t for t in dentro if ((t >> 8) & 255) > ((t >> 16) & 255)] or list(dentro)
+        frutos = [t for t in dentro if t not in verdes] or [0xE8506A, 0xF2A03A]
+        n = max(3, round(largo * 1.5 / 4.4))
+        for lado in (-1, 1):
+            for i in range(n):
+                z = ((i + 0.5) / n * 2 - 1) * largo * 0.8
+                dentro_de = math.sqrt(max(0.0, 0.8 - (z / largo) ** 2))  # how far across the house reaches there
+                x = lado * max(paso + 2.2, ancho * dentro_de * 0.74)
+                if abs(x) > ancho * dentro_de * 0.9:
+                    continue
+                techo = alto * 0.9 * math.sqrt(max(0.05, 1 - (abs(x) / ancho) ** 2 - (z / largo) ** 2))
+                F.caja(x, 0, z, 3.6, 1.2, 3.6, 0xE8E2D4, 0.6)
+                F.caja(x, 1.2, z, 3.0, 0.1, 3.0, 0x5A4630, 0.4)
+                t = verdes[(i + (lado > 0)) % len(verdes)]
+                if (i + (lado > 0)) % 2 == 0 and techo > 9:  # a tree: its trunk, its crown in two, its fruit
+                    h = min(techo * 0.86, self.az.uniform(9, 15))
+                    F.tubo([(x, 1.2, z), (x + self.az.uniform(-0.4, 0.4), h * 0.62, z)], [0.5, 0.3], 0x7A5630, 5)
+                    r = min(2.9, h * 0.26)
+                    F.M.bola(F.p(x, h * 0.7, z), (r, r * 0.8, r), mezcla(t, 0x1E4A14, 0.4), mezcla(t, 0xE8F27A, 0.15), 7, 4, 0.6)
+                    F.M.bola(F.p(x + 0.8, h * 0.84, z - 0.6), (r * 0.66, r * 0.6, r * 0.66), mezcla(t, 0xE8F27A, 0.1), mezcla(t, 0xE8F27A, 0.3), 6, 4, 0.5)
+                    for j in range(4):
+                        b = j * 1.7 + i
+                        F.M.bola(F.p(x + math.sin(b) * r * 0.9, h * 0.62 + (j % 2) * r * 0.5, z + math.cos(b) * r * 0.9), 0.42, frutos[(i + j) % len(frutos)], None, 5, 3, 0.3)
+                else:  # a bush, in flower or in fruit
+                    self.mata(F.p(x, 1.3, z), min(2.6, techo * 0.5), [mezcla(t, 0x1E4A14, 0.3), t, mezcla(t, 0xE8F27A, 0.25)], 5)
+                    for j in range(3):
+                        b = j * 2.1 + i
+                        F.M.bola(F.p(x + math.sin(b) * 1.3, 2.6 + (j % 2) * 0.8, z + math.cos(b) * 1.3), 0.4, frutos[(i + j) % len(frutos)], None, 5, 3, 0.3)
+        lista = [q for q in self.DENTRO[self.que] if alto >= q[1] and ancho >= q[2]] or [("banco", 0, 0)]
+        m = max(1, int(largo * 1.3 // 17))
+        for i in range(m):
+            cosa = lista[self._dentro % len(lista)][0]
+            type(self)._dentro = self._dentro + 1
+            getattr(self, cosa)(F.en(0, 0, ((i + 0.5) / m * 2 - 1) * largo * 0.62, 90 if i % 2 else -90))
+        # its door, at each end: a frame and its light on the floor
+        for z in (-1, 1):
+            g = F.en(0, 0, z * largo * 0.93, 0 if z > 0 else 180)
+            for x in (-2.6, 2.6):
+                g.caja(x, 0, 0, 0.6, 10.5, 0.8, 0xE4EFF8, 0.4)
+            g.caja(0, 10.5, 0, 5.8, 0.7, 0.8, 0xE6B13A, 0.4)
+            g.cara([(-2.3, 0.06, -4), (2.3, 0.06, -4), (2.3, 0.06, 3), (-2.3, 0.06, 3)], 0xFFE9B8, 0.0)
+        self._mudo -= 1
+
+    def tanque(self, c, y0, y1, r=6.5, *mas, **k):
+        self.ocupa((c[0], y0, c[-1]), r + 3)
+        super().tanque(c, y0, y1, r, *mas, **k)
+
+    def copa(self, p, rx, *mas, **k):
+        self.ocupa((p[0], p[1] - rx * 1.6, p[2]), 5)
+        super().copa(p, rx, *mas, **k)
+
+    def mata(self, p, r, *mas, **k):
+        self.ocupa(p, r * 0.9)
+        super().mata(p, r, *mas, **k)
+
+    def sombrilla(self, p, r=17, alto=27):
+        self.ocupa(p, 4)  # (its shade is free: a table goes under it)
+        super().sombrilla(p, r, alto)
+
+    def cupula(self, x, y, z, r, *mas, **k):
+        self.ocupa((x, y, z), r)
+        super().cupula(x, y, z, r, *mas, **k)
+
+    def caja(self, p, t, *mas, **k):
+        if math.hypot(p[0], p[2]) > 46:
+            self.ocupa(p, max(t[0], t[2]) * 0.6)
+        super().caja(p, t, *mas, **k)
+
+    def torno(self, x, z, perfil, *mas, **k):
+        if math.hypot(x, z) > 30:
+            self.ocupa((x, min(q[1] for q in perfil), z), max(q[0] for q in perfil) * (0.3 if min(q[1] for q in perfil) > 0 and max(q[0] for q in perfil) > 12 else 1))
+        super().torno(x, z, perfil, *mas, **k)
 
     # ── What everything is made of ──────────────────────────────────────────────────────────────────────────
     def columna(self, perfil, n=28, frente=44):
@@ -147,6 +262,7 @@ class Lujo(Fina, Polo):
 
     def bestia(self, p, a, alto, c=0x1E222C, cuernos=True):
         """A reindeer (or a wolf, without antlers) of its size, where the plate draws its shadow."""
+        self.ocupa(p, 8)
         F = Marco(self, p, a + 90)
         k = 1.25 / METRO / 0.62 if cuernos else 0.8 / METRO / 0.62  # to the withers: 1,25 m the reindeer, 0,8 m the wolf
         pelo, claro = (0x8A7A68, 0xE8E0D0) if cuernos else (0x8C9098, 0xE8ECF0)
@@ -334,6 +450,7 @@ class Lujo(Fina, Polo):
         training centre's wings), or a few people of their size."""
         if self.sala_alto is not None and alto == self.sala_alto:
             return self.sala(Marco(self, p, a), pose)
+        self.ocupa(p, 9)
         F = Marco(self, p, a)
         self.grupo(p, a, 3, 8)
         if self.az.random() < 0.6:
@@ -668,6 +785,232 @@ class Lujo(Fina, Polo):
             suyos = s["nombre"].split(" · ") if s["nombre"] else []
             s["nombre"] = " · ".join([*suyos, *([] if nombre in suyos else [nombre])])
 
+    # ── What the other five have on their terraces (their sheets: CP modules, FOR/COM/GUA/ART/JAR, fichas 00–20, archive, workshop…) ──
+    def silla(self, F, c=0xE8C48C):
+        F.caja(0, 0, 0, 2.2, 2.2, 2.2, c, 0.7)
+        F.caja(0, 2.2, -1.0, 2.2, 2.6, 0.3, c, 0.7)
+
+    def mesa_redonda(self, F, n=4, comida=True):
+        """A round table, its chairs, who sits at it, and what is on it."""
+        self.torno(F.o[0], F.o[2], [(0.6, F.o[1]), (0.5, F.o[1] + 3.6), (4.2, F.o[1] + 3.7), (4.2, F.o[1] + 4.0), (0.01, F.o[1] + 4.0)], 0xF4EEE0, 10, 0.6)
+        for i in range(n):
+            g = F.en(0, 0, 0, i * 360 / n + 20)
+            S = g.en(0, 0, -6.2)
+            self.silla(S)
+            if self.az.random() < 0.7:
+                self.persona(S.p(0, 2.3 - 0.3 * H, 0.2), S.a, "sienta")
+            if comida:
+                self.torno(g.p(0, 0, -2.6)[0], g.p(0, 0, -2.6)[2], [(0.01, F.o[1] + 4.05, 0xFFFFFF), (0.9, F.o[1] + 4.1, 0xE8ECF2), (1.0, F.o[1] + 4.25, 0xE8ECF2)], 0xFFFFFF, 7, 0.3)
+                F.M.bola(g.p(0, 4.4, -2.6), 0.45, [0xE8506A, 0x7DBE22, 0xF2A03A, 0xF6D23A][i % 4], None, 5, 3, 0.4)
+        F.M.bola(F.p(0, 4.7, 0), (0.5, 0.9, 0.5), 0x8FD0F0, 0xE8F8FF, 6, 4, 0.3)
+
+    def sofa(self, F):
+        """A corner to sit: a sofa, an armchair, a low table with a lamp."""
+        F.caja(0, 0, 0, 10, 2.0, 4, 0x2A8AB8, 0.7)
+        F.caja(0, 2.0, -1.6, 10, 2.6, 0.9, 0x1D6A94, 0.7)
+        for x in (-4.6, 4.6):
+            F.caja(x, 2.0, 0, 0.8, 1.2, 4, 0x1D6A94, 0.7)
+        for x in (-2.4, 2.4):
+            F.caja(x, 2.0, 0.4, 3.2, 0.5, 2.6, [0xF2762E, 0xF4F6FA][x > 0], 0.6)
+        F.caja(0, 0, 6, 5, 1.8, 3, 0xE8C48C, 0.6)
+        F.M.bola(F.p(1.4, 2.5, 6), 0.7, 0xFFE9A8, 0xFFFFFF, 6, 4, 0.0)
+        self.persona(F.p(-2.6, 2.6 - 0.3 * H, 0.5), F.a, "sienta")
+        if self.az.random() < 0.6:
+            self.persona(F.p(2.4, 2.6 - 0.3 * H, 0.5), F.a, "sienta")
+
+    def hamaca(self, F):
+        for x in (-7, 7):
+            F.tubo([(x, 0, 0), (x * 0.86, 8.6, 0)], 0.3, 0x8A6A3A, 4)
+            F.tubo([(x, 0, -2), (x, 0, 2)], 0.3, 0x8A6A3A, 4)
+        self.malla([[F.p(x, 8.2 - 3.2 * math.cos(x / 6 * math.pi / 2) + abs(z) * 0.5, z) for z in (-1.8, 0, 1.8)] for x in np.linspace(-6, 6, 7)], 0xF2762E, 0.6, False)
+        self.persona(F.p(0, 5.3 - 0.1 * H, 0), F.a + 90, "tumbada")
+
+    def mesa_lab(self, F):
+        """A bench of the laboratory: its instruments, its flasks, its screen, and who works at it."""
+        F.caja(0, 0, 0, 12, 4.4, 3.6, 0xE8ECF4, 0.6)
+        F.caja(0, 4.4, 0, 12.6, 0.3, 4, 0x3A4252, 0.5)
+        F.caja(-3.6, 4.7, -0.4, 1.2, 0.5, 1.6, NEGRO, 0.6)  # the microscope
+        F.tubo([(-3.6, 5.2, -0.9), (-3.6, 7.4, -0.9), (-3.6, 7.8, -0.1)], 0.3, 0xD8DCE2, 5)
+        F.tubo([(-3.6, 7.6, -0.2), (-3.6, 6.2, 0.2)], [0.5, 0.3], NEGRO, 5)
+        for i, (x, c) in enumerate(((0.4, 0x4FD0F0), (1.6, 0x7DE08A), (2.8, 0xF2A03A))):
+            F.M.vidrio.bola(F.p(x, 5.5, 0.6), (0.6, 0.8, 0.6), 0xA8E0FF, 0xF0FAFF, 6, 4, 0.0)
+            F.M.bola(F.p(x, 5.2, 0.6), (0.5, 0.45, 0.5), c, None, 5, 3, 0.0)
+        F.caja(4.6, 4.7, -1.2, 3.2, 2.6, 0.3, NEGRO, 0.5)
+        F.cara([(3.2, 5.0, -1.0), (6.0, 5.0, -1.0), (6.0, 7.0, -1.0), (3.2, 7.0, -1.0)], 0x7FE8FF)
+        self.persona(F.p(self.az.uniform(-3, 3), 0, 3.6), F.a + 180, str(self.az.choice(["pie", "senala"])), ropa=0xF4F6FA)
+
+    def estacion_meteo(self, F):
+        """A mast with its vane, its cups and its box of instruments, and its little dish."""
+        F.tubo([(0, 0, 0), (0, 16, 0)], 0.35, 0xD8DCE2, 5)
+        for x, z in ((2.4, 0), (-1.2, 2.1), (-1.2, -2.1)):
+            F.tubo([(0, 15.4, 0), (x, 15.4, z)], 0.12, 0xD8DCE2, 3)
+            F.M.bola(F.p(x, 15.4, z), 0.55, NEGRO, None, 5, 3)
+        F.cara([(0, 13.2, 0), (3.4, 13.8, 0), (3.4, 12.6, 0)], 0xF2762E, 0.3)
+        F.caja(0, 5, 0.6, 2.6, 3.2, 1.6, 0xF4F6FA, 0.6)
+        for x in (-3, 3):
+            F.tubo([(x, 0, 2.4), (0, 4, 0)], 0.15, 0x8C96A6, 3)
+        self.torno(F.p(5, 0, 0)[0], F.p(5, 0, 0)[2], [(0.01, F.o[1] + 5.0, 0xD8DCE2), (2.4, F.o[1] + 6.2, 0xF4F6FA), (2.5, F.o[1] + 6.4, 0xF4F6FA)], 0xF4F6FA, 10, 0.5)
+        F.tubo([(5, 0, 0), (5, 5.0, 0)], 0.3, 0x8C96A6, 4)
+
+    def telescopio(self, F):
+        for i in range(3):
+            g = F.en(0, 0, 0, i * 120)
+            g.tubo([(0, 0, 2.6), (0, 6.2, 0)], 0.2, 0x3A4252, 4)
+        F.tubo([(0, 6.0, -2.4), (0, 8.2, 3.2)], [0.9, 1.1], 0xE6B13A, 8)
+        F.tubo([(0, 6.3, -2.6), (0, 6.0, -3.4)], 0.35, NEGRO, 5)
+        self.persona(F.p(0, 0, -5.2), F.a, "senala")
+
+    def estanteria(self, F, ancho=12.0, alto=11.0):
+        """Shelves full: the archive's volumes, boxes and rolls."""
+        for x in (-ancho / 2, ancho / 2):
+            F.caja(x, 0, 0, 0.5, alto, 2.6, 0xC8A070, 0.7)
+        for y in np.arange(0.4, alto + 0.1, (alto - 0.4) / 4):
+            F.caja(0, y, 0, ancho, 0.3, 2.6, 0xC8A070, 0.7)
+        for j in range(4):
+            y = 0.7 + j * (alto - 0.4) / 4
+            x = -ancho / 2 + 0.6
+            while x < ancho / 2 - 1.2:
+                w = self.az.uniform(0.5, 1.1)
+                F.caja(x + w / 2, y, 0, w, self.az.uniform(1.5, 2.2), 2.0, int(self.az.choice([0x1D3F7A, 0xC83428, 0x2FB86A, 0xE8C230, 0x8E5AD0, 0xF4EEE0, 0x13A6C8])), 0.6)
+                x += w + 0.08
+        self.persona(F.p(self.az.uniform(-3, 3), 0, 3.4), F.a + 180, "senala")
+
+    def caballete(self, F):
+        """An easel with its canvas, who paints it, a stool and the pots of colour."""
+        for x in (-1.6, 1.6):
+            F.tubo([(x, 0, 0.6), (0, 9, -0.6)], 0.2, 0x8A6A3A, 4)
+        F.tubo([(0, 0, -2.6), (0, 9, -0.6)], 0.2, 0x8A6A3A, 4)
+        t = [0x3A9AE0, 0xF6D23A, 0xE8506A, 0x7DBE22]
+        F.cara([(-2.6, 3.4, 0.5), (2.6, 3.4, 0.5), (2.6, 8.0, -0.3), (-2.6, 8.0, -0.3)], 0xF4EEE0, 0.3)
+        for i in range(4):
+            x, y = self.az.uniform(-1.8, 1.8), self.az.uniform(4.2, 7.2)
+            F.cara([(x - 0.7, y - 0.5, 0.36 - (y - 3.4) * 0.174), (x + 0.7, y - 0.4, 0.36 - (y - 3.4) * 0.174), (x + 0.5, y + 0.6, 0.2 - (y - 3.4) * 0.174), (x - 0.5, y + 0.5, 0.2 - (y - 3.4) * 0.174)], t[i], 0.0)
+        self.persona(F.p(0.6, 0, 4.4), F.a + 180, "senala")
+        for i in range(3):
+            F.M.bola(F.p(3.4 + i * 1.1, 0.5, 2), 0.5, t[i], None, 5, 3, 0.4)
+
+    def juegos(self, F):
+        """The nursery's games: a slide, a sand box, balls, and children (1,1 m) with who looks after them."""
+        F.caja(-4, 0, 0, 3, 5.4, 3, 0xF6D23A, 0.6)
+        self.malla([[F.p(-2.5, 5.4, z), F.p(1.5, 2.6, z), F.p(4.6, 0.3, z)] for z in (-1.2, 1.2)], 0xE8506A, 0.5, False)
+        for z in (-1.3, 1.3):
+            F.tubo([(-2.5, 6.4, z), (4.6, 1.2, z)], 0.15, 0x3A9AE0, 3)
+        for i in range(4):
+            F.tubo([(-5.6, i * 1.3 + 0.6, -1.2), (-5.6, i * 1.3 + 0.6, 1.2)], 0.12, 0x3A9AE0, 3)
+        F.caja(5, 0, -6, 7, 0.8, 6, 0xC8A070, 0.6)
+        F.caja(5, 0.8, -6, 6.2, 0.1, 5.2, 0xF2E0A8, 0.4)
+        for i in range(4):
+            F.M.bola(F.p(-3 + i * 1.6, 0.7, 5 + (i % 2)), 0.7, [0xE8506A, 0x3A9AE0, 0x7DBE22, 0xF6D23A][i], None, 6, 4, 0.5)
+        for x, z, pose in ((5, -6, "loto"), (-2.5, 5.9, "pie"), (1, 5, "corre"), (6, 1, "anda")):
+            self.persona(F.p(x, 5.5 if pose == "pie" else 0.9 if pose == "loto" else 0, z), F.a + self.az.uniform(-90, 90), pose, 0.62 * H)
+        self.persona(F.p(-8, 0, -4), F.a + 60, "pie")
+
+    def hidroponia(self, F):
+        """A rack of trays under its lamps: three shelves of leaves at three ages, its pipe and its tank."""
+        for x in (-6, 6):
+            for z in (-1.6, 1.6):
+                F.caja(x, 0, z, 0.4, 12.4, 0.4, 0xD8DCE2, 0.7)
+        for j, y in enumerate((1.6, 5.2, 8.8)):
+            F.caja(0, y, 0, 12.4, 0.7, 3.6, 0xF4F6FA, 0.6)
+            F.cara([(-6, y + 2.9, -1.2), (6, y + 2.9, -1.2), (6, y + 2.9, 1.2), (-6, y + 2.9, 1.2)], 0xF0A0FF if j % 2 else 0xFFF0C0, 0.0)
+            for i in range(6):
+                self._mudo += 1
+                self.mata(F.p(-5 + i * 2, y + 0.7, self.az.uniform(-0.5, 0.5)), 0.9 + 0.35 * j, [0x7DBE22, 0x5AA01C, 0xA6D22E, 0xC83C6A][: 3 + (j == 2)], 3)
+                self._mudo -= 1
+        F.tubo([(-6.6, 0.4, 0), (-6.6, 11, 0), (6.6, 11, 0)], 0.25, 0x3A9AE0, 4)
+        F.caja(-8.6, 0, 0, 2.6, 3.6, 2.6, 0x3A9AE0, 0.6)
+        if self.az.random() < 0.7:
+            self.persona(F.p(self.az.uniform(-4, 4), 0, 3.8), F.a + 180, "senala", ropa=0x2FB86A)
+
+    def torre_cultivo(self, F):
+        """Three towers of leaves that grow in the air, and their crates of harvest."""
+        for x in (-4, 0, 4):
+            F.tubo([(x, 0, 0), (x, 11, 0)], 0.7, 0xF4F6FA, 6)
+            for j in range(6):
+                for k in range(3):
+                    t = k * 2.09 + j * 0.9
+                    self.hoja(F.p(x, 1.6 + j * 1.6, 0), V(math.sin(t), 0.45, math.cos(t)), 2.0, 1.3, 0x4E8F1C, 0x9ED23A, 0.3)
+            F.M.bola(F.p(x, 11.4, 0), 0.8, 0x3A9AE0, 0xBFEFFF, 6, 4, 0.3)
+        self.cajones(F.en(0, 0, 4.6))
+
+    def cajones(self, F):
+        """Crates of harvest: tomatoes, greens, roots; one being carried."""
+        for i, (x, y, c) in enumerate(((-3.2, 0, 0xE8506A), (0, 0, 0x7DBE22), (3.2, 0, 0xF2A03A), (-1.6, 2.0, 0xF6D23A))):
+            F.caja(x, y, 0, 3, 2.0, 2.2, 0xC8A070, 0.7)
+            for k in range(5):
+                F.M.bola(F.p(x - 1 + k * 0.5, y + 2.1, (k % 2) * 0.7 - 0.35), 0.45, c, None, 5, 3, 0.4)
+        self.persona(F.p(6.4, 0, 0.6), F.a - 90, "muerto", ropa=0x2FB86A)
+        F.caja(5.2, 0.27 * H, 0.6, 2.6, 1.6, 2.0, 0xC8A070, 0.7)
+
+    def mesa_holo(self, F):
+        """The table of coordination: its ring of light, the sanctuary's map floating over it, and who stands round it."""
+        self.torno(F.o[0], F.o[2], [(3.6, F.o[1]), (3.0, F.o[1] + 3.6), (5.6, F.o[1] + 4.2), (5.6, F.o[1] + 4.6), (0.01, F.o[1] + 4.6)], 0x3A4252, 12, 0.6)
+        self.torno(F.o[0], F.o[2], [(4.4, F.o[1] + 4.66, 0x7FE8FF), (5.2, F.o[1] + 4.66, 0x7FE8FF)], 0x7FE8FF, 16, 0.0)
+        F.M.vidrio.bola(F.p(0, 8.0, 0), 2.6, 0x7FE8FF, 0xE8FFFF, 10, 6, 0.0)
+        for i in range(5):  # the six buildings and the colossal, as points of light
+            t = i * 1.26
+            F.M.bola(F.p(math.sin(t) * 1.5, 7.2 + (i % 3) * 0.6, math.cos(t) * 1.5), 0.3, [0xFFC247, 0x7DE08A, 0xF2762E, 0xE0468C, 0xFFFFFF][i], None, 4, 3, 0.0)
+        for i in range(4):
+            g = F.en(0, 0, 0, i * 90 + 30)
+            self.persona(g.p(0, 0, -8.4), g.a, str(self.az.choice(["pie", "senala"])))
+
+    def banco_taller(self, F):
+        """The workshop's bench: its vice, its tools on the wall, a lamp, what is being mended, and who mends it."""
+        F.caja(0, 0, 0, 13, 4.2, 4, 0x8A6A3A, 0.7)
+        F.caja(0, 4.2, 0, 13.6, 0.4, 4.4, 0xC8A070, 0.5)
+        F.caja(0, 4.6, -2.0, 13, 6, 0.3, 0x3A4252, 0.6)
+        for i in range(7):
+            x = -5.4 + i * 1.8
+            F.tubo([(x, 9.6, -1.8), (x, 9.6 - 2.2 - (i % 3) * 0.7, -1.8)], 0.16, [0xD8DCE2, 0xF2762E, 0xE8C230][i % 3], 4)
+            F.caja(x, 9.5, -1.8, 0.9, 0.6, 0.3, 0xD8DCE2, 0.5)
+        F.caja(-4.6, 4.6, 1.2, 1.6, 1.2, 1.4, 0x2A6FD0, 0.6)
+        F.M.bola(F.p(2, 5.6, 0.4), (1.6, 1.0, 1.2), 0xD8DCE2, 0xF4F6FA, 7, 4, 0.5)
+        F.tubo([(5.6, 4.6, -1.2), (5.6, 8, -1.2), (4.2, 8.6, 0)], 0.15, NEGRO, 4)
+        F.M.bola(F.p(4.2, 8.4, 0), 0.6, 0xFFE9A8, 0xFFFFFF, 5, 3, 0.0)
+        self.persona(F.p(1, 0, 3.8), F.a + 180, "senala", ropa=0xF2762E)
+
+    CATALOGO = {
+        "ciencias": ("mesa_lab", "estacion_meteo", "mesa_lab", "telescopio", "estanteria", "mesa_redonda", "maceta"),
+        "cultivo": ("hidroponia", "torre_cultivo", "cajones", "hidroponia", "banco", "maceta"),
+        "convivencia": ("mesa_redonda", "caballete", "juegos", "sofa", "mesa_redonda", "banco", "hamaca"),
+        "maestro": ("mesa_holo", "estanteria", "banco_taller", "mesa_redonda", "sofa", "banco"),
+        "residencias": ("sofa", "tumbona", "mesa_redonda", "hamaca", "maceta", "sofa", "banco"),
+    }
+
+    def amuebla(self, que, por_terraza=5, radio=9.0):
+        """Puts on each terrace, where the plate leaves room, what the building's sheets list, in turns."""
+        n = 0
+        for a, y, reach, w, r0, punta in self.terrazas:
+            d, l = dirs(a)
+            e = w * punta
+            libres = []
+            for r in np.arange(max(r0, 50) + radio, reach - radio * 0.6, radio * 1.45):
+                for q in np.arange(-w + radio, w - radio + 0.1, radio * 1.45):
+                    # inside the round end, too
+                    if r > reach - e and ((r - (reach - e)) / max(1e-6, e - radio * 0.6)) ** 2 + (q / max(1e-6, w - radio * 0.6)) ** 2 > 1:
+                        continue
+                    p = d * r + l * q + UP * y
+                    if any(abs(oy - y) < 44 and oy > y - 6 and math.hypot(ox - p[0], oz - p[2]) < orr + radio * 0.85 for ox, oy, oz, orr in self.ocupado):
+                        continue
+                    libres.append((abs(q), r, p))
+            # along the edges first (the middle is the way through), far from each other
+            puestos = []
+            for _, r, p in sorted(libres, key=lambda t: (-t[0], t[1])):
+                if len(puestos) >= por_terraza:
+                    break
+                if all(np.linalg.norm(p - o) > radio * 2.1 for o in puestos):
+                    puestos.append(p)
+            for p in puestos:
+                cosa = self.CATALOGO[que][n % len(self.CATALOGO[que])]
+                n += 1
+                # facing the way through
+                giro = a + (90 if (p - d * (p @ d)) @ l > 0 else -90) + 180
+                self._mudo += 1
+                getattr(self, cosa)(Marco(self, p, giro))
+                self._mudo -= 1
+                self.ocupado.append((float(p[0]), float(p[1]), float(p[2]), radio))
+        return n
+
     def acaba(self):
         if self.extra:
             self.extra(self)
@@ -782,9 +1125,11 @@ def extra_entrenamiento(M):
         M.persona(F.p(0, 0, 0.6), a, "pie", ropa=0x13A6C8)
 
 
-def extra_de(r, casco, y, muelles=(62, 242), ovalo=1.0):
-    """What every floating tower adds: its deck to walk, with bollards and lamps, and its two ways aboard."""
+def extra_de(que, r, casco, y, muelles=(62, 242), ovalo=1.0):
+    """What every floating tower adds: on its terraces, what its sheets list; its deck to walk, with bollards and lamps, and its two ways aboard."""
     def extra(M):
+        n = M.amuebla(que)
+        print(f"  {que}: {len(M.terrazas)} terrazas, {n} conjuntos", flush=True)
         cubierta(M, r * min(1.0, ovalo), y, 10)
         for a in muelles:
             muelle(M, a, r * min(1.0, ovalo), casco, y)
@@ -794,11 +1139,11 @@ def extra_de(r, casco, y, muelles=(62, 242), ovalo=1.0):
 #: Each building: rts_polo's function for its plate, what it adds, the plate's giants that are rooms to furnish, and whether its trunk is a cylinder of glass.
 EXTRAS = {
     "polar-entrenamiento": (rts_polo.entrenamiento, extra_entrenamiento, 27, True),
-    "polar-ciencias": (rts_polo.ciencias, extra_de(106, 129, 26, (90, 270), 0.94), None, False),
-    "polar-cultivo": (rts_polo.cultivo, extra_de(105, 121, 33), None, False),
-    "polar-convivencia": (rts_polo.convivencia, extra_de(107, 123, 33), None, False),
-    "polar-maestro": (rts_polo.maestro, extra_de(110, 125, 30), None, False),
-    "polar-residencias": (rts_polo.residencias, extra_de(108, 123, 31), None, False),
+    "polar-ciencias": (rts_polo.ciencias, extra_de("ciencias", 106, 129, 26, (90, 270), 0.94), None, False),
+    "polar-cultivo": (rts_polo.cultivo, extra_de("cultivo", 105, 121, 33), None, False),
+    "polar-convivencia": (rts_polo.convivencia, extra_de("convivencia", 107, 123, 33), None, False),
+    "polar-maestro": (rts_polo.maestro, extra_de("maestro", 110, 125, 30), None, False),
+    "polar-residencias": (rts_polo.residencias, extra_de("residencias", 108, 123, 31), None, False),
 }
 
 
@@ -813,11 +1158,23 @@ def construye(k):
     Suyo.extra = staticmethod(extra) if extra else None
     Suyo.sala_alto = sala
     Suyo.aros = aros
+    Suyo.que = k.split("-", 1)[1]
+    Suyo._dentro = 0
     rts_polo.Polo = Suyo
+    terraza = rts_polo.terraza
+
+    def con_nota(M, a, y, reach, w, grueso=7, baja=46, dentro=26, cama=True, *mas, **k):
+        """rts_polo's terrace, and a note of where it is, to furnish it afterwards."""
+        P = terraza(M, a, y, reach, w, grueso, baja, dentro, cama, *mas, **k)
+        alto = k.get("alto", mas[4] if len(mas) > 4 else 9)
+        M.terrazas.append((a, y + (alto if cama else 0), reach, w, k.get("r0", mas[2] if len(mas) > 2 else 20), k.get("punta", mas[5] if len(mas) > 5 else 1.0)))
+        return P
+
+    rts_polo.terraza = con_nota
     try:
         return hace()
     finally:
-        rts_polo.Polo = viejo
+        rts_polo.Polo, rts_polo.terraza = viejo, terraza
 
 
 def medidas(M):

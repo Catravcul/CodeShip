@@ -62,17 +62,25 @@ se ve al caminar:
   mancuernas, pesas rusas), cardio (cintas, remos, bicicletas), calistenia (estructura, anillas, cuerda, espalderas), yoga
   (esterillas, espejo), dojo (tatami, sacos), ring, vestuarios (taquillas, duchas) y recuperación (bañeras frías,
   tumbonas, camilla); el anillo con bancos, plantas y mostradores;
+- en los otros cinco, **lo que listan sus fichas, en dos sitios**: dentro de cada invernadero, en lugar de su masa verde,
+  una sala con su pasillo, dos filas de jardineras (un árbol o una mata con su fruto en cada una), sus puertas y, a lo
+  largo del pasillo, los muebles del edificio; y en cada terraza, donde la lámina deja sitio (`amuebla`, que anota lo
+  que ya ocupa cada pieza de la lámina). Ciencias: mesas de laboratorio con microscopio, matraces y pantalla, estación
+  meteorológica, telescopio, estanterías, mesa de mapa. Cultivo: bandejas de hidroponía bajo sus lámparas, torres de
+  cultivo, cajones de cosecha. Convivencia: mesas redondas servidas, caballetes, juegos de la guardería, sofás, hamacas.
+  Maestro: mesa de coordinación con el santuario en luz, archivo, banco de taller. Residencia: rincones de sofá,
+  tumbonas, mesas, hamacas. Los invernaderos con cuarto encendido (los de la lámina) se quedan como son;
 - en todos, la cubierta con sus bolardos y farolas y **dos muelles** (pontón, escalera por fuera del casco y pasarela),
   que es por donde se sube a bordo, con una barca amarrada.
 
 | Modelo | Triángulos | Peso (.glb.gz) |
 |---|---|---|
 | `polar-entrenamiento` | 308 000 | 3,1 MB |
-| `polar-ciencias` | 51 000 | 0,6 MB |
-| `polar-cultivo` | 60 000 | 0,7 MB |
-| `polar-convivencia` | 108 000 | 1,2 MB |
-| `polar-maestro` | 107 000 | 1,2 MB |
-| `polar-residencias` | 107 000 | 1,3 MB |
+| `polar-ciencias` | 73 000 | 0,8 MB |
+| `polar-cultivo` | 91 000 | 1,0 MB |
+| `polar-convivencia` | 123 000 | 1,3 MB |
+| `polar-maestro` | 124 000 | 1,4 MB |
+| `polar-residencias` | 114 000 | 1,3 MB |
 
 (Los de guerra pesan entre 21 000 y 32 000 triángulos.) Se descargan uno tras otro al entrar, el más cercano primero.
 
@@ -112,9 +120,10 @@ con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
 
 ## Lo que falta (tandas siguientes)
 
-- **Más vueltas del bucle** en cada edificio: los otros cinco aún no tienen sus salas amuebladas por ficha (Ciencias tiene
-  más de sesenta módulos CP; Convivencia, FOR/COM/GUA/ART/JAR; Cultivo, sus fichas 00–20; el Maestro, archivo, taller y
-  coordinación; la Residencia). Los puntales del Centro de Entrenamiento, más finos que en la lámina.
+- **Más vueltas del bucle** en cada edificio: los otros cinco ya tienen muebles de sus fichas, pero un catálogo corto
+  por edificio y no módulo a módulo (Ciencias tiene más de sesenta módulos CP; Convivencia, FOR/COM/GUA/ART/JAR; Cultivo,
+  sus fichas 00–20); los árboles de los invernaderos son menos frondosos que el verde de la lámina; los invernaderos con
+  cuarto encendido no tienen el cuarto amueblado. Los puntales del Centro de Entrenamiento, más finos que en la lámina.
 - **El Comandante Solar colosal del estudio v02** a todo detalle (campana medusoide, núcleo negro velado, bosque de
   tentáculos con hojas negras, flores, raíces con fresas). Hoy es el del polo del dragón; la versión ligera de guerra ya
   es la v02 (`tools/blender/rts_polo_solar.py`).

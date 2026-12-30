@@ -429,6 +429,9 @@ export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGent
   return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().translate(0, -min.y, -(min.z + max.z) / 2).scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
 }
 
+/** An abomination in each pose (tools/blender/abominaciones.py), one unit from its feet to the top of what grows on it: its height is its scale. */
+export const abominacionCampo = (id: string): Promise<EnPoses<PoseGente>> => enPoses(id, 1, POSES_GENTE);
+
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */
 async function enPoses<K extends string>(archivo: string, alto: number, poses: readonly K[]): Promise<EnPoses<K>> {

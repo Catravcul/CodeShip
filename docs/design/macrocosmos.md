@@ -726,6 +726,30 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 - **Los modelos**: `tools/blender/quimeras.py`, de 11 000 a 15 000 triángulos y de 210 a 280 KB, con las cuatro poses de la gente
   (quieto, dos pasos y golpe). Miden 5 m y se dibujan a 13, con la medida de todos los animales (§5.2b). Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
 
+### 7.8b Las abominaciones (Berón 2026-12-30)
+
+> «el último grupo que sería de alta dificultad tendría a una abominación, las abominaciones son mezclas de la flora y fauna
+> del lugar con forma humanoide, son de nivel 5».
+
+- **Una por santuario en guerra** (`data/abominaciones.ts`, id `abominacion-<escenario>`; su aspecto, *propuesta nuestra*: no hay
+  láminas). Los animales de la mezcla salen de sus hábitats y las plantas, de la flora de su escena.
+- **Que no se confundan**: la quimera va a cuatro patas (o nada) y mezcla solo animales; el Wendigo lleva cráneo, astas y cola. La
+  abominación va erguida, con cara de animal vivo o sin cara, y le crece encima una planta que se reconoce desde la cámara alta.
+
+  | Santuario | Fauna | Flora |
+  | --- | --- | --- |
+  | La Sabana | cabeza de hipopótamo, brazos de jirafa, colmillos de facóquero | una acacia entera en la espalda, piernas de baobab |
+  | El Polo | morsa, brazos de oso polar, patas de reno | manto de musgo, saxífraga púrpura, corona de amapolas de Svalbard |
+  | El reino | cabeza y garras de buitre, pecho de leopardo de las nieves, patas de íbice | ramas de pino azul por alas, espino amarillo, líquenes |
+  | El fondo de la fosa | carne de holoturia, coraza de anfípodo gigante, ofiuras por manos | lirio de mar por cabeza, xenofióforos, plumas de mar |
+  | El subterráneo (`oasis`) | proteo sin ojos, coraza de escarabajo, placas de anfípodo | sombrero de hongo gigante, cristales, setas de luz |
+
+  En la fosa no crecen plantas: hacen de flora los animales fijos y los xenofióforos, como en su escena. Los hongos gigantes y los
+  cristales del oasis son ficción, de las láminas de Berón.
+- **Los modelos**: `tools/blender/abominaciones.py` (sobre el cuerpo de `quimeras.py`), de 16 000 a 20 000 triángulos y de 345 a
+  460 KB, con las cuatro poses de la gente y los pies en y = 0. Para verlos: `node tools/guerra/ver.mjs <carpeta> abominacion-sabana`,
+  y de cerca en Catálogos, Guardianes, «Abominaciones».
+
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
 > «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra […] tendría una barrera que cruzar si le

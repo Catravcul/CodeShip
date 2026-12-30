@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { aparte, ligero, quimeraCampo, type PoseGente, materialGuerra, materialVidrio } from "../../src/adapters/three/guerra-modelos";
+import { abominacionCampo, aparte, ligero, quimeraCampo, type PoseGente, materialGuerra, materialVidrio } from "../../src/adapters/three/guerra-modelos";
 import { MINI_PROPIO, MinisGuerra } from "../../src/adapters/three/solar-guerra";
 
-/** One look at a model (`pose`: a chimera's, from the first look): the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
+/** One look at a model (`pose`: a chimera's or an abomination's, from the first look): the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
 export interface Vista { readonly giro: number; readonly grados: number; readonly w: number; readonly h: number; readonly fondo?: number; readonly pose?: PoseGente }
 
 /** Run in the page by ver.mjs: one light model with the war's light and material, fitted in each picture (orthographic). */
@@ -12,7 +12,8 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   s.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
   const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
   sol.position.set(-60, 120, 50);
-  const g = id.startsWith("quimera-") ? (await quimeraCampo(id))[vistas[0]?.pose ?? "quieto"] : await ligero(id);
+  const criatura = id.startsWith("quimera-") ? quimeraCampo : id.startsWith("abominacion-") ? abominacionCampo : undefined;
+  const g = criatura ? (await criatura(id))[vistas[0]?.pose ?? "quieto"] : await ligero(id);
   g.computeBoundingBox();
   const caja = g.boundingBox!;
   s.add(sol, new THREE.Mesh(g, materialGuerra()));
@@ -44,7 +45,7 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
     const e = (v.grados * Math.PI) / 180;
     const a = (v.giro * Math.PI) / 180;
     const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 4000);
-    c.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(id.startsWith("quimera-") ? 100 : 1500).add(centro);
+    c.position.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)).multiplyScalar(criatura ? 100 : 1500).add(centro);
     if (v.grados > 88) c.up.set(-Math.sin(a), 0, -Math.cos(a));
     c.lookAt(centro);
     c.updateMatrixWorld();

@@ -21,6 +21,7 @@ import { poderDe } from "@modules/poderes/data/poderes";
 import { COLOSAL, PLENA, cambiaTalla, energiaVisible } from "@modules/poderes/domain/talla";
 import { NOMBRE_ELEMENTO } from "@modules/poderes/domain/poder";
 import { nombreEscenario } from "@modules/levels/data/escenarios";
+import { ABOMINACIONES, type Abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
@@ -38,7 +39,7 @@ import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-saba
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
-import { TALLA_UNIDAD, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
+import { TALLA_UNIDAD, abominacionCampo, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import type { PoderVista } from "./adapters/three/poder-guardian";
@@ -57,12 +58,13 @@ import { KrakenS2 } from "./s2-kraken";
  * insignias from their list and the Wendigos from the final bosses (guardianes-catalogo.test.ts checks that no one is
  * missing). Shown by src/guardianes-galeria.ts (`?guardianes`), each with the body it has in the game.
  */
-export type Parte = "guardianes" | "insignias" | "wendigos" | "quimeras";
+export type Parte = "guardianes" | "insignias" | "wendigos" | "quimeras" | "abominaciones";
 export const PARTES: readonly { readonly id: Parte; readonly nombre: string }[] = [
   { id: "guardianes", nombre: "Guardianes" },
   { id: "insignias", nombre: "Insignias" },
   { id: "wendigos", nombre: "Wendigos" },
   { id: "quimeras", nombre: "Quimeras" },
+  { id: "abominaciones", nombre: "Abominaciones" },
 ];
 
 /** What the stage shows: a body at the catalogue's size, standing on y = 0 or (`vuela`) with its middle there. */
@@ -572,7 +574,51 @@ function wendigo(j: JefeFinal): EntradaCatalogo {
   };
 }
 
-// ── The chimeras ──
+// ── The chimeras and the abominations ──
+const caja = (g: THREE.BufferGeometry): THREE.Box3 => {
+  if (!g.boundingBox) g.computeBoundingBox();
+  return g.boundingBox!;
+};
+/** A creature of the field with a mesh for each pose (tools/blender/quimeras.py, abominaciones.py): still, walking or striking. */
+function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>>, talla: { readonly radio: number; readonly centro: number; readonly mide: (quieto: THREE.BufferGeometry) => number }): Sujeto {
+  const root = new THREE.Group();
+  const mallas = new Map<PoseGente, THREE.Mesh>();
+  const mat = materialGuerra();
+  void poses.then((g) => {
+    // (All of them to the catalogue's size, whatever the war draws them at.)
+    root.scale.setScalar(TALLA / talla.mide(g.quieto));
+    for (const p of Object.keys(g) as PoseGente[]) {
+      const m = new THREE.Mesh(g[p], mat);
+      m.castShadow = true;
+      m.visible = p === "quieto";
+      mallas.set(p, m);
+      root.add(m);
+    }
+  }, (err: unknown) => console.warn("catálogo:", id, err));
+  let accion = "quieta";
+  let t = 0;
+  return {
+    root,
+    radio: talla.radio,
+    centro: talla.centro,
+    archivos: [urlLigero(id)],
+    get esperando() {
+      return !mallas.size;
+    },
+    acciones: [{ id: "quieta", nombre: "Quieta" }, { id: "anda", nombre: "Andar" }, { id: "golpea", nombre: "Golpear" }],
+    hace(a) {
+      accion = a;
+      t = 0;
+    },
+    frame(dt) {
+      t += dt;
+      const pose: PoseGente = accion === "anda" ? (Math.sin(t * 6) > 0 ? "paso1" : "paso2") : accion === "golpea" && t % 1.5 < 0.6 ? "hechizo" : "quieto";
+      for (const [p, m] of mallas) m.visible = p === pose;
+    },
+    dispose: () => mat.dispose(),
+  };
+}
+
 /** Each as the war draws it, in its poses. */
 function quimera(q: Quimera): EntradaCatalogo {
   return {
@@ -595,43 +641,28 @@ function quimera(q: Quimera): EntradaCatalogo {
       },
     ],
     mini: { imagen: q.id },
-    crea() {
-      const root = new THREE.Group();
-      root.scale.setScalar(TALLA);
-      const mallas = new Map<PoseGente, THREE.Mesh>();
-      const mat = materialGuerra();
-      void quimeraCampo(q.id).then((g) => {
-        for (const p of Object.keys(g) as PoseGente[]) {
-          const m = new THREE.Mesh(g[p], mat);
-          m.castShadow = true;
-          m.visible = p === "quieto";
-          mallas.set(p, m);
-          root.add(m);
-        }
-      }, (err: unknown) => console.warn("quimera:", q.id, err));
-      let accion = "quieta";
-      let t = 0;
-      return {
-        root,
-        radio: TALLA * 0.55,
-        centro: TALLA * 0.27,
-        archivos: [urlLigero(q.id)],
-        get esperando() {
-          return !mallas.size;
-        },
-        acciones: [{ id: "quieta", nombre: "Quieta" }, { id: "anda", nombre: "Andar" }, { id: "golpea", nombre: "Golpear" }],
-        hace(a) {
-          accion = a;
-          t = 0;
-        },
-        frame(dt) {
-          t += dt;
-          const pose: PoseGente = accion === "anda" ? (Math.sin(t * 6) > 0 ? "paso1" : "paso2") : accion === "golpea" && t % 1.5 < 0.6 ? "hechizo" : "quieto";
-          for (const [p, m] of mallas) m.visible = p === pose;
-        },
-        dispose: () => mat.dispose(),
-      };
-    },
+    crea: () => enPoses(q.id, quimeraCampo(q.id), { radio: TALLA * 0.55, centro: TALLA * 0.27, mide: (g) => caja(g).max.z - caja(g).min.z }),
+  };
+}
+
+/** An abomination, as the war draws it. */
+function abominacion(a: Abominacion): EntradaCatalogo {
+  return {
+    id: a.id,
+    parte: "abominaciones",
+    nombre: a.nombre,
+    clase: "Abominación",
+    escenario: a.escenario,
+    modos: [
+      {
+        id: "campo",
+        nombre: "En el campo",
+        que: `${a.que} Mezcla de la fauna y la flora de su tierra, con forma humanoide.`,
+        datos: [["Nivel", "5"], ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
+      },
+    ],
+    mini: { imagen: a.id },
+    crea: () => enPoses(a.id, abominacionCampo(a.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
   };
 }
 
@@ -642,4 +673,5 @@ export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   ...JEFES.map(wendigo),
   // (Those of the sanctuaries whose war map there is.)
   ...QUIMERAS.filter((q) => santuarioGuerra(q.escenario)).map(quimera),
+  ...ABOMINACIONES.filter((a) => santuarioGuerra(a.escenario)).map(abominacion),
 ];

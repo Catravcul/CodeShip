@@ -232,7 +232,8 @@ const ANCHO_HECHO = 19.2;
 /** How big a building of this sanctuary is drawn (m). A floating one counts from the ground: its cloud is part of its height. */
 export function tallaEdificio(tipo: string, santuario: string): { readonly ancho: number; readonly alto: number } {
   const m = medidaDe(edificio(tipo)!.papel);
-  return { ancho: m.anchoM, alto: m.altoM - (santuarioGuerra(santuario)?.flotaM ?? 0) };
+  const s = santuarioGuerra(santuario);
+  return { ancho: s?.anchosM?.[tipo] ?? m.anchoM, alto: m.altoM - (s?.flotaM ?? 0) };
 }
 /** The one made here, at its size. */
 export function edificioPuesto(tipo: string, santuario: string): THREE.BufferGeometry {

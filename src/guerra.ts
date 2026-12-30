@@ -135,7 +135,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);
-      hud.aviso(`Trampa ${si ? "activada" : "quitada"}: ${{ vision: "ver todo el mapa", recursos: "recursos sin límite", prisa: "todo ultrarrápido" }[cual]}`, si ? "bien" : "");
+      hud.aviso(`Trampa ${si ? "activada" : "quitada"}: ${{ vision: "ver todo el mapa", recursos: "recursos sin límite", prisa: "todo ultrarrápido", invencible: "tu gente y tus edificios, invencibles" }[cual]}`, si ? "bien" : "");
     },
     tropa() {
       mando.construir(undefined);

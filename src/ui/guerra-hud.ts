@@ -3,7 +3,7 @@ import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
+import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
@@ -292,15 +292,17 @@ export class GuerraHud {
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
     const d = edificioDe(e.tipo, dueno.tierra)!;
+    const jefes = jefesDe(dueno, e.tipo);
+    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))} (nivel 5)` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     const ayuda = mio && this.m.heroe ? htmlAyuda(p, b, this.m.heroe, e.id) : "";
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
-    if (!mio || e.obra < 1) return `${html}<p class="gu-texto">${esc(d.da)}</p>${nucleo}${ayuda}`;
+    if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
     const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
-    html += `<p class="gu-texto">${esc(d.da)}</p>${nucleo}<div data-p="marcha"></div>${ayuda}`;
+    html += `${da}${nucleo}<div data-p="marcha"></div>${ayuda}`;
     if (e.tipo === "principal" && !b.mejora) {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);

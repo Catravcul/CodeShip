@@ -80,10 +80,16 @@ class Malla:
         self.f.append(np.asarray(f, int).reshape(-1, 3) + self.n)
         self.n += len(v)
 
+    #: Whether its small Commanders go apart (`adorno`): not in the open world (polar_abierto.py), where nobody changes them.
+    MINIS_APARTE = True
+
     @contextmanager
     def adorno(self, p, alto, ancho):
         """What is made within is a small Commander that adorns the building: it goes in a mesh of its own (`mini`), and its place is kept
         (its foot, how tall and how wide), for on the map of another sanctuary that one's own stands there (macrocosmos.md §7.10)."""
+        if not self.MINIS_APARTE:
+            yield
+            return
         if self.mini is None:
             self.mini = Malla()
         m, mios = self.mini, ("v", "f", "c", "s", "n", "colgados")

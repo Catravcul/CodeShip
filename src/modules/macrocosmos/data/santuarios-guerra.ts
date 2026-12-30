@@ -409,7 +409,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       nombre: "Comandante del Agua del oasis",
       icono: "💧",
       agua: 30,
-      da: "El colosal del agua: con el del Fuego creó el oasis. Da agua, se defiende solo y de él nacen las insignias (nivel 3), los dos guardianes (nivel 4) y el Wendigo (nivel 5)",
+      da: "El colosal del agua: con el del Fuego creó el oasis. Da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
       simbiosis: { nombre: "Simbiosis con el Comandante del Agua", hace: "Entra en su manantial y coopera con el colosal" },
       // Berón 2026-12-28: «los puntos de construcción llevarán el conjunto de un mini de agua y uno de fuego». What they
       // bring, split like the Solar's and at the same prices: half BIO-001's water, the other half in energy. Ours; the test looks.
@@ -490,6 +490,9 @@ export function casaJefe(b: EnTierra, jefe: number): string | undefined {
   const casa = santuarioGuerra(b.santuario)?.jefes?.[jefe]?.casa;
   return casa && !colosalesDe(b.tierra).includes(casa) ? "comandante" : casa;
 }
+/** The final bosses of a side that are born of that building of its: what its sheet says of them. */
+export const jefesDe = (b: EnTierra, tipo: string): readonly string[] =>
+  (santuarioGuerra(b.santuario)?.jefes ?? []).filter((_, i) => (casaJefe(b, i) ?? "principal") === tipo).map((j) => j.nombre);
 /** Whether two lands have the same small commanders: then a building keeps on one those it has on the other. */
 export const mismosMinis = (a: string, b: string): boolean => comandanteDe(a).mini === comandanteDe(b).mini;
 /** A building as a sanctuary has it: the same rules for all, its commander's own name, words and water. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { edificio } from "../data/ejercito";
-import { SANTUARIOS_GUERRA, casaJefe, colosalesDe, comandanteDe, esDeAgua, mismosMinis, origenDe, rindeColosal, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, casaJefe, colosalesDe, comandanteDe, esDeAgua, jefesDe, mismosMinis, origenDe, rindeColosal, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { Partida } from "./partida";
 import { Rival } from "./rival";
 
@@ -49,6 +49,11 @@ describe("el mapa de la guerra, elegido aparte de los santuarios", () => {
     expect([0, 1].map((j) => casaJefe({ santuario: "oasis", tierra: "oasis" }, j))).toEqual(["comandante", "comandante-fuego"]);
     expect([0, 1].map((j) => casaJefe({ santuario: "oasis", tierra: "sabana" }, j))).toEqual(["comandante", "comandante"]);
     expect(casaJefe({ santuario: "sabana", tierra: "oasis" }, 0)).toBeUndefined();
+    // …and each building's sheet says so (`jefesDe`), whoever's map it is.
+    const cuantos = (santuario: string, tierra: string) => ["principal", "comandante", "comandante-fuego"].map((t) => jefesDe({ santuario, tierra }, t).length);
+    expect(cuantos("oasis", "oasis")).toEqual([0, 1, 1]);
+    expect(cuantos("oasis", "sabana")).toEqual([0, 2, 0]);
+    expect(cuantos("sabana", "oasis")).toEqual([2, 0, 0]);
   });
   it("la máquina juega en un mapa ajeno: levanta y recluta", () => {
     const p = guerra(["sabana", "reino"], "fondo", true);

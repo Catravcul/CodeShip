@@ -15,7 +15,8 @@ const retan = (p: Partida, m: Manada, n: 1 | 3 | 5, cuantos: number): readonly U
   const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number, jefe?: number) => UnidadGuerra };
   const us = Array.from({ length: cuantos }, (_, i) => nace.call(p, p.bandos[0], n, "guerrero", i, n >= 3 ? i % 2 : undefined));
   const a = m.grupo.find((x) => !x.cria)!;
-  for (const u of us) Object.assign(u, p.terreno.pisable(a.x + 6, a.z + 3));
+  // (A final boss is born at level 1 and grows: here, grown already.)
+  for (const u of us) Object.assign(u, p.terreno.pisable(a.x + 6, a.z + 3), { nivel: n, energia: nivel(n).energia });
   p.avanza(0.6);
   p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: a.id });
   return us;
@@ -88,10 +89,10 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(m.grupo.filter((a) => a.duelo && !a.duelo.descansa)).toEqual([]);
     expect(m.rivales.size === 0 || m.grupo.some((a) => a.duelo?.descansa)).toBe(true);
   });
-  it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; un jefe final, la abominación", () => {
+  it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; dos jefes finales, u ocho insignias, la abominación", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
     expect([vence("jirafa", 1, 5), vence("jirafa", 1, 14), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
-    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 5, 1)]).toEqual([false, false, true]);
+    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 8), vence("leon", 5, 2)]).toEqual([false, false, true, true]);
   }, 30000);
   it("el rival no manda a los suyos donde hay una quimera o una abominación", () => {
     const p = guerra("polo-dragon");

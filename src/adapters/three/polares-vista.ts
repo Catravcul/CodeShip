@@ -22,8 +22,11 @@ export class PolaresVista {
     this.tela.color.set(AZUL_BANDERA);
     const orden = [...sitios].sort((a, b) => Math.hypot(a.x - cerca.x, a.z - cerca.z) - Math.hypot(b.x - cerca.x, b.z - cerca.z));
     this.listos = (async () => {
-      if (colosal) {
-        const m = await modeloPolar(COLOSAL_POLAR.modelo);
+      // (If the colossal does not come, the six still do; who waits on `listos` is told at the end.)
+      let fallo: unknown;
+      const suyo = colosal ? await modeloPolar(COLOSAL_POLAR.modelo).catch((e: unknown) => void (fallo = e)) : undefined;
+      if (suyo) {
+        const m = suyo;
         const g = new THREE.Group();
         g.name = "polar:comandante";
         g.position.set(COLOSAL_POLAR.x, 0, COLOSAL_POLAR.z);
@@ -51,6 +54,7 @@ export class PolaresVista {
         }
         this.root.add(g);
       }
+      if (fallo) throw fallo;
     })();
     this.listos.catch(() => undefined);
   }

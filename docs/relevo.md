@@ -133,7 +133,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `npx vitest run src/modules/polo/data/polares.test.ts`. En vivo: el escenario «Terreno Polar» del santuario 1
   (`sessionStorage["codeship.escenario"] = {"escenario":"terreno-polar"}`), `prueba.polaresVista.listos`.
 - **Procesos:** ninguno corriendo (estaba `npx vite --port 5199 --strictPort` para el bucle).
-- **Ojo:** el suelo del paseo solo cuenta dentro de `cajas` (por eso el témpano tiene la suya, que no se da a los mini);
+- **Ojo:** quien nada solo alcanza un piso bajo con `salir` (TerrenoArboles; solo en el Terreno Polar); el témpano no es
+  hielo del estrecho (`hielo.ts` no lo conoce: debajo se bucea). El suelo del paseo solo cuenta dentro de `cajas` (por eso el témpano tiene la suya, que no se da a los mini);
   `pisoBajoElla` descarta los pisos a menos de 1 m salvo el témpano. Las medidas de `invernadero` son medias (medio largo, medio ancho). Lo que `Lujo` añade tras una pieza de la
   lámina va con `_mudo` para no anotarse como ocupado. Si cambia `rts_polo.py` (hilo de la guerra), regenerar los seis:
   heredan su silueta. `polares-pisos.ts` se genera: no se edita a mano. Las alfombras no se han volado en vivo, solo

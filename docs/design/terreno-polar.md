@@ -119,16 +119,20 @@ campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos co
 - **Medida**: la de las láminas de los edificios (0,2 m por píxel): 172 m de alto, campana de 43 m de radio, raíces hasta
   76 m. (La medusa del polo del dragón mide 141 m a la cima de la campana.)
 - **Su témpano**: el estudio lo dibuja sobre la nieve y el nodo cae en el mar: está sobre un témpano de nieve de 90 m de
-  radio, que se camina (0,44 m sobre el mar: se sube desde el agua; por el oeste toca la banquisa). En él, como en el
+  radio, que se camina (0,44 m sobre el mar; por el oeste toca la banquisa). Quien nada sube a él, y a los pontones de
+  los muelles, como al hielo del estrecho (`TerrenoArboles` con `salir`: hasta 0,8 m sobre el mar); quien bucea pasa por
+  debajo, hasta los vientres de las insignias. Las orcas nómadas, cuyo rodeo lo cruzaba, lo rodean (`rodear`, hogares.ts). En él, como en el
   estudio: dos iglús, gente a su tamaño (recogen fresas, con sus cajones y trineos), renos y farolas.
 - **En la escena** (`PolaresVista`): lo que es luz se dibuja sin sombra (no depende de la hora); el témpano y lo que hay en
   él, a la luz del día; el velo, traslúcido. Llega el primero. Los mini que rondan cada edificio siguen siendo los del
   Comandante Solar (`ComandanteSolar` con `colosal: false`), y bajo el mar siguen los vientres de las insignias.
 - **Se llega** andando por el hielo o nadando, por «Ir» del Mapa, o en alfombra: tiene su estación en el borde sur, a la
-  que se vuela desde cada cubierta.
+  que se vuela desde cada cubierta. Las alfombras lo rodean: su cuerpo es sólido por encima de 8 m (tres cajas: el bosque,
+  la campana y la corona, `CUERPO_COLOSAL_M`), así que tampoco ella lo atraviesa volando; por debajo, en la nieve, se anda
+  entre sus tallos.
 - **En qué no es igual al estudio**: la campana es más pálida y con menos capas de volantes; no se mueve (la medusa del
   polo late: es un sombreado; este es un modelo); sin halo de luz propio ni aurora en el cielo; los tallos y las raíces
-  no paran el paso.
+  no paran el paso a pie, y lo que para el vuelo son cajas, no su forma.
 
 ![El colosal: el estudio y el modelo en sus mismas vistas](../screenshots/terreno-polar-comandante.jpg)
 

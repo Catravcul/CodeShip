@@ -1,5 +1,5 @@
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
-import type { CarpetStation } from "@modules/sanctuary-one/data/alfombras";
+import type { CarpetStation, CarpetTower } from "@modules/sanctuary-one/data/alfombras";
 import type { Floor, Solid, Water } from "@modules/aerial-sanctuary/domain/walk";
 import type { ArbolesPolo } from "./arboles-polo";
 import { SOLAR } from "../domain/comandante-solar";
@@ -116,7 +116,24 @@ export interface EdificiosPolares extends ArbolesPolo {
   readonly altos: Readonly<Record<string, number>>;
   /** The decks that have a name: the Áreas of the walk. */
   readonly areas: readonly { readonly id: string; readonly label: string; readonly edificio: string }[];
+  /** What the carpets go round (alfombras.ts `carpetRoute`): the colossal, a column up to its top. */
+  readonly torres: readonly CarpetTower[];
 }
+
+/** The colossal's floe, as ice of the strait (domain/hielo.ts `ponerTempano`): its disc of snow, m. */
+export function tempanoColosal(): { readonly x: number; readonly z: number; readonly r: number; readonly bordo: number } {
+  const t = MEDIDAS_POLARES[COLOSAL_POLAR.modelo]!.pisos[0]!;
+  return { x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z, r: Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z))), bordo: t.y };
+}
+/**
+ * Its body over the floe, in boxes (half its width, from where to where, m): its wood of stalks, its bell and its crown.
+ * Nothing flies through them (her flight or a carpet); under them, on the snow, she walks among its stalks.
+ */
+export const CUERPO_COLOSAL_M = [
+  { medio: 32, y0: 8, y1: 68 },
+  { medio: 45, y0: 62, y1: 120 },
+  { medio: 34, y0: 118, y1: 174 },
+] as const;
 
 let hechos: EdificiosPolares | undefined;
 
@@ -195,12 +212,13 @@ export function edificiosPolares(): EdificiosPolares {
     cajas.push({ id: s.id, x0: Math.min(...todo.map((p) => p.x)) - 2, x1: Math.max(...todo.map((p) => p.x)) + 2, z0: Math.min(...todo.map((p) => p.z)) - 2, z1: Math.max(...todo.map((p) => p.z)) + 2 });
   }
   // The colossal's floe: its snow to walk, its clearing in the sea, and a landing of the carpets at its southern edge
-  // (reached from every deck, as a deck is; the carpets fly lower than its bell, round it).
+  // (reached from every deck, as a deck is); its body, solid over her head, which the carpets go round as a column.
   {
     const c = COLOSAL_POLAR;
     const t = MEDIDAS_POLARES[c.modelo]!.pisos[0]!;
-    const r = Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z)));
+    const r = tempanoColosal().r;
     const area = c.area;
+    CUERPO_COLOSAL_M.forEach((q) => solids.push({ x0: c.x - q.medio, x1: c.x + q.medio, z0: c.z - q.medio, z1: c.z + q.medio, y0: q.y0, y1: q.y1 }));
     tiras(t.borde.map(([x, z]) => ({ x: c.x + x, z: c.z + z })), TIRA_M).forEach((q, j) => floors.push({ id: `${c.id}:0:${j}`, ...q, y: t.y, area }));
     claros.push({ x: c.x, z: c.z, r: r / 0.93 + CLARO_MARGEN_M });
     areas.push({ id: area, label: t.nombre, edificio: c.nombre });
@@ -211,6 +229,8 @@ export function edificiosPolares(): EdificiosPolares {
       lane: { x: c.x, z: c.z + r + FUERA_M, lo: 3, hi: CIELO_POLAR_M },
     });
   }
-  hechos = { TL: buildTowers([], 1), world: { floors, waters, solids }, cuartos: [], estaciones, claros, cajas, altos, areas };
+  const alto = MEDIDAS_POLARES[COLOSAL_POLAR.modelo]!.alto;
+  const torres: CarpetTower[] = [{ id: COLOSAL_POLAR.id, x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z, rootHeight: alto, column: alto }];
+  hechos = { TL: buildTowers([], 1), world: { floors, waters, solids }, cuartos: [], estaciones, claros, cajas, altos, areas, torres };
   return hechos;
 }

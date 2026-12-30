@@ -55,18 +55,23 @@ export function lomoDe(g: THREE.BufferGeometry, n: number): readonly THREE.Vecto
   const paso = (max.z - min.z) / (n - 1);
   const cerca = (max.x - min.x) * 0.12;
   const lomo = Array.from({ length: n }, (_, i) => new THREE.Vector3(0, 0, max.z - paso * i));
-  const centra = (i: number, junto: THREE.Vector3): void => {
+  // Round where it would go on straight (`alto`: how far over or under that, too).
+  const centra = (i: number, junto: THREE.Vector3, alto = cerca): void => {
     const c = lomo[i]!;
     let [x, y, k] = [0, 0, 0];
     for (let v = 0; v < p.count; v++)
-      if (Math.abs(p.getZ(v) - c.z) <= paso / 2 && Math.abs(p.getX(v) - junto.x) <= cerca) (x += p.getX(v)), (y += p.getY(v)), k++;
+      if (Math.abs(p.getZ(v) - c.z) <= paso / 2 && Math.abs(p.getX(v) - junto.x) <= cerca && Math.abs(p.getY(v) - junto.y) <= alto) (x += p.getX(v)), (y += p.getY(v)), k++;
     c.x = k ? x / k : junto.x;
     c.y = k ? y / k : junto.y;
   };
   const medio = n >> 1;
-  centra(medio, new THREE.Vector3());
-  for (let i = medio - 1; i >= 0; i--) centra(i, lomo[i + 1]!);
-  for (let i = medio + 1; i < n; i++) centra(i, lomo[i - 1]!);
+  centra(medio, new THREE.Vector3(), Infinity);
+  const sigue = (i: number, de: number): void => {
+    const a = lomo[i + de]!;
+    centra(i, Math.abs(i - medio) > 1 ? a.clone().multiplyScalar(2).sub(lomo[i + 2 * de]!) : a);
+  };
+  for (let i = medio - 1; i >= 0; i--) sigue(i, 1);
+  for (let i = medio + 1; i < n; i++) sigue(i, -1);
   return lomo;
 }
 

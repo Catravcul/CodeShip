@@ -1,11 +1,11 @@
 import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
-import { FORMACION } from "../data/heroes";
+import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
-import type { Heroe } from "./heroe";
+import { TOPE_EDIFICIOS } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
 import type { Punto } from "./terreno";
@@ -31,7 +31,9 @@ export class Rival {
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
-  /** Of its hero and its Wendigos, those who went out with a wave: they stay with it until they give up and rest. */
+  /** When it last saw each of Nevaeh's hiding places. */
+  private readonly mirados = new Map<number, number>();
+  /** Of its hero and its Wendigos, those who went out with a wave: they stay with it until they give up and rest, or have nothing left to do there. */
   private readonly conLaOla = new Set<number>();
   /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
   private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
@@ -58,7 +60,7 @@ export class Rival {
     this.obras();
     this.explora();
     this.caza();
-    for (const u of p.crecientes(b)) this.crece(u, vivencia(u)!);
+    for (const u of p.crecientes(b)) this.crece(u);
     this.forma();
     this.tropa();
   }
@@ -174,26 +176,26 @@ export class Rival {
   }
 
   /** Its hero, and each of its Wendigos, trains wherever there is something left to learn, then goes for the animals of its land it can match; grown, it goes with the waves too. */
-  private crece(u: UnidadGuerra, h: Heroe): void {
+  private crece(u: UnidadGuerra): void {
     const { p, b } = this;
     // Lending a hand where the work has stopped, it is as good as free.
     const taller = u.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
     const parada = !!taller && !p.adelanta(taller);
-    if (u.descansa > 0) this.conLaOla.delete(u.id);
+    // (its wave over, and nobody before it, it is back to its training)
+    if (u.descansa > 0 || (!this.marcha && u.orden.tipo === "quieto" && u.rival === undefined && p.tiempo - this.ultima > RIVAL.reuneS)) this.conLaOla.delete(u.id);
     if (this.conLaOla.has(u.id) || this.cazan.includes(u.id) || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
-    const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id, u).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
-    if (clase) return void p.formar(b, clase.e.id, clase.a.id, u);
-    // With nothing to learn, it goes hunting; before the hunts begin, or tired from one, it lends a hand in the works near home.
+    if (this.aprende(u) || this.buscaNevaeh(u)) return;
+    // With nothing to learn, or to pay for it with, it goes hunting whom its side has not beaten yet; before the hunts begin, or tired from one, it lends a hand in the works near home.
     const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
     const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
     if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
     const toca = this.grandeQueToca()?.manada;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u))
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (a.manada === toca || !b.vencidos.includes(a.especie)))
       // First, whom its side needs to beat for its next level.
-      .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || (h.duelos.get(x.especie) ?? 0) - (h.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
+      .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.
     const suya = this.cazan.map((id) => p.blanco(id)?.u?.orden).find((o) => o?.tipo === "atacar");
     if (!presa && suya?.tipo === "atacar") return p.mandar(b, [u.id], { id: suya.a });
@@ -214,6 +216,33 @@ export class Rival {
     }
   }
 
+  /** To the shortest training left for that one (Nevaeh's lessons first, if she is in sight), if its side can pay for it and still keep something for the rest (its hero's and its Wendigos' come first: they are paid with whatever there is). */
+  private aprende(u: UnidadGuerra): boolean {
+    const { p, b } = this;
+    const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
+    const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
+    const sobra = (que: string) => Object.entries(p.precioFormarse(u, que)).every(([k, v]) => b.recursos[k as "energia"] >= v + guarda);
+    const [clase] = [p.nevaeh, ...p.edificios.filter((e) => e.bando === b.id)]
+      .flatMap((e) => ("tipo" in e ? FORMACION.filter((a) => a.edificio === e.tipo) : LECCIONES).map((a) => ({ a, e })))
+      .filter(({ a, e }) => p.puedeFormarse(b, e.id, a.id, u).ok && sobra(a.id))
+      .sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
+    return !!clase && p.formar(b, clase.e.id, clase.a.id, u).ok;
+  }
+
+  /** At the last level the buildings teach, it goes round Nevaeh's hiding places until its side sees her: the nearest it has not looked at for the longest. */
+  private buscaNevaeh(u: UnidadGuerra): boolean {
+    const { p, b } = this;
+    if (u.nivel !== TOPE_EDIFICIOS || u.energia < p.lleno(u) * 0.8) return false;
+    const { puntos } = p.nevaeh;
+    puntos.forEach((q, i) => p.niebla.ve(b.id, q.x, q.z) && this.mirados.set(i, p.tiempo));
+    // (in sight, but it cannot pay yet: it waits)
+    if (p.niebla.ve(b.id, p.nevaeh.x, p.nevaeh.z)) return true;
+    const cuando = (i: number) => Math.floor((this.mirados.get(i) ?? -NEVAEH.quedaS) / NEVAEH.quedaS);
+    const [i] = puntos.map((_, i) => i).sort((x, y) => cuando(x) - cuando(y) || p.terreno.distancia(u.x, u.z, puntos[x]!) - p.terreno.distancia(u.x, u.z, puntos[y]!));
+    if (i !== undefined) p.mandar(b, [u.id], puntos[i]!);
+    return i !== undefined;
+  }
+
   /** Of the rest of its people, a few at a time go in to train while nobody needs them, those who know the least first. */
   private forma(): void {
     const { p, b } = this;
@@ -224,8 +253,7 @@ export class Rival {
     let quedan = RIVAL.forman - dentro;
     for (const u of libres.sort((x, y) => x.nivel - y.nivel || x.id - y.id)) {
       if (quedan <= 0) return;
-      const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id, u).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s);
-      if (clase && p.formar(b, clase.e.id, clase.a.id, u).ok) quedan--;
+      if (this.aprende(u)) quedan--;
     }
   }
 
@@ -337,9 +365,9 @@ export class Rival {
     return true;
   }
 
-  /** Whether one goes with the waves: its hero and its Wendigos, once grown enough. */
+  /** Whether one goes with the waves: its hero and its Wendigos, once grown enough, unless they are on their way to train. */
   private sale(u: UnidadGuerra): boolean {
-    return !esHeroe(u) || u.nivel >= RIVAL.heroe.sale;
+    return !esHeroe(u) || (u.nivel >= RIVAL.heroe.sale && u.orden.tipo !== "formarse" && !vivencia(u)!.cola.length);
   }
 
   /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, and the catastrophe, in its base). */

@@ -48,7 +48,7 @@ catastrofe». Es de todos y de sus dos formas; lo confirmó
 ese día: «si, las catastrofes no pueden salir del santuario base, en el mundo abierto limitan el mapa y en rts son la defensa
 mas poderosa de cada santuario».
 
-- Llegan hasta 70 m de su centro (`BASE_CATASTROFE`, la tierra donde construyen los suyos). Mandados más lejos, van al borde y
+- Llegan hasta 68 m de su centro (`BASE_CATASTROFE`, la tierra donde construyen los suyos). Mandados más lejos, van al borde y
   esperan; no persiguen a nadie fuera, y «Tropa» no los elige.
 - El rival de la máquina no los lleva en sus oleadas: los llama cuando alguien entra en su base.
 - Cualquiera los ataca en sus dos formas, también quien no vuela. En el borde, la catástrofe responde hasta 18 m, más que quien

@@ -3,7 +3,8 @@ import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
-import { PRIMER_SOLAR_PUNTO, enCampo, esNucleo, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import type { Heroe } from "./heroe";
 import type { Punto } from "./terreno";
 
 /**
@@ -24,9 +25,9 @@ export class Rival {
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
+  /** Of its hero and its Wendigos, those who went out with a wave: they stay with it until they give up and rest. */
+  private readonly conLaOla = new Set<number>();
   /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
-  /** Its hero went out with a wave: it stays with it until it gives up and rests. */
-  private conLaOla = false;
   private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
 
   constructor(
@@ -50,7 +51,7 @@ export class Rival {
     this.casa(punto);
     this.explora();
     this.caza();
-    this.heroe();
+    for (const u of p.crecientes(b)) this.crece(u, vivencia(u)!);
     this.tropa();
   }
 
@@ -95,18 +96,17 @@ export class Rival {
     else if (parados.length) p.mandar(b, parados.map((u) => u.id), presa.manada.viaje === "casa" ? presa : presa.manada.casa);
   }
 
-  /** Its hero trains wherever there is something left to learn, then goes for the animals of its land it can match; grown, it goes with the waves too. */
-  private heroe(): void {
+  /** Its hero, and each of its Wendigos, trains wherever there is something left to learn, then goes for the animals of its land it can match; grown, it goes with the waves too. */
+  private crece(u: UnidadGuerra, h: Heroe): void {
     const { p, b } = this;
-    const u = p.heroeDe(b);
     // Lending a hand where the work has stopped, it is as good as free.
-    const taller = u?.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
+    const taller = u.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
     const parada = !!taller && !p.adelanta(taller);
-    if (u && u.descansa > 0) this.conLaOla = false;
-    if (!u?.heroe || this.conLaOla || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
+    if (u.descansa > 0) this.conLaOla.delete(u.id);
+    if (this.conLaOla.has(u.id) || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
-    const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
-    if (clase) return void p.formar(b, clase.e.id, clase.a.id);
+    const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id, u).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
+    if (clase) return void p.formar(b, clase.e.id, clase.a.id, u);
     // With nothing to learn, it goes hunting; before the hunts begin, or tired from one, it lends a hand in the works near home.
     const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
     const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
@@ -114,7 +114,7 @@ export class Rival {
     if (!caza) return;
     const [presa] = p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energia(a) <= p.lleno(u) * 0.8)
-      .sort((x, y) => (u.heroe!.duelos.get(x.especie) ?? 0) - (u.heroe!.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
+      .sort((x, y) => (h.duelos.get(x.especie) ?? 0) - (h.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
@@ -196,7 +196,7 @@ export class Rival {
     const pocos = this.libres().length + this.cazan.length < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
     if (ahorra && !pocos) return;
     // Its first insignia comes after its first one of more power (a final boss, or a guardian): a short match would end without any.
-    const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && u.nivel === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
+    const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && claseDe(u) === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
     const primero = suyos(5) + suyos(4) > 0 && suyos(3) === 0;
     for (const n of primero ? ([3, 5, 4, 2, 1] as const) : ([5, 4, 3, 2, 1] as const)) {
       if (this.une(n)) break;
@@ -208,7 +208,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1 && !vivencia(u)).length >= RIVAL.iniciados) return false;
     let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
     // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
     if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto"] as const).find((o) => this.tiene(o)) ?? oficio;
@@ -241,9 +241,14 @@ export class Rival {
     return RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
   }
 
+  /** Whether one goes with the waves: its hero and its Wendigos, once grown enough. */
+  private sale(u: UnidadGuerra): boolean {
+    return !vivencia(u) || u.nivel >= RIVAL.heroe.sale;
+  }
+
   /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, and the catastrophe, in its base). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && (!u.heroe || u.nivel >= RIVAL.heroe.sale) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */
@@ -272,11 +277,11 @@ export class Rival {
     const espera = p.tiempo - this.ultima;
     if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
-    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
+    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && this.sale(u) && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
-    if (tropa.some((u) => u.heroe)) this.conLaOla = true;
+    for (const u of tropa) if (vivencia(u)) this.conLaOla.add(u.id);
     this.ultima = p.tiempo;
     const en = p.terreno.puntos[this.puntos[0]!]!;
     // Those already out there go on; the others gather first.

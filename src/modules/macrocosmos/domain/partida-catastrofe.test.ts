@@ -218,7 +218,8 @@ describe("la catástrofe natural en la partida", () => {
       r.piensa();
       return c.forma;
     };
-    expect(vez([3, -11, 12, -16, 17])).toBe("catastrofe");
+    // (Well apart: a step of theirs towards it does not put two under one fist.)
+    expect(vez([3, -11, 16, -19, 17])).toBe("catastrofe");
     expect(vez([3])).toBe("gigante");
     // Close together, its fist takes more from them than the storm.
     expect(vez([3, 4, 5, 6, 7])).toBe("gigante");

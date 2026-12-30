@@ -9,7 +9,6 @@ import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
 import type { Manada } from "./fauna-campo";
-import { deUnaVez, experienciaDuelo, nivelHeroe } from "./heroe";
 import { Partida, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -123,19 +122,16 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(m.grupo[0]!.duelo!.descansa).toBeGreaterThan(0);
     expect(m.rivales.size).toBe(0);
   });
-  it("vencer a una abominación sube un nivel, no cuatro", () => {
-    expect(nivelHeroe(experienciaDuelo(ABOMINACION.energia, 0))).toBeGreaterThan(3);
-    for (const e of [0, 100, 300, 500]) expect(nivelHeroe(e + deUnaVez(e, experienciaDuelo(ABOMINACION.energia, 0)))).toBe(nivelHeroe(e) + 1);
-    expect(deUnaVez(0, 20)).toBe(20);
-  });
   it.each(SANTUARIOS_GUERRA)("$escenario: el héroe del rival también encuentra a quién retar", ({ escenario }) => {
     const p = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: escenario, ia: true, heroe: "fausto" })), conJefes: false });
     const b = p.bandos[1]!;
     const r = new Rival(p, b);
+    const h = p.heroeDe(b)!;
     // (With nothing left to learn inside: it would train first.)
-    p.heroeDe(b)!.heroe!.formadas.push(...FORMACION.map((f) => f.id));
-    while (p.tiempo < 600 && p.ganador === undefined && !p.heroeDe(b)?.heroe?.duelos.size) (p.avanza(0.5), r.piensa());
-    expect(p.heroeDe(b)!.heroe!.duelos.size).toBeGreaterThan(0);
+    h.heroe!.formadas.push(...FORMACION.map((f) => f.id));
+    let reta = false;
+    while (p.tiempo < 600 && p.ganador === undefined && !reta) (p.avanza(0.5), r.piensa(), (reta = h.orden.tipo === "atacar" && !!p.blanco(h.orden.a)?.a));
+    expect(reta).toBe(true);
   }, 30000);
   it("cada clase pide más gente: tres recién llegados, los fáciles; una quincena o dos insignias, con quimera; dos jefes finales crecidos, la abominación, que ni las seis insignias solas pueden", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);

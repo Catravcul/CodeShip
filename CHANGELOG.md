@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Guerras: las unidades resaltan** (Berón): la gente, los maestros, las insignias, los Wendigos, los guardianes y los animales del mapa son más grandes, y los edificios, un cuarto más pequeños y más separados, para que la tropa pase entre ellos. El mundo abierto no cambia ([macrocosmos §5.2b](docs/design/macrocosmos.md)).
 - **Guerras: los Wendigos llegan en el nivel 1 y suben hasta el 5** (Berón, «son héroes secundarios»): ganan experiencia como el héroe (formación, animales y obras), aprenden uno de sus cuatro hechizos en cada nivel y se liberan desde el 3; llamarlos cuesta menos y tarda la mitad. Cada uno tiene su botón con su cara y su nivel, y los del rival crecen igual ([macrocosmos §7.3.1](docs/design/macrocosmos.md)).
 - **Terreno Polar: los seis edificios, con el tronco de 34 m** (Berón, «agrandar también el exterior»): cada uno tiene ahora un cilindro de agua libre de 34 m de diámetro y sus terrazas, alas y cubiertas se han alejado lo mismo, sin perder tamaño ni altura (96–122 m de ancho). Los pisos que rodean el tronco son anillos y desde ellos se entra al agua ([terreno-polar.md](docs/design/terreno-polar.md)).
 - **Guerras: los edificios del Polo, iguales que sus láminas** (Berón): los seis recuperan las proporciones de sus láminas v01, sin el tronco ensanchado ni el Centro de Entrenamiento estirado; conservan estandartes, escudos y minis ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)).

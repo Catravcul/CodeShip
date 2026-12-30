@@ -10,7 +10,7 @@ export const DUELO_FAUNA = {
   /** Its blow is this share of its energy, every so many seconds. */
   golpe: 0.1,
   golpeS: 1.5,
-  /** How far it reaches: this and its own length (m), how fast it goes at whoever challenges it (m/s) and how far from its place. */
+  /** How far it reaches: this and half its length on the field (m), how fast it goes at whoever challenges it (m/s) and how far from its place. */
   alcanceM: 3,
   correMs: 5,
   sueltaM: 22,

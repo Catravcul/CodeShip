@@ -7,7 +7,7 @@ import { HEROE, actividad } from "../data/heroes";
 import { PARTIDA } from "../data/partida";
 import { ataque } from "./ejercito";
 import { experienciaDuelo, nivelHeroe, siguienteNivel } from "./heroe";
-import { Partida, claseDe, enCampo, manosDe, seLibera, vivencia, vuela, type EdificioGuerra, type UnidadGuerra } from "./partida";
+import { Partida, claseDe, enCampo, manosDe, radioDe, seLibera, vivencia, vuela, type EdificioGuerra, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
 const guerra = (heroes: readonly (string | undefined)[] = ["kushal", "lale"], ia = false) =>
@@ -140,7 +140,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     for (let i = 0; i < 400 && !h.heroe!.dentro; i++) p.avanza(0.1);
     taller.solidez = 1;
     const malo = p.unidades.find((u) => u.bando === 1 && u.profesion === "guerrero")!;
-    Object.assign(malo, { x: taller.x, z: taller.z + 11, orden: { tipo: "atacar", a: taller.id } });
+    Object.assign(malo, { x: taller.x, z: taller.z + radioDe("taller") + 1.5, orden: { tipo: "atacar", a: taller.id } });
     for (const u of p.unidades) if (u.bando === 0 && u !== h) u.descansa = 999;
     p.avanza(4);
     expect(p.edificios).not.toContain(taller);

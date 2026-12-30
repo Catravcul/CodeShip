@@ -265,7 +265,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "reino",
     nombre: "El reino de las nubes",
     esfera: "aire",
-    flotaM: 6,
+    flotaM: 4.5,
     canones: true,
     // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
     modelos: { comandante: "bio-001" },
@@ -401,7 +401,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El oasis subterráneo",
     esfera: "fuego",
     medio: "subterraneo",
-    flotaFueraM: 6,
+    flotaFueraM: 4.5,
     // Those of Berón's plates (tools/blender/rts_oasis.py); the workshop, the water management and the hospital, with no plate, drawn by code.
     modelos: { principal: "oasis-maestro", residencias: "oasis-residencias", gimnasio: "oasis-entrenamiento", biblioteca: "oasis-ciencias", convivencia: "oasis-convivencia", campos: "oasis-alimentacion", invernadero: "oasis-cultivo", comandante: "oasis-comandante", "comandante-fuego": "oasis-comandante-fuego" },
     colosales: ["comandante", "comandante-fuego"],

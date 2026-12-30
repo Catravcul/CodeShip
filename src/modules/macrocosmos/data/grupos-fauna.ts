@@ -20,11 +20,11 @@ export const GRUPO_FUERTE = { solos: 350, quimera: 700 } as const;
 /** The energy of a group's grown animals together, without who goes with them. */
 export const energiaManada = (f: FaunaHabitat): number => (f.n - (f.crias ?? 0)) * energiaAnimal(f.comoM ?? f.largoM);
 
-/** How hard a group is, 1 to `NIVELES_FAUNA`: only animals, 1 or 2; with a chimera, 3 or 4; with an abomination, 5. */
-export function nivelGrupo(f: FaunaHabitat): number {
+/** How hard a group is, 1 to `NIVELES_FAUNA`: only animals, 1 or 2; with a chimera, 3 or 4; with an abomination, 5. `energia`: its grown animals' together, which grows as they are trained. */
+export function nivelGrupo(f: Pick<FaunaHabitat, "con">, energia: number): number {
   if (f.con === "abominacion") return ABOMINACION.nivel;
   const [facil, fuerte] = f.con === "quimera" ? [QUIMERA.nivel, GRUPO_FUERTE.quimera] : [1, GRUPO_FUERTE.solos];
-  return facil + (energiaManada(f) >= fuerte ? 1 : 0);
+  return facil + (energia >= fuerte ? 1 : 0);
 }
 
 /** Whether a side has beaten a chimera, or an abomination, of whatever land (`vencidos`: the species it has beaten). */

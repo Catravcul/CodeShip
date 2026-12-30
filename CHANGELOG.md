@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Guerras: las quimeras y las abominaciones lanzan hechizos y entrenan a su grupo** (Berón): una quimera lleva un hechizo y una abominación, tres, solo contra quien las reta. En paz, sus compañeros suben de nivel poco a poco hasta alcanzarlas (3 o 5) y se les ve más grandes ([macrocosmos §7.8](docs/design/macrocosmos.md)).
 - **Guerras: todos los miembros del santuario suben de nivel** (Berón): los que reclutas, hasta el 4; las insignias, hasta el 5; guardianes y Wendigos, hasta el 6, y el héroe, hasta el 7. Todos se forman en los edificios (en «Formaciones» se elige a quién) y crecen al subir; el rival hace lo mismo. A igual nivel, un Wendigo es tan alto como el héroe ([macrocosmos §7.3.2](docs/design/macrocosmos.md)).
 - **Guerras: las quimeras abren las insignias y las abominaciones, los guardianes** (Berón): además de lo que ya pedían, hay que haber vencido a una en el mapa; su carta lo dice. Cada abominación va ahora con dos quimeras a su lado ([macrocosmos §7.8](docs/design/macrocosmos.md)).
 - **Guerras: el ejército mandado a casa vuelve a la base y se queda** (Berón, «parece que han desaparecido»): el botón «Mandar a casa» en realidad los despedía. Ahora «🏠 A casa» los hace volver y esperar allí, vivos y con su nivel; «Despedir», que libera sitio en la población, es otro botón y pide confirmación ([macrocosmos.md](docs/design/macrocosmos.md)).

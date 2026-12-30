@@ -48,9 +48,9 @@ export const PARTIDA = {
   /** One tires of a long war: every so many minutes the rests last as long again (or two full sides would never end). */
   cansancioMin: 7,
   /** What defends itself: its spell (energy per blow) and its reach from its edge (m). */
-  defensas: { principal: { fuerza: 34, alcanceM: 24 }, comandante: { fuerza: 70, alcanceM: 26 }, "comandante-fuego": { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
+  defensas: { principal: { fuerza: 34, alcanceM: 28.5 }, comandante: { fuerza: 70, alcanceM: 31 }, "comandante-fuego": { fuerza: 70, alcanceM: 31 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
   /** Within this of its main building one is at home. */
-  casaM: 66,
+  casaM: 70,
   /**
    * The tester's tricks, from the pause (Berón 2026-12-27: «para poderlo probar todo con facilidad»): what «unlimited
    * resources» keeps of each spendable one, and how many times faster works, researches, tiers and recruits go.

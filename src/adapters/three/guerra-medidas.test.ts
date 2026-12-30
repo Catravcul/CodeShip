@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
-import { ANILLOS, MEDIDAS, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, largoEnCampo, medidaDe } from "@modules/macrocosmos/data/partida";
+import { COMBATE, EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
+import { llegaDesdeBase } from "@modules/macrocosmos/domain/catastrofe";
+import { AIRE, ANILLOS, MEDIDAS, PARTIDA, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, largoEnCampo, medidaDe } from "@modules/macrocosmos/data/partida";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { edificioPuesto, encaja, tallaEdificio } from "./guerra-modelos";
 
@@ -62,5 +63,11 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
       expect(largoEnCampo(l), `${l}`).toBeGreaterThan(l * 2);
       expect(largoEnCampo(l), `${l}`).toBeLessThan(MEDIDAS.mayor.anchoM);
     }
+  });
+  it("las defensas de una base llegan a quien ataca sus edificios: el gigante, detrás de los de fuera; el principal, al lado de los de dentro", () => {
+    const pared = RADIO.recurso + AIRE.muro + COMBATE.alcanceM.cuerpo / 2;
+    const [r, q] = [ANILLOS[0][1], ANILLOS[1][1]];
+    expect(llegaDesdeBase("gigante", { x: 0, z: 0 }, q + pared, 0)).toBe(true);
+    expect(RADIO.principal + PARTIDA.defensas.principal!.alcanceM).toBeGreaterThan(Math.hypot(r, pared));
   });
 });

@@ -1011,9 +1011,19 @@ export class GuerraVista {
     }
   }
 
+  /** How far a tap that meets the ground at (x, z) falls from someone `alto` tall: what stands up is seen further from the camera than its feet. */
+  private hasta(q: { readonly x: number; readonly z: number }, alto: number, x: number, z: number): number {
+    return Math.hypot(q.x - x, Math.max(q.z - alto * CAMARA_FUGA, Math.min(q.z, z)) - z);
+  }
+  /** The same for a unit; one in the air, by its body or by its ring on the ground, not by the way between. */
+  private hastaUnidad(u: UnidadGuerra, x: number, z: number): number {
+    if (vuela(u) && !u.forma) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - GUARDIAN_ALTO * CAMARA_FUGA }, 0, x, z));
+    return this.hasta(u, u.forma ? 20 : u.heroe ? GENTE_ALTO * HEROE_TALLA[u.nivel]! : ALTO_BARRA[u.nivel]!, x, z);
+  }
+
   /** The animal it sees under a point of the ground, if any; a chimera, far harder than its herd, only when none of the others is there. */
   animalBajo(x: number, z: number): Animal | undefined {
-    const d = (a: Animal) => Math.hypot(a.x - x, a.z - z) - a.campoM / 2;
+    const d = (a: Animal) => this.hasta(a, a.campoM * 0.5, x, z) - a.campoM / 2;
     return this.p.fauna.animales.filter((a) => d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => Number(!!a.quimera) - Number(!!b.quimera) || d(a) - d(b))[0];
   }
 
@@ -1035,7 +1045,7 @@ export class GuerraVista {
     let mejor: UnidadGuerra | undefined;
     let dm = 9;
     for (const u of this.p.unidades) {
-      const d = enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z)) ? Math.hypot(u.x - x, u.z - z) - alcanza(u) : 99;
+      const d = enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z)) ? this.hastaUnidad(u, x, z) - alcanza(u) : 99;
       if (d < 2.4 && d < dm) (dm = d), (mejor = u);
     }
     // (what stands up, or floats, is seen further from the camera than the ground it takes up: anywhere on it is it; but the

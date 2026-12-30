@@ -34,7 +34,7 @@ export const CAMBIO = { duraS: 1.6, recargaS: 10 } as const;
  * diferencia de los dragones y demás unidades los catastrofe no pueden salir de la base principal»). How far from its middle
  * it goes (m): the ground its side builds on (data/partida.ts `casaM`), within the clearing (`MAPA.claroBaseM`).
  */
-export const BASE_CATASTROFE = { radioM: 66 } as const;
+export const BASE_CATASTROFE = { radioM: 70 } as const;
 
 /**
  * At home it is the strongest defence its sanctuary has (Berón 2026-12-27: «en rts son la defensa mas poderosa de cada

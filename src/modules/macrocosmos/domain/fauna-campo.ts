@@ -96,7 +96,7 @@ export class FaunaCampo {
         const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
-        const paso = (f.donde === "agua" ? 0.9 : 2) + largoEnCampo(largo) * (f.donde === "agua" ? 0.55 : 0.9);
+        const paso = f.donde === "agua" ? 0.9 + largo * 1.1 : 2 + largoEnCampo(largo) * 0.9;
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
           const a = j * 2.39996 + semilla;
@@ -133,7 +133,7 @@ export class FaunaCampo {
   private suyo(h: HabitatCampo, donde: FaunaHabitat["donde"], x: number, z: number): boolean {
     if (this.t.habitatEn(x, z) !== h) return false;
     const d = Math.hypot(x - h.x, z - h.z);
-    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 5;
+    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 12;
     return this.t.libre(x, z) && d < h.radioM - 5 && (donde !== "orilla" || !h.nucleo || d < h.nucleoM + 13);
   }
 

@@ -3,7 +3,7 @@ import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TOPE, TOPE_EDIFICIOS, siguienteNivel, trasFormarse } from "@modules/macrocosmos/domain/heroe";
 import { GASTABLES, type Precio } from "@modules/macrocosmos/data/ejercito";
-import { claseDe, manosDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { claseDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
 /**
  * THE HERO ON THE WAR'S SCREENS (docs/design/macrocosmos.md §7.3): whom one may choose (guerras.ts), and in the match their
@@ -115,16 +115,6 @@ function htmlCola(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[]): stri
   const ahora = us.length > 1 ? `${yendo.length} de ${us.length} ${yendo.length > 1 ? "se están formando" : "se está formando"}` : hs[0]!.dentro ? `Dentro: ${nombre(hs[0]!.dentro.actividad)}` : orden.tipo === "formarse" ? `De camino: ${nombre(orden.actividad)}` : "";
   const texto = yendo.length ? [ahora, cola.length ? `En cola: ${cola.join(" · ")}` : ""].filter(Boolean).join(" · ") : "Ahora no se forma nadie: elige una formación";
   return `<div class="gu-cola"><p>${texto}</p><button data-a="sacar"${yendo.length ? "" : " disabled"}>Dejarlo</button></div>`;
-}
-
-/** To send them to lend a hand here, where there is something to put up or mend. */
-export function htmlAyuda(p: Partida, u: UnidadGuerra, o: OpcionHeroe, id: number): string {
-  const e = p.blanco(id)?.e;
-  const h = vivencia(u);
-  if (!e || !h || !p.pideManos(e)) return "";
-  if (u.orden.tipo === "obrar" && u.orden.edificio === id) return `<p class="gu-texto">✓ ${esc(o.nombre)} está echando una mano aquí</p>`;
-  const deja = h.dentro || h.cola.length || u.orden.tipo === "formarse";
-  return `<button class="gu-carta" data-a="ayudar" data-u="${u.id}"${u.descansa > 0 ? " disabled" : ""}><b>Que ayude ${esc(enFrase(o.nombre))} <em>×${String(1 + manosDe(u) / 2).replace(".", ",")} de velocidad</em></b><small>La obra va más rápida${deja ? " · deja su formación" : ""}</small>${u.descansa > 0 ? "<i>⊘ Descansa en casa</i>" : ""}</button>`;
 }
 
 /** Whose training a building's sheet shows, to choose: one alone, with their level; those of a trade, with how many they are. */

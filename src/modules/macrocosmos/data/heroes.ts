@@ -37,15 +37,15 @@ export const HEROE = {
    * peleando, la única forma de subir niveles serán las formaciones»): the buildings', up to the seventh; the eighth, Nevaeh's.
    */
   niveles: [0, 90, 220, 400, 630, 900, 1250, 1700],
-  /** Done with one, it goes on by itself to another building in need this near (m). */
+  /** Done with a building, whoever was at it goes on by itself to another one going up this near (m). */
   obraSigueM: 60,
   /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out; what they start with takes them to the second level). */
   ritmo: 0.75,
   /**
    * The Wendigos, secondary heroes. Ours: the level their freed form comes with, the first at which nobody of the army
-   * used to be a person (the insignias'); and how much of a hero's hand theirs is worth in a building.
+   * used to be a person (the insignias').
    */
-  secundario: { libera: 3, manos: 0.5 },
+  secundario: { libera: 3 },
 } as const;
 
 /**

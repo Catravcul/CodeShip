@@ -118,16 +118,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   cuerpo SIC en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md): `src/modules/sic/`, `src/sic-yoga.ts`); las
   reservas de la matriz (`modules/polo/domain/reservas-polares.ts`, `adapters/three/reservas-polares-vista.ts`).
 - **Cambios mínimos fuera de lo mío:** `src/polo.ts` y `src/escena-suelta.ts` (la opción `edificios: "polares"`),
-  `escenarios.ts`, `boot.ts`, portadas y sus pruebas (el escenario nuevo). `tools/blender/rts_polo.py` no se toca: el
-  generador lo usa y le cambia la clase y `terraza` mientras corre.
+  `escenarios.ts`, `boot.ts`, portadas y sus pruebas (el escenario nuevo). `tools/blender/rts_polo.py` es la forma común con la guerra: el
+  generador lo usa y le cambia la clase y `terraza` mientras corre (de él salieron `TRONCO`, `MURO`, `crece` y `mas`).
 - **Pendiente** (en orden): lo que earth/ice siga ganando (tiene git local desde el 30 a las 09:56, rama main, primer
   commit 095c194: `git status --short` y `git diff 095c194` dicen qué ha cambiado; los ejercicios de yoga nuevos entran
-  copiando sus JSON y fichas y corriendo `tools/polar/sic_datos.py`); TP7 hecho (los seis con tronco de Ø 34 m de agua y exterior agrandado, D-TP7: `polar_abierto.py` sigue `TRONCO`, `MURO` y `M.crece` de `rts_polo.py`; pisos en anillo con `hueco`; agua del tronco en tiras); más ejercicios de yoga en camino (fichas 34 y 35, Prasarita Padottanasana A y B, aún sin JSON el 30 a las 10:40); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
+  copiando sus JSON y fichas y corriendo `tools/polar/sic_datos.py`); TP7 hecho (D-TP7, corregido por Berón: cada edificio es su lámina agrandada ENTERA hasta que su tronco deja Ø 34 m de agua; `polar_abierto.py` `AGUA_LAMINA`, `Lujo.real` para lo que no crece; 184–412 m de alto; recolocados a 10–120 m de sus nodos, campo `nodo`, con su huella real, `radio`/`sectores`/`huellaPolar`; cuatro icebergs apartados solo aquí, `ICEBERGS_POLARES` y `ponerIcebergs`; agua del tronco en cilindros, `cilindrosTronco`; la fauna rodea los claros, `apartar`); más ejercicios de yoga en camino (fichas 34 y 35, Prasarita Padottanasana A y B, aún sin JSON el 30 a las 10:40); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
   uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
   aurora, más capas en la campana); TP5b las otras rebanadas del ciclo de aprendizaje (jaula, cinta, anillas, remo).
 - **Decisiones de Berón:** D-C11 (2026-12-30): los mandos del cuerpo se prueban en las salas de yoga; otras áreas,
   después. Las hojas negras del colosal nacen de los tentáculos. C12 (dónde vive el árbol carnívoro:
-  [contradicciones](canon/contradicciones.md)) sigue abierta: se queda en W1 por elección del coordinador. D-TP7 (2026-12-30): troncos de Ø 34 m de agua libre y exterior agrandado lo mismo (la pared de 1 m es nuestra).
+  [contradicciones](canon/contradicciones.md)) sigue abierta: se queda en W1 por elección del coordinador. D-TP7 (2026-12-30): troncos de Ø 34 m de agua libre agrandando el edificio entero, «las láminas deben coincidir» (nuestro: pared de medio metro, gente y muebles sin crecer, los sitios nuevos). Abierta para él: C13 (la Residencia sale cinco veces su lámina, 412 m, más que el colosal).
 - **Cómo seguir:** `python3 tools/blender/polar_abierto.py [polar-<edificio> …]` (escribe `public/modelos/polar/` y
   `src/modules/polo/data/polares-pisos.ts`); `npx vite --port 5199 --strictPort` y
   `python3 tools/blender/polar_solar.py` (el colosal);
@@ -140,5 +140,5 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   hielo del estrecho (`hielo.ts` no lo conoce: debajo se bucea). El suelo del paseo solo cuenta dentro de `cajas` (por eso el témpano tiene la suya, que no se da a los mini);
   `pisoBajoElla` descarta los pisos a menos de 1 m salvo el témpano. Las medidas de `invernadero` son medias (medio largo, medio ancho). Lo que `Lujo` añade tras una pieza de la
   lámina va con `_mudo` para no anotarse como ocupado. Si cambia `rts_polo.py` (hilo de la guerra), regenerar los seis:
-  heredan su silueta. `polares-pisos.ts` se genera: no se edita a mano. Las alfombras no se han volado en vivo, solo
+  heredan su silueta. Si un edificio cambia de tamaño hay que volver a buscarle sitio (el buscador no está en el repositorio: claros en agua libre, sin pisar reservas ni colosal, a más de 300 m de W1; huellas a 10 m unas de otras y dentro de la calma; las pruebas de `polares.test.ts` dicen si un sitio vale). Lo que añadas al generador y sea de la gente, dentro de `with M.real(o)`. `polares-pisos.ts` se genera: no se edita a mano. Las alfombras no se han volado en vivo, solo
   sus rutas en la prueba.

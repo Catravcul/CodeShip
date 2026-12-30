@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FAUNA_POLO } from "../data/hinlopen";
 import { LIMITE_POLO } from "@modules/protecciones/data/protecciones";
-import { capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE, rodear } from "./hogares";
+import { apartar, capacidad, centroFamilia, criasMedias, dondeFuera, especiesSinHogar, hogaresPolo, LUGARES_DE, rodear } from "./hogares";
 import { lugar } from "./hielo";
 
 describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)", () => {
@@ -34,6 +34,30 @@ describe("una familia por animal, cada una en su hogar (Berón 2026-12-17 14:58)
       expect(Math.hypot(r.x + 50, r.z - 36)).toBeGreaterThan(97.9);
     }
     expect(dentro).toBeGreaterThan(0);
+  });
+
+  it("una familia que nada en círculo lo nada entero fuera de los claros: se aparta lo justo, y si no los toca se queda", () => {
+    const claros = [{ x: -250, z: -460, r: 132 }, { x: -50, z: -240, r: 110 }, { x: -280, z: -170, r: 104 }];
+    expect(apartar({ x: 400, z: 300 }, 40, claros)).toEqual({ x: 400, z: 300 });
+    expect(apartar({ x: 400, z: 300 }, 40, [])).toEqual({ x: 400, z: 300 });
+    // a nomad (no circle of his own) where two clearings overlap: out of both, not out of one into the other
+    const dos = [{ x: 0, z: 0, r: 100 }, { x: 190, z: 0, r: 100 }];
+    for (const p of [{ x: 95, z: 3 }, { x: 92, z: -20 }, { x: 99, z: 0.5 }, { x: 60, z: 10 }]) {
+      const c = apartar(p, 0, dos);
+      for (const q of dos) expect(Math.hypot(c.x - q.x, c.z - q.z), `${p.x},${p.z}`).toBeGreaterThan(q.r - 0.01);
+    }
+    expect(apartar({ x: 60, z: 10 }, 0, [dos[0]!])).toEqual(rodear({ x: 60, z: 10 }, [dos[0]!]));
+    // one clearing: out by the shortest way
+    const uno = apartar({ x: -250 + 100, z: -460 }, 36, claros);
+    expect(uno.x).toBeCloseTo(-250 + 168, 6);
+    expect(uno.z).toBeCloseTo(-460, 6);
+    // the whales' water of the Terreno Polar is between the Maestro's and Cultivo's, which nearly meet: to where their
+    // edges cross, on the side that is not in Ciencias's
+    for (const p of [{ x: -230, z: -300 }, { x: -239, z: -329 }, { x: -262, z: -320 }]) {
+      const c = apartar(p, 36, claros);
+      for (const q of claros) expect(Math.hypot(c.x - q.x, c.z - q.z), `${p.x},${p.z} de ${q.x},${q.z}`).toBeGreaterThan(q.r + 36 - 0.01);
+      expect(Math.hypot(c.x - p.x, c.z - p.z), `${p.x},${p.z}`).toBeLessThan(130);
+    }
   });
 
   it("cada hogar está dentro de la barrera y en el sitio de su especie", () => {

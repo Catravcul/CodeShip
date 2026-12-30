@@ -239,6 +239,21 @@ export function tempanoEn(x: number, z: number): Tempano | undefined {
 
 // ── Los icebergs ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Where the icebergs are now: those of the photos, each at its place (data/hinlopen.ts `ICEBERGS`), unless a scenario has
+ * moved some aside (the Terreno Polar: its buildings, grown whole to their plates' scale, need the water two of them were
+ * in; data/polares.ts `ICEBERGS_POLARES`). The polo of the dragon and Hinlopen's never move them.
+ */
+let BERGS: readonly Iceberg[] = ICEBERGS;
+/** Puts the icebergs at these places (none: back at the photos'), and makes the floes again round them. */
+export function ponerIcebergs(l: readonly Iceberg[] = ICEBERGS): void {
+  BERGS = l;
+  TEMPANOS = undefined;
+  REJILLA.clear();
+}
+/** The icebergs, where they are now. */
+export const icebergs = (): readonly Iceberg[] => BERGS;
+
 /** A berg's local frame: along its long side (u) and across (v), in units of its half-width. */
 function local(b: Iceberg, x: number, z: number): { u: number; v: number; ang: number; rho: number } {
   const c = Math.cos(b.giro);
@@ -303,13 +318,13 @@ export function alturaIceberg(b: Iceberg, x: number, z: number): number | undefi
 export const ARCO_LUZ = (b: Iceberg): number => b.alto * 0.42;
 
 export function icebergEn(x: number, z: number): Iceberg | undefined {
-  for (const b of ICEBERGS) if (Math.hypot(x - b.x, z - b.z) < b.ancho * 0.65 && alturaIceberg(b, x, z) !== undefined) return b;
+  for (const b of BERGS) if (Math.hypot(x - b.x, z - b.z) < b.ancho * 0.65 && alturaIceberg(b, x, z) !== undefined) return b;
   return undefined;
 }
 
 /** Under the water round each berg: its turquoise ram (spur), 1,4× its outline, ~3 m deep. */
 export function espolonEn(x: number, z: number): number | undefined {
-  for (const b of ICEBERGS) {
+  for (const b of BERGS) {
     if (Math.hypot(x - b.x, z - b.z) > b.ancho) continue;
     if (local(b, x, z).rho < 1.35) return -2.5 - 1.5 * ruido(x * 0.2, z * 0.2);
   }
@@ -350,7 +365,7 @@ export function suelo(x: number, z: number, o: Opciones): number | undefined {
     if (enGuaridaOso(x, z)) return t;
     return t + alturaVentisquero(x, z);
   }
-  for (const b of ICEBERGS) {
+  for (const b of BERGS) {
     if (Math.hypot(x - b.x, z - b.z) > b.ancho * 0.65) continue;
     const h = alturaIceberg(b, x, z);
     if (h !== undefined) return h;

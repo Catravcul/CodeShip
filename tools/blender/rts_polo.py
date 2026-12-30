@@ -14,9 +14,6 @@ import numpy as np
 from rts_piezas import TAU, Malla, V, curva, lin, mezcla, uni
 
 METRO = 0.2
-#: Only for polar_abierto.py, that still asks for them (`crece` is 0: every building is its plate's shape, not widened). They go when it does.
-#: Do not run polar_abierto.py until it scales each whole building to a trunk of 34 m: it would come out with its plate's thin one.
-TRONCO, MURO = 90, 5
 GRIS, CLARO, OSCURO, ORO, LUZ = 0xC6CEDE, 0xEEF2FC, 0x626C7E, 0xD99A22, 0xFFC247
 VIDRIO, NOCHE = 0x78B4DC, 0x16406A
 AGUA, AGUA2, BRILLO = 0x12ACD8, 0x0C86BE, 0xD4FFFF
@@ -36,11 +33,6 @@ UP = V(0, 1, 0)
 
 
 class Polo(Malla):
-    crece = 0
-
-    def mas(self, n, radio):
-        return n
-
     def __init__(self, semilla):
         super().__init__(semilla)
         self.tela = Malla(semilla)

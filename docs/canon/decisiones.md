@@ -279,14 +279,19 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **Pendiente:** llevarlos a otras áreas, cuando Berón lo diga. Hoy están en la sala de Yoga del Terreno Polar
   ([../design/sic-yoga.md](../design/sic-yoga.md)).
 
-## 2026-12-30 — troncos de Ø 34 m y edificios más anchos (D-TP7)
+## 2026-12-30 — troncos de Ø 34 m: el edificio entero a escala (D-TP7)
 
 > (En la tarjeta «Decide si los troncos de los seis edificios pasan a 34 m de agua libre») «Agrandar también el exterior».
 
-- **D-TP7.** Los seis edificios polares pasan a un tronco **redondo de Ø 34 m de agua libre** (la dirección común de
-  earth/ice), y su exterior crece lo mismo que el tronco: de 72–99 m a unos 96–123 m de ancho. Vale para el Terreno
-  Polar y para sus modelos de guerra (una misma forma, `tools/blender/rts_polo.py`).
-- **Nuestro (earth/ice lo deja sin fijar):** la pared del tronco, 1 m; lo que cuelga del tronco se aleja del eje lo que
-  crece su radio, sin escalar las piezas; ni la altura ni el número de pisos cambian.
-- Las láminas v01 dejan de coincidir en el tronco y en el ancho: la comparación «en las mismas vistas» vale para la
-  forma de cada pieza, no para esas dos medidas ([../design/terreno-polar.md](../design/terreno-polar.md)).
+> (El mismo día, al ver el resultado) «Las laminas deben coincidir, la idea es que se agrandaba el edificio completo en
+> escala, de modo que habrían crecido los pisos y todo».
+
+- **D-TP7.** Los seis edificios polares del Terreno Polar tienen un tronco **redondo de Ø 34 m de agua libre** (la
+  dirección común de earth/ice), y lo alcanzan **agrandándose enteros**: cada uno es su lámina v01, con sus proporciones,
+  a la escala que da 34 m a su tronco. Crecen los pisos, las alturas y todo lo demás.
+- **Las láminas mandan:** la comparación «en las mismas vistas» vuelve a valer para todo el edificio.
+- **Nuestro (ni Berón ni earth/ice lo fijan):** la pared del tronco, medio metro; las personas, los muebles, las
+  escaleras y las plantas se quedan en su tamaño real, y hay más; cada edificio se mueve de 10 a 120 m de su nodo del
+  plano v04 para caber, y cuatro icebergs se apartan solo en este escenario
+  ([../design/terreno-polar.md](../design/terreno-polar.md)). Los modelos de guerra no crecen.
+- (La primera lectura, ensanchar el tronco y alejar lo demás sin escalarlo, se hizo y se deshizo el mismo día.)

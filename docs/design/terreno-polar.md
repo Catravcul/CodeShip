@@ -28,31 +28,71 @@ El estrecho, su hielo y su fauna son los reales del polo del dragón ([polo.md](
 
 ## El plano: los nodos v04
 
-El plano v04 está dibujado sobre el marco del polo del dragón (X este, Z sur, ±700 m), así que se usa tal cual
-(`modules/polo/data/polares.ts` `SITIOS_POLARES`):
+El plano v04 está dibujado sobre el marco del polo del dragón (X este, Z sur, ±700 m), así que sus nodos se usan tal
+cual (`modules/polo/data/polares.ts` `SITIOS_POLARES`, campo `nodo`). Pero cada edificio es su lámina **agrandada
+entera** hasta que su tronco deja 34 m de agua libre (D-TP7, abajo «Los modelos»): miden de 190 a 310 m de ancho y en su
+nodo no cabe ninguno junto a sus vecinos. Cada uno flota **lo más cerca de su nodo que cabe** (nuestro: el plano no los
+dibuja a esta escala):
 
-| Edificio | X, Z (m) | |
-|---|---|---|
-| Centro de Convivencia | 100, −40 | el sitio del árbol de servicios |
-| Centro de Entrenamiento | 300, 50 | el del árbol de entrenamiento |
-| Centro de Ciencias | −50, −230 | el del árbol de ciencias |
-| Centro de Cultivo | −260, −130 | el del árbol de producción |
-| Residencia | −60, −470 | el del árbol de campos |
-| Edificio Maestro (Atrio de Origen) | −300, −470 | nodo nuevo |
-| Comandante Solar colosal | −50, 36 | donde ya estaba |
+| Edificio | Nodo v04 X, Z (m) | Dónde flota X, Z (m) | Se mueve | |
+|---|---|---|---|---|
+| Centro de Convivencia | 100, −40 | 140, −40 | 40 m al este | el sitio del árbol de servicios |
+| Centro de Entrenamiento | 300, 50 | 360, 80 | 67 m al sureste | el del árbol de entrenamiento |
+| Centro de Ciencias | −50, −230 | −50, −240 | 10 m al norte | el del árbol de ciencias |
+| Centro de Cultivo | −260, −130 | −280, −170 | 45 m al noroeste | el del árbol de producción |
+| Residencia | −60, −470 | 60, −470 | 120 m al este | el del árbol de campos |
+| Edificio Maestro (Atrio de Origen) | −300, −470 | −250, −460 | 51 m al este | nodo nuevo |
+| Comandante Solar colosal | −50, 36 | −50, 36 | no | donde ya estaba |
+
+Los sitios se buscaron con dos medidas de cada edificio (`polares-pisos.ts`, escritas por el generador):
+
+- **su claro** (sus pisos, sus muelles y 8 m de agua): en agua libre, sin tocar el del colosal ni las celdas reservadas,
+  y a más de 300 m de W1;
+- **su huella** (`radio` y `sectores`: hasta dónde llega su pieza más lejana hacia cada diez grados; los estandartes y
+  las placas solares sobresalen de los pisos, en lo alto, hasta 39 m en la Residencia): a 10 m de la huella de cada
+  vecino y del témpano del colosal, y entera dentro de la calma de la ventisca (`huellaPolar`).
+
+Con eso se movieron los seis lo menos posible. La Residencia es la que más se aparta: el Maestro no cabe en su nodo (se
+sale de la calma) y entre los dos hacen falta unos 300 m. **Cuatro icebergs se apartan, solo en este escenario**
+(`ICEBERGS_POLARES`, que `polo.ts` pone con `ponerIcebergs` de `domain/hielo.ts`; en el polo del dragón siguen donde
+las fotos): el largo esculpido de la foto, que estaba donde ahora flota la Residencia, pasa de (140, −420) a
+(285, −470), y las dos torres le hacen sitio (22 m, a (400, −430)); el domo pequeño, de (30, −320) a (80, −295); y el
+esculpido pequeño, de (470, 120) a (525, 145). Sin apartarlos los edificios habrían tenido que irse a más de 200 m de sus
+nodos.
 
 Cada edificio mira, con su frente, al Comandante Solar colosal (nuestro: el plano no da orientación). Una prueba
-(`polares.test.ts`) vigila que cada uno flote en agua libre (su claro, con los muelles, sin tierra, glaciar, acantilado ni
-iceberg), que no se pisen entre ellos ni al colosal y que quepan en la calma de la ventisca.
+(`polares.test.ts`) vigila que cada uno guarde su nodo y flote a 120 m de él como mucho, en agua libre (su claro, con los
+muelles, sin tierra, glaciar, acantilado ni iceberg), que sus huellas no se toquen entre ellas ni con el colosal, que
+quepan en la calma de la ventisca y que los icebergs apartados sean esos cuatro, enteros y sin tocar a otro.
+
+La fauna del estrecho los rodea (`polo-fauna.ts`, `evita`): los nómadas bordean cada claro, y la familia de la ballena,
+cuyo sitio queda entre el Maestro, Ciencias y Cultivo, nada su círculo entero fuera de los tres (`apartar`, en
+`domain/hogares.ts`).
 
 ## Los modelos
 
 `tools/blender/polar_abierto.py` → `public/modelos/polar/<id>.glb.gz` y las medidas de sus pisos
 (`modules/polo/data/polares-pisos.ts`, escrito por la herramienta).
 
-Cada edificio se construye con **la misma función que su modelo de guerra** (`tools/blender/rts_polo.py`, del hilo de
-guerras, que no se toca), es decir, con la silueta ya comparada con su lámina, pero con piezas finas (`Lujo`) y con lo que
-se ve al caminar:
+Cada edificio se construye con **la misma función que su modelo de guerra** (`tools/blender/rts_polo.py`), es decir, con
+la silueta ya comparada con su lámina v01, pero **agrandado entero** (D-TP7, Berón 2026-12-30: «las láminas deben
+coincidir, la idea es que se agrandaba el edificio completo en escala, de modo que habrían crecido los pisos y todo»):
+cada píxel de la lámina vale los metros que hacen que el agua de su tronco mida 34 m de diámetro (`AGUA_LAMINA`: el
+radio del agua en la lámina, en píxeles; 17 m entre ese radio). Las proporciones son las de la lámina; lo que crece es
+todo a la vez: tronco, pisos, alturas, cúpulas, estandartes.
+
+| Edificio | Agua en la lámina (radio) | Metros por píxel | Frente al modelo de guerra | Alto | Planta |
+|---|---|---|---|---|---|
+| Centro de Entrenamiento | 38 px | 0,45 | × 2,24 | 184 m | 232 × 190 m |
+| Centro de Ciencias | 24 px | 0,71 | × 3,54 | 296 m | 204 × 207 m |
+| Centro de Cultivo | 24 px | 0,71 | × 3,54 | 298 m | 203 × 201 m |
+| Centro de Convivencia | 24 px | 0,71 | × 3,54 | 299 m | 216 × 201 m |
+| Edificio Maestro | 25 px | 0,68 | × 3,4 | 280 m | 220 × 201 m |
+| Residencia | 17 px | 1 | × 5 | 412 m | 309 × 284 m |
+
+**Las personas, los muebles, las barandillas, las escaleras y las plantas no crecen** (`Lujo.real`: se dibujan a 0,2 m
+por píxel y se encogen alrededor de donde están); como las salas y las terrazas son más grandes, hay más de todo (más
+grupos, más filas de aparatos, más jardineras, más mesas). Va con piezas finas (`Lujo`) y con lo que se ve al caminar:
 
 - cada muro de cristal con sus montantes, travesaños y cristales; cada barandilla con sus postes, sus barras y su vidrio;
 - cada losa con su borde de luz, su pavimento y sus vigas; cada mata con sus flores una a una; cada placa solar con sus
@@ -70,20 +110,20 @@ se ve al caminar:
   cultivo, cajones de cosecha. Convivencia: mesas redondas servidas, caballetes, juegos de la guardería, sofás, hamacas.
   Maestro: mesa de coordinación con el santuario en luz, archivo, banco de taller. Residencia: rincones de sofá,
   tumbonas, mesas, hamacas. Los invernaderos con cuarto encendido (los de la lámina) se quedan como son;
-- en todos, la cubierta con sus bolardos y farolas y **dos muelles** (pontón, escalera por fuera del casco y pasarela),
-  que es por donde se sube a bordo, con una barca amarrada.
+- en todos, la cubierta con sus bolardos y farolas y **dos muelles**, que es por donde se sube a bordo: un pontón en el
+  agua con su barca amarrada, una **torre de escaleras** pegada al casco (la cubierta queda de 15 a 31 m sobre el mar:
+  tramos de 14 peldaños de 0,32 m que van y vuelven, con su rellano) y una pasarela de la cabeza de la torre a la cubierta.
 
 | Modelo | Triángulos | Peso (.glb.gz) |
 |---|---|---|
-| `polar-entrenamiento` | 310 000 | 3,2 MB |
-| `polar-ciencias` | 79 000 | 0,9 MB |
-| `polar-cultivo` | 101 000 | 1,2 MB |
-| `polar-convivencia` | 155 000 | 1,7 MB |
-| `polar-maestro` | 140 000 | 1,6 MB |
-| `polar-residencias` | 138 000 | 1,7 MB |
+| `polar-entrenamiento` | 423 000 | 4,2 MB |
+| `polar-ciencias` | 128 000 | 1,3 MB |
+| `polar-cultivo` | 140 000 | 1,6 MB |
+| `polar-convivencia` | 139 000 | 1,5 MB |
+| `polar-maestro` | 186 000 | 2,0 MB |
+| `polar-residencias` | 147 000 | 1,7 MB |
 
-Con el tronco de Ø 34 m (D-TP7) miden 122 × 106 m en planta el Centro de Entrenamiento y entre 96 y 104 m de ancho los
-otros cinco; la altura (83–86 m) es la de antes.
+En total 1,16 millones de triángulos (antes de agrandarlos, 0,92): lo que se añade es la gente y los muebles de más.
 
 (Los de guerra pesan entre 21 000 y 32 000 triángulos.) Se descargan uno tras otro al entrar, el más cercano primero.
 
@@ -97,15 +137,17 @@ tamaño; con `--cerca`, además cada vista partida en seis y ampliada, para comp
 se corrige en `polar_abierto.py` y se repite. ![El Centro de Entrenamiento junto a su lámina](../screenshots/terreno-polar-comparacion-entrenamiento.jpg)
 
 **Vueltas dadas:** una completa a los seis y dos al Centro de Entrenamiento (el muelle, que entraba en el casco; el tronco,
-con sus aros y montantes de luz). El bucle sigue abierto: ver «Lo que falta».
+con sus aros y montantes de luz), y otra a los seis al agrandarlos enteros (2026-12-30: las proporciones de cada vista
+vuelven a ser las de su lámina). El bucle sigue abierto: ver «Lo que falta».
 
 ### En qué no son iguales a la lámina, y por qué
 
 - **Las personas.** Las láminas las dibujan de unos 5 m, para leerse desde el cielo de la guerra. Las fichas de las salas
-  dan salas de 18 × 16 m y 8 m de alto, que es el edificio de la lámina a 0,2 m por píxel (la misma medida de los modelos
-  de guerra y la que usa el plano v04 para sus huellas). En el mundo abierto ella mide 1,7 m, así que las personas van a su
-  tamaño y las salas se llenan con más gente y con sus aparatos.
-- **Los muelles** no están en las láminas: hacen falta para subir desde el mar. La comparación no los cuenta al encajar.
+  dan salas de 18 × 16 m y 8 m de alto, que es el edificio de la lámina a 0,2 m por píxel (la medida de los modelos
+  de guerra y la que usa el plano v04 para sus huellas). En el mundo abierto ella mide 1,7 m y el edificio es de 2,2 a
+  5 veces mayor (el tronco de 34 m), así que las personas van a su tamaño y las salas, que ahora miden 40 × 36 m o más,
+  se llenan con más gente y con más aparatos. **Las medidas de sala de las fichas ya no valen** para estos edificios.
+- **Los muelles** no están en las láminas: hacen falta para subir desde el mar. La comparación no cuenta sus pontones al encajar.
 - **La silueta** es la de los modelos de guerra. Donde la lámina no concuerda consigo misma (el frente del Centro de
   Entrenamiento no dibuja las alas de delante que sí dibujan sus laterales), se sigue lo que ya decidió ese modelo.
 
@@ -150,7 +192,11 @@ también de los doce que cuelgan del borde de la campana; ya no hay hojas que sa
 - **A bordo**: nadando hasta un pontón y por su escalera, o por el Mapa («Edificios polares»).
 - **De piso en piso**: en alfombra, como en los edificios-árbol. Cada piso con nombre o de más de 150 m² tiene su estación,
   en el borde más despejado, con su carril por fuera. Las láminas no dibujan escaleras entre pisos.
-- **El tronco** es agua abierta al mar, de debajo del casco a la corona: se sube nadando por dentro.
+- **El tronco** es agua abierta al mar, de debajo del casco a la corona: se sube nadando por dentro. Su agua son
+  cilindros (`cilindrosTronco`): el lumen de 34 m, entero del mar a la corona, y, donde la lámina lo ensancha (el pie y
+  la corona), otros más anchos; cada piso que lo toca se recorta en el agua que hay a su altura (`radioTronco`), así
+  que del piso se entra al agua sin hueco por el que caer. Junto al lumen, en el pie, se sube hasta donde el tronco
+  se estrecha. Volando no la sostiene (la atraviesa como el cristal).
 - Los mini del Comandante Solar hacen su ronda alrededor de cada edificio, hasta su altura.
 
 ![El Centro de Entrenamiento en el estrecho, en el móvil](../screenshots/terreno-polar-entrenamiento-movil.jpg)
@@ -230,18 +276,16 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
      219–242 m, así que caben, pero cambian las huellas de guerra, los claros y hay que volver a comprobar el iceberg
      vecino de Entrenamiento. Escalar el edificio entero hasta Ø 34 m (170–230 m de ancho) no cabe.
   3. **Dejarlos como las láminas** hasta que la carpeta fije pared y exterior.
-  **Berón eligió el 2** (2026-12-30, [D-TP7](../canon/decisiones.md)): agrandar también el exterior. Comprobado en el
-  mapa con cada claro crecido lo que crece su tronco (de 47–63 m a 60–74 m de radio): los seis siguen en agua libre, sin
-  tierra, glaciar ni iceberg; ninguna reserva a menos de 37 m (A1a, del Maestro); el Maestro queda a 40 m del borde de
-  la calma y Convivencia a 17 m del claro del colosal. **Ningún edificio cambia de nodo.** La forma de cada edificio
-  sale de `tools/blender/rts_polo.py` (del hilo de guerra: `TRONCO`, `MURO` y `M.ensancha`), y `polar_abierto.py` la
-  sigue. **Hecho en los seis** (2026-12-30): agua libre de Ø 34 m, pared de 1 m (nuestra: la carpeta no la fija), todo lo
-  demás 10–12 m más lejos del eje sin cambiar de tamaño ni de altura. Los pisos que rodean el tronco (cubiertas, el
-  anillo y el mirador de Entrenamiento, la galería de Convivencia y la de Cultivo: 10 en total) son anillos con un
-  hueco de 18 m de radio (`hueco` en `polares-pisos.ts`, que `tiras` recorta); las terrazas que solo llegan al tronco
-  se cortan en su agua. El agua del tronco son tiras de 1 m hasta la cara de fuera de la pared, donde empiezan los
-  anillos: del piso se entra al agua sin hueco por el que caer al mar. Volando, esa agua no la sostiene (la atraviesa
-  como el cristal: antes la subía hasta la corona), y ninguna estación de alfombras pone su carril por dentro del tronco. **El tronco y el ancho ya no coinciden con las
-  láminas v01** (son históricas desde que la carpeta fijó el lumen); lo demás se sigue comparando con ellas.
-  ![El Centro de Entrenamiento con el tronco de 34 m, en el móvil](../screenshots/terreno-polar-tronco34-movil.jpg)
+  **Berón eligió el 2** (2026-12-30, [D-TP7](../canon/decisiones.md)): agrandar también el exterior. Se hizo primero
+  ensanchando el tronco y alejando lo demás lo mismo, sin escalar las piezas; **Berón lo corrigió el mismo día**: «las
+  láminas deben coincidir, la idea es que se agrandaba el edificio completo en escala, de modo que habrían crecido los
+  pisos y todo». **Hecho así en los seis** (arriba, «Los modelos» y «El plano»): cada edificio es su lámina v01 entera, a
+  la escala que da a su tronco 34 m de agua libre; miden de 184 a 412 m de alto, se han movido de 10 a 120 m de sus nodos
+  y cuatro icebergs se han apartado. Lo nuestro (la carpeta no lo fija): la pared del tronco, medio metro; que la gente y
+  los muebles no crezcan; los sitios nuevos. Los modelos de guerra no crecen (su tamaño en la guerra es el de todos los
+  santuarios). ![La Residencia y el Centro de Ciencias a su escala, en el móvil](../screenshots/terreno-polar-escala-movil.jpg)
+  ![El muelle del Centro de Entrenamiento: pontón y torre de escaleras](../screenshots/terreno-polar-muelle-movil.jpg)
+  **Abierto:** la Residencia sale cinco veces mayor que su lámina a 0,2 m por píxel porque su lámina dibuja el tronco más
+  fino que las otras (412 m de alto, más del doble que el colosal, de 172 m): es lo que da la regla, y está en
+  [contradicciones](../canon/contradicciones.md) (C13) por si Berón la quiere de otra medida.
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

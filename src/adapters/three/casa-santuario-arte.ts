@@ -213,7 +213,7 @@ function letrero(k: Kit, txt: string, x: number, y: number, z: number, w: number
     c.font = `600 ${Math.round(c.canvas.height * 0.55)}px Georgia, serif`;
     c.textAlign = "center";
     c.textBaseline = "middle";
-    c.fillText(conNombre(txt), 128, c.canvas.height / 2);
+    c.fillText(conNombre(txt), 128, c.canvas.height / 2, 244);
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
   m.position.set(x, y, z);

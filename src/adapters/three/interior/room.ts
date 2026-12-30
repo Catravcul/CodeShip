@@ -1,3 +1,4 @@
+import { conNombre } from "@modules/personajes/application/jugadora";
 import * as THREE from "three";
 import type { MachineId } from "@modules/life-support/domain/machine";
 import { textSign } from "./sign";
@@ -384,7 +385,7 @@ export function drawScreen(target: THREE.Mesh, title: string, lines: readonly st
     x.fillStyle = warn ? "#ffb347" : l.startsWith("+") ? "#7dffb0" : "#c6f0ff";
     if (warn || l.startsWith("+")) x.font = "bold 30px monospace";
     else x.font = "28px monospace";
-    x.fillText(warn || l.startsWith("+") ? l.slice(1) : l, 36, 130 + i * 50);
+    x.fillText(conNombre(warn || l.startsWith("+") ? l.slice(1) : l), 36, 130 + i * 50);
   });
   const m = target.material as THREE.MeshBasicMaterial;
   m.map?.dispose();

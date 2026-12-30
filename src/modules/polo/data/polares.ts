@@ -68,6 +68,8 @@ const DENTRO_M = 2.6;
 const FUERA_M = 5;
 /** She needs this much clear over a station's pad, m (two slabs of one deck are 1 to 2 m apart: only the upper one is stood on). */
 const CABEZA_M = 2.5;
+/** A station's pad and its lane keep this far from the trunk's wall, m. */
+const TRONCO_LIBRE_M = 3;
 /** The trunk's round water, in strips this wide, m. */
 const TIRA_TRONCO_M = 1;
 /** Two stations of a building are never this near (the same pad would open the other's window: alfombras.ts `stationAt`), m. */
@@ -192,11 +194,11 @@ export function edificiosPolares(): EdificiosPolares {
     // (Boxes over its round water, in strips, out to its wall's outer face, where its ring decks begin: a deck and the
     // water meet with nothing between them to fall through. At 34 m across, the one square its circle holds left her 5 m
     // of nothing at each side. A strip reaches at most a metre past the wall where it is narrowest.)
-    const hasta = Math.max(m.tronco.r, ...m.pisos.map((p) => p.hueco ?? 0));
-    const n = Math.round((hasta * 2) / TIRA_TRONCO_M);
+    const pared = Math.max(m.tronco.r, ...m.pisos.map((p) => p.hueco ?? 0));
+    const n = Math.round((pared * 2) / TIRA_TRONCO_M);
     for (let j = 0; j < n; j++) {
-      const [xa, xb] = [-hasta + (j * 2 * hasta) / n, -hasta + ((j + 1) * 2 * hasta) / n];
-      const medio = Math.sqrt(hasta ** 2 - (xa < 0 && xb > 0 ? 0 : Math.min(Math.abs(xa), Math.abs(xb))) ** 2);
+      const [xa, xb] = [-pared + (j * 2 * pared) / n, -pared + ((j + 1) * 2 * pared) / n];
+      const medio = Math.sqrt(pared ** 2 - (xa < 0 && xb > 0 ? 0 : Math.min(Math.abs(xa), Math.abs(xb))) ** 2);
       waters.push({ id: `${s.id}-tronco-${j}`, x0: s.x + xa, x1: s.x + xb, z0: s.z - medio, z1: s.z + medio, yBottom: -12, yTop: m.tronco.y1, area: `${s.id}:tronco`, open: true });
     }
     // A station on each deck with a name or big enough: its pad inside the edge that is clearest above and farthest out.
@@ -219,6 +221,8 @@ export function edificiosPolares(): EdificiosPolares {
         const out = Math.abs(n.x) > Math.abs(n.z) ? { x: Math.sign(n.x), z: 0 } : { x: 0, z: Math.sign(n.z) };
         const pad = { x: mid.x - n.x * DENTRO_M, z: mid.z - n.z * DENTRO_M };
         const lane = { x: mid.x + out.x * FUERA_M, z: mid.z + out.z * FUERA_M };
+        // (Not an edge that looks into the trunk: over a ring's hole there is no deck, but it is its water, not sky.)
+        if ([pad, lane].some((q) => Math.hypot(q.x - s.x, q.z - s.z) < pared + TRONCO_LIBRE_M)) return;
         if (!libreArriba(pad.x, pad.z, e.p.y, e.p.y + CABEZA_M) || !libreArriba(lane.x, lane.z, e.p.y, Infinity)) return;
         if (suyas.some((o) => Math.abs(o.y - e.p.y) < APARTE_M.alto && Math.hypot(o.x - pad.x, o.z - pad.z) < APARTE_M.planta)) return;
         const lejos = Math.hypot(mid.x - s.x, mid.z - s.z);

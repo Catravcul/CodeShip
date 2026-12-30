@@ -142,6 +142,8 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
         expect(sobre(e.lane.x, e.lane.z), `${e.id}: su carril`).toEqual([]);
         expect(e.lane.hi, e.id).toBe(CIELO_POLAR_M);
         expect(e.lane.lo, e.id).toBeLessThan(e.lane.hi);
+        // D-TP7: a ring deck has no floor over its hole, but that is the trunk's water, not sky: no lane goes up it
+        for (const q of [e, e.lane]) expect(EP.world.waters.some((w) => w.area === `${s.id}:tronco` && q.x >= w.x0 - 1 && q.x <= w.x1 + 1 && q.z >= w.z0 - 1 && q.z <= w.z1 + 1), `${e.id}: en el tronco`).toBe(false);
         // no other station of the building on the same pad (its window would open instead)
         for (const o of suyas) if (o !== e) expect(Math.abs(o.y - e.y) < 1.3 && Math.hypot(o.x - e.x, o.z - e.z) < 9, `${e.id} y ${o.id}`).toBe(false);
       }

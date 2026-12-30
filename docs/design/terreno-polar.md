@@ -240,7 +240,8 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
   anillo y el mirador de Entrenamiento, la galería de Convivencia y la de Cultivo: 10 en total) son anillos con un
   hueco de 18 m de radio (`hueco` en `polares-pisos.ts`, que `tiras` recorta); las terrazas que solo llegan al tronco
   se cortan en su agua. El agua del tronco son tiras de 1 m hasta la cara de fuera de la pared, donde empiezan los
-  anillos: del piso se entra al agua sin hueco por el que caer al mar. **El tronco y el ancho ya no coinciden con las
+  anillos: del piso se entra al agua sin hueco por el que caer al mar. Volando, esa agua no la sostiene (la atraviesa
+  como el cristal: antes la subía hasta la corona), y ninguna estación de alfombras pone su carril por dentro del tronco. **El tronco y el ancho ya no coinciden con las
   láminas v01** (son históricas desde que la carpeta fijó el lumen); lo demás se sigue comparando con ellas.
   ![El Centro de Entrenamiento con el tronco de 34 m, en el móvil](../screenshots/terreno-polar-tronco34-movil.jpg)
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

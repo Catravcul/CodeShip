@@ -266,7 +266,7 @@ export function crearPolo(o: {
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, avatar);
   // With the trees, the floor depends on her height (the floor under her feet, the glass at her height, the slab overhead).
-  const terreno = new TerrenoArboles({ suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, AP.world, AP.cajas, () => paseo.y, polares ? SALIR_AGUA_M : undefined);
+  const terreno = new TerrenoArboles({ suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, AP.world, AP.cajas, () => paseo.y, polares ? SALIR_AGUA_M : undefined, polares ? () => paseo.volando : undefined);
   paseo.terreno = terreno;
   // She starts on the pack's edge, looking north-east over the strait to the bergs (the photos' view).
   paseo.poner(-170, 210, Math.atan2(-(250 + 170), -(-330 - 210)));

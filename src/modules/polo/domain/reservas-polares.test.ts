@@ -4,7 +4,7 @@ import { edificiosPolares, SITIOS_POLARES } from "../data/polares";
 import { respiraderos } from "./habitats";
 import { bordeAlkefjellet, cresta, enCharca, lugar } from "./hielo";
 import { hogaresPolo } from "./hogares";
-import { ARBOL_CARNIVORO, CELDAS_POLARES, COLONIA_ADELIA, COLONIA_EMPERADOR, FAMILIAS_RESERVAS, PENDIENTES_MATRIZ, POSADERO_PETREL, celdaEn, celdaPolar, nidosAdelia, type CeldaId } from "./reservas-polares";
+import { ARBOL_CARNIVORO, CELDAS_POLARES, COLONIA_ADELIA, COLONIA_EMPERADOR, FAMILIAS_RESERVAS, PENDIENTES_MATRIZ, POSADERO_PETREL, VENTISQUERO_SILVESTRE, celdaEn, celdaPolar, nidosAdelia, type CeldaId } from "./reservas-polares";
 
 const lejos = (a: { x: number; z: number }, b: { x: number; z: number }): number => Math.hypot(a.x - b.x, a.z - b.z);
 const EP = edificiosPolares();
@@ -58,6 +58,19 @@ describe("lo nuevo se puede visitar", () => {
     expect(calma(ARBOL_CARNIVORO, ARBOL_CARNIVORO.r)).toBe(true);
     expect(calma(COLONIA_EMPERADOR, COLONIA_EMPERADOR.r)).toBe(true);
     expect(calma(POSADERO_PETREL, POSADERO_PETREL.r)).toBe(true);
+  });
+
+  it("el ventisquero del casquete no pisa una charca, ni la celda del árbol, ni el posadero", () => {
+    const V = VENTISQUERO_SILVESTRE;
+    for (let a = 0; a < 16; a++)
+      for (const k of [0, 0.5, 1]) {
+        const [x, z] = [V.x + Math.cos(a * 0.3927) * V.largo * k, V.z + Math.sin(a * 0.3927) * V.ancho * k];
+        expect(lugar(x, z)).toBe("banquisa");
+        expect(enCharca(x, z)).toBe(false);
+      }
+    expect(lejos(V, ARBOL_CARNIVORO)).toBeGreaterThan(ARBOL_CARNIVORO.r + V.largo);
+    expect(lejos(V, POSADERO_PETREL)).toBeGreaterThan(POSADERO_PETREL.r + V.largo);
+    expect(lejos(V, celdaPolar("W1"))).toBeLessThan(celdaPolar("W1").r);
   });
 
   it("la celda del árbol, el posadero y la colonia del emperador están sobre hielo fijo y fuera de las charcas de deshielo del verano", () => {

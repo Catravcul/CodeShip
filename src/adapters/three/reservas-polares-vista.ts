@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { ARBOL_CARNIVORO, COLONIA_ADELIA, COLONIA_EMPERADOR, FAMILIAS_RESERVAS, POSADERO_PETREL, celdaPolar, nidosAdelia } from "@modules/polo/domain/reservas-polares";
+import { ARBOL_CARNIVORO, COLONIA_ADELIA, COLONIA_EMPERADOR, FAMILIAS_RESERVAS, POSADERO_PETREL, VENTISQUERO_SILVESTRE, celdaPolar, nidosAdelia } from "@modules/polo/domain/reservas-polares";
 import { FiguraMorfologica } from "./morfologia";
 
 /**
@@ -39,8 +39,12 @@ export class ReservasPolaresVista {
   private readonly _v = new THREE.Vector3();
   private readonly _s = new THREE.Vector3();
 
-  /** `suelo`: the ground's height at a point (the gravel, the ice), m. `cresta`: the pressure ridges' height there. */
-  constructor(private readonly o: { suelo(x: number, z: number): number; cresta(x: number, z: number): number }) {
+  /**
+   * `suelo`: the ground's height at a point (the gravel, the ice), m. `cresta`: the pressure ridges' height there.
+   * `charca`: is the point in a melt pond? Nothing is put on one (in summer it is water, and the ice under it is lower:
+   * off them the ground is the same all year, so what is placed once stays right when the season changes).
+   */
+  constructor(private readonly o: { suelo(x: number, z: number): number; cresta(x: number, z: number): number; charca(x: number, z: number): boolean }) {
     this.root.name = "reservas-polares";
     this.miel = this.mat(new THREE.MeshStandardMaterial({ color: 0xe9a13a, emissive: 0x7a3c00, emissiveIntensity: 0.55, roughness: 0.25, transparent: true, opacity: 0.9 }));
     this.adelia();
@@ -190,6 +194,7 @@ export class ReservasPolaresVista {
       const x = A.x + Math.cos(a) * r;
       const z = A.z + Math.sin(a) * r;
       const s = 0.9 + azar(k, 101) * 1.6;
+      if (this.o.charca(x, z)) continue;
       hielo.push(this.bulto(x, this.o.suelo(x, z) + s * 0.4, z, s * 1.5, s * 0.55, s * 0.9, 700 + k, 1));
       hielo.push(this.bulto(x + (azar(k, 102) - 0.5) * 1.4, this.o.suelo(x, z) + s * 0.95, z + (azar(k, 103) - 0.5) * 1.4, s, s * 0.4, s * 0.7, 800 + k, 1));
     }
@@ -198,18 +203,20 @@ export class ReservasPolaresVista {
       const x = W.x - 40 + k * 3.6 + (azar(k, 110) - 0.5) * 2;
       const z = W.z - 46 + Math.sin(k * 0.5) * 3;
       const s = 0.7 + azar(k, 111) * 1.3;
+      if (this.o.charca(x, z)) continue;
       hielo.push(this.bulto(x, this.o.suelo(x, z) + s * 0.4, z, s * 1.4, s * 0.6, s, 900 + k, 1));
     }
     this.malla(hielo, this.mat(new THREE.MeshStandardMaterial({ color: 0xc4e6f3, roughness: 0.4, flatShading: true })), "silvestre-crestas");
     // The drift in the ridge's lee, and the hollow of a snow cave in it (a dark mouth).
     const nieve: THREE.BufferGeometry[] = [];
-    const [vx, vz] = [W.x + 6, W.z - 36];
+    const V = VENTISQUERO_SILVESTRE;
+    const [vx, vz] = [V.x, V.z];
     const v = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
-    v.applyMatrix4(this._m.compose(this._v.set(vx, this.o.suelo(vx, vz) - 0.05, vz), this._q.identity(), this._s.set(11, 3.2, 5)));
+    v.applyMatrix4(this._m.compose(this._v.set(vx, this.o.suelo(vx, vz) - 0.05, vz), this._q.identity(), this._s.set(V.largo, V.altoM, V.ancho)));
     nieve.push(v);
     this.malla(nieve, this.mat(new THREE.MeshStandardMaterial({ color: 0xf3f7fa, roughness: 1 })), "silvestre-ventisquero");
     const boca = new THREE.CircleGeometry(1, 14);
-    boca.applyMatrix4(this._m.compose(this._v.set(vx - 2, this.o.suelo(vx, vz) + 0.75, vz + 4.72), this._q.setFromEuler(this._e.set(-0.25, 0, 0)), this._s.set(1.5, 0.95, 1)));
+    boca.applyMatrix4(this._m.compose(this._v.set(vx - 1.5, this.o.suelo(vx, vz) + 0.62, vz + V.ancho * 0.945), this._q.setFromEuler(this._e.set(-0.3, 0, 0)), this._s.set(1.25, 0.8, 1)));
     this.malla([boca], this.mat(new THREE.MeshBasicMaterial({ color: 0x0c1a24 })), "silvestre-cueva");
 
     // The petrels' perch: a bare dark rock with ledges, and the pair on them.
@@ -241,6 +248,7 @@ export class ReservasPolaresVista {
       const r = P.r * (0.75 + azar(k, 131) * 0.9);
       const [x, z] = [P.x + Math.cos(a) * r, P.z + Math.sin(a) * r];
       const s = 0.25 + azar(k, 132) * 0.4;
+      if (this.o.charca(x, z)) continue;
       const g = new THREE.SphereGeometry(1, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2);
       g.applyMatrix4(this._m.compose(this._v.set(x, this.o.suelo(x, z), z), this._q.identity(), this._s.set(s, s * 0.35, s)));
       musgo.push(g);

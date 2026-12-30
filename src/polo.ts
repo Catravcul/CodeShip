@@ -12,7 +12,7 @@ import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
 import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
-import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, cresta, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
+import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, cresta, enCharca, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
 import { enGuaridaOso, guaridaOso } from "@modules/polo/domain/habitats";
 import { capacidad, hogaresPolo } from "@modules/polo/domain/hogares";
 import { hogarMaestroPolo, puedeEstar } from "@modules/polo/domain/puestos";
@@ -303,7 +303,7 @@ export function crearPolo(o: {
   const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: polares ? polares.claros.filter((c) => c.x === COLOSAL_POLAR.x && c.z === COLOSAL_POLAR.z) : [] });
   scene.add(fauna.root);
   /** The Terreno Polar's reserves of the matrix (earth/ice): the two penguin colonies and the wild ice with the tree's cell. */
-  const reservas = polares ? new ReservasPolaresVista({ suelo: (x, z) => sueloPolo(x, z, opciones()) ?? 0, cresta }) : undefined;
+  const reservas = polares ? new ReservasPolaresVista({ suelo: (x, z) => sueloPolo(x, z, opciones()) ?? 0, cresta, charca: enCharca }) : undefined;
   if (reservas) scene.add(reservas.root);
   let seccion: SeccionPolo = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
   let vent: Ventana = COMPARTIMENTOS_POLO.ventana(seccion);
@@ -764,7 +764,7 @@ export function crearPolo(o: {
         const pie = AP.estaciones.find((q) => q.tower === st.tower && q.kind === "pie");
         if (pie) ponerEn(pie);
         if (pie && st.id !== pie.id) volarAlfombra(pie, st);
-      } else if (id === "fauna:oso-polar") {
+      } else if (id === "fauna:oso-polar" || id === "reserva:T2") {
         // On the talus 70 m north of the drift, looking south at its mouth: a mother with cubs charges inside ~60 m
         // (Bear ataqueM 30 ×2 outdoors), so in spring you watch from here; the rest of the year the den is empty.
         // (South of the den the cliff foot bends away west, so the talus runs on north.)

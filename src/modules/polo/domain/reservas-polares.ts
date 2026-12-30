@@ -41,6 +41,9 @@ export const ARBOL_CARNIVORO = { x: -516, z: 324, r: 22, altoM: 11 } as const;
 /** The snow petrels' perch in W1: a bare rock with ledges, outside the tree's cell. */
 export const POSADERO_PETREL = { x: -476, z: 304, r: 7, altoM: 5 } as const;
 
+/** W1's snowdrift with its cave, in the lee of its ridge: off the tree's cell, the perch and the melt ponds. */
+export const VENTISQUERO_SILVESTRE = { x: -486, z: 318, largo: 8, ancho: 4, altoM: 2.6 } as const;
+
 export const CELDAS_POLARES: readonly Celda[] = [
   {
     id: "M1", nombre: "Mar abierto y corredor pelágico", reservada: false, x: 120, z: -150, r: 420,

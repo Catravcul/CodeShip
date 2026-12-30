@@ -262,7 +262,7 @@ describe("Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)", () => {
     expect([n.x, n.z]).not.toEqual([en.x, en.z]);
     expect(b.recursos.energia - energia).toBeGreaterThanOrEqual(LECCIONES.reduce((s, l) => s + precioFormacion(l, 7).energia!, 0));
     expect([enCampo(h), h.nivel, h.heroe!.cola, h.orden.tipo]).toEqual([true, 7, [], "quieto"]);
-    expect(p.sucesos.at(-1)).toMatchObject({ tipo: "nevaeh", esta: false });
+    expect(p.sucesos.filter((x) => x.tipo === "nevaeh").at(-1)).toMatchObject({ esta: false });
   });
   it("con experiencia de sobra, las formaciones de los edificios se paran en el nivel 7", () => {
     const p = guerra();

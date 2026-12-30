@@ -47,7 +47,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   Hecho ya: su modelo de guerra y el mini (`bio-001`, `bio-001-mini`; [guerra-paquetes-rts.md](design/guerra-paquetes-rts.md)).
 - [x] CN2b. El Comandante Solar del Polo, colosal y mini, en el mundo abierto y en la guerra ([design/comandante-solar.md](design/comandante-solar.md)).
 - [x] CN2c. Las guerras del Polo, al día con `earth/ice` (2026-12-30): colosal nuevo, un mini por edificio, estandartes, escudos y fresas que alimentan.
-- [x] CN2e. Los seis edificios de guerra del Polo, con el tronco de Ø 34 m de agua libre y el exterior agrandado (Berón, 2026-12-30).
+- [x] CN2e. Los seis edificios de guerra del Polo, con las proporciones exactas de sus láminas v01: el tronco de Ø 34 m se alcanza agrandando el edificio entero, no ensanchándolo (Berón, 2026-12-30).
 - [ ] CN2d. El taller del Polo en la guerra: no tiene lámina; sigue siendo el de su escenario simplificado (`polo-produccion`) y desentona con los otros seis.
 - [x] CN2c. En la guerra, los mini solares dan energía por cada edificio que rondan.
 - [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,
@@ -107,6 +107,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
+- [x] LS35. Guerras: unidades y animales más grandes, edificios más pequeños y separados (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.2b).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).

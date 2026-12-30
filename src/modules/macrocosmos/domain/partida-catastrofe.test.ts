@@ -107,9 +107,13 @@ describe("la catástrofe natural en la partida", () => {
   it("en su borde, en catástrofe responde a quien la ataca de lejos, y la máquina lo sabe", () => {
     const { p, c, otros } = conTormenta();
     const b = p.bandos[0]!;
-    const x = b.x + BASE_CATASTROFE.radioM;
-    Object.assign(c, { x, z: b.z, forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
-    pon(otros, x, b.z, [12.6]);
+    // (at one of the ways out of the base: elsewhere the mountain stands between)
+    const borde = (a: number, r: number) => ({ x: b.x + Math.cos(a) * r, z: b.z + Math.sin(a) * r });
+    const R = BASE_CATASTROFE.radioM;
+    const a = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).find((i) => p.terreno.recto(borde(i, R).x, borde(i, R).z, borde(i, R + 14).x, borde(i, R + 14).z))!;
+    Object.assign(c, { ...borde(a, R), forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
+    pon(otros, 0, 0, [0]);
+    Object.assign(otros[0]!, borde(a, R + 12.6));
     // (one step: before the one outside comes nearer to strike)
     p.avanza(PARTIDA.pasoS);
     expect(p.formaQueConviene(c)).toBe("catastrofe");

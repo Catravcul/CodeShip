@@ -1,6 +1,7 @@
 import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { ABOMINACION, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { QUIMERA, quimeraDe } from "../data/quimeras";
+import { largoEnCampo } from "../data/partida";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
@@ -20,6 +21,8 @@ export interface Animal {
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
+  /** How long it is drawn here (m; data/partida.ts `largoEnCampo`). */
+  readonly campoM: number;
   /** Its place in the group, from the group's middle. */
   readonly dx: number;
   readonly dz: number;
@@ -39,13 +42,13 @@ export interface DueloAnimal {
   calma: number;
   descansa: number;
   proximo: number;
-  /** Where it was challenged: it does not go far from there. */
-  readonly desde: Punto;
 }
 export interface Manada {
   readonly especie: string;
   /** All of it, whoever goes with it included. */
   readonly grupo: Animal[];
+  /** From its middle to the furthest of it (m). */
+  anchoM: number;
   /** Who has challenged any of it since it was last at peace: they answer them together. */
   readonly rivales: Set<number>;
   readonly casa: HabitatCampo;
@@ -95,10 +98,12 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, grupo: [], rivales: new Set(), casa, donde: f.donde, hogar, nivel: nivelGrupo(f), clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: f.donde, hogar, nivel: nivelGrupo(f), clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
-        const paso = (f.donde === "agua" ? 0.9 : 2) + largo * (f.donde === "agua" ? 1.1 : 1.9);
+        // Those of a pool, a little less, or they would not fit in it.
+        const campo = (l: number): number => largoEnCampo(l) * (f.donde === "agua" ? 0.85 : 1);
+        const paso = f.donde === "agua" ? 0.9 + largo * 1.1 : 2 + largoEnCampo(largo) * 0.9;
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
           const a = j * 2.39996 + semilla;
@@ -107,12 +112,14 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: campo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const de = santuarios[casa.lado]!;
         const grande = f.con === "abominacion" ? idAbominacion(de) : f.con && quimeraDe(de)?.id;
-        if (grande) this.animales.push({ id: -1 - this.animales.length, cria: false, grande: f.con!, especie: grande, manada: m, largoM: f.con === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM, ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
+        const largoM = f.con === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM;
+        if (grande) this.animales.push({ id: -1 - this.animales.length, cria: false, grande: f.con!, especie: grande, manada: m, largoM, campoM: largoEnCampo(largoM), ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
         m.grupo.push(...this.animales.filter((a) => a.manada === m));
+        m.anchoM = Math.max(...m.grupo.map((a) => Math.hypot(a.dx, a.dz)));
       });
     });
   }
@@ -127,7 +134,7 @@ export class FaunaCampo {
       const [dx, dz] = [Math.cos(a) * radio * k, Math.sin(a) * radio * k];
       const [x, z] = [m.hogar.x + dx, m.hogar.z + dz];
       if (!this.pisa(m, x, z) || this.t.habitatEn(x, z) !== m.casa) continue;
-      const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.largoM));
+      const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.campoM / 2));
       if (hueco > sitio + 0.5) (sitio = hueco), (mejor = { dx, dz, x, z });
     }
     return mejor;
@@ -137,7 +144,7 @@ export class FaunaCampo {
   private suyo(h: HabitatCampo, donde: FaunaHabitat["donde"], x: number, z: number): boolean {
     if (this.t.habitatEn(x, z) !== h) return false;
     const d = Math.hypot(x - h.x, z - h.z);
-    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 5;
+    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 8;
     return this.t.libre(x, z) && d < h.radioM - 5 && (donde !== "orilla" || !h.nucleo || d < h.nucleoM + 13);
   }
 

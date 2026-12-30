@@ -6,6 +6,7 @@ import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Heroe } from "./heroe";
+import type { Manada } from "./fauna-campo";
 import type { Punto } from "./terreno";
 
 /**
@@ -21,8 +22,9 @@ export class Rival {
   private oficio: number;
   /** Those who hold a key place until something of its own stands there. */
   private guardia: number[] = [];
-  /** Those out for the animals. */
+  /** Those out for the animals, and the group they go for. */
   private cazan: number[] = [];
+  private presa: Manada | undefined;
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
@@ -80,24 +82,36 @@ export class Rival {
   /** Some of its people go for the animals of its own land, the easiest group first, one species after another: as many as that group asks for, together, since it answers together. Never where a chimera or an abomination goes with them (its hero, once it can match one: `heroe`). */
   private caza(): void {
     const { p, b } = this;
+    const suyo = (id: number) => p.blanco(id)?.u;
+    const entero = (u: UnidadGuerra, k: number) => u.energia >= p.lleno(u) * k;
+    this.cazan = this.cazan.filter((id) => suyo(id));
+    // At it already: with that group until one of the two gives up, whatever species has fallen; whoever is worn out, home.
+    const enElla = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.orden.tipo === "atacar");
+    if (this.presa?.grupo.some((a) => a.duelo && !a.duelo.descansa) && enElla.length) return this.aCasa(enElla.filter((u) => !entero(u, 0.3)));
     const presa = p.tiempo < RIVAL.caza.desdeS || b.vencidos.length >= RIVAL.caza.especies || this.marcha ? undefined : p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
-    this.cazan = presa ? this.cazan.filter((id) => p.blanco(id)) : [];
-    if (!presa) return;
+    this.presa = presa?.manada;
+    if (!presa) return void (this.cazan = []);
+    // As many as that group asks for, or nobody: those who would only wait are left free for the rest.
     const hacen = Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada));
-    if (this.cazan.length < hacen) this.cazan.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, hacen - this.cazan.length).map((u) => u.id));
-    const listos = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
-    // Those who are worn out, home first.
-    const [van, vuelven] = [listos.filter((u) => u.energia >= p.lleno(u) * 0.6), listos.filter((u) => u.energia < p.lleno(u) * 0.6)];
-    if (vuelven.length) p.mandar(b, vuelven.filter((u) => u.orden.tipo !== "ir").map((u) => u.id), { x: b.x, z: b.z });
-    // Out of sight, to where that animal lives (its own land it knows); in sight, at it.
-    const ve = p.niebla.ve(b.id, presa.x, presa.z);
-    // Too few for that group: they wait for the rest (those already at it, on with it).
-    if (van.length < hacen && !presa.duelo) return;
-    const parados = van.filter((u) => u.orden.tipo === "quieto");
-    if (ve && van.length) p.mandar(b, van.filter((u) => u.orden.tipo !== "atacar").map((u) => u.id), { id: presa.id });
-    else if (parados.length) p.mandar(b, parados.map((u) => u.id), presa.manada.viaje === "casa" ? presa : presa.manada.casa);
+    const ya = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.rival === undefined);
+    this.aCasa(ya.filter((u) => !entero(u, 0.6)));
+    const van = [...ya, ...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined)].filter((u) => entero(u, 0.6)).slice(0, hacen);
+    this.cazan = van.length < hacen ? [] : van.map((u) => u.id);
+    if (!this.cazan.length) return;
+    // Out of sight, to where that animal lives (its own land it knows), and there they wait for the last ones; all there, at it.
+    const casa = presa.manada.viaje === "casa" ? presa.manada : presa.manada.casa;
+    const juntos = van.every((u) => Math.hypot(u.x - presa.x, u.z - presa.z) < RIVAL.caza.juntosM);
+    if (juntos && p.niebla.ve(b.id, presa.x, presa.z)) return p.mandar(b, this.cazan, { id: presa.id });
+    const parados = van.filter((u) => u.orden.tipo !== "ir" && Math.hypot(u.x - casa.x, u.z - casa.z) > RIVAL.caza.juntosM / 2);
+    if (parados.length) p.mandar(b, parados.map((u) => u.id), casa);
+  }
+
+  private aCasa(us: readonly UnidadGuerra[]): void {
+    const { p, b } = this;
+    if (us.length) p.mandar(b, us.map((u) => u.id), { x: b.x, z: b.z });
+    this.cazan = this.cazan.filter((id) => !us.some((u) => u.id === id));
   }
 
   /** Its hero, and each of its Wendigos, trains wherever there is something left to learn, then goes for the animals of its land it can match; grown, it goes with the waves too. */
@@ -119,6 +133,9 @@ export class Rival {
     const [presa] = p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u))
       .sort((x, y) => (h.duelos.get(x.especie) ?? 0) - (h.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
+    // No group it can match alone: with the hunters, at theirs.
+    const suya = this.cazan.map((id) => p.blanco(id)?.u?.orden).find((o) => o?.tipo === "atacar");
+    if (!presa && suya?.tipo === "atacar") return p.mandar(b, [u.id], { id: suya.a });
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 

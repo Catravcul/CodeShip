@@ -15,7 +15,7 @@ const CORTINA_M = 15;
 const PANO_M = 18;
 const CAE = 0.35;
 /** How high over the ground a water building floats on land, in its bubble (m): its foot; the bubble goes a little lower. */
-export const FLOTA_BURBUJA = 5.5;
+export const FLOTA_BURBUJA = 4.2;
 
 /** The mask of a medium (the water, unless told) at each cell, softened, 0 to 1. */
 export function suaviza(t: Terreno, medio: number = SUMERGIDO): Float32Array {

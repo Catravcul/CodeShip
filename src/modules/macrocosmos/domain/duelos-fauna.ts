@@ -59,7 +59,7 @@ export class DuelosFauna {
     for (const o of a.manada.grupo) {
       if (!this.puede(o)) continue;
       // Not all at once: each one's first blow in its own moment.
-      o.duelo ??= { energia: energiaLlena(o), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: this.p.tiempo + DUELO_FAUNA.golpeS * (0.5 + (-o.id % 5) / 10), desde: { x: o.x, z: o.z } };
+      o.duelo ??= { energia: energiaLlena(o), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: this.p.tiempo + DUELO_FAUNA.golpeS * (0.5 + (-o.id % 5) / 10) };
       o.duelo.calma = 0;
     }
     const d = a.duelo!;
@@ -74,10 +74,10 @@ export class DuelosFauna {
 
   avanza(dt: number): void {
     for (const m of this.fauna.manadas) {
-      if (!m.rivales.size) continue;
       const siguen = this.enDuelo(m);
+      // At peace, whoever challenged them is forgotten, even while one of them still lies resting.
+      if (!siguen) m.rivales.clear();
       for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen);
-      if (!m.grupo.some((a) => a.duelo)) m.rivales.clear();
     }
   }
 
@@ -90,13 +90,16 @@ export class DuelosFauna {
     if ((d.calma += dt) > DUELO_FAUNA.olvidaS) return void (a.duelo = undefined);
     a.andando = false;
     // Whoever it answered gave up or left: the nearest of those who challenged its group, if there is one near.
+    // (From the group, not from each one's place: those of its far side come too.)
+    const m = a.manada;
+    const lejosDelGrupo = (x: number, z: number) => Math.max(0, Math.hypot(x - m.x, z - m.z) - m.anchoM);
     const cerca = (id: number) => {
       const q = this.p.donde(id);
-      return q && Math.hypot(q.x - d.desde.x, q.z - d.desde.z) < DUELO_FAUNA.sueltaM * 1.5 ? q : undefined;
+      return q && lejosDelGrupo(q.x, q.z) < DUELO_FAUNA.sueltaM * 1.5 ? q : undefined;
     };
     if (d.reta === undefined || !cerca(d.reta)) {
       const lejosDe = (id: number) => Math.hypot(cerca(id)!.x - a.x, cerca(id)!.z - a.z);
-      d.reta = [...a.manada.rivales].filter(cerca).sort((x, y) => lejosDe(x) - lejosDe(y))[0];
+      d.reta = [...m.rivales].filter(cerca).sort((x, y) => lejosDe(x) - lejosDe(y))[0];
     }
     const q = d.reta === undefined ? undefined : cerca(d.reta);
     if (!q) return;
@@ -104,10 +107,10 @@ export class DuelosFauna {
     const dz = q.z - a.z;
     const lejos = Math.hypot(dx, dz) || 0.01;
     a.yaw = Math.atan2(dx, dz);
-    if (lejos > DUELO_FAUNA.alcanceM + a.largoM) {
+    if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2) {
       const s = Math.min(lejos, DUELO_FAUNA.correMs * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
-      if (Math.hypot(x - d.desde.x, z - d.desde.z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(a.manada, x, z)) Object.assign(a, { x, z, andando: true });
+      if (lejosDelGrupo(x, z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(m, x, z)) Object.assign(a, { x, z, andando: true });
     } else if (this.p.tiempo >= d.proximo) {
       d.proximo = this.p.tiempo + DUELO_FAUNA.golpeS;
       this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe, a);

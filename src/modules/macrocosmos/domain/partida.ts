@@ -5,14 +5,14 @@ import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
-import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { AIRE, ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, hechizosDeJefe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
+import { deUnaVez, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, solaresPunto, type Punto } from "./terreno";
 
@@ -639,7 +639,7 @@ export class Partida {
       const grupo = { x: fin.x, z: fin.z };
       let q: Punto = grupo;
       // Nearer in where a wall cuts the spiral: from the middle, everyone reaches their place.
-      for (let r = 1.9 * Math.sqrt(i); r > 0.5; r /= 2) {
+      for (let r = 2.6 * Math.sqrt(i); r > 0.5; r /= 2) {
         q = this.fueraDe(this.dentro(fin.x + Math.cos(g) * r, fin.z + Math.sin(g) * r));
         if (vuela(u) || this.terreno.recto(fin.x, fin.z, q.x, q.z)) break;
         q = grupo;
@@ -1269,7 +1269,7 @@ export class Partida {
       if (!h) continue;
       const veces = h.duelos.get(a.especie) ?? 0;
       h.duelos.set(a.especie, veces + 1);
-      this.experimenta(v, h, experienciaDuelo(energiaLlena(a), veces));
+      this.experimenta(v, h, deUnaVez(h.experiencia, experienciaDuelo(energiaLlena(a), veces)));
     }
     const primera = !b.vencidos.includes(a.especie);
     if (primera) b.vencidos.push(a.especie);
@@ -1454,7 +1454,7 @@ export class Partida {
 
   /** Out of each other's way, and round the buildings (sliding along their edge, to the side it was heading). */
   private aparta(u: UnidadGuerra, t: Blanco | undefined): void {
-    const aire = 1.3 + u.nivel * 0.35;
+    const aire = AIRE.base + u.nivel * AIRE.nivel;
     const antes = { x: u.x, z: u.z };
     for (const o of this.cerca(u.x, u.z, aire, (o) => o !== u)) {
       const dx = u.x - o.x || (u.id - o.id) * 0.01;
@@ -1465,7 +1465,7 @@ export class Partida {
       u.z += dz * s;
     }
     for (const e of this.edificios) {
-      const r = radioDe(e.tipo) + 0.8;
+      const r = radioDe(e.tipo) + AIRE.muro;
       const dx = u.x - e.x;
       const dz = u.z - e.z;
       const d = Math.hypot(dx, dz) || 0.01;
@@ -1515,7 +1515,7 @@ export class Partida {
   private fueraDe(q: { x: number; z: number }): { x: number; z: number } {
     for (const e of this.edificios) {
       const d = Math.hypot(q.x - e.x, q.z - e.z) || 0.01;
-      const r = radioDe(e.tipo) + 1.6;
+      const r = radioDe(e.tipo) + AIRE.muro + 0.8;
       if (d < r) return { x: e.x + ((q.x - e.x) / d) * r, z: e.z + ((q.z - e.z) / d) * r };
     }
     return q;

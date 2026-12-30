@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { abominacionDe } from "../data/abominaciones";
 import { nivel } from "../data/ejercito";
 import { ABOMINACION, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
+import { FORMACION } from "../data/heroes";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import type { Manada } from "./fauna-campo";
+import { deUnaVez, experienciaDuelo, nivelHeroe } from "./heroe";
 import { Partida, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -89,6 +91,45 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(m.grupo.filter((a) => a.duelo && !a.duelo.descansa)).toEqual([]);
     expect(m.rivales.size === 0 || m.grupo.some((a) => a.duelo?.descansa)).toBe(true);
   });
+  it("en los grupos más anchos también vienen todos, aunque se rete al de la punta", () => {
+    const p = guerra();
+    for (const m of p.fauna.manadas.filter((x) => x.casa.lado === 0 && x.donde !== "agua" && x.grupo.some((a) => a.grande))) {
+      const grande = m.grupo.find((a) => a.grande)!;
+      const lejos = (a: { x: number; z: number }) => Math.hypot(a.x - grande.x, a.z - grande.z);
+      const punta = m.grupo.filter((a) => !a.cria && !a.grande).sort((x, y) => lejos(y) - lejos(x))[0]!;
+      const u = p.unidades.find((x) => x.bando === 0)!;
+      Object.assign(u, p.terreno.pisable(punta.x + (punta.x - grande.x) * 0.1, punta.z + (punta.z - grande.z) * 0.1), { orden: { tipo: "quieto" }, energia: 1e9 });
+      const antes = lejos(u);
+      p.duelos.siente(punta, u.id, 1);
+      p.duelos.avanza(0.1);
+      expect(grande.duelo!.reta, m.especie).toBe(u.id);
+      for (let i = 0; i < 50; i++) p.duelos.avanza(0.1);
+      expect(lejos(u), m.especie).toBeLessThan(Math.max(antes - 5, 12));
+    }
+  });
+  it("en paz el grupo, olvida a quien lo retó, aunque quede uno descansando", () => {
+    const p = guerra();
+    const m = grupo(p, "cebra");
+    p.duelos.siente(m.grupo[0]!, 1, 9999);
+    expect(m.rivales.size).toBe(1);
+    p.avanza(12);
+    expect(m.grupo[0]!.duelo!.descansa).toBeGreaterThan(0);
+    expect(m.rivales.size).toBe(0);
+  });
+  it("vencer a una abominación sube un nivel, no cuatro", () => {
+    expect(nivelHeroe(experienciaDuelo(ABOMINACION.energia, 0))).toBeGreaterThan(3);
+    for (const e of [0, 100, 300, 500]) expect(nivelHeroe(e + deUnaVez(e, experienciaDuelo(ABOMINACION.energia, 0)))).toBe(nivelHeroe(e) + 1);
+    expect(deUnaVez(0, 20)).toBe(20);
+  });
+  it.each(SANTUARIOS_GUERRA)("$escenario: el héroe del rival también encuentra a quién retar", ({ escenario }) => {
+    const p = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: escenario, ia: true, heroe: "fausto" })), conJefes: false });
+    const b = p.bandos[1]!;
+    const r = new Rival(p, b);
+    // (With nothing left to learn inside: it would train first.)
+    p.heroeDe(b)!.heroe!.formadas.push(...FORMACION.map((f) => f.id));
+    while (p.tiempo < 600 && p.ganador === undefined && !p.heroeDe(b)?.heroe?.duelos.size) (p.avanza(0.5), r.piensa());
+    expect(p.heroeDe(b)!.heroe!.duelos.size).toBeGreaterThan(0);
+  }, 30000);
   it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; dos jefes finales, u ocho insignias, la abominación", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
     expect([vence("jirafa", 1, 5), vence("jirafa", 1, 14), vence("jirafa", 3, 2)]).toEqual([false, true, true]);

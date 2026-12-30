@@ -46,7 +46,7 @@ Cada carga abre la **portada principal**; el resto se llega desde ella o desde e
 
 **Guardianes, insignias y Wendigos** (Berón 2026-12-27: «una sección que sea justo para ellos […] en lugar de mostrar por
 separado las formas, serían parte de sus modos»): `?guardianes` (`?guardianes=wendigo&modo=liberada`), con botones para ver
-solo una de las cuatro partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, página en `src/guardianes-galeria.ts`.
+solo una de las cinco partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, página en `src/guardianes-galeria.ts`.
 
 | Parte | Quién | Modos |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ solo una de las cuatro partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, 
 | Insignias | las 42, con lo que se les hizo y su fuente | uno solo; sus gestos, y un enlace a sus conductas en Animales |
 | Wendigos | los jefes finales, con su altura | normal (la forma humana) o desatada (la liberada) |
 | Quimeras | la de cada santuario en guerra, con lo que le da cada animal ([macrocosmos.md](macrocosmos.md) §7.8) | uno solo; quieta, andando o golpeando |
+| Abominaciones | la de cada santuario en guerra, con lo que le da cada animal y cada planta ([macrocosmos.md](macrocosmos.md) §7.8b) | uno solo; quieta, andando o golpeando |
 
 Las catástrofes, las insignias y los Wendigos entran solos desde sus datos; un guardián nuevo es una entrada en
 `GUARDIANES`. Los Wendigos con esqueleto de persona llevan la ropa y las animaciones de Personas (`src/persona-mandos.ts`);

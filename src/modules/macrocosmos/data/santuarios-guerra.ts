@@ -61,12 +61,6 @@ export interface SantuarioGuerra {
   readonly flotaM?: number;
   /** Its buildings float on the sea (Berón's base of the Polo, 2026-12-30): each in its pool of open water, with its broken ice round it. Only how they look, as `flotaM`; its colossal stands on the snow. */
   readonly enMar?: true;
-  /**
-   * Those of its buildings that are drawn wider than the rest (m, seen from above; `MEDIDAS`), or they would be too low
-   * beside them: the Polo's grew round their 34 m trunks (Berón 2026-12-30: «agrandar también el exterior»). Only how they
-   * look, as `flotaM`: the ground they take up and how near one fights them are everybody's (`RADIO`).
-   */
-  readonly anchosM?: Readonly<Record<string, number>>;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
   /**
@@ -204,7 +198,6 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El Polo del dragón",
     esfera: "agua",
     enMar: true,
-    anchosM: { gimnasio: 20.6, residencias: 20 },
     // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py) and his colossal's study of 2026-12-30 (rts_polo_solar.py); the workshop, with no plate, is its scene's, simplified.
     modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia", comandante: "polo-rts-comandante" },
     // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).
@@ -272,7 +265,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "reino",
     nombre: "El reino de las nubes",
     esfera: "aire",
-    flotaM: 6,
+    flotaM: 4.5,
     canones: true,
     // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
     modelos: { comandante: "bio-001" },
@@ -408,7 +401,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El oasis subterráneo",
     esfera: "fuego",
     medio: "subterraneo",
-    flotaFueraM: 6,
+    flotaFueraM: 4.5,
     // Those of Berón's plates (tools/blender/rts_oasis.py); the workshop, the water management and the hospital, with no plate, drawn by code.
     modelos: { principal: "oasis-maestro", residencias: "oasis-residencias", gimnasio: "oasis-entrenamiento", biblioteca: "oasis-ciencias", convivencia: "oasis-convivencia", campos: "oasis-alimentacion", invernadero: "oasis-cultivo", comandante: "oasis-comandante", "comandante-fuego": "oasis-comandante-fuego" },
     colosales: ["comandante", "comandante-fuego"],

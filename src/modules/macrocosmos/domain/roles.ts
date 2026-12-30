@@ -44,29 +44,28 @@ export function suma(niveles: readonly number[]): number {
 
 /** What each role does, with that help (`s`: `suma` round someone, or `pesoRol` of one alone). */
 export const fuerzaCon = (s: number): number => 1 + OFICIOS.estratega.fuerza * s;
-export const pasoCon = (s: number): number => 1 + OFICIOS.piloto.paso * s;
+export const defensaCon = (s: number): number => 1 - OFICIOS.estratega.defensa * s;
 export const curaCon = (s: number, lleno: number): number => (OFICIOS.medico.energiaS + OFICIOS.medico.parteS * lleno) * s;
 export const reposoCon = (s: number): number => Math.max(OFICIOS.medico.reposoMinimo, 1 - OFICIOS.medico.reposo * s);
-/** The scout's own pace and sight, the fighters' own blow, and the share of each blow the warrior feels (1: whoever is of another role). */
-export const pasoPropio = (u: ConRol): number => (u.profesion === "explorador" ? 1 + OFICIOS.explorador.paso * pesoRol(nivelRol(u)) : 1);
+/** The scout's and the warrior's own pace, the scout's sight, the fighters' own blow, and the share of each blow the warrior feels (1: whoever is of another role). */
+export const pasoPropio = (u: ConRol): number => (u.profesion === "explorador" || u.profesion === "guerrero" ? 1 + OFICIOS[u.profesion].paso * pesoRol(nivelRol(u)) : 1);
 export const vistaPropia = (u: ConRol): number => (u.profesion === "explorador" ? 1 + OFICIOS.explorador.vista * pesoRol(nivelRol(u)) : 1);
-export const golpePropio = (u: ConRol): number => (u.profesion === "guerrero" || u.profesion === "adepto" ? 1 + OFICIOS.golpe * (nivelRol(u) - 1) : 1);
+export const golpePropio = (u: ConRol): number => (u.profesion === "guerrero" ? 1 + OFICIOS.guerrero.fuerza * pesoRol(nivelRol(u)) : u.profesion === "adepto" ? 1 + OFICIOS.adepto.golpe * (nivelRol(u) - 1) : 1);
 export const aguantePropio = (u: ConRol): number => (u.profesion === "guerrero" ? 1 - OFICIOS.guerrero.aguanta * pesoRol(nivelRol(u)) : 1);
 
 const coma = (n: number): string => String(Math.round(n * 10) / 10).replace(".", ",");
 const mas = (k: number): string => `${Math.round((k - 1) * 100)} %`;
+const menos = (k: number): string => `${Math.round((1 - k) * 100)} %`;
 /** What one of that role gives at that level, in words with its numbers. */
 export function queDa(rol: Rol, n: number): string {
   const u: ConRol = { profesion: rol, roles: sabiendo(n), rota: false, jornada: 0 };
   const s = pesoRol(n);
-  const pega = n > 1 ? ` y golpea un ${mas(golpePropio(u))} más fuerte` : "";
   switch (rol) {
-    case "guerrero": return `Siente un ${Math.round((1 - aguantePropio(u)) * 100)} % menos cada golpe${pega}. Pelea de cerca`;
+    case "guerrero": return `Golpea un ${mas(golpePropio(u))} más fuerte, siente un ${menos(aguantePropio(u))} menos cada golpe y anda un ${mas(pasoPropio(u))} más rápido. Pelea de cerca`;
     case "adepto": return `Golpea de lejos${n > 1 ? `, un ${mas(golpePropio(u))} más fuerte` : ""}${n >= OFICIOS.adepto.esfera ? ", y lanza la esfera de tu santuario" : `. En el nivel de rol ${OFICIOS.adepto.esfera} aprende la esfera de tu santuario`}`;
-    case "medico": return `Da ${coma(curaCon(s, 100))} de energía por segundo a cada uno de los cercanos (más a los grandes), y los rendidos a su lado descansan un ${Math.round((1 - reposoCon(s)) * 100)} % menos`;
-    case "estratega": return `Los cercanos golpean un ${mas(fuerzaCon(s))} más fuerte`;
+    case "medico": return `Da ${coma(curaCon(s, 100))} de energía por segundo a cada uno de los cercanos (más a los grandes), y los rendidos a su lado descansan un ${menos(reposoCon(s))} menos`;
+    case "estratega": return `Los cercanos golpean un ${mas(fuerzaCon(s))} más fuerte y sienten un ${menos(defensaCon(s))} menos cada golpe`;
     case "explorador": return `Anda un ${mas(pasoPropio(u))} más rápido y ve un ${mas(vistaPropia(u))} más lejos`;
-    case "piloto": return `Él y los cercanos van un ${mas(pasoCon(s))} más rápido`;
   }
 }
 

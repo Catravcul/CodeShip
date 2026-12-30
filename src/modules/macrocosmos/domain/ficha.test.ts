@@ -39,6 +39,20 @@ describe("la ficha de una unidad (Berón 2026-12-30 17:05)", () => {
     Object.assign(u, { frenada: { hasta: p.tiempo - 1, paso: 0.5 }, abrigo: { hasta: p.tiempo - 1, siente: 0.5 } });
     expect(fichaDe(p, u)).toEqual(libre);
   });
+  it("con un estratega cerca golpea más y siente menos, sin que nadie aprenda por mirarlo", () => {
+    const p = dos();
+    const [u, guia] = p.unidades.filter((x) => x.bando === 0 && !x.heroe);
+    p.ponRol(p.bandos[0]!, p.unidades.filter((x) => x.bando === 0).map((x) => x.id), "medico");
+    Object.assign(guia!, { x: u!.x + 2, z: u!.z });
+    p.avanza(0.2);
+    const sola = fichaDe(p, u!);
+    p.ponRol(p.bandos[0]!, [guia!.id], "estratega");
+    const antes = JSON.stringify(p.unidades);
+    const f = fichaDe(p, u!);
+    expect(f.golpe).toBeGreaterThan(sola.golpe);
+    expect(f.siente).toBeLessThan(sola.siente);
+    expect(JSON.stringify(p.unidades)).toBe(antes);
+  });
   it("con poca energía se la ve cansada; si acaba de golpear, peleando", () => {
     const p = dos();
     const u = suya(p);

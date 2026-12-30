@@ -291,7 +291,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Residencias | SAB-004 | población | +12 de población | nadie |
 | Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
 | Huerto solar | SAB-011 | recurso | energía | — |
-| Taller | SAB-009 | recurso | materia técnica | pilotos |
+| Taller | SAB-009 | recurso | materia técnica | — |
 | Gestión hídrica | SAB-012 | recurso | agua | — |
 | Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
@@ -413,7 +413,7 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 - **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
   su borde) lo aceleran, hasta 6 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
   el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera cada uno según su
-  nivel y la experiencia que gana, en §7.3 y §7.3.1.
+  nivel, en §7.3 y §7.3.1.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -592,27 +592,30 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > entrar en los edificios y realizar las actividades de formación, también debe enfrentarse a los animales del santuario…
 > en nivel 1 el héroe tendría el mismo poder que los demás individuos de nivel 1».
 
-- **Se elige en la página de Guerras**, tocando el retrato de cada jugador: los 34 humanos de los santuarios
-  (`data/heroes.ts` `HUMANOS_HEROE`), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
+- **Se elige en la página de Guerras**, tocando el retrato de cada jugador: los 33 humanos de los santuarios
+  (`data/heroes.ts` `HUMANOS_HEROE`; todos menos Nevaeh, §7.3.3), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
   `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
 - **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le puede despedir. En nivel 1 es un
   guerrero más; su poder por nivel es el de todos (`NIVELES`), así que lo distinguen sus hechizos especiales (§4.2).
-- **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
+- **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
-  sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
+  sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
-- **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
+- **Pelear no da experiencia, ni construir** (Berón 2026-12-30 17:05: «las unidades ya no ganarán experiencia peleando, la única forma de
+  subir niveles serán las formaciones»). Vencer animales sigue contando para llamar a maestros, insignias y guardianes (§7.2).
+- **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
+  1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
+  1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
 - **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda`: 1, 1,5, 2, 2,5, 3, 4, 5 y 6; a solas, de ×1,5 a
-  ×4 de rápido). Gana experiencia por la parte del trabajo que es suya (`HEROE.obra`; unos 5 por un Taller en el nivel
-  1). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
+  ×4 de rápido). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
   necesite a menos de 60 m.
 - **Los niveles** piden 0, 90, 220, 400, 630, 900, 1250 y 1700 de experiencia (ocho niveles desde el 2026-12-30 15:34). Toda la
-  formación suma 695: para el 6, el 7 y el 8 hacen falta los animales. Al subir queda con la energía llena. Números nuestros.
+  formación suma 695 y basta para cada nivel hasta el 7; el 8 lo enseña Nevaeh (§7.3.3). Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
   18,8 m en el 6, el 7 y el 8 (`PERSONA_TALLA`).
-- **El del rival** también se forma, echa una mano en las obras de su casa (antes de las cacerías o cansado) y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
+- **El del rival** también se forma, echa una mano en las obras de su casa (antes de las cacerías o cansado) y vence a las especies que le faltan a su bando, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende cuatro hechizos especiales**, en el 2, el 4, el 6 y el 8 (§4.2), y como su golpe crece, crecen todos.
 
 #### 7.3.1 Los Wendigos, héroes secundarios (Berón 2026-12-30)
@@ -621,7 +624,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > el héroe principal llega a nivel 6». Y el mismo día, 14:51: «los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7»; «parece
 > que los wendigos no están creciendo lo suficiente, se supone que la escala por niveles es similar en humanos».
 
-Llegan en el nivel 1 y ganan experiencia como el héroe (formación, animales y obras; cada uno, la suya), con sus mismas
+Llegan en el nivel 1 y ganan experiencia como el héroe (solo con formaciones; cada uno, la suya), con sus mismas
 marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRENDE.jefe`):
 
 | Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
@@ -664,16 +667,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 | Wendigos | 1 | 3 | el de las personas; liberados, un cuarto más |
 | Héroe | 1 | 4 | el de las personas |
 
-- **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una, y aprenden de los
-  animales que vencen. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
-- *Nuestro*: los que no son héroes aprenden a la **mitad de ritmo** (`HEROE.ritmo`), para que el héroe destaque. Solo él y
+- **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una en cada nivel, y al mismo
+  precio. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
+- *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. Solo él y
   los Wendigos echan una mano en las obras; la esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
 - **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
   uno a uno con su nivel; los demás, juntos los residentes y juntos los maestros, con cuántos son. Se les manda de una vez, y van los que no
   estén en otra cosa ni en un encuentro.
-- **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`), cuando no hay visita ni le falta gente para cazar.
+- **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`) y guardando 60 de cada recurso (`RIVAL.guarda`), cuando no hay visita ni le falta gente para cazar.
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
   `TOPE`, para todos); `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
+
+#### 7.3.3 Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)
+
+> «Para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará teletransportado entre puntos ocultos por el mapa cada cierto
+> tiempo y es la única que puede subir a nivel 8 con sus formaciones como si fuese un edificio, no debe ser jugable como personaje».
+
+- **No es de ningún bando**: no se elige como héroe (*lectura nuestra*: solo en las guerras; en el mundo abierto no cambia), nadie la puede
+  atacar y enseña a quien la encuentre, también a los dos bandos a la vez.
+- **Sus escondites** (`domain/nevaeh.ts` `escondites`): cuatro y uno más por bando, a 125 m o más de cualquier base y fuera de los puntos clave,
+  entre montañas y bosques, donde todos pueden llegar a pie. Cada **2 minutos** pasa a otro, nunca al mismo; el orden cambia en cada partida.
+- **Encontrarla** es verla: avisa, y sale con una estrella en el mapa mientras esté a la vista. Al irse, también avisa.
+- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida) piden el nivel 7 y juntas dan el 8,
+  a todos igual. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
+- **El rival**, con alguien del nivel 7, recorre los escondites hasta verla. Sabe dónde están, pero no en cuál está ella.
+- Los números son *propuesta nuestra* (`NEVAEH`).
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -681,9 +699,9 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
 - Se elige al preparar la partida: «Modelos de las unidades: Completos, sin optimizar» (`OpcionesGuerra.completos` de
   `src/guerra.ts`). Lo normal sigue siendo «Ligeros». Las reglas son las mismas: solo cambia lo que se dibuja.
-- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su oficio
-  ([creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro (con las hombreras y el escudo del
-  guerrero, o el bastón y la capa del hechicero) y de la insignia. **4**: el
+- **Nivel 1**: personas hechas de piezas al azar, seis caras por santuario, con el uniforme de su rol
+  (§7.11, [creador-personajes.md](creador-personajes.md)). **2 y 3**: la figura entera del maestro con el uniforme de su rol (y las hombreras y el escudo del
+  guerrero, o el bastón del hechicero) y de la insignia. **4**: el
   dragón de su santuario, con su vuelo. **5**: los Wendigos de su santuario, con el modelo de
   la persona que son en paz y el de su forma liberada. El guardián catástrofe es el mismo en los dos
   modos, y también los edificios, el campo y los animales.
@@ -743,12 +761,13 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   (`abreFauna`).
 - **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
   agua flotando a 4,2 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
-  fuera); las reglas del edificio son las mismas. **Solo los edificios**: «las unidades son hechiceros y no requieren
-  burbujas» (Berón 2026-12-28).
+  fuera); las reglas del edificio son las mismas.
   Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
-- **Bajo el agua todos nadan** (Berón 2026-12-28: «sería ideal que las unidades dentro del agua se muevan nadando, de hecho
-  podrían allí todos usar los uniformes de agua»): la gente, los maestros, los héroes y los jefes en su forma humana, a crol
-  y con el traje de buceo (PER-001.11), sean del santuario que sean; quietos, flotan de pie. Las insignias y las bestias
+- **Bajo el agua, los guerreros nadan y los demás van en burbuja** (Berón 2026-12-30 17:05: «bajo el agua los guerreros se
+  siguen moviendo con el traje de nado y los demás usan la burbuja para poder llevar sus uniformes especiales como médico o
+  mago»; cambia lo del 2026-12-28, cuando nadaban todos y solo los edificios llevaban burbuja): los guerreros, a crol y con
+  el traje de buceo (PER-001.11), quietos, flotan de pie; los demás roles, de pie en una burbuja de aire a su medida, con su
+  uniforme. Vale para la gente, los maestros, los héroes y los jefes en su forma humana, sean del santuario que sean. Las insignias y las bestias
   liberadas, a su manera y sin traje. Solo cambia el dibujo, no la velocidad (`nado` de `guerra-vista.ts`, `genteAgua`,
   `maestroAgua`; los héroes, en `heroe-<id>-agua.glb.gz`, de `tools/guerra/heroes.mjs`). La catástrofe sigue a pie.
 - **Cómo se pinta** (`mar-guerra.ts`, `guerra-niebla.ts`): todo lo que está bajo el agua toma su azul y una luz que se
@@ -912,13 +931,21 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
 | Rol | Da |
 |---|---|
-| 🛡️ Guerrero | siente un 20 % → 41 % menos cada golpe; golpea hasta un 35 % más fuerte |
+| 🛡️ Guerrero | sus propias stats físicas: golpea un 20 % → 41 % más fuerte, siente un 20 % → 41 % menos cada golpe y anda un 10 % → 21 % más rápido |
 | ⭐ Adepto | golpea de lejos, hasta un 35 % más fuerte; desde el nivel de rol 2, la esfera de su santuario (se suma a los hechizos propios) |
 | ➕ Médico | a cada uno de los cercanos, 4 de energía por segundo más un 1 % de la suya, ×1 → ×2; los rendidos a su lado descansan un 40 % → 70 % menos |
-| 🚩 Estratega | los cercanos golpean un 15 % → 31 % más fuerte |
+| 🚩 Estratega | los cercanos golpean un 15 % → 31 % más fuerte y sienten un 12 % → 25 % menos cada golpe |
 | 🧭 Explorador | anda un 40 % → 82 % más rápido y ve un 60 % → 123 % más lejos |
-| ⏩ Piloto | él y los cercanos van un 30 % → 62 % más rápido |
 
+- **El piloto ya no es un rol** (Berón 2026-12-30 17:05: «el rol de estratega incrementará el ataque y defensa, el de piloto se
+  retira, el de guerrero incrementa stats físicas propias, el de adepto lanza ataques a distancia»). Sigue en `PROFESIONES`,
+  como profesión del maestro de la Sabana.
+- **Cada rol, con su uniforme** (mismo mensaje: «tenemos los uniformes y se deben usar para representar el rol, los magos usarán
+  uniformes de científico, los guerreros el de entrenamiento»): `ROPA_OFICIO` de `personajes/data/piezas.ts`. Guerrero,
+  entrenamiento; adepto (el «mago», *lectura nuestra*), la bata de informática, porque ninguna lámina se llama «científico» y
+  la blanca es la del médico; médico, médico; estratega, guardias, y explorador, huerto (*decisión nuestra*). Los llevan los
+  residentes y los maestros, en los modelos completos y en los ligeros (`gente` de `guerra-modelos.ts`, con los colores de
+  `prendaDe`). El héroe y los jefes conservan su ropa, para que se les reconozca.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
   nivel; las mismas casillas salen al elegir a alguien. En el campo, cada uno lleva la marca de su rol, que late cuando

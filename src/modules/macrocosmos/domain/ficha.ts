@@ -8,7 +8,7 @@ import { ataque, impacto, inclinacion } from "./ejercito";
 import type { Animal } from "./fauna-campo";
 import { callada, furiaDe, pasoDe, sienteDe, type Hechizado } from "./hechizos";
 import type { Partida, UnidadGuerra } from "./partida";
-import { aguantePropio, golpePropio, pasoPropio } from "./roles";
+import { aguantePropio, defensaCon, fuerzaCon, golpePropio, pasoPropio } from "./roles";
 
 /**
  * LA FICHA DE UNA UNIDAD (Berón 2026-12-30 17:05: «en Warcraft al seleccionar a una unidad amiga o enemiga se mostraba su
@@ -58,7 +58,7 @@ function hechizada(u: Hechizado, t: number): readonly Estado[] {
 }
 
 /** Whose help it feels, by their role. */
-const AYUDA: Readonly<Partial<Record<Rol, string>>> = { medico: "La cura un médico", estratega: "La dirige un estratega", piloto: "La lleva un piloto" };
+const AYUDA: Readonly<Partial<Record<Rol, string>>> = { medico: "La cura un médico", estratega: "La dirige un estratega" };
 
 const animoCon = (parte: number, pelea: boolean): Animo => (parte < CANSADA ? "cansada" : pelea ? "pelea" : "paz");
 
@@ -69,16 +69,17 @@ export function fichaDe(p: Partida, u: UnidadGuerra): Ficha {
   const [cuerpo, invocacion] = [ataque(bando, u, "cuerpo"), ataque(bando, u, "invocacion")];
   const f = u.forma && FORMA[u.forma];
   const lleno = p.lleno(u);
+  const guia = p.apoyo(u, "estratega");
   // Those of the body strike from close; the others, from where their summons reach.
   const cerca = inclinacion(u).cuerpo >= 0.5;
   return {
     nivel: u.nivel,
     energia: u.energia,
     lleno,
-    golpe: Math.max(cuerpo.fuerza, invocacion.fuerza) * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * golpePropio(u) * furiaDe(u, t),
+    golpe: Math.max(cuerpo.fuerza, invocacion.fuerza) * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * golpePropio(u) * fuerzaCon(guia) * furiaDe(u, t),
     alcanceM: f ? f.alcanceM : cerca ? cuerpo.alcanceM : invocacion.alcanceM,
     areaM: f ? f.radioM : impacto(u.nivel),
-    siente: sienteDe(u, t) * aguantePropio(u),
+    siente: sienteDe(u, t) * aguantePropio(u) * defensaCon(guia),
     pasoMs: PARTIDA.andaMs * pasoDe(u, t) * (f ? f.paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * p.factor(b, "paso"),
     estados: [
       ...hechizada(u, t),

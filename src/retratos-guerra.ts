@@ -6,7 +6,7 @@ import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { ROSTROS, bustoAnimal, bustoCriatura, bustoMaestro, bustoPersona, cuelloVivo, parpadosDe, type Busto } from "./adapters/three/bustos";
 import { CatastrofeVista, piezasGigante } from "./adapters/three/catastrofe-guerra";
 import { BESTIAS_GUERRA } from "./adapters/three/guerra-completos";
-import { materialGuerra, type OficioMaestro } from "./adapters/three/guerra-modelos";
+import { materialGuerra } from "./adapters/three/guerra-modelos";
 import { CubeFigure } from "./adapters/three/interior/figure";
 import { cargarPartes, modeloDePersona, urlModeloPersona } from "./adapters/three/persona-modelo";
 import { partesDe } from "./adapters/three/personaje";
@@ -34,7 +34,7 @@ export async function bustoDe(q: Retratado): Promise<Busto> {
       return bustoPersona(q.agua ? await partesConUniforme(id, "buceo", new CubeFigure().articulaciones) : await cargarPartes(urlModeloPersona(id)), id);
     }
     case "maestro":
-      return bustoMaestro(q.especie, q.oficio as OficioMaestro | undefined, q.esfera, q.agua);
+      return bustoMaestro(q.especie, q.rol, q.esfera, q.agua);
     case "animal":
       return bustoAnimal(q.especie);
     case "criatura":

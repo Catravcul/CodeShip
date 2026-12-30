@@ -30,8 +30,8 @@ export const ROL = {
   /** A working day: whoever rotates changes role after it (s of the match), once out of the fight. */
   jornadaS: 90,
   /** How many of each role a rotating people tends to have, one with another. */
-  reparto: { guerrero: 4, adepto: 3, medico: 1, estratega: 1, explorador: 1, piloto: 1 } as Readonly<Record<Rol, number>>,
+  reparto: { guerrero: 4, adepto: 3, medico: 1, estratega: 1, explorador: 1 } as Readonly<Record<Rol, number>>,
 } as const;
 
 /** How each role is shown: its mark, the same on the field (adapters/three/guerra-roles.ts). */
-export const ICONO_ROL: Readonly<Record<Rol, string>> = { guerrero: "🛡️", adepto: "⭐", estratega: "🚩", medico: "➕", explorador: "🧭", piloto: "⏩" };
+export const ICONO_ROL: Readonly<Record<Rol, string>> = { guerrero: "🛡️", adepto: "⭐", estratega: "🚩", medico: "➕", explorador: "🧭" };

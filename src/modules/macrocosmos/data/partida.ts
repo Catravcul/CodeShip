@@ -63,18 +63,15 @@ export const PARTIDA = {
  * (shares) grows with the level of role (domain/roles.ts, data/roles.ts `ROL`).
  */
 export const OFICIOS = {
-  /** The strategist's troops nearby strike that much harder; the pilot's go that much faster. */
-  estratega: { radioM: 16, fuerza: 0.15 },
-  piloto: { radioM: 14, paso: 0.3 },
+  /** The strategist's troops nearby strike that much harder, and feel each blow that much less. */
+  estratega: { radioM: 16, fuerza: 0.15, defensa: 0.12 },
   /** The medic's get so much energy back per second and that share of their whole one, and rest that much less (never under `reposoMinimo`). */
   medico: { radioM: 14, energiaS: 4, parteS: 0.01, reposo: 0.4, reposoMinimo: 0.3 },
   explorador: { paso: 0.4, vista: 0.6 },
-  /** The warrior stands in front: it feels each blow that much less. */
-  guerrero: { aguanta: 0.2 },
-  /** The level of role at which the adept casts its sanctuary's sphere. */
-  adepto: { esfera: 2 },
-  /** What each level of role adds to the warrior's and the adept's blows. */
-  golpe: 0.05,
+  /** The warrior's own body: it feels each blow that much less, strikes that much harder and goes that much faster. */
+  guerrero: { aguanta: 0.2, fuerza: 0.2, paso: 0.1 },
+  /** The adept strikes from afar (its trade's `cuerpo`): the level of role at which it casts its sanctuary's sphere, and what each level adds to its blows. */
+  adepto: { esfera: 2, golpe: 0.05 },
 } as const;
 
 /** The footprint's radius of a building on the field (m), and the plots around the main one: rings of [how many, how far]. */
@@ -149,8 +146,9 @@ export const RIVAL = {
   caza: { desdeS: 60, van: 3, porCada: 90, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
-  /** How many of its other people train at a time, those with nothing better to do. */
+  /** How many of its other people train at a time, those with nothing better to do; and how much of each resource a training leaves for the rest. */
   forman: 4,
+  guarda: 60,
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Rol[],
 } as const;

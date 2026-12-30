@@ -1,7 +1,9 @@
+// @ts-expect-error: node's fs, in a test only (the project has no @types/node)
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
+import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
@@ -38,6 +40,7 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
       ...[0, 1].flatMap((i) => [otra({ ...jefe, jefe: i }), otra({ ...jefe, jefe: i, liberado: true })]),
     ];
     for (const u of todas) expect(hayCara(retratadoDe(p, u, [])), JSON.stringify(retratadoDe(p, u, []))).toBe(true);
+    expect(modeloDePersona(NEVAEH.id)).toBeDefined();
     for (const a of p.fauna.animales) expect(hayCara(retratadoAnimal(a)), a.especie).toBe(true);
     expect(b.santuario).toBe(s);
   });
@@ -56,6 +59,13 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
     expect(html).toContain("B1 &lt;b&gt;");
     expect(html).not.toMatch(/data-(rol|hechizo)=|data-a="(casa|despedir)"/);
     expect(html).toContain('data-a="cerrar"');
+  });
+  it("bajo el agua solo el guerrero sale con el traje de nado: los demás llevan su uniforme en la burbuja", () => {
+    const p = partida("fondo");
+    const u = p.unidades.find((x) => x.clase === 1 && !x.heroe && p.terreno.bajoAgua(x.x, x.z)) ?? p.unidades.find((x) => !x.heroe)!;
+    p.terreno.bajoAgua = () => true;
+    expect(retratadoDe(p, { ...u, profesion: "guerrero" }, [])).toMatchObject({ agua: true });
+    expect(retratadoDe(p, { ...u, profesion: "medico" }, [])).toMatchObject({ agua: false });
   });
   it("de varios, no da los números de uno solo", () => {
     const m = { nombre: "3 elegidos", sub: "", nivel: 1, color: "#fff", retratado: { tipo: "animal", especie: "leon" } as const };

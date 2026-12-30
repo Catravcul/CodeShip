@@ -1,6 +1,7 @@
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import type { Forma } from "@modules/macrocosmos/data/catastrofe";
+import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
@@ -27,7 +28,7 @@ const PORTADA = `${import.meta.env.BASE_URL}portada/`;
 export type Retratado =
   | { readonly tipo: "receta"; readonly receta: Receta; readonly agua: boolean }
   | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean }
-  | { readonly tipo: "maestro"; readonly especie: string; readonly oficio?: string; readonly esfera: number; readonly agua: boolean }
+  | { readonly tipo: "maestro"; readonly especie: string; readonly rol: Rol; readonly esfera: number; readonly agua: boolean }
   | { readonly tipo: "animal"; readonly especie: string }
   | { readonly tipo: "criatura"; readonly id: string }
   | { readonly tipo: "guardian"; readonly escenario: string }
@@ -41,7 +42,8 @@ export type Heroes = readonly (OpcionHeroe | undefined)[];
 export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retratado {
   const { santuario } = p.bandos[u.bando]!;
   const s = santuarioGuerra(santuario)!;
-  const agua = p.terreno.bajoAgua(u.x, u.z);
+  // Under water only the warriors swim in the wetsuit: the others keep their clothes in a bubble (guerra-vista.ts `nado`).
+  const agua = u.profesion === "guerrero" && p.terreno.bajoAgua(u.x, u.z);
   const clase = claseDe(u);
   const i = u.jefe ?? 0;
   if (u.heroe) {
@@ -52,10 +54,7 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
   if (clase === 4) return { tipo: "guardian", escenario: santuario };
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
-  if (clase === 2) {
-    const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
-    return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, ...(oficio ? { oficio } : {}), esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
-  }
+  if (clase === 2) return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
   const caras = carasDe(santuario);
   return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
 }

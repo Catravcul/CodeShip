@@ -5,11 +5,13 @@ import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { anclasCara, type Emocion } from "@modules/fauna/domain/expresion";
+import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import type { Animo } from "@modules/macrocosmos/domain/ficha";
 import type { GestoRetrato } from "@modules/macrocosmos/domain/gesto-retrato";
+import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
 import { CaraExpresiva } from "./cara-expresiva";
 import { CuerpoEsculpido } from "./esculpido";
-import { anchoMaestro, aviosMaestro, cuerpoMaestro, figuraMaestro, materialGuerra, quietoDe, type OficioMaestro } from "./guerra-modelos";
+import { anchoMaestro, avioDe, aviosMaestro, cuerpoMaestro, figuraMaestro, materialGuerra, quietoDe, uniformeDe } from "./guerra-modelos";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { montarPartes, ponerHombros, type Cargado, type PersonaModelada } from "./persona-modelo";
@@ -284,9 +286,10 @@ export function bustoAnimal(especie: string): Busto {
   };
 }
 
-/** A master: a person with their animal's head, and what tells their trade. */
-export function bustoMaestro(especie: string, oficio: OficioMaestro | undefined, esfera: number, agua: boolean): Busto {
-  const f = figuraMaestro(especie, anchoMaestro(oficio), agua);
+/** A master: a person with their animal's head, in the uniform of their role and with what tells their trade. */
+export function bustoMaestro(especie: string, rol: Rol, esfera: number, agua: boolean): Busto {
+  const oficio = avioDe(rol);
+  const f = figuraMaestro(especie, anchoMaestro(oficio), agua ? BUCEO : uniformeDe(rol));
   for (let i = 0; i < 60; i++) f.update(1 / 30, 8);
   if (oficio) {
     const { alto, brazo } = cuerpoMaestro(oficio);

@@ -3,19 +3,20 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import { marchaDe, vueltaDe } from "@modules/fauna/data/morfologia/vuelta";
 import type { RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
-import type { Profesion } from "@modules/macrocosmos/data/ejercito";
+import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { ROPA_OFICIO, type BaseCuerpo } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
+import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
 import { EN_GUERRA, poderDeHuesos } from "./poderes-guardianes";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
-import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, cuerpoMaestro, especieMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
+import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, avioDe, aviosMaestro, cuerpoMaestro, especieMaestro, figuraMaestro, uniformeDe } from "./guerra-modelos";
 import { CubeFigure } from "./interior/figure";
 import { inclina } from "./mar-guerra";
 import { FiguraMorfologica } from "./morfologia";
@@ -35,7 +36,7 @@ import { CUERPO_EL, CUERPO_ELLA, CUERPO_MAR_EL, CUERPO_MAR_ELLA, CUERPO_NUBES_EL
 export interface Quien {
   readonly id: number;
   readonly nivel: number;
-  readonly profesion: Profesion;
+  readonly profesion: Rol;
   readonly jefe?: number;
   /** A master's animal: the one it was born of, if any (domain/partida.ts `UnidadGuerra.especie`). */
   readonly especie?: string;
@@ -55,7 +56,7 @@ export interface Donde {
   /** How much bigger than its size (`TALLA_UNIDAD`). */
   readonly k: number;
   readonly gesto: Gesto;
-  /** Under water: people wear the wetsuit there. */
+  /** Swimming under water: people wear the wetsuit then (in a bubble, their own clothes). */
   readonly agua?: boolean;
   /** How far a beast that swims leans forward (rad), about its middle. */
   readonly cabeceo?: number;
@@ -225,9 +226,9 @@ export class Completos {
     if (!s) return false;
     if (u.nivel === 2) {
       const id = especieMaestro(u, u.santuario);
-      const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
+      const rol = u.profesion;
       const esfera = hechizo(`esfera-${s.esfera}`)!.color;
-      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}${d.agua ? AGUA : ""}`, async () => partesDeMaestro(id, oficio, esfera, d.agua), CAP.maestro, d, fase, TALLA_UNIDAD.maestro, cuerpoMaestro(oficio).alto);
+      return this.enGrupo(`2|${id}|${rol}|${rol === "adepto" ? esfera : ""}${d.agua ? AGUA : ""}`, async () => partesDeMaestro(id, rol, esfera, d.agua), CAP.maestro, d, fase, TALLA_UNIDAD.maestro, cuerpoMaestro(avioDe(rol)).alto);
     }
     if (u.nivel === 3) {
       const especie = s.insignias[u.jefe ?? 0]!.especie;
@@ -267,14 +268,14 @@ export class Completos {
     u.c.dispose?.();
   }
 
-  /** People of the first level: a face of their sanctuary's, its hair and the clothes of their trade, each drawn with those who share it. */
+  /** People of the first level: a face of their sanctuary's, its hair and the uniform of their role, each drawn with those who share it. */
   private gente(u: Quien, d: Donde, fase: number): boolean {
     let caras = this.caras.get(u.santuario);
     if (!caras) this.caras.set(u.santuario, (caras = carasDe(u.santuario)));
     const i = u.id % caras.length;
     const r = caras[i]!;
     const deRopa = (q: Receta["ropa"]) => `ropa|${q}|${r.base}`;
-    // Until the wetsuit comes, they swim in their trade's clothes.
+    // Until the wetsuit comes, they swim in their role's clothes.
     if (d.agua) this.pideGente(deRopa("buceo"), () => this.traje("buceo", r.base));
     const ropa = d.agua && this.cabe(deRopa("buceo")) ? "buceo" : (ROPA_OFICIO[u.profesion] ?? "entrenamiento");
     const cara = `cara|${u.santuario}|${i}`;
@@ -458,9 +459,10 @@ export class Completos {
   }
 }
 
-/** A master's whole figure, with what tells their trade. */
-function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: number, agua = false): Cargado {
-  const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio), agua));
+/** A master's whole figure in the uniform of their role, with what tells their trade. */
+function partesDeMaestro(id: string, rol: Rol, esfera: number, agua = false): Cargado {
+  const oficio = avioDe(rol);
+  const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio), agua ? BUCEO : uniformeDe(rol)));
   if (!oficio) return cuerpo;
   // By their body, not by their animal's head (guerra-modelos.ts `cuerpoMaestro`).
   const { alto, brazo } = cuerpoMaestro(oficio);

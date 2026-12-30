@@ -81,6 +81,9 @@ export const BUCEO: Outfit = { label: "Traje de buceo", uniforme: "buceo", top: 
 /** In the restaurant some cook and some wait at table (PER-001.07 and PER-001.08): who does which, by their name. */
 const CAMARERO: Outfit = { label: "Camisa y delantal de sala", uniforme: "camarero", top: 0xeeeae0, pants: 0x3d3f46, sleeves: 0xeeeae0, shoes: WHITE_SHOES, apron: 0x6b3f8f };
 
+/** A uniform as colours and pieces, whichever the work it is worn in. */
+export const prendaDe = (id: UniformeId): Outfit | undefined => [...WORK.map(([, o]) => o), CAMARERO, BUCEO].find((o) => o.uniforme === id);
+
 /** The work clothes for a floor (by its furnish id), if it has its own; `quien` (their name) picks their role where a floor has two. */
 export function workOutfit(furnish: string | undefined, quien?: string): Outfit | undefined {
   if (!furnish) return undefined;

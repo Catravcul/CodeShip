@@ -9,7 +9,8 @@ import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
-import { TOPE } from "@modules/macrocosmos/domain/heroe";
+import { NEVAEH } from "@modules/macrocosmos/data/heroes";
+import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
@@ -84,7 +85,7 @@ const precio = (c: Precio, r: BandoGuerra["recursos"]): string =>
 const redondo = (c: Precio): Precio => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(1, Math.round(v))]));
 const reloj = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { /** A rival or an animal, looked at (marco-unidad.ts). */ readonly tipo: "mira"; readonly id: number } | { /** The board of roles (roles-guerra.ts). */ readonly tipo: "roles" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
+export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { /** A rival or an animal, looked at (marco-unidad.ts). */ readonly tipo: "mira"; readonly id: number } | { /** The board of roles (roles-guerra.ts). */ readonly tipo: "roles" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" } | { /** Nevaeh, in sight: her lessons. */ readonly tipo: "nevaeh" };
 
 export interface MandoGuerra {
   readonly partida: Partida;
@@ -141,6 +142,9 @@ export interface MandoGuerra {
 
 /** Who is chosen, to tell whether they are still the same. */
 const quienes = (us: readonly UnidadGuerra[]): string => us.map((u) => u.id).join();
+
+/** She keeps her own clothes under water too. */
+const NEVAEH_CARA: Retratado = { tipo: "persona", nombre: NEVAEH.id, agua: false };
 
 export class GuerraHud {
   readonly el = document.createElement("div");
@@ -202,6 +206,8 @@ export class GuerraHud {
     const fila = this.el.querySelector(".gu-hoja .gu-fila:not(.gu-hechizos)");
     if (fila) fila.scrollLeft = 0;
     this.hoja = h;
+    // With Nevaeh, first whoever she may teach.
+    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel === TOPE_EDIFICIOS))?.clave;
     this.pinta(true);
   }
 
@@ -270,6 +276,7 @@ export class GuerraHud {
     if (this.hoja?.tipo === "tropa" && !us.length) this.hoja = undefined;
     const mirado = this.mirado();
     if (this.hoja?.tipo === "mira" && !mirado) this.hoja = us.length ? { tipo: "tropa" } : undefined;
+    if (this.hoja?.tipo === "nevaeh" && !p.niebla.ve(b.id, p.nevaeh.x, p.nevaeh.z)) this.hoja = undefined;
     const el = this.el.querySelector(".gu-hoja")!;
     el.classList.toggle("hidden", !this.hoja);
     // Those chosen take one line over the controls: the camera and the field stay at hand to send them.
@@ -299,6 +306,7 @@ export class GuerraHud {
   /** Its face, its energy and its numbers now. */
   private retrata(us: readonly UnidadGuerra[], mirado: { readonly u?: UnidadGuerra; readonly a?: Animal } | undefined): void {
     const sitio = this.el.querySelector<HTMLElement>(".gu-hoja [data-cara]") ?? undefined;
+    if (sitio && this.hoja?.tipo === "nevaeh") return this.m.retrata(sitio, NEVAEH_CARA, "paz");
     const { partida: p, heroes } = this.m;
     const g = this.hoja?.tipo === "tropa" ? juntos(p, us) : undefined;
     const q = mirado ?? (g && { u: g.cara });
@@ -339,6 +347,10 @@ export class GuerraHud {
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes);
+    if (h.tipo === "nevaeh") {
+      const quienes = alumnosDe(p, b, this.m.heroe);
+      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en ${reloj(Math.max(0, p.nevaeh.falta))}`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando. Enseña el nivel ${TOPE} a quien ya es de nivel ${TOPE_EDIFICIOS}: hacen falta sus dos formaciones. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, p.nevaeh.id, NEVAEH.id, (c) => precio(c, b.recursos))}`;
+    }
     if (h.tipo === "roles") return this.cabeza("Roles", "Todos saben hacer de todo") + htmlTablero(p, b, (u) => quienCrece(this.m.heroe, b, u).nombre);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
@@ -354,9 +366,10 @@ export class GuerraHud {
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas).</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
-        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en los edificios (lista «Formaciones»; elige arriba a quién) o rétalos con los animales. Todos pueden llegar al ${TOPE}. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
+        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en los edificios (lista «Formaciones»; elige arriba a quién): es la única manera, pelear no da experiencia. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
+        <li><b>El nivel ${TOPE}</b> solo lo enseña <b>Nevaeh</b>: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y manda a quien ya sea de nivel ${TOPE_EDIFICIOS}.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -434,7 +447,7 @@ export class GuerraHud {
       }),
     ];
     const unidades = gente.join("");
-    const formaciones = htmlFormacion(p, b, alumnosDe(p, b, this.m.heroe), this.alumno, e.id, e.tipo);
+    const formaciones = htmlFormacion(p, b, alumnosDe(p, b, this.m.heroe), this.alumno, e.id, e.tipo, (c) => precio(c, b.recursos));
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
@@ -609,6 +622,7 @@ export class GuerraHud {
     else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id, Number(d.u));
     else if (d.a === "sacar") m.dejarFormarse(this.alumno);
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma, this.alumno);
+    else if (d.forma && this.hoja?.tipo === "nevaeh") m.formar(m.partida.nevaeh.id, d.forma, this.alumno);
     else if (d.alumno) this.alumno = d.alumno;
     else if (d.a === "casa") m.aCasa();
     else if (d.a === "despedir") {
@@ -750,6 +764,19 @@ export class GuerraHud {
       g.strokeStyle = u.heroe ? "#ffd257" : u.secundario ? "#e8eef5" : "#0009";
       g.beginPath();
       g.arc(X(u.x), X(u.z), 2.2 + u.nivel * 0.7, 0, 7);
+      g.fill();
+      g.stroke();
+    }
+    if (niebla.ve(yo, p.nevaeh.x, p.nevaeh.z)) {
+      const [x, z] = [X(p.nevaeh.x), X(p.nevaeh.z)];
+      g.fillStyle = "#f3c8ff";
+      g.strokeStyle = "#3b1150";
+      g.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const r = i % 2 ? 3 : 9;
+        g.lineTo(x + Math.sin((i * Math.PI) / 4) * r, z - Math.cos((i * Math.PI) / 4) * r);
+      }
+      g.closePath();
       g.fill();
       g.stroke();
     }

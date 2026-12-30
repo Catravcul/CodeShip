@@ -8,9 +8,9 @@ import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, type OpcionHeroe } from "./heroe-guerra";
+import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, htmlQuienes, lineaHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { claseDe, enCampo, esNucleo, seLibera, solidezDe, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import "./guerra.css";
 
@@ -59,7 +59,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       calla: "Está aturdido: no puede lanzar hechizos",
       enfria: "Aún no está listo",
       lejos: "Demasiado lejos: acércalo",
-      jefe: `${sinJefe?.nombre ?? "Un santuario"} aún no tiene su jefe final: en esta guerra no juega nadie de nivel 5`,
+      jefe: `${sinJefe?.nombre ?? "Un santuario"} aún no tiene su jefe final: en esta guerra no juega ninguno`,
     }[m] ?? m
   );
 }
@@ -89,14 +89,14 @@ export interface MandoGuerra {
   ampliar(id: number): void;
   trampa(cual: Trampa, si: boolean): void;
   tropa(): void;
-  /** Chooses the hero and takes the camera to them; training, to their building. */
-  alHeroe(): void;
-  /** Sends the hero into that building to train. */
-  formar(id: number, actividad: string): void;
-  /** The hero leaves the training, and what was asked for after it. */
-  sacarHeroe(): void;
-  /** Sends the hero to lend a hand in that building. */
-  ayudar(id: number): void;
+  /** Chooses the hero (or that Wendigo) and takes the camera to them; training, to their building. */
+  alHeroe(u?: number): void;
+  /** Sends the hero (or that Wendigo) into that building to train. */
+  formar(id: number, actividad: string, u?: number): void;
+  /** The hero (or that Wendigo) leaves the training, and what was asked for after it. */
+  sacarHeroe(u?: number): void;
+  /** Sends the hero (or that Wendigo) to lend a hand in that building. */
+  ayudar(id: number, u?: number): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
   despedir(): void;
@@ -123,6 +123,8 @@ export class GuerraHud {
   private oficio: Profesion = "guerrero";
   /** The insignia chosen on the colossal's sheet; none chosen, it offers one it has fewest of, so that all six come out. */
   private insignia: number | undefined;
+  /** Whose training the buildings' sheets show: the hero, or the Wendigo chosen last. */
+  private alumno: number | undefined;
   private abierta = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
@@ -205,7 +207,7 @@ export class GuerraHud {
     const fila = el.querySelector(".gu-oficios");
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
-    if (p === "heroe") this.partes.delete("haciendo");
+    if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
     if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "vida-heroe"]) this.partes.delete(k);
   }
 
@@ -216,8 +218,12 @@ export class GuerraHud {
     this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join(""));
     const gente = p.gente(b);
     this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
-    const heroe = this.m.heroe && p.heroeDe(b);
-    if (heroe) this.pon("heroe", htmlHeroe(this.m.heroe, heroe)), this.pon("haciendo", haciendo(heroe)), this.el.querySelector<HTMLElement>(".gu-heroe button")!.style.setProperty("--k", avanceHeroe(heroe));
+    const crecen = p.crecientes(b);
+    this.pon("heroe", crecen.map((u) => htmlHeroe(quienCrece(this.m.heroe, b, u), u)).join(""));
+    for (const u of crecen) {
+      this.pon(`haciendo-${u.id}`, haciendo(u));
+      this.el.querySelector<HTMLElement>(`.gu-heroe [data-u="${u.id}"]`)!.style.setProperty("--k", avanceHeroe(u));
+    }
     // What was chosen may have gone.
     if (this.hoja?.tipo === "edificio" && !p.sabe(b, this.hoja.id)) this.hoja = undefined;
     const us = this.m.elegidas();
@@ -271,6 +277,7 @@ export class GuerraHud {
         <li><b>Los animales</b> viven en sus hábitats: en el mapa, un triángulo ▲ donde hay quien caza y un rombo ◆ donde van en manada, y la misma señal flota sobre cada grupo (su color dice lo difíciles que son: verde, los más fáciles). No molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso.</li>
         <li><b>Las quimeras</b>, una en cada manada, llevan una estrella naranja ✦ (en el mapa, un aro naranja alrededor de la señal): son de nivel ${QUIMERA.nivel} y tienen la energía de una insignia. Solo responden a quien las reta, así que ve con varios.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
+        ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 5. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -293,11 +300,12 @@ export class GuerraHud {
     const dueno = p.bandos[e.bando]!;
     const d = edificioDe(e.tipo, dueno.tierra)!;
     const jefes = jefesDe(dueno, e.tipo);
-    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))} (nivel 5)` : ""}</p>`;
+    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el 5` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
-    const ayuda = mio && this.m.heroe ? htmlAyuda(p, b, this.m.heroe, e.id) : "";
+    const crecen = mio ? p.crecientes(b).map((u) => [u, quienCrece(this.m.heroe, b, u)] as const) : [];
+    const ayuda = crecen.map(([u, o]) => htmlAyuda(p, u, o, e.id)).join("");
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
@@ -324,7 +332,7 @@ export class GuerraHud {
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n, p.comoBando(b).tropas[n]), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>${n === 5 ? "nivel 1, sube hasta el 5" : `nivel ${n}`}</em></b><small>${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
@@ -345,7 +353,8 @@ export class GuerraHud {
       }),
     ];
     if (gente.length) html += `<h3 class="gu-titulo">Unidades</h3>${gente.join("")}`;
-    if (this.m.heroe) html += htmlFormacion(p, b, this.m.heroe, e.id, e.tipo);
+    const alumno = crecen.find(([u]) => u.id === this.alumno) ?? crecen[0];
+    if (alumno) html += htmlFormacion(p, b, ...alumno, e.id, e.tipo, htmlQuienes(crecen, alumno[0]));
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
@@ -389,8 +398,7 @@ export class GuerraHud {
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";
-    const f = formandose(this.m.partida, b, e.id);
-    if (f) html += barra(f.texto, f.k);
+    for (const f of formandose(this.m.partida, b, this.m.heroe, e.id)) html += barra(f.texto, f.k);
     const m = b.mejora;
     if (m && e.tipo === "principal") html += barra(`Subiendo de grado: faltan ${Math.ceil(m.falta)} s`, 1 - m.falta / m.total);
     const { investiga, amplia, enCola } = e as EdificioGuerra;
@@ -403,13 +411,13 @@ export class GuerraHud {
   }
 
   private htmlTropa(us: readonly UnidadGuerra[]): string {
-    const por = NIVELES.map((n) => [n, us.filter((u) => u.nivel === n.nivel)] as const).filter(([, l]) => l.length);
+    const por = NIVELES.map((n) => [n, us.filter((u) => claseDe(u) === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
-    const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
+    const nombre = !uno ? "" : vivencia(uno) ? quienCrece(this.m.heroe, this.m.mio, uno).nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
     const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? nombreMaestro(uno.profesion) : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> ${uno?.heroe ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
+    return `<p><b>${quien}</b> ${uno && vivencia(uno) ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }
 
@@ -448,7 +456,7 @@ export class GuerraHud {
       this.pon("pasivo", us[0]!.liberado ? "×2" : "");
       this.el.querySelector(".gu-hechizo.pasivo")?.classList.toggle("activo", !!us[0]!.liberado);
     }
-    if (us.length === 1 && us[0]!.heroe) this.pon("vida-heroe", lineaHeroe(us[0]!));
+    if (us.length === 1 && vivencia(us[0]!)) this.pon("vida-heroe", lineaHeroe(us[0]!));
     const u = us.find((x) => x.forma);
     if (!u) return;
     const s = Math.ceil(u.recarga ?? 0);
@@ -490,10 +498,14 @@ export class GuerraHud {
       m.construir(undefined);
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "tropa") m.tropa();
-    else if (d.a === "heroe") m.alHeroe();
-    else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id);
-    else if (d.a === "sacar") m.sacarHeroe();
-    else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma);
+    else if (d.a === "heroe") {
+      this.alumno = Number(d.u);
+      m.alHeroe(this.alumno);
+    }
+    else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id, Number(d.u));
+    else if (d.a === "sacar") m.sacarHeroe(this.alumno);
+    else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma, this.alumno);
+    else if (d.alumno) this.alumno = Number(d.alumno);
     else if (d.a === "despedir") m.despedir();
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);
@@ -625,7 +637,7 @@ export class GuerraHud {
     for (const u of p.unidades) {
       if (!enCampo(u) || (u.bando !== yo && !niebla.ve(yo, u.x, u.z))) continue;
       g.fillStyle = colores[u.bando]!;
-      g.strokeStyle = u.heroe ? "#ffd257" : "#0009";
+      g.strokeStyle = u.heroe ? "#ffd257" : u.secundario ? "#e8eef5" : "#0009";
       g.beginPath();
       g.arc(X(u.x), X(u.z), 2.2 + u.nivel * 0.7, 0, 7);
       g.fill();

@@ -177,7 +177,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", nadie: "No hay nadie libre: une a un residente, o elige a alguien y toca el edificio" }[r.motivo], "mal");
     },
     sacar(id) {
-      partida.sacar(mio, id);
+      if (!partida.sacar(mio, id)) hud.aviso("No cabe fuera: la población está al tope", "mal");
     },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);

@@ -86,6 +86,22 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     expect(p.trabajo(huerto)).toMatchObject({ vienen: 2 });
   });
 
+  it("quien trabaja dentro no ocupa población, y no sale si fuera no cabe", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const huerto = el(p, "invernadero");
+    expect(p.gente(b).usado).toBe(PARTIDA.inicio.gente.length);
+    // The field full to the cap: nobody comes out of a post.
+    const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number) => UnidadGuerra };
+    while (p.gente(b).usado < p.gente(b).tope) nace.call(p, b, 1, "guerrero", 0);
+    expect(p.sacar(b, huerto.id)).toBe(0);
+    expect(p.trabajo(huerto).dentro).toHaveLength(TRABAJO.inicio);
+    // With room for one, one.
+    p.despide(b, suya(p).find((u) => enCampo(u) && !u.heroe)!.id);
+    expect(p.sacar(b, huerto.id, 9)).toBe(1);
+    expect(p.gente(b).usado).toBe(p.gente(b).tope);
+  });
+
   it("tocar un edificio que produce con gente elegida los mete a trabajar; el héroe y los de más poder no trabajan dentro", () => {
     const p = new Partida({ bandos: [{ nombre: "A", santuario: "sabana", ia: false, heroe: "fausto" }, { nombre: "B", santuario: "sabana", ia: true }], conJefes: false });
     const b = p.bandos[0]!;

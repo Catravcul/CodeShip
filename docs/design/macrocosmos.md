@@ -376,7 +376,7 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
   «Entra el más cercano» (uno cada vez, de los que no hacen nada) y «Sale uno». `Partida.trabajar`, `entra`, `sacar` y
   `trabajo(e)`; la orden es `trabajar` y quien está dentro lleva `trabaja` (el id del edificio).
 - **Dentro**: no está en el campo (ni se le ve, ni se le pega, ni recibe órdenes), recupera energía y **no ocupa
-  población ni pesa en la manutención**: vive en su puesto. Si un agujero negro se lleva el edificio, sale donde estaba.
+  población ni pesa en la manutención**: vive en su puesto. Por eso solo sale («Sale uno») si fuera cabe en la población. Si un agujero negro se lleva el edificio, sale donde estaba.
 - **El arranque**: cada bando empieza con sus tres productores llenos (`TRABAJO.inicio`, 2 en cada uno), además de sus
   cuatro primeros en el campo: hay ingreso desde el primer segundo.
 - **Lo que sigue igual**: los comandantes colosales y los regalos del Solar dan por sí solos (son núcleos, no puestos),

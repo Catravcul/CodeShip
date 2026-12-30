@@ -718,11 +718,16 @@ export class Partida {
     return cerca && this.trabajar(b, [cerca.id], id).length ? SI : no("nadie");
   }
 
-  /** Out of their posts, to the building's side: `cuantos` of those who work there (those of least level first). How many came out. */
+  /**
+   * Out of their posts, to the building's side: `cuantos` of those who work there (those of least level first), while
+   * there is room for them in the population (inside they take none). How many came out.
+   */
   sacar(b: BandoGuerra, id: number, cuantos = 1): number {
     const e = this.porId.get(id)?.e;
     if (!e || e.bando !== b.id) return 0;
-    const salen = this.unidades.filter((u) => u.trabaja === e.id).sort((x, y) => x.nivel - y.nivel || y.id - x.id).slice(0, cuantos);
+    const { tope, usado } = this.gente(b);
+    let cabe = tope - usado;
+    const salen = this.unidades.filter((u) => u.trabaja === e.id).sort((x, y) => x.nivel - y.nivel || y.id - x.id).slice(0, cuantos).filter((u) => (cabe -= nivel(claseDe(u)).coste.poblacion) >= 0);
     salen.forEach((u, i) => this.dejaPuesto(u, e, i));
     return salen.length;
   }

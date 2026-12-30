@@ -34,6 +34,9 @@ export type Nivel = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 /** The main building's tiers (the sanctuary's hall: today Sanctuary 8's building is its model). */
 export type Grado = 1 | 2 | 3;
 
+/** Who may go with a group of the map's animals, far harder than them (data/grupos-fauna.ts). */
+export type Grande = "quimera" | "abominacion";
+
 export interface NivelGuerrero {
   readonly nivel: Nivel;
   readonly nombre: string;
@@ -61,6 +64,11 @@ export interface NivelGuerrero {
   readonly combate?: { readonly cuerpo: string; readonly invocacion: string };
   /** How many species of the map's animals, of whatever biome, their side must have faced (`vencidos`). */
   readonly animales?: number;
+  /**
+   * Whom their side must have beaten on the map, once, of whatever land, besides all the rest (Berón 2026-12-30: «los insignia
+   * se desbloquean derrotando a una quimera y los guardianes derrotando a una abominación, esto es adicional»).
+   */
+  readonly vence?: Grande;
   /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;
   readonly conocimiento: number;
@@ -75,8 +83,8 @@ export interface NivelGuerrero {
 export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
   { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6 },
-  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6, vence: "quimera" },
+  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2, vence: "abominacion" },
   { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
   { nivel: 6, nombre: "Legendarios", quienes: "los guardianes y los Wendigos al terminar su formación, y el héroe a un paso de la suya", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
   { nivel: 7, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 130 },

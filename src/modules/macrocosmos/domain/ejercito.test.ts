@@ -85,8 +85,10 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     // The insignias and the guardian come out of the colossal Commander of Water.
     expect(puedeReclutar({ ...base, grado: 3 }, 3)).toEqual({ ok: false, motivo: "edificio" });
     const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "comandante"] };
-    expect(puedeReclutar(todo, 3)).toEqual({ ok: true });
-    expect(puedeReclutar(todo, 4)).toEqual({ ok: true });
+    expect(puedeReclutar(todo, 3)).toEqual({ ok: false, motivo: "quimera" });
+    expect(puedeReclutar({ ...todo, grandes: ["quimera"] }, 3)).toEqual({ ok: true });
+    expect(puedeReclutar({ ...todo, grandes: ["quimera"] }, 4)).toEqual({ ok: false, motivo: "abominacion" });
+    expect(puedeReclutar({ ...todo, grandes: ["abominacion"] }, 4)).toEqual({ ok: true });
     expect(puedeReclutar({ ...todo, tropas: { 4: 2 } }, 4)).toEqual({ ok: false, motivo: "tope" });
   });
   it("sin población libre no se recluta: las Residencias suben el tope, como las granjas", () => {

@@ -78,8 +78,8 @@ números: todo lo de abajo es nuestro.
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
-| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | 6, una de cada |
-| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
+| 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento + haber vencido a una quimera (§7.8) | 6, una de cada |
+| 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento + haber vencido a una abominación (§7.8) | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos), héroes secundarios: **llegan en el nivel 1** y suben hasta aquí (§7.3.1) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) al llegar al 5 | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2, 200 de energía y 50 de materia técnica | 2, uno de cada |
 | 6 | **Legendarios**: los guardianes y los Wendigos al terminar su formación, y el héroe a un paso de la suya | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
 | 7 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del 6 elevado a la octava: ×10^6144 (*nuestro*) | se llega | — | — |
@@ -576,7 +576,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
 - El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
-  nunca donde hay quimera o abominación. Su héroe, solo a los grupos con menos energía que él.
+  donde hay quimera o abominación, solo si le falta vencerla para su siguiente nivel, con gente de sobra (`grandeQueToca`), y sus oleadas la esperan un rato. Su héroe, solo a los grupos con menos energía que él.
 
 ### 7.3 El héroe de cada bando (Berón 2026-12-27)
 
@@ -773,10 +773,15 @@ marcas (0, 90, 220, 400, 630 y 900), hasta el 6. *El reparto es propuesta nuestr
   | --- | --- | --- |
   | Solo animales | 1 verde; 2 amarillo desde 350 de energía entre todos | 3 recién llegados; de 5 a 8 |
   | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | 12 recién llegados o 2 insignias; 18 o 3 |
-  | Con abominación, uno por tierra | 5 morado | 2 jefes finales u 8 insignias |
+  | Con abominación y dos quimeras, uno por tierra | 5 morado | 1 jefe final ya de nivel 5 y mejor con insignias; las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
   a la vez. **Sin retarlos no atacan** (*lectura nuestra*, §7.1). Quien los reta acaba con los animales antes que con quien va con ellos.
+- **Las quimeras de la abominación** (Berón 2026-12-30: «me ha parecido que los abominación estaban solos? Deberían tener sus subordinados
+  quimera»): dos, a su lado (`ABOMINACION.quimeras`; cuántas, *decisión nuestra*). Sus animales ya iban con ella, pero en varias tierras son diminutos.
+- **Lo que abren** (Berón 2026-12-30: «los insignia se desbloquean derrotando a una quimera y los guardianes derrotando a una abominación, esto
+  es adicional a los requerimientos actuales»): `vence` de cada nivel en `data/ejercito.ts`, `haVencido` en `data/grupos-fauna.ts`. Vale una
+  vencida por el bando, de cualquier tierra (*lectura nuestra*). La carta de cada insignia y guardián lo dice con ✓ o ○.
 - **La quimera**, de nivel 3: la energía de una insignia (600). **La abominación**, de nivel 5: la de un jefe final (3000). El golpe,
   como el de los animales, la décima parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).

@@ -6,7 +6,8 @@ import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Heroe } from "./heroe";
-import type { Manada } from "./fauna-campo";
+import { haVencido } from "../data/grupos-fauna";
+import type { Animal, Manada } from "./fauna-campo";
 import type { Punto } from "./terreno";
 
 /**
@@ -25,7 +26,7 @@ export class Rival {
   /** Those out for the animals, and the group they go for. */
   private cazan: number[] = [];
   private presa: Manada | undefined;
-  /** The next hunt is short of people. */
+  /** The next hunt (an easy one) is short of people. */
   private faltan = false;
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
@@ -82,35 +83,81 @@ export class Rival {
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
   }
 
-  /** Some of its people go for the animals of its own land, the easiest group first, one species after another: as many as that group asks for, together, since it answers together. Never where a chimera or an abomination goes with them (its hero, once it can match one: `heroe`). */
+  /** Some of its people go for the animals of its own land, the easiest group first, one species after another: as many as that group asks for, together, since it answers together. Where a chimera or an abomination goes with them, only for whom its next level asks (`grandeQueToca`), and with people to spare. */
   private caza(): void {
     const { p, b } = this;
     const suyo = (id: number) => p.blanco(id)?.u;
     const entero = (u: UnidadGuerra, k: number) => u.energia >= p.lleno(u) * k;
     this.cazan = this.cazan.filter((id) => suyo(id));
+    this.faltan = false;
     // At it already: with that group until one of the two gives up, whatever species has fallen; whoever is worn out, home.
     const enElla = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.orden.tipo === "atacar");
     if (this.presa?.grupo.some((a) => a.duelo && !a.duelo.descansa) && enElla.length) return this.aCasa(enElla.filter((u) => !entero(u, 0.3)));
-    const presa = p.tiempo < RIVAL.caza.desdeS || b.vencidos.length >= RIVAL.caza.especies || this.marcha ? undefined : p.fauna.animales
+    if (p.tiempo < RIVAL.caza.desdeS || this.marcha) return this.dejaCaza();
+    const grande = this.grandeQueToca();
+    // (An easy hunt under way goes on first.)
+    if (grande && (!this.cazan.length || this.presa === grande.manada) && this.reune(grande, (m) => this.pide(m))) return;
+    const presa = b.vencidos.length >= RIVAL.caza.especies ? undefined : p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
-    this.presa = presa?.manada;
-    this.faltan = false;
-    if (!presa) return void (this.cazan = []);
+    if (!presa) return this.dejaCaza();
+    this.reune(presa);
+  }
+
+  /** The energy it wants to have together before going for a hard group. */
+  private pide(m: Manada): number {
+    return RIVAL.caza.sobra * this.p.duelos.energiaGrupo(m);
+  }
+
+  /** Those free near home: whoever went out with a wave stays with it. */
+  private deCasa(): UnidadGuerra[] {
+    return this.libres().filter((u) => !this.conLaOla.has(u.id) && Math.hypot(u.x - this.b.x, u.z - this.b.z) < RIVAL.caza.cercaM);
+  }
+
+  private dejaCaza(): void {
+    this.cazan = [];
+    this.presa = undefined;
+  }
+
+  /** Whom it has to beat for its next level (`NIVELES`.vence), once it has the masters' animals and its tier is near: the easiest group with one. */
+  private grandeQueToca(): Animal | undefined {
+    const { p, b } = this;
+    const cual = ([3, 4] as const).map((n) => nivel(n)).find((v) => v.vence && !haVencido(b.vencidos, v.vence));
+    if (!cual || b.vencidos.length < nivel(2).animales! || b.grado < cual.grado - 1) return undefined;
+    const [m] = p.fauna.manadas
+      .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && p.duelos.puede(a)))
+      .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
+    return m && p.duelos.siguiente(m.grupo[0]!);
+  }
+
+  /**
+   * Gathers a hunt for that animal's group and sends it, all together; false, if there are not enough. As many as an easy
+   * group asks for, of its first levels; `pide`, for a hard one: whoever it has, the strongest first, until they add up to that energy.
+   */
+  private reune(presa: Animal, pide?: (m: Manada) => number): boolean {
+    const { p, b } = this;
+    const sano = (u: UnidadGuerra) => u.energia >= p.lleno(u) * 0.6;
+    const suma = (us: readonly UnidadGuerra[]) => us.reduce((n, u) => n + u.energia, 0);
+    this.presa = presa.manada;
     // As many as that group asks for, or nobody: those who would only wait are left free for the rest.
-    const hacen = Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada));
-    const ya = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.rival === undefined);
-    this.aCasa(ya.filter((u) => !entero(u, 0.6)));
-    const van = [...ya, ...this.libres().filter((u) => claseDe(u) <= 2 && u.orden.tipo === "quieto" && u.rival === undefined)].filter((u) => entero(u, 0.6)).slice(0, hacen);
-    this.faltan = van.length < hacen;
-    this.cazan = this.faltan ? [] : van.map((u) => u.id);
-    if (!this.cazan.length) return;
+    const ya = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
+    this.aCasa(ya.filter((u) => !sano(u)));
+    const nuevos = (pide ? this.deCasa() : this.libres().filter((u) => claseDe(u) <= 2)).filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
+    if (pide) nuevos.sort((x, y) => y.energia - x.energia);
+    const listos = [...ya, ...nuevos].filter(sano);
+    const falta = pide?.(presa.manada);
+    const hacen = falta === undefined ? Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada)) : listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
+    this.faltan = !pide && listos.length < hacen;
+    if (!hacen || listos.length < hacen) return this.dejaCaza(), false;
+    const van = listos.slice(0, hacen);
+    this.cazan = van.map((u) => u.id);
     // Out of sight, to where that animal lives (its own land it knows), and there they wait for the last ones; all there, at it.
     const casa = presa.manada.viaje === "casa" ? presa.manada : presa.manada.casa;
     const juntos = van.every((u) => Math.hypot(u.x - presa.x, u.z - presa.z) < RIVAL.caza.juntosM);
-    if (juntos && p.niebla.ve(b.id, presa.x, presa.z)) return p.mandar(b, this.cazan, { id: presa.id });
+    if (juntos && p.niebla.ve(b.id, presa.x, presa.z)) return p.mandar(b, this.cazan, { id: presa.id }), true;
     const parados = van.filter((u) => u.orden.tipo !== "ir" && Math.hypot(u.x - casa.x, u.z - casa.z) > RIVAL.caza.juntosM / 2);
     if (parados.length) p.mandar(b, parados.map((u) => u.id), casa);
+    return true;
   }
 
   private aCasa(us: readonly UnidadGuerra[]): void {
@@ -126,7 +173,7 @@ export class Rival {
     const taller = u.orden.tipo === "obrar" ? p.blanco(u.orden.edificio)?.e : undefined;
     const parada = !!taller && !p.adelanta(taller);
     if (u.descansa > 0) this.conLaOla.delete(u.id);
-    if (this.conLaOla.has(u.id) || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
+    if (this.conLaOla.has(u.id) || this.cazan.includes(u.id) || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id, u).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
     if (clase) return void p.formar(b, clase.e.id, clase.a.id, u);
@@ -135,13 +182,15 @@ export class Rival {
     const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
     if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
+    const toca = this.grandeQueToca()?.manada;
     const [presa] = p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u))
-      .sort((x, y) => (h.duelos.get(x.especie) ?? 0) - (h.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
-    // No group it can match alone: with the hunters, from the moment they set out (they would be done before it got there).
-    const suya = this.cazan.map((id) => p.blanco(id)?.u?.orden).find((o) => o?.tipo === "atacar" || o?.tipo === "ir");
+      // First, whom its side needs to beat for its next level.
+      .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || (h.duelos.get(x.especie) ?? 0) - (h.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
+    // No group it can match alone: with the hunters, from the start, at theirs.
+    const suya = this.cazan.map((id) => p.blanco(id)?.u?.orden).find((o) => o?.tipo === "atacar");
     if (!presa && suya?.tipo === "atacar") return p.mandar(b, [u.id], { id: suya.a });
-    if (!presa && suya?.tipo === "ir") return p.mandar(b, [u.id], suya);
+    if (!presa && this.cazan.length && this.presa && lejos(this.presa) > RIVAL.caza.juntosM / 2) return p.mandar(b, [u.id], this.presa.viaje === "casa" ? this.presa : this.presa.casa);
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
@@ -318,6 +367,9 @@ export class Rival {
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
     const espera = p.tiempo - this.ultima;
     if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;
+    // Someone to beat first for its next level, and nearly enough people for it: it gathers for that, but not for ever.
+    const toca = espera < RIVAL.cadaS * RIVAL.caza.aguarda ? this.grandeQueToca() : undefined;
+    if (toca && this.deCasa().reduce((n, u) => n + u.energia, 0) >= RIVAL.caza.casi * this.pide(toca.manada)) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
     const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && this.sale(u) && (pelea(u.profesion) || claseDe(u) >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));

@@ -1,6 +1,7 @@
 import { energiaAnimal } from "./duelos-fauna";
-import { nivel } from "./ejercito";
-import { QUIMERA } from "./quimeras";
+import { abominacion } from "./abominaciones";
+import { nivel, type Grande } from "./ejercito";
+import { QUIMERA, quimera } from "./quimeras";
 import type { FaunaHabitat } from "./santuarios-guerra";
 
 /**
@@ -9,8 +10,8 @@ import type { FaunaHabitat } from "./santuarios-guerra";
  * only animals, with a chimera, and one per land with an abomination. The numbers are ours.
  */
 
-/** An abomination, of level 5: as much energy as a final boss. `largoM`: how wide it stands, for its reach and its room (it goes upright). Who each one is: data/abominaciones.ts. */
-export const ABOMINACION = { nivel: 5, energia: nivel(5).energia, largoM: 4 } as const;
+/** An abomination, of level 5: as much energy as a final boss. `largoM`: how wide it stands, for its reach and its room (it goes upright). `quimeras`: those of its land that serve it, by its side (Berón 2026-12-30: «deberían tener sus subordinados quimera»; how many, ours). Who each one is: data/abominaciones.ts. */
+export const ABOMINACION = { nivel: 5, energia: nivel(5).energia, largoM: 4, quimeras: 2 } as const;
 export const idAbominacion = (escenario: string): string => `abominacion-${escenario}`;
 
 /** From this much energy between all its grown animals, a group is a level harder than the easiest of its kind: those alone, and those with a chimera. */
@@ -25,3 +26,6 @@ export function nivelGrupo(f: FaunaHabitat): number {
   const [facil, fuerte] = f.con === "quimera" ? [QUIMERA.nivel, GRUPO_FUERTE.quimera] : [1, GRUPO_FUERTE.solos];
   return facil + (energiaManada(f) >= fuerte ? 1 : 0);
 }
+
+/** Whether a side has beaten a chimera, or an abomination, of whatever land (`vencidos`: the species it has beaten). */
+export const haVencido = (vencidos: readonly string[], cual: Grande): boolean => vencidos.some((id) => (cual === "quimera" ? quimera(id) : abominacion(id)));

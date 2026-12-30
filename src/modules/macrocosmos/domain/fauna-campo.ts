@@ -1,6 +1,7 @@
 import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { ABOMINACION, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { QUIMERA, quimeraDe } from "../data/quimeras";
+import type { Grande } from "../data/ejercito";
 import { largoEnCampo } from "../data/partida";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
@@ -16,8 +17,8 @@ export interface Animal {
   readonly id: number;
   /** The young are left in peace. */
   readonly cria: boolean;
-  /** Whoever goes with the group: its chimera, of level 3, or its abomination, of level 5 (data/grupos-fauna.ts). */
-  readonly grande?: "quimera" | "abominacion";
+  /** Whoever goes with the group: its chimera, of level 3, or its abomination, of level 5, with its chimeras (data/grupos-fauna.ts). */
+  readonly grande?: Grande;
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
@@ -115,23 +116,28 @@ export class FaunaCampo {
           this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: campo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const de = santuarios[casa.lado]!;
-        const grande = f.con === "abominacion" ? idAbominacion(de) : f.con && quimeraDe(de)?.id;
-        const largoM = f.con === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM;
-        if (grande) this.animales.push({ id: -1 - this.animales.length, cria: false, grande: f.con!, especie: grande, manada: m, largoM, campoM: largoEnCampo(largoM), ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
+        const pone = (grande: Grande, especie: string | undefined, en: { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number }): void => {
+          const largoM = grande === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM;
+          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, especie, manada: m, largoM, campoM: largoEnCampo(largoM), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
+        };
+        if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(de) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
+        // An abomination, with its chimeras beside it.
+        const suya = this.animales.at(-1)!;
+        if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoEnCampo(QUIMERA.largoM), suya));
         m.grupo.push(...this.animales.filter((a) => a.manada === m));
         m.anchoM = Math.max(...m.grupo.map((a) => Math.hypot(a.dx, a.dz)));
       });
     });
   }
 
-  /** Where whoever goes with a group (its chimera, its abomination) stands in its group: at its edge, with the most room round it that the ground allows. */
-  private junto(m: Manada, radio: number): { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number } {
+  /** Where whoever goes with a group (its chimera, its abomination) stands in its group: at its edge, with the most room round it that the ground allows; `de`, round that one of it. */
+  private junto(m: Manada, radio: number, de: { readonly dx: number; readonly dz: number } = { dx: 0, dz: 0 }): { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number } {
     const otros = this.animales.filter((a) => a.manada.casa === m.casa);
     let mejor = { dx: 0, dz: 0, x: m.hogar.x, z: m.hogar.z };
     let sitio = -1;
     for (const k of [1, 0.75, 0.5]) for (let i = 0; i < 16; i++) {
       const a = ((i + azar(m.semilla, 76)) / 16) * 6.28;
-      const [dx, dz] = [Math.cos(a) * radio * k, Math.sin(a) * radio * k];
+      const [dx, dz] = [de.dx + Math.cos(a) * radio * k, de.dz + Math.sin(a) * radio * k];
       const [x, z] = [m.hogar.x + dx, m.hogar.z + dz];
       if (!this.pisa(m, x, z) || this.t.habitatEn(x, z) !== m.casa) continue;
       const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.campoM / 2));

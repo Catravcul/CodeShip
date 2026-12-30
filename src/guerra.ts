@@ -39,7 +39,7 @@ const especie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.
 
 /** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
 function conQuien(a: Animal): string {
-  const grandes = a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => especie(o.especie));
+  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => especie(o.especie)))];
   const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
   return [a.grande ? `, con ${n} de los suyos` : n > 1 ? `, en un grupo de ${n}` : "", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
@@ -374,6 +374,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
+        hud.aviso(`${especie(s.especie)}, vencida: ya cuenta para llamar a ${quimera(s.especie) ? "las insignias" : "los guardianes"}`, "bien", s);
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
       else if (s.tipo === "formada") {
         const u = de(s.id);

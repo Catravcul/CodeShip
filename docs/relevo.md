@@ -122,14 +122,12 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   generador lo usa y le cambia la clase y `terraza` mientras corre.
 - **Pendiente** (en orden): lo que earth/ice siga ganando (tiene git local desde el 30 a las 09:56, rama main, primer
   commit 095c194: `git status --short` y `git diff 095c194` dicen qué ha cambiado; los ejercicios de yoga nuevos entran
-  copiando sus JSON y fichas y corriendo `tools/polar/sic_datos.py`); TP7 el tronco redondo de Ø 34 m con el exterior agrandado (D-TP7 de Berón; caben en sus nodos; el hilo de guerra cambia la forma en `rts_polo.py` empezando por Entrenamiento y aquí se regenera con `polar_abierto.py`, subiendo `r` y `casco` de `construye`, y se recolocan pisos, muelles y estaciones); más ejercicios de yoga en camino (fichas 34 y 35, Prasarita Padottanasana A y B, aún sin JSON el 30 a las 10:40); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
+  copiando sus JSON y fichas y corriendo `tools/polar/sic_datos.py`); TP7 hecho (los seis con tronco de Ø 34 m de agua y exterior agrandado, D-TP7: `polar_abierto.py` sigue `TRONCO`, `MURO` y `M.crece` de `rts_polo.py`; pisos en anillo con `hueco`; agua del tronco en tiras); más ejercicios de yoga en camino (fichas 34 y 35, Prasarita Padottanasana A y B, aún sin JSON el 30 a las 10:40); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
   uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
   aurora, más capas en la campana); TP5b las otras rebanadas del ciclo de aprendizaje (jaula, cinta, anillas, remo).
 - **Decisiones de Berón:** D-C11 (2026-12-30): los mandos del cuerpo se prueban en las salas de yoga; otras áreas,
   después. Las hojas negras del colosal nacen de los tentáculos. C12 (dónde vive el árbol carnívoro:
-  [contradicciones](canon/contradicciones.md)) sigue abierta: se queda en W1 por elección del coordinador. Del coordinador (no de Berón, se puede cambiar): los edificios se quedan a
-  la medida de la lámina (0,2 m por píxel: 73–100 m de ancho, troncos de 9–15 m); la auditoría de earth/ice deja
-  pendiente el tronco de Ø 34 m (TP7).
+  [contradicciones](canon/contradicciones.md)) sigue abierta: se queda en W1 por elección del coordinador. D-TP7 (2026-12-30): troncos de Ø 34 m de agua libre y exterior agrandado lo mismo (la pared de 1 m es nuestra).
 - **Cómo seguir:** `python3 tools/blender/polar_abierto.py [polar-<edificio> …]` (escribe `public/modelos/polar/` y
   `src/modules/polo/data/polares-pisos.ts`); `npx vite --port 5199 --strictPort` y
   `python3 tools/blender/polar_solar.py` (el colosal);

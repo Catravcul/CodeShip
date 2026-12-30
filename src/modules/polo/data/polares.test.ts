@@ -9,6 +9,13 @@ import { MEDIDAS_POLARES } from "./polares-pisos";
 
 const O = { charcasLiquidas: false, araosEnCornisa: false, guaridas: false, nidosGaviota: false };
 
+/** Whether (x, z) is inside an outline. */
+const dentro = (b: readonly (readonly [number, number])[], x: number, z: number): boolean => {
+  let d = false;
+  for (let i = 0, j = b.length - 1; i < b.length; j = i++) if (b[i]![1] > z !== b[j]![1] > z && x < ((b[j]![0] - b[i]![0]) * (z - b[i]![1])) / (b[j]![1] - b[i]![1]) + b[i]![0]) d = !d;
+  return d;
+};
+
 describe("los edificios polares en el estrecho (plano maestro v04)", () => {
   const EP = edificiosPolares();
 
@@ -52,6 +59,44 @@ describe("los edificios polares en el estrecho (plano maestro v04)", () => {
         }
       for (const d of EP.claros) if (d !== c) expect(Math.hypot(d.x - c.x, d.z - c.z), `${c.x},${c.z} y ${d.x},${d.z}`).toBeGreaterThan(c.r + d.r - 8);
     }
+  });
+
+  it("D-TP7: el tronco es redondo, de 34 m de agua libre, y ningún piso lo pisa: los que lo rodean son anillos", () => {
+    for (const s of SITIOS_POLARES) {
+      const m = MEDIDAS_POLARES[s.modelo]!;
+      expect(m.tronco.r, s.id).toBe(17);
+      // its floors round the axis say their hole: the trunk's outside (its water and its wall of 1 m)
+      const alEje = m.pisos.filter((p) => dentro(p.borde, 0, 0));
+      expect(alEje.length, s.id).toBeGreaterThan(0);
+      for (const p of alEje) expect(p.hueco, `${s.id} a ${p.y} m`).toBe(18);
+      for (const f of EP.world.floors.filter((q) => q.id.startsWith(`${s.id}:`))) {
+        const [dx, dz] = [Math.max(f.x0 - s.x, 0, s.x - f.x1), Math.max(f.z0 - s.z, 0, s.z - f.z1)];
+        // (a floor may meet its wall, 1 m thick: never its water)
+        expect(Math.hypot(dx, dz), `${f.id} (${f.area}) a ${f.y} m`).toBeGreaterThan(m.tronco.r - 1e-6);
+      }
+      // …and its water is swum from the sea to its crown, round, out to its wall's outer face (18 m), where its ring
+      // decks begin: no box of it goes a metre past the wall, and there is no place inside without water to fall through
+      const aguas = EP.world.waters.filter((w) => w.area === `${s.id}:tronco`);
+      for (const w of aguas) {
+        expect(Math.hypot(Math.max(s.x - w.x0, w.x1 - s.x), Math.max(s.z - w.z0, w.z1 - s.z)), w.id).toBeLessThan(18 + 1);
+        expect([w.yBottom, w.yTop], w.id).toEqual([-12, m.tronco.y1]);
+      }
+      for (let a = 0; a < 64; a++)
+        for (const r of [0, 6, 12, 17, 17.99]) {
+          const [x, z] = [s.x + Math.cos((a * Math.PI) / 32) * r, s.z + Math.sin((a * Math.PI) / 32) * r];
+          expect(aguas.some((w) => x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1), `${s.id} a ${a}, a ${r} m`).toBe(true);
+        }
+    }
+  });
+
+  it("una tira no entra en el hueco de su piso", () => {
+    const b = [{ x: -10, z: -10 }, { x: 10, z: -10 }, { x: 10, z: 10 }, { x: -10, z: 10 }];
+    const t = tiras(b, 1, { x: 0, z: 0, r: 5 });
+    for (const q of t) expect(Math.hypot(Math.max(q.x0, 0, -q.x1), Math.max(q.z0, 0, -q.z1))).toBeGreaterThan(5 - 1e-9);
+    const area = t.reduce((a, q) => a + (q.x1 - q.x0) * (q.z1 - q.z0), 0);
+    expect(area).toBeLessThan(400 - Math.PI * 25);
+    expect(area).toBeGreaterThan(400 - Math.PI * 25 - 14); // (what its steps round the circle lose)
+    expect(tiras(b, 1).reduce((a, q) => a + (q.x1 - q.x0) * (q.z1 - q.z0), 0)).toBeCloseTo(400, 6);
   });
 
   it("caben en la calma de la ventisca", () => {

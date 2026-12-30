@@ -248,15 +248,18 @@ class Lujo(Fina, Polo):
     def columna(self, perfil, n=28, frente=44):
         """The column of sea, round; and where it is a cylinder of glass (`aros`), its hoops and its uprights of light."""
         R = super().columna(perfil, 72, frente)
+        # (`R`: its water's radius. Widened, D-TP7, its glass wall is `MURO` outside it and rts_polo.py draws its hoops there.)
+        muro = rts_polo.MURO if self.crece else 0
         if self.tronco is None:
-            self.tronco = (min(r for r, _ in perfil), perfil[0][1], perfil[-1][1])
+            self.tronco = (min(r for r, _ in perfil) + (self.crece - muro if self.crece else 0), perfil[0][1], perfil[-1][1])
         if self.aros:
             y0, y1 = perfil[0][1], perfil[-1][1]
-            for y in np.arange(y0 + 22, y1 - 4, 22):
+            for y in np.arange(y0 + 22, y1 - 4, 22) if not self.crece else ():
                 self.torno(0, 0, [(R(y) + 0.5, y - 0.7, 0xBFEFFF), (R(y) + 1.1, y, 0xF0FFFF), (R(y) + 0.5, y + 0.7, 0xBFEFFF)], 0xD6FFFF, 36, 0.0)
-            for i in range(24):
-                d, _ = dirs(i * 15 + 7.5)
-                self.cinta([d * (R(y) + 0.7) + UP * y for y in (y0 + 2, (y0 + y1) / 2, y1 - 2)], 0.5, 0xC8F6FF, d, 2, 0.0)
+            n = self.mas(24, 38) if self.crece else 24
+            for i in range(n):
+                d, _ = dirs((i + 0.5) * 360 / n)
+                self.cinta([d * (R(y) + muro + 0.7) + UP * y for y in (y0 + 2, (y0 + y1) / 2, y1 - 2)], 0.5, 0xC8F6FF, d, 2, 0.0)
         return R
 
     aros = False
@@ -291,19 +294,30 @@ class Lujo(Fina, Polo):
         n = len(P)
         g = y1 - y0
         r = lambda k, y: c + (P - c) * k + UP * y
+        # (Round the trunk, D-TP7, it is a ring: its water goes on through it, out to its wall.)
+        hueco = rts_polo.TRONCO if self.crece and np.linalg.norm(c) < 1 else 0.0
+        cerca = float(min(np.linalg.norm(q - c) for q in P))
         # the border of its paving, a shade under the rest, and the joints of its plates
         self.malla([r(0.995, y1 + 0.06), r(0.94, y1 + 0.06)], mezcla(arriba, 0x7C8CA8, 0.3), 0.5)
         self.malla([r(0.94, y1 + 0.07), r(0.925, y1 + 0.07)], mezcla(arriba, 0x30405C, 0.5), 0.5)
         for k in (0.72, 0.5, 0.28) if n > 8 else ():
-            self.malla([r(k, y1 + 0.05), r(k - 0.008, y1 + 0.05)], mezcla(arriba, 0x50607C, 0.35), 0.4)
+            if (k - 0.008) * cerca > hueco + 2:
+                self.malla([r(k, y1 + 0.05), r(k - 0.008, y1 + 0.05)], mezcla(arriba, 0x50607C, 0.35), 0.4)
+        if hueco:
+            # its inner edge: a curb round the water, lit
+            aro = lambda rr, y: [uni(q - c) * rr + UP * y for q in P]
+            self.malla([aro(hueco + 3.2, y1 + 0.07), aro(hueco + 0.2, y1 + 0.07)], mezcla(arriba, 0x30405C, 0.5), 0.5)
+            self.malla([aro(hueco + 0.2, y0 + g * 0.5), aro(hueco + 0.2, y0 + g * 0.62)], 0xE8F6FF, 0.0)
         # the light along its edge and the drip under it
         self.malla([r(1.004, y0 + g * 0.5), r(1.004, y0 + g * 0.62)], 0xE8F6FF, 0.0)
         self.malla([r(1.006, y0 + g * 0.42), r(0.99, y0 + g * 0.36), r(0.985, y0 + g * 0.42)], mezcla(canto, 0x5A6A84, 0.45), 0.7)
         # its beams, from the edge to the middle, and a ring that ties them
         for i in range(n):
             a, b = r(mete * 0.97, y0)[i], c + UP * (y0 - 0.2)
-            if np.linalg.norm(a - b) > 30:
-                self.tubo([a - UP * 1.2, a + (b - a) * 0.8 - UP * 2.2], [1.3, 1.6], mezcla(abajo, 0x8C9CB8, 0.4), 4, 1, 0.8)
+            largo = float(np.linalg.norm(a - b))
+            if largo > 30 and largo - hueco > 12:
+                # (to the wall of the trunk, where it is a ring: no beam crosses the water)
+                self.tubo([a - UP * 1.2, a + (b - a) * (min(0.8, 1 - (hueco + 1.5) / largo) if hueco else 0.8) - UP * 2.2], [1.3, 1.6], mezcla(abajo, 0x8C9CB8, 0.4), 4, 1, 0.8)
         self.suelos.append({"borde": [(float(x), float(z)) for x, z in borde], "y": float(y1), "nombre": ""})
 
     def faja(self, borde, k, y0, y1, tonos, sombra=0.6, postes=None, ancho=0.7, parte=1, abre=None, vidrio=False):
@@ -986,7 +1000,7 @@ class Lujo(Fina, Polo):
             d, l = dirs(a)
             e = w * punta
             libres = []
-            for r in np.arange(max(r0, 50) + radio, reach - radio * 0.6, radio * 1.45):
+            for r in np.arange(max(r0, 50 + self.crece) + radio, reach - radio * 0.6, radio * 1.45):
                 for q in np.arange(-w + radio, w - radio + 0.1, radio * 1.45):
                     # inside the round end, too
                     if r > reach - e and ((r - (reach - e)) / max(1e-6, e - radio * 0.6)) ** 2 + (q / max(1e-6, w - radio * 0.6)) ** 2 > 1:
@@ -1093,20 +1107,10 @@ def cubierta(M, r, y, n=12, a0=0.0):
     M.suelos.append({"borde": circulo(r - 1, 40), "y": float(y), "nombre": "Cubierta"})
 
 
-#: Each trunk's radius on its plate v01, in the plate's pixels (what `M.tronco` measured before D-TP7, Berón 2026-12-30: round
-#: trunks of Ø 34 m of free water, and the outside grown by as much). What this file adds round a building (its deck, its ways
-#: aboard, what stands in its ring) is given at the plate's measure and goes out from the axis by what its trunk has grown.
-TRONCO_LAMINA = {"entrenamiento": 38.0, "ciencias": 24.0, "cultivo": 24.0, "convivencia": 24.0, "maestro": 25.0, "residencias": 17.0}
-
-
-def crece(M):
-    """How far out from the axis this building's pieces have gone from its plate's, in pixels: what its trunk's radius has grown (rts_polo.py makes the shape; none while it is the plate's)."""
-    d = M.tronco[0] - TRONCO_LAMINA[M.que] if M.tronco else 0.0
-    return d if abs(d) > 0.5 else 0.0
-
-
 def extra_entrenamiento(M):
-    d = crece(M)
+    # (What this file adds round a building is given at its plate's measure and goes out from the axis by what its trunk has grown:
+    # rts_polo.py `ensancha`, D-TP7.)
+    d = M.crece
     cubierta(M, 152 + d, 34, 12)
     muelle(M, 62, 152 + d, 168 + d, 34)
     muelle(M, 242, 152 + d, 168 + d, 34)
@@ -1145,7 +1149,7 @@ def extra_de(que, r, casco, y, muelles=(62, 242), ovalo=1.0):
     def extra(M):
         n = M.amuebla(que)
         print(f"  {que}: {len(M.terrazas)} terrazas, {n} conjuntos", flush=True)
-        d = crece(M)
+        d = M.crece
         cubierta(M, (r + d) * min(1.0, ovalo), y, 10)
         for a in muelles:
             muelle(M, a, (r + d) * min(1.0, ovalo), casco + d, y)
@@ -1183,7 +1187,8 @@ def construye(k):
         """rts_polo's terrace, and a note of where it is, to furnish it afterwards."""
         P = terraza(M, a, y, reach, w, grueso, baja, dentro, cama, *mas, **k)
         alto = k.get("alto", mas[4] if len(mas) > 4 else 9)
-        M.terrazas.append((a, y + (alto if cama else 0), reach, w, k.get("r0", mas[2] if len(mas) > 2 else 20), k.get("punta", mas[5] if len(mas) > 5 else 1.0)))
+        # (as rts_polo draws it: out from the axis by what the trunk has grown)
+        M.terrazas.append((a, y + (alto if cama else 0), reach + M.crece, w, k.get("r0", mas[2] if len(mas) > 2 else 20) + M.crece, k.get("punta", mas[5] if len(mas) > 5 else 1.0)))
         return P
 
     rts_polo.terraza = con_nota
@@ -1197,16 +1202,27 @@ def medidas(M):
     """Its decks, in metres, for the walk (modules/polo/data/polares.ts): each one's height, its name if it has one, and its outline;
     its trunk of water (its narrowest radius, from where to where) and its height."""
     r, y0, y1 = M.tronco
+    # A deck round the axis is a ring (D-TP7): its hole, the trunk's outside (its water and its wall).
+    hueco = round(rts_polo.TRONCO * METRO, 2) if M.crece else 0
+
+    def al_eje(b):
+        d = False
+        for i in range(len(b)):
+            (x0, z0), (x1, z1) = b[i], b[i - 1]
+            if (z0 > 0) != (z1 > 0) and 0 < (x1 - x0) * (0 - z0) / (z1 - z0) + x0:
+                d = not d
+        return d
+
     return {
         "alto": round(float(max(v[:, 1].max() for v in M.v)), 2),
         "tronco": {"r": round(r * METRO, 2), "y0": round(y0 * METRO, 2), "y1": round(y1 * METRO, 2)},
-        "pisos": [{"y": round(s["y"] * METRO, 2), "nombre": s["nombre"], **({"paso": True} if s.get("paso") else {}), "borde": [[round(x * METRO, 2), round(z * METRO, 2)] for x, z in s["borde"]]} for s in M.suelos],
+        "pisos": [{"y": round(s["y"] * METRO, 2), "nombre": s["nombre"], **({"paso": True} if s.get("paso") else {}), **({"hueco": hueco} if hueco and al_eje(s["borde"]) else {}), "borde": [[round(x * METRO, 2), round(z * METRO, 2)] for x, z in s["borde"]]} for s in M.suelos],
     }
 
 
 CABECERA = """// Written by tools/blender/polar_abierto.py with the models (public/modelos/polar): not by hand.
-/** A deck of a polar building, in its own metres (x to its right, z to its front): its height, its name if it has one, its outline. `paso`: a step of its stairs. */
-export interface PisoMedido { readonly y: number; readonly nombre: string; readonly paso?: boolean; readonly borde: readonly (readonly [number, number])[] }
+/** A deck of a polar building, in its own metres (x to its right, z to its front): its height, its name if it has one, its outline. `paso`: a step of its stairs. `hueco`: round the trunk, the radius of its hole (the trunk's water and wall go through it). */
+export interface PisoMedido { readonly y: number; readonly nombre: string; readonly paso?: boolean; readonly hueco?: number; readonly borde: readonly (readonly [number, number])[] }
 /** A polar building as modelled: its height, its trunk of water (narrowest radius, from where to where) and its decks. */
 export interface EdificioMedido { readonly alto: number; readonly tronco: { readonly r: number; readonly y0: number; readonly y1: number }; readonly pisos: readonly PisoMedido[] }
 

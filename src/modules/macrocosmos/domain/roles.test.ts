@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EDIFICIOS, OFICIOS_DE_CAMPO, nivel, type Rol } from "../data/ejercito";
 import { OFICIOS, PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL, ROLES } from "../data/roles";
-import { Partida, type UnidadGuerra } from "./partida";
+import { Partida, radioDe, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 import { aguantePropio, curaCon, fuerzaCon, nivelDe, nivelRol, pasoCon, pesoRol, queDa, reposoCon, sabiendo, siguienteRol, suma } from "./roles";
 
@@ -98,6 +98,23 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     expect(u.profesion).toBe(ahora);
     p.avanza(10);
     expect(u.profesion).not.toBe(ahora);
+  });
+  it("mandado a derribar un edificio que no se defiende, no cambia de rol hasta acabar", () => {
+    const p = dos();
+    const u = suya(p)[0]!;
+    const e = p.edificios.find((x) => x.bando === 1 && x.tipo === "taller")!;
+    solos(p, [[u, "adepto"]]);
+    p.rotar(p.bandos[0]!, [u.id], true);
+    Object.assign(u, { x: e.x, z: e.z + radioDe(e.tipo) + 5, jornada: ROL.jornadaS });
+    p.niebla.despeja(0, true);
+    p.mandar(p.bandos[0]!, [u.id], { id: e.id });
+    e.solidez = 1e6;
+    p.avanza(12);
+    expect(e.solidez).toBeLessThan(1e6);
+    expect(u.profesion).toBe("adepto");
+    p.mandar(p.bandos[0]!, [u.id], p.bandos[0]!);
+    p.avanza(2);
+    expect(u.profesion).not.toBe("adepto");
   });
   it("se reparten según lo que falta: unos pocos, sobre todo a pelear; muchos, de todo", () => {
     const hay: { profesion: Rol }[] = [];

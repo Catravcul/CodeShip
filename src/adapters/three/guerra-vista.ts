@@ -219,6 +219,8 @@ export class GuerraVista {
   private readonly ondas: Tanda;
   /** The mark of each role, over whoever has it. */
   private readonly marcas = new Map<Rol, Tanda>();
+  /** Round whoever is being helped (up to three each). */
+  private readonly ayudas: Tanda;
   /** The rings of air a guardian in flight throws behind and under it. */
   private readonly impulsos: Tanda;
   private readonly charcos: Tanda;
@@ -283,6 +285,7 @@ export class GuerraVista {
     this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
+    this.ayudas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_GENTE * 3, true));
     for (const r of ROLES) this.marcas.set(r, this.nueva(new Tanda(marcaRol(r, Math.atan2(1, CAMARA_FUGA)), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), CAP_GENTE, true)));
     this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
@@ -718,7 +721,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -882,11 +885,13 @@ export class GuerraVista {
     const ahora = this.p.tiempo;
     const obra = ahora - (u.trabajo ?? -99) < ROL.sigueS;
     const k = (1.05 + 0.13 * u.nivel) * (obra ? 1.12 + 0.12 * Math.sin(this.t * 7 + u.id) : 1);
-    this.marcas.get(u.profesion)!.pon(u.x, alto + 1.5 + k * 0.6, u.z, 0, k, k, k, _c.set(0xffffff));
+    // (beside the hero's portrait, which would cover it)
+    const x = u.x + (u.heroe && this.retratos.has(u.bando) ? 3 + 0.2 * u.nivel : 0);
+    this.marcas.get(u.profesion)!.pon(x, alto + 1.5 + k * 0.6, u.z, 0, k, k, k, _c.set(0xffffff));
     const alcance = u.profesion === "medico" || u.profesion === "estratega" || u.profesion === "piloto" ? OFICIOS[u.profesion].radioM : 0;
     if (alcance && elegida) this.aros.pon(u.x, 0.26, u.z, 0, alcance, 1, alcance, _c.set(COLOR_PROFESION[u.profesion]));
     for (const [i, q] of (["medico", "estratega", "piloto"] as const).entries())
-      if (ahora - (u.ayudada?.[q] ?? -99) < ROL.sigueS / 3) this.ondas.pon(u.x, 0.34 + i * 0.08, u.z, 0, r * (1.15 + 0.22 * i + 0.08 * Math.sin(this.t * 6 + u.id)), 1, undefined, _c.set(COLOR_PROFESION[q]));
+      if (ahora - (u.ayudada?.[q] ?? -99) < ROL.sigueS / 3) this.ayudas.pon(u.x, 0.34 + i * 0.08, u.z, 0, r * (1.15 + 0.22 * i + 0.08 * Math.sin(this.t * 6 + u.id)), 1, undefined, _c.set(COLOR_PROFESION[q]));
   }
 
   /** In flight: two rings of air going out, behind if it is on its way and under it if it is still, widening and dying away. */

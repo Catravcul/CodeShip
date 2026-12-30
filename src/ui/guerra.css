@@ -173,3 +173,4 @@ button.gu-aviso { min-height: 44px; }
 @media (orientation: landscape) and (max-height: 520px) { .gu-hoja.alta { max-height: 100%; } }
 /* What a role gives is told over its board. */
 .gu-avisos { z-index: 2; }
+.gu-estado > div { display: contents; }

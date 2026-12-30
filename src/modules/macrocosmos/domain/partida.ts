@@ -1210,7 +1210,7 @@ export class Partida {
     u.roles[rol] = (u.roles[rol] ?? 0) + (this.tiempo - (u.trabajo ?? -99) < ROL.sigueS ? ROL.trabajaS : ROL.esperaS) * k * dt;
     if (nivelRol(u) > antes) this.repasaHechizos(u);
     u.jornada += dt;
-    if (u.rota && u.jornada >= ROL.jornadaS && u.calma > PARTIDA.calmaS && u.rival === undefined) this.toma(u, siguienteRol(this.companeros(u), u.roles, rol));
+    if (u.rota && u.jornada >= ROL.jornadaS && u.calma > PARTIDA.calmaS && u.rival === undefined && u.orden.tipo !== "atacar") this.toma(u, siguienteRol(this.companeros(u), u.roles, rol));
   }
 
   /** The others of its side whom the roles are shared out among (the heroes and those with a name of their own go their way). */
@@ -1247,11 +1247,11 @@ export class Partida {
     return ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => u?.bando === b.id);
   }
 
-  /** The spells it knows now: its own (the hero's, a Wendigo's), and its role's. */
+  /** The spells it knows now: its role's, and its own after (the hero's, a Wendigo's: the last one is the last learnt). */
   private repasaHechizos(u: UnidadGuerra): void {
     const { santuario } = this.bandos[u.bando]!;
     const propios = u.secundario ? hechizosDeJefe(santuario, u.jefe ?? 0, u.nivel) : u.heroe ? hechizosDeHeroe(santuario, u.nivel) : [];
-    u.hechizos = [...new Set([...propios, ...hechizosDeRol(santuario, u.profesion, nivelRol(u))])];
+    u.hechizos = [...new Set([...hechizosDeRol(santuario, u.profesion, nivelRol(u)), ...propios])];
   }
 
   // ── The hero, and the Wendigos behind it ───────────────────────────────────────────────────────────────────────────────────────────────────────

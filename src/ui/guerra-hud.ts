@@ -169,7 +169,7 @@ export class GuerraHud {
   ) {
     this.el.className = "gu-hud";
     this.el.innerHTML = `
-      <header class="gu-arriba"><div class="gu-recursos" data-p="recursos"></div><div class="gu-estado" data-p="estado"></div></header>
+      <header class="gu-arriba"><div class="gu-recursos" data-p="recursos"></div><div class="gu-estado"><button data-a="roles" data-p="gente" title="Población y roles"></button><div data-p="estado"></div></div></header>
       <button class="gu-pausa" data-a="pausa" aria-label="Pausa y ayuda">❚❚</button>
       <canvas class="gu-mapa" width="208" height="208" role="img" aria-label="Mapa: toca para llevar la cámara"></canvas>
       <div class="gu-heroe" data-p="heroe"></div>
@@ -251,7 +251,9 @@ export class GuerraHud {
     const g = p.gana(b);
     this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join(""));
     const gente = p.gente(b);
-    this.pon("estado", `<button data-a="roles" title="Población y roles">👥 ${gente.usado}/${gente.tope} <b>Roles</b></button><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
+    // (the board's button apart: the clock would replace it under the finger each second)
+    this.pon("gente", `👥 ${gente.usado}/${gente.tope} <b>Roles</b>`);
+    this.pon("estado", `<span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
     const crecen = p.crecientes(b);
     this.pon("heroe", crecen.map((u) => htmlHeroe(quienCrece(this.m.heroe, b, u), u)).join(""));
     for (const u of crecen) {
@@ -551,7 +553,9 @@ export class GuerraHud {
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
     } else if (d.a === "roles") {
       m.construir(undefined);
-      this.hoja = { tipo: "roles" };
+      // Nobody chosen: a tap on the field closes the board, and is no order.
+      m.soltar();
+      this.hoja = this.hoja?.tipo === "roles" ? undefined : { tipo: "roles" };
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "heroe") {
       this.alumno = `u${d.u}`;

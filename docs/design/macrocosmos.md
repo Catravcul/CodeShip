@@ -182,8 +182,8 @@ pasivo de convertirse en su forma liberada… solo lo hagan cuando baje del lím
 igual o más poderoso». La regla es la de los jefes (`jefes/domain/liberacion.ts`, [jefes-finales.md](jefes-finales.md)),
 y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizos.ts`):
 
-- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 6,9 m en el campo en su nivel 5; la
-  liberada, 11,5 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
+- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 8,8 m en el campo en su nivel 5; la
+  liberada, 14 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
 - **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
 - **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
@@ -208,8 +208,9 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
   hechicero; `combateDe`) y **animales** (3 especies del santuario vencidas en duelo, §7.2). *Qué investigación de
   combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple hacia el minuto 5 a 8.
 - **Nombres**: «Maestro guerrero», «Maestro hechicero» (el adepto, `nombreMaestro`); los demás oficios, «Maestro …».
-- **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 3,7; un maestro, 6,8 (casi el doble);
-  una insignia, 10,5 de largo; un Wendigo, 11,5 de alto; el dragón, 26 de envergadura. El aro del suelo crece igual.
+- **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 5,6; un maestro, 8,6 (la mitad más);
+  una insignia, 13,5 de largo; un Wendigo, 14 de alto; el dragón, 31 de envergadura. El aro del suelo crece igual. Por qué
+  son así frente a los edificios, en §5.2b (`TALLA_UNIDAD` de `data/partida.ts`).
 - **Diseño**: el maestro guerrero es ancho, con hombreras y escudo redondo; el hechicero lleva un bastón con la esfera
   de su santuario encima y una capa de su color. Los maestros de los demás oficios llevan su figura sola.
 
@@ -235,7 +236,7 @@ conocimiento, tope, población o el primer recurso que falte).
 
 **Profesión e inclinación (Berón 2026-12-25 23:19).** Además de su nivel, cada unidad tiene una **profesión** (la del
 maestro de la Sabana §09: constructor, agricultor, científico, ingeniero, guerrero, estratega, médico, explorador,
-piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 2 m: el
+piloto, especialista en simbiosis) y una **inclinación** de combate: la parte de **cuerpo** (golpes de cerca, 3 m: el
 hechicero refuerza sus órganos, células y átomos) y la de **invocación** (campos, teletransporte, proyectiles, 14 m).
 La profesión da el reparto de partida (guerrero 80 % cuerpo, científico 20 %…) y la experiencia puede moverlo
 (`inclinar`). La fuerza de un golpe sale de la energía de su nivel por su parte, por las mejoras compradas en el Centro
@@ -332,9 +333,29 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 
 | Edificio | Alto | Ancho, como mucho | Suelo que ocupa (radio) |
 |---|---|---|---|
-| Todos | 20 m | 19 m | 9,5 m |
-| Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
-| Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
+| Todos | 15 m | 14,25 m | 7,2 m |
+| Edificio maestro y comandante colosal | 19,5 m | 21 m | 10,5 m |
+| Comandante de un punto clave (`COMANDANTE`) | 32 m | 24 m | 12 m |
+
+> Berón, 2026-12-30: «es ideal que las unidades resalten más, puedes ver en Warcraft3 la comparación de tamaño… de modo
+> que no parecen hechos a escala, los edificios supongo que los tendríamos que hacer más pequeños y separados para que
+> puedan pasar las unidades no?; esto pasaría también con los animales del mapa».
+
+- **Las unidades no van a escala con los edificios** (solo en las guerras; el mundo abierto conserva la suya). Un iniciado
+  mide más de un tercio de un edificio (5,6 de 15 m; antes 3,45 de 20, un sexto). Todos los edificios quedan en tres
+  cuartos de lo que eran, con sus proporciones.
+- **Separados**: los anillos de la base, a 35 y 64 m (antes 34 y 60). Entre dos vecinos quedan 11 m o más (antes, desde
+  2,5), por donde pasa cualquiera que ande (`PASO_ENTRE_M`; una prueba cruza la base llena con unidades de todos los niveles).
+- **Los animales** (`largoEnCampo`): 4,2 · largo^0,72 m. Crecen más los pequeños: un zorro ártico pasa de 1,2 a 2,9 m y
+  un elefante, de 13 a 16. Su energía sigue yendo por su talla real.
+- **De Warcraft III**, solo la idea: cada unidad ocupa lo que pide su importancia y no su talla real, porque lo que cuenta es
+  que se lea ([foro de Blizzard](https://us.forums.blizzard.com/en/warcraft3/t/should-certain-units-be-so-gigantic/4010));
+  los edificios de producción dejan un margen a su alrededor y entre dos de ellos pasan todas las unidades
+  ([WC3 Gym](https://warcraft-gym.com/human-base-building-guide/)). Un soldado de a pie tiene 31 de radio
+  ([Hive](https://www.hiveworkshop.com/threads/collision-size.309631)). No se encontró una fuente con el alto de sus edificios: las proporciones son nuestras.
+- Un toque en la cabeza de una unidad cuenta como suyo (`hasta` de `guerra-vista.ts`), y el edificio maestro y el colosal alcanzan 28,5 y 31 m desde
+  su borde, para guardar los mismos solares que antes.
+- Se apartan más unos de otros (`AIRE`) y el golpe de cerca llega a 3 m (antes 2), para que las peleas salgan como antes.
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
   deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
@@ -445,7 +466,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   mapa es igual girado para cada bando, y siempre el mismo para un número de bandos. El guardián (nivel 4) vuela por encima.
 - **Andar**: un campo de distancias por destino, compartido por toda la tropa (`Terreno.campoA`), y tramos rectos entre recodos.
 - **Puntos clave**: uno en el centro, uno cerca de cada base y uno entre cada dos vecinas (5 con dos bandos, 17 con ocho).
-  En cada uno, un **mini comandante del agua** (15 m de radio y 40 de alto; el principal, 14 y 26) con 6 solares, de quien
+  En cada uno, un **mini comandante del agua** (12 m de radio y 32 de alto; el principal, 10,5 y 19,5) con 6 solares, de quien
   llegue. Se construye si se ve el solar, o sea, con gente o un edificio propio allí. *Decisión nuestra*: con un edificio
   en pie a su lado, el comandante trae 30 de agua por minuto (canon: las extensiones de BIO-001 llevan el agua). Cuando
   haya un recurso propio de esos puntos, sustituye a esto. Modelo: `bio-001-mini` (`COMANDANTE.modelo`); mientras llega, `comandante-guerra.ts`.
@@ -470,7 +491,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
 - **Edificios de frente a la cámara**, los de todos los bandos: la cámara no gira y así se ve la fachada de las láminas.
 - **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
-  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan al doble de su largo real (reglas §6.3).
+  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan más grandes que en el mundo abierto (`largoEnCampo`, §5.2b).
 - **Hábitats** (Berón 2026-12-27: «muchos animales estaban acumulados en un pasillo, se supone que se deben mover
   libremente por el mapa sin que les importe los humanos, pero sería ideal que tuvieran sus hábitats recreados… como si
   fuesen la sabana original o polo original y sería regla para creación de futuros mapas»; regla §6.5 de
@@ -569,11 +590,11 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
 
 | Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
 |---|---|---|---|---|---|
-| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 3,5 m |
-| 2 | los de un maestro (260) | su esfera | — | 0,75 | 4,5 m |
-| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 5,4 y 8 m |
-| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 6,2 y 9,8 m |
-| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 6,9 y 11,5 m |
+| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 5,6 m |
+| 2 | los de un maestro (260) | su esfera | — | 0,75 | 6,4 m |
+| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 7,2 y 9,8 m |
+| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 8 y 11,9 m |
+| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 8,8 y 14 m |
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
   segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
@@ -629,7 +650,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   que en cualquier mapa: cualquiera entra y construye en sus puntos clave. Las paredes suben de golpe, en repisas, cada
   una con el color de su estrato (`estratos` en `guerra-campo.ts`).
 - **Los puntos clave** son Comandantes del Agua, como en la Sabana, y también lo es su colosal.
-- **Los edificios flotan** a 6 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
+- **Los edificios flotan** a 4,5 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
   reglas ocupan el mismo suelo y los alcanza cualquiera, también cuerpo a cuerpo (`partida.test.ts`). Se tocan en el
   edificio o en su suelo. Son de código (`PROPIAS` y `SENAS` de `guerra-modelos.ts`) hasta tener láminas.
 - **Su gente**: esfera de aire; maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
@@ -654,7 +675,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   en aros cuando alguien la cruza. Los animales no la cruzan: cada tierra guarda un paso de bosque entre sus hábitats
   (`abreFauna`).
 - **Las burbujas** (`Partida.burbuja`): quien construye en el medio ajeno lo hace dentro de una, de aire en el lecho o de
-  agua flotando a 5,5 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
+  agua flotando a 4,2 m sobre la tierra. Sale sola y no cuesta nada (*decisión nuestra*: nadie pierde por construir
   fuera); las reglas del edificio son las mismas. **Solo los edificios**: «las unidades son hechiceros y no requieren
   burbujas» (Berón 2026-12-28).
   Los edificios de nube del reino, bajo el agua, se posan en el lecho dentro de su burbuja.
@@ -703,7 +724,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   La del subterráneo está hecha y sale sola cuando entre su mapa. La lámina de la criatura pálida con musgo es el dragón de
   ese santuario, no su quimera (Berón 2026-12-28 05:01).
 - **Los modelos**: `tools/blender/quimeras.py`, de 11 000 a 15 000 triángulos y de 210 a 280 KB, con las cuatro poses de la gente
-  (quieto, dos pasos y golpe). Miden 5 m y se dibujan al doble, como todos los animales. Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
+  (quieto, dos pasos y golpe). Miden 5 m y se dibujan a 13, con la medida de todos los animales (§5.2b). Para verlos: `node tools/guerra/ver.mjs <carpeta> quimera-sabana`.
 
 ### 7.8b Las abominaciones (Berón 2026-12-30)
 
@@ -741,7 +762,7 @@ marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`
   el aire, una cortina de polvo y vapor que sube entre colmillos de roca, como la boca de una cueva (`DE_ROCA`, `colmillos` de
   `mar-guerra.ts`). El centro del mapa sigue siendo aire libre, salvo que todos sean del mismo medio.
 - **Sus edificios se agarran a la roca** (`Partida.agarra`): en su tierra se dibuja la peña de cada uno (`<modelo>-roca`). En la
-  superficie no hay peña: flotan a 6 m sobre un banco de vapor (`flotaFueraM`). En el mar van en su burbuja de aire. Es solo cómo se
+  superficie no hay peña: flotan a 4,5 m sobre un banco de vapor (`flotaFueraM`). En el mar van en su burbuja de aire. Es solo cómo se
   ven: ocupan el mismo suelo. Los del aire y la tierra se posan en el oasis sin nada; los del mar llevan su burbuja de agua.
 - **Dos colosales desde el principio** (`colosales`), detrás del edificio maestro: el del Agua y el del Fuego. Perder uno basta
   para perder. Entre los dos dan lo que uno solo en los demás, a los precios de siempre: 30 de agua y 50 de energía base (*números

@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
-import { ANILLOS, MEDIDAS, RADIO, medidaDe } from "@modules/macrocosmos/data/partida";
+import { COMBATE, EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
+import { llegaDesdeBase } from "@modules/macrocosmos/domain/catastrofe";
+import { AIRE, ANILLOS, MEDIDAS, PARTIDA, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, largoEnCampo, medidaDe } from "@modules/macrocosmos/data/partida";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { edificioPuesto, encaja, tallaEdificio } from "./guerra-modelos";
 
@@ -45,5 +46,23 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
     expect(q - r).toBeGreaterThan(mayor + otro);
     expect(r).toBeGreaterThan(RADIO.principal + mayor);
     for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k)).toBeGreaterThan(mayor + otro);
+    // The way between any two is one everybody on foot passes, as they are drawn (Berón 2026-12-30: «separados para que puedan pasar las unidades»).
+    for (const d of [r - RADIO.principal - otro, q - r - mayor - otro, 2 * r * Math.sin(Math.PI / n) - 2 * otro, 2 * q * Math.sin(Math.PI / m) - mayor - otro]) expect(d).toBeGreaterThan(PASO_ENTRE_M);
+  });
+  it("las unidades resaltan: la gente mide más de un tercio de un edificio, y nadie de los que se reclutan a pie es más alto que uno", () => {
+    expect(TALLA_UNIDAD.gente / MEDIDAS.comun.altoM).toBeGreaterThan(1 / 3);
+    expect(TALLA_UNIDAD.jefe).toBeLessThan(MEDIDAS.comun.altoM);
+    for (const [a, b] of [[TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro], [TALLA_UNIDAD.maestro, TALLA_UNIDAD.jefe]] as const) expect(b / a).toBeGreaterThan(1.4);
+    // The animals too: every one bigger than at twice its size, and none as long as a building.
+    for (const l of new Set(SANTUARIOS_GUERRA.flatMap((s) => s.habitats.flatMap((h) => h.fauna.map((f) => f.comoM ?? f.largoM))))) {
+      expect(largoEnCampo(l), `${l}`).toBeGreaterThan(l * 2);
+      expect(largoEnCampo(l), `${l}`).toBeLessThan(MEDIDAS.mayor.anchoM);
+    }
+  });
+  it("las defensas de una base llegan a quien ataca sus edificios: el gigante, detrás de los de fuera; el principal, al lado de los de dentro", () => {
+    const pared = RADIO.recurso + AIRE.muro + COMBATE.alcanceM.cuerpo / 2;
+    const [r, q] = [ANILLOS[0][1], ANILLOS[1][1]];
+    expect(llegaDesdeBase("gigante", { x: 0, z: 0 }, q + pared, 0)).toBe(true);
+    expect(RADIO.principal + PARTIDA.defensas.principal!.alcanceM).toBeGreaterThan(Math.hypot(r, pared));
   });
 });

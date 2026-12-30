@@ -1093,18 +1093,31 @@ def cubierta(M, r, y, n=12, a0=0.0):
     M.suelos.append({"borde": circulo(r - 1, 40), "y": float(y), "nombre": "Cubierta"})
 
 
+#: Each trunk's radius on its plate v01, in the plate's pixels (what `M.tronco` measured before D-TP7, Berón 2026-12-30: round
+#: trunks of Ø 34 m of free water, and the outside grown by as much). What this file adds round a building (its deck, its ways
+#: aboard, what stands in its ring) is given at the plate's measure and goes out from the axis by what its trunk has grown.
+TRONCO_LAMINA = {"entrenamiento": 38.0, "ciencias": 24.0, "cultivo": 24.0, "convivencia": 24.0, "maestro": 25.0, "residencias": 17.0}
+
+
+def crece(M):
+    """How far out from the axis this building's pieces have gone from its plate's, in pixels: what its trunk's radius has grown (rts_polo.py makes the shape; none while it is the plate's)."""
+    d = M.tronco[0] - TRONCO_LAMINA[M.que] if M.tronco else 0.0
+    return d if abs(d) > 0.5 else 0.0
+
+
 def extra_entrenamiento(M):
-    cubierta(M, 152, 34, 12)
-    muelle(M, 62, 152, 168, 34)
-    muelle(M, 242, 152, 168, 34)
+    d = crece(M)
+    cubierta(M, 152 + d, 34, 12)
+    muelle(M, 62, 152 + d, 168 + d, 34)
+    muelle(M, 242, 152 + d, 168 + d, 34)
     # crates and drums by the doors, and people on the deck
     for a in (24, 156, 204, 336):
-        F = Marco(M, dirs(a)[0] * 118 + UP * 34, a)
+        F = Marco(M, dirs(a)[0] * (118 + d) + UP * 34, a)
         for i, (x, z, s) in enumerate(((0, 0, 5), (5.4, 0.6, 4.4), (2.2, 0.4, 3.6))):
             F.caja(x, 5 if i == 2 else 0, z, s, s, s, [0xF2762E, 0x13A6C8, 0xE8C230][i], 0.7)
         M.grupo(F.p(-12, 0, 6), a, 2, 6)
     # the glass roof of the ring is walked too, and the crown's rim
-    M.suelos.append({"borde": circulo(120, 40), "y": 216.5, "nombre": "Mirador del anillo"})
+    M.suelos.append({"borde": circulo(120 + d, 40), "y": 216.5, "nombre": "Mirador del anillo"})
     for s in M.suelos:
         if not s["nombre"] and abs(s["y"] - 152) < 0.1:
             s["nombre"] = "Anillo: pasillo y krill"
@@ -1113,7 +1126,7 @@ def extra_entrenamiento(M):
         a = i * 20 + 10
         if abs(((a + 90) % 180) - 90) < 28 or 22 < a < 62:
             continue
-        F = Marco(M, dirs(a)[0] * 112 + UP * 152, a + 180)
+        F = Marco(M, dirs(a)[0] * (112 + d) + UP * 152, a + 180)
         if i % 3 == 0:
             M.banco(F, 9, M.az.random() < 0.7)
         elif i % 3 == 1:
@@ -1121,7 +1134,7 @@ def extra_entrenamiento(M):
         else:
             M.grupo(F.p(0, 0, 8), a, 2, 5)
     for a in (-66, 66, 114, 246):
-        F = Marco(M, dirs(a)[0] * 90 + UP * 152, a)
+        F = Marco(M, dirs(a)[0] * (90 + d) + UP * 152, a)
         F.caja(0, 0, 3, 12, 5, 2.4, 0xF4F6FA, 0.6)
         F.caja(0, 5, 3, 12.6, 0.3, 3, 0xE8C48C, 0.5)
         M.persona(F.p(0, 0, 0.6), a, "pie", ropa=0x13A6C8)
@@ -1132,9 +1145,10 @@ def extra_de(que, r, casco, y, muelles=(62, 242), ovalo=1.0):
     def extra(M):
         n = M.amuebla(que)
         print(f"  {que}: {len(M.terrazas)} terrazas, {n} conjuntos", flush=True)
-        cubierta(M, r * min(1.0, ovalo), y, 10)
+        d = crece(M)
+        cubierta(M, (r + d) * min(1.0, ovalo), y, 10)
         for a in muelles:
-            muelle(M, a, r * min(1.0, ovalo), casco, y)
+            muelle(M, a, (r + d) * min(1.0, ovalo), casco + d, y)
     return extra
 
 

@@ -253,7 +253,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   **sean del bioma que sean**; no depende del santuario del bando. Vale igual para el rival. El requisito de animales
   cuenta las especies del mapa.
 - «De momento»: Berón deja abierto cambiar el azar más adelante (por ejemplo, elegir el animal).
-- *Lecturas nuestras:* una quimera vencida cuenta para el requisito pero de ella no nace un maestro; las 17 especies de
+- *Lecturas nuestras:* una quimera o una abominación vencidas cuentan para el requisito, pero de ellas no nace un maestro; las 17 especies de
   los mapas que no tenían figura de maestro la tienen ahora, con los colores de su animal. En el mundo abierto sigue
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.

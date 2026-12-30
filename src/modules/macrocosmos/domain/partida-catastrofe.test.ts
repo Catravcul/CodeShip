@@ -3,6 +3,7 @@ import { BASE_CATASTROFE, CAMBIO, DEFENSA_CATASTROFE, FORMA, extravioDe } from "
 import { nivel as nivelDe } from "../data/ejercito";
 import { PARTIDA } from "../data/partida";
 import { CATASTROFE } from "../data/santuarios-guerra";
+import { hechizosDeJefe } from "./hechizos";
 import { Partida, vuela, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -106,9 +107,13 @@ describe("la catástrofe natural en la partida", () => {
   it("en su borde, en catástrofe responde a quien la ataca de lejos, y la máquina lo sabe", () => {
     const { p, c, otros } = conTormenta();
     const b = p.bandos[0]!;
-    const x = b.x + BASE_CATASTROFE.radioM;
-    Object.assign(c, { x, z: b.z, forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
-    pon(otros, x, b.z, [12.6]);
+    // (at one of the ways out of the base: elsewhere the mountain stands between)
+    const borde = (a: number, r: number) => ({ x: b.x + Math.cos(a) * r, z: b.z + Math.sin(a) * r });
+    const R = BASE_CATASTROFE.radioM;
+    const a = Array.from({ length: 72 }, (_, i) => (i * Math.PI) / 36).find((i) => p.terreno.recto(borde(i, R).x, borde(i, R).z, borde(i, R + 14).x, borde(i, R + 14).z))!;
+    Object.assign(c, { ...borde(a, R), forma: "gigante", orden: { tipo: "quieto" }, rival: undefined });
+    pon(otros, 0, 0, [0]);
+    Object.assign(otros[0]!, borde(a, R + 12.6));
     // (one step: before the one outside comes nearer to strike)
     p.avanza(PARTIDA.pasoS);
     expect(p.formaQueConviene(c)).toBe("catastrofe");
@@ -148,10 +153,12 @@ describe("la catástrofe natural en la partida", () => {
       for (const u of p.unidades) u.descansa = 9999;
       for (const e of p.edificios) e.proximo = 1e9;
       const nace = (bando: number, n: 4 | 5, jefe: number, i: number) => (p as unknown as { nace(b: unknown, n: number, o: string, i: number, jefe: number): UnidadGuerra }).nace(p.bandos[bando]!, n, "guerrero", i, jefe);
+      /** A Wendigo arrives at level 1: here, one at the end of its way. */
+      const crecido = (u: UnidadGuerra) => Object.assign(u, { nivel, hechizos: hechizosDeJefe("sabana", u.jefe ?? 0, nivel), energia: 0 }) && Object.assign(u, { energia: p.lleno(u) });
       const { x, z } = p.terreno.pisable(b.x, b.z - 62);
       const suya = nace(0, 4, defiende === "catastrofe" ? CATASTROFE : 0, 0);
       Object.assign(suya, { x, z });
-      const vienen = Array.from({ length: cuantos }, (_, i) => Object.assign(nace(1, nivel, i % 2, i), { x: x + 6 * i, z: z - 12 }));
+      const vienen = Array.from({ length: cuantos }, (_, i) => Object.assign(nivel === 5 ? crecido(nace(1, nivel, i % 2, i)) : nace(1, nivel, i % 2, i), { x: x + 6 * i, z: z - 12 }));
       for (let t = 0; t < 90 && suya.descansa === 0 && vienen.some((u) => u.descansa === 0); t++) p.avanza(1);
       return suya.descansa === 0 && vienen.every((u) => u.descansa > 0);
     };

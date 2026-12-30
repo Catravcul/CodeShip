@@ -20,12 +20,12 @@ export const PARTIDA = {
   /**
    * A building goes up by itself, at this much strength per second (Berón 2026-12-27 12:11: «los edificios se
    * construían solos y eso es correcto… se debe retirar al constructor como unidad»). Each hand beside it adds half
-   * again, up to `manos`: the hands are the final bosses' and the hero's (`ayuda`: how many each one counts for).
+   * again, up to `manos`: the hands are the hero's and, at a share (data/heroes.ts `HEROE.secundario`), the Wendigos'.
    */
   obraSolidezS: 100,
   manos: 6,
   /** The hero, more with each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
-  ayuda: { jefe: 1, heroe: [1, 1.5, 2, 2.5, 3, 4] },
+  ayuda: [1, 1.5, 2, 2.5, 3, 4],
   /** How near a building's edge its helpers must stand (m). */
   ayudaM: 8,
   /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */
@@ -33,7 +33,7 @@ export const PARTIDA = {
   /** Recruits waiting in one building's queue at most. */
   cola: 5,
   /** Time each level takes to join (s). */
-  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 40 } as Readonly<Partial<Record<Nivel, number>>>,
+  reclutaS: { 1: 5, 2: 12, 3: 22, 4: 45, 5: 20 } as Readonly<Partial<Record<Nivel, number>>>,
   /** The main building's next tier: what it costs and how long it takes (its price per tier was not in the canon). */
   grados: { 2: { coste: { energia: 300, biomasa: 120, materiaTecnica: 160 }, s: 25 }, 3: { coste: { energia: 600, biomasa: 240, materiaTecnica: 360 }, s: 40 } } as Readonly<Record<2 | 3, { readonly coste: Precio; readonly s: number }>>,
   /** Between one spell and the next (s), and the share of a spell a building feels. */
@@ -48,9 +48,9 @@ export const PARTIDA = {
   /** One tires of a long war: every so many minutes the rests last as long again (or two full sides would never end). */
   cansancioMin: 7,
   /** What defends itself: its spell (energy per blow) and its reach from its edge (m). */
-  defensas: { principal: { fuerza: 34, alcanceM: 24 }, comandante: { fuerza: 70, alcanceM: 26 }, "comandante-fuego": { fuerza: 70, alcanceM: 26 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
+  defensas: { principal: { fuerza: 34, alcanceM: 28.5 }, comandante: { fuerza: 70, alcanceM: 31 }, "comandante-fuego": { fuerza: 70, alcanceM: 31 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
   /** Within this of its main building one is at home. */
-  casaM: 66,
+  casaM: 68,
   /**
    * The tester's tricks, from the pause (Berón 2026-12-27: «para poderlo probar todo con facilidad»): what «unlimited
    * resources» keeps of each spendable one, and how many times faster works, researches, tiers and recruits go.
@@ -68,18 +68,37 @@ export const OFICIOS = {
 } as const;
 
 /** The footprint's radius of a building on the field (m), and the plots around the main one: rings of [how many, how far]. */
-export const RADIO: Readonly<Record<Papel, number>> = { principal: 14, recurso: 9.5, tropa: 9.5, avance: 9.5, apoyo: 9.5, defensa: 14 };
-export const ANILLOS = [[6, 34], [11, 60]] as const;
+export const RADIO: Readonly<Record<Papel, number>> = { principal: 10.5, recurso: 7.2, tropa: 7.2, avance: 7.2, apoyo: 7.2, defensa: 10.5 };
+export const ANILLOS = [[6, 35], [11, 64]] as const;
+/** The way left between two neighbouring buildings of a base, at least (m): the broadest who walks passes (guerra-medidas.test.ts). */
+export const PASO_ENTRE_M = 11;
 
 /**
  * How big every sanctuary's buildings are drawn (m), whatever its plates' (Berón 2026-12-27: «lo ideal es que no exista
  * tanta diferencia notoria entre edificios ni el área que ocupan»): as tall as `altoM` while they fit in `anchoM` seen
  * from above, always in their own proportions. `mayor`: the main building and the colossal commander. A model too low for
  * its width is raised on its trunks (tools/blender/rts_edificios.py `ELEVA`); `margen`: how far from `altoM` one may
- * be, and `delgado`, how narrow for its `anchoM` (guerra-medidas.test.ts measures them all).
+ * be, and `delgado`, how narrow for its `anchoM` (guerra-medidas.test.ts measures them all). Three quarters of what they
+ * were since Berón 2026-12-30 («los edificios supongo que los tendríamos que hacer más pequeños y separados para que
+ * puedan pasar las unidades»), all alike.
  */
-export const MEDIDAS = { comun: { anchoM: 19, altoM: 20 }, mayor: { anchoM: 28, altoM: 26 }, margen: 0.1, delgado: 0.7 } as const;
+export const MEDIDAS = { comun: { anchoM: 14.25, altoM: 15 }, mayor: { anchoM: 21, altoM: 19.5 }, margen: 0.1, delgado: 0.7 } as const;
 export const medidaDe = (p: Papel): { readonly anchoM: number; readonly altoM: number } => (p === "principal" || p === "defensa" ? MEDIDAS.mayor : MEDIDAS.comun);
+
+/**
+ * How big each kind of unit is drawn (m), by hand and not to scale (Berón 2026-12-30: «es ideal que las unidades resalten
+ * más, puedes ver en Warcraft 3 la comparación de tamaño… de modo que no parecen hechos a escala»): one of level 1 is over
+ * a third of a building tall. A master stands half as tall again, an insignia and a final boss well over a master (Berón
+ * 2026-12-27 10:01: «en warcraft eso permitía visualizar fácilmente a las unidades por su tamaño y diseño»).
+ */
+export const TALLA_UNIDAD = { gente: 5.6, maestro: 8.6, insigniaAncho: 13.5, insigniaAlto: 10.5, guardianAncho: 31, jefe: 14, jefeHumano: 8.8 } as const;
+/** How far apart those on foot keep (m): a base, and more with each level; and from a building's edge. */
+export const AIRE = { base: 1.75, nivel: 0.47, muro: 1.3 } as const;
+/**
+ * How long an animal of that length is drawn on the field (m). Out of a war all are at twice their size (reglas.md §6.3);
+ * here they grow with the people, the small ones most, so a fox is seen and an elephant is no building.
+ */
+export const largoEnCampo = (largoM: number): number => 4.2 * largoM ** 0.72;
 
 /** The buildings one may have more than one of. */
 export const REPETIBLES: ReadonlySet<string> = new Set(["residencias", "campos", "invernadero", "taller", "depuradora"]);
@@ -96,9 +115,9 @@ export const RIVAL = {
    * does not stop the next thing.
    */
   plan: [
-    "gimnasio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
+    "gimnasio", "inv:grimorio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
     "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
-    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:grimorio", "inv:tecnicas", "inv:sinergia",
+    "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:tecnicas", "inv:sinergia",
     "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
@@ -116,9 +135,9 @@ export const RIVAL = {
   crece: 1.3,
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
-  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), so many at a time, until it has beaten so many species. */
-  caza: { desdeS: 60, van: 3, especies: 5 },
-  /** The level its hero goes with the waves from. */
+  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for, once they are all this near it (m), until it has beaten so many species. */
+  caza: { desdeS: 60, van: 3, porCada: 90, juntosM: 45, especies: 5 },
+  /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],

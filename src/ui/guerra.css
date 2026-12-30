@@ -21,6 +21,11 @@
 
 /* The hero, under the map: their face, their level and what the next one lacks, round it. */
 .gu-heroe { position: absolute; right: 26px; top: calc(max(6px, env(safe-area-inset-top)) + 208px); }
+.gu-heroe { display: grid; justify-items: center; gap: 4px; }
+/* The Wendigos, secondary heroes: smaller, in silver. */
+.gu-heroe .secundario { --oro: #dfe7ef; width: 46px; height: 46px; padding: 3px; }
+.gu-heroe .secundario :is(img, span) { width: 40px; height: 40px; font-size: 18px; }
+.gu-heroe .secundario b { min-width: 20px; height: 20px; line-height: 20px; font-size: 12px; }
 .gu-heroe:empty { display: none; }
 .gu-heroe button { position: relative; display: grid; place-items: center; width: 68px; height: 68px; padding: 5px; background: conic-gradient(var(--oro) calc(var(--k) * 360deg), #ffffff2b 0); border: 0; border-radius: 50%; }
 .gu-heroe :is(img, span) { width: 58px; height: 58px; display: grid; place-items: center; object-fit: cover; object-position: 50% 20%; background: #17242b; border-radius: 50%; font-size: 26px; }

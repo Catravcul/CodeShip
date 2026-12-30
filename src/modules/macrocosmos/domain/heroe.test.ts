@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { nivel } from "../data/ejercito";
 import { hechizo } from "../data/hechizos";
 import { SANTUARIOS_GUERRA, santuarioGuerra } from "../data/santuarios-guerra";
-import { hechizosDeHeroe } from "./hechizos";
+import { hechizosDeHeroe, hechizosDeJefe } from "./hechizos";
 import { HEROE, actividad } from "../data/heroes";
 import { PARTIDA } from "../data/partida";
 import { ataque } from "./ejercito";
 import { experienciaDuelo, nivelHeroe, siguienteNivel } from "./heroe";
-import { Partida, enCampo, vuela, type EdificioGuerra } from "./partida";
+import { Partida, claseDe, enCampo, manosDe, radioDe, seLibera, vivencia, vuela, type EdificioGuerra, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
 const guerra = (heroes: readonly (string | undefined)[] = ["kushal", "lale"], ia = false) =>
@@ -39,7 +39,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(fuerza(h)).toBeGreaterThan(ataque(p.comoBando(b), { nivel: 5, profesion: "guerrero" }, "cuerpo").fuerza);
   });
   it("seis niveles, por su experiencia", () => {
-    expect(HEROE.niveles.map(nivelHeroe)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(HEROE.niveles.map((x) => nivelHeroe(x))).toEqual([1, 2, 3, 4, 5, 6]);
     expect(nivelHeroe(HEROE.niveles[1] - 1)).toBe(1);
     expect(siguienteNivel(45)).toEqual({ k: 0.5, falta: 45 });
     expect(siguienteNivel(5000)).toBeUndefined();
@@ -140,7 +140,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     for (let i = 0; i < 400 && !h.heroe!.dentro; i++) p.avanza(0.1);
     taller.solidez = 1;
     const malo = p.unidades.find((u) => u.bando === 1 && u.profesion === "guerrero")!;
-    Object.assign(malo, { x: taller.x, z: taller.z + 11, orden: { tipo: "atacar", a: taller.id } });
+    Object.assign(malo, { x: taller.x, z: taller.z + radioDe("taller") + 1.5, orden: { tipo: "atacar", a: taller.id } });
     for (const u of p.unidades) if (u.bando === 0 && u !== h) u.descansa = 999;
     p.avanza(4);
     expect(p.edificios).not.toContain(taller);
@@ -188,4 +188,99 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(Math.min(...maximo)).toBeGreaterThanOrEqual(3);
     expect(p.tiempo).toBeGreaterThan(PARTIDA.reclutaS[1]!);
   }, 60000);
+});
+
+describe("los Wendigos, héroes secundarios (Berón 2026-12-30)", () => {
+  /** A side with both of its Wendigos on the field, just arrived. */
+  const conWendigos = (santuario = "sabana") => {
+    const p = new Partida({ bandos: ["kushal", "lale"].map((heroe, i) => ({ nombre: `B${i}`, santuario, ia: false, heroe })), conJefes: true });
+    const b = p.bandos[0]!;
+    Object.assign(b.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4 });
+    b.investigadas.push("grimorio");
+    b.grado = 2;
+    for (const j of [0, 1]) expect(p.reclutar(b, 5, "guerrero", j)).toEqual({ ok: true });
+    p.avanza(PARTIDA.reclutaS[5]! * 2 + 1);
+    return { p, b, w: p.unidades.filter((u) => u.bando === 0 && u.secundario) };
+  };
+  const aprende = (p: Partida, u: UnidadGuerra, mas: number) => (p as unknown as { experimenta(u: UnidadGuerra, h: unknown, mas: number): void }).experimenta(u, vivencia(u), mas);
+
+  it("nacen en el nivel 1, como cualquiera, y suben con la experiencia del héroe hasta el 5; el héroe, hasta el 6", () => {
+    for (const { escenario, jefes } of SANTUARIOS_GUERRA) {
+      if (!jefes) continue;
+      const { p, b, w } = conWendigos(escenario);
+      expect(w.map((u) => [u.nivel, u.jefe, u.hechizos.length]), escenario).toEqual([[1, 0, 0], [1, 1, 0]]);
+      const otro = p.unidades.find((u) => u.bando === 0 && u.profesion === "guerrero" && !vivencia(u))!;
+      expect(p.lleno(w[0]!)).toBe(p.lleno(otro));
+      expect(ataque(p.comoBando(b), w[0]!, "cuerpo").fuerza).toBe(ataque(p.comoBando(b), otro, "cuerpo").fuerza);
+      for (const [i, desde] of HEROE.niveles.entries()) {
+        aprende(p, w[0]!, desde - w[0]!.secundario!.experiencia);
+        const n = Math.min(i + 1, 5) as 1 | 2 | 3 | 4 | 5;
+        expect(w[0]!.nivel).toBe(n);
+        // One spell more with each level; freed, from the third on.
+        expect(w[0]!.hechizos).toEqual(hechizosDeJefe(escenario, 0, n));
+        expect(w[0]!.hechizos).toHaveLength(n - 1);
+        expect(seLibera(w[0]!)).toBe(n >= HEROE.secundario.libera);
+        expect(vuela(w[0]!)).toBe(false);
+      }
+      expect(siguienteNivel(w[0]!.secundario!.experiencia, w[0]!.secundario!.tope)).toBeUndefined();
+      const h = p.heroeDe(b)!;
+      aprende(p, h, 5000);
+      expect(h.nivel).toBe(6);
+    }
+  });
+  it("en cualquier nivel sigue siendo uno de los suyos: ocupa lo mismo y no se llama a otro igual", () => {
+    const { p, b, w } = conWendigos();
+    const antes = p.gente(b);
+    for (const n of [2, 3, 4] as const) {
+      w[0]!.nivel = n;
+      expect(claseDe(w[0]!)).toBe(5);
+      expect(p.gente(b)).toEqual(antes);
+      expect(p.puedeUnirse(b, 5, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
+      expect(p.cuantos(b, n, 0)).toBe(0);
+    }
+  });
+  it("se forma en los edificios por su cuenta, a la vez que el héroe, y cada uno guarda lo que ha hecho", () => {
+    const { p, b, w } = conWendigos();
+    const [el, ella] = w as [UnidadGuerra, UnidadGuerra];
+    const h = p.heroeDe(b)!;
+    const e = casa(p, "principal");
+    expect(p.crecientes(b)).toEqual([h, el, ella]);
+    expect([p.formar(b, e.id, "acogida", el).ok, p.formar(b, casa(p, "taller").id, "componentes", el).ok, p.formar(b, e.id, "acogida").ok]).toEqual([true, true, true]);
+    expect(p.puedeFormarse(b, e.id, "acogida", el)).toEqual({ ok: false, motivo: "ocupado" });
+    expect(p.puedeFormarse(b, e.id, "acogida", ella)).toEqual({ ok: true });
+    // Someone else's cannot be sent.
+    expect(p.puedeFormarse(p.bandos[1]!, p.edificios.find((x) => x.bando === 1)!.id, "acogida", el).ok).toBe(false);
+    p.avanza(90);
+    expect(el.secundario!.formadas).toEqual(["acogida", "componentes"]);
+    expect(el.secundario!.experiencia).toBe(actividad("acogida")!.da + actividad("componentes")!.da);
+    expect(h.heroe!.formadas).toEqual(["acogida"]);
+    expect(ella.secundario!.experiencia).toBe(0);
+    p.formar(b, e.id, "acogida", ella);
+    p.dejaFormarse(b, ella);
+    expect([ella.orden.tipo, ella.secundario!.cola]).toEqual(["quieto", []]);
+  });
+  it("echa una mano en las obras, menos que un héroe de su nivel, y aprende de ello", () => {
+    const { p, b, w } = conWendigos();
+    const h = p.heroeDe(b)!;
+    for (const n of [1, 3, 5] as const) expect(manosDe({ ...w[0]!, nivel: n })).toBe(manosDe({ ...h, nivel: n }) * HEROE.secundario.manos);
+    p.construir(b, "biblioteca");
+    p.mandar(b, [w[0]!.id], { id: casa(p, "biblioteca").id });
+    p.avanza(20);
+    expect(w[0]!.secundario!.experiencia).toBeGreaterThan(0);
+    expect([w[1]!.secundario!.experiencia, h.heroe!.experiencia]).toEqual([0, 0]);
+  });
+  it("los del rival también llegan en el nivel 1 y suben", { timeout: 30000 }, () => {
+    const p = guerra(["kushal", "lale"], true);
+    const rs = p.bandos.map((b) => new Rival(p, b));
+    for (let t = 0; t < 200; t += 0.5) {
+      p.avanza(0.5);
+      for (const r of rs) r.piensa();
+    }
+    for (const b of p.bandos) {
+      const [w] = p.unidades.filter((u) => u.bando === b.id && u.secundario);
+      expect(w, b.nombre).toBeDefined();
+      expect(w!.nivel, b.nombre).toBeGreaterThan(1);
+      expect(w!.nivel, b.nombre).toBeLessThanOrEqual(5);
+    }
+  });
 });

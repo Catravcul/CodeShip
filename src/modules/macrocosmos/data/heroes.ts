@@ -39,6 +39,13 @@ export const HEROE = {
   obra: 0.02,
   /** Done with one, it goes on by itself to another building in need this near (m). */
   obraSigueM: 60,
+  /**
+   * The Wendigos, secondary heroes (Berón 2026-12-30: «los wendigos ahora también deben crearse en nivel 1, son héroes
+   * secundarios de modo que solo llegan a nivel 5 mientras el héroe principal llega a nivel 6»): the last level they
+   * reach, on the same experience as the hero. Ours: the level their freed form comes with, the first at which nobody of
+   * the army is a person any more (the insignias'); and how much of a hero's hand theirs is worth in a building.
+   */
+  secundario: { tope: 5, libera: 3, manos: 0.5 },
 } as const;
 
 /** What a hero does inside a building to train: once each. */

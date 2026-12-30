@@ -29,7 +29,7 @@ describe("el mapa de la guerra, elegido aparte de los santuarios", () => {
       expect(p.traeEn(q.x, q.z)).toEqual(traeClave(mapa));
     }
     const suyas = new Set(santuarioGuerra(mapa)!.habitats.flatMap((h) => h.fauna.map((f) => f.especie)));
-    for (const a of p.fauna.animales) if (!a.quimera) expect(suyas).toContain(a.especie);
+    for (const a of p.fauna.animales) if (!a.grande) expect(suyas).toContain(a.especie);
   });
   it.each(TODOS)("en %s, la burbuja la lleva el edificio ajeno al medio, ya desde su base; el colosal, que es del mapa, nunca", (mapa) => {
     const p = guerra(["sabana", "fondo"], mapa);

@@ -64,12 +64,6 @@ export interface SantuarioGuerra {
   readonly flotaM?: number;
   /** Its buildings float on the sea (Berón's base of the Polo, 2026-12-30): each in its pool of open water, with its broken ice round it. Only how they look, as `flotaM`; its colossal stands on the snow. */
   readonly enMar?: true;
-  /**
-   * Those of its buildings that are drawn wider than the rest (m, seen from above; `MEDIDAS`), or they would be too low
-   * beside them: the Polo's grew round their 34 m trunks (Berón 2026-12-30: «agrandar también el exterior»). Only how they
-   * look, as `flotaM`: the ground they take up and how near one fights them are everybody's (`RADIO`).
-   */
-  readonly anchosM?: Readonly<Record<string, number>>;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
   /**
@@ -120,11 +114,11 @@ export interface FaunaHabitat {
   /** Another habitat of its land it walks to now and then, and back (`id`). */
   readonly visita?: string;
   /**
-   * How hard the group is, 1 to `NIVELES_FAUNA` (Berón 2026-12-27: «en el mapa deberían ser visibles como los puntos clave
-   * de construcción con el color que represente su nivel de dificultad, ahora mismo imagino que todos son nivel 1 pero se
-   * planteará agregar de niveles más altos a futuro»). None: 1.
+   * Who goes with the group, and so how hard it is (`nivelGrupo`, data/grupos-fauna.ts); none: only the animals. Berón
+   * 2026-12-30: «deben haber los grupos que solo tienen animales, los que tienen también quimeras y el último grupo que
+   * sería de alta dificultad tendría a una abominación». Each land has groups of the three, and one abomination.
    */
-  readonly nivel?: number;
+  readonly con?: "quimera" | "abominacion";
   /**
    * It hunts: it really tears its prey (`ALIMENTACION`, «desgarrar-presa»; the test looks). Berón 2026-12-27: «tener en
    * cuenta los que atacan/están en pack»: the map and the field tell them from the others.
@@ -160,7 +154,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La charca",
         fuente: "sabana-map.md: los elefantes en la orilla de la charca de la llanura (FAU-002), los hipopótamos en su poza (FAU-003), los facóqueros en las madrigueras de la charca (FAU-020)",
         fauna: [
-          { especie: "elefante-africano", n: 4, largoM: 6.5, crias: 1, donde: "orilla" },
+          { especie: "elefante-africano", n: 4, largoM: 6.5, crias: 1, donde: "orilla", con: "quimera" },
           { especie: "hipopotamo", n: 5, largoM: 3.5, donde: "agua" },
           { especie: "facoquero", n: 4, largoM: 1.25, crias: 2 },
         ],
@@ -170,7 +164,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La pradera de hierba corta",
         fuente: "sabana-map.md: los ñus en la pradera al sur del lago (FAU-004), las cebras en la del oeste (FAU-005), las gacelas en la hierba corta (FAU-013); real: pastan juntos y van al agua a diario (Wikipedia, Blue_wildebeest)",
         fauna: [
-          { especie: "nu", n: 10, largoM: 2, visita: "charca" },
+          { especie: "nu", n: 10, largoM: 2, visita: "charca", con: "quimera" },
           { especie: "cebra", n: 6, largoM: 2.3, visita: "charca" },
           { especie: "gacela-thomson", n: 6, largoM: 0.95 },
         ],
@@ -179,13 +173,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "acacias",
         nombre: "El arbolado de acacias",
         fuente: "sabana-map.md: las jirafas en el bosque de acacias al este del lago (FAU-008)",
-        fauna: [{ especie: "jirafa", n: 3, largoM: 4.3, visita: "charca" }],
+        fauna: [{ especie: "jirafa", n: 3, largoM: 4.3, visita: "charca", con: "quimera" }],
       },
       {
         id: "kopje",
         nombre: "El kopje",
         fuente: "sabana-map.md: los leones al pie sur del kopje del centro (FAU-001)",
-        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true }],
+        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true, con: "abominacion" }],
       },
       {
         id: "llano",
@@ -207,7 +201,6 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El Polo del dragón",
     esfera: "agua",
     enMar: true,
-    anchosM: { gimnasio: 20.6, residencias: 20 },
     // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py) and his colossal's study of 2026-12-30 (rts_polo_solar.py); the workshop, with no plate, is its scene's, simplified.
     modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia", comandante: "polo-rts-comandante" },
     // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).
@@ -243,7 +236,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "tundra",
         nombre: "La tundra de musgo",
         fuente: "polo.md: los renos en la tundra de musgo de Torellneset",
-        fauna: [{ especie: "reno", n: 8, largoM: 1.9, crias: 2 }],
+        fauna: [{ especie: "reno", n: 8, largoM: 1.9, crias: 2, con: "quimera" }],
       },
       {
         id: "pedrera",
@@ -255,13 +248,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "guarida",
         nombre: "El ventisquero de la guarida",
         fuente: "polo.md: la osa con dos oseznos a la puerta de su guarida de parto, en un ventisquero al pie del risco",
-        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla", caza: true }],
+        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla", caza: true, con: "abominacion" }],
       },
       {
         id: "playa",
         nombre: "La playa de grava",
         fuente: "polo.md: las morsas en la playa de grava de Torellneset",
-        fauna: [{ especie: "morsa", n: 9, largoM: 3, crias: 2 }],
+        fauna: [{ especie: "morsa", n: 9, largoM: 3, crias: 2, con: "quimera" }],
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
@@ -275,7 +268,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "reino",
     nombre: "El reino de las nubes",
     esfera: "aire",
-    flotaM: 6,
+    flotaM: 4.5,
     canones: true,
     // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
     modelos: { comandante: "bio-001" },
@@ -299,7 +292,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La pradera alpina",
         fuente: "bioma-s3.md (bioma-karakorum.ts): los íbices bajan a pastar a la pradera de Kobresia, donde tienen su madriguera las marmotas",
         fauna: [
-          { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "remanso" },
+          { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "remanso", con: "quimera" },
           { especie: "marmota", n: 6, largoM: 0.55, crias: 2 },
         ],
       },
@@ -307,7 +300,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "pinar",
         nombre: "El pinar de pino azul",
         fuente: "bioma-s3.md (bioma-karakorum.ts): los markhores, en las laderas con bosque abierto de la garganta",
-        fauna: [{ especie: "markhor", n: 6, largoM: 1.7, crias: 2 }],
+        fauna: [{ especie: "markhor", n: 6, largoM: 1.7, crias: 2, con: "quimera" }],
       },
       {
         id: "farallon",
@@ -315,7 +308,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
         fauna: [
           { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla", caza: true },
-          { especie: "buitre", n: 5, largoM: 1.15 },
+          { especie: "buitre", n: 5, largoM: 1.15, con: "abominacion" },
         ],
       },
       {
@@ -323,7 +316,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El canchal",
         fuente: "bioma-s3.md (bioma-karakorum.ts): los bharales, junto a la pedrera, y las perdices nivales, que comen cuesta arriba",
         fauna: [
-          { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso" },
+          { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso", con: "quimera" },
           { especie: "perdiz", n: 5, largoM: 0.65 },
         ],
       },
@@ -359,7 +352,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La compuerta",
         fuente: "santuario2.md (fondo-hadal.ts): el sedimento junto a la compuerta de la nave, con sus pepinos de mar y los anfípodos que acuden a su luz",
         fauna: [
-          { especie: "elpidia", n: 7, largoM: 0.06, comoM: 0.9 },
+          { especie: "elpidia", n: 7, largoM: 0.06, comoM: 0.9, con: "quimera" },
           { especie: "hirondellea-dubia", n: 12, largoM: 0.03, comoM: 0.6, donde: "orilla" },
         ],
       },
@@ -368,7 +361,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El campo de xenofióforos",
         fuente: "santuario2.md (fondo-hadal.ts): las ofiuras entre los xenofióforos, y el pepino nadador sobre el sedimento",
         fauna: [
-          { especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1 },
+          { especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1, con: "quimera" },
           { especie: "enypniastes", n: 1, largoM: 0.25, comoM: 1.7, visita: "compuerta" },
         ],
       },
@@ -377,7 +370,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La carroña",
         fuente: "santuario2.md (fondo-hadal.ts): los anfípodos en enjambre sobre la carroña que cae, y los peces caracol que se los comen",
         fauna: [
-          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, comoM: 1.6 },
+          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, comoM: 1.6, con: "quimera" },
           { especie: "bathycallisoma-schellenbergi", n: 10, largoM: 0.025, comoM: 0.6 },
           { especie: "macellicephala", n: 1, largoM: 0.05, comoM: 0.9 },
         ],
@@ -387,7 +380,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "Las chimeneas",
         fuente: "santuario2.md (fondo-hadal.ts): los anfípodos gigantes y el pez cusk junto a las chimeneas hidrotermales",
         fauna: [
-          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, comoM: 1, visita: "carrona" },
+          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, comoM: 1, visita: "carrona", con: "quimera" },
           { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, donde: "orilla" },
         ],
       },
@@ -396,7 +389,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "Las lavas del volcán",
         fuente: "santuario2.md (fondo-hadal.ts): los pepinos de mar sobre el sedimento de las lavas almohadilladas, y el pez cusk que las ronda",
         fauna: [
-          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9 },
+          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9, con: "abominacion" },
           { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, visita: "chimeneas" },
         ],
       },
@@ -411,7 +404,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El oasis subterráneo",
     esfera: "fuego",
     medio: "subterraneo",
-    flotaFueraM: 6,
+    flotaFueraM: 4.5,
     // Those of Berón's plates (tools/blender/rts_oasis.py); the workshop, the water management and the hospital, with no plate, drawn by code.
     modelos: { principal: "oasis-maestro", residencias: "oasis-residencias", gimnasio: "oasis-entrenamiento", biblioteca: "oasis-ciencias", convivencia: "oasis-convivencia", campos: "oasis-alimentacion", invernadero: "oasis-cultivo", comandante: "oasis-comandante", "comandante-fuego": "oasis-comandante-fuego" },
     colosales: ["comandante", "comandante-fuego"],
@@ -434,7 +427,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El lago del oasis",
         fuente: "macrocosmos.md §7.9: los proteos y las gaovicas en el agua de la cueva, con las gambas; real: comparten las aguas subterráneas de Popovo polje",
         fauna: [
-          { especie: "proteo", n: 5, largoM: 0.25, comoM: 2.2, donde: "agua" },
+          { especie: "proteo", n: 5, largoM: 0.25, comoM: 2.2, donde: "agua", con: "quimera" },
           { especie: "pez-popovo", n: 9, largoM: 0.1, comoM: 1.3, donde: "agua" },
           { especie: "gamba-cueva", n: 6, largoM: 0.03, comoM: 0.9, donde: "orilla" },
         ],
@@ -452,20 +445,20 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "terrazas",
         nombre: "Las terrazas de travertino",
         fuente: "macrocosmos.md §7.9: los anfípodos en la película de agua de las terrazas",
-        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9 }],
+        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9, con: "abominacion" }],
       },
       {
         id: "percha",
         nombre: "La percha de los murciélagos",
         fuente: "macrocosmos.md §7.9: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
-        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, comoM: 0.8, donde: "orilla", visita: "lago-termal" }],
+        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, comoM: 0.8, donde: "orilla", visita: "lago-termal", con: "quimera" }],
       },
       {
         id: "jardin-cristal",
         nombre: "El jardín de cristal",
         fuente: "macrocosmos.md §7.9: los isópodos y los escarabajos entre los corales violetas y los cristales de las láminas",
         fauna: [
-          { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9 },
+          { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9, con: "quimera" },
           { especie: "escarabajo-cueva", n: 4, largoM: 0.007, comoM: 1.1, visita: "bosque-hongos" },
         ],
       },

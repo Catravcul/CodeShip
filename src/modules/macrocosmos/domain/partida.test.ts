@@ -3,9 +3,11 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE, MAPA } from "../data/mapa";
 import { ANILLOS, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { abominacionDe } from "../data/abominaciones";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
+import { nuevoHeroe } from "./heroe";
 import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
@@ -116,7 +118,7 @@ describe("una partida de la guerra amistosa", () => {
       for (const j of [0, 1]) expect(p.reclutar(b, 5, "guerrero", j)).toEqual({ ok: true });
       // Each in its own building's line: both at once.
       p.avanza(PARTIDA.reclutaS[5]! + 1);
-      const [el, ella] = [0, 1].map((j) => suya(p).find((u) => u.nivel === 5 && u.jefe === j)!);
+      const [el, ella] = [0, 1].map((j) => suya(p).find((u) => u.secundario && u.jefe === j)!);
       const [casa, arbol] = ["principal", "comandante"].map((t) => p.edificios.find((e) => e.bando === 0 && e.tipo === t)!);
       expect(Math.hypot(el!.x - casa!.x, el!.z - casa!.z)).toBeLessThan(radioDe("principal") + 6);
       expect(Math.hypot(ella!.x - arbol!.x, ella!.z - arbol!.z)).toBeLessThan(radioDe("comandante") + 6);
@@ -174,7 +176,7 @@ describe("una partida de la guerra amistosa", () => {
     }
     // Nobody builds: it goes up by itself (Berón 2026-12-27 12:11). A final boss beside it lends a hand.
     const w = suya(con)[0]!;
-    Object.assign(w, { nivel: 5, x: obra(con).x + radioDe("biblioteca") + 3, z: obra(con).z });
+    Object.assign(w, { nivel: 5, secundario: nuevoHeroe("wendigo", 5), x: obra(con).x + radioDe("biblioteca") + 3, z: obra(con).z });
     expect(manosDe(w)).toBeGreaterThan(0);
     expect(manosDe(suya(sin)[0]!)).toBe(0);
     expect(con.manos(obra(con))).toBe(0);
@@ -194,7 +196,7 @@ describe("una partida de la guerra amistosa", () => {
     const total = solidezDe(taller(rota));
     for (const p of [rota, ayudada]) Object.assign(taller(p), { solidez: total / 2, calma: 0 });
     // A final boss beside it lends a hand: sooner done, at the same price.
-    Object.assign(suya(ayudada)[0]!, { nivel: 5, x: taller(ayudada).x + radioDe("taller") + 3, z: taller(ayudada).z });
+    Object.assign(suya(ayudada)[0]!, { nivel: 5, secundario: nuevoHeroe("wendigo", 5), x: taller(ayudada).x + radioDe("taller") + 3, z: taller(ayudada).z });
     for (const p of [rota, entera, ayudada]) p.avanza(PARTIDA.calmaS - 0.5);
     expect(taller(rota).solidez).toBe(total / 2);
     for (const p of [rota, entera, ayudada]) p.avanza(4);
@@ -232,7 +234,7 @@ describe("una partida de la guerra amistosa", () => {
     const p = dos();
     const b = p.bandos[0]!;
     const [w, g] = suya(p).filter((u) => u.profesion === "guerrero");
-    w!.nivel = 5;
+    Object.assign(w!, { nivel: 5, secundario: nuevoHeroe("wendigo", 5) });
     expect(p.construir(b, "biblioteca").ok).toBe(true);
     const obra = p.edificios.find((e) => e.bando === 0 && e.tipo === "biblioteca")!;
     p.mandar(b, [w!.id, g!.id], { id: obra.id });
@@ -316,9 +318,9 @@ describe("una partida de la guerra amistosa", () => {
     rica(p);
     b.grado = 3;
     b.investigadas.push("cuidado-animales", "yoga");
-    // The Sabana's people, on a map of several biomes: animals of the ice, of the gorge and of the caves beaten. A chimera is no species to be born of.
+    // The Sabana's people, on a map of several biomes: animals of the ice, of the gorge and of the caves beaten. A chimera and an abomination are no species to be born of.
     const vencidas = ["oso-polar", "ibice", "proteo"];
-    b.vencidos.push(quimeraDe("sabana")!.id, ...vencidas);
+    b.vencidos.push(quimeraDe("sabana")!.id, abominacionDe("sabana")!.id, ...vencidas);
     for (const e of ["convivencia", "residencias", "residencias"]) expect(p.construir(b, e), e).toEqual({ ok: true });
     p.avanza(60);
     for (let i = 0; i < 8; i++) {
@@ -471,7 +473,8 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: true });
     expect(b.recursos.energia).toBe(energia);
     p.avanza(PARTIDA.reclutaS[5]! + 1);
-    const jefe = suya(p).find((u) => u.nivel === 5)!;
+    const jefe = suya(p).find((u) => u.secundario)!;
+    expect(jefe.nivel).toBe(1);
     expect(Math.hypot(jefe.x - b.x, jefe.z - b.z)).toBeLessThan(radioDe("principal") + 6);
   });
   it("cada santuario lleva a sus dos Wendigos: se elige a cuál llamar y, sin elegir, viene de quien menos hay", () => {
@@ -486,10 +489,10 @@ describe("una partida de la guerra amistosa", () => {
     expect(b.colas.map((c) => c.jefe)).toEqual([1, 0]);
     p.sucesos = [];
     p.avanza(PARTIDA.reclutaS[5]! * 2 + 1);
-    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([1, 0]);
+    expect(suya(p).filter((u) => u.secundario).map((u) => u.jefe)).toEqual([1, 0]);
     expect(p.sucesos.flatMap((s) => (s.tipo === "llega" && s.nivel === 5 ? [s.jefe] : []))).toEqual([1, 0]);
     // Nobody of the first levels carries one.
-    for (const u of suya(p).filter((x) => x.nivel < 3)) expect(u.jefe).toBeUndefined();
+    for (const u of suya(p).filter((x) => x.nivel < 3 && !x.secundario)) expect(u.jefe).toBeUndefined();
   });
   it("solo uno de cada Wendigo (Berón 2026-12-27 22:44): en camino o en el campo, no se llama al mismo otra vez; si se va, sí", () => {
     const p = dos([false, false], true);
@@ -510,10 +513,10 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.reclutar(b, 5, "guerrero")).toEqual({ ok: false, motivo: "tope" });
     expect(b.recursos).toEqual(antes);
     p.avanza(PARTIDA.reclutaS[5]! * 2 + 1);
-    expect(suya(p).filter((u) => u.nivel === 5).map((u) => u.jefe)).toEqual([0, 1]);
+    expect(suya(p).filter((u) => u.secundario).map((u) => u.jefe)).toEqual([0, 1]);
     expect(p.puedeUnirse(b, 5, "guerrero", 1)).toEqual({ ok: false, motivo: "tope" });
     // Resting at home it is still its side's; sent away, its place is free again.
-    const ella = suya(p).find((u) => u.nivel === 5 && u.jefe === 1)!;
+    const ella = suya(p).find((u) => u.secundario && u.jefe === 1)!;
     p.despide(b, ella.id);
     expect(p.puedeUnirse(b, 5, "guerrero", 1)).toEqual({ ok: true });
     expect(p.puedeUnirse(b, 5, "guerrero", 0)).toEqual({ ok: false, motivo: "tope" });
@@ -817,6 +820,24 @@ describe("una partida de la guerra amistosa", () => {
     for (const u of us) {
       expect(Math.hypot(u.x - a.x, u.z - a.z)).toBeLessThan(7);
       for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo) - 0.5);
+    }
+  });
+  it("con todos los solares levantados, una tropa de todos los tamaños cruza la base entre los edificios, sin atascarse ni pisar ninguno (Berón 2026-12-30)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const { levantar, nace } = p as unknown as { levantar(b: unknown, tipo: string, solar: number, obra: number): void; nace(b: unknown, n: number, o: string, i: number, jefe?: number): UnidadGuerra };
+    for (const i of p.libres(b).filter((i) => i < PRIMER_SOLAR_PUNTO)) levantar.call(p, b, "residencias", i, 1);
+    for (const lado of [1, -1]) {
+      const us = [...Array(6).fill(1), 2, 2, 3, 3, 5, 5].map((n, i) => Object.assign(nace.call(p, b, n, "guerrero", i, n > 2 ? i % 2 : undefined), { x: b.x - lado * 50 + (i % 4) * 2.5, z: b.z - 6 + Math.floor(i / 4) * 5 }));
+      const a = p.terreno.pisable(b.x + lado * 48, b.z);
+      p.mandar(b, us.map((u) => u.id), a);
+      let falta = 0;
+      for (; falta < 30 && us.some((u) => Math.hypot(u.x - a.x, u.z - a.z) > 16); falta++) {
+        p.avanza(1);
+        for (const u of us) for (const e of p.edificios) expect(Math.hypot(u.x - e.x, u.z - e.z)).toBeGreaterThan(radioDe(e.tipo));
+      }
+      expect(falta).toBeLessThan(30);
+      for (const u of us) u.descansa = 9999;
     }
   });
   it("mandados a un edificio en obras, llegan a su lado y vuelven a trabajar; mandados a casa, dejan la pelea", () => {

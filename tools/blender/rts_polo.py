@@ -14,9 +14,8 @@ import numpy as np
 from rts_piezas import TAU, Malla, V, curva, lin, mezcla, uni
 
 METRO = 0.2
-#: The trunk of the six buildings (Berón 2026-12-30, on earth/ice's common base: a round lumen of 34 m of open water; «agrandar también el
-#: exterior»): its outer radius, 18 m, and its wall, 1 m (ours: the sheets leave it open), in the plate's pixels. The plates of v01 draw it
-#: thinner: each building says the radius of its water there (`Polo.ensancha`), and all that is round the trunk goes out by what it grows.
+#: Only for polar_abierto.py, that still asks for them (`crece` is 0: every building is its plate's shape, not widened). They go when it does.
+#: Do not run polar_abierto.py until it scales each whole building to a trunk of 34 m: it would come out with its plate's thin one.
 TRONCO, MURO = 90, 5
 GRIS, CLARO, OSCURO, ORO, LUZ = 0xC6CEDE, 0xEEF2FC, 0x626C7E, 0xD99A22, 0xFFC247
 VIDRIO, NOCHE = 0x78B4DC, 0x16406A
@@ -37,34 +36,15 @@ UP = V(0, 1, 0)
 
 
 class Polo(Malla):
+    crece = 0
+
+    def mas(self, n, radio):
+        return n
+
     def __init__(self, semilla):
         super().__init__(semilla)
         self.tela = Malla(semilla)
         self.vidrio = Malla(semilla)
-
-    #: How far out all that is round the trunk goes, from where its plate draws it (pixels). The pieces that are told by how far they are from
-    #: the middle (`columna`, `costilla`, `mensula`, `base`, `cupulon`, `emblema`, `terraza`, `corona`…) add it themselves; what a building
-    #: places by hand adds it with `G`, or with `lejos`.
-    crece = 0
-
-    def ensancha(self, agua):
-        """`agua`: the radius of the water where the plate's trunk is thinnest. How far out the rest goes: every piece keeps its size."""
-        self.crece = TRONCO - agua
-        return self.crece
-
-    def lejos(self, p):
-        """The place `p` of the plate, moved out from the axis by what the trunk grows."""
-        p = V(*p)
-        h = math.hypot(p[0], p[2])
-        return p if h < 1e-6 else p + V(p[0], 0, p[2]) / h * self.crece
-
-    def anillo(self, perfil):
-        """A turned profile round the axis, moved out the same way (its middle stays)."""
-        return [(q[0] + self.crece if q[0] > 1 else q[0], *q[1:]) for q in perfil]
-
-    def mas(self, n, radio):
-        """How many of what goes in turns round a ring of `radio`, now that it is longer."""
-        return round(n * (1 + self.crece / radio) ** 0.85)
 
     def cocida(self, rayos=40, lejos=0.3, fuerza=0.4):
         return super().cocida(rayos, lejos, fuerza)
@@ -87,13 +67,6 @@ class Polo(Malla):
         c = P.mean(0)
         r = lambda k, y: c + (P - c) * k + UP * y
         n = len(P)
-        if self.crece and np.linalg.norm(c) < 1:  # round the trunk: a ring, the water goes on through it
-            den = lambda y: [uni(p) * TRONCO + UP * y for p in P]
-            self.malla([den(y1), r(1, y1)], arriba)
-            self.malla([r(1, y1), r(1, y0 + (y1 - y0) * 0.42)], canto)
-            self.malla([r(1, y0 + (y1 - y0) * 0.42), r(mete, y0)], np.array([lin(canto), mezcla(abajo, 0xC4D4FF, 0.5)]))
-            self.malla([r(mete, y0), den(y0)], mezcla(abajo, 0xB4C8FF, 0.5))
-            return
         self.pon([c + UP * y1, *r(1, y1)], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], arriba)
         self.malla([r(1, y1), r(1, y0 + (y1 - y0) * 0.42)], canto)
         self.malla([r(1, y0 + (y1 - y0) * 0.42), r(mete, y0)], np.array([lin(canto), mezcla(abajo, 0xC4D4FF, 0.5)]))
@@ -140,11 +113,8 @@ class Polo(Malla):
 
     # ── Water, ribs and brackets ──────────────────────────────────────────────────────────────────────────────────
     def columna(self, perfil, n=28, frente=44):
-        """The column of sea, brightest in front and behind (±`frente`°), and the hoops of its glass wall. `perfil`: [(radius, height)…]."""
+        """The column of sea, brightest in front and behind (±`frente`°). `perfil`: [(radius, height)…]."""
         filas, col = [], []
-        if self.crece:
-            perfil = [(r + self.crece - MURO, y) for r, y in perfil]
-            n = max(n, 36)
         y0, y1 = perfil[0][1], perfil[-1][1]
         P = curva([V(r, y, 0) for r, y in perfil], 18)
         az = sorted({round(i / n * 360, 2) for i in range(n)} | {frente, 180 - frente, 180 + frente, 360 - frente, frente + 0.1, 180 - frente - 0.1, 180 + frente + 0.1, 360 - frente - 0.1})
@@ -161,24 +131,17 @@ class Polo(Malla):
             col.append(f)
         self.malla(filas, np.array(col), 0.25)
         R = lambda y: float(np.interp(y, P[:, 1], P[:, 0]))
-        if self.crece:
-            for y in np.arange(y0 + 26, y1 - 8, 34):
-                self.torno(0, 0, [(R(y) + MURO - 1, y - 0.9, 0xB4E4F4), (R(y) + MURO, y, 0xF0FFFF), (R(y) + MURO - 1, y + 0.9, 0xB4E4F4)], 0xD6FFFF, 40, 0.0)
         return R
-
-    def _veces(self, R, y):
-        """How many times as wide as in its plate the water is there."""
-        return R(y) / max(1, R(y) - self.crece + MURO) if self.crece else 1
 
     def luces(self, R, ys, y0, y1, medio=15, hilo=0.9, lados=(0, 180)):
         """In the water: a thread of light up its middle and the bright rings where its lights cross."""
         for a in lados:
             d, l = dirs(a)
             pts = [d * (R(y) + 0.8) + UP * y for y in np.linspace(y0, y1, 9)]
-            self.cinta(pts, hilo * 1.5 * self._veces(R, y0) ** 0.5, 0x8FF4FF, d, 8, 0.0)
+            self.cinta(pts, hilo * 1.5, 0x8FF4FF, d, 8, 0.0)
             for y in ys:
                 r = R(y) + 1.0
-                w = min(medio * self._veces(R, y), r * 0.62)
+                w = min(medio, r * 0.62)
                 arco = [V(math.sin(rad(a + b)) * r, y, math.cos(rad(a + b)) * r) for b in np.linspace(-1, 1, 5) * math.degrees(math.asin(w / r))]
                 self.malla([[p - UP * 0.7 for p in arco], [p + UP * 0.7 for p in arco]], BRILLO, 0.0, False)
                 c = d * (r + 0.4) + UP * y
@@ -186,7 +149,6 @@ class Polo(Malla):
 
     def burbujas(self, R, y0, y1, n, abre=26, lados=(0, 180)):
         """Air rising in the water."""
-        n = round(n * self._veces(R, y0) ** 0.7)
         for a in lados:
             for i in range(n):
                 y = y0 + (y1 - y0) * (i + self.az.random()) / n
@@ -206,7 +168,7 @@ class Polo(Malla):
 
     def costilla(self, a, perfil, ancho, grueso=5, c=CLARO, oro=0.0, n=14, tuerce=0.0, lado=0.0):
         """A rib of the tower at `a`°, along [(radius, height)…]; `oro`: the width of the golden light down it; `tuerce`: degrees it turns."""
-        P = curva([V(r + self.crece, y, 0) for r, y in perfil], n)
+        P = curva([V(r, y, 0) for r, y in perfil], n)
         T = np.gradient(P, axis=0)
         filas, cols, linea = [], [], []
         w = np.interp(np.linspace(0, 1, n + 1), np.linspace(0, 1, len(np.atleast_1d(ancho))), np.atleast_1d(ancho))
@@ -228,7 +190,6 @@ class Polo(Malla):
     def mensula(self, a, y, fuera, ancho, dentro, baja, c=CLARO, pie=0.55, luz=False, lado=0.0):
         """What holds a terrace: two beams that leave the tower upright and bend out under it, dark glass between them."""
         d, l = dirs(a)
-        fuera, dentro = fuera + self.crece, dentro + self.crece
         n = 8
         W = lambda t: ancho * (pie + (1 - pie) * t)
         C = [(dentro + (fuera - dentro) * (1 - math.cos(k)), y - baja * (1 - math.sin(k)), k / (math.pi / 2)) for k in np.linspace(0, math.pi / 2, n + 1)]
@@ -377,9 +338,8 @@ class Polo(Malla):
         raft in the shape of a shield, golden rim, the field in its side's colour (cloth) and the sign, all but flat."""
         for a in (0, 180):
             d, l = dirs(a)
-            r0_ = r0 + self.crece
             alto = r1 - r0
-            q = lambda x, t, o=0.0: d * (r0_ + t * alto) + l * x * medio + UP * (y + o - 5 * t)
+            q = lambda x, t, o=0.0: d * (r0 + t * alto) + l * x * medio + UP * (y + o - 5 * t)
             lado = [(0.52, 0.02), (1.0, 0.0), (1.0, 0.45), (0.86, 0.68), (0.5, 0.88)]
             B = [(0.0, 0.05), *lado, (0.0, 1.0), *[(-x, t) for x, t in reversed(lado)]]
             e = lambda g: [(x * g, 0.46 + (t - 0.46) * g) for x, t in B]
@@ -496,12 +456,6 @@ class Polo(Malla):
 
     def base(self, perfil, n=32, ventanas=8, alto=(8, 17), tonos=(0x4C5663, 0x6E7884, 0x8E969E), ancho=0.34, ovalo=1.0, giro=0.0, hueco=()):
         """The floating ring everything stands on: plates in turns of grey, lit windows round its edge. `perfil`: [(radius, height)…]."""
-        k = 1 + self.crece / max(r for r, _ in perfil)
-        perfil = self.anillo(perfil)
-        if hueco:
-            ancho /= k
-        else:
-            ventanas = round(ventanas * k)
         for i in range(len(perfil) - 1):
             (r0, y0), (r1, y1) = perfil[i], perfil[i + 1]
             for j in range(n):
@@ -524,10 +478,7 @@ class Polo(Malla):
 
     def cupulon(self, y, r, alto, dentro, nervios, w=2.4, oro=0xE6B13A, m=6, n=24, fila=2):
         """The crown's dome: its panes, what is inside, its fine frame and its golden ribs at `nervios`°."""
-        g = r + self.crece
-        if self.crece:
-            n = max(n, 32)
-        P = lambda a, k, s=1.0: V(math.sin(a) * math.cos(k) * g * s, y + math.sin(k) * alto * s, math.cos(a) * math.cos(k) * g * s)
+        P = lambda a, k, s=1.0: V(math.sin(a) * math.cos(k) * r * s, y + math.sin(k) * alto * s, math.cos(a) * math.cos(k) * r * s)
         for i in range(m):
             k0, k1 = i / m * math.pi / 2, (i + 1) / m * math.pi / 2
             for j in range(n):
@@ -536,11 +487,11 @@ class Polo(Malla):
                     v = [P(a0, k0, o), P(a1, k0, o), P(a1, k1, o), P(a0, k1, o)]
                     self.vidrio.pon(v, [(0, 1, 2), (0, 2, 3)] if i < m - 1 else [(0, 1, 2)], 0xF4FBFF if o > 1 else mezcla(0x6CBCF4, 0xBCE4FF, i / m), 0.0)
         if dentro:  # the garden inside, round the open water
-            q = self.mas(26, r)
+            q = 26
             for i in range(q):
                 a_ = i * 2.39996
                 r_ = r * (0.6 + 0.3 * ((i * 0.618) % 1))
-                o = self.lejos((math.sin(a_) * r_, y + 1, math.cos(a_) * r_))
+                o = V(math.sin(a_) * r_, y + 1, math.cos(a_) * r_)
                 h = alto * (0.42 - 0.2 * (r_ / r - 0.6) / 0.3) * self.az.uniform(0.8, 1.15)
                 t = dentro[i % len(dentro)]
                 self.bola((o[0], o[1] + h * 0.45, o[2]), (6.5, h * 0.5, 6.5), mezcla(t, 0x1E4A14, 0.5), mezcla(t, 0xE8F27A, 0.12), 5, 3, 0.5)
@@ -567,9 +518,8 @@ def petalo(a, r0, r1, w, n=9, punta=1.0):
     return [(p[0], p[2]) for p in ps]
 
 
-def circulo(r, n=28, ovalo=1.0, fuera=0.0):
-    """`fuera`: how far out it goes, all round, from where it was."""
-    return [(math.sin(i / n * TAU) * (r + fuera), math.cos(i / n * TAU) * (r * ovalo + fuera)) for i in range(n)]
+def circulo(r, n=28, ovalo=1.0, x=0.0, z=0.0):
+    return [(x + math.sin(i / n * TAU) * r, z + math.cos(i / n * TAU) * r * ovalo) for i in range(n)]
 
 
 # ── THE THREE TOWERS ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -579,9 +529,8 @@ def torre(M, pie, alto, cuello=27, base=30, cima=33, luces=(), belugas=(), oro_f
     R = M.columna([(base + 3, pie), (base - 1, pie + h * 0.14), (cuello - 2.5, pie + h * 0.4), (cuello - 3, pie + h * 0.72), (cuello + 1, pie + h * 0.93), (cima, alto)], 28, 46)
     M.luces(R, luces, pie + 2, alto - 6, 17)
     M.burbujas(R, pie + 4, alto - 10, 34)
-    for i, (a, y, l, s, x) in enumerate(belugas):  # (its pod has room now: each goes to a side of its place, and another by it)
-        M.beluga(R, a + (22 if i % 2 else -22), y, l * 1.15, s, x)
-        M.beluga(R, a + (-20 if i % 2 else 20), y + 34, l * 0.95, -s * 0.6, x, 0x7FE4F0)
+    for a, y, l, s, x in belugas:
+        M.beluga(R, a, y, l, s, x)
     for s in (-1, 1):
         for z in (0, 180):
             a = z + s * 49
@@ -599,35 +548,32 @@ def torre(M, pie, alto, cuello=27, base=30, cima=33, luces=(), belugas=(), oro_f
 
 def terraza(M, a, y, reach, w, grueso=7, baja=46, dentro=26, cama=True, madera=(0xFFCB62, 0xF2B448, 0xFFE08C), vides=0, r0=20, luz=True, alto=9, punta=1.0):
     """A terrace of the towers: its slab with a round end, the lit band and the railing over it, its bracket and its vines."""
-    G = M.crece
-    b = petalo(a, r0 + G, reach + G, w, 11, punta)
+    b = petalo(a, r0, reach, w, 11, punta)
     M.losa(b, y - grueso, y, CLARO, CLARO, GRIS, 0.92)
     d, l = dirs(a)
-    detras = lambda p: p @ d < 34 + G
+    detras = lambda p: p @ d < 34
     if cama:
         M.faja(b, 0.97, y, y + alto, [(m, mezcla(m, 0xFFE9B0, 0.4)) for m in madera], 0.0, 0xB99A60, 0.35, 9, detras)
-        M.losa(petalo(a, r0 + G, reach + G - 1.5, w * 0.97, 11, punta), y + alto - 1.6, y + alto, 0x86A848, CLARO, GRIS, 1)
+        M.losa(petalo(a, r0, reach - 1.5, w * 0.97, 11, punta), y + alto - 1.6, y + alto, 0x86A848, CLARO, GRIS, 1)
     M.barra(b, 0.985, y + (alto if cama else 0), 6, 0x6B7480, detras)
     M.mensula(a, y - grueso + 1, reach * 0.8, w * 0.8, dentro, baja, luz=luz)
     for i in range(vides):
         k = (i + 0.5) / vides * 2 - 1
         p = d * (reach - w * punta * (1 - math.sqrt(max(0, 1 - k * k)))) + l * k * w
-        M.liana(p + d * G + UP * (y - 2), M.az.uniform(16, 36), 4.8)
-        M.liana(p * 0.93 + d * G + UP * (y - 3), M.az.uniform(8, 18), 4.0)
-    return lambda r, s, h=0.0: d * (r + G) + l * s + UP * (y + (alto if cama else 0) + h)
+        M.liana(p + UP * (y - 2), M.az.uniform(16, 36), 4.8)
+        M.liana(p * 0.93 + UP * (y - 3), M.az.uniform(8, 18), 4.0)
+    return lambda r, s, h=0.0: d * r + l * s + UP * (y + (alto if cama else 0) + h)
 
 
 def corona(M, y, r, aro, n=28):
     """The ring the dome stands on."""
-    n = M.mas(n, aro)
-    M.torno(0, 0, M.anillo([(aro * 0.62, y - 11, GRIS), (aro * 0.95, y - 7, CLARO), (aro, y - 5, 0xE6E7EC), (aro, y, 0xF0F0F2), (r * 0.98, y + 0.6, 0xF0F0F2)]), CLARO, n)
-    M.torno(0, 0, M.anillo([(aro + 0.4, y - 4.4, 0xE8B33C), (aro + 0.4, y - 3, 0xE8B33C)]), ORO, n, 0.1)
+    M.torno(0, 0, [(aro * 0.62, y - 11, GRIS), (aro * 0.95, y - 7, CLARO), (aro, y - 5, 0xE6E7EC), (aro, y, 0xF0F0F2), (r * 0.98, y + 0.6, 0xF0F0F2)], CLARO, n)
+    M.torno(0, 0, [(aro + 0.4, y - 4.4, 0xE8B33C), (aro + 0.4, y - 3, 0xE8B33C)], ORO, n, 0.1)
 
 
 def viga(M, a, y, r0, r1, w, c=0xF2B63C):
     """One of the beams that come out from under the crown, as the plans draw them: white, its golden light along its top."""
     d, l = dirs(a)
-    r0, r1 = r0 + M.crece, r1 + M.crece
     M.caja(d * (r0 + r1) / 2 + UP * (y - 6), (w, 6, r1 - r0), CLARO, rad(a), 0.4)
     M.cinta([d * r0 + UP * (y + 0.5), d * (r1 - 3) + UP * (y + 0.5)], w * 0.5, c, UP, 1, 0.0)
     M.cara([d * (r1 + 0.4) + l * s * w * 0.28 + UP * (y - 3 + h) for s, h in ((-1, -1.6), (1, -1.6), (1, 1.6), (-1, 1.6))], c, 0.0)
@@ -660,7 +606,6 @@ def hoja_grande(M, ps, N, ancho, verde_=0.55, enves=False):
 def hoja_llana(M, a, r0, r1, ancho, y, sube):
     """A leaf lying over a deck, as the plans draw them: green in its white and golden rim."""
     d, l = dirs(a)
-    r0, r1 = r0 + M.crece, r1 + M.crece
     W = [0.2, 0.62, 0.95, 1.0, 0.86, 0.52, 0.0]
     q = lambda i, k, o=0.0: d * (r0 + (r1 - r0) * i / 6) + l * W[i] * ancho * k + UP * (y + sube * (i / 6) ** 2 + abs(k) * W[i] * 3 + o)
     for k0, k1, c, o in ((-1, 1, 0xF0C860, 0.0), (-0.92, 0.92, 0xFAFBFF, 0.6)):
@@ -672,7 +617,6 @@ def hoja_llana(M, a, r0, r1, ancho, y, sube):
 def lanza(M, a, y, r0, r1, w):
     """A spear of light over a crown: white edge, molten gold within, its point outside."""
     d, l = dirs(a)
-    r0, r1 = r0 + M.crece, r1 + M.crece
     R = r1 - r0
     P = [(0, 0.55), (0.35, 0.55), (0.62, 1.0), (0.85, 0.6), (1, 0)]
     for k, o, c in ((1.0, 0.0, (0xFAFCFF, 0xFAFCFF)), (0.66, 0.9, (0xFFAE2A, 0xFFF2B0))):
@@ -680,9 +624,8 @@ def lanza(M, a, y, r0, r1, w):
 
 
 def disco_agua(M, y, r):
-    """The column's water, seen from above through the crown (`r`: its radius there, in the plate)."""
-    r += M.crece - MURO if M.crece else 0
-    M.torno(0, 0, [(0.01, y, 0x38C8DC), (r * 0.5, y, 0x1AA0C0), (r, y, 0x0E7CA4)], AGUA, 36, 0.0)
+    """The column's water, seen from above through the crown."""
+    M.torno(0, 0, [(0.01, y, 0x38C8DC), (r * 0.5, y, 0x1AA0C0), (r, y, 0x0E7CA4)], AGUA, 22, 0.0)
 
 
 # ── The signs of the banners: drawn on `q(x, y, out)`, x from −1 to 1 across, y down in the plate's pixels ──────────
@@ -822,21 +765,20 @@ def banderas(M, signo, x, z, y, ancho, largo, desde, giro=38, muesca=0.075):
     for sx in (-1, 1):
         for sz in (-1, 1):
             a = sx * (giro if sz > 0 else 180 - giro)
-            M.bandera(M.lejos((sx * x, y, sz * z)), ancho, largo, a, signo, M.lejos((sx * desde[0], y + 5, sz * desde[1])), muesca)
+            M.bandera((sx * x, y, sz * z), ancho, largo, a, signo, (sx * desde[0], y + 5, sz * desde[1]), muesca)
 
 
 def ciencias():
     """The Polar Science Centre: laboratory terraces in steps round the column, spirulina tanks between them, and the observatory
     with its golden telescope under the dome, where the small Commander rests."""
     M = Polo(22)
-    G = M.ensancha(24)
     PLANTAS = [0x6FA81E, 0x4E8F1C, 0x9AC23A]
     M.base([(118, 0), (128, 6), (129, 16), (124, 21), (112, 22), (108, 23), (106, 26), (0.01, 26)], 32, 12, (8, 15), (0xA2AEC0, 0xC4CCDA, 0x7888A0), 0.36, 0.94)
-    M.torno(0, 0, M.anillo([(104, 26.4, 0xE8BE5C), (101, 26.4, 0xE8BE5C)]), ORO, 32, 0.2, ovalo=0.94)
+    M.torno(0, 0, [(104, 26.4, 0xE8BE5C), (101, 26.4, 0xE8BE5C)], ORO, 32, 0.2, ovalo=0.94)
     torre(M, 26, 346, luces=(70, 137, 218, 276), belugas=((0, 76, 34, 0.1, 0), (180, 96, 34, 0.5, 0), (180, 236, 26, 0.3, 0)))
     for a in (24, 90, 156, 204, 270, 336):
         d, l = dirs(a)
-        M.cinta([d * (60 + G) + UP * 26.8, d * (98 + G) + UP * 26.8], 4, 0xFFC94E, UP, 1, 0.0)
+        M.cinta([d * 60 + UP * 26.8, d * 98 + UP * 26.8], 4, 0xFFC94E, UP, 1, 0.0)
 
     def lab(a, y, reach, w, baja, domos, abierto=(), vides=0):
         P = terraza(M, a, y, reach, w, 8, baja, vides=vides)
@@ -867,25 +809,25 @@ def ciencias():
     for a, r, y0, y1 in ((-114, 58, 208, 252), (-116, 60, 122, 172), (106, 64, 278, 316), (114, 60, 168, 208), (62, 58, 60, 108), (-150, 54, 200, 246), (150, 54, 122, 168)):
         d, l = dirs(a)
         if y0 not in (278,):
-            M.losa(petalo(a, 24 + G, r + 16 + G, 24, 7), y0 - 7, y0, CLARO, CLARO, GRIS)
+            M.losa(petalo(a, 24, r + 16, 24, 7), y0 - 7, y0, CLARO, CLARO, GRIS)
             M.mensula(a, y0 - 6, r + 4, 18, 26, 22)
-        M.tanque(d * (r + G), y0, y1, 6.4, a=a)
-        M.losa(petalo(a, 24 + G, r + 12 + G, 21, 7), y1, y1 + 4, CLARO, CLARO, GRIS)
+        M.tanque(d * r, y0, y1, 6.4, a=a)
+        M.losa(petalo(a, 24, r + 12, 21, 7), y1, y1 + 4, CLARO, CLARO, GRIS)
 
     # the high deck: two wings with hedges, and the poles of the banners
     for a in (-90, 90):
-        b = petalo(a, 22 + G, 114 + G, 56, 13, 0.9)
+        b = petalo(a, 22, 114, 56, 13, 0.9)
         M.losa(b, 325, 333, CLARO, 0xE6E4DE, GRIS, 0.9)
         d, l = dirs(a)
-        M.barra(b, 0.98, 333, 8, 0x6B7480, lambda p, d=d: p @ d < 40 + G)
+        M.barra(b, 0.98, 333, 8, 0x6B7480, lambda p, d=d: p @ d < 40)
         M.mensula(a, 326, 96, 44, 27, 44)
         for i in range(17):
             k = (i + 0.5) / 17 * math.pi
-            p = d * (64 + G + math.sin(k) * 44) - l * math.cos(k) * 50
+            p = d * (64 + math.sin(k) * 44) - l * math.cos(k) * 50
             M.mata(p + UP * 332, 7.5, [0x6E8F2A, 0x8AA634, 0x557A20], 3)
         for s in (-1, 1):
             for r in (52, 64):
-                M.mata(d * (r + G) + l * s * 46 + UP * 332, 7, [0x6E8F2A, 0x8AA634], 3)
+                M.mata(d * r + l * s * 46 + UP * 332, 7, [0x6E8F2A, 0x8AA634], 3)
     M.emblema(33, 44, 146, 50, signo_ciencias(M), 0.92)
     banderas(M, signo_ciencias(M, True), 118, 90, 318, 35, 244, (84, 44), 38, 0.1)
 
@@ -893,25 +835,19 @@ def ciencias():
     for a, r, w, l_, cae in ((90, 98, 34, 52, 0.5), (111, 98, 24, 48, 0.42), (69, 98, 24, 48, 0.42), (131, 94, 32, 50, 0.16), (149, 92, 28, 44, 0.06), (49, 94, 32, 50, 0.16), (31, 92, 28, 44, 0.06)):
         for s in (-1, 1):
             d, l = dirs(s * a)
-            M.placa(d * (r + G) + UP * 354, d - UP * cae, l, l_, w, 3, 2)
-            M.tubo([d * (r + G) + UP * 351, d * (r + G - 2) + UP * 333], [1.6], 0x7E8894, 4, 1)
+            M.placa(d * r + UP * 354, d - UP * cae, l, l_, w, 3, 2)
+            M.tubo([d * r + UP * 351, d * (r - 2) + UP * 333], [1.6], 0x7E8894, 4, 1)
 
     for a in (0, 180):
         viga(M, a, 351, 58, 108, 17)
     # the observatory
     corona(M, 356, 55, 66)
     M.cupulon(356, 55, 56, None, (-14, 14, 166, 194, 62, 118, -62, -118), 2.6, m=6, n=24)
-    for i in range(28):
-        d, _ = dirs((i + 0.5) / 28 * 360)
-        M.mata(d * (58 + G) + UP * 356, 4.4, HOJA, 2)
+    for i in range(16):
+        d, _ = dirs(i * 22.5 + 11)
+        M.mata(d * 58 + UP * 356, 4.4, HOJA, 2)
     disco_agua(M, 357, 34)
-    M.torno(0, 0, M.anillo([(29, 357, 0xD9A84A), (34, 357.5, 0xE8BE5C), (54, 357, 0xCBD2DC)]), CLARO, 36, 0.5)
-    # over the water, a round platform on four slender beams: the column goes on open below it
-    M.torno(0, 0, [(0.01, 356, GRIS), (26, 356, CLARO), (27, 359, 0xF0F0F2), (24, 360, 0xD9A84A), (0.01, 360, 0xCBD2DC)], CLARO, 20, 0.4)
-    for a in (45, 135, 225, 315):
-        d, l = dirs(a)
-        M.caja(d * (25 + 30 + G) / 2 + UP * 355.5, (7, 3, 5 + G), CLARO, rad(a), 0.4)
-        M.cinta([d * 27 + UP * 358.8, d * (28 + G) + UP * 358.8], 2.4, 0xF2B63C, UP, 1, 0.0)
+    M.torno(0, 0, [(34, 357, 0xD9A84A), (54, 357, 0xCBD2DC)], CLARO, 24, 0.5)
     # the telescope on its mount, seen through the glass; its mouth out of it, up to the right and to the front
     e = uni(V(0.8, 0.5, 0.4))
     c = V(2, 380, 10)
@@ -930,12 +866,11 @@ def ciencias():
 def cultivo():
     """The Polar Growing Centre: four floors of glass gardens, each turned from the last, spirulina between them, vines and long banners."""
     M = Polo(23)
-    G = M.ensancha(24)
     PL = [0x6FB41E, 0x4E9A1C, 0x9CCB2E]
     M.base([(96, 0), (112, 6), (121, 13), (121, 20), (113, 26), (106, 27), (105, 33), (0.01, 33)], 32, 8, (9, 21), (0x66768E, 0x8292A8, 0xA8B4C6), 0.3, 1.0)
-    for i in range(36):
-        d, l = dirs(i * 10 + 5)
-        M.caja(d * (100 + G) + UP * 33, (15, 3.4, 5), 0xE8BE5C if i % 3 == 0 else CLARO, rad(i * 10 + 5))
+    for i in range(24):
+        d, l = dirs(i * 15 + 7.5)
+        M.caja(d * 100 + UP * 33, (15, 3.4, 5), 0xE8BE5C if i % 3 == 0 else CLARO, rad(i * 15 + 7.5))
     torre(M, 33, 348, luces=(180, 211, 248, 277, 337), belugas=((0, 68, 27, 0.2, 0), (0, 134, 22, 0.2, 0), (180, 150, 26, 0.3, 0), (180, 80, 26, 0.3, 0)))
 
     def piso(y, a_dom, r_dom, a_ab, r_ab, flor=False, placa=False, w=42):
@@ -965,60 +900,59 @@ def cultivo():
         d, l = dirs(a)
         if a == 180:
             continue
-        M.tanque(d * (r + G), y0, y1, 6.0, a=a)
-        M.losa(petalo(a, 22 + G, r + 12 + G, 20, 7), y1, y1 + 4, CLARO, CLARO, GRIS)
-        M.losa(petalo(a, 22 + G, r + 14 + G, 22, 7), y0 - 4, y0, CLARO, CLARO, GRIS)
+        M.tanque(d * r, y0, y1, 6.0, a=a)
+        M.losa(petalo(a, 22, r + 12, 20, 7), y1, y1 + 4, CLARO, CLARO, GRIS)
+        M.losa(petalo(a, 22, r + 14, 22, 7), y0 - 4, y0, CLARO, CLARO, GRIS)
 
     # the high deck: the ring, two long glazed beds to the sides
-    M.losa(circulo(76, 40, 1.0, G), 331, 338, 0xB9C2CE, 0xE6E8EE, GRIS, 0.86)
-    M.barra(circulo(74, 40, 1.0, G), 1.0, 338, 7, 0x8A94A0)
-    for i in range(38):
-        d, _ = dirs(i / 38 * 360 + 8)
-        M.mata(d * (68 + G) + UP * 337, 7, [0x86A82A, 0xB8B83A, 0x6A9420], 3)
+    M.losa(circulo(76, 28), 331, 338, 0xB9C2CE, 0xE6E8EE, GRIS, 0.86)
+    M.barra(circulo(74, 28), 1.0, 338, 7, 0x8A94A0)
+    for i in range(22):
+        d, _ = dirs(i / 22 * 360 + 8)
+        M.mata(d * 68 + UP * 337, 7, [0x86A82A, 0xB8B83A, 0x6A9420], 3)
         if i % 2:
-            M.liana(d * (74 + G) + UP * 333, M.az.uniform(12, 30), 5)
+            M.liana(d * 74 + UP * 333, M.az.uniform(12, 30), 5)
     for a in (-90, 90):
         d, l = dirs(a)
-        M.losa(petalo(a, 60 + G, 122 + G, 24, 9), 329, 337, CLARO, 0xE6E4DE, GRIS, 0.9)
+        M.losa(petalo(a, 60, 122, 24, 9), 329, 337, CLARO, 0xE6E4DE, GRIS, 0.9)
         M.mensula(a, 331, 92, 26, 27, 40)
-        M.invernadero(d * (98 + G) + UP * 337, a, 24, 19, 11, PL, 3)
+        M.invernadero(d * 98 + UP * 337, a, 24, 19, 11, PL, 3)
     for a in (0, 180):
         d, l = dirs(a)
         M.mensula(a, 332, 70, 22, 34, 14)
     for a in (-52, 52, 128, -128):
         d, l = dirs(a)
-        M.placa(d * (103 + G) + UP * 360, d + UP * 0.2, l, 74, 38, 5, 2)
+        M.placa(d * 103 + UP * 360, d + UP * 0.2, l, 74, 38, 5, 2)
         for s in (-1, 1):
-            M.tubo([d * (132 + G) + l * s * 15 + UP * 364, d * (88 + G) + l * s * 13 + UP * 337], [1.6], 0xA8B0BA, 4, 1)
+            M.tubo([d * 132 + l * s * 15 + UP * 364, d * 88 + l * s * 13 + UP * 337], [1.6], 0xA8B0BA, 4, 1)
     M.emblema(40, 44, 142, 48, signo_cultivo_llano(M), 0.92)
     banderas(M, signo_cultivo(M), 121, 92, 329, 34, 258, (100, 16))
     disco_agua(M, 358, 36)
-    M.torno(0, 0, M.anillo([(31, 358.5, 0xE8B844), (40, 358.5, 0xE8B844), (56, 358, 0x7A8A5A)]), CLARO, 36, 0.4)
+    M.torno(0, 0, [(36, 358.5, 0xE8B844), (40, 358.5, 0xE8B844), (56, 358, 0x7A8A5A)], CLARO, 24, 0.4)
 
     for a in (0, 90, 180, 270):
         viga(M, a, 352, 60, 96 if a % 180 == 0 else 84, 13)
     # the crown
     corona(M, 357, 58, 68)
     M.cupulon(357, 58, 49, PL, (0, 45, 90, 135, 180, 225, 270, 315), 2.0, m=6, n=24)
-    for i in range(26):
-        d, _ = dirs(i / 26 * 360)
-        M.mata(d * (55 + G) + UP * 358, 8, PL, 3)
+    for i in range(14):
+        d, _ = dirs(i / 14 * 360)
+        M.mata(d * 55 + UP * 358, 8, PL, 3)
     M.torno(0, 0, [(6.5, 404, 0xB9801E), (5.5, 408, 0xE8B844), (5, 420, 0xF6D26A), (3, 420, 0xB9801E), (0.01, 417, 0xFFF0B0)], ORO, 8, 0.2)
     for a in (0, 90, 180, 270):
         d, l = dirs(a)
-        M.cinta([d * (61 + G) + UP * 356, d * (70 + G) + UP * 354, d * (72 + G) + UP * 346], 7, 0xF2B63C, d + UP, 3, 0.0)
+        M.cinta([d * 61 + UP * 356, d * 70 + UP * 354, d * 72 + UP * 346], 7, 0xF2B63C, d + UP, 3, 0.0)
     return M.acaba()
 
 
 def convivencia():
     """The Polar Living-together Centre: the forum in its tilted ring, terraces of meeting, nursery and dining, great leaves at the crown."""
     M = Polo(24)
-    G = M.ensancha(24)
     PL = [0x7DBE22, 0x5AA01C, 0xA6D22E]
     M.base([(100, 0), (116, 6), (123, 13), (123, 20), (114, 27), (108, 28), (107, 33), (0.01, 33)], 32, 8, (9, 21), (0x66768E, 0x8292A8, 0xA8B4C6), 0.34, 1.0)
-    for i in range(36):
-        d, l = dirs(i * 10 + 5)
-        M.caja(d * (101 + G) + UP * 33, (15, 3, 5), 0xE8BE5C if i % 3 == 0 else CLARO, rad(i * 10 + 5))
+    for i in range(24):
+        d, l = dirs(i * 15 + 7.5)
+        M.caja(d * 101 + UP * 33, (15, 3, 5), 0xE8BE5C if i % 3 == 0 else CLARO, rad(i * 15 + 7.5))
     torre(M, 33, 346, luces=(224, 276, 300, 330), belugas=((0, 178, 32, 0.8, 0), (0, 110, 28, 0.25, 0), (0, 62, 32, 0.25, 0), (180, 190, 30, 0.6, 0), (180, 120, 30, 0.3, 0)))
 
     def jardin(P, ps, t=9):
@@ -1059,9 +993,8 @@ def convivencia():
 
     # the forum: its round floor, the steps behind the stage, warm walls, people, and the ring that turns round it, high in front
     def alrededor(r, a0, a1, n=30, ov=0.82):
-        return [(math.sin(rad(a0 + (a1 - a0) * i / n)) * (r + G), math.cos(rad(a0 + (a1 - a0) * i / n)) * (r * ov + G)) for i in range(n + 1)]
-    NF = 48
-    F = circulo(100, NF, 0.86, G)
+        return [(math.sin(rad(a0 + (a1 - a0) * i / n)) * r, math.cos(rad(a0 + (a1 - a0) * i / n)) * r * ov) for i in range(n + 1)]
+    F = circulo(100, 34, 0.86)
     M.losa(F, 214, 226, 0xD9C6A0, 0xF0EFEC, 0xC8A468, 0.86)
     for a in (-60, 60, -122, 122):
         M.mensula(a, 217, 82, 24, 27, 50, luz=True)
@@ -1069,8 +1002,8 @@ def convivencia():
         r0, r1, h = 84 - i * 11, 73 - i * 11, 226 + (4 - i) * 5.4
         f = lambda r, y: [V(x, y, z) for x, z in alrededor(r, 108, 252, 18, 0.86)]
         M.malla([f(r1, h - 5.4), f(r1, h), f(r0, h)], np.array([lin(0xB98448), lin(0xE8C07A), lin(0xF6DCA4)]), 0.7, False)
-        for j in range(9):
-            x, z = alrededor((r0 + r1) / 2, 116 + i * 4, 244 - i * 4, 8, 0.86)[j]
+        for j in range(5):
+            x, z = alrededor((r0 + r1) / 2, 116 + i * 4, 244 - i * 4, 4, 0.86)[j]
             if abs(x) > 26:
                 M.gente((x, h, z), 0, 12)
     for a0, a1 in ((50, 76), (-76, -50)):  # warm walls by the column
@@ -1081,88 +1014,86 @@ def convivencia():
         M.malla([f(228), f(284)], np.array([lin(k), mezcla(k, 0xFFFFFF, 0.45)]), 0.0, False)
     for a, r in ((-48, 66), (-62, 74), (-36, 70), (44, 64), (56, 76), (68, 66), (34, 74), (-78, 70), (80, 74)):
         d, l = dirs(a)
-        M.gente(M.lejos(d * r * V(1, 1, 0.86)) + UP * 226, 0, 15, 0x8A2A3A if a == 44 else 0x1E222C)
-        p = M.lejos(d * (r + 9) * V(1, 1, 0.86))
-        M.torno(p[0], p[2], [(5, 233, 0xB9814A), (0.01, 233.4, 0xE0B878)], 0xB9814A, 6, 0.6)
-    NA = 60
-    aro = lambda r, dy: [V(x, 268 + 27 * math.cos(i / NA * TAU) + dy, z) for i, (x, z) in enumerate(alrededor(r, 0, 360, NA, 0.8)[:-1])]
+        M.gente(d * r * V(1, 1, 0.86) + UP * 226, 0, 15, 0x8A2A3A if a == 44 else 0x1E222C)
+        M.torno(d[0] * (r + 9), d[2] * (r + 9) * 0.86, [(5, 233, 0xB9814A), (0.01, 233.4, 0xE0B878)], 0xB9814A, 6, 0.6)
+    aro = lambda r, dy: [V(x * r / 110, 268 + 27 * math.cos(rad(i / 40 * 360)) + dy, z * r / 110) for i, (x, z) in enumerate(alrededor(110, 0, 360, 40, 0.8)[:-1])]
     M.malla([aro(101, -4), aro(108, -7), aro(111, -2), aro(110, 5), aro(101, 7), aro(99, 2), aro(101, -4)], np.array([lin(c) for c in (0xE8B858, 0xD0D2D8, 0xF2F2F2, 0xFAFAF8, 0xF0EFEC, 0xF6D694, 0xE8B858)]), 0.6)
     R = aro(106, 6)
-    for i in range(NA):
-        if 6 < i < NA - 6:  # (its front, over the water, stays clean)
+    for i in range(40):
+        if 4 < i < 36:  # (its front, over the water, stays clean)
             if i % 2:
                 M.mata(R[i], 8.5, PL, 3)
             if i % 2 or i % 3 == 0:
                 M.liana(R[i] - UP * 6, M.az.uniform(12, 26), 6)
-    for i in range(NF):  # the forum's hanging gardens
+    for i in range(34):  # the forum's hanging gardens
         x, z = F[i]
-        if abs(x) > 70:
-            p = V(x * 0.985, 226, z * 0.985)
-            if abs(x) > 104 or z < 0:
+        if abs(x) > 34:
+            p = V(x * 0.97, 226, z * 0.97)
+            if abs(x) > 62 or z < 0:
                 M.mata(p, 8.5, PL, 3)
-            M.liana(p - UP * 4 + V(x, 0, z) * 0.015, M.az.uniform(18, 38), 6.4)
+            M.liana(p - UP * 4 + V(x, 0, z) * 0.03, M.az.uniform(18, 38), 6.4)
             if i % 3 == 0:
-                M.flores(p * V(0.96, 1, 0.96) + UP * 2, 9, ROSA)
+                M.flores(p * V(0.93, 1, 0.93) + UP * 2, 9, ROSA)
 
     for s in (-1, 1):  # the glass houses of the forum, that the plates show from the sides
-        M.invernadero(M.lejos((s * 66, 226, 40)), 90 * s, 24, 25, 30, PL, 4)
+        M.invernadero(V(s * 66, 226, 40), 90 * s, 24, 25, 30, PL, 4)
 
     # the high deck, a lens: warm lights under it, vines all round it
-    b = circulo(128, NF, 0.66)
-    B = lambda i, k, y: M.lejos((b[i][0] * k, y, b[i][1] * k))
-    M.malla([[B(i, k, y) for i in range(NF)] for k, y in ((0.4, 330), (0.78, 322), (0.96, 324), (1.0, 329), (0.96, 335), (0.88, 336), (0.86, 334), (0.52, 340))], np.array([lin(c) for c in (0xF0BC60, 0xFFDC98, 0xC8CEDA, 0xF2F4FA, 0xFAFBFF, 0xF2F4FA, 0x6A8A2E, 0x5A7A28)]), 0.5)
-    for i in range(70):  # its garden, that one sees from above
+    b = circulo(128, 34, 0.66)
+    M.malla([[V(x * k, y, z * k) for x, z in b] for k, y in ((0.4, 330), (0.78, 322), (0.96, 324), (1.0, 329), (0.96, 335), (0.88, 336), (0.86, 334), (0.52, 340))], np.array([lin(c) for c in (0xF0BC60, 0xFFDC98, 0xC8CEDA, 0xF2F4FA, 0xFAFBFF, 0xF2F4FA, 0x6A8A2E, 0x5A7A28)]), 0.5)
+    for i in range(46):  # its garden, that one sees from above
         a = i * 2.39996
         k = 0.58 + 0.27 * ((i * 0.618) % 1)
-        p = M.lejos((math.sin(a) * 128 * k, 336, math.cos(a) * 84 * k))
-        if math.hypot(p[0], p[2]) > 64 + G:
+        p = V(math.sin(a) * 128 * k, 336, math.cos(a) * 84 * k)
+        if math.hypot(p[0], p[2]) > 64:
             M.flores(p, 9, ROSA if i % 2 else 0xF0B0D8) if i % 5 < 2 else M.mata(p, 11, PL, 4)
     for s in (-1, 1):
-        M.caja((s * (92 + G), 335, 0), (52, 5, 9), 0xF2F4FA)
-        M.caja((s * (78 + G), 340, 0), (22, 0.8, 5), 0xFFC94E, 0, 0.0)
+        M.caja((s * 92, 335, 0), (52, 5, 9), 0xF2F4FA)
+        M.caja((s * 78, 340, 0), (22, 0.8, 5), 0xFFC94E, 0, 0.0)
     for a in (-60, 60, -122, 122):
         d, l = dirs(a)
         M.mensula(a, 328, 78, 20, 28, 34)
-        p = M.lejos(d * V(82, 0, 66)) + UP * 322
+        p = d * V(82, 0, 66) + UP * 322
         M.cara([p - l * 7 - UP * 2, p + l * 7 - UP * 2, p + l * 7 + UP * 5, p - l * 7 + UP * 5], 0xFFD25A, 0.0)
-    for i in range(NF):
-        if abs(b[i][0]) > 40:
-            M.liana(B(i, 0.9, 324), M.az.uniform(12, 36), 6.4)
+    for i in range(34):
+        x, z = b[i]
+        if abs(x) > 40:
+            M.liana(V(x * 0.9, 324, z * 0.9), M.az.uniform(12, 36), 6.4)
             if i % 2:
-                M.liana(B(i, 0.72, 324), M.az.uniform(16, 38), 6)
+                M.liana(V(x * 0.72, 324, z * 0.72), M.az.uniform(16, 38), 6)
     for a in (-52, 52, 128, -128):
         d, l = dirs(a)
-        M.placa(d * (112 + G) + UP * 354, d + UP * 0.5, l, 72, 46, 4, 3, redondo=0.3)
-        M.tubo([d * (118 + G) + UP * 350, d * (98 + G) + UP * 332], [2.4], 0xC4C6CE, 5, 1)
+        M.placa(d * 112 + UP * 354, d + UP * 0.5, l, 72, 46, 4, 3, redondo=0.3)
+        M.tubo([d * 118 + UP * 350, d * 98 + UP * 332], [2.4], 0xC4C6CE, 5, 1)
     M.emblema(40, 44, 142, 48, signo_convivencia(M, 0.46, 0.78), 0.92)
     banderas(M, signo_convivencia(M), 128, 94, 316, 39, 240, (92, 32), 38, 0.11)
     disco_agua(M, 352, 34)
-    M.torno(0, 0, M.anillo([(29, 352.5, 0xE8B844), (38, 352.5, 0xE8B844), (55, 352, 0x7A8A5A)]), CLARO, 36, 0.4)
+    M.torno(0, 0, [(34, 352.5, 0xE8B844), (38, 352.5, 0xE8B844), (55, 352, 0x7A8A5A)], CLARO, 24, 0.4)
 
     for s in (-1, 1):  # the two white bands of the plan, one through the other
-        f = lambda k, h: [V(s * 20 + math.sin(i / 44 * TAU) * (96 * k + G), h, math.cos(i / 44 * TAU) * (70 * k + G)) for i in range(44)]
+        f = lambda k, h: [V(s * 20 + math.sin(i / 30 * TAU) * 96 * k, h, math.cos(i / 30 * TAU) * 70 * k) for i in range(30)]
         M.malla([f(1.03, 336), f(1.03, 341), f(0.95, 341), f(0.95, 336)], np.array([lin(0xE0A838), lin(0xFAFBFF), lin(0xFAFBFF), lin(0xE0A838)]), 0.4)
 
     # the crown: its dome, the pointed arches front and back, the great leaves
     corona(M, 351, 56, 66)
     M.cupulon(351, 56, 49, PL, (), 2.0, m=6, n=24)
-    for i in range(28):
-        d, _ = dirs(i / 28 * 360)
-        M.mata(d * (53 + G) + UP * 352, 8.5, PL, 3)
+    for i in range(16):
+        d, _ = dirs(i / 16 * 360)
+        M.mata(d * 53 + UP * 352, 8.5, PL, 3)
     for a in (0, 90, 180, 270):
         d, l = dirs(a)
         if a % 180 == 0:
             for s in (-1, 1):
-                P = curva([l * s * 40 + d * (53 + G) + UP * 351, l * s * 43 + d * (50 + G) + UP * 366, l * s * 30 + d * (36 + G * 0.7) + UP * 388, l * s * 9 + d * (12 + G * 0.25) + UP * 408, UP * 420], 10)
+                P = curva([l * s * 25 + d * 53 + UP * 351, l * s * 27 + d * 50 + UP * 366, l * s * 18 + d * 36 + UP * 386, l * s * 5 + d * 12 + UP * 404, UP * 420], 10)
                 g = np.linspace(4.4, 1.6, 11)
                 M.malla([[p - l * e, p - l * e * 0.5 + d * 3.4 + UP * 2, p + l * e * 0.5 + d * 3.4 + UP * 2, p + l * e] for p, e in zip(P, g)], np.array([[lin(0xE0A838), lin(0xF6F4EC), lin(0xF6F4EC), lin(0xE0A838)]] * 11), 0.4, False)
         else:
-            P = [d * (57 + G) * math.cos(k) + UP * (351 + 51 * math.sin(k)) for k in np.linspace(0, math.pi / 2, 9)]
+            P = [d * 57 * math.cos(k) + UP * (351 + 51 * math.sin(k)) for k in np.linspace(0, math.pi / 2, 9)]
             M.malla([[p - l * 3 * e, p + d * 1.5 + UP, p + l * 3 * e] for p, e in zip(P, np.linspace(1.2, 0.4, 9))], 0xF0E6C8, 0.4, False)
     M.torno(0, 0, [(6, 396, 0xE0A838), (3.4, 406, 0xF2C85A), (0.01, 420, 0xFFE69A)], ORO, 8, 0.2)
 
     for s in (-1, 1):
-        hoja_grande(M, [M.lejos(p) for p in ((s * 33, 306, 40), (s * 41, 336, 56), (s * 57, 362, 66), (s * 80, 388, 72))], V(s * -0.12, 0.35, 1), 10)
+        hoja_grande(M, [V(s * 33, 306, 40), V(s * 41, 336, 56), V(s * 57, 362, 66), V(s * 80, 388, 72)], V(s * -0.12, 0.35, 1), 10)
 
     for a, r0, r1 in ((0, 60, 112), (180, 60, 112), (90, 100, 150), (-90, 100, 150)):
         hoja_llana(M, a, r0, r1, 17, 342, 5)
@@ -1199,18 +1130,17 @@ def maestro():
     """The Polar Main Building: terraces that open to the front and to the back by turns, the tree of light under its crown's
     dome, white claws round it, the great shield over the water."""
     M = Polo(25)
-    G = M.ensancha(25)
     PL = [0x7DBE22, 0x5AA01C, 0xA6D22E]
     M.base([(100, 0), (117, 5), (125, 11), (125, 19), (118, 25), (112, 26), (110, 30), (0.01, 30)], 32, 8, (6, 17), (0x7888A0, 0x92A0B4, 0xB4BECE), 0.36, 1.0)
-    for i in range(40):
-        d, _ = dirs(i / 40 * 360 + 7)
+    for i in range(26):
+        d, _ = dirs(i / 26 * 360 + 7)
         if abs(d[0]) > 0.36:
-            M.mata(d * (97 + G) + UP * 30, M.az.uniform(6, 9), PL, 3)
+            M.mata(d * 97 + UP * 30, M.az.uniform(6, 9), PL, 3)
             if i % 3 == 0:
-                M.cinta([d * (72 + G) + UP * 30.6, d * (88 + G) + UP * 30.6], 7, 0xFFC94E, UP, 1, 0.0)
-    M.barra(circulo(107, 38, 1.0, G), 1.0, 30, 8, 0x7A828C, lambda p: abs(p[0]) < 52)
+                M.cinta([d * 72 + UP * 30.6, d * 88 + UP * 30.6], 7, 0xFFC94E, UP, 1, 0.0)
+    M.barra(circulo(107, 26), 1.0, 30, 8, 0x7A828C, lambda p: abs(p[0]) < 38)
     torre(M, 30, 334, 28, 31, 36, luces=(74, 136, 204, 224), belugas=((0, 200, 30, 0.45, 0), (0, 160, 34, 0.6, 0), (0, 108, 34, 0.6, 0), (180, 160, 34, 0.6, 0), (180, 108, 34, 0.6, 0)))
-    M.beluga(lambda y: 33 + G - MURO, 0, 52, 28, 0.0)
+    M.beluga(lambda y: 33, 0, 52, 28, 0.0)
     piso = pisos(M, PL)
     for s in (-1, 1):
         piso(s * 43, 90, 98, 21, 34, (76, 0, 18, 17, 22), (("mata", 92, 12, 6), ("mata", 92, -12, 6)), r0=34, n=5)
@@ -1224,48 +1154,46 @@ def maestro():
         piso(s * 122, 292, 108, 34, 44, None, (("arbol", 88, 0, 12), ("mata", 78, 20, 8), ("mata", 78, -20, 8)), n=6)
 
     # the crown: a dish with a white wing to each side, its boughs under it, the ring of glass houses and the garden
-    NB = 60
-    b = [(math.sin(t) * (106 + 42 * abs(math.sin(t)) ** 7), math.cos(t) * 106) for t in np.linspace(0, TAU, NB + 1)[:-1]]
-    B = lambda i, k, y: M.lejos((b[i][0] * k, y, b[i][1] * k))
-    M.malla([[B(i, k, y) for i in range(NB)] for k, y in ((0.32, 326), (0.7, 335), (0.96, 339), (1.0, 343), (0.97, 347), (0.0, 348))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xE6ECFA, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
+    b = [(math.sin(t) * (106 + 42 * abs(math.sin(t)) ** 7), math.cos(t) * 106) for t in np.linspace(0, TAU, 41)[:-1]]
+    M.malla([[V(x * k, y, z * k) for x, z in b] for k, y in ((0.32, 326), (0.7, 335), (0.96, 339), (1.0, 343), (0.97, 347), (0.0, 348))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xE6ECFA, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
     for a in (-50, 50, -76, 76, 130, -130, 104, -104):
         M.costilla(a, [(28, 258), (31, 292), (52, 320), (92, 336), (138 if abs(abs(a) - 90) < 20 else 116, 342)], (9, 10, 12, 11, 3), 5, CLARO, 1.6, 14)
-    for i in range(NB):
-        if abs(b[i][0]) > 44:
-            M.liana(B(i, 0.9, 338), M.az.uniform(14, 38), 6)
+    for i in range(40):
+        x, z = b[i]
+        if abs(x) > 34:
+            M.liana(V(x * 0.9, 338, z * 0.9), M.az.uniform(14, 38), 6)
             if i % 2:
-                M.liana(B(i, 0.7, 335), M.az.uniform(14, 34), 6)
-    n = 48
-    f = lambda r, y: [V(math.sin(i / n * TAU) * (r + G), y, math.cos(i / n * TAU) * (r + G)) for i in range(n)]
-    M.faja(circulo(99, n, 1.0, G), 1.0, 347, 354, [(0xF2B448, 0xFFE08C), (0xFFCB62, 0xFFEAB0), (0xF6C050, 0xFFE49A)], 0.0, 0xB99A60, 0.4)
+                M.liana(V(x * 0.7, 335, z * 0.7), M.az.uniform(14, 34), 6)
+    n = 32
+    f = lambda r, y: [V(math.sin(i / n * TAU) * r, y, math.cos(i / n * TAU) * r) for i in range(n)]
+    M.faja(circulo(99, n), 1.0, 347, 354, [(0xF2B448, 0xFFE08C), (0xFFCB62, 0xFFEAB0), (0xF6C050, 0xFFE49A)], 0.0, 0xB99A60, 0.4)
     M.vidrio.malla([f(99, 354), f(96, 362), f(88, 366), f(80, 362), f(78, 348)], 0xA8DCFA, 0.0)
     for i in range(0, n, 2):
         d, l = dirs(i / n * 360)
-        P = [d * (r + G) + UP * y for r, y in ((100, 348), (99.6, 354), (96.6, 362.6), (88, 366.8), (79.6, 362.6), (77, 348))]
+        P = [d * r + UP * y for r, y in ((100, 348), (99.6, 354), (96.6, 362.6), (88, 366.8), (79.6, 362.6), (77, 348))]
         M.malla([[p - l * 0.6, p + l * 0.6] for p in P], 0xF4F8FF, 0.2, False)
         if i % 4:
-            M.mata(d * (90 + G) + UP * 352, 9.5, PL, 4)
+            M.mata(d * 90 + UP * 352, 9.5, PL, 4)
         else:
-            M.gente(d * (88 + G) + UP * 348, i / n * 360, 13)
-    M.torno(0, 0, M.anillo([(76, 348, 0xF4F7FF), (76, 351, 0xF4F7FF), (72, 351, 0xF4F7FF), (72, 348, 0xF4F7FF)]), CLARO, n, 0.4)
+            M.gente(d * 88 + UP * 348, i / n * 360, 13)
+    M.torno(0, 0, [(76, 348, 0xF4F7FF), (76, 351, 0xF4F7FF), (72, 351, 0xF4F7FF), (72, 348, 0xF4F7FF)], CLARO, n, 0.4)
     for r0, r1, c in ((44, 72, 0x6CA82A), (77, 96, 0xD8C878)):  # the ground of the garden and that of the glass ring
         M.malla([f(r1, 348.6), f(r0, 348.6)], c, 0.2)
-    for i in range(80):
+    for i in range(44):
         d, _ = dirs(i * 137.5)
-        r = G + 49 + 20 * ((i * 0.618) % 1)
+        r = 49 + 20 * ((i * 0.618) % 1)
         M.flores(d * r + UP * 349, 7, ROSA) if i % 4 == 0 else M.mata(d * r + UP * 349, M.az.uniform(8, 12), PL, 3)
-    M.torno(0, 0, M.anillo([(44, 348, 0xE8B844), (44, 352, 0xFAFCFF), (34, 352, 0xFAFCFF), (34, 349, 0xE8B844)]), CLARO, 36, 0.3)
+    M.torno(0, 0, [(44, 348, 0xE8B844), (44, 352, 0xFAFCFF), (38, 352, 0xFAFCFF), (38, 349, 0xE8B844)], CLARO, 24, 0.3)
     disco_agua(M, 350, 38)
     for a, r1 in ((0, 122), (180, 122), (90, 112), (-90, 112)):  # its four spears of light
         lanza(M, a, 367.5, 40, r1, 10)
     for a in (90, -90):  # a round glass house at each side, its leaf over it
         d, l = dirs(a)
-        o = d * (122 + G)
-        borde = [o + (d * math.cos(t) + l * math.sin(t)) * 27 for t in np.linspace(0, TAU, 19)[:-1]]
+        borde = [d * 122 + (d * math.cos(t) + l * math.sin(t)) * 27 for t in np.linspace(0, TAU, 19)[:-1]]
         for k0, k1, h0, h1, c in ((1.0, 1.0, 344, 353, 0xF6D070), (1.06, 0.94, 353, 354, 0xFAFCFF)):
-            M.malla([[o + (p - o) * k0 + UP * h0 for p in borde], [o + (p - o) * k1 + UP * h1 for p in borde]], c, 0.2)
-        M.malla([[p + UP * 352 for p in borde], [o + UP * 352] * 18], 0x9ACB48, 0.2)
-        M.vidrio.malla([[o + (p - o) * k + UP * h for p in borde] for k, h in ((0.95, 354), (0.7, 361), (0.0, 364))], 0xA8DCFA, 0.0)
+            M.malla([[d * 122 + (p - d * 122) * k0 + UP * h0 for p in borde], [d * 122 + (p - d * 122) * k1 + UP * h1 for p in borde]], c, 0.2)
+        M.malla([[p + UP * 352 for p in borde], [d * 122 + UP * 352] * 18], 0x9ACB48, 0.2)
+        M.vidrio.malla([[d * 122 + (p - d * 122) * k + UP * h for p in borde] for k, h in ((0.95, 354), (0.7, 361), (0.0, 364))], 0xA8DCFA, 0.0)
         hoja_llana(M, a, 94, 154, 17, 364, -5)
 
     # the tree of light, over the water, and its golden boughs under the dome, front and back
@@ -1283,7 +1211,7 @@ def maestro():
     # and drawn in light over the front of the crown, and over its back: its trunk from the shield, golden boughs along the rim
     # and white branches up the dome, between the two white wings that open from the tower
     def fuera(x, h):
-        return 107.0 + G if h < 350 else max(math.sqrt(max(0.0, (78 + G) ** 2 * (1 - min(1, (h - 348) / 60) ** 2) - x * x)) + 2, (107.0 + G) * max(0, 1 - (h - 350) / 8))
+        return 107.0 if h < 350 else max(math.sqrt(max(0.0, 78**2 * (1 - min(1, (h - 348) / 60) ** 2) - x * x)) + 2, 107.0 * max(0, 1 - (h - 350) / 8))
     for z in (1, -1):
         def trazo(ps, g0, g1, c0, c1, m=8):
             P = curva([V(x, h, 0) for x, h in ps], m)
@@ -1300,32 +1228,31 @@ def maestro():
             trazo([(s * 2, 336), (s * 8, 352), (s * 20, 362), (s * 30, 380)], 3.0, 0.9, 0xFFE9A0, 0xFFFFFF)
             trazo([(0, 356), (s * 7, 368), (s * 15, 374), (s * 24, 373)], 2.0, 0.8, 0xFFFFFF, 0xDFFBFF, 6)
             trazo([(0, 366), (s * 5, 378), (s * 13, 388)], 1.8, 0.7, 0xFFFFFF, 0xDFFBFF, 6)
-            P = curva([M.lejos(p) for p in ((s * 30, 296, z * 60), (s * 42, 322, z * 92), (s * 74, 343, z * 100), (s * 118, 354, z * 80))], 10)
+            P = curva([V(s * 30, 296, z * 60), V(s * 42, 322, z * 92), V(s * 74, 343, z * 100), V(s * 118, 354, z * 80)], 10)
             ala = np.array([[lin(0xD0DCF4), lin(0xFAFCFF), lin(0xF4F8FF)]] * 11)
             M.malla([[p - UP * e, p + V(0, 0, z * e * 0.5), p + UP * e * 0.8] for p, e in zip(P, np.linspace(15, 2, 11))], ala, 0.4, False)
-            P = curva([M.lejos(p) for p in ((s * 24, 300, z * 60), (s * 31, 328, z * 98), (s * 45, 350, z * 103), (s * 40, 378, z * 68))], 10)
+            P = curva([V(s * 24, 300, z * 60), V(s * 31, 328, z * 98), V(s * 45, 350, z * 103), V(s * 40, 378, z * 68)], 10)
             M.malla([[p - V(s * e, 0, 0), p + V(0, 0, z * e * 0.6), p + V(s * e, 0, 0)] for p, e in zip(P, np.linspace(9, 0.6, 11))], ala, 0.4, False)
 
     # the dome, open at its top, and the white claws round it
     M.cupulon(348, 74, 57, None, (), 2.0, m=6, n=24)
     for a, r, h in ((-64, 84, 404), (64, 84, 404), (-36, 82, 402), (36, 82, 402), (116, 84, 404), (-116, 84, 404), (144, 82, 402), (-144, 82, 402)):
         d, l = dirs(a)
-        r += G
         P = curva([d * (r + 2) + UP * 344, d * (r + 9) + UP * 368, d * (r + 1) + UP * 392, d * (r - 16) + UP * (h + 8)], 10)
         g = [9.5 * (1 - (i / 10) ** 2.2) + 0.3 for i in range(11)]
         M.malla([[p - l * e, p + d * e * 0.8 + UP * e * 0.3, p + l * e, p - d * e * 0.3] for p, e in zip(P, g)], np.array([[lin(0xDCE4F4), lin(0xFAFCFF), lin(0xDCE4F4), lin(0xC4D0E8)]] * 11), 0.3)
     # the panels on its wings: those behind, higher
     for s in (-1, 1):
         for z, x, y in ((1, 112, 362), (-1, 96, 376)):
-            M.placa(M.lejos((s * x, y, z * 58)), V(s * 0.86, -0.46, z * 0.36), V(-s * 0.42, 0, z * 0.9), 66, 44, 3, 3, redondo=0.35, doble=True)
-            M.tubo([M.lejos((s * x, y - 3, z * 58)), M.lejos((s * (x - 8), 344, z * 54))], [2.2], 0xC4CCDC, 5, 1)
+            M.placa(V(s * x, y, z * 58), V(s * 0.86, -0.46, z * 0.36), V(-s * 0.42, 0, z * 0.9), 66, 44, 3, 3, redondo=0.35, doble=True)
+            M.tubo([V(s * x, y - 3, z * 58), V(s * (x - 8), 344, z * 54)], [2.2], 0xC4CCDC, 5, 1)
 
     for a in (0, 180):
-        M.escudo(dirs(a)[0] * (60 + G) + UP * 330, a, 35, 99, signo_maestro(M, 0.43, 0.86, True))
+        M.escudo(dirs(a)[0] * 60 + UP * 330, a, 35, 99, signo_maestro(M, 0.43, 0.86, True))
     f = signo_maestro(M, 0.42)
     for s in (-1, 1):
-        M.bandera(M.lejos((s * 141, 288, 96)), 31, 206, s * 38, f, M.lejos((s * 112, 293, 80)), 0.14)
-        M.bandera(M.lejos((s * 118, 336, 0)), 41, 252, s * 90, f, M.lejos((s * 96, 338, 0)), 0.13)
+        M.bandera((s * 141, 288, 96), 31, 206, s * 38, f, (s * 112, 293, 80), 0.14)
+        M.bandera((s * 118, 336, 0), 41, 252, s * 90, f, (s * 96, 338, 0), 0.13)
     M.emblema(37, 46, 148, 52, signo_maestro(M, 0.42, 0.84, True), 0.95)
     return M.acaba()
 
@@ -1334,18 +1261,17 @@ def residencias():
     """The Polar Residence: homes under glass and terraces for every species, by turns to the front and to the back, a crown of
     leaves round its open garden, shields down the water."""
     M = Polo(26)
-    G = M.ensancha(17)
     PL = [0x7DBE22, 0x5AA01C, 0xA6D22E]
     M.base([(98, 0), (115, 5), (123, 11), (123, 19), (116, 25), (110, 26), (108, 31), (0.01, 31)], 32, 8, (5, 17), (0x66768E, 0x8292A8, 0xA8B4C6), 0.36, 1.0)
-    for i in range(40):
-        d, _ = dirs(i * 9 + 4.5)
+    for i in range(24):
+        d, _ = dirs(i * 15 + 7.5)
         if abs(d[0]) > 0.4:
-            M.mata(d * (98 + G) + UP * 31, M.az.uniform(5, 7.5), PL, 3)
+            M.mata(d * 98 + UP * 31, M.az.uniform(5, 7.5), PL, 3)
             if i % 4 == 0:
-                M.flores(d * (91 + G) + UP * 31, 6, ROSA)
+                M.flores(d * 91 + UP * 31, 6, ROSA)
     for a in (-24, 24, 90, -90, 156, 204):
         d, l = dirs(a)
-        M.cinta([d * (60 + G) + UP * 31.6, d * (88 + G) + UP * 31.6], 9, 0xFFC94E, UP, 1, 0.0)
+        M.cinta([d * 60 + UP * 31.6, d * 88 + UP * 31.6], 9, 0xFFC94E, UP, 1, 0.0)
     torre(M, 31, 332, 20, 24, 30, luces=(100, 186, 236, 262), belugas=((0, 246, 26, 0.5, 0), (0, 92, 20, 0.5, 0), (0, 52, 24, 0.1, 0), (180, 246, 26, 0.5, 0), (180, 92, 20, 0.5, 0)))
     piso = pisos(M, PL)
     V_ = lambda *q: tuple(q)
@@ -1366,88 +1292,86 @@ def residencias():
     piso(-116, 122, 100, 32, 40, None, aire(100), n=5)
     # the garden that crosses in front of the water, and behind
     for z in (0, 180):
-        arco = [dirs(z + k)[0] * (54 + G) for k in np.linspace(-72, 72, 19)]
-        den = [dirs(z + k)[0] * TRONCO for k in np.linspace(72, -72, 19)]
+        arco = [dirs(z + k)[0] * 54 for k in np.linspace(-72, 72, 13)]
+        den = [dirs(z + k)[0] * 26 for k in np.linspace(72, -72, 13)]
         M.malla([[p + UP * 193 for p in arco], [p + UP * 200 for p in arco], [q + UP * 200 for q in reversed(den)], [q + UP * 193 for q in reversed(den)]], np.array([lin(0xE4EAF8), lin(CLARO), lin(CLARO), lin(GRIS)]), 0.5, False)
-        for i in range(29):
-            d, _ = dirs(z + (i - 14) * 5)
-            M.flores(d * (45 + G) + UP * 200, M.az.uniform(8, 10), ROSA if i % 2 else 0xF0B0D8) if i % 3 != 1 else M.mata(d * (45 + G) + UP * 200, 11, PL, 5)
-            M.liana(d * (53 + G) + UP * 198, M.az.uniform(6, 13), 4)
+        for i in range(15):
+            d, _ = dirs(z + (i - 7) * 10)
+            M.flores(d * 45 + UP * 200, M.az.uniform(8, 10), ROSA if i % 2 else 0xF0B0D8) if i % 3 != 1 else M.mata(d * 45 + UP * 200, 11, PL, 5)
+            M.liana(d * 53 + UP * 198, M.az.uniform(6, 13), 4)
 
     # the crown: two thin decks, the open garden in its bowl with its lit room
-    NB = 56
     for y, r, ov, punta in ((326, 92, 0.8, 46), (343, 88, 0.86, 26)):
-        b = [(math.sin(t) * (r + punta * abs(math.sin(t)) ** 5), math.cos(t) * r * ov) for t in np.linspace(0, TAU, NB + 1)[:-1]]
-        M.malla([[M.lejos((x * k, y + h, z * k)) for x, z in b] for k, h in ((0.3, -8), (0.8, -4), (1.0, 0), (0.95, 3.6), (0.0, 4))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
+        b = [(math.sin(t) * (r + punta * abs(math.sin(t)) ** 5), math.cos(t) * r * ov) for t in np.linspace(0, TAU, 37)[:-1]]
+        M.malla([[V(x * k, y + h, z * k) for x, z in b] for k, h in ((0.3, -8), (0.8, -4), (1.0, 0), (0.95, 3.6), (0.0, 4))], np.array([lin(c) for c in (0xF0C878, 0xDCE4F6, 0xFAFCFF, 0xFAFCFF, 0xFAFCFF)]), 0.6)
         for i, (x, z) in enumerate(b):
             if abs(x) > 40:
-                M.liana(M.lejos((x * 0.86, y - 3, z * 0.86)), M.az.uniform(14, 34), 6)
+                M.liana(V(x * 0.86, y - 3, z * 0.86), M.az.uniform(14, 34), 6)
                 if i % 3 == 0:
-                    M.flores(M.lejos((x * 0.84, y + 2, z * 0.84)), 8, ROSA)
+                    M.flores(V(x * 0.84, y + 2, z * 0.84), 8, ROSA)
                 elif i % 3 == 1:
-                    M.mata(M.lejos((x * 0.84, y + 2, z * 0.84)), 8, PL, 4)
-    M.torno(0, 0, M.anillo([(30, 326, 0xF0D090), (44, 336, 0xE8EEFA), (54, 350, 0xFAFCFF), (55, 354, 0xFAFCFF), (51, 354, 0xFAFCFF), (50, 351, 0xD9C08A), (0.01, 351, 0x8AAA3A)]), CLARO, 40, 0.5)
-    M.barra(circulo(53, 40, 1.0, G), 1.0, 354, 7, 0x8A94A6)
-    n = 42
-    f = lambda r, y: [V(math.sin(i / n * TAU) * (r + G), y, math.cos(i / n * TAU) * (r + G)) for i in range(n)]
+                    M.mata(V(x * 0.84, y + 2, z * 0.84), 8, PL, 4)
+    M.torno(0, 0, [(30, 326, 0xF0D090), (44, 336, 0xE8EEFA), (54, 350, 0xFAFCFF), (55, 354, 0xFAFCFF), (51, 354, 0xFAFCFF), (50, 351, 0xD9C08A), (0.01, 351, 0x8AAA3A)], CLARO, 28, 0.5)
+    M.barra(circulo(53, 24), 1.0, 354, 7, 0x8A94A6)
+    n = 24
+    f = lambda r, y: [V(math.sin(i / n * TAU) * r, y, math.cos(i / n * TAU) * r) for i in range(n)]
     M.vidrio.malla([f(47, 352), f(48, 373)], 0xA8DCFA, 0.0)
     M.malla([f(48, 373), f(48.6, 374.4)], 0xF4F8FF, 0.3)
     for i in range(0, n, 3):
         d, l = dirs(i / n * 360)
-        M.cara([d * (47.4 + G) + UP * 352 - l * 0.6, d * (47.4 + G) + UP * 352 + l * 0.6, d * (48.4 + G) + UP * 373 + l * 0.6, d * (48.4 + G) + UP * 373 - l * 0.6], 0xE4EFF8, 0.2)
+        M.cara([d * 47.4 + UP * 352 - l * 0.6, d * 47.4 + UP * 352 + l * 0.6, d * 48.4 + UP * 373 + l * 0.6, d * 48.4 + UP * 373 - l * 0.6], 0xE4EFF8, 0.2)
     # the lit room, round, and over it the pool where a beluga swims, seen from above
     luz = [(0xFFC860, 0xFFE8A8), (0xFFDC8C, 0xFFF2C8), (0xF8BE58, 0xFFE6A0)]
-    M.faja(circulo(29, 40, 1.0, G), 1.0, 351, 370, luz, 0.0, 0xC8A468, 0.5)
-    M.torno(0, 0, M.anillo([(26, 370, 0xE8B844), (36, 371, 0xFAFCFF), (36, 374, 0xFAFCFF), (26, 374, 0xFAFCFF), (26, 372.4, 0xE8B844)]), CLARO, 40, 0.3)
-    disco_agua(M, 373, 32)
+    M.faja(circulo(29, 20), 1.0, 351, 370, luz, 0.0, 0xC8A468, 0.5)
+    M.torno(0, 0, [(29, 370, 0xE8B844), (39, 371, 0xFAFCFF), (39, 374, 0xFAFCFF), (34, 374, 0xFAFCFF), (34, 372.4, 0xE8B844)], CLARO, 24, 0.3)
+    disco_agua(M, 373, 34)
     M.cara([V(math.cos(t) * 19 * (1 - 0.25 * math.sin(t)), 374, math.sin(t) * 6.5 + math.cos(t) * -5) for t in np.linspace(0, TAU, 13)[:-1]], 0xF4FEFF, 0.0)
     M.cara([V(-15, 374, 3), V(-27, 374, -1), V(-24, 374, 7), V(-27, 374, 13)], 0xF4FEFF, 0.0)
     for s in (-1, 1):
         M.cara([V(8, 374, s * 5), V(2, 374, s * 11), V(0, 374, s * 5)], 0xD8F6FC, 0.0)
-        M.gente((-10, 351, s * (39 + G)), 0, 16)
-        M.gente((6, 351, s * (40 + G)), 0, 14)
+        M.gente((-10, 351, s * 34), 0, 16)
+        M.gente((6, 351, s * 35), 0, 14)
     # the garden that covers the upper deck, all round, and four leaves lying over it
-    jardin = lambda k: [M.lejos((x * k, 347.4 + (3 if k < 0.8 else 0), z * k)) for x, z in b]
+    jardin = lambda k: [V(x * k, 347.4 + (3 if k < 0.8 else 0), z * k) for x, z in b]
     M.malla([jardin(0.93), jardin(0.72)], 0x74B02C, 0.3)
-    for i in range(66):
-        x, z = b[(i * 23) % NB]
+    for i in range(40):
+        x, z = b[(i * 23) % 36]
         k = 0.76 + 0.13 * ((i * 0.618) % 1)
-        M.flores(M.lejos((x * k, 348, z * k)), 8, ROSA) if i % 5 in (0, 3) else M.mata(M.lejos((x * k, 348, z * k)), M.az.uniform(8, 11), PL, 3)
+        M.flores(V(x * k, 348, z * k), 8, ROSA) if i % 5 in (0, 3) else M.mata(V(x * k, 348, z * k), M.az.uniform(8, 11), PL, 3)
     for a, r0, r1 in ((0, 52, 116), (180, 52, 116), (90, 52, 146), (-90, 52, 146)):
         hoja_llana(M, a, r0, r1, 17, 357, 3)
-    for i in range(34):
+    for i in range(16):
         d, _ = dirs(i * 137.5)
-        p = d * (G + 39 + 5 * ((i * 0.618) % 1)) + UP * 351
+        p = d * (38 + 6 * ((i * 0.618) % 1)) + UP * 351
         M.flores(p, 7, ROSA) if i % 4 == 0 else M.mata(p, 8.5, PL, 4)
     for x, z in ((38, 8), (36, -18), (-38, -12), (-38, 14)):
-        x, _, z = M.lejos((x, 0, z))
         M.tubo([V(x, 351, z), V(x, 368, z)], [1.8, 1.2], 0x7A5630, 4, 1)
         M.copa((x, 374, z), 10, 8, PL, 12)
 
     # its leaves: four great ones, seen by pairs from every side, and the small blades between them
     for a in (-42, 42, 138, -138):
         d, l = dirs(a)
-        hoja_grande(M, [d * (72 + G) + UP * 346, d * (84 + G) + UP * 362, d * (104 + G) + UP * 384, d * (126 + G) + UP * 412], d * 0.55 + UP * 0.3 + V(0, 0, 0.7 if abs(a) < 90 else -0.7), 20, 0.74, True)
+        hoja_grande(M, [d * 72 + UP * 346, d * 84 + UP * 362, d * 104 + UP * 384, d * 126 + UP * 412], d * 0.55 + UP * 0.3 + V(0, 0, 0.7 if abs(a) < 90 else -0.7), 20, 0.74, True)
         z = 1 if abs(a) < 90 else -1  # its white stalk, from the shield's side up over the two decks
-        P = curva([M.lejos(p) for p in ((math.copysign(18, d[0]), 296, z * 44), (math.copysign(30, d[0]), 324, z * 80), (math.copysign(44, d[0]), 344, z * 76), d * 82 + UP * 362)], 9)
+        P = curva([V(math.copysign(18, d[0]), 296, z * 44), V(math.copysign(30, d[0]), 324, z * 80), V(math.copysign(44, d[0]), 344, z * 76), d * 82 + UP * 362], 9)
         M.malla([[p - l * e, p + (V(0, 0, z) + d) * e * 0.4, p + l * e] for p, e in zip(P, np.linspace(9, 4, 10))], np.array([[lin(0xD0DCF4), lin(0xFAFCFF), lin(0xF0F4FF)]] * 10), 0.4, False)
     for a in (-22, 22, 158, -158, 68, -68, 112, -112):
         d, l = dirs(a)
-        P = curva([d * (55 + G) + UP * 346, d * (68 + G) + UP * 366, d * (66 + G) + UP * 386, d * (52 + G) + UP * (408 if abs(abs(a) - 90) < 30 else 392)], 8)
+        P = curva([d * 55 + UP * 346, d * 68 + UP * 366, d * 66 + UP * 386, d * 52 + UP * (408 if abs(abs(a) - 90) < 30 else 392)], 8)
         g = [6.5 * math.sin(math.pi * (0.25 + 0.75 * i / 8)) + 0.2 for i in range(9)]
         M.malla([[p - l * e, p + d * e * 0.5, p + l * e] for p, e in zip(P, g)], np.array([[lin(0xF0CE70), mezcla(0xE8F6F0, 0x8CCB6A, 1 - i / 8), lin(0xFAFCFF)] for i in range(9)]), 0.3, False)
     for a in (62, -62, 118, -118):
         d, l = dirs(a)
-        M.placa(d * (116 + G) + UP * 366, d + UP * 0.42, l, 66, 44, 4, 3, redondo=0.3)
-        M.tubo([d * (112 + G) + UP * 362, d * (92 + G) + UP * 345], [2.4], 0xC4CCDC, 5, 1)
+        M.placa(d * 116 + UP * 366, d + UP * 0.42, l, 66, 44, 4, 3, redondo=0.3)
+        M.tubo([d * 112 + UP * 362, d * 92 + UP * 345], [2.4], 0xC4CCDC, 5, 1)
 
     for a in (0, 180, 90, -90):
         d, _ = dirs(a)
         if a != -90:
-            M.escudo(d * (G + (78 if a % 180 == 0 else 60)) + UP * (351 if a % 180 == 0 else 320), a, 28, 68, signo_hogar(M, 0.42, 0.9))
-        M.escudo(d * (34 + G) + UP * 173, a, 20, 54, signo_hogar(M, 0.42, 0.9))
+            M.escudo(d * (78 if a % 180 == 0 else 60) + UP * (351 if a % 180 == 0 else 320), a, 28, 68, signo_hogar(M, 0.42, 0.9))
+        M.escudo(d * 34 + UP * 173, a, 20, 54, signo_hogar(M, 0.42, 0.9))
     M.emblema(38, 44, 142, 48, signo_hogar(M, 0.46, 0.8), 0.92)
-    banderas(M, signo_hogar(M, 0.33, 1.15), 132, 95, 321, 34, 243, (76, 44), 38, 0.13)
+    banderas(M, signo_hogar(M, 0.33, 1.15), 132, 95, 321, 34, 243, (100, 60), 38, 0.13)
     return M.acaba()
 
 
@@ -1456,8 +1380,6 @@ def entrenamiento():
     """The Polar Training Centre: glass galleries in steps round the column of water, the ring in the middle with the small
     Commander in its bubble, solar decks, flowers, the rainbow of its energy down the sides, on a platform with thrusters."""
     M = Polo(21)
-    G = M.ensancha(38)
-    L_ = 88 + G * 0.5  # how far to the side its side wings are: they go out from the middle by the corner
     GL = [(0xA8D8FF, 0xE8F4FF), (0x94CCFF, 0xD4ECFF), (0xBCE4FF, 0xF6FCFF)]
     CAL = [(0xB8A98C, 0xFFDC9C), (0x9CC0D8, 0xE2E8E4), (0xC8AC80, 0xFFE2A8), (0x90B8D4, 0xD6E8EE)]
     BL, MARCO = 0xF0F4FF, 0x566A84
@@ -1466,7 +1388,6 @@ def entrenamiento():
     def ala(a, y, reach, w, lado=0.0, r0=84, alto=48, galeria=True, poses=(), chaflan=24, agua=False, cuarto=False):
         """A wing: its floor, its glass gallery and its roof with flowers round it and solar cells on it (or only a deck)."""
         d, l = dirs(a)
-        r0, reach = r0 + G, reach + G
         P = lambda x, s: d * x + l * (s + lado)
         e = chaflan
         b = [P(r0, -w), P(reach - e, -w), P(reach, -w + e), P(reach, w - e), P(reach - e, w), P(r0, w)]
@@ -1474,7 +1395,7 @@ def entrenamiento():
         # its neck to the tower
         g = 17 if lado == 0 else w * 0.4
         h0 = -math.copysign(w * 0.45, lado) if lado else 0
-        o = d * (30 + G) + l * math.copysign(min(abs(lado) * 0.25, 20), lado)
+        o = d * 30 + l * math.copysign(min(abs(lado) * 0.25, 20), lado)
         v = [o - l * 13, P(r0 + 6, h0 - g), P(r0 + 6, h0 + g), o + l * 13]
 
         def une_torre(y0, y1):
@@ -1538,7 +1459,7 @@ def entrenamiento():
     def puntal(a, x0, y0, x1, y1, g=12, lado=0.0):
         """A strut from under a wing to the tower."""
         d, l = dirs(a)
-        p, q = d * (x0 + G) + l * lado + UP * y0, d * (x1 + G) + l * lado * 0.55 + UP * y1
+        p, q = d * x0 + l * lado + UP * y0, d * x1 + l * lado * 0.55 + UP * y1
         t = uni(q - p)
         n = uni(np.cross(l, t))
         f = [[o + l * s * g * 0.42 + n * h * g * 0.5 for s, h in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for o in (p, q)]
@@ -1546,20 +1467,20 @@ def entrenamiento():
 
     # The floating platform, open in front and behind for the water, and its thrusters.
     M.base([(140, 0), (163, 9), (168, 20), (164, 30), (152, 34), (0.01, 34)], 32, 8, (15, 22), (0x6E7A90, 0x8490A8, 0x9AA6BC), 0.13, 1.0, TAU / 16, (0, 31, 15, 16))
-    M.torno(0, 0, M.anillo([(0.01, 1.2, 0x2FC0D0), (120, 1.2, 0x159AB2), (164, 1.2, 0x2BB4C8)]), AGUA, 32, 0.0)
-    M.barra(circulo(150, 36, 1.0, G), 1.0, 34, 9, 0x79818B, lambda p: abs(p[0]) < 43)
+    M.torno(0, 0, [(0.01, 1.2, 0x2FC0D0), (120, 1.2, 0x159AB2), (164, 1.2, 0x2BB4C8)], AGUA, 32, 0.0)
+    M.barra(circulo(150), 1.0, 34, 9, 0x79818B, lambda p: abs(p[0]) < 32)
     for z in (-1, 1):
         for x in (-1, 1):
-            M.cara([V(x * 42, 0, z * (44 + G)), V(x * 42, 0, z * (164 + G)), V(x * 42, 34, z * (150 + G)), V(x * 42, 34, z * (44 + G))], 0x8A919B)
+            M.cara([V(x * 31.5, 0, z * 44), V(x * 31.5, 0, z * 164), V(x * 31.5, 34, z * 150), V(x * 31.5, 34, z * 44)], 0x8A919B)
     for a in (28, 90, 152, 208, 270, 332):
         d, l = dirs(a)
-        p = d * (176 + G) + UP * 18
-        M.tubo([d * (150 + G) + UP * 18, d * (168 + G) + UP * 18], [9, 9], 0x4A515C, 8, 1)
+        p = d * 176 + UP * 18
+        M.tubo([d * 150 + UP * 18, d * 168 + UP * 18], [9, 9], 0x4A515C, 8, 1)
         M.tubo([p - l * 17, p + l * 17], [12.5, 12.5], 0x6A7280, 10, 1)
         for s in (-1, 1):
             M.bola(p + l * s * 17, (9, 9, 9), 0x2A2F38, 0x4A515C, 8, 4)
             M.bola(p + l * s * 24, 4.6, 0xFFB52E, 0xFFE8A0, 6, 3, 0.0)
-        q = d * (137 + G) + UP * 34
+        q = d * 137 + UP * 34
         M.caja(q + l * 22, (13, 6, 8), 0xF0A828, rad(a), 0.0)
         M.flores(q - l * 14, 7, FL[a % 5])
         M.flores(q - l * 27, 6.4, FL[(a + 1) % 5])
@@ -1570,22 +1491,22 @@ def entrenamiento():
     M.burbujas(R, 82, 368, 26)
     for a in (0, 180):
         for b in (-1, 1):
-            for x in (50, 57):
-                d, _ = dirs(a + b * math.degrees(math.asin(x / (39 + G - MURO))))
-                M.cinta([d * (39.4 + G - MURO) + UP * 78, d * (39.4 + G - MURO) + UP * 370], 2.4 if x == 50 else 1.3, 0xD6FFFF, d, 1, 0.0)
-    for a, y, l_, u in ((158, 300, 34, 0.5), (202, 250, 30, -0.3), (-20, 268, 32, 0.4), (22, 300, 28, -0.3), (90, 110, 34, 0.4), (-90, 250, 34, 0.3)):
-        M.beluga(R, a, y, l_, u)
+            for x in (22, 25.5):
+                d, _ = dirs(a + b * math.degrees(math.asin(x / 39)))
+                M.cinta([d * 39.4 + UP * 78, d * 39.4 + UP * 370], 1.5 if x == 22 else 0.8, 0xD6FFFF, d, 1, 0.0)
+    M.beluga(R, 180, 300, 30, 0.5)
+    M.beluga(R, 0, 268, 26, 0.4)
     for s in (-1, 1):
         for z in (-1, 1):
-            M.caja((s * (44 + G), 34, z * 30), (17, 344, 17), 0xB4BAC6)
-            M.caja((s * (46 + G), 34, z * 30), (17, 344, 7), 0x8890A0)
-        M.caja((s * (47 + G), 34, 0), (12, 330, 52), 0x34B0DA, 0, 0.3)
-        M.torno(s * (66 + G), -6, [(12, 34, 0x1C8FB4), (12, 72, 0x4FB6D8), (12, 74, CLARO), (0.01, 75, CLARO)], AGUA, 10, 0.4)
+            M.caja((s * 44, 34, z * 21), (17, 344, 17), 0xB4BAC6)
+            M.caja((s * 46, 34, z * 21), (17, 344, 7), 0x8890A0)
+        M.caja((s * 47, 34, 0), (12, 330, 34), 0x34B0DA, 0, 0.3)
+        M.torno(s * 66, -6, [(12, 34, 0x1C8FB4), (12, 72, 0x4FB6D8), (12, 74, CLARO), (0.01, 75, CLARO)], AGUA, 10, 0.4)
 
     # The doors, front and back, in their golden frame, and the sea that comes in through them.
     for a in (0, 180):
         d, l = dirs(a)
-        P = lambda x, y, z=0.0: d * (46 + G + z) + l * x + UP * y
+        P = lambda x, y, z=0.0: d * (46 + z) + l * x + UP * y
         for x in (-35, 35):
             M.caja(P(x, 0, -12), (9, 77, 34), 0x8B93A2, rad(a))
             M.cara([P(x - 4, 2, 5.6), P(x + 4, 2, 5.6), P(x + 4, 77, 5.6), P(x - 4, 77, 5.6)], 0xFFC040, 0.0)
@@ -1595,33 +1516,32 @@ def entrenamiento():
             M.cara([P(s * 1.2, 1, -1), P(s * 31, 1, -1), P(s * 31, 70, -1), P(s * 1.2, 70, -1)], np.array([lin(0x2FB8D8), lin(0x1E9AC0), lin(0x44B0D0), lin(0x66CCE4)]), 0.0)
         for x in (-24, -13, -4, 6, 17, 25):
             M.cara([P(x - 1, 1.5, -0.6), P(x + 1.4, 1.5, -0.6), P(x + 0.8, 16 + (x * 7) % 9, -0.6)], 0xE6FFFF, 0.0)
-        M.cinta([d * (48 + G) + UP * 2 - l * 26, d * (48 + G) + UP * 2 + l * 26], 3, 0xE6FFFF, UP, 1, 0.0)
+        M.cinta([d * 48 + UP * 2 - l * 26, d * 48 + UP * 2 + l * 26], 3, 0xE6FFFF, UP, 1, 0.0)
 
     # The ring round the middle: warm rooms behind its glass, its glass roof with spokes and lights.
-    N = M.mas(30, 125)
-    M.losa(circulo(125, N, 1.0, G), 138, 152, BL, BL, 0x9AA2B0, 0.9)
-    M.faja(circulo(119, N, 1.0, G), 1.0, 152, 206, GL, 0.0, MARCO, 0.6, vidrio=True)
-    M.faja(circulo(84, N, 1.0, G), 1.0, 152, 206, CAL, 0.0, abre=lambda p: abs(p[0]) < 74)  # its rooms; in front and behind, the column is seen
-    M.torno(0, 0, M.anillo([(125, 206, GRIS), (125, 215, 0xEEF0F4), (117, 216, 0xEEF0F4)]), BL, N)
-    f = lambda r: [(math.sin(i / N * TAU) * (r + G), 216 + (117 - r) * 0.06, math.cos(i / N * TAU) * (r + G)) for i in range(N)]
+    M.losa(circulo(125, 30), 138, 152, BL, BL, 0x9AA2B0, 0.9)
+    M.faja(circulo(119, 30), 1.0, 152, 206, GL, 0.0, MARCO, 0.6, vidrio=True)
+    M.faja(circulo(84, 30), 1.0, 152, 206, CAL, 0.0, abre=lambda p: abs(p[0]) < 40)  # its rooms; in front and behind, the column is seen
+    M.torno(0, 0, [(125, 206, GRIS), (125, 215, 0xEEF0F4), (117, 216, 0xEEF0F4)], BL, 30)
+    f = lambda r: [(math.sin(i / 30 * TAU) * r, 216 + (117 - r) * 0.06, math.cos(i / 30 * TAU) * r) for i in range(30)]
     M.vidrio.malla([f(117), f(90), f(66)], np.array([lin(0x8CCBF4), lin(0xD8F0FF), lin(0xB4DCF4)]), 0.0)
     M.malla([f(66), f(58)], 0xFFBE46, 0.0)
     M.malla([f(58), f(40)], 0xB8BEC8, 0.7)
+    for i in range(15):
+        d, _ = dirs(i * 24)
+        M.cinta([d * 60 + UP * 220.6, d * 118 + UP * 217], 1.4, 0x5E6A7C, UP, 1, 0.6)
+    M.barra(circulo(121, 30), 1.0, 215, 13, 0x9AA3AC)
     for i in range(20):
-        d, _ = dirs(i * 18)
-        M.cinta([d * (60 + G) + UP * 220.6, d * (118 + G) + UP * 217], 1.4, 0x5E6A7C, UP, 1, 0.6)
-    M.barra(circulo(121, N, 1.0, G), 1.0, 215, 13, 0x9AA3AC)
-    for i in range(28):
-        d, l = dirs((i + 0.5) / 28 * 360)
-        p = d * (122.6 + G) + UP * 143
+        d, l = dirs(i * 18 + 9)
+        p = d * 122.6 + UP * 143
         M.cara([p - l * 5 - UP * 2, p + l * 5 - UP * 2, p + l * 5 + UP * 2, p - l * 5 + UP * 2], LUZ, 0.0)
     for a in (-52, -32, -20, 20, 128, 150, 200, 220):
-        M.flores(dirs(a)[0] * (108 + G) + UP * 216, 7, FL[a % 5])
+        M.flores(dirs(a)[0] * 108 + UP * 216, 7, FL[a % 5])
     for a in (-60, -36, -24, 144, -144, 156):
-        M.gente(dirs(a)[0] * (103 + G) + UP * 152, a, 26)
+        M.gente(dirs(a)[0] * 103 + UP * 152, a, 26)
     # The bubble of the small Commander, half out of the ring.
     d, l = dirs(42)
-    c = d * (98 + G) + UP * 184
+    c = d * 98 + UP * 184
     for g in ((l, UP), (d, UP), (d, l)):
         M.tubo([c + (g[0] * math.cos(q) + g[1] * math.sin(q)) * 38 for q in np.linspace(0, TAU, 21)], [0.8], 0xF0FBFF, 3, 20, 0.0)
     M.vidrio.bola(c, 36, 0xA8D0F8, 0xF0F8FF, 14, 7, 0.0)
@@ -1629,16 +1549,16 @@ def entrenamiento():
         M.krill(c + d * 24, 42 - 90, 66, -0.25, d)
 
     # The wings, from the top down: those of the sides in steps, the high ones behind; and those of front and back.
-    ala(-90, 265, 250, 54, -L_, 84, 47, poses=("corre", "corre", "corre"))  # left, high (behind)
-    ala(-90, 131, 250, 52, L_, 84, 44, poses=("pesas", "pie"))  # left, at the ring (in front)
-    ala(90, 322, 244, 54, L_, 84, galeria=False, cuarto=True)  # right, the solar deck
-    ala(90, 210, 243, 53, L_, 84, 47, poses=("pie", "lucha", "pie"))  # right, second
-    ala(90, 64, 223, 52, -88, 62, 45, poses=("lucha", "lucha"))  # right, low (in front): nearer the tower, for whoever walks round it in the war
+    ala(-90, 265, 250, 54, -88, 84, 47, poses=("corre", "corre", "corre"))  # left, high (behind)
+    ala(-90, 131, 250, 52, 88, 84, 44, poses=("pesas", "pie"))  # left, at the ring (in front)
+    ala(90, 322, 244, 54, 88, 84, galeria=False, cuarto=True)  # right, the solar deck
+    ala(90, 210, 243, 53, 88, 84, 47, poses=("pie", "lucha", "pie"))  # right, second
+    ala(90, 60, 243, 52, -88, 82, 45, poses=("lucha", "lucha"))  # right, low (in front)
     ala(0, 288, 208, 58, 0, 104, 44, poses=("corre", "bici", "corre"), agua=True)
     ala(180, 320, 212, 58, 0, 104, galeria=False, cuarto=True)
     ala(180, 222, 204, 56, 0, 104, 44, poses=("pesas", "yoga"), agua=True)
     ala(180, 62, 190, 54, 0, 92, 46, poses=("pie", "pie"), agua=True)
-    for a, lado, y, x in ((-90, -L_, 266, 170), (-90, L_, 132, 180), (90, L_, 324, 170), (90, L_, 212, 180), (90, -88, 65, 110)):
+    for a, lado, y, x in ((-90, -88, 266, 170), (-90, 88, 132, 180), (90, 88, 324, 170), (90, 88, 212, 180), (90, -88, 61, 130)):
         for z in (-26, 26):
             puntal(a, x, y, 46, max(38, y - 86), 13, lado + z)
     for a, y, x in ((0, 289, 170), (180, 321, 170), (180, 223, 160), (180, 63, 140)):
@@ -1646,20 +1566,18 @@ def entrenamiento():
             puntal(a, x, y, 46, max(36, y - 80), 12, z)
     # The great panels that stand up on the roofs, leaning in and to the light.
     for x, z, y, w, h in ((-216, -88, 350, 36, 36), (-168, -84, 356, 62, 48), (-104, -72, 352, 78, 40), (104, -72, 352, 78, 40), (168, -84, 356, 62, 48), (216, -88, 350, 36, 36)):
-        c = V(x + math.copysign(G, x), y + 18, z - (L_ - 88))
+        c = V(x, y + 18, z)
         M.placa(c, V(1, 0, 0), V(math.copysign(0.42, x), -0.62, 0.78), w, h, max(2, round(w / 18)), 2, doble=True)
         for q in (-1, 1):
             M.tubo([c + V(q * w * 0.3, -2, 0), c + V(q * w * 0.3, -26, -4)], [1.6], 0x5E6A7C, 4, 1)
     for x in (-76, 76):
-        x += math.copysign(G, x)
         M.placa(V(x, 400, -20), V(1, 0, 0), V(-x / 200, -0.5, 0.86), 36, 22, 2, 2, doble=True)
         M.caja((x, 366, -22), (6, 30, 6), 0x5E6A7C)
-        M.tubo([V(x, 368, -22), V(x - math.copysign(24, x), 368, -22)], [2.4], 0x5E6A7C, 4, 1)
-    M.placa(V(0, 372, -160 - G), V(1, 0, 0), V(0, 0.5, 0.86), 76, 50, 4, 2)
+    M.placa(V(0, 372, -160), V(1, 0, 0), V(0, 0.5, 0.86), 76, 50, 4, 2)
 
     # The rainbow of light down its sides: the small Commander's energy.
-    def arco_iris(ps, normal, ancho=12, g=V(0, 0, 0)):
-        P = curva([p + g for p in ps], (len(ps) - 1) * 3)
+    def arco_iris(ps, normal, ancho=12):
+        P = curva(ps, (len(ps) - 1) * 3)
         T = np.gradient(P, axis=0)
         L = np.array([uni(np.cross(uni(t), normal)) for t in T])
         for i, c in enumerate(ARCO):
@@ -1668,34 +1586,34 @@ def entrenamiento():
     for z in (-1, 1):
         d = V(0, 0, z)
         for s in (-1, 1):
-            arco_iris([V(s * 45, 366, z * 31), V(s * 45, 336, z * 31), V(s * 60, 320, z * 31)], d, 9, V(s * G, 0, z * 9))
-            arco_iris([V(s * 72, 296, z * 31), V(s * 48, 276, z * 31), V(s * 47, 270, z * 31), V(s * 47, 222, z * 31)], d, 11, V(s * G, 0, z * 9))
-            arco_iris([V(s * 78, 138, z * 46), V(s * 48, 100, z * 34), V(s * 46.5, 92, z * 33), V(s * 46.5, 36, z * 33)], d, 12, V(s * G, 0, z * 9))
+            arco_iris([V(s * 45, 366, z * 31), V(s * 45, 336, z * 31), V(s * 60, 320, z * 31)], d, 9)
+            arco_iris([V(s * 72, 296, z * 31), V(s * 48, 276, z * 31), V(s * 47, 270, z * 31), V(s * 47, 222, z * 31)], d, 11)
+            arco_iris([V(s * 78, 138, z * 46), V(s * 48, 100, z * 34), V(s * 46.5, 92, z * 33), V(s * 46.5, 36, z * 33)], d, 12)
     for s in (-1, 1):
         d = V(s, 0, 0)
-        arco_iris([V(s * 57, 372, 12), V(s * 57, 292, 12), V(s * 57, 276, -2), V(s * 57, 216, -2)], d, 12, d * G)
-        arco_iris([V(s * 57, 138, -2), V(s * 57, 124, 14), V(s * 57, 36, 14)], d, 12, d * G)
+        arco_iris([V(s * 57, 372, 12), V(s * 57, 292, 12), V(s * 57, 276, -2), V(s * 57, 216, -2)], d, 12)
+        arco_iris([V(s * 57, 138, -2), V(s * 57, 124, 14), V(s * 57, 36, 14)], d, 12)
 
     # The crown: its ring, its railing, the open water and the lamp.
-    M.torno(0, 0, M.anillo([(50, 372, GRIS), (54, 376, 0xDCDFE8), (54, 392, 0xF0F2F6), (43, 393, 0xF0F2F6), (43, 388, OSCURO)]), BL, 36)
-    disco_agua(M, 389, 48)
-    for r in (32, 56, 78):
+    M.torno(0, 0, [(50, 372, GRIS), (54, 376, 0xDCDFE8), (54, 392, 0xF0F2F6), (47, 393, 0xF0F2F6), (47, 388, OSCURO)], BL, 24)
+    disco_agua(M, 389, 47)
+    for r in (18, 30, 41):
         M.torno(0, 0, [(r, 389.6, 0x9BF2F6), (r + 0.9, 389.6, 0x9BF2F6)], BRILLO, 24, 0.0)
-    M.barra(circulo(51, 30, 1.0, G), 1.0, 392, 13, 0x5E6A7C)
-    for i in range(14):
-        d, l = dirs((i + 0.5) / 14 * 360)
-        p = d * (54.8 + G) + UP * 383
+    M.barra(circulo(51, 16), 1.0, 392, 13, 0x5E6A7C)
+    for i in range(8):
+        d, l = dirs(i * 45 + 22)
+        p = d * 54.8 + UP * 383
         M.cara([p - l * 4 - UP * 2.4, p + l * 4 - UP * 2.4, p + l * 4 + UP * 2.4, p - l * 4 + UP * 2.4], LUZ, 0.0)
     M.torno(0, 0, [(16, 404, 0xF0A020), (17, 408, 0xFFD25A), (16, 412, 0xFFE08A), (11.5, 412, 0xFFC247), (11.5, 404, 0xD98A18), (16, 404, 0xD98A18)], ORO, 16, 0.0)
     for a in (0, 120, 240):
         d, _ = dirs(a)
-        M.tubo([d * (48 + G) + UP * 393, d * 15 + UP * 405], [2.0], 0x7A828C, 4, 1)
+        M.tubo([d * 48 + UP * 393, d * 15 + UP * 405], [1.1], 0x7A828C, 4, 1)
     # Its sign, floating over the way the sea comes in, and its long banners at the ends of the wings.
     M.emblema(40, 88, 200, 54, signo_fuerza(M, 0.5, 0.72), 0.95)
     for s in (-1, 1):
         for z in (-1, 1):
-            M.tubo([M.lejos((s * 212, 96, z * 147)), M.lejos((s * 212, 338, z * 147))], [2.6], 0x8A94A4, 5, 1)
-    banderas(M, signo_fuerza(M, 0.2, 1.0), 232, 149, 330, 34, 232, (212, 147), 8, 0.09)
+            M.tubo([V(s * 212, 62, z * 147), V(s * 212, 338, z * 147)], [2.6], 0x8A94A4, 5, 1)
+    banderas(M, signo_fuerza(M, 0.2, 1.0), 232, 149, 330, 34, 268, (212, 147), 8, 0.09)
     return M.acaba()
 
 

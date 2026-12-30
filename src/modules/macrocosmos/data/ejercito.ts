@@ -77,7 +77,7 @@ export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
   { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6 },
   { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2 },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m)", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 425, materiaTecnica: 100, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
   { nivel: 6, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
 ];
 
@@ -86,11 +86,10 @@ export const SIN_NIVEL: readonly { readonly id: string; readonly nombre: string;
   { id: "nevaeh", nombre: "Nevaeh, la Magnate", poder: Number.POSITIVE_INFINITY },
 ];
 
-/** The final bosses (level 5, called heroes before 2026-12-26): the first one costs only its population; the 2nd needs the main building at tier 2. Only one of each (Berón 2026-12-27 22:44), and a sanctuary has two. */
+/** The final bosses (called heroes before 2026-12-26, and secondary heroes since 2026-12-30: they arrive at level 1 and grow to 5, data/heroes.ts `HEROE.secundario`; what is asked for here is their arrival, so it is paid once and is that of a beginner with a future): the first one costs only its population; the 2nd needs the main building at tier 2. Only one of each (Berón 2026-12-27 22:44), and a sanctuary has two. */
 export const HEROES = {
   primeroGratis: true,
   gradoPorHeroe: [1, 2] as readonly Grado[],
-  conocimientoPorHeroe: [0, 300] as readonly number[],
   lista: [{ id: "wendigo", nombre: "El Wendigo", santuario: 1, altoM: 3, especie: "wendigo" }],
 } as const;
 
@@ -214,7 +213,7 @@ export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
 /** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */
 export const COMBATE = {
   /** Reach of each inclination (m). */
-  alcanceM: { cuerpo: 2, invocacion: 14 },
+  alcanceM: { cuerpo: 3, invocacion: 14 },
   /**
    * How far a blow goes, by level (Berón 2026-12-27: «los gigantes y dragones deberían tener ataque por área de impacto
    * antes que ataque directo y los wendigo causan daño a todo lo que tengan cerca en un radio… los de nivel4 hacen daño

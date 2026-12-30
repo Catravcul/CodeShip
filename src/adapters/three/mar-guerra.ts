@@ -96,7 +96,7 @@ function pompa(fuga: number, centro: number): THREE.BufferGeometry {
   for (const k of ["normal", "uv"]) g.deleteAttribute(k);
   return g;
 }
-/** The bubbles, by what they are full of: of air, clear; of water, bluer all over. Only buildings have one: the people are sorcerers, and need none (Berón 2026-12-28). */
+/** The bubbles, by what they are full of: of air, clear; of water, bluer all over. The buildings raised in the other's medium have one, and so do the people of every role but the warrior's, under water (Berón 2026-12-30 17:05). */
 export const formaBurbuja = (de: Burbuja, fuga: number): THREE.BufferGeometry => pompa(fuga, de === "agua" ? 0.3 : 0.07);
 export const materialBurbuja = (de: Burbuja): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ color: de === "agua" ? 0x46b4f0 : 0xd6f4ff, vertexColors: true, transparent: true, depthWrite: false });
 

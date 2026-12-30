@@ -18,7 +18,7 @@ import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacio
 import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { nivelHeroe, nuevoHeroe, puedeFormarse, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
-import { aguantePropio, curaCon, fuerzaCon, golpePropio, nivelRol, pasoCon, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
+import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
 
@@ -1145,7 +1145,7 @@ export class Partida {
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
     // Trying to get out of a fog wears one out (last: it may give up here).
     const e = u.andando ? this.extravia(u) : undefined;
-    if (e) this.siente(u, lleno * e.cansaS * dt, false);
+    if (e) this.siente(u, lleno * e.cansaS * dt, false, false);
   }
 
   /** On its way somewhere it takes on only who is on that way: told to leave, it leaves whoever is behind. */
@@ -1313,9 +1313,9 @@ export class Partida {
   }
 
   // ── The roles (data/roles.ts) ──────────────────────────────────────────────────────────────────────────────────────
-  /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. The pilot goes along with its own; the others help others. */
-  private ayuda(u: UnidadGuerra, rol: "medico" | "estratega" | "piloto"): number {
-    const quienes = this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && (o !== u || rol === "piloto") && !(rol === "medico" && o.cansada));
+  /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. They help others, never themselves. */
+  private ayuda(u: UnidadGuerra, rol: "medico" | "estratega"): number {
+    const quienes = this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
     if (!quienes.length) return 0;
     for (const o of quienes) {
       // Healing tires, however many it heals at once.
@@ -1579,11 +1579,11 @@ export class Partida {
     return true;
   }
 
-  /** A spell on someone: at zero energy they give up laughing and go home to rest. */
-  private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
+  /** A spell on someone: at zero energy they give up laughing and go home to rest. `golpe` false: it is no blow (the fog's tiredness), and no strategist helps against it. */
+  private siente(u: UnidadGuerra, fuerza: number, avisa = true, golpe = true): void {
     // The tester's trick (Berón 2026-12-30 14:51: «agrega trampa de invencibilidad»): nothing spends its side's people.
     if (this.bandos[u.bando]!.trampas.invencible) return;
-    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u));
+    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u) * (golpe ? defensaCon(this.ayuda(u, "estratega")) : 1));
     u.energia = r.energia;
     u.calma = 0;
     if (avisa) this.avisa(u.bando, u.x, u.z);
@@ -1693,7 +1693,7 @@ export class Partida {
     const dz = q.z - u.z;
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
-    const v = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * pasoCon(this.ayuda(u, "piloto")) * this.factor(this.bandos[u.bando]!, "paso");
+    const v = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * this.factor(this.bandos[u.bando]!, "paso");
     if (u.profesion === "explorador") u.trabajo = this.tiempo;
     const p = Math.min(d, v * dt);
     const e = this.extravia(u);

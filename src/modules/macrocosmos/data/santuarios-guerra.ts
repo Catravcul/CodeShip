@@ -45,7 +45,10 @@ export interface SantuarioGuerra {
    * the order they take their plots. They stand from the start and losing any one of them ends the match (`colosalesDe`).
    */
   readonly colosales?: readonly string[];
-  /** The masters one sees (level 2, their species), its insignias (3), its guardian (4) and its final boss (5). */
+  /**
+   * The masters (level 2, their species) one sees when a master has no species of its own: in a match each is born of an
+   * animal its side has beaten on the map, whatever its sanctuary (domain/partida.ts `especieDeMaestro`).
+   */
   readonly maestros: readonly string[];
   /** Its six insignias (level 3), those of its law, in the order `jefe` tells them apart (insignias/data/insignias.ts). */
   readonly insignias: readonly InsigniaDef[];

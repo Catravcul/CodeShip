@@ -3,6 +3,7 @@ import { edificio, type Nivel } from "../data/ejercito";
 import { SABER_TOTAL, investigacion } from "../data/investigaciones";
 import { COMANDANTE, MAPA } from "../data/mapa";
 import { ANILLOS, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
 import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
@@ -308,6 +309,44 @@ describe("una partida de la guerra amistosa", () => {
     const maestro = suya(p).find((u) => u.nivel === 2 && u.profesion === "medico")!;
     const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "convivencia")!;
     expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("convivencia") + 6);
+  });
+  it("un maestro nace de una de las especies que su bando ha vencido en el mapa, al azar entre ellas, sea del bioma que sea y no de las de su santuario (Berón 2026-12-30 11:24)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rica(p);
+    b.grado = 3;
+    b.investigadas.push("cuidado-animales", "yoga");
+    // The Sabana's people, on a map of several biomes: animals of the ice, of the gorge and of the caves beaten. A chimera is no species to be born of.
+    const vencidas = ["oso-polar", "ibice", "proteo"];
+    b.vencidos.push(quimeraDe("sabana")!.id, ...vencidas);
+    for (const e of ["convivencia", "residencias", "residencias"]) expect(p.construir(b, e), e).toEqual({ ok: true });
+    p.avanza(60);
+    for (let i = 0; i < 8; i++) {
+      expect(p.reclutar(b, 2, i % 2 ? "medico" : "adepto"), `${i}`).toEqual({ ok: true });
+      p.avanza(PARTIDA.reclutaS[2]! + 1);
+    }
+    const maestros = suya(p).filter((u) => u.nivel === 2);
+    expect(maestros).toHaveLength(8);
+    for (const m of maestros) expect(vencidas).toContain(m.especie);
+    // Random among them: more than one species among eight masters, and none of them of the Sabana.
+    expect(new Set(maestros.map((m) => m.especie)).size).toBeGreaterThan(1);
+    for (const m of maestros) expect(santuarioGuerra("sabana")!.maestros).not.toContain(m.especie);
+    // It is theirs for life: what it was born of does not change with what the side beats later.
+    const antes = maestros.map((m) => m.especie);
+    b.vencidos.push("leon", "cebra");
+    p.avanza(5);
+    expect(maestros.map((m) => m.especie)).toEqual(antes);
+    // Only a master is born of an animal.
+    for (const u of suya(p)) if (u.nivel !== 2) expect(u.especie).toBeUndefined();
+  });
+  it("el rival también: sus maestros nacen de las especies que él ha vencido en el mapa", () => {
+    const p = dos([false, true]);
+    const r = new Rival(p, p.bandos[1]!);
+    const b = p.bandos[1]!;
+    while (p.tiempo < 900 && p.ganador === undefined && !suya(p, 1).some((u) => u.nivel === 2)) (p.avanza(0.5), r.piensa());
+    const maestros = suya(p, 1).filter((u) => u.nivel === 2);
+    expect(maestros.length).toBeGreaterThan(0);
+    for (const m of maestros) expect(b.vencidos).toContain(m.especie);
   });
   it("en cada edificio se encolan investigaciones, hasta el tope de su cola; si un agujero negro se lo lleva, se pierden (Berón 2026-12-27)", () => {
     const p = dos();

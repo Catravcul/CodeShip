@@ -6,6 +6,7 @@ import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesD
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { quimera } from "../data/quimeras";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
@@ -14,7 +15,7 @@ import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacio
 import { abriga, callada, embruja, furiaDe, hechizosDe, hechizosDeHeroe, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, type Heroe, type MotivoFormacion } from "./heroe";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
-import { Terreno, solaresPunto, type Punto } from "./terreno";
+import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
 
 /**
  * UNA GUERRA AMISTOSA, PASO A PASO (docs/design/macrocosmos.md §7): the pure simulation of a match of 2 to 8 sides on the
@@ -35,6 +36,11 @@ export interface UnidadGuerra extends Cambiante, Hechizado {
   readonly jefe?: number;
   /** The side's hero (data/heroes.ts): the only one whose level grows. */
   readonly heroe?: Heroe;
+  /**
+   * A master's species: the animal it was born of, one of those its side had beaten on the map when it joined
+   * (`especieDeMaestro`). None: a master with nothing beaten behind it, drawn as one of its sanctuary's.
+   */
+  readonly especie?: string;
   x: number;
   z: number;
   yaw: number;
@@ -1531,7 +1537,8 @@ export class Partida {
 
   private nace(b: BandoGuerra, n: Nivel, profesion: Profesion, i: number, jefe?: number, heroe?: Heroe): UnidadGuerra {
     const en = this.puerta(b, heroe ? "principal" : this.casa(b, n, profesion, jefe), i);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion, jefe), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    const especie = n === 2 && !heroe ? especieDeMaestro(b.vencidos, this.siguiente) : undefined;
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, nivel: n, profesion, ...(especie ? { especie } : {}), ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: hechizosDe(b.santuario, n, profesion, jefe), listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     u.energia = this.lleno(u);
     this.unidades.push(u);
     this.porId.set(u.id, { u });
@@ -1542,6 +1549,17 @@ export class Partida {
   gente(b: BandoGuerra): ReturnType<typeof poblacion> {
     return poblacion(this.comoBando(b));
   }
+}
+
+/**
+ * The species a master is born of (Berón 2026-12-30 11:24: «los maestros nacen de los animales vencidos/domesticados,
+ * por lo cual son locales y no dependen del santuario, de momento los maestros nacen random con las especies
+ * conquistadas»): one of the animals its side has beaten on the map, whatever their biome, by a chance that repeats
+ * (`suerte`, the master's id). A chimera is a mix, no species to be born of (ours). None beaten, none.
+ */
+export function especieDeMaestro(vencidos: readonly string[], suerte: number): string | undefined {
+  const animales = vencidos.filter((e) => !quimera(e));
+  return animales[Math.floor(azar(suerte, animales.length) * animales.length)];
 }
 
 /** Every building a side may raise, in the catalogue's order, and every level it may recruit. */

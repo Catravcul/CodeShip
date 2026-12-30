@@ -1,4 +1,5 @@
-import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
+import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
+import { QUIMERA, quimera } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
@@ -20,6 +21,8 @@ import "./guerra.css";
  * was asked for: what may be built, a building's own, or those chosen. Every thing one cannot do says why.
  */
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** A species by its name (the morphology library's). */
+const nombreEspecie = (id: string): string => (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
 
 export const RECURSO: Readonly<Record<Recurso, { readonly icono: string; readonly nombre: string }>> = {
   energia: { icono: "⚡", nombre: "Energía" },
@@ -319,7 +322,10 @@ export class GuerraHud {
       if (!c || !v.investigacion || !v.animales) return "";
       const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
       const saber = saberNivel(n);
-      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del santuario: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}</small>`;
+      // What it will be born of: one of the animals beaten on the map, by chance (domain/partida.ts `especieDeMaestro`).
+      const animales = b.vencidos.filter((e) => !quimera(e)).map((e) => nombreEspecie(e).toLowerCase());
+      const nace = animales.length ? `<span class="gu-nace">Nace de uno de los animales que has vencido, al azar: ${esc(animales.join(", "))}</span>` : "";
+      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del mapa: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}${nace}</small>`;
     };
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number) => {
       const v = nivel(n);
@@ -408,7 +414,7 @@ export class GuerraHud {
     const sg = santuarioGuerra(this.m.mio.santuario)!;
     // Those of more power, by their name.
     const nombre = !uno ? "" : uno.heroe ? this.m.heroe?.nombre : uno.nivel === 5 ? sg.jefes?.[uno.jefe ?? 0]?.nombre : uno.nivel === 4 ? guardianesDe(sg)[uno.jefe ?? 0]!.nombre : uno.nivel === 3 ? sg.insignias[uno.jefe ?? 0]!.nombre : undefined;
-    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? nombreMaestro(uno.profesion) : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
+    const quien = uno ? `${esc(nombre ?? (uno.nivel === 2 ? `${nombreMaestro(uno.profesion)}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : PROFESIONES.find((o) => o.id === uno.profesion)!.nombre))}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> ${uno?.heroe ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
   }

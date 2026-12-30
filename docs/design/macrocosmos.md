@@ -205,8 +205,22 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
 - **Tres requisitos** (`NIVELES[2]`, `puedeReclutar`), cada uno con su marca en la carta del maestro:
   **ciencia** (la investigación «Cuidado de animales» y 250 de conocimiento), **combate** (una investigación del Centro
   de entrenamiento: «Fuerza» para los oficios del cuerpo, como el guerrero; «Yoga» para los de invocación, como el
-  hechicero; `combateDe`) y **animales** (3 especies del santuario vencidas en duelo, §7.2). *Qué investigación de
-  combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple hacia el minuto 5 a 8.
+  hechicero; `combateDe`) y **animales** (3 especies **del mapa** vencidas en duelo, sean del bioma que sean, §7.2).
+  *Qué investigación de combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple
+  hacia el minuto 5 a 8.
+- **De qué animal nace cada maestro** (Berón 2026-12-30 11:24: «los maestros nacen de los animales
+  vencidos/domesticados, por lo cual son locales y no dependen del santuario, de momento los maestros nacen random con
+  las especies conquistadas, de modo que se puede tener mucha variedad de maestros en un mapa que tenga varios biomas»):
+  al unirse, cada maestro toma **al azar una de las especies que su bando ha vencido en ese mapa** (`especieDeMaestro`,
+  `UnidadGuerra.especie`) y la conserva; no depende del santuario del bando. Vale igual para el rival, que caza en su
+  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació («Maestro guerrero (oso polar)»).
+  *Nuestro:* una quimera vencida cuenta para el requisito pero no es especie de la que nacer; el azar se repite (sale
+  del número de la unidad), así que la misma partida da los mismos maestros.
+- **Cómo se ve cada uno**: figura humana con la cabeza y la cola de su animal (`vestirAnimal`) y los colores de su
+  especie (`data/maestros-guerra.ts`: **todas** las especies de todos los hábitats tienen los suyos; lo vigila
+  `santuarios-guerra.test.ts`). El cuerpo mide lo mismo en todos: los cuernos del markhor o las astas del reno se alzan
+  por encima en vez de encogerlo, y la capa y el bastón van por los brazos, no por las antenas (`cuerpoMaestro`). Los
+  maestros de `SantuarioGuerra.maestros` quedan para quien no tenga especie (uno puesto a mano en una prueba).
 - **Nombres**: «Maestro guerrero», «Maestro hechicero» (el adepto, `nombreMaestro`); los demás oficios, «Maestro …».
 - **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 3,7; un maestro, 6,8 (casi el doble);
   una insignia, 10,5 de largo; un Wendigo, 11,5 de alto; el dragón, 26 de envergadura. El aro del suelo crece igual.

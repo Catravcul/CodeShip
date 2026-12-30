@@ -59,7 +59,7 @@ export interface NivelGuerrero {
    * those of invocation (`PROFESIONES`.cuerpo, from a half up or below it).
    */
   readonly combate?: { readonly cuerpo: string; readonly invocacion: string };
-  /** How many of the sanctuary's species their side must have faced (`vencidos`). */
+  /** How many species of the map's animals, of whatever biome, their side must have faced (`vencidos`). */
   readonly animales?: number;
   /** The main building's tier and the conocimiento gathered that they need. */
   readonly grado: Grado;

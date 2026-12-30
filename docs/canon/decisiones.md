@@ -243,6 +243,21 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
 
+## 2026-12-30 11:24 — en las guerras, los maestros nacen de los animales vencidos en el mapa
+
+> «recuerda que los maestros nacen de los animales vencidos/domesticados, por lo cual son locales y no dependen del
+> santuario, de momento los maestros nacen random con las especies conquistadas, de modo que se puede tener mucha
+> variedad de maestros en un mapa que tenga varios biomas no?»
+
+- En las guerras, **cada maestro nace de una de las especies que su bando ha vencido en ese mapa**, al azar entre ellas,
+  **sean del bioma que sean**; no depende del santuario del bando. Vale igual para el rival. El requisito de animales
+  cuenta las especies del mapa.
+- «De momento»: Berón deja abierto cambiar el azar más adelante (por ejemplo, elegir el animal).
+- *Lecturas nuestras:* una quimera vencida cuenta para el requisito pero de ella no nace un maestro; las 17 especies de
+  los mapas que no tenían figura de maestro la tienen ahora, con los colores de su animal. En el mundo abierto sigue
+  valiendo «un maestro por especie de la fauna del santuario». Aplicado en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
+
 ## 2026-12-30 — el poder de los guardianes se ve
 
 > «Para los guardianes sus tamaños no hace falta que concuerden pero sí su resultado final debe demostrar su poder […] sus

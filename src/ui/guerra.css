@@ -69,6 +69,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-carta i { font-style: normal; font-size: 12px; color: #ffb347; }
 .gu-pide { display: flex; flex-direction: column; gap: 1px; }
 .gu-pide .si { color: #9fdc8a; }
+.gu-pide .gu-nace { margin-top: 2px; opacity: .85; }
 .gu-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .gu-precio { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }

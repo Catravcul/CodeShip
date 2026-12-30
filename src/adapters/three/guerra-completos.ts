@@ -15,7 +15,7 @@ import { DragonHieloVista } from "./dragon-hielo";
 import { EN_GUERRA, poderDeHuesos } from "./poderes-guardianes";
 import { DragonSabana } from "./dragon-sabana";
 import { bakeFigure } from "./figura-lejana";
-import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
+import { TALLA_UNIDAD, anchoInsignia, anchoMaestro, aviosMaestro, cuerpoMaestro, especieMaestro, figuraMaestro, type OficioMaestro } from "./guerra-modelos";
 import { CubeFigure } from "./interior/figure";
 import { inclina } from "./mar-guerra";
 import { FiguraMorfologica } from "./morfologia";
@@ -37,6 +37,8 @@ export interface Quien {
   readonly nivel: number;
   readonly profesion: Profesion;
   readonly jefe?: number;
+  /** A master's animal: the one it was born of, if any (domain/partida.ts `UnidadGuerra.especie`). */
+  readonly especie?: string;
   readonly santuario: string;
   /** A final boss not freed yet: the man or the woman they are in peace. */
   readonly humano?: boolean;
@@ -222,10 +224,10 @@ export class Completos {
     const s = santuarioGuerra(u.santuario);
     if (!s) return false;
     if (u.nivel === 2) {
-      const id = s.maestros[u.id % s.maestros.length]!;
+      const id = especieMaestro(u, u.santuario);
       const oficio = u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined;
       const esfera = hechizo(`esfera-${s.esfera}`)!.color;
-      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}${d.agua ? AGUA : ""}`, async () => partesDeMaestro(id, oficio, esfera, d.agua), CAP.maestro, d, fase, TALLA_UNIDAD.maestro);
+      return this.enGrupo(`2|${id}|${oficio}|${oficio === "adepto" ? esfera : ""}${d.agua ? AGUA : ""}`, async () => partesDeMaestro(id, oficio, esfera, d.agua), CAP.maestro, d, fase, TALLA_UNIDAD.maestro, cuerpoMaestro(oficio).alto);
     }
     if (u.nivel === 3) {
       const especie = s.insignias[u.jefe ?? 0]!.especie;
@@ -306,18 +308,19 @@ export class Completos {
     if (!this.grupos.has(k)) this.pide(k, async () => new Multitud(await partes(), CAP.gente, this.viste, k.startsWith("ropa|") ? esPiel : undefined));
   }
 
-  private pidePersona(k: string, partes: () => Promise<Cargado>, cap: number): void {
+  private pidePersona(k: string, partes: () => Promise<Cargado>, cap: number, mide?: number): void {
     if (this.grupos.has(k)) return;
     this.pide(k, async () => {
       const ps = await partes();
-      this.altos.set(k, altoDe(ps));
+      this.altos.set(k, mide ?? altoDe(ps));
       return new Multitud(ps, cap, this.viste);
     });
   }
 
   /** A model on the game's joints, `alto` metres tall. */
-  private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number): boolean {
-    this.pidePersona(k, partes, cap);
+  /** `mide`: how tall the figure counts as, when that is not its parts' top (a master's body, whatever horns its animal's head has). */
+  private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number, mide?: number): boolean {
+    this.pidePersona(k, partes, cap, mide);
     // Until their wetsuit comes (or if it fails), they swim in their own clothes.
     if (k.endsWith(AGUA) && !this.cabe(k)) k = k.slice(0, -AGUA.length);
     return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
@@ -459,9 +462,10 @@ export class Completos {
 function partesDeMaestro(id: string, oficio: OficioMaestro | undefined, esfera: number, agua = false): Cargado {
   const cuerpo = partesDeFigura(figuraMaestro(id, anchoMaestro(oficio), agua));
   if (!oficio) return cuerpo;
-  const a = cuerpo.reduce((x, p) => (p.geometry.computeBoundingBox(), Math.max(x, p.geometry.boundingBox!.max.x)), 0);
+  // By their body, not by their animal's head (guerra-modelos.ts `cuerpoMaestro`).
+  const { alto, brazo } = cuerpoMaestro(oficio);
   const material = new THREE.MeshStandardMaterial({ vertexColors: true });
-  return [...cuerpo, ...aviosMaestro(id, oficio, esfera, a, altoDe(cuerpo)).map((g) => rigida(AVIO, g, material, "Chest"))];
+  return [...cuerpo, ...aviosMaestro(id, oficio, esfera, brazo, alto).map((g) => rigida(AVIO, g, material, "Chest"))];
 }
 const AVIO = "avio";
 /** What the groups of those under water add to their name. */

@@ -23,5 +23,36 @@ const MAESTROS_OASIS: readonly MaestroGuerra[] = [
   { id: "murcielago-cueva", humana: { altura: 1.8, piel: 0x8a6248, ropa: 0x7a4fa0, pantalon: 0x33283f } },
   { id: "escarabajo-cueva", humana: { altura: 1.88, piel: 0xb0713c, ropa: 0xe0a83c, pantalon: 0x5a3a2a } },
 ];
-export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_FONDO, ...MAESTROS_OASIS];
-export const maestroGuerra = (id: string): MaestroGuerra => MAESTROS_GUERRA.find((m) => m.id === id)!;
+/**
+ * THE REST OF THE ANIMALS OF THE MAPS: in a war a master is born of any animal its side has beaten on the map (Berón
+ * 2026-12-30 11:24: «los maestros nacen de los animales vencidos/domesticados, por lo cual son locales y no dependen del
+ * santuario»), so every species of every habitat has its look. Their skin, the colour of their fur, their feathers or
+ * their shell in the morphology library; their clothes, of another colour their animal has (ours).
+ * santuarios-guerra.test.ts asks for one for each species a habitat holds.
+ */
+const MAESTROS_DEL_MAPA: readonly MaestroGuerra[] = [
+  // The gorge under the clouds.
+  { id: "ansar", humana: { altura: 1.78, piel: 0xb8b6b0, ropa: 0xf0eee6, pantalon: 0x5a5854 } },
+  { id: "paloma", humana: { altura: 1.72, piel: 0x8c8478, ropa: 0xf2f2ee, pantalon: 0x1e1e20 } },
+  { id: "marmota", humana: { altura: 1.7, piel: 0xc98a3a, ropa: 0x8a6038, pantalon: 0x5a3e24 } },
+  { id: "markhor", humana: { altura: 1.96, piel: 0x8a7a64, ropa: 0xe6dcc8, pantalon: 0x4a3c30 } },
+  { id: "buitre", humana: { altura: 1.92, piel: 0xc9b28c, ropa: 0x6a4a34, pantalon: 0x3a2a20 } },
+  { id: "bharal", humana: { altura: 1.88, piel: 0x8d8e94, ropa: 0xe4e2dc, pantalon: 0x33343a } },
+  { id: "perdiz", humana: { altura: 1.74, piel: 0x8f8a80, ropa: 0xa86a3a, pantalon: 0x4a4038 } },
+  // The trench's floor.
+  { id: "elpidia", humana: { altura: 1.72, piel: 0xf4c8cc, ropa: 0x9a6a74, pantalon: 0x3a2a3a } },
+  { id: "hirondellea-dubia", humana: { altura: 1.76, piel: 0xf2ece2, ropa: 0x2f6f8a, pantalon: 0x1e2e3e } },
+  { id: "ofiura-hadal", humana: { altura: 1.82, piel: 0xd8c8b8, ropa: 0x8a6a5a, pantalon: 0x33291f } },
+  { id: "enypniastes", humana: { altura: 1.8, piel: 0xd8586a, ropa: 0x60e0ff, pantalon: 0x4a1a2a } },
+  { id: "bathycallisoma-schellenbergi", humana: { altura: 1.86, piel: 0xf0dcd4, ropa: 0xc89070, pantalon: 0x3a2e2a } },
+  { id: "macellicephala", humana: { altura: 1.78, piel: 0xe0b090, ropa: 0x7a4a3a, pantalon: 0x2e2420 } },
+  // The underground oasis.
+  { id: "pez-popovo", humana: { altura: 1.74, piel: 0xe4d8d0, ropa: 0x6a8a9a, pantalon: 0x2a2e36 } },
+  { id: "gamba-cueva", humana: { altura: 1.76, piel: 0xf6e6e0, ropa: 0xd88a7a, pantalon: 0x4a3a3e } },
+  { id: "isopodo-cueva", humana: { altura: 1.8, piel: 0xf0e8da, ropa: 0x8a8478, pantalon: 0x3a362e } },
+  { id: "anfipodo-cueva", humana: { altura: 1.72, piel: 0xf4eee4, ropa: 0x5a8a7a, pantalon: 0x2e3a36 } },
+];
+export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_FONDO, ...MAESTROS_OASIS, ...MAESTROS_DEL_MAPA];
+/** A species with no look of its own yet (a habitat's new animal before its entry is written): plain, so it still shows. */
+const SIN_FIGURA: MaestroGuerra["humana"] = { altura: 1.8, piel: 0xb89a7a, ropa: 0x8a8f96, pantalon: 0x3a3a3e };
+export const maestroGuerra = (id: string): MaestroGuerra => MAESTROS_GUERRA.find((m) => m.id === id) ?? { id, humana: SIN_FIGURA };

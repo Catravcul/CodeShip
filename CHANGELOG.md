@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Terreno Polar: los seis edificios, con el tronco de 34 m** (Berón, «agrandar también el exterior»): cada uno tiene ahora un cilindro de agua libre de 34 m de diámetro y sus terrazas, alas y cubiertas se han alejado lo mismo, sin perder tamaño ni altura (96–122 m de ancho). Los pisos que rodean el tronco son anillos y desde ellos se entra al agua ([terreno-polar.md](docs/design/terreno-polar.md)).
 - **Guerras: los edificios del Polo, con el tronco de 34 m** (Berón): los seis tienen ahora un cilindro de agua libre de 34 m de diámetro y todo lo demás se ha alejado lo mismo, sin perder tamaño ni altura ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)).
 - **Yoga del Terreno Polar, siete ejercicios más en los mandos del cuerpo** (lo nuevo de earth/ice): Surya Namaskara B, Padangusthasana, Padahastasana, los dos Trikonasana y los dos Parsvakonasana, con sus fases en español como las escriben sus fichas. El botón **Ejercicio** abre la lista; cambiar de ejercicio no mueve el cuerpo. Ninguno trae objetivos de instructor, así que nada se evalúa ([sic-yoga.md](docs/design/sic-yoga.md)).
 - **Las frases valen para tu personaje**: con uno propio, las cartas, los avisos y las misiones que hablaban en femenino se dicen de forma neutra («Hola, Bruno» y no «Querida Bruno»); con Doménica siguen igual ([creador-personajes.md](docs/design/creador-personajes.md)).

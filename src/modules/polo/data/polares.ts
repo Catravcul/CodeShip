@@ -68,6 +68,10 @@ const DENTRO_M = 2.6;
 const FUERA_M = 5;
 /** She needs this much clear over a station's pad, m (two slabs of one deck are 1 to 2 m apart: only the upper one is stood on). */
 const CABEZA_M = 2.5;
+/** A station's pad and its lane keep this far from the trunk's wall, m. */
+const TRONCO_LIBRE_M = 3;
+/** The trunk's round water, in strips this wide, m. */
+const TIRA_TRONCO_M = 1;
 /** Two stations of a building are never this near (the same pad would open the other's window: alfombras.ts `stationAt`), m. */
 const APARTE_M = { alto: 1.3, planta: 9 } as const;
 /** The carpets' sky way here: over the highest of the six, m (every station's lane is clear up to it). */
@@ -80,7 +84,11 @@ const area = (b: readonly (readonly [number, number])[]): number => Math.abs(b.r
  * (its corners there and where it crosses them), so two outlines that touch leave no gap between their boxes (the steps
  * of a stair); what is not convex is taken by its crossings at the strip's middle.
  */
-export function tiras(b: readonly { readonly x: number; readonly z: number }[], ancho = TIRA_M): { readonly x0: number; readonly x1: number; readonly z0: number; readonly z1: number }[] {
+export function tiras(
+  b: readonly { readonly x: number; readonly z: number }[],
+  ancho = TIRA_M,
+  hueco?: { readonly x: number; readonly z: number; readonly r: number },
+): { readonly x0: number; readonly x1: number; readonly z0: number; readonly z1: number }[] {
   const x0 = Math.min(...b.map((p) => p.x));
   const x1 = Math.max(...b.map((p) => p.x));
   const n = Math.max(1, Math.ceil((x1 - x0) / ancho));
@@ -95,15 +103,23 @@ export function tiras(b: readonly { readonly x: number; readonly z: number }[], 
     return zs.sort((a, c) => a - c);
   };
   const convexo = new Set(b.map((p, i) => Math.sign(((b[(i + 1) % b.length]!.x - p.x) * (b[(i + 2) % b.length]!.z - b[(i + 1) % b.length]!.z) - (b[(i + 1) % b.length]!.z - p.z) * (b[(i + 2) % b.length]!.x - b[(i + 1) % b.length]!.x)) | 0)).filter((v) => v !== 0)).size < 2;
-  const out = [];
+  const out: { x0: number; x1: number; z0: number; z1: number }[] = [];
+  // A box, less what of it is over the hole (D-TP7: a floor round a trunk is a ring; the water goes on through it): the
+  // hole's widest chord between the strip's two sides, so no box reaches into its circle.
+  const pon = (xa: number, xb: number, za: number, zb: number): void => {
+    const dx = hueco ? Math.max(xa - hueco.x, 0, hueco.x - xb) : Infinity;
+    if (!hueco || dx >= hueco.r) return void out.push({ x0: xa, x1: xb, z0: za, z1: zb });
+    const medio = Math.sqrt(hueco.r * hueco.r - dx * dx);
+    for (const [u, v] of [[za, Math.min(zb, hueco.z - medio)], [Math.max(za, hueco.z + medio), zb]] as const) if (v - u > 0.05) out.push({ x0: xa, x1: xb, z0: u, z1: v });
+  };
   for (let i = 0; i < n; i++) {
     const [xa, xb] = [x0 + i * w, x0 + (i + 1) * w];
     if (convexo) {
       const zs = [...cruces(xa + 1e-6), ...cruces(xb - 1e-6), ...b.filter((p) => p.x >= xa && p.x <= xb).map((p) => p.z)];
-      if (zs.length > 1 && Math.max(...zs) - Math.min(...zs) > 0.05) out.push({ x0: xa, x1: xb, z0: Math.min(...zs), z1: Math.max(...zs) });
+      if (zs.length > 1 && Math.max(...zs) - Math.min(...zs) > 0.05) pon(xa, xb, Math.min(...zs), Math.max(...zs));
     } else {
       const zs = cruces((xa + xb) / 2);
-      for (let j = 0; j + 1 < zs.length; j += 2) if (zs[j + 1]! - zs[j]! > 0.05) out.push({ x0: xa, x1: xb, z0: zs[j]!, z1: zs[j + 1]! });
+      for (let j = 0; j + 1 < zs.length; j += 2) if (zs[j + 1]! - zs[j]! > 0.05) pon(xa, xb, zs[j]!, zs[j + 1]!);
     }
   }
   return out;
@@ -161,19 +177,30 @@ export function edificiosPolares(): EdificiosPolares {
     const conEstacion: { p: PisoMedido; b: readonly { x: number; z: number }[]; area: string; label: string }[] = [];
     m.pisos.forEach((p, i) => {
       const b = bordes[i]!;
-      const grande = !p.paso && (p.nombre !== "" || area(p.borde) >= ESTACION_M2);
+      const grande = !p.paso && (p.nombre !== "" || area(p.borde) - Math.PI * (p.hueco ?? 0) ** 2 >= ESTACION_M2);
       let label = p.nombre || `Terraza a ${Math.round(p.y)} m`;
       const veces = (nombres.get(label) ?? 0) + 1;
       nombres.set(label, veces);
       if (veces > 1) label = `${label} (${veces})`;
       const id = grande ? `${s.id}:${slug(label)}` : `${s.id}:paso`;
-      tiras(b, p.paso ? TIRA_PASO_M : TIRA_M).forEach((t, j) => mios.push({ id: `${s.id}:${i}:${j}`, ...t, y: p.y, area: id }));
+      // Round its trunk a deck is a ring (its hole, with the wall); a terrace that only meets the trunk stops at its water:
+      // its outline starts inside the wall, and a strip of boxes would cut the corner into the sea she swims up.
+      const agua = p.hueco ?? (p.y > m.tronco.y0 - 0.5 && p.y < m.tronco.y1 + 0.5 ? m.tronco.r : 0);
+      tiras(b, p.paso ? TIRA_PASO_M : TIRA_M, agua ? { x: s.x, z: s.z, r: agua } : undefined).forEach((t, j) => mios.push({ id: `${s.id}:${i}:${j}`, ...t, y: p.y, area: id }));
       if (grande) conEstacion.push({ p, b, area: id, label });
     });
     floors.push(...mios);
     // Its trunk of sea, open from under its hull to its crown: she swims up it, as up the tree-buildings'.
-    const r = m.tronco.r * 0.72;
-    waters.push({ id: `${s.id}-tronco`, x0: s.x - r, x1: s.x + r, z0: s.z - r, z1: s.z + r, yBottom: -12, yTop: m.tronco.y1, area: `${s.id}:tronco`, open: true });
+    // (Boxes over its round water, in strips, out to its wall's outer face, where its ring decks begin: a deck and the
+    // water meet with nothing between them to fall through. At 34 m across, the one square its circle holds left her 5 m
+    // of nothing at each side. A strip reaches at most a metre past the wall where it is narrowest.)
+    const pared = Math.max(m.tronco.r, ...m.pisos.map((p) => p.hueco ?? 0));
+    const n = Math.round((pared * 2) / TIRA_TRONCO_M);
+    for (let j = 0; j < n; j++) {
+      const [xa, xb] = [-pared + (j * 2 * pared) / n, -pared + ((j + 1) * 2 * pared) / n];
+      const medio = Math.sqrt(pared ** 2 - (xa < 0 && xb > 0 ? 0 : Math.min(Math.abs(xa), Math.abs(xb))) ** 2);
+      waters.push({ id: `${s.id}-tronco-${j}`, x0: s.x + xa, x1: s.x + xb, z0: s.z - medio, z1: s.z + medio, yBottom: -12, yTop: m.tronco.y1, area: `${s.id}:tronco`, open: true });
+    }
     // A station on each deck with a name or big enough: its pad inside the edge that is clearest above and farthest out.
     // A station on each deck with a name or big enough, the biggest first: its pad inside an edge with room to stand, its
     // lane outside it and clear up to the sky way (no other deck of the building over it), the farthest out of those.
@@ -194,6 +221,8 @@ export function edificiosPolares(): EdificiosPolares {
         const out = Math.abs(n.x) > Math.abs(n.z) ? { x: Math.sign(n.x), z: 0 } : { x: 0, z: Math.sign(n.z) };
         const pad = { x: mid.x - n.x * DENTRO_M, z: mid.z - n.z * DENTRO_M };
         const lane = { x: mid.x + out.x * FUERA_M, z: mid.z + out.z * FUERA_M };
+        // (Not an edge that looks into the trunk: over a ring's hole there is no deck, but it is its water, not sky.)
+        if ([pad, lane].some((q) => Math.hypot(q.x - s.x, q.z - s.z) < pared + TRONCO_LIBRE_M)) return;
         if (!libreArriba(pad.x, pad.z, e.p.y, e.p.y + CABEZA_M) || !libreArriba(lane.x, lane.z, e.p.y, Infinity)) return;
         if (suyas.some((o) => Math.abs(o.y - e.p.y) < APARTE_M.alto && Math.hypot(o.x - pad.x, o.z - pad.z) < APARTE_M.planta)) return;
         const lejos = Math.hypot(mid.x - s.x, mid.z - s.z);

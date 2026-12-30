@@ -75,12 +75,15 @@ se ve al caminar:
 
 | Modelo | Triángulos | Peso (.glb.gz) |
 |---|---|---|
-| `polar-entrenamiento` | 308 000 | 3,1 MB |
-| `polar-ciencias` | 73 000 | 0,8 MB |
-| `polar-cultivo` | 91 000 | 1,0 MB |
-| `polar-convivencia` | 123 000 | 1,3 MB |
-| `polar-maestro` | 124 000 | 1,4 MB |
-| `polar-residencias` | 114 000 | 1,3 MB |
+| `polar-entrenamiento` | 310 000 | 3,2 MB |
+| `polar-ciencias` | 79 000 | 0,9 MB |
+| `polar-cultivo` | 101 000 | 1,2 MB |
+| `polar-convivencia` | 155 000 | 1,7 MB |
+| `polar-maestro` | 140 000 | 1,6 MB |
+| `polar-residencias` | 138 000 | 1,7 MB |
+
+Con el tronco de Ø 34 m (D-TP7) miden 122 × 106 m en planta el Centro de Entrenamiento y entre 96 y 104 m de ancho los
+otros cinco; la altura (83–86 m) es la de antes.
 
 (Los de guerra pesan entre 21 000 y 32 000 triángulos.) Se descargan uno tras otro al entrar, el más cercano primero.
 
@@ -210,12 +213,12 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
 
 ## Lo que earth/ice deja abierto y aquí no se resuelve
 
-- **El lumen del tronco** (TP7, lo decide Berón). Desde el 30-12 la carpeta lo fija como dirección común en sus seis
+- **El lumen del tronco** (TP7, decidido por Berón y hecho: ver el final de este punto). Desde el 30-12 la carpeta lo fija como dirección común en sus seis
   edificios (README, base común, `Centro-de-Convivencia-Polar/plantillas/03_interfaz-tronco-34x34-y-circulacion.md`,
   Maestro `02`, Cultivo `19`, la sección v03 de Entrenamiento): un lumen **redondo de Ø 34 m de agua libre** (no un
   cuadrado de 34 × 34 m: 908 m² frente a 1 156), con la pared, el exterior, los apoyos, las puertas y la altura de los
   pisos **sin fijar**; sus láminas v01 quedan como históricas, «no se dan por compatibles con Ø 34 m». Los modelos de
-  aquí (y los de guerra) siguen las láminas v01: troncos de Ø 6,8 m (Residencia), 9,6 (Ciencias, Convivencia, Cultivo),
+  aquí (y los de guerra) seguían las láminas v01: troncos de Ø 6,8 m (Residencia), 9,6 (Ciencias, Convivencia, Cultivo),
   10 (Maestro) y 15,2 (Entrenamiento), en edificios de 72 a 99 m de ancho. Medido sobre `polares-pisos.ts`
   (2026-12-30), tres caminos:
   1. **Ensanchar solo el tronco** (el exterior, como la lámina): nada se mueve en el mapa (nodos, reservas, claros,
@@ -227,6 +230,18 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
      219–242 m, así que caben, pero cambian las huellas de guerra, los claros y hay que volver a comprobar el iceberg
      vecino de Entrenamiento. Escalar el edificio entero hasta Ø 34 m (170–230 m de ancho) no cabe.
   3. **Dejarlos como las láminas** hasta que la carpeta fije pared y exterior.
-  Recomendado: el 1, empezando por Entrenamiento. La forma de cada edificio sale de `tools/blender/rts_polo.py` (del
-  hilo de guerra), así que se hace con ese hilo. Hasta que Berón decida, siguen a la medida de la lámina.
+  **Berón eligió el 2** (2026-12-30, [D-TP7](../canon/decisiones.md)): agrandar también el exterior. Comprobado en el
+  mapa con cada claro crecido lo que crece su tronco (de 47–63 m a 60–74 m de radio): los seis siguen en agua libre, sin
+  tierra, glaciar ni iceberg; ninguna reserva a menos de 37 m (A1a, del Maestro); el Maestro queda a 40 m del borde de
+  la calma y Convivencia a 17 m del claro del colosal. **Ningún edificio cambia de nodo.** La forma de cada edificio
+  sale de `tools/blender/rts_polo.py` (del hilo de guerra: `TRONCO`, `MURO` y `M.ensancha`), y `polar_abierto.py` la
+  sigue. **Hecho en los seis** (2026-12-30): agua libre de Ø 34 m, pared de 1 m (nuestra: la carpeta no la fija), todo lo
+  demás 10–12 m más lejos del eje sin cambiar de tamaño ni de altura. Los pisos que rodean el tronco (cubiertas, el
+  anillo y el mirador de Entrenamiento, la galería de Convivencia y la de Cultivo: 10 en total) son anillos con un
+  hueco de 18 m de radio (`hueco` en `polares-pisos.ts`, que `tiras` recorta); las terrazas que solo llegan al tronco
+  se cortan en su agua. El agua del tronco son tiras de 1 m hasta la cara de fuera de la pared, donde empiezan los
+  anillos: del piso se entra al agua sin hueco por el que caer al mar. Volando, esa agua no la sostiene (la atraviesa
+  como el cristal: antes la subía hasta la corona), y ninguna estación de alfombras pone su carril por dentro del tronco. **El tronco y el ancho ya no coinciden con las
+  láminas v01** (son históricas desde que la carpeta fijó el lumen); lo demás se sigue comparando con ellas.
+  ![El Centro de Entrenamiento con el tronco de 34 m, en el móvil](../screenshots/terreno-polar-tronco34-movil.jpg)
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

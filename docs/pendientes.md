@@ -19,7 +19,7 @@
 - [x] TP6. Las reservas de la matriz: las diez celdas, la colonia de Adelia, la del emperador y el casquete silvestre con el árbol carnívoro
 - [ ] TP6b. Las especies de la matriz que faltan, la jornada y el trato de las familias nuevas, y la jornada de los humanos en estos edificios
 - [ ] C12 (Berón). El árbol carnívoro: en su celda de W1 (matriz de earth/ice) o solo bajo el agua (Cold Sanctuary)
-- [ ] TP7. De Berón: el lumen del tronco (redondo de Ø 34 m en los seis edificios de earth/ice desde el 30-12, frente a los 7–15 m de las láminas v01); tres caminos medidos y el recomendado (ensanchar solo el tronco), en [terreno-polar.md](design/terreno-polar.md)
+- [x] TP7. Troncos redondos de Ø 34 m y exterior agrandado en los seis edificios (Berón, D-TP7, 2026-12-30): los seis regenerados con `polar_abierto.py` sobre la forma nueva de `rts_polo.py`; pisos en anillo, agua del tronco redonda, estaciones y muelles recolocados solos ([terreno-polar.md](design/terreno-polar.md)).
 
 ## PT. La portada principal y el foco de los mapas (Berón 2026-12-26, [design/portada.md](design/portada.md))
 

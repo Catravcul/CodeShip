@@ -57,6 +57,11 @@ export class TerrenoArboles implements SueloBase {
      * which are under the water (the tree-buildings of the polo of the dragon: their roots go down into the sea).
      */
     private readonly salir?: number,
+    /**
+     * She is flying: a trunk's water does not hold her then (it is air to her, as its glass is). Without it, the water
+     * «she floats in where she is» was the floor under a flyer, a little over her each frame: it carried her up to the crown.
+     */
+    private readonly vuela?: () => boolean,
   ) {
     this.pisos = new Rejilla(w.floors);
     this.solidos = new Rejilla(w.solids);
@@ -123,7 +128,7 @@ export class TerrenoArboles implements SueloBase {
 
   /** In a trunk's (or a branch's) water she floats where she is; elsewhere, the pole's sea. */
   agua(x: number, z: number): number | undefined {
-    if (this.cerca(x, z)) {
+    if (this.cerca(x, z) && !this.vuela?.()) {
       const v = this.aguaDeArbol(x, z);
       if (v) return Math.max(v.yBottom + 1.3, Math.min(v.yTop, this.y() + 1.3));
     }

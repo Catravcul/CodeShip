@@ -424,6 +424,36 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.puedeAmpliar(b, e.id)).toEqual({ ok: false, motivo: "grado" });
     expect(p.puedeAmpliar(b, p.edificios.find((x) => x.bando === 0 && x.tipo === "principal")!.id)).toEqual({ ok: false, motivo: "maximo" });
   });
+  it("la trampa de invencibilidad: a la gente y a los edificios de quien la activa nada les quita energía ni solidez, y al quitarla vuelven a sentirlo (Berón 2026-12-30 14:51)", () => {
+    const p = dos();
+    const [b, r] = p.bandos as [typeof p.bandos[0], typeof p.bandos[0]];
+    const mio = suya(p)[0]!;
+    const suyo = suya(p, 1)[0]!;
+    const casa = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
+    const lleno = [mio.energia, suyo.energia, casa.solidez] as const;
+    p.trampa(b, "invencible", true);
+    // Blows of every kind: an animal's reply on each of them, and the rival's people on one's main building.
+    p.responde(mio.id, 30);
+    p.responde(suyo.id, 30);
+    expect(mio.energia).toBe(lleno[0]);
+    expect(suyo.energia).toBeLessThan(lleno[1]);
+    for (const u of suya(p, 1)) Object.assign(u, { x: casa.x + radioDe("principal") + 2, z: casa.z });
+    p.mandar(r, suya(p, 1).map((u) => u.id), { id: casa.id });
+    p.avanza(20);
+    expect(casa.solidez).toBe(lleno[2]);
+    for (const u of suya(p)) expect(u.descansa, "nadie se rinde").toBe(0);
+    // Its own blows still land: the rival's people, by the main building's defence and its people, are spent.
+    expect(suya(p, 1).some((u) => u.energia < p.lleno(u) || u.descansa > 0)).toBe(true);
+    // Taken off, it is as ever.
+    p.trampa(b, "invencible", false);
+    p.responde(mio.id, 30);
+    expect(mio.energia).toBeLessThan(p.lleno(mio));
+    for (const u of suya(p, 1)) Object.assign(u, { descansa: 0, energia: p.lleno(u), x: casa.x + radioDe("principal") + 2, z: casa.z });
+    for (const u of suya(p)) u.descansa = 9999;
+    p.mandar(r, suya(p, 1).map((u) => u.id), { id: casa.id });
+    p.avanza(20);
+    expect(casa.solidez).toBeLessThan(lleno[2]);
+  });
   it("las trampas de la pausa: ver todo el mapa, recursos sin límite y todo ultrarrápido, solo para quien las activa", () => {
     const p = dos();
     const [b, r] = p.bandos as [typeof p.bandos[0], typeof p.bandos[0]];

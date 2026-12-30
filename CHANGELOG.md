@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Tu personaje, fuera de las guerras** (Berón): el creador tiene su página en la portada y sus personajes sirven para el modo libre (cualquier santuario del mapa, con su cuerpo, su altura y su ropa) y para las guerras ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **El catálogo de edificios, con los de todos los santuarios y su filtro** (Berón): de 7 pasa a 71, de la Sabana, el Polo, el reino de las nubes, el fondo marino, el oasis y la Casa Santuario. El que está en el mundo abierto y en las guerras se ve de las dos maneras, con un botón ([edificios-arbol](docs/edificios-arbol/README.md#el-catálogo-de-edificios-2026-12-25)).
 - **Terreno Polar, las reservas de la matriz de hábitats** (Berón): las diez celdas de la carpeta de hielo, cerradas a edificios; nuevas la colonia de pingüino Adelia con sus nidos de guijarros, la del emperador al abrigo de su cresta y el casquete silvestre con los petreles y el árbol carnívoro de hielo, su miel, sus abejas y sus arañas. El Mapa las lista en «Reservas».
 - **La energía de un guardián solo se ve cuando se encoge** (Berón): todos tienen el mismo tamaño colosal, y así su cuerpo la esconde. El del oasis, encogido para caber en su caverna, y todos en las guerras la llevan a la vista, también con los modelos ligeros; en Catálogos, «Encogido» lo hace delante de ti ([poder-guardianes.md](docs/design/poder-guardianes.md)).

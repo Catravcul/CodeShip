@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { personFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { BAJO_LAGO, cascadasOasis, lagoOasis, pozasOasis, vaporPozas } from "./adapters/three/oasis-agua";
 import { construidoOasis } from "./adapters/three/oasis-construido";
@@ -58,8 +58,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const poder = poderDeHuesos("dragon-oasis", dragon.root);
   scene.add(dragon.root, poder.root, cortejo.root);
 
-  const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
-  avatar.f.root.scale.setScalar(0.94);
+  const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo, agua, buceo, techo }, avatar);

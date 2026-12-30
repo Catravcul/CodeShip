@@ -5,6 +5,7 @@ import { ELEMENTOS, elementoDe, type Elemento } from "@modules/levels/data/eleme
 import TIERRA from "@modules/levels/data/tierra.json";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
+import { juegasComoClic, juegasComoHtml } from "./juegas-como";
 import { MapWindow } from "./map-window";
 import { girarVista } from "./map-focus";
 import { GloboTierra } from "./globo-tierra";
@@ -109,7 +110,7 @@ export class StartScreen {
     private readonly saves: Pick<StartSaves, "list" | "why" | "opened">,
     private readonly play: (level: Level, choice: StartChoice) => void,
     /** To the other pages of the menus (ui/marco.ts). */
-    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
+    private readonly aPagina: (p: Exclude<PaginaMenu, "catalogos">) => void,
   ) {
     this.sel = new MapSelection(() => this.puntos.filter((p) => p.elemento === this.elemento));
     this.win = new MapWindow(root, {
@@ -133,7 +134,7 @@ export class StartScreen {
     this.win.el.querySelector(".nav-head")!.remove();
     this.win.el.insertAdjacentHTML("afterbegin", cabeceraHtml("simulacion", "Santuarios"));
     this.win.el.querySelector(".nav-canvas")!.insertAdjacentHTML("beforeend", `<div class="ss-titulo"><h1>Mapa del mundo</h1></div>`);
-    this.cerrarAjustes = conectarMarco(this.win.el, ir);
+    this.cerrarAjustes = conectarMarco(this.win.el, aPagina);
     this.carrusel = this.win.el.querySelector(".ss-elementos")!;
     this.ficha = document.createElement("section");
     this.ficha.className = "ss-ficha";
@@ -276,7 +277,7 @@ export class StartScreen {
     this.enfocado = id;
     this.ficha.setAttribute("aria-label", e ? corto(e.nombre) : l.name);
     this.ficha.innerHTML =
-      fichaHtml({ id, level: l, escenario: e, nombre: e ? corto(e.nombre) : l.name, candado: q.locked, nota: sigue && !q.locked ? `Sigue tu partida ${this.latest!.id} (día ${this.latest!.boardDay})` : undefined }) + accionesHtml(acciones);
+      fichaHtml({ id, level: l, escenario: e, nombre: e ? corto(e.nombre) : l.name, candado: q.locked, nota: sigue && !q.locked ? `Sigue tu partida ${this.latest!.id} (día ${this.latest!.boardDay})` : undefined }) + `<div class="ss-pie">${q.locked ? "" : `<div class="ss-prota">${juegasComoHtml()}</div>`}${accionesHtml(acciones)}</div>`;
     this.pintarLey(id);
     this.ficha.hidden = false;
     this.ficha.scrollTop = 0;
@@ -378,6 +379,12 @@ export class StartScreen {
     if (paso) {
       const i = ELEMENTOS.findIndex((e) => e.id === this.elemento);
       return this.elegirElemento(ELEMENTOS[(i + Number(paso.dataset.paso) + ELEMENTOS.length) % ELEMENTOS.length]!.id);
+    }
+    const prota = juegasComoClic(t);
+    if (prota === "crear") return this.aPagina("personaje");
+    if (prota) {
+      this.ficha.querySelector(".ss-prota")!.innerHTML = juegasComoHtml();
+      return this.ficha.querySelector<HTMLElement>('.ss-prota [aria-pressed="true"]')?.focus({ preventScroll: true });
     }
     const b = t.closest<HTMLButtonElement>("[data-mf]");
     if (!b || b.disabled || !this.enfocado) return;

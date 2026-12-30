@@ -8,7 +8,8 @@ import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen, type StartChoice, type StartSaves } from "./ui/start-screen";
 import { PROPIO } from "@modules/personajes/domain/guardados";
-import { personajesGuardados } from "./ui/personajes-store";
+import { fijarJugadora } from "@modules/personajes/application/jugadora";
+import { eligePersonajeLibre, personajeLibre, personajesGuardados } from "./ui/personajes-store";
 import { Portada, type DestinoPortada } from "./ui/portada";
 import { Historia } from "./ui/historia";
 import { Guerras } from "./ui/guerras";
@@ -26,6 +27,26 @@ import { ESCENARIO_KEY, fijarEscenaSuelta, fijarHistoria, type SaltoEscenario } 
  * lists them (choose, delete) with «Jugar sin partida guardada».
  */
 const book = savedGames();
+
+/**
+ * Whom this game is played with (docs/design/creador-personajes.md §3): Doménica, or in the free mode (Simulación) the
+ * character chosen. Kept for the tab: from one scenario to another the page reloads.
+ */
+const JUGADORA_KEY = "codeship.jugadora";
+function ponerJugadora(id: string | undefined): void {
+  fijarJugadora(personajesGuardados().find((p) => p.id === id));
+  try {
+    if (id) sessionStorage.setItem(JUGADORA_KEY, id);
+    else sessionStorage.removeItem(JUGADORA_KEY);
+  } catch {
+    /* private mode: Doménica after the next reload */
+  }
+}
+try {
+  ponerJugadora(sessionStorage.getItem(JUGADORA_KEY) ?? undefined);
+} catch {
+  /* private mode: Doménica */
+}
 
 /** A kept game's settings go back to their keys before the game reads them (scale and spacing build the interiors). */
 function restoreSettings(slot: SaveSlot): void {
@@ -124,6 +145,8 @@ function goFromSun(): boolean {
     startSession({ slotId: book.newSlot(), resume: undefined });
     performance.mark("codeship-inicio-elegido");
     fijarHistoria(true);
+    // The story is Doménica's, whoever came down from the Sun.
+    ponerJugadora(undefined);
     cargarEscenario(e);
     return true;
   }
@@ -246,11 +269,11 @@ function jugar(level: Level, choice: StartChoice): void {
 
 /**
  * LA ENTRADA AL JUEGO (Berón 2026-12-26; docs/design/portada.md): la portada principal y sus páginas, cada una con su
- * dirección (`#santuarios`, `#historia`, `#guerras`; sin ella, la portada), así que el «atrás» del móvil vuelve a la
+ * dirección (`#santuarios`, `#historia`, `#guerras`, `#personaje`; sin ella, la portada), así que el «atrás» del móvil vuelve a la
  * portada. Simulación es la página de santuarios (el mapamundi por elementos); Historia, las partidas y los
  * protagonistas; Guerras, la sala del macrocosmos; los catálogos, sus páginas (`?morfologia`, `?personas`, `?guardianes`, `?edificios`).
  */
-type Pagina = "portada" | DestinoPortada | "personaje";
+type Pagina = "portada" | DestinoPortada;
 const HASH: Readonly<Record<Pagina, string>> = { portada: "", simulacion: "#santuarios", historia: "#historia", guerras: "#guerras", personaje: "#personaje" };
 const paginaDe = (hash: string): Pagina => (Object.entries(HASH).find(([, h]) => h && h === hash)?.[0] as Pagina | undefined) ?? "portada";
 function mostrar(p: Pagina): void {
@@ -270,24 +293,28 @@ function ir(p: Pagina): void {
   // Back to the cover goes back in the history when the page was reached from it, so «atrás» does not loop.
   if (p === "portada" && history.state?.desdePortada) return history.back();
   if (p === "portada") return void (history.replaceState(null, "", location.pathname + location.search), mostrar(p));
-  history.pushState({ desdePortada: !location.hash, desdeGuerras: location.hash === HASH.guerras }, "", location.pathname + location.search + HASH[p]);
+  history.pushState({ desdePortada: !location.hash, desdeMenus: true }, "", location.pathname + location.search + HASH[p]);
   mostrar(p);
 }
-/** The character creator, loaded only when it is asked for (it brings the 3D with it); out of it, to Guerras. */
+/** The character creator, loaded only when it is asked for (it brings the 3D with it); out of it, to the page it was opened from. */
 let creador: import("./ui/creador-personaje").CreadorPersonaje | undefined;
 function abrirCreador(): void {
   document.body.classList.add("in-start");
   void import("./ui/creador-personaje").then(
     ({ CreadorPersonaje }) => {
       if (paginaDe(location.hash) !== "personaje") return;
-      creador ??= new CreadorPersonaje(document.body, () => (history.state?.desdeGuerras ? history.back() : (history.replaceState(null, "", location.pathname + location.search + HASH.guerras), mostrar("guerras"))));
+      creador ??= new CreadorPersonaje(document.body, () => (history.state?.desdeMenus ? history.back() : ir("portada")), (modo, id) => {
+        if (modo === "libre") eligePersonajeLibre(id);
+        else guerras.conHeroe(PROPIO + id);
+        ir(modo === "libre" ? "simulacion" : "guerras");
+      });
       creador.open();
     },
     () => {
       if (paginaDe(location.hash) !== "personaje") return;
-      history.replaceState(null, "", location.pathname + location.search + HASH.guerras);
-      mostrar("guerras");
-      guerras.avisa("No se ha podido cargar el creador de personajes. Comprueba la conexión y vuelve a intentarlo.");
+      history.replaceState(null, "", location.pathname + location.search);
+      mostrar("portada");
+      portada.avisa("No se ha podido cargar el creador de personajes. Comprueba la conexión y vuelve a intentarlo.");
     },
   );
 }
@@ -299,8 +326,8 @@ const portada = new Portada(document.body, (d, elemento) => {
   ir(d);
   if (d === "simulacion" && elemento) start.verElemento(elemento);
 });
-const start = new StartScreen(document.body, LEVELS, saves, jugar, ir);
-const historia = new Historia(document.body, LEVELS, saves, jugar, ir);
+const start = new StartScreen(document.body, LEVELS, saves, (l, c) => (ponerJugadora(personajeLibre()?.id), jugar(l, c)), ir);
+const historia = new Historia(document.body, LEVELS, saves, (l, c) => (ponerJugadora(undefined), jugar(l, c)), ir);
 const guerras = new Guerras(document.body, ir, (sala, opciones) => {
   // Loaded only when a war starts; if she has left the page meanwhile, it does not. Back from it, to its page.
   void import("./guerra").then(
@@ -311,7 +338,7 @@ const guerras = new Guerras(document.body, ir, (sala, opciones) => {
     },
     () => guerras.avisa("No se ha podido cargar la guerra. Comprueba la conexión y recarga la página."),
   );
-}, () => ir("personaje"));
+});
 guerras.propios = () => personajesGuardados().map((p) => ({ id: PROPIO + p.id, nombre: p.nombre, cara: p.cara, receta: p.receta }));
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");

@@ -210,8 +210,23 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
 
 ## Lo que earth/ice deja abierto y aquí no se resuelve
 
-- **El lumen del tronco.** La base común pide Ø 34 m de agua libre en cada tronco; las láminas v01 (y por tanto estos
-  modelos y los de guerra) tienen troncos de 9 a 15 m. La propia auditoría de earth/ice lo anota. Agrandar los edificios
-  hasta Ø 34 m los haría de 170 a 230 m de ancho: el Centro de Entrenamiento chocaría con el iceberg vecino y el Maestro
-  se saldría de la calma. Se han dejado a la medida de la lámina y del plano v04; lo decide Berón.
+- **El lumen del tronco** (TP7, lo decide Berón). Desde el 30-12 la carpeta lo fija como dirección común en sus seis
+  edificios (README, base común, `Centro-de-Convivencia-Polar/plantillas/03_interfaz-tronco-34x34-y-circulacion.md`,
+  Maestro `02`, Cultivo `19`, la sección v03 de Entrenamiento): un lumen **redondo de Ø 34 m de agua libre** (no un
+  cuadrado de 34 × 34 m: 908 m² frente a 1 156), con la pared, el exterior, los apoyos, las puertas y la altura de los
+  pisos **sin fijar**; sus láminas v01 quedan como históricas, «no se dan por compatibles con Ø 34 m». Los modelos de
+  aquí (y los de guerra) siguen las láminas v01: troncos de Ø 6,8 m (Residencia), 9,6 (Ciencias, Convivencia, Cultivo),
+  10 (Maestro) y 15,2 (Entrenamiento), en edificios de 72 a 99 m de ancho. Medido sobre `polares-pisos.ts`
+  (2026-12-30), tres caminos:
+  1. **Ensanchar solo el tronco** (el exterior, como la lámina): nada se mueve en el mapa (nodos, reservas, claros,
+     estaciones de alfombra, huellas de guerra). Dentro, los pisos pasan a ser un anillo de unos 20 m alrededor del
+     tronco (36 en Entrenamiento) y hay que sacar del agua los trozos de piso que hoy no llegan a 20 m del eje: 19 de
+     76 en Cultivo, 17 de 64 en Ciencias, 14 de 73 en el Maestro, 5 de 65 en la Residencia, 4 de 53 en Convivencia y
+     ninguno en Entrenamiento (el más fácil: solo su tronco y su corona). El tronco deja de coincidir con la lámina v01.
+  2. **Agrandar también el exterior** lo mismo que el tronco (unos 24 m): edificios de 96 a 123 m; los nodos están a
+     219–242 m, así que caben, pero cambian las huellas de guerra, los claros y hay que volver a comprobar el iceberg
+     vecino de Entrenamiento. Escalar el edificio entero hasta Ø 34 m (170–230 m de ancho) no cabe.
+  3. **Dejarlos como las láminas** hasta que la carpeta fije pared y exterior.
+  Recomendado: el 1, empezando por Entrenamiento. La forma de cada edificio sale de `tools/blender/rts_polo.py` (del
+  hilo de guerra), así que se hace con ese hilo. Hasta que Berón decida, siguen a la medida de la lámina.
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

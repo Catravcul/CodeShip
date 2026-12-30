@@ -57,6 +57,14 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   2026-12-30); la regla no se ha cambiado. ¿Los mandos del cuerpo son una excepción para el yoga, sustituyen a los
   retos de código en los ejercicios, o deben convivir (el reto elige la postura y el cuerpo la hace)?
 
+- [ ] **C12. Dónde vive el árbol carnívoro de hielo.** Cold Sanctuary
+  ([contencion-arbol-cazador.md](../cold-sanctuary/areas/contencion-arbol-cazador.md), Berón 2026-11-05): «el árbol
+  cazador queda solo en un piso específico de investigación», en una celda bajo el agua del Santuario Marino, para que
+  el enjambre no salga. La matriz de hábitats de earth/ice (2026-12-29): el árbol y su red de miel y abejas, «en una
+  celda silvestre propia» del casquete W1, en superficie. Montado como dice la matriz en el Terreno Polar, cerrado por
+  una cresta de hielo ([terreno-polar.md](../design/terreno-polar.md), 2026-12-30). ¿Vale la celda de W1 en el Terreno
+  Polar, o el árbol solo puede estar bajo el agua?
+
 ## Dentro de los propios maestros
 
 - Sabana §01 pone Espacio entre las especializaciones; Universo §08 dice que aún no es civilización aprobada (ver C6).

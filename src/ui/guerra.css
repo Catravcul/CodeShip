@@ -83,6 +83,12 @@ button.gu-aviso { min-height: 44px; }
 .gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }
 .gu-texto { margin: 2px 0 8px; font-size: 13px; color: var(--gris); }
 .gu-texto.gu-nucleo { color: var(--oro); }
+.gu-trabajo { margin: 4px 0 10px; padding: 8px 10px 2px; border: 1px solid var(--linea); border-radius: 12px; }
+.gu-trabajo.vacio { border-color: #ff9a8888; }
+.gu-trabajo .gu-texto b { color: var(--papel); }
+.gu-trabajo .gu-fila { margin: 0 0 8px; }
+.gu-trabajo .gu-fila button:disabled { opacity: 0.45; }
+.gu-texto.gu-trabajo.auto { padding: 8px 10px; color: var(--oro); }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 .gu-listas { display: flex; gap: 6px; margin: 12px 0 10px; padding: 4px; background: #101a14; border: 1px solid var(--linea); border-radius: 24px; }
 .gu-listas button { flex: 1; min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--gris); background: none; border: 0; border-radius: 20px; }

@@ -79,6 +79,11 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     junto(gente[2]!, huerto);
     expect(p.entra(b, huerto.id)).toEqual({ ok: true });
     expect(gente[2]!.orden).toEqual({ tipo: "trabajar", edificio: huerto.id });
+    // One at a time, however many posts are free.
+    p.sacar(b, huerto.id, 9);
+    expect(p.entra(b, huerto.id)).toEqual({ ok: true });
+    expect(suya(p).filter((u) => u.orden.tipo === "trabajar")).toHaveLength(2);
+    expect(p.trabajo(huerto)).toMatchObject({ vienen: 2 });
   });
 
   it("tocar un edificio que produce con gente elegida los mete a trabajar; el héroe y los de más poder no trabajan dentro", () => {

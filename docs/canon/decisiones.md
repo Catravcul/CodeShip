@@ -258,6 +258,18 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 17:05 — los edificios producen con gente dentro
+
+> «los edificios ya no producirán recursos de forma pasiva, como base los edificios necesitarán al menos una persona allí para cualquier
+> desarrollo, como producir energía y demás recursos, cuando se amplíe a su máximo nivel tendrá todo automatizado de modo que ya no necesitará
+> de una persona dentro, además su producción dependerá de las unidades dentro con un máximo por nivel, en el nivel máximo se produciría igual a
+> tener todos los puestos llenos pero sin gente, la producción también crece con el nivel del trabajador».
+
+- *Lecturas nuestras:* 2 puestos por edificio y 3 una vez mejorado; cada nivel de quien trabaja suma un 25 % a su parte; trabajan residentes
+  y maestros, no el héroe ni los de más poder; quien trabaja dentro no ocupa población; la partida arranca con los puestos llenos;
+  «cualquier desarrollo» se aplica a producir recursos: investigar, llamar gente y formarse no piden a nadie dentro; los comandantes
+  colosales, el agua y los puntos clave siguen dando por sí solos. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2c.
+
 ## 2026-12-30 17:05 — subir de nivel solo con formaciones, y Nevaeh
 
 > «las unidades ya no ganarán experiencia peleando, la única forma de subir niveles serán las formaciones, pero tendrán un coste de recursos

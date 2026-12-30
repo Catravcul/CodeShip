@@ -16,6 +16,8 @@ import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macr
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
+import { conPuestos } from "@modules/macrocosmos/data/trabajo";
+import { automatico, puestosDe } from "@modules/macrocosmos/domain/trabajo";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import { SIGNO_PX, aparta } from "./signos-mapa";
@@ -107,6 +109,9 @@ export interface MandoGuerra {
   /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
   investigar(id: string): void;
   ampliar(id: number): void;
+  /** The nearest of one's people with nothing to do goes in to work in that building; one of those inside comes out. */
+  entrar(id: number): void;
+  sacar(id: number): void;
   trampa(cual: Trampa, si: boolean): void;
   tropa(): void;
   /** Chooses the hero (or that Wendigo) and takes the camera to them; training, to their building. */
@@ -360,7 +365,7 @@ export class GuerraHud {
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
     const no = (r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string) => (r.ok ? "" : `<i>⊘ ${esc(porque(r.motivo!, p, b, saber, antes))}</i>`);
-    html += `${da}${nucleo}<div data-p="marcha"></div>${ayuda}`;
+    html += `${da}${nucleo}${this.htmlTrabajo(e)}<div data-p="marcha"></div>${ayuda}`;
     // Its three lists, one in sight at a time: who joins here, what is bought here and what is trained here.
     let mejoras = "";
     if (e.tipo === "principal" && !b.mejora) {
@@ -428,7 +433,7 @@ export class GuerraHud {
     const a = ampliacion(e.tipo, paso);
     if (a && !(e as EdificioGuerra).amplia) {
       const r = p.puedeAmpliar(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${d.produce ? ", produce un 50 % más" : ""}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small><span class="gu-pie">${precio(a.coste, b.recursos)}</span>${no(r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small><span class="gu-pie">${precio(a.coste, b.recursos)}</span>${no(r)}</button>`;
     } else if (!a && d.papel !== "principal") mejoras += `<p class="gu-texto">✓ Ampliado al máximo</p>`;
     // One list in sight; a building with a single one shows it as it is.
     const listas = ([["unidades", "Unidades", unidades], ["mejoras", "Mejoras", mejoras], ["formaciones", "Formaciones", formaciones]] as const).filter(([, , h]) => h);
@@ -436,6 +441,24 @@ export class GuerraHud {
     if (listas.length > 1) html += `<div class="gu-listas" role="tablist" aria-label="Qué se ve de este edificio">${listas.map(([id, nombre, h]) => `<button role="tab" data-lista="${id}" aria-selected="${id === vista![0]}">${nombre} <em>${cartasDe(h)}</em></button>`).join("")}</div>`;
     else if (vista?.[0] === "unidades") html += `<h3 class="gu-titulo">Unidades</h3>`;
     return html + (vista?.[2] ?? "");
+  }
+
+  /**
+   * Who works inside one's producer (Berón 2026-12-30 17:05: nothing is made without people inside): its posts, what it
+   * yields with them, and the two buttons, in and out. At its last step it runs by itself.
+   */
+  private htmlTrabajo(e: Recuerdo): string {
+    const { partida: p } = this.m;
+    const suyo = p.blanco(e.id)?.e;
+    if (!suyo || !conPuestos(e.tipo)) return "";
+    const t = p.trabajo(suyo);
+    if (t.automatico) return `<p class="gu-texto gu-trabajo auto">⚙ Automatizado: produce al completo sin nadie dentro</p>`;
+    const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
+    const viene = t.vienen ? ` · ${t.vienen > 1 ? `vienen ${t.vienen}` : "viene 1"}` : "";
+    const lleno = t.dentro.length + t.vienen >= t.puestos;
+    return `<div class="gu-trabajo${t.dentro.length ? "" : " vacio"}"><p class="gu-texto"><b>👷 Trabajan ${t.dentro.length} de ${t.puestos}</b>${niveles} · rinde al ${Math.round(t.rinde * 100)} %${viene}${t.dentro.length ? "" : ". Sin nadie dentro no produce nada"}</p>
+      <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
+      <p class="gu-texto">También puedes elegir gente y tocar el edificio. Rinde más quien más nivel tiene; el héroe y los de más poder no trabajan dentro.</p></div>`;
   }
 
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
@@ -553,6 +576,8 @@ export class GuerraHud {
     else if (d.mejora !== undefined) m.mejorar();
     else if (d.investiga) m.investigar(d.investiga);
     else if (d.amplia) m.ampliar(Number(d.amplia));
+    else if (d.entra) m.entrar(Number(d.entra));
+    else if (d.sale) m.sacar(Number(d.sale));
     else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");
     else if (d.rol) m.ponRol(d.us!.split(",").map(Number), d.rol as Rol);
     else if (d.rota) m.rotar(d.us!.split(",").map(Number), d.rota === "si");

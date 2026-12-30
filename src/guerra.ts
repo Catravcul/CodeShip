@@ -141,6 +141,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!u) return;
       mando.irA(u.x, u.z);
       if (enCampo(u)) elige([u]);
+      else if (u.trabaja !== undefined) hud.abre({ tipo: "edificio", id: u.trabaja });
       else hud.aviso(u.descansa > 0 ? `${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s` : `${nombreDe(u)} se está formando`);
     },
     mejorar() {
@@ -154,6 +155,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     ampliar(id) {
       const r = partida.ampliar(mio, id);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+    },
+    entrar(id) {
+      const r = partida.entra(mio, id);
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", nadie: "No hay nadie libre: une a un residente, o elige a alguien y toca el edificio" }[r.motivo], "mal");
+    },
+    sacar(id) {
+      partida.sacar(mio, id);
     },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);
@@ -293,6 +301,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (t && suyo && partida.pideManos(suyo) && mias.some((u) => manosDe(u) > 0)) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
       hud.aviso(suyo.obra < 1 ? "Va a echar una mano en la obra: sube más rápido" : "Va a echar una mano: se repara más rápido");
+      return vista.senala(t.x, t.z, false);
+    }
+    // One of its own that produces, with posts free: whoever of those chosen can goes in to work.
+    const entran = t && suyo && !partida.pideManos(suyo) ? partida.trabajar(mio, mias.map((u) => u.id), t.id) : [];
+    if (t && entran.length) {
+      hud.aviso(entran.length > 1 ? `${entran.length} entran a trabajar: producirá más` : "Entra a trabajar: producirá más");
+      elige(mias.filter((u) => !entran.includes(u)));
       return vista.senala(t.x, t.z, false);
     }
     if (t && "tipo" in t && !(mias.length && t.bando === mio.id && t.obra < 1)) {

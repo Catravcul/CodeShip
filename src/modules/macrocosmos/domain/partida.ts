@@ -679,8 +679,9 @@ export class Partida {
     const t = this.trabajo(e);
     if (t.automatico) return no("automatico");
     if (t.dentro.length + t.vienen >= t.puestos) return no("lleno");
-    const libres = this.unidades.filter((u) => u.bando === b.id && enCampo(u) && puedeTrabajar(u) && u.orden.tipo === "quieto" && u.rival === undefined);
-    return this.trabajar(b, libres.map((u) => u.id), id).length ? SI : no("nadie");
+    const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
+    const [cerca] = this.unidades.filter((u) => u.bando === b.id && enCampo(u) && puedeTrabajar(u) && u.orden.tipo === "quieto" && u.rival === undefined).sort((x, y) => lejos(x) - lejos(y) || x.id - y.id);
+    return cerca && this.trabajar(b, [cerca.id], id).length ? SI : no("nadie");
   }
 
   /** Out of their posts, to the building's side: `cuantos` of those who work there (those of least level first). How many came out. */

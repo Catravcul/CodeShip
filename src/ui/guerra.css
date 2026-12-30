@@ -56,7 +56,7 @@ button.gu-aviso { min-height: 44px; }
 
 .gu-hoja { position: absolute; left: 0; right: 0; bottom: 0; max-height: 50%; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px max(12px, env(safe-area-inset-bottom)); pointer-events: auto; background: #101a16f5; border-top: 1px solid #d7b76b66; border-radius: 14px 14px 0 0; }
 /* Those chosen: one line over the controls. */
-.gu-hoja.barra { left: 8px; right: 8px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 118px); padding: 7px 10px; background: var(--panel); border: 1px solid #d7b76b66; border-radius: 12px; overflow: hidden; }
+.gu-hoja.barra { left: 8px; right: 8px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 118px); padding: 7px 10px; background: var(--panel); border: 1px solid #d7b76b66; border-radius: 12px; overflow: hidden auto; max-height: calc(100% - max(14px, env(safe-area-inset-bottom)) - 118px - 100px); }
 .gu-hoja.barra p { margin: 0 0 5px; font-size: 12.5px; color: var(--gris); }
 .gu-hoja.barra p b { color: var(--papel); }
 .gu-hoja.barra .gu-fila { flex-wrap: nowrap; gap: 6px; margin: 0; overflow-x: auto; }

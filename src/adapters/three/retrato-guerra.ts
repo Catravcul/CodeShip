@@ -11,7 +11,8 @@ import type { Busto } from "./bustos";
 const FOV = 20;
 const GUARDA = 3;
 const CADA_S = 1 / 32;
-
+/** So long after a face that did not come, it is asked for again (ms). */
+const REINTENTA_MS = 6000;
 export class RetratoGuerra {
   readonly canvas = document.createElement("canvas");
   private renderer?: THREE.WebGLRenderer;
@@ -53,6 +54,8 @@ export class RetratoGuerra {
       b = crea().catch((err: unknown) => {
         console.warn("retrato:", clave, err);
         this.bustos.delete(clave);
+        // Still looked at, it is asked for again, but not at each redraw.
+        setTimeout(() => this.clave === clave && !this.busto && (this.clave = ""), REINTENTA_MS);
         return undefined;
       });
     } else this.bustos.delete(clave);

@@ -12,7 +12,7 @@ import { cargarPartes, modeloDePersona, urlModeloPersona } from "./adapters/thre
 import { partesDe } from "./adapters/three/personaje";
 import { RetratoGuerra } from "./adapters/three/retrato-guerra";
 import { partesConUniforme } from "./adapters/three/uniforme-modelo";
-import { Wendigo } from "./adapters/three/wendigo";
+import { CUERPO_EL, Wendigo } from "./adapters/three/wendigo";
 import { CATALOGO_GUARDIANES } from "./guardianes-catalogo";
 import type { Retratado } from "./ui/marco-unidad";
 
@@ -116,6 +116,8 @@ async function liberado(modelo: string): Promise<Busto> {
   const w = new Wendigo(1, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: 1 }, BESTIAS_GUERRA[modelo]!);
   w.quieta = w.enTierra = true;
   await w.listo;
+  // Without its pieces it would be the first Wendigo's body: its picture stays instead.
+  if (!w.vestido && BESTIAS_GUERRA[modelo] !== CUERPO_EL) throw new Error(`${modelo}: sin sus piezas`);
   w.frame(0);
   return {
     root: w.root,

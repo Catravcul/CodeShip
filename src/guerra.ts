@@ -126,9 +126,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       } else trae ??= import("./retratos-guerra").then((m) => {
         if (vivo) (caras = m), (retrato = new m.RetratoGuerra());
       }, (err: unknown) => {
-        // Without it, its picture stays; the next one chosen asks again.
+        // Without it, its picture stays; it is asked for again in a while, not at each redraw.
         console.warn("retratos:", err);
-        trae = undefined;
+        setTimeout(() => (trae = undefined), 6000);
       });
     },
     elegidas: () => suyas().filter((u) => elegidas.has(u.id)),

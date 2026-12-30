@@ -103,6 +103,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS13. El guardián catástrofe natural en las guerras, con su cambio de forma (Berón 2026-12-27, [design/catastrofe-guardian.md](design/catastrofe-guardian.md)): Sabana y Polo; hechos también los del aire, el fondo del mar y la Amazonía, que no salen de su base principal.
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
+- [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
 - [ ] LS2. Guardián donde falta (hielo, selva; la sabana ya tiene su dragón).

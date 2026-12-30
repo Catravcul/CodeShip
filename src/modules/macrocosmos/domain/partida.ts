@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, GASTABLES, NIVELES, RECURSOS, casaDe, edificio, niv
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
@@ -110,8 +110,10 @@ export interface Recluta {
 export interface BandoGuerra {
   readonly id: number;
   readonly nombre: string;
-  /** The escenario it comes from. */
+  /** The escenario it comes from: its buildings and its people. */
   readonly santuario: string;
+  /** The escenario its land is of: its colossals, their minis, its habitats and what it lies under. Its own, unless the war is on a chosen map. */
+  readonly tierra: string;
   readonly ia: boolean;
   readonly x: number;
   readonly z: number;
@@ -173,7 +175,7 @@ const SI = { ok: true } as const;
 const no = <M>(motivo: M): Permiso<M> => ({ ok: false, motivo });
 
 export interface OpcionesPartida {
-  readonly bandos: readonly { readonly nombre: string; readonly santuario: string; readonly ia: boolean; /** Its hero (`HUMANOS_HEROE` id); none, it plays without one. */ readonly heroe?: string }[];
+  readonly bandos: readonly { readonly nombre: string; readonly santuario: string; /** Whose map it fights on (`BandoGuerra.tierra`); none, its own. */ readonly tierra?: string; readonly ia: boolean; /** Its hero (`HUMANOS_HEROE` id); none, it plays without one. */ readonly heroe?: string }[];
   /** Whether level 5 plays: only when every sanctuary in the match has its final boss designed. */
   readonly conJefes: boolean;
 }
@@ -223,7 +225,15 @@ type Blanco =
   | { readonly e: EdificioGuerra; readonly u?: undefined; readonly a?: undefined }
   | { readonly a: Animal; readonly u?: undefined; readonly e?: undefined };
 
-/** The field of a war, by its sides' sanctuaries: whose land is a gorge, whose lies under water, whose underground. */
+/** A building's place, or where one would go. */
+interface Puesto {
+  readonly bando: number;
+  readonly x: number;
+  readonly z: number;
+  readonly tipo?: string;
+}
+
+/** The field of a war, by its sides' lands: whose land is a gorge, whose lies under water, whose underground. */
 export const terrenoDe = (santuarios: readonly string[]): Terreno => {
   const con = (f: (s: SantuarioGuerra) => boolean) => new Set(santuarios.flatMap((s, i) => (f(santuarioGuerra(s)!) ? [i] : [])));
   return new Terreno(santuarios.length, con((s) => !!s.canones), con(esDeAgua), con(esSubterraneo));
@@ -275,19 +285,19 @@ export class Partida {
   private celdas = new Map<number, UnidadGuerra[]>();
 
   constructor(o: OpcionesPartida) {
-    this.terreno = terrenoDe(o.bandos.map((b) => b.santuario));
+    this.terreno = terrenoDe(o.bandos.map((b) => b.tierra ?? b.santuario));
     this.niebla = new Niebla(this.terreno, o.bandos.length);
     this.solaresPuntos = this.terreno.puntos.flatMap(solaresPunto);
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
-    this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.santuario));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
+    this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.tierra));
     this.duelos = new DuelosFauna(this.fauna, this);
     for (const a of this.fauna.animales) this.porId.set(a.id, { a });
     for (const b of this.bandos) {
       PARTIDA.inicio.edificios.forEach((tipo, i) => this.levantar(b, tipo, i - 1, 1));
-      const colosales = colosalesDe(b.santuario);
+      const colosales = colosalesDe(b.tierra);
       solaresColosales(colosales.length).forEach((solar, i) => this.levantar(b, colosales[i]!, solar, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i));
       const heroe = o.bandos[b.id]!.heroe;
@@ -303,7 +313,7 @@ export class Partida {
     for (const u of this.unidades) if (u.bando === b.id && !u.heroe) tropas[u.nivel] = (tropas[u.nivel] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
-    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, solar: rindeColosal(b.santuario) };
+    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, solar: rindeColosal(b.tierra) };
   }
 
   /** What the side's researches multiply that by. */
@@ -362,13 +372,13 @@ export class Partida {
 
   /**
    * The sanctuary whose commander stands at the key place here: that of the side whose land it is (`Terreno.ladoPunto`).
-   * The centre is nobody's land: theirs if every side is of the same sanctuary, and otherwise none (BIO-001's of Water).
+   * The centre is nobody's land: theirs if every side's is of the same sanctuary, and otherwise none (BIO-001's of Water).
    */
   santuarioClave(x: number, z: number): string | undefined {
     const lado = Math.hypot(x, z) < COMANDANTE.claroM ? undefined : this.terreno.dueno(x, z);
-    if (lado !== undefined) return this.bandos[lado]!.santuario;
-    const uno = this.bandos[0]!.santuario;
-    return this.bandos.every((b) => b.santuario === uno) ? uno : undefined;
+    if (lado !== undefined) return this.bandos[lado]!.tierra;
+    const uno = this.bandos[0]!.tierra;
+    return this.bandos.every((b) => b.tierra === uno) ? uno : undefined;
   }
 
   /** What the commander of the key place here carries per minute (a Solar one, energy too). */
@@ -382,14 +392,18 @@ export class Partida {
    * of air on the seabed, of water on dry land. It comes with the building, free: nobody loses by building abroad.
    */
   /** Whether a building clings to the rock where it stands, and how high it floats if it does not. */
-  agarra(e: { readonly bando: number; readonly x: number; readonly z: number }): boolean {
-    return agarraEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
+  agarra(e: Puesto): boolean {
+    return agarraEn(this.terreno, this.origen(e), e.x, e.z);
   }
-  flota(e: { readonly bando: number; readonly x: number; readonly z: number }): number {
-    return flotaEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
+  flota(e: Puesto): number {
+    return flotaEn(this.terreno, this.origen(e), e.x, e.z);
   }
-  burbuja(e: { readonly bando: number; readonly x: number; readonly z: number }): Burbuja | undefined {
-    return burbujaEn(this.terreno, this.bandos[e.bando]!.santuario, e.x, e.z);
+  burbuja(e: Puesto): Burbuja | undefined {
+    return burbujaEn(this.terreno, this.origen(e), e.x, e.z);
+  }
+  /** Whose what stands there is (`origenDe`); with no kind said, any building its people raise. */
+  private origen(e: Puesto): string {
+    return origenDe(this.bandos[e.bando]!, e.tipo ?? "");
   }
 
   /** What the commanders of its key places carry to it per minute, all together. */
@@ -427,10 +441,10 @@ export class Partida {
 
   /**
    * The building one comes out of: its trade's or its level's (`casaDe`), unless its sanctuary says where that final boss
-   * is born (`jefes[].casa`: each of its own colossal, where there are two).
+   * is born (`casaJefe`: each of its own colossal, where there are two).
    */
   casa(b: BandoGuerra, n: Nivel, profesion: Profesion, jefe?: number): string | undefined {
-    return (n === 5 && jefe !== undefined ? santuarioGuerra(b.santuario)?.jefes?.[jefe]?.casa : undefined) ?? casaDe(n, profesion);
+    return (n === 5 && jefe !== undefined ? casaJefe(b, jefe) : undefined) ?? casaDe(n, profesion);
   }
 
   /** Whether one of that level and trade may join now: each comes out of its own building (`casa`). */

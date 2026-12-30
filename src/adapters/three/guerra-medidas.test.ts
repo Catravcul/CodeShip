@@ -29,12 +29,13 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
         g.computeBoundingBox();
         const t = g.boundingBox!.getSize(new THREE.Vector3());
         const alto = t.y + (s.flotaM ?? 0);
-        expect(alto).toBeGreaterThanOrEqual(m.altoM * (1 - MEDIDAS.margen));
-        expect(alto).toBeLessThanOrEqual(m.altoM + 0.01);
         const lado = Math.max(t.x, t.z);
-        const ancho = s.anchosM?.[e.id] ?? m.anchoM;
-        expect(lado).toBeLessThanOrEqual(ancho + 0.01);
-        expect(lado).toBeGreaterThanOrEqual(ancho * MEDIDAS.delgado);
+        // One whose plate is wider than tall fills its width, and is as low as its plate says: never stretched (Berón 2026-12-30).
+        const apaisado = lado > m.anchoM - 0.01;
+        expect(alto).toBeGreaterThanOrEqual(m.altoM * (apaisado ? MEDIDAS.delgado : 1 - MEDIDAS.margen));
+        expect(alto).toBeLessThanOrEqual(m.altoM + 0.01);
+        expect(lado).toBeLessThanOrEqual(m.anchoM + 0.01);
+        expect(lado).toBeGreaterThanOrEqual(m.anchoM * MEDIDAS.delgado);
       });
     }
   it("cada uno cabe en el suelo que ocupa, y dos vecinos no se pisan", () => {
@@ -45,12 +46,6 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
     expect(q - r).toBeGreaterThan(mayor + otro);
     expect(r).toBeGreaterThan(RADIO.principal + mayor);
     for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k)).toBeGreaterThan(mayor + otro);
-    // One drawn wider than its ground (its wings, overhead) still leaves a way between it and the widest neighbour.
-    for (const s of SANTUARIOS_GUERRA)
-      for (const a of Object.values(s.anchosM ?? {})) {
-        expect(r - RADIO.principal - a / 2).toBeGreaterThan(PASO_ENTRE_M);
-        for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k) - mayor - a / 2).toBeGreaterThan(PASO_ENTRE_M);
-      }
     // The way between any two is one everybody on foot passes, as they are drawn (Berón 2026-12-30: «separados para que puedan pasar las unidades»).
     for (const d of [r - RADIO.principal - otro, q - r - mayor - otro, 2 * r * Math.sin(Math.PI / n) - 2 * otro, 2 * q * Math.sin(Math.PI / m) - mayor - otro]) expect(d).toBeGreaterThan(PASO_ENTRE_M);
   });

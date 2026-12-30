@@ -107,7 +107,7 @@ export interface EdificioGuerra {
 }
 
 /** The tester's tricks of a side (the pause's sheet; data/partida.ts `PARTIDA.trampas`). */
-export type Trampa = "vision" | "recursos" | "prisa";
+export type Trampa = "vision" | "recursos" | "prisa" | "invencible";
 
 export interface Recluta {
   readonly nivel: Nivel;
@@ -306,7 +306,7 @@ export class Partida {
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false }, fuera: false, absorbidos: [] }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [] }));
     this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.tierra));
     this.duelos = new DuelosFauna(this.fauna, this);
     for (const a of this.fauna.animales) this.porId.set(a.id, { a });
@@ -1340,6 +1340,8 @@ export class Partida {
 
   /** A spell on someone: at zero energy they give up laughing and go home to rest. */
   private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
+    // The tester's trick (Berón 2026-12-30 14:51: «agrega trampa de invencibilidad»): nothing spends its side's people.
+    if (this.bandos[u.bando]!.trampas.invencible) return;
     const r = soplo(u, fuerza * sienteDe(u, this.tiempo));
     u.energia = r.energia;
     u.calma = 0;
@@ -1361,6 +1363,8 @@ export class Partida {
   }
 
   private gasta(e: EdificioGuerra, fuerza: number): void {
+    // (nor its buildings)
+    if (this.bandos[e.bando]!.trampas.invencible) return;
     const r = desgaste(e.solidez, fuerza);
     e.solidez = r.solidez;
     e.calma = 0;

@@ -430,7 +430,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 | Qué | Dónde |
 |---|---|
 | La partida, pura y a pasos fijos de 0,1 s (producir, construir, investigar, reclutar, andar, hechizos, rendirse y volver, absorber, ganar) | `domain/partida.ts`, números en `data/partida.ts` |
-| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua se elige cuál nace, y dice qué le hicieron los humanos. `jefe` guarda cuál es, como en los niveles 4 y 5; **solo una de cada** (Berón 2026-12-27 22:44: la que ya está, en camino o descansando, lleva su ✓ y no se llama otra vez; si se despide, su sitio queda libre); sin elegir, la ficha ofrece la primera que falta; el rival también, empezando por una al azar en cada partida, y la primera le llega tras su primer jefe final o guardián. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
+| Las seis insignias de cada santuario (nivel 3): en la hoja del Comandante del Agua salen **en lista**, una carta cada una, que dice qué le hicieron los humanos (Berón 2026-12-30 14:51: «los insignia deberían aparecer en lista»). `jefe` guarda cuál es, como en los niveles 4 y 5; **solo una de cada** (Berón 2026-12-27 22:44: la que ya está, en camino o descansando, lleva su ✓ y no se llama otra vez; si se despide, su sitio queda libre); sin elegir, la ficha ofrece la primera que falta; el rival también, empezando por una al azar en cada partida, y la primera le llega tras su primer jefe final o guardián. Las seis cuestan y valen lo mismo: se distinguen por su forma | `insignias/data/insignias.ts`, `Partida.reclutar` |
 | El rival: un plan en orden, ahorra, recluta, viene en oleadas que crecen y defiende su casa; paga lo mismo que una persona | `domain/rival.ts` |
 | Lo que lleva cada santuario: modelos, maestros, sus seis insignias, guardianes y jefes finales | `data/santuarios-guerra.ts` (un santuario nuevo es una entrada) |
 | Seis edificios del Polo (maestro, residencias, entrenamiento, ciencias, cultivo y convivencia), hechos desde las láminas de Berón (22 000 a 34 000 triángulos, 280 a 517 KB), con la tela de sus estandartes aparte, del color del bando, y su cristal aparte, transparente | `tools/blender/rts_polo.py` → `public/modelos/guerra/`; [guerra-revision.md](../edificios-arbol/guerra-revision.md) «Polo» |
@@ -462,8 +462,16 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Trampas para probar** (Berón 2026-12-27), en la hoja de la pausa, solo para el bando propio (`Partida.trampa`,
   `PARTIDA.trampas`): **ver todo el mapa** (sin niebla; al quitarla, lo visto queda conocido), **recursos sin límite** (los
   cuatro que se gastan, siempre a 9 999, y también el conocimiento, con sus marcas, «de ese modo puedo probar cualquier
-  unidad fácilmente», Berón 2026-12-27 12:11) y **todo ultrarrápido** (obras, investigaciones,
-  ampliaciones, grados y reclutas, 40 veces más rápido).
+  unidad fácilmente», Berón 2026-12-27 12:11), **todo ultrarrápido** (obras, investigaciones,
+  ampliaciones, grados y reclutas, 40 veces más rápido) e **invencibles** (Berón 2026-12-30 14:51: «agrega trampa de
+  invencibilidad»): mientras está puesta, nada quita energía a la gente propia ni solidez a sus edificios (golpes,
+  hechizos, auras, la respuesta de un animal, la niebla que cansa); sus golpes siguen valiendo. *Lectura nuestra: es un
+  interruptor, como las otras tres, y cubre gente y edificios; `Partida.siente` y `Partida.gasta`.*
+- **La hoja de un edificio, por listas** (Berón 2026-12-30 14:51: «en los edificios muestra listas separadas para ver
+  formaciones, mejoras y unidades»): bajo su texto, tres pestañas con su número de cartas, **Unidades** (quién se une
+  ahí), **Mejoras** (subir de grado, sus salas e investigaciones, lo que abre el conocimiento y ampliar el edificio) y
+  **Formaciones** (lo que se entrena ahí). Solo se ve una; salen las que el edificio tiene (con una sola, sin pestañas),
+  y otro edificio se abre por su primera lista (`htmlEdificio`, `ListaEdificio` en `src/ui/guerra-hud.ts`).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.
 

@@ -81,10 +81,12 @@ button.gu-aviso { min-height: 44px; }
 .gu-texto { margin: 2px 0 8px; font-size: 13px; color: var(--gris); }
 .gu-texto.gu-nucleo { color: var(--oro); }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
-.gu-insignias { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding-bottom: 6px; }
-.gu-insignias button { min-height: 44px; padding: 2px 6px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 14px; line-height: 1.15; }
+.gu-listas { display: flex; gap: 6px; margin: 12px 0 10px; padding: 4px; background: #101a14; border: 1px solid var(--linea); border-radius: 24px; }
+.gu-listas button { flex: 1; min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--gris); background: none; border: 0; border-radius: 20px; }
+.gu-listas button em { font-style: normal; font-weight: 400; opacity: .8; }
+.gu-listas button[aria-selected="true"] { color: #192016; background: var(--oro); }
 .gu-oficios button, .gu-fila button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
-.gu-oficios button[aria-pressed="true"], .gu-insignias button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
+.gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-despide { border-color: #ff9a8888; color: #ffb3a5; }
 .gu-fila .gu-forma.espera { opacity: 0.6; }

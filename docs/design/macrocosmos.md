@@ -772,8 +772,8 @@ marcas (0, 90, 220, 400, 630 y 900), hasta el 6. *El reparto es propuesta nuestr
   | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
   | --- | --- | --- |
   | Solo animales | 1 verde; 2 amarillo desde 350 de energía entre todos | 3 recién llegados; de 5 a 8 |
-  | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | 12 recién llegados o 2 insignias; 18 o 3 |
-  | Con abominación y dos quimeras, uno por tierra | 5 morado | 1 jefe final ya de nivel 5 y mejor con insignias; las seis insignias solas no pueden |
+  | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
+  | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado, 1 o 2 de nivel 6. Las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
   a la vez. **Sin retarlos no atacan** (*lectura nuestra*, §7.1). Quien los reta acaba con los animales antes que con quien va con ellos.
@@ -782,6 +782,14 @@ marcas (0, 90, 220, 400, 630 y 900), hasta el 6. *El reparto es propuesta nuestr
 - **Lo que abren** (Berón 2026-12-30: «los insignia se desbloquean derrotando a una quimera y los guardianes derrotando a una abominación, esto
   es adicional a los requerimientos actuales»): `vence` de cada nivel en `data/ejercito.ts`, `haVencido` en `data/grupos-fauna.ts`. Vale una
   vencida por el bando, de cualquier tierra (*lectura nuestra*). La carta de cada insignia y guardián lo dice con ✓ o ○.
+- **Sus hechizos** (Berón 2026-12-30 15:34: «los seres del mapa que ya empiezan con nivel alto es porque son los especiales y tendrían sus
+  hechizos especiales»): la quimera, uno, como una insignia; la abominación, tres, como un Wendigo (`HECHIZOS_DE_FAUNA` en
+  `data/hechizos-fauna.ts`; cuáles, *decisión nuestra*, del catálogo de §4.2). Los lanzan solos, solo en un duelo, y solo los siente la gente de
+  los bandos que retaron al grupo: ni edificios ni terceros. Gastan la mitad que en manos de una persona (`FUERZA_HECHIZO_FAUNA`): caen sobre toda la tropa a la vez.
+- **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
+  experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
+  (a los 7 min) y 5 con abominación (a los 21 min; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
+  de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
 - **La quimera**, de nivel 3: la energía de una insignia (600). **La abominación**, de nivel 5: la de un jefe final (3000). El golpe,
   como el de los animales, la décima parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).

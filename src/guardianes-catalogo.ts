@@ -25,6 +25,9 @@ import { ABOMINACION } from "@modules/macrocosmos/data/grupos-fauna";
 import { ABOMINACIONES, type Abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
 import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
+import type { Grande } from "@modules/macrocosmos/data/ejercito";
+import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { ENTRENA, HECHIZOS_DE_FAUNA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { LARGO_DRAGON_OASIS, RONDA_DRAGON_OASIS, TALLA_DRAGON_OASIS } from "@modules/oasis/data/dragon";
@@ -620,6 +623,12 @@ function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.Buf
   };
 }
 
+/** The spells a being of the map carries in the wars, the passive one with which it trains its group the last. */
+const hechizosDeFauna = (escenario: string, grande: Grande): readonly (readonly [string, string])[] => [
+  ...(HECHIZOS_DE_FAUNA[escenario]?.[grande] ?? []).map((id) => hechizo(id)!).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const),
+  [`${ENTRENA.icono} ${ENTRENA.nombre}`, ENTRENA.da],
+];
+
 /** Each as the war draws it, in its poses. */
 function quimera(q: Quimera): EntradaCatalogo {
   return {
@@ -637,6 +646,7 @@ function quimera(q: Quimera): EntradaCatalogo {
           ["Nivel", String(QUIMERA.nivel)],
           ["Largo", metros(QUIMERA.largoM)],
           ["Energía", `${QUIMERA.energia} (un elefante, ${energiaAnimal(6.5)})`],
+          ...hechizosDeFauna(q.escenario, "quimera"),
           ...q.mezcla.map((m) => [figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const),
         ],
       },
@@ -659,7 +669,7 @@ function abominacion(a: Abominacion): EntradaCatalogo {
         id: "campo",
         nombre: "En el campo",
         que: `${a.que} Mezcla de la fauna y la flora de su tierra, con forma humanoide.`,
-        datos: [["Nivel", String(ABOMINACION.nivel)], ["Energía", String(ABOMINACION.energia)], ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
+        datos: [["Nivel", String(ABOMINACION.nivel)], ["Energía", String(ABOMINACION.energia)], ...hechizosDeFauna(a.escenario, "abominacion"), ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
       },
     ],
     mini: { imagen: a.id },

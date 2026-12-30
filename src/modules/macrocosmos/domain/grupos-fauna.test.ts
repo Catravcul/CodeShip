@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { abominacionDe } from "../data/abominaciones";
 import { nivel } from "../data/ejercito";
-import { ABOMINACION, haVencido, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
-import { FORMACION } from "../data/heroes";
+import { ABOMINACION, energiaManada, haVencido, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
+import { hechizo } from "../data/hechizos";
+import { ENTRENA, HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
+import { FORMACION, HEROE } from "../data/heroes";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
+import { energiaLlena } from "./duelos-fauna";
 import type { Manada } from "./fauna-campo";
 import { deUnaVez, experienciaDuelo, nivelHeroe } from "./heroe";
 import { Partida, type UnidadGuerra } from "./partida";
@@ -13,9 +16,9 @@ import { Rival } from "./rival";
 const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false });
 const grupo = (p: Partida, especie: string): Manada => p.fauna.manadas.find((m) => m.especie === especie && m.casa.lado === 0)!;
 /** So many of a level, beside a group and sent to the first of it. */
-const retan = (p: Partida, m: Manada, n: 1 | 3 | 5, cuantos: number): readonly UnidadGuerra[] => {
+const retan = (p: Partida, m: Manada, n: 1 | 3 | 5 | 6, cuantos: number): readonly UnidadGuerra[] => {
   const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number, jefe?: number) => UnidadGuerra };
-  const us = Array.from({ length: cuantos }, (_, i) => nace.call(p, p.bandos[0], n, "guerrero", i, n >= 3 ? i % 2 : undefined));
+  const us = Array.from({ length: cuantos }, (_, i) => nace.call(p, p.bandos[0], Math.min(n, 5), "guerrero", i, n >= 3 ? i % 2 : undefined));
   const a = m.grupo.find((x) => !x.cria)!;
   // (A final boss is born at level 1 and grows: here, grown already.)
   for (const u of us) Object.assign(u, p.terreno.pisable(a.x + 6, a.z + 3), { nivel: n, energia: nivel(n).energia });
@@ -24,9 +27,11 @@ const retan = (p: Partida, m: Manada, n: 1 | 3 | 5, cuantos: number): readonly U
   return us;
 };
 const todosRendidos = (m: Manada): boolean => m.grupo.every((a) => a.cria || a.duelo?.descansa);
-const vence = (especie: string, n: 1 | 3 | 5, cuantos: number): boolean => {
-  const p = guerra();
-  const m = grupo(p, especie);
+const vence = (especie: string, n: 1 | 3 | 5 | 6, cuantos: number, santuario = "sabana", entrenaS = 0): boolean => venceA((p) => grupo(p, especie), n, cuantos, santuario, entrenaS);
+const venceA = (cual: (p: Partida) => Manada, n: 1 | 3 | 5 | 6, cuantos: number, santuario: string, entrenaS: number): boolean => {
+  const p = guerra(santuario);
+  const m = cual(p);
+  for (let t = 0; t < entrenaS; t++) p.duelos.avanza(1);
   const us = retan(p, m, n, cuantos);
   for (let i = 0; i < 1200 && !todosRendidos(m) && us.some((u) => !u.descansa); i++) p.avanza(0.1);
   return todosRendidos(m);
@@ -62,7 +67,7 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
   });
   it("la dificultad es del grupo: 1 y 2, solo animales; 3 y 4, con quimera; 5, con abominación", () => {
     for (const s of SANTUARIOS_GUERRA) for (const h of s.habitats) for (const f of h.fauna)
-      expect(f.con === "abominacion" ? [5] : f.con ? [3, 4] : [1, 2], `${s.escenario} ${f.especie}`).toContain(nivelGrupo(f));
+      expect(f.con === "abominacion" ? [5] : f.con ? [3, 4] : [1, 2], `${s.escenario} ${f.especie}`).toContain(nivelGrupo(f, energiaManada(f)));
     const p = guerra();
     expect(["guepardo", "cebra", "jirafa", "nu", "leon"].map((e) => grupo(p, e).nivel)).toEqual([1, 2, 3, 4, 5]);
     expect(ABOMINACION.energia).toBe(nivel(5).energia);
@@ -132,11 +137,106 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     while (p.tiempo < 600 && p.ganador === undefined && !p.heroeDe(b)?.heroe?.duelos.size) (p.avanza(0.5), r.piensa());
     expect(p.heroeDe(b)!.heroe!.duelos.size).toBeGreaterThan(0);
   }, 30000);
-  it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; un jefe final crecido, la abominación, que ni las seis insignias solas pueden", () => {
+  it("cada clase pide más gente: tres recién llegados, los fáciles; una quincena o dos insignias, con quimera; dos jefes finales crecidos, la abominación, que ni las seis insignias solas pueden", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
-    expect([vence("jirafa", 1, 5), vence("jirafa", 1, 14), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
-    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 6), vence("leon", 5, 1)]).toEqual([false, false, false, true]);
+    expect([vence("jirafa", 1, 5), vence("jirafa", 1, 15), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
+    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 6), vence("leon", 5, 2)]).toEqual([false, false, false, true]);
   }, 30000);
+  it.each(SANTUARIOS_GUERRA)("$escenario: ya entrenados del todo, 22 recién llegados pueden con alguna quimera y dos de nivel 6 con la abominación", ({ escenario, habitats }) => {
+    const con = (c: string) => [...new Set(habitats.flatMap((h) => h.fauna.filter((f) => f.con === c).map((f) => f.especie)))];
+    expect(con("quimera").some((e) => vence(e, 1, 22, escenario, 450))).toBe(true);
+    const p = guerra(escenario);
+    const i = p.fauna.manadas.find((m) => m.casa.lado === 0 && m.con === "abominacion")!.semilla;
+    expect(venceA((q) => q.fauna.manadas.find((m) => m.semilla === i)!, 6, 2, escenario, 1300)).toBe(true);
+  }, 60000);
+  it("a quien se rinde con un hechizo no le llega además el golpe", () => {
+    const p = guerra();
+    const m = grupo(p, "jirafa");
+    const q = m.grupo.find((a) => a.grande)!;
+    const [u] = retan(p, m, 1, 1);
+    Object.assign(u!, { x: q.x + 1, z: q.z, energia: 1, orden: { tipo: "quieto" } });
+    p.duelos.siente(q, u!.id, 1);
+    q.duelo!.proximo = 0;
+    p.sucesos.length = 0;
+    p.duelos.avanza(0.1);
+    expect(p.sucesos.filter((s) => s.tipo === "rendido")).toHaveLength(1);
+  });
+  it("la que lanza una cura que se queda solo la sigue sintiendo si no se va de allí", () => {
+    const p = guerra("oasis");
+    const m = p.fauna.manadas.find((x) => x.casa.lado === 0 && x.con === "abominacion")!;
+    const a = m.grupo.find((x) => x.grande === "abominacion")!;
+    p.duelos.siente(a, 1, 2000);
+    const antes = a.duelo!.energia;
+    p.duelos.ampara(a, hechizo("arbol-agua")!, a.x + 40, a.z, true);
+    expect(a.duelo!.energia).toBe(antes);
+    p.duelos.ampara(a, hechizo("arbol-agua")!, a.x, a.z, true);
+    expect(a.duelo!.energia).toBeGreaterThan(antes);
+  });
+  it.each(SANTUARIOS_GUERRA)("$escenario: la quimera lleva un hechizo, como una insignia, y la abominación tres, como un Wendigo; los animales, ninguno", ({ escenario }) => {
+    const { quimera, abominacion } = HECHIZOS_DE_FAUNA[escenario]!;
+    expect([new Set(quimera).size, new Set(abominacion).size]).toEqual([1, 3]);
+    for (const id of [...quimera, ...abominacion]) expect(hechizo(id), id).toBeDefined();
+    for (const a of guerra(escenario).fauna.animales) expect(a.hechizos.length, a.especie).toBe(a.grande === "abominacion" ? 3 : a.grande ? 1 : 0);
+  });
+  it.each(SANTUARIOS_GUERRA)("$escenario: retadas, lanzan todos sus hechizos, y ningún edificio los siente", ({ escenario }) => {
+    for (const cual of ["quimera", "abominacion"] as const) {
+      const p = guerra(escenario);
+      const m = p.fauna.manadas.find((x) => x.casa.lado === 0 && x.con === cual)!;
+      const grande = m.grupo.find((a) => a.grande === cual)!;
+      const [u] = retan(p, m, 5, 1);
+      const solidez = p.edificios.map((e) => e.solidez);
+      const lanzados = new Set<string>();
+      p.sucesos.length = 0;
+      for (let i = 0; i < 600 && lanzados.size < grande.hechizos.length; i++) {
+        // (Hurt enough to need its healing.)
+        u!.energia = 1e9;
+        if (grande.duelo) grande.duelo.energia = 1000 * (cual === "abominacion" ? 1.5 : 0.3);
+        p.avanza(0.1);
+        for (const s of p.sucesos.splice(0)) if (s.tipo === "conjuro" && grande.hechizos.includes(s.hechizo)) lanzados.add(s.hechizo);
+      }
+      expect([...lanzados].sort(), cual).toEqual([...grande.hechizos].sort());
+      expect(p.edificios.map((e) => e.solidez)).toEqual(solidez);
+    }
+  });
+  it("un hechizo de un ser del mapa no toca a quien no lo retó, y uno que se queda deja de sentirse al volver la paz", () => {
+    const p = guerra("oasis");
+    const m = p.fauna.manadas.find((x) => x.casa.lado === 0 && x.con === "quimera")!;
+    const q = m.grupo.find((a) => a.grande)!;
+    const [u, otro] = [p.unidades.find((x) => x.bando === 0)!, p.unidades.find((x) => x.bando === 1)!];
+    for (const x of [u, otro]) Object.assign(x, { x: q.x, z: q.z, energia: 90 });
+    p.avanza(0.1);
+    const antes = [u.energia, otro.energia];
+    p.conjura(q, hechizo("vapor")!, 20, q.x, q.z);
+    expect([u.energia, otro.energia]).toEqual(antes);
+    m.rivales.add(u.id);
+    p.conjura(q, hechizo("vapor")!, 20, q.x, q.z);
+    expect([u.energia < antes[0]!, otro.energia]).toEqual([true, antes[1]]);
+  });
+  it("en paz, el de mayor nivel entrena a los suyos hasta su nivel: hasta 3 con quimera, hasta 5 con abominación, quimeras incluidas; las crías y los grupos sin nadie, no", () => {
+    const p = guerra();
+    const niveles = (e: string) => grupo(p, e).grupo.map((a) => (a.cria ? "cría" : a.nivel));
+    const pasa = (s: number) => { for (let i = 0; i < s; i++) p.duelos.avanza(1); };
+    const de = energiaLlena(grupo(p, "leon").grupo[0]!);
+    pasa(HEROE.niveles[1]! / ENTRENA.porS + 1);
+    expect([new Set(niveles("cebra")), new Set(niveles("jirafa"))]).toEqual([new Set([1]), new Set([2, 3])]);
+    expect(energiaLlena(grupo(p, "leon").grupo[0]!)).toBeGreaterThan(de);
+    pasa(HEROE.niveles[4]! / ENTRENA.porS + 1);
+    expect([new Set(niveles("jirafa")), new Set(niveles("elefante-africano")), new Set(niveles("leon"))]).toEqual([new Set([3]), new Set([3, "cría"]), new Set([5, "cría"])]);
+    pasa(1000);
+    expect(Math.max(...p.fauna.animales.map((a) => a.nivel))).toBe(5);
+  });
+  it("la que descansa de un duelo no entrena, y al crecer el grupo sube su marca en el mapa", () => {
+    const p = guerra();
+    const m = grupo(p, "jirafa");
+    const q = m.grupo.find((a) => a.grande)!;
+    expect(m.nivel).toBe(3);
+    q.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 1e9, proximo: 0 };
+    for (let i = 0; i < 500; i++) p.duelos.avanza(1);
+    expect(m.grupo[0]!.nivel).toBe(1);
+    q.duelo = undefined;
+    for (let i = 0; i < 500; i++) p.duelos.avanza(1);
+    expect([m.grupo[0]!.nivel, m.nivel]).toEqual([3, nivelGrupo(m, m.grupo.reduce((n, a) => n + (a.grande ? 0 : energiaLlena(a)), 0))]);
+  });
   it("vencer a una quimera abre las insignias y a una abominación, los guardianes; de cualquier tierra, y además de lo de siempre", () => {
     expect([haVencido(["leon", "quimera-reino"], "quimera"), haVencido(["quimera-reino"], "abominacion"), haVencido(["abominacion-fondo"], "abominacion"), haVencido([], "quimera")]).toEqual([true, false, true, false]);
     const p = guerra();

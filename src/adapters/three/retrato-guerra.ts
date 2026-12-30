@@ -13,6 +13,7 @@ const GUARDA = 3;
 const CADA_S = 1 / 32;
 /** So long after a face that did not come, it is asked for again (ms). */
 const REINTENTA_MS = 6000;
+
 export class RetratoGuerra {
   readonly canvas = document.createElement("canvas");
   private renderer?: THREE.WebGLRenderer;

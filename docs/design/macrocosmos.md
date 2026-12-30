@@ -103,7 +103,7 @@ que tiene ahora.
 |---|---|---|
 | 1 a 3 | Directo: solo lo siente su blanco | — |
 | 4 | De área: cae sobre todos los rivales a 7 m de donde da (la catástrofe natural, según su forma: [catastrofe-guardian.md](catastrofe-guardian.md)) | — |
-| 5 | De área, 6 m | Gasta a cada rival a menos de 11 m: el 1,2 % de su propia energía por segundo (36) |
+| 5 | De área, 6 m | Gasta a cada rival a menos de 11 m: el 0,6 % de su propia energía por segundo (36) |
 | 6 | De área, 9 m | Gasta a cada rival hasta un tercio del ancho del mapa: 108 por segundo a su lado, menos cuanto más lejos y nada en el borde |
 | 7 y 8 | De área, 11 y 13 m | Lo mismo que el 6, con su energía: 216 y 360 por segundo a su lado (*nuestro*) |
 
@@ -184,7 +184,7 @@ tocarlo dice qué hace. Insignias y guardianes lanzan solos los suyos, y se pued
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
 de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
-demás, de 40 a 80 de energía del bando.
+demás, de 40 a 80 de energía del bando. Todos cansan a quien los lanza (§5.4).
 
 - **Reglas** (`domain/partida.ts`): `puedeLanzar` y `lanzar(bando, unidad, hechizo, sitio?)`; cada unidad lleva su lista
   (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
@@ -205,7 +205,7 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
 
 - Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, tan alto como el héroe de
   su nivel; la liberada, un cuarto más: §7.3.1). Todos sus hechizos los lanza así.
-- **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
+- **Al bajar de la mitad de su energía en un combate se libera solo** (su propio cansancio no lo libera): la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
 - **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
   golpear ni recibir, `calmaS`) y su energía está entera otra vez (se recobra en paz, como la de todos: de vacía, unos
@@ -255,7 +255,7 @@ encuentran dentro de los edificios haciendo su trabajo»). Desde el
 
 Constructor, agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
 de sus edificios y no son unidades. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales
-pasan de 900 a 3 000 de energía (antes, como héroes, aguantaban menos que el guardián).
+pasan de 900 a 3 000 de energía (6 000 desde el 2026-12-30, §5.4) (antes, como héroes, aguantaban menos que el guardián).
 
 Costes, energía y reposo de cada nivel: `NIVELES` en `data/ejercito.ts` (una línea por nivel, para cambiarlos todos de
 golpe). Reglas: `domain/ejercito.ts` (`puedeReclutar` dice el primer motivo por el que no: edificio, investigación, grado,
@@ -402,18 +402,40 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 > es correcto, los ciudadanos no se generan como unidades de modo que se debe retirar al constructor como unidad, sin
 > embargo los wendigo y el heroe si que pueden participar en reparaciones y construicciones disminuyendo el tiempo».
 
-- **Nadie construye en el campo**: el constructor ya no es una unidad (sigue en el canon, `PROFESIONES`, trabajando en
-  la obra). Un edificio se paga al pedirlo y **sube solo** (`PARTIDA.obraSolidezS`, al ritmo que antes daban dos
-  constructores). Cada bando empieza con tres guerreros, un explorador y su héroe.
-- **Reparar cuesta**: un edificio gastado **se repara solo** cuando lleva 6 s sin recibir hechizos (`reparaS` por
-  segundo), y va pagando **la parte de su coste que repara** (`reparacion` en `domain/ejercito.ts`: reparar la mitad
-  cuesta la mitad de lo que costó levantarlo). Sin recursos, espera (`Partida.repara`: «si», «no», «falta»). Su hoja lo
-  dice, con lo que cuesta lo que falta. *Lectura nuestra: se repara sin pedirlo, como se construye; el precio del
-  edificio entero es el de su primer paso, esté ampliado o no.*
-- **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
-  su borde) lo aceleran, hasta 6 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
-  el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera cada uno según su
-  nivel, en §7.3 y §7.3.1.
+> 2026-12-30 17:05: «todos pueden construir y reparar, ya no se harán automáticamente si no que para construir la unidad más
+> cercana comienza el edificio en caso que no se haya seleccionado a alguien, si había alguien o un grupo seleccionado,
+> entonces ese grupo construira o reparará y eso disminuye el tiempo pero le cuesta energía a los involucrados».
+
+- **Nada sube ni se repara solo**: sin nadie al lado, la obra se queda parada y su hoja lo dice. El constructor sigue sin ser
+  una unidad (sigue en el canon, `PROFESIONES`): **lo hace cualquiera**. Cada bando empieza con tres guerreros, un explorador y su héroe.
+- **Quién va** (`Partida.construir`, `mandar`, `llama`): quien esté elegido, o el grupo entero. Sin nadie elegido, el más
+  cercano por el camino que ande (antes el que no hace nada). Si no hay nadie libre, la obra espera al primero que lo esté
+  (`EdificioGuerra.espera`). En la hoja del edificio, «Que venga alguien a construir» o «a reparar» llama a uno más.
+- **Más gente, menos tiempo** (`manosDe`, `PARTIDA.ayuda`): cada uno pone 1, 1,5, 2, 2,5, 3, 4, 5 o 6 manos según su
+  nivel, a 8 m del borde como mucho, y el ritmo es (1 + manos) / 2, hasta 12 manos: con una persona va como antes iba
+  sola; con cinco recién llegados, el triple de rápido. Ampliar e investigar
+  no son obra de fuera: van con la gente de dentro del edificio, que es otra regla del mismo mensaje.
+- **Reparar cuesta** la parte del precio que se repara (`reparacion` en `domain/ejercito.ts`), y hay que mandar a alguien; no
+  se puede mientras recibe hechizos (6 s de calma). `Partida.repara` dice «si», «no», «falta» (recursos) o «manos» (nadie).
+  *Lectura nuestra: el precio del edificio entero es el de su primer paso, esté ampliado o no.*
+- **Al acabar**, cada uno sigue con otra obra a medio levantar a menos de 60 m (`HEROE.obraSigueM`), nunca con una reparación
+  que nadie pidió. La catástrofe solo trabaja dentro de su base.
+- **El rival** hace lo mismo: manda a dos de los suyos libres a cada obra cerca de casa (`Rival.obras`, `RIVAL.obreros`), y en los
+  puntos clave construye su guardia.
+
+### 5.4 Todo cansa (Berón 2026-12-30 17:05)
+
+> «todas las acciones restan energía a las unidades, de modo que lanzar un ataque les resta energía pero también al rival,
+> con eso en mente supongo que debemos duplicar la energía de todos los niveles para que puedan durar más?»
+
+- **La energía de cada nivel, doblada** (`NIVELES`): 200, 520, 1200, 3000, 6000, 18 000, 36 000 y 60 000. El golpe es ahora la
+  veinteava parte (`COMBATE.golpe`), así que pega como antes y se aguanta el doble. Los animales, igual.
+- **Lo que cansa cada cosa** (`CANSA`, parte de la energía propia; *los números son nuestros*): un golpe 1 %, un hechizo o cambiar
+  de forma 4 %, construir 2 % por segundo, reparar 1,2 % y curar 0,5 %. **Andar, descansar y formarse no cansan** (*lectura nuestra*).
+- **Cansarse no rinde a nadie** (*nuestro*): al 5 % se queda **sin aliento** (barra azul), deja de pelear, lanzar, curar y
+  construir, y vuelve al llegar al 30 %. Se recobra en calma, que ahora cuenta también lo que hace uno mismo.
+- **Equilibrio**: con el doble de aguante los asedios salían más fáciles, y las defensas de los edificios pegan también el doble.
+  En ocho guerras entre rivales automáticos, la media pasa de unos 14 a unos 18 minutos, y la gente está sin aliento un 2 a 5 % del tiempo.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -579,7 +601,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
   y, cuando su grupo queda en paz, descansa 60 s y se levanta entero. Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
-- Su energía va por su talla real (de 49 el zorro ártico a 240 el elefante) y su golpe es la décima parte: un león vale
+- Su energía va por su talla real (de unos 100 el zorro ártico a 480 el elefante) y su golpe es la veinteava parte: un león vale
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
 - El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
@@ -606,16 +628,14 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
   1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
   1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
-- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda`: 1, 1,5, 2, 2,5, 3, 4, 5 y 6; a solas, de ×1,5 a
-  ×4 de rápido). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
-  necesite a menos de 60 m.
+- **Construye y repara** como todos (§5.3): cuantos más niveles, más rápido.
 - **Los niveles** piden 0, 90, 220, 400, 630, 900, 1250 y 1700 de experiencia (ocho niveles desde el 2026-12-30 15:34). Toda la
   formación suma 695 y basta para cada nivel hasta el 7; el 8 lo enseña Nevaeh (§7.3.3). Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
   18,8 m en el 6, el 7 y el 8 (`PERSONA_TALLA`).
-- **El del rival** también se forma, echa una mano en las obras de su casa (antes de las cacerías o cansado) y vence a las especies que le faltan a su bando, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
+- **El del rival** también se forma, trabaja en las obras de su casa (antes de las cacerías o cansado) y vence a las especies que le faltan a su bando, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende cuatro hechizos especiales**, en el 2, el 4, el 6 y el 8 (§4.2), y como su golpe crece, crecen todos.
 
 #### 7.3.1 Los Wendigos, héroes secundarios (Berón 2026-12-30)
@@ -627,14 +647,14 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 Llegan en el nivel 1 y ganan experiencia como el héroe (solo con formaciones; cada uno, la suya), con sus mismas
 marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRENDE.jefe`):
 
-| Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
-|---|---|---|---|---|---|
-| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 5,6 m |
-| 2 | los de un maestro (260) | **el de su tierra** (ventisca, espinas…) | — | 0,75 | 8,6 m |
-| 3 | los de una insignia (600) | + su **forma liberada**, pasiva | **sí** | 1 | 10,2 y 12,8 m |
-| 4 | los de un guardián (1500), sin volar | los mismos | sí | 1,25 | 11,8 y 14,8 m |
-| 5 | los de siempre (3000), con su aura | + **uno propio** | sí | 1,5 | 14 y 17,5 m |
-| 6 a 8 | los de un héroe de su nivel (9000, 18000 y 30000) | los mismos | sí | 2 a 3 | 15,6 a 18,8 m, y un cuarto más |
+| Nivel | Energía y golpe | Hechizos | Forma liberada | Alto, de persona y liberado |
+|---|---|---|---|---|
+| 1 | los de cualquier iniciado (200) | ninguno | — | 5,6 m |
+| 2 | los de un maestro (520) | **el de su tierra** (ventisca, espinas…) | — | 8,6 m |
+| 3 | los de una insignia (1200) | + su **forma liberada**, pasiva | **sí** | 10,2 y 12,8 m |
+| 4 | los de un guardián (3000), sin volar | los mismos | sí | 11,8 y 14,8 m |
+| 5 | los de siempre (6000), con su aura | + **uno propio** | sí | 14 y 17,5 m |
+| 6 a 8 | los de un héroe de su nivel (18 000, 36 000 y 60 000) | los mismos | sí | 15,6 a 18,8 m, y un cuarto más |
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
   segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
@@ -669,12 +689,12 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
 - **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una en cada nivel, y al mismo
   precio. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
-- *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. Solo él y
-  los Wendigos echan una mano en las obras; la esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
+- *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. La
+  esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
 - **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
   uno a uno con su nivel; los demás, juntos los residentes y juntos los maestros, con cuántos son. Se les manda de una vez, y van los que no
   estén en otra cosa ni en un encuentro.
-- **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`) y guardando 60 de cada recurso (`RIVAL.guarda`), cuando no hay visita ni le falta gente para cazar.
+- **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`) y guardando 60 de cada recurso (`RIVAL.guarda`; su héroe y sus Wendigos pasan primero y no guardan nada), cuando no hay visita ni le falta gente para cazar.
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
   `TOPE`, para todos); `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
 
@@ -796,8 +816,8 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
   | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
   | --- | --- | --- |
-  | Solo animales | 1 verde; 2 amarillo desde 350 de energía entre todos | 3 recién llegados; de 5 a 8 |
-  | Con quimera | 3 naranja; 4 rojo desde 700 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
+  | Solo animales | 1 verde; 2 amarillo desde 700 de energía entre todos | 3 recién llegados; de 5 a 8 |
+  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
   | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado, 1 o 2 de nivel 6. Las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
@@ -815,8 +835,8 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
   (a los 7 min) y 5 con abominación (a los 21 min; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
   de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
-- **La quimera**, de nivel 3: la energía de una insignia (600). **La abominación**, de nivel 5: la de un jefe final (3000). El golpe,
-  como el de los animales, la décima parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
+- **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
+  como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
 - **Quiénes son** (`data/quimeras.ts`; *propuesta nuestra*, Berón no ha dado láminas de quimeras):
 

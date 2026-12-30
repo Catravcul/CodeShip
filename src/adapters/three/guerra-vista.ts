@@ -9,7 +9,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { CAMBIO_S, suave } from "@modules/jefes/domain/forma";
-import { enCampo, radioDe, seLibera, solidezDe, vuela, type Burbuja, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { claseDe, enCampo, radioDe, solidezDe, vuela, type Burbuja, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import type { PoderVista } from "./poder-guardian";
@@ -61,9 +61,15 @@ const IMPULSO_GUARDIAN = { cadaS: 1.1, color: 0x9fdcff } as const;
  * grandes y visibles»): as the others at first, as a master at the second, as a final boss at the fifth, over all at the sixth.
  */
 const HEROE_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 8.3, 9.9, TALLA_UNIDAD.jefe, 14].map((m) => m / TALLA_UNIDAD.gente);
+/**
+ * How much of a final boss's size (`TALLA_UNIDAD.jefe`, `jefeHumano`) a Wendigo has at each level (Berón 2026-12-30: they
+ * arrive at level 1): the man or the woman, from as tall as anyone; freed, which is from the third on, already a beast.
+ */
+const WENDIGO_TALLA: Readonly<Record<"humano" | "libre", readonly number[]>> = { humano: [0, TALLA_UNIDAD.gente / TALLA_UNIDAD.jefeHumano, 0.65, 0.78, 0.9, 1], libre: [0, 0.5, 0.6, 0.7, 0.85, 1] };
+const tallaWendigo = (u: UnidadGuerra, humano: boolean): number => (u.secundario ? WENDIGO_TALLA[humano ? "humano" : "libre"][u.nivel]! : 1);
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
-const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel]! : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][u.nivel]!);
-const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.8, 7, 4, 4][u.nivel]!);
+const pisa = (u: UnidadGuerra): number => (u.heroe ? 1.3 * HEROE_TALLA[u.nivel]! : [0, 1.1, 2.3, 4.4, 6, 4.6, 4.6][claseDe(u)]! * tallaWendigo(u, !u.liberado));
+const alcanza = (u: UnidadGuerra): number => (u.heroe ? pisa(u) : [0, 1, 2.1, 3.8, 7, 4, 4][claseDe(u)]! * tallaWendigo(u, !u.liberado));
 /** The masters with a figure of their own; the others wear their animal's alone. */
 /** How high over each level its energy bar goes (m). */
 const ALTO_BARRA = [0, 4.6, TALLA_UNIDAD.maestro + 1.6, 8.5, GUARDIAN_ALTO + 7, TALLA_UNIDAD.jefe + 2, TALLA_UNIDAD.jefe + 2] as const;
@@ -809,7 +815,7 @@ export class GuerraVista {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: u.nivel, profesion: u.profesion, jefe: u.jefe, santuario, humano, heroe: u.heroe?.id, receta },
+      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, santuario, humano, heroe: u.heroe?.id, receta },
       { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
@@ -826,10 +832,11 @@ export class GuerraVista {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
     // A final boss: a man or a woman until its passive spell frees it; the change takes a moment.
-    const libre = seLibera(u) ? this.liberandose(u, dt) : 1;
+    const libre = u.secundario ? this.liberandose(u, dt) : 1;
     // The man or the woman swells as it goes; just freed, it grows into its size.
     const humano = libre < 0.5;
-    const crece = humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1);
+    const crece = (humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1)) * tallaWendigo(u, humano);
+    const altoBarra = u.secundario ? TALLA_UNIDAD.jefe * crece + 2 : ALTO_BARRA[u.nivel]!;
     const r = pisa(u) * (0.6 + 0.4 * libre);
     this.discos.pon(u.x, 0.14, u.z, 0, r, 1, r, c);
     if (elegida) this.elegidos.pon(u.x, 0.2, u.z, 0, r);
@@ -856,7 +863,7 @@ export class GuerraVista {
       this.catastrofe(u, s, dt);
       alto = 24;
     } else if (this.entero(u, s, lanza, u.heroe ? HEROE_TALLA[u.nivel]! : crece, humano, n)) {
-      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : humano ? TALLA_UNIDAD.jefeHumano * crece + 0.9 : ALTO_BARRA[u.nivel]!;
+      alto = u.heroe ? 3.7 * HEROE_TALLA[u.nivel]! + 0.9 : humano ? TALLA_UNIDAD.jefeHumano * crece + 0.9 : altoBarra;
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (jefe) {
       jefe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
@@ -867,26 +874,28 @@ export class GuerraVista {
       // A gold ring round its side's: who the hero is, seen from up here.
       this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
       alto = 3.7 * k + 0.9;
-    } else if (u.nivel === 1 || u.heroe) {
-      const k = u.heroe ? HEROE_TALLA[u.nivel]! : 1;
+    } else if (u.nivel === 1 || u.heroe || humano) {
+      const k = u.heroe ? HEROE_TALLA[u.nivel]! : humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : 1;
       this.gente.get(`${pose}-cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
       this.gente.get(`${pose}-ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
       this.gente.get(`${pose}-gorro`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
-      if (u.heroe) alto = 3.7 * k + 0.9;
+      if (u.heroe || humano) alto = 3.7 * k + 0.9;
     } else {
       const ms = santuarioGuerra(s)!.maestros;
       const m = ms[u.id % ms.length]!;
-      const buzo = n.nada && u.nivel === 2;
-      const t = buzo ? this.maestroBuzo(m, u, s, pose as PoseAgua) : this.criaturas.get(u.nivel === 2 ? `2|${m}${oficioMaestro(u)}` : u.nivel === 3 || u.nivel === 5 ? `${u.nivel}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
+      const buzo = n.nada && claseDe(u) === 2;
+      const t = buzo ? this.maestroBuzo(m, u, s, pose as PoseAgua) : this.criaturas.get(claseDe(u) === 2 ? `2|${m}${oficioMaestro(u)}` : u.nivel === 3 || u.secundario ? `${claseDe(u)}|${s}|${u.jefe ?? 0}` : `${u.nivel}|${s}`);
       const enAire = vuela(u);
       const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
       const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
-      if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.nivel === 5 ? TALLA_UNIDAD.jefe * k : 4, k);
+      if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.secundario ? TALLA_UNIDAD.jefe * k : 4, k);
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
-      alto = ALTO_BARRA[u.nivel]!;
+      alto = altoBarra;
     }
+    // A silver ring round a Wendigo's, so it is found among the others from its first level.
+    if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
     if (!vuela(u)) alto += n.agua * n.sube * 0.45;
     else if (!u.forma) this.impulsa(u, GUARDIAN_ALTO);
     const cara = u.heroe && this.retratos.get(u.bando);
@@ -931,14 +940,14 @@ export class GuerraVista {
     const va = dentro && u.andando && !lanza ? 1 : 0;
     m.tumbado += Math.sign(va - m.tumbado) * Math.min(Math.abs(va - m.tumbado), dt / 0.6);
     if (!m.agua) return EN_SECO;
-    const alto = u.heroe ? TALLA_UNIDAD.gente * HEROE_TALLA[u.nivel]! : humano ? TALLA_UNIDAD.jefeHumano * crece : [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 5, 0, TALLA_UNIDAD.jefe][u.nivel]!;
-    const bestia = !u.heroe && (u.nivel === 3 || (u.nivel === 5 && !humano));
+    const alto = u.heroe ? TALLA_UNIDAD.gente * HEROE_TALLA[u.nivel]! : humano ? TALLA_UNIDAD.jefeHumano * crece : [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 5, 0, TALLA_UNIDAD.jefe * crece][claseDe(u)]!;
+    const bestia = !u.heroe && (claseDe(u) === 3 || (!!u.secundario && !humano));
     const sube = 1.2 + alto * (bestia ? 0.12 : 0.4);
     const mece = Math.sin(this.t * 1.5 + u.id * 1.7);
     // One who stands in the water has the feet lower than one who lies in it: by how they are drawn, also on their way out.
     const tendido = m.agua > 0.5 && u.andando && !lanza;
     const y = m.agua * (sube * (bestia || tendido ? 1 : 0.4) + mece * 0.25);
-    const cabeceo = !bestia ? 0 : u.nivel === 3 ? m.agua * mece * 0.13 : m.agua * suave(m.tumbado) * 1.1;
+    const cabeceo = !bestia ? 0 : claseDe(u) === 3 ? m.agua * mece * 0.13 : m.agua * suave(m.tumbado) * 1.1;
     return { nada: m.agua > 0.5, agua: m.agua, sube, y, cabeceo };
   }
 

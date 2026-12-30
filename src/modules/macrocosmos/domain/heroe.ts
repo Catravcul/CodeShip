@@ -7,10 +7,12 @@ export interface Formacion {
   readonly actividad: string;
 }
 
-/** What a unit that is a hero carries besides (partida.ts `UnidadGuerra.heroe`): who it is and what it has lived (data/heroes.ts). */
+/** What a unit that grows carries besides, the hero or a Wendigo (partida.ts `UnidadGuerra.heroe`, `.secundario`): who it is and what it has lived (data/heroes.ts). */
 export interface Heroe {
-  /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`). */
+  /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`); a Wendigo's, its model. */
   readonly id: string;
+  /** The last level it reaches. */
+  readonly tope: Nivel;
   experiencia: number;
   /** The training it has done, and how many animals of each species it has beaten. */
   readonly formadas: string[];
@@ -21,22 +23,23 @@ export interface Heroe {
   dentro?: { readonly edificio: number; readonly actividad: string; falta: number; readonly total: number };
 }
 
-export const nuevoHeroe = (id: string): Heroe => ({ id, experiencia: 0, formadas: [], duelos: new Map(), cola: [] });
+const TOPE = HEROE.niveles.length as Nivel;
+export const nuevoHeroe = (id: string, tope: Nivel = TOPE): Heroe => ({ id, tope, experiencia: 0, formadas: [], duelos: new Map(), cola: [] });
 
-/** The level that experience is worth. */
-export function nivelHeroe(experiencia: number): Nivel {
+/** The level that experience is worth, for one who reaches that one at most. */
+export function nivelHeroe(experiencia: number, tope: Nivel = TOPE): Nivel {
   let n = 1;
   HEROE.niveles.forEach((pide, i) => {
     if (experiencia >= pide) n = i + 1;
   });
-  return n as Nivel;
+  return Math.min(n, tope) as Nivel;
 }
 
 /** What it still lacks for its next level: how far along it is (0–1), and how much that is; none at the top. */
-export function siguienteNivel(experiencia: number): { readonly k: number; readonly falta: number } | undefined {
-  const n = nivelHeroe(experiencia);
+export function siguienteNivel(experiencia: number, tope: Nivel = TOPE): { readonly k: number; readonly falta: number } | undefined {
+  const n = nivelHeroe(experiencia, tope);
   const pide: number | undefined = (HEROE.niveles as readonly number[])[n];
-  if (pide === undefined) return undefined;
+  if (pide === undefined || n >= tope) return undefined;
   const de = HEROE.niveles[n - 1]!;
   return { k: (experiencia - de) / (pide - de), falta: pide - experiencia };
 }

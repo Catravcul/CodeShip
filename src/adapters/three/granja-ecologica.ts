@@ -1,6 +1,7 @@
 import * as THREE from "three";
-import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
+import type { GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { Colocacion } from "@modules/casa-santuario/domain/granja-ecologica";
+import { descargar, montarGlb } from "./descarga";
 
 /**
  * THE ECO-FARM, modelled in Blender after Berón's sheet (docs/design/referencias/granja-ecologica.jpg; data:
@@ -20,7 +21,11 @@ const GIRO_NORIA = -0.45;
 let carga: Promise<GLTF> | undefined;
 /** The model, fetched once. */
 function cargar(): Promise<GLTF> {
-  return (carga ??= new GLTFLoader().loadAsync(MODELO_GRANJA_ECOLOGICA));
+  if (!carga) {
+    carga = descargar(MODELO_GRANJA_ECOLOGICA, (datos, texturas) => montarGlb(datos, texturas));
+    carga.catch(() => (carga = undefined));
+  }
+  return carga;
 }
 
 export class GranjaEcologica {

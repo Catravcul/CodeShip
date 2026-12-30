@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **El catálogo de edificios, con los de todos los santuarios y su filtro** (Berón): de 7 pasa a 71, de la Sabana, el Polo, el reino de las nubes, el fondo marino, el oasis y la Casa Santuario. El que está en el mundo abierto y en las guerras se ve de las dos maneras, con un botón ([edificios-arbol](docs/edificios-arbol/README.md#el-catálogo-de-edificios-2026-12-25)).
 - **Terreno Polar, los mandos nuevos del yoga** (Berón): en la sala de Yoga del Centro de Entrenamiento se abre el cuerpo con sus mandos por páginas, un mando por articulación (84 canales, 8 por página en horizontal y 6 en vertical), sin posturas automáticas; el ejemplo es Tadasana y no se evalúa hasta que un instructor escriba sus objetivos ([sic-yoga.md](docs/design/sic-yoga.md)).
 - **Terreno Polar, el Comandante Solar colosal del estudio v02**: lirios, campana de aurora, núcleo negro, bosque de hojas negras y raíces con fresas, de 172 m, sobre un témpano de nieve que se camina, con iglús, gente y renos; con su estación de alfombras ([terreno-polar.md](docs/design/terreno-polar.md)).
 - **Terreno Polar, los otros cinco edificios amueblados**: cada invernadero es ahora una sala con su pasillo, sus jardineras y los muebles de su edificio (laboratorio, hidroponía, comedor y guardería, archivo y taller, rincones de estar), y las terrazas libres también ([terreno-polar.md](docs/design/terreno-polar.md)).

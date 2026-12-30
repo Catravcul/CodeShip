@@ -1259,8 +1259,9 @@ describe("el rival", () => {
   it("con jefes finales también acaba, y llega a los niveles altos", () => {
     const p = guerra(2, (i) => i === 1, true, 1500);
     expect(p.ganador).toBe(1);
-    // (Three of them: between two it may be over before anyone gets that far.)
-    const q = guerra(3, () => true, true, 900);
+    // (Four of them: between two or three it may be over before anyone gets that far, now that each producer asks for
+    // people inside and the third tier comes later.)
+    const q = guerra(4, () => true, true, 1000);
     expect(Math.max(...q.bandos.map((b) => b.grado))).toBe(3);
   });
 });

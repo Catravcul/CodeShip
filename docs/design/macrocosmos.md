@@ -383,8 +383,9 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
   el agua y lo que traen los puntos clave también; investigar, llamar gente y formarse no piden a nadie dentro.
 - **El rival** (`Rival.trabajo`) llena los puestos de cada productor con gente suya sin tarea cerca de casa, guardando a
   sus cuatro primeros para pelear; si le falta, une a un residente más. Con rivales a la puerta de un edificio
-  (`RIVAL.defiendeM`), saca a quien trabaja dentro para defenderlo, y vuelven a entrar cuando se van. Medido IA contra IA: el grado 2 llega unos 25–30 s
-  más tarde (sabana 419 → 447 s, polo 254 → 280 s) y las partidas acaban a la vez que antes (sabana ≈ 860 s, polo ≈ 1010 s).
+  al que ya han golpeado (`RIVAL.defiendeM`), saca a quien trabaja dentro para defenderlo, y vuelven a entrar cuando se van. Quien va de camino a un puesto no sale con las oleadas ni con la caza. Medido IA contra IA con todo lo del
+  2026-12-30 dentro: el grado 2 llega unos 35–45 s más tarde (sabana 509 → 543 s, polo 300 → 344 s), el 3 en el polo pasa
+  de 470 a 656 s, y las partidas siguen acabando (sabana 768 s, polo 942 s).
 - Vigilan: `domain/trabajo.test.ts` (la regla) y `domain/partida-trabajo.test.ts` (la partida y el rival).
 
 ### 5.2b Las medidas, iguales para todos los santuarios (Berón 2026-12-27)

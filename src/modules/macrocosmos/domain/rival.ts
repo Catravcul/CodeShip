@@ -5,7 +5,7 @@ import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { conPuestos } from "../data/trabajo";
-import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import { TOPE_EDIFICIOS } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
@@ -80,8 +80,9 @@ export class Rival {
     let quedan = suyos.length - PARTIDA.inicio.gente.length;
     for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1 && conPuestos(x.tipo)).sort((x, y) => lejos(x) - lejos(y))) {
       const t = p.trabajo(e);
-      // Rivals at its door: whoever works there comes out to defend it, and goes back in when they are gone.
-      if (p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
+      // are gone (someone only passing by, a scout, empties nothing).
+      if (e.solidez < solidezDe(e) && p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
@@ -411,9 +412,9 @@ export class Rival {
     return !esHeroe(u) || (u.nivel >= RIVAL.heroe.sale && u.orden.tipo !== "formarse" && !vivencia(u)!.cola.length);
   }
 
-  /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, and the catastrophe, in its base). */
+  /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || claseDe(u) >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || claseDe(u) >= 3));
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */

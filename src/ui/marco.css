@@ -65,7 +65,7 @@
   .mc-nav a.on::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 11px; height: 11px; background: #ffe2a0; box-shadow: 0 0 10px #ffce73; transform: translateX(-50%) rotate(45deg); }
   .mc-nav i { align-self: center; width: 7px; height: 7px; border: 1px solid var(--mc-oro); transform: rotate(45deg); }
 }
-@media (min-width: 900px) and (max-width: 1080px) { .mc-nav { gap: 5px; } .mc-nav a { font-size: 14px; padding: 0 2px; white-space: nowrap; } .mc-marca b { font-size: 28px; } }
+@media (min-width: 900px) and (max-width: 1280px) { .mc-nav { gap: 5px; } .mc-nav a { font-size: 14px; padding: 0 2px; white-space: nowrap; } .mc-marca b { font-size: 28px; } }
 /* A phone held sideways: both bars at their least, the names beside the icons. */
 @media (max-height: 520px) {
   .mc-cabeza { min-height: 50px; padding-block: 2px; padding-top: max(2px, env(safe-area-inset-top)); }

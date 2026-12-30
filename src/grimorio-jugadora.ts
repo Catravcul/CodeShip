@@ -8,6 +8,7 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
 import { RASGOS_HUMANOS } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { jugadoraPropia } from "@modules/personajes/application/jugadora";
 import { lookJugadora } from "./adapters/three/jugadora";
 import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type EfectoDuelo, type EfectoMundo, type Ser } from "@modules/magia/domain/efectos";
 import type { Lanzador, Mar } from "@modules/magia/domain/elementales";
@@ -53,8 +54,8 @@ import { FormaFigura, rasgosDeLook } from "./adapters/three/forma-figura";
 export const TALLA_POR_DEFECTO = "gigante";
 /** T54: sus ojos en forma de insecto (de su largo), por los de su forma humana. */
 const OJO_INSECTO = 0.5;
-/** Su estatura, m (la figura de Doménica). */
-const ALTO_M = 1.6;
+/** Su estatura, m: la de la figura de Doménica, o la del personaje propio con el que se juega. */
+const ALTO_M = jugadoraPropia()?.receta.alturaM ?? 1.6;
 
 /**
  * Lo que el cuerpo de ella deja hacer a los hechizos de cuidar (crew/domain/crew-member.ts `CrewMember`); T82 (D107):

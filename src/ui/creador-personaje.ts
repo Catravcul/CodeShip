@@ -39,6 +39,8 @@ export class CreadorPersonaje {
   private mesa = 0;
   /** Changed since it was last kept. */
   private tocado = false;
+  /** Kept, and their face's picture still to be taken: they do not leave to play without it. */
+  private retratando = false;
   /** Waiting for a second tap to delete this one. */
   private borrando = false;
 
@@ -95,6 +97,7 @@ export class CreadorPersonaje {
 
   hide(): void {
     this.el.classList.add("hidden");
+    this.retratando = false;
     if (!this.estudio) return;
     this.estudio.dispose();
     this.estudio = undefined;
@@ -176,7 +179,7 @@ export class CreadorPersonaje {
     this.guardar.textContent = this.tocado ? "Guardar" : "Guardado";
     const borrar = this.el.querySelector<HTMLElement>("[data-borrar]")!;
     borrar.hidden = !this.id;
-    this.el.querySelector<HTMLElement>(".cp-jugar")!.hidden = !this.id || this.tocado;
+    this.el.querySelector<HTMLElement>(".cp-jugar")!.hidden = !this.id || this.tocado || this.retratando;
     borrar.classList.toggle("si", this.borrando);
     borrar.innerHTML = this.borrando ? "¿Borrar?" : ICON.close;
     this.lista.innerHTML =
@@ -194,9 +197,14 @@ export class CreadorPersonaje {
     this.id = id;
     this.nombre.value = personajesGuardados().find((p) => p.id === id)!.nombre;
     this.tocado = this.borrando = false;
+    this.retratando = !!estudio;
     this.pie();
     this.di(`Guardado: ${this.nombre.value}`);
     await estudio?.viste(receta).catch(() => undefined);
+    if (this.estudio === estudio) {
+      this.retratando = false;
+      this.pie();
+    }
     if (!estudio || this.estudio !== estudio || this.mesa !== mesa || this.receta !== receta) return;
     const suyo = personajesGuardados().find((p) => p.id === id);
     if (suyo) guardaPersonaje({ ...suyo, cara: estudio.foto() });

@@ -145,6 +145,8 @@ function goFromSun(): boolean {
     startSession({ slotId: book.newSlot(), resume: undefined });
     performance.mark("codeship-inicio-elegido");
     fijarHistoria(true);
+    // The story is Doménica's, whoever came down from the Sun.
+    ponerJugadora(undefined);
     cargarEscenario(e);
     return true;
   }

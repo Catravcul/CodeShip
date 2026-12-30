@@ -18,7 +18,7 @@ import { greekOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { ChoreRun } from "@modules/chores/domain/chore";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
 import { CubeFigure } from "./adapters/three/interior/figure";
-import { figuraJugadora } from "./adapters/three/jugadora";
+import { figuraJugadora, lookJugadora } from "./adapters/three/jugadora";
 import { textSign } from "./adapters/three/interior/sign";
 import { motion } from "./adapters/three/interior/step-show";
 import { DayNight } from "./adapters/three/day-night";
@@ -1053,7 +1053,7 @@ export class AcademiaMicro {
     // Her clothes: a chiton and cloak; the exomis at the palaestra and the track, a short chiton for work (domain/ropa.ts).
     const zone = zonaAt(this.body.x / K, this.body.z / K);
     const doing = /^palestra|^pista/.test(zone) || this.challenge?.chore.title.includes("antorchas") ? "ejercicio" : /cocina|huerto|olivar|acequia/.test(zone) ? "trabajo" : undefined;
-    this.avatar.wear(greekOutfit({ feminine: true, robe: 0xc9d8e8, what: doing }));
+    this.avatar.wear(greekOutfit({ feminine: !!lookJugadora().feminine, robe: 0xc9d8e8, what: doing }));
     if (st) {
       if (st.step >= 0) this.avatar.poseAngles(motion(st.her[st.step]!, this.clockH * 3600));
       else this.avatar.pose("stand");

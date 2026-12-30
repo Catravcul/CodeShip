@@ -72,6 +72,8 @@ export class Guerras {
   /** The side whose colours are open, and the one choosing its hero. */
   private paleta: number | undefined;
   private eligiendo: number | undefined;
+  /** The side that went to make its hero. */
+  private creando: number | undefined;
   /** Heroes besides the sanctuaries' own (those the player made): offered first. */
   propios: () => readonly OpcionHeroe[] = () => [];
   /** The biomes the map was last drawn with: it is only drawn again when they change. */
@@ -110,6 +112,7 @@ export class Guerras {
 
   open(): void {
     this.aviso = "";
+    this.creando = undefined;
     this.alDia();
     this.render();
     this.el.classList.remove("hidden");
@@ -128,10 +131,10 @@ export class Guerras {
     }
   }
 
-  /** The person's side takes this hero (from the character creator); whoever had it takes theirs. */
+  /** The side that went to make a hero, or the person's, takes this one (from the character creator); whoever had it takes theirs. */
   conHeroe(id: string): void {
     const h = [...this.propios(), ...HEROES].find((x) => x.id === id);
-    const b = this.bandos.find((x) => x.tipo === "humano") ?? this.bandos[0]!;
+    const b = this.bandos.find((x) => x.id === this.creando) ?? this.bandos.find((x) => x.tipo === "humano") ?? this.bandos[0]!;
     if (!h || b.heroe.id === id) return;
     const otro = this.bandos.find((x) => x.heroe.id === id);
     if (otro) this.ponHeroe(otro, b.heroe);
@@ -266,7 +269,10 @@ export class Guerras {
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
       return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe })), { completos: this.completos });
     }
-    if (b.dataset.personaje !== undefined) return this.ir("personaje");
+    if (b.dataset.personaje !== undefined) {
+      this.creando = this.bando(b)?.id;
+      return this.ir("personaje");
+    }
     const suyo = this.bando(b);
     if (b.dataset.anadir !== undefined && this.bandos.length < MAXIMO) {
       this.anadir();

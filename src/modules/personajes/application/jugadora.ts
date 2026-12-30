@@ -1,4 +1,4 @@
-import type { Personaje } from "../domain/receta";
+import type { PersonajeGuardado } from "../domain/guardados";
 
 /**
  * WHO IS PLAYED (Berón 2026-12-30: the character creator «serviría para jugar modo libre y guerras»;
@@ -6,11 +6,11 @@ import type { Personaje } from "../domain/receta";
  * before any scene is loaded; the scenes only read it (adapters/three/jugadora.ts).
  */
 export const DOMENICA = "Doménica";
-let propia: Personaje | undefined;
+let propia: PersonajeGuardado | undefined;
 
-export function fijarJugadora(p: Personaje | undefined): void {
+export function fijarJugadora(p: PersonajeGuardado | undefined): void {
   propia = p;
 }
 /** The player's own character being played; undefined, Doménica. */
-export const jugadoraPropia = (): Personaje | undefined => propia;
+export const jugadoraPropia = (): PersonajeGuardado | undefined => propia;
 export const nombreJugadora = (): string => propia?.nombre ?? DOMENICA;

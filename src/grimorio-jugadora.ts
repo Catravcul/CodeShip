@@ -8,7 +8,7 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
 import { RASGOS_HUMANOS } from "@modules/fauna/data/morfologia/rasgos-forma";
-import { DOMENICA_LOOK } from "@modules/sanctuary-one/data/looks";
+import { lookJugadora } from "./adapters/three/jugadora";
 import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type EfectoDuelo, type EfectoMundo, type Ser } from "@modules/magia/domain/efectos";
 import type { Lanzador, Mar } from "@modules/magia/domain/elementales";
 import { alPulsarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
@@ -224,7 +224,7 @@ export class GrimorioJugadora {
     this.brazos = new BrazosDeLuz(this.capa, colorHechizo("seis-manos"));
     this.luz = new LuzHechizo(this.capa);
     this.eco = new EcoVision(this.capa);
-    if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", DOMENICA_LOOK));
+    if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", lookJugadora()));
   }
 
   /**
@@ -1030,7 +1030,7 @@ const alcanceCorto = (m: number) => (m < 1000 ? `${m}\u00a0m` : `${String(m / 10
 
 /** T54: los dos colores de cada forma en el selector: los de su especie (la humana, el pelo y la camiseta de ella). */
 function muestraDeForma(id: string): readonly [number, number] {
-  if (id === HUMANA) return [DOMENICA_LOOK.hair, DOMENICA_LOOK.top];
+  if (id === HUMANA) return [lookJugadora().hair, lookJugadora().top];
   // T78: las demás especies, los dos primeros colores distintos de su paleta.
   if (!SPECS.some((q) => q.id === id)) {
     const cs = [...new Set(Object.values(morfologia(id)?.paleta ?? {}))];

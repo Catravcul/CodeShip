@@ -21,7 +21,8 @@ type Campo = "base" | "cuerpo" | "tono" | "ojos" | "cejas" | "labios" | "pelo" |
 /**
  * EL CREADOR DE PERSONAJES (Berón 2026-12-27: «crear componentes para creación de personaje? asi ofreceríamos al jugador la
  * posibilidad de crear personaje propio»; docs/design/creador-personajes.md): the person at the top, turned with a finger,
- * and their pieces below in four sheets. Up to six are kept in this browser, each with the picture of its face.
+ * and their pieces below in four sheets. Up to six are kept in this browser, each with the picture of its face;
+ * once kept, they go to the free mode or to the wars.
  */
 export class CreadorPersonaje {
   readonly el: HTMLElement;
@@ -41,17 +42,18 @@ export class CreadorPersonaje {
   /** Waiting for a second tap to delete this one. */
   private borrando = false;
 
-  constructor(root: HTMLElement, private readonly volver: () => void) {
+  constructor(root: HTMLElement, private readonly volver: () => void, private readonly jugar: (modo: "libre" | "guerras", id: string) => void) {
     this.el = document.createElement("div");
     this.el.className = "cp-pagina hidden";
     this.el.setAttribute("role", "dialog");
     this.el.setAttribute("aria-label", "Crear personaje");
     this.el.innerHTML = `
-      <header class="cp-cabeza"><button class="mc-redondo" data-volver aria-label="Volver a Guerras" title="Volver a Guerras">${GLIFO.volver}</button><h1>Tu personaje</h1>
+      <header class="cp-cabeza"><button class="mc-redondo" data-volver aria-label="Volver" title="Volver">${GLIFO.volver}</button><h1>Tu personaje</h1>
         <button class="cp-boton" data-azar>${GLIFO.dado}<span>Al azar</span></button></header>
       <div class="cp-escena"><canvas aria-label="Vista del personaje: arrastra para girarlo" role="img"></canvas>
         <div class="cp-lista" role="group" aria-label="Personajes guardados"></div>
-        <p class="cp-nota" role="status"></p></div>
+        <p class="cp-nota" role="status"></p>
+          <div class="cp-jugar" role="group" aria-label="Jugar con este personaje"><button class="cp-boton" data-jugar="libre">${GLIFO.globo}<span>Modo libre</span></button><button class="cp-boton" data-jugar="guerras">${GLIFO.espadas}<span>Guerras</span></button></div></div></div>
       <div class="cp-taller">
         <div class="cp-hojas" role="group" aria-label="Partes del personaje">${HOJAS.map((h) => `<button data-hoja="${h.id}">${h.nombre}</button>`).join("")}</div>
         <div class="cp-mandos"></div>
@@ -174,6 +176,7 @@ export class CreadorPersonaje {
     this.guardar.textContent = this.tocado ? "Guardar" : "Guardado";
     const borrar = this.el.querySelector<HTMLElement>("[data-borrar]")!;
     borrar.hidden = !this.id;
+    this.el.querySelector<HTMLElement>(".cp-jugar")!.hidden = !this.id || this.tocado;
     borrar.classList.toggle("si", this.borrando);
     borrar.innerHTML = this.borrando ? "¿Borrar?" : ICON.close;
     this.lista.innerHTML =
@@ -204,6 +207,7 @@ export class CreadorPersonaje {
     if (!b || b.disabled) return;
     const d = b.dataset;
     if (d.volver !== undefined) return this.volver();
+    if (d.jugar) return this.jugar(d.jugar as "libre" | "guerras", this.id);
     if (d.guardar !== undefined) return void this.guarda();
     this.di("");
     if (d.azar !== undefined) {

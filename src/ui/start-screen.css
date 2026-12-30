@@ -35,7 +35,7 @@
 .ss-ficha > * { flex: none; }
 .ss-con-ficha .nav-side { padding-bottom: 7px; }
 .ss-con-ficha :is(.ss-titulo, .nav-hint) { display: none; }
-.ss-foto { display: block; width: calc(100% - 16px); height: 82px; margin: 8px 8px 0; object-fit: cover; object-position: 50% 42%; border: 1px solid #b98f4a99; border-radius: 10px; }
+.ss-foto { display: block; width: calc(100% - 16px); height: 56px; margin: 8px 8px 0; object-fit: cover; object-position: 50% 42%; border: 1px solid #b98f4a99; border-radius: 10px; }
 .ss-texto { padding: 8px 16px 6px; }
 .ss-ficha h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 25px; font-weight: 600; line-height: 1.05; color: var(--mc-oro-claro); }
 .ss-ficha h2 i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border: 1.5px solid; border-radius: 50%; }
@@ -52,7 +52,15 @@
 .ss-mas small { display: block; margin-top: 6px; font-size: 14px; color: var(--mc-gris); overflow-wrap: anywhere; }
 .start-screen .ss-ficha :is(.ss-candado, .ss-nota) { margin: 0; padding: 0 16px 6px; color: var(--mc-aviso); }
 .start-screen .ss-ficha .ss-nota { color: #b9f3b0; }
-.ss-acciones { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 8px 14px 12px; background: linear-gradient(transparent, #07141b 14px); }
+.ss-pie { position: sticky; bottom: 0; padding-top: 10px; background: linear-gradient(transparent, #07141b 12px); }
+.ss-prota { display: flex; align-items: center; gap: 10px; padding: 0 0 0 16px; }
+.ss-prota b { flex: 0 1 auto; max-width: 38%; font-weight: 500; line-height: 1.1; color: var(--mc-oro-claro); overflow-wrap: anywhere; }
+.ss-prota div { flex: 1; display: flex; gap: 6px; min-width: 0; padding: 3px 16px 3px 3px; overflow-x: auto; scrollbar-width: none; }
+.start-screen .ss-prota button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; min-height: 0; padding: 0; overflow: hidden; background: #16323f; border: 1.5px solid #b98f4a99; border-radius: 50%; cursor: pointer; }
+.start-screen .ss-prota button[aria-pressed="true"] { border-color: #ffe9b8; box-shadow: 0 0 0 1.5px #ffe9b8; }
+.ss-prota img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.ss-prota svg { width: 22px; height: 22px; color: var(--mc-oro-claro); }
+.ss-acciones { display: flex; gap: 10px; padding: 6px 14px 12px; }
 .start-screen .ss-b { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px; font-size: 19px; font-weight: 600; background: #0a1a22; border: 1px solid var(--mc-linea); border-radius: 24px; }
 .start-screen .ss-ir { color: var(--mc-tinta); background: var(--mc-metal); border-color: #ffe9b8; box-shadow: 0 0 10px #e9b14f66; }
 .start-screen .ss-b:disabled { color: var(--mc-gris); background: #1c2a30; border: 1px dashed #b4bcb688; box-shadow: none; cursor: default; }
@@ -85,5 +93,6 @@
   .ss-ficha h2 { font-size: 31px; }
   .ss-datos { flex-direction: column; gap: 4px; margin-top: 12px; }
   .start-screen .ss-ficha p.ss-desc { margin-top: 12px; -webkit-line-clamp: 4; }
+  .ss-prota { padding-left: 24px; }
   .ss-acciones { padding: 8px 22px 20px; }
 }

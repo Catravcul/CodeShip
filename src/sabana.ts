@@ -1,7 +1,7 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
-import { personFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna, SALIR_AGUA_M } from "./escena-propia";
 import { EMPLAZAMIENTOS, LLEGADA, ESTACIONES_SABANA, SAB_MAP, SECTORES, centroSector, sectorDe, type EstacionSabana } from "@modules/sabana/data/sab-map";
 import { CANAL, alturaEn, leerHorneado, mascaraEn, pendienteEn, type Horneado } from "@modules/sabana/domain/horneado";
@@ -310,8 +310,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const bajoAgua = new BajoAgua(movil ? 350 : 800);
   scene.add(bajoAgua.root);
 
-  const avatar = { g: new THREE.Group(), f: personFigure("Doménica") };
-  avatar.f.root.scale.setScalar(0.94);
+  const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
   // Where she steps: the building's decks and ramps over its clearing (which storey depends on her height), else the

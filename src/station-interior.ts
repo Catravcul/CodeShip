@@ -13,7 +13,8 @@ import type { CraftSpec, MachineId } from "@modules/station/domain/blueprint";
 import type { PortUser } from "@modules/station/domain/structure";
 import { FACE_NORMAL, faceToward, type Fixture, type StationInterior, type StationPanel } from "@modules/station/domain/interior";
 import { buildStationRooms, crateModel, landerModel, probeModel, type StationRooms } from "./adapters/three/interior/station-rooms";
-import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Walker } from "./adapters/input/walker";
 import { HopControl } from "./adapters/three/interior/hop-control";
 import { GamePad } from "./ui/game-pad";
@@ -131,7 +132,7 @@ export class StationInteriorMode {
   readonly camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.03, 2500);
   private rooms: StationRooms;
   private readonly walker: Walker;
-  private readonly avatar = personFigure("Doménica");
+  private readonly avatar = figuraJugadora();
   private readonly suit = new CubeFigure(0xf2f2f2, 0xe9ecef);
   private readonly rig = new THREE.Group();
   private readonly ui: HTMLElement;

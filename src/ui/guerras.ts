@@ -82,9 +82,8 @@ export class Guerras {
 
   constructor(
     root: HTMLElement,
-    ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
+    private readonly ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
     private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean }) => void,
-    private readonly personaje: () => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
@@ -127,6 +126,22 @@ export class Guerras {
       b.heroe = propios.find((h) => h.id === antes.id) ?? HEROES.find((h) => !this.bandos.some((x) => x.heroe.id === h.id))!;
       if (b.nombre === antes.nombre) b.nombre = b.heroe.nombre;
     }
+  }
+
+  /** The person's side takes this hero (from the character creator); whoever had it takes theirs. */
+  conHeroe(id: string): void {
+    const h = [...this.propios(), ...HEROES].find((x) => x.id === id);
+    const b = this.bandos.find((x) => x.tipo === "humano") ?? this.bandos[0]!;
+    if (!h || b.heroe.id === id) return;
+    const otro = this.bandos.find((x) => x.heroe.id === id);
+    if (otro) this.ponHeroe(otro, b.heroe);
+    this.ponHeroe(b, h);
+  }
+
+  /** The side goes by its hero's name, unless it was given one. */
+  private ponHeroe(b: Bando, h: OpcionHeroe): void {
+    if (b.nombre === b.heroe.nombre) b.nombre = h.nombre;
+    b.heroe = h;
   }
 
   hide(): void {
@@ -173,7 +188,7 @@ export class Guerras {
         <label class="gr-caja gr-tipo">${b.tipo === "humano" ? GLIFO.persona : GLIFO.robot}<select data-campo="tipo" aria-label="Quién juega el jugador ${n}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Humano</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>IA</option></select></label>
         <label class="gr-caja gr-santuario">${GLIFO_ELEMENTO[elemento]}<select data-campo="escenario" aria-label="Santuario del jugador ${n}">${opciones}</select></label>
         <button class="gr-cara" data-elegir aria-expanded="${elige}" aria-label="Héroe del jugador ${n}: ${esc(b.heroe.nombre)}. Cambiar">${cara(b.heroe)}<span>${esc(b.heroe.nombre)} ▾</span></button>
-        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}</div></div>` : ""}
+        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}<button data-personaje>${GLIFO.mas}<span>Crear el tuyo</span></button></div></div>` : ""}
       </article>`;
   }
 
@@ -211,11 +226,6 @@ export class Guerras {
         <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
         <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${biomas.length}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
         <p class="pg-ayuda">Gana quien derribe el edificio principal rival, todos contra todos.</p>
-      </section>
-      <section class="gr-personaje mc-panel" aria-labelledby="gr-personaje-t">
-        <h2 class="pg-seccion" id="gr-personaje-t">Tu personaje</h2>
-        <p class="pg-ayuda">Elige su cara, su cuerpo, su peinado y su ropa. Después, toca el retrato de tu jugador para que sea tu héroe.</p>
-        <button class="gr-hueco" data-personaje>${GLIFO.persona}<span>Crear personaje</span></button>
       </section>
       <div class="gr-crear">
         ${nota ? `<i class="pg-candado" role="status"><b aria-hidden="true">⊘</b> ${esc(nota)}</i>` : ""}
@@ -256,7 +266,7 @@ export class Guerras {
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
       return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe })), { completos: this.completos });
     }
-    if (b.dataset.personaje !== undefined) return this.personaje();
+    if (b.dataset.personaje !== undefined) return this.ir("personaje");
     const suyo = this.bando(b);
     if (b.dataset.anadir !== undefined && this.bandos.length < MAXIMO) {
       this.anadir();
@@ -269,9 +279,7 @@ export class Guerras {
     if (!suyo) return;
     if (b.dataset.elegir !== undefined || b.dataset.heroe) {
       const h = [...this.propios(), ...HEROES].find((x) => x.id === b.dataset.heroe);
-      // The side goes by its hero's name, unless it was given one.
-      if (h && suyo.nombre === suyo.heroe.nombre) suyo.nombre = h.nombre;
-      if (h) suyo.heroe = h;
+      if (h) this.ponHeroe(suyo, h);
       this.eligiendo = this.eligiendo === suyo.id ? undefined : suyo.id;
       this.repinta(`[data-bando="${suyo.id}"] .gr-cara`);
       return this.cuerpo.querySelector(".gr-heroes")?.scrollIntoView({ block: "center" });

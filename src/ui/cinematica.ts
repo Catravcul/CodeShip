@@ -1,3 +1,4 @@
+import { nombreJugadora } from "@modules/personajes/application/jugadora";
 import type * as THREE from "three";
 import "./cinematica.css";
 import { CINEMATICAS, NARRADORA, JUGADORA, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
@@ -160,7 +161,7 @@ class CinematicaActiva {
     d.classList.remove("hidden");
     this.el!.classList.add("con-dialogo");
     const quien = e.linea.quien;
-    const nombre = quien === NARRADORA ? `${NARRADORA}, la Magnate` : quien === JUGADORA ? JUGADORA : quien;
+    const nombre = quien === NARRADORA ? `${NARRADORA}, la Magnate` : quien === JUGADORA ? nombreJugadora() : quien;
     const texto = e.linea.texto.slice(0, e.letras);
     const clave = `${e.i}:${texto}`;
     if (clave !== this.dicho) {

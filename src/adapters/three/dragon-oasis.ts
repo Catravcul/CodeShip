@@ -8,8 +8,8 @@ import { descargar, montarGlb } from "./descarga";
 /**
  * THE OASIS'S GUARDIAN DRAGON, DRAWN: Berón's plate (docs/design/oasis.md), modelled by tools/blender/dragon_oasis.py
  * (public/modelos/dragon-oasis.glb: metres of the plate, +Z forward, +Y up, standing, its tail straight back). Its whole
- * spine lies along its way (modules/oasis/domain/dragon.ts), with an eel's wave running down it; its legs are gathered,
- * its gills and tendrils wave as the olm's do, and its little wings only paddle.
+ * spine lies along its way (modules/oasis/domain/dragon.ts), still: it does not swim in the air (Berón 2026-12-30), only a
+ * breath runs down it; its legs are gathered, its little wings half open, and its gills and tendrils wave as the olm's do.
  */
 const TAU = Math.PI * 2;
 const X = new THREE.Vector3(1, 0, 0);
@@ -22,10 +22,10 @@ export const MODELO_DRAGON_OASIS = `${import.meta.env.BASE_URL}modelos/dragon-oa
 const DELANTE = [["vientre", 0.42], ["pecho", 0.86], ["cuello", 1.32], ["cuello2", 1.56], ["cuello3", 1.72], ["cabeza", 1.86]] as const;
 const COLAS = 22;
 const COLA = Array.from({ length: COLAS }, (_, i) => [`cola${i + 1}`, -0.28 - (3.77 * i) / (COLAS - 1)] as const);
-/** Its neck stands up in the model: swimming, it stretches ahead (rad each joint gives, about X). */
+/** Its neck stands up in the model: flying, it stretches ahead (rad each joint gives, about X). */
 const ESTIRA: Readonly<Record<string, number>> = { cuello: 0.3, cuello2: 0.22, cuello3: 0.05, cabeza: -0.42 };
-/** Its wave: how far each joint swings (rad) at the tail's tip, and how long it is (m of the model). */
-const ONDA = { rad: 0.105, largo: 3.4 } as const;
+/** The breath that runs down it (an eel's stroke would be 0.1): how far each joint swings (rad) at the tail's tip, and how long it is (m of the model). */
+const ONDA = { rad: 0.014, largo: 3.4 } as const;
 
 let carga: Promise<GLTF> | undefined;
 function cargar(): Promise<GLTF> {
@@ -130,7 +130,7 @@ export class DragonOasis {
         const r = enSuCamino(t, ((s + sig) / 2) * K).rumbo;
         const [y1, x1] = [yaw(r), alza(r)];
         const dy = Math.atan2(Math.sin(y1 - y0), Math.cos(y1 - y0));
-        const amp = haciaAtras ? ONDA.rad * (0.35 + (0.65 * i) / juntas.length) : 0.03;
+        const amp = haciaAtras ? ONDA.rad * (0.35 + (0.65 * i) / juntas.length) : 0.008;
         this.girar(n, [X, -(x1 - x0) + (ESTIRA[n] ?? 0)], [Y, dy + onda(s, amp)]);
         [y0, x0] = [y1, x1];
       });
@@ -141,10 +141,10 @@ export class DragonOasis {
     this.girar("quijada", [X, vivo * 0.22 * Math.max(0, Math.sin(t * 0.37) - 0.55)]);
     for (const [l, s] of [["_der", 1], ["_izq", -1]] as const) {
       const f = s > 0 ? 0 : 0.8;
-      this.girar(`ala_brazo${l}`, [Z, s * (0.12 + 0.3 * vivo * Math.sin(w * 1.6 + f))], [Y, s * 0.3]);
-      this.girar(`ala_mano${l}`, [Z, s * 0.35 * vivo * Math.sin(w * 1.6 + f - 0.9)]);
+      this.girar(`ala_brazo${l}`, [Z, s * (0.12 + 0.04 * vivo * Math.sin(w * 0.5 + f))], [Y, s * 0.3]);
+      this.girar(`ala_mano${l}`, [Z, s * 0.05 * vivo * Math.sin(w * 0.5 + f - 0.9)]);
       // Its legs gathered back along its flanks, giving a little with each wave.
-      const p = 0.07 * Math.sin(w + f);
+      const p = 0.02 * Math.sin(w * 0.5 + f);
       for (const [q, m, c, e] of [["del", 1.05, 0.55, 0.9], ["tras", 1.15, 0.35, 1.0]] as const) {
         this.girar(`muslo_${q}${l}`, [X, m + p], [Z, -s * 0.2]);
         this.girar(`canilla_${q}${l}`, [X, c - p]);

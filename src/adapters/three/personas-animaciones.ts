@@ -227,9 +227,9 @@ const MOVERSE: AnimacionCatalogo[] = [
   { id: "saltar", nombre: "Saltar", grupo: "Moverse", nota: "Las cinco fases del salto a todo esfuerzo, con su vuelo", k: 12, paso: (f, t) => f.jump(saltoEn(t).fase), lugar: (t) => ({ ...QUIETO, y: saltoEn(t).y }) },
   { id: "nadar", nombre: "Nadar a crol", grupo: "Moverse", k: 16, paso: (f, t) => f.swim(t * 4.5, true) },
   { id: "flotar", nombre: "Mantenerse a flote", grupo: "Moverse", k: 16, paso: (f, t) => f.swim(t * 4.5, false) },
-  { id: "volar", nombre: "Volar (control de gravedad)", grupo: "Moverse", nota: "El vuelo del santuario 3", k: 16, paso: (f, t) => f.fly(t * 4.5, true, { climb: 0 }), lugar: () => ({ ...QUIETO, y: 0.6 }) },
-  { id: "volar-rapido", nombre: "Volar rápido (superhéroe)", grupo: "Moverse", k: 16, paso: (f, t) => f.fly(t * 4.5, true, { superhero: true }), lugar: () => ({ ...QUIETO, y: 0.6 }) },
-  { id: "volar-quieta", nombre: "Flotar en el aire", grupo: "Moverse", k: 16, paso: (f, t) => f.fly(t * 4.5, false), lugar: () => ({ ...QUIETO, y: 0.6 }) },
+  { id: "volar", nombre: "Volar con impulsos", grupo: "Moverse", nota: "Quieto, inclinado hacia donde lo llevan sus impulsos", k: 6, paso: (f, t) => f.fly(t, { adelante: 1, lado: 0 }), lugar: () => ({ ...QUIETO, y: 0.6 }) },
+  { id: "volar-rapido", nombre: "Volar rápido", grupo: "Moverse", k: 6, paso: (f, t) => f.fly(t, { adelante: 1, lado: 0 }, true), lugar: () => ({ ...QUIETO, y: 0.6 }) },
+  { id: "volar-quieta", nombre: "Flotar en el aire", grupo: "Moverse", k: 6, paso: (f, t) => f.fly(t, { adelante: 0, lado: 0 }), lugar: () => ({ ...QUIETO, y: 0.6 }) },
 ];
 
 const POSTURAS_FIGURA: AnimacionCatalogo[] = Object.entries(POSES)
@@ -338,7 +338,7 @@ const COMPORTAMIENTOS: AnimacionCatalogo[] = [
   ], { lugar: paseo }),
   { id: "conducta:correr", nombre: "Correr en círculo", grupo: "Comportamientos", nota: "A 3,5 m/s por un círculo de 4 m", k: 16, paso: (f, t) => f.run(t * CORRER_MS * 2.2), lugar: enCirculo(4, CORRER_MS) },
   { id: "conducta:nadar", nombre: "Nadar en círculo", grupo: "Comportamientos", nota: "Crol a 1 m/s por un círculo de 3 m", k: 16, paso: (f, t) => f.swim(t * 4.5, true), lugar: enCirculo(3, NADAR_MS) },
-  { id: "conducta:volar", nombre: "Volar en círculo", grupo: "Comportamientos", nota: "Por encima del suelo, en un círculo de 5 m", k: 16, paso: (f, t) => f.fly(t * 4.5, true, { climb: 0.15 * Math.sin(t * 0.7) }), lugar: (t) => ({ ...enCirculo(5, VOLAR_MS)(t), y: 1.2 + 0.6 * Math.sin(t * 0.7) }) },
+  { id: "conducta:volar", nombre: "Volar en círculo", grupo: "Comportamientos", nota: "Por encima del suelo, en un círculo de 5 m", k: 6, paso: (f, t) => f.fly(t, { adelante: 1, lado: 0 }), lugar: (t) => ({ ...enCirculo(5, VOLAR_MS)(t), y: 1.2 + 0.6 * Math.sin(t * 0.7) }) },
   cadena("saltos", "Saltar tres veces y descansar", "Tres saltos seguidos y una pausa de pie", [
     { s: CICLO_SALTO * 3, nombre: "Saltando", paso: (f, t) => f.jump(saltoEn(t).fase) },
     { s: 2, nombre: "Descansa", paso: pose(POSES.stand!) },

@@ -589,7 +589,8 @@ def maestro():
             p, q = dirs(a)[0] * r, dirs(a + 210 / arcos)[0] * r
             M.pon([p + UP * y0, q + UP * y0, q + UP * y1, p + UP * y1], [(0, 1, 2), (0, 2, 3)], np.array([lin(0xFFE29A), lin(0xFFE29A), lin(0xE88A28), lin(0xE88A28)]), 0.0)
             M.tubo([p * 0.97 + UP * y0, p * 0.96 + UP * (y0 + (y1 - y0) * 0.7), (p + q) / 2 * 0.95 + UP * y1], [0.45, 0.4, 0.3], HUESO, 3, 3, 0.1)
-    M.arbol_luz((0, Y - 9.5, 7), 39, 27, 9, 20, fz=0.62)
+    with M.adorno((0, Y - 9.5, 7), 39, 27):
+        M.arbol_luz((0, Y - 9.5, 7), 39, 27, 9, 20, fz=0.62)
     for x, z, y, t in ((-15, 16, 3, 0), (16, 15, 3, 1), (-9, 21, 3, 3), (11, 20, 3, 0), (-14, 13, 11.5, 1), (13, 14, 11.5, 0), (-19, 9, 3, 2), (19, 9, 3, 3)):
         M.mata((x, Y + y, z), 2.1, [0x3F9A6A, 0x5FB48A, 0x2F7E6A], 2)
         M.coralito((x + 1.6, Y + y, z + 1), 3.2, CORAL[t])
@@ -664,7 +665,8 @@ def cultivo():
         g = np.linspace(a0, a1, 9)
         hs = [y + sube * (i / 8) for i in range(9)]
         M.malla([[dirs(a)[0] * (r - 4.6) + UP * h for a, h in zip(g, hs)], [dirs(a)[0] * r + UP * h for a, h in zip(g, hs)], [dirs(a)[0] * r + UP * (h - 0.9) for a, h in zip(g, hs)]], np.array([lin(0xFFDFA0), lin(HUESO2), lin(HUESO)]), 0.0, False)
-    M.arbol_luz((0, Y - 9.5, 6), 29, 19, 10, 10, fz=0.6)
+    with M.adorno((0, Y - 9.5, 6), 29, 19):
+        M.arbol_luz((0, Y - 9.5, 6), 29, 19, 10, 10, fz=0.6)
     for i, (x, y, z_) in enumerate(((-13, -9.5, 13), (-8, -9.5, 17), (9, -9.5, 17), (14, -9.5, 12), (-15, -1.5, 9), (15, 3.8, 9), (-10, -1, 15), (12, 5, 12))):
         M.coralito((x, Y + y, z_), 4.0, CORAL[i % 5], ramas=5)
     for x, y, z_ in ((-5, -9.5, 18.5), (3.5, -9.5, 19), (-12, -1, 13), (9, 4, 15)):

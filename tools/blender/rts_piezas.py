@@ -9,6 +9,7 @@ import json
 import math
 import random
 import struct
+from contextlib import contextmanager
 
 import numpy as np
 
@@ -66,6 +67,8 @@ class Malla:
         self.colgados = []
         self.n = 0
         self.az = random.Random(semilla)
+        self.tela = self.vidrio = self.roca = self.mini = None
+        self.sitios = []
 
     def pon(self, v, f, c, sombra=1.0):
         """Corners, triangles and colour (one, or one per corner). `sombra`: how much of the baked shade it takes (0: it glows)."""
@@ -76,6 +79,30 @@ class Malla:
         self.s.append(np.full(len(v), sombra))
         self.f.append(np.asarray(f, int).reshape(-1, 3) + self.n)
         self.n += len(v)
+
+    #: Whether its small Commanders go apart (`adorno`): not in the open world (polar_abierto.py), where nobody changes them.
+    MINIS_APARTE = True
+
+    @contextmanager
+    def adorno(self, p, alto, ancho):
+        """What is made within is a small Commander that adorns the building: it goes in a mesh of its own (`mini`), and its place is kept
+        (its foot, how tall and how wide), for on the map of another sanctuary that one's own stands there (macrocosmos.md §7.10)."""
+        if not self.MINIS_APARTE:
+            yield
+            return
+        if self.mini is None:
+            self.mini = Malla()
+        m, mios = self.mini, ("v", "f", "c", "s", "n", "colgados")
+        suyo = {k: getattr(self, k) for k in mios}
+        for k in mios:
+            setattr(self, k, getattr(m, k))
+        try:
+            yield
+        finally:
+            for k in mios:
+                setattr(m, k, getattr(self, k))
+                setattr(self, k, suyo[k])
+        self.sitios.append((V(*p), float(alto), float(ancho)))
 
     def malla(self, filas, c, sombra=1.0, cierra=True):
         """A skin between rows of points (rows × columns × 3); `c`: one colour, one per row, or one per corner."""
@@ -347,7 +374,7 @@ class Malla:
             self.torno(x, z, [(punta * 0.22, y + alto * 0.94, canto), (punta * 0.3, y + alto + punta * 0.25, canto), (punta * 0.09, y + alto + punta * 0.42, canto), (0.01, y + alto + punta, canto)], canto, 6)
 
     @cuelgue
-    def pendon(self, p, ancho, largo, fondo, borde, signo, giro=0.0):
+    def pendon(self, p, ancho, largo, borde, signo, giro=0.0):
         """A hanging banner with its border and its leaf, facing `giro`."""
         d = V(math.sin(giro), 0, math.cos(giro))
         l = V(d[2], 0, -d[0])
@@ -357,7 +384,11 @@ class Malla:
             o = p + d * fuera
             self.pon([o - l * w - y * a, o + l * w - y * a, o + l * w - y * b, o - y * pico, o - l * w - y * b], [(0, 1, 2), (0, 2, 4), (4, 2, 3)], c, 0.7)
         forma(ancho / 2, 0, largo * 0.86, largo, 0, borde)
-        forma(ancho * 0.39, largo * 0.03, largo * 0.83, largo * 0.94, 0.1, fondo)
+        # The cloth, apart: white, it takes its side's colour in the war.
+        lienzo = self.tela = self.tela or Malla()
+        o, w, n = p + d * 0.1, l * ancho * 0.39, len(lienzo.v)
+        lienzo.pon([o - w - y * largo * 0.03, o + w - y * largo * 0.03, o + w - y * largo * 0.83, o - y * largo * 0.94, o - w - y * largo * 0.83], [(0, 1, 2), (0, 2, 4), (4, 2, 3)], np.array([lin(0xFFFFFF)] * 2 + [mezcla(0xFFFFFF, 0x9A90B8, 0.4)] * 3), 0.7)
+        lienzo.colgados.append((n, n + 1))
         o = p + d * 0.2 - y * largo * 0.6
         for a in (0, 0.95, -0.95):
             u = y * math.cos(a) + l * math.sin(a)
@@ -444,6 +475,8 @@ class Malla:
             de[i:j] = [max(v[:, 1].max() for v in self.v[i:j])] * (j - i)
         for v, y in zip(self.v, de):
             v[:, 1] = (v[:, 1] + alza(v[:, 1] if y is None else y)) * estira
+        # (a mini from the ground up is as much longer as its building)
+        self.sitios = [(V(p[0], (p[1] + alza(p[1])) * estira, p[2]), (p[1] + h + alza(p[1] + h)) * estira - (p[1] + alza(p[1])) * estira, w) for p, h, w in self.sitios]
 
     def junta(self):
         return np.concatenate(self.v), np.concatenate(self.f), np.concatenate(self.c), np.concatenate(self.s)
@@ -479,12 +512,12 @@ class Malla:
         return v, f, np.clip(c * k[:, None], 0, 1)
 
     # Other Mallas, written apart as «<name>-tela» and «<name>-vidrio»: the cloth that takes its side's colour in the war, and the glass one sees through.
-    # And «<name>-roca»: the crag it grips, drawn only where there is one (rts_oasis.py).
-    tela = vidrio = roca = None
+    # And «<name>-roca»: the crag it grips, drawn only where there is one (rts_oasis.py); «<name>-mini»: its small Commanders (`adorno`), each place an
+    # empty node «<name>-sitio-<i>», its foot where it stands and its scale (width, height, width).
 
     def guarda(self, ruta, nombre):
-        """One mesh (after its `tela`, its `vidrio` and its `roca`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
-        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio), ("roca", self.roca)) if m and m.n] + [(nombre, self.cocida())]
+        """One mesh (after its `tela`, its `vidrio`, its `roca` and its `mini`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
+        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio), ("roca", self.roca), ("mini", self.mini)) if m and m.n] + [(nombre, self.cocida())]
         trozos, vistas, accesos, o, total = [], [], [], 0, 0
         for v, f, c in (q for _, q in partes):
             a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)
@@ -509,7 +542,8 @@ class Malla:
         n = range(len(partes))
         j = {
             "asset": {"version": "2.0", "generator": "codeship tools/blender/rts_edificios.py"},
-            "scene": 0, "scenes": [{"nodes": [*n]}], "nodes": [{"mesh": i, "name": partes[i][0]} for i in n],
+            "scene": 0, "scenes": [{"nodes": [*range(len(partes) + len(self.sitios))]}],
+            "nodes": [{"mesh": i, "name": partes[i][0]} for i in n] + [{"name": f"{nombre}-sitio-{i}", "translation": [round(float(x), 3) for x in p], "scale": [round(w, 3), round(h, 3), round(w, 3)]} for i, (p, h, w) in enumerate(self.sitios)],
             "materials": [{"name": nombre, "doubleSided": True, "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.85}}],
             "meshes": [{"name": partes[i][0], "primitives": [{"attributes": {"POSITION": i * 3, "COLOR_0": i * 3 + 1}, "indices": i * 3 + 2, "material": 0}]} for i in n],
             "accessors": accesos,

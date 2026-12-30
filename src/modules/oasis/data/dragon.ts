@@ -36,8 +36,8 @@ export const TALLA_DRAGON_OASIS = {
 
 /**
  * SU RONDA (nuestra): una vuelta a la caverna entre la copa del gran árbol y la bóveda, serpenteando (`meandros` hacia dentro
- * y hacia fuera) y subiendo y bajando (`olas`). Nada en el aire como el proteo en el agua: vuela por hechicería, no con esas
- * alas. Su paso es el de una anguila, media talla por segundo, a su escala (semejanza de Froude); dormido, a la deriva.
+ * y hacia fuera) y subiendo y bajando (`olas`). Vuela por hechicería, no con esas alas ni nadando (Berón 2026-12-30): el
+ * cuerpo sigue su camino, quieto. Su paso, media talla por segundo a su escala (semejanza de Froude); dormido, a la deriva.
  */
 export const RONDA_DRAGON_OASIS = {
   radio: 250,
@@ -49,7 +49,7 @@ export const RONDA_DRAGON_OASIS = {
   rondaS: 480,
   descansoS: 240,
   transicionS: 20,
-  /** Lo que tarda cada onda de su cuerpo, s (la de una anguila, ~1 s, a su escala). */
+  /** Lo que tarda en recorrerlo su respiración, s (~1 s, a su escala). */
   ondaS: Math.sqrt(ESCALA_DRAGON_OASIS),
   azInicio: 0.4,
 } as const;

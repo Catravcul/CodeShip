@@ -127,14 +127,14 @@ const tela = (): THREE.Material => {
   return m;
 };
 
-/** A light model with its banners, its glass and the crag it grips, `talla` (m) or `escala` times as it comes. */
+/** A light model with its banners, its glass, its small Commanders and the crag it grips, `talla` (m) or `escala` times as it comes. */
 function conLigero(modelo: string, t: { readonly talla: { readonly ancho: number; readonly alto: number } } | { readonly escala: number }, base?: THREE.Object3D): Puesto {
   return alLlegar([urlLigero(modelo)], async (root) => {
-    const [g, lienzo, vidrio, roca] = await Promise.all([ligero(modelo), aparte(modelo, "tela"), aparte(modelo, "vidrio"), aparte(modelo, "roca")]);
+    const [g, lienzo, vidrio, roca, mini] = await Promise.all([ligero(modelo), aparte(modelo, "tela"), aparte(modelo, "vidrio"), aparte(modelo, "roca"), aparte(modelo, "mini")]);
     const de = (x: THREE.BufferGeometry): THREE.BufferGeometry => ("talla" in t ? encaja(x, t.talla, true, g) : x.clone().scale(t.escala, t.escala, t.escala));
     root.add(malla(de(g), materialGuerra()));
     if (lienzo) root.add(malla(de(lienzo), tela()));
-    if (roca) root.add(malla(de(roca), materialGuerra()));
+    for (const x of [roca, mini]) if (x) root.add(malla(de(x), materialGuerra()));
     if (vidrio) root.add(malla(de(vidrio), materialVidrio(), 3));
     if (base) root.add(base);
   });

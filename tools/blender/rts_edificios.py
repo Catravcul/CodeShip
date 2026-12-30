@@ -114,12 +114,12 @@ def sab001():
         w = l * math.cos(a) - u * math.sin(a)
         o = c + d * 0.3 - u * 2.2
         M.pon([o, o + q * h * 0.55 + w * h * 0.24, o + q * h, o + q * h * 0.55 - w * h * 0.24], [(0, 1, 2), (0, 2, 3)], 0x2C5A18, 0.3)
-    M.pendon((0, 43.8, 10.4), 4.6, 9.6, BLANCO, RIEL, ROJO)
+    M.pendon((0, 43.8, 10.4), 4.6, 9.6, RIEL, 0x4A2414)
     for s_ in (-1, 1):
-        M.pendon((s_ * 7.8, 37.6, 10.9), 4.4, 12.5, BLANCO, RIEL, ROJO, s_ * 0.5)
-        M.pendon((s_ * 6.4, 26, 11.9), 3.8, 10.5, BLANCO, RIEL, ROJO, s_ * 0.4)
-        M.pendon((s_ * 7.8, 37.6, -10.9), 4.4, 12.5, BLANCO, RIEL, ROJO, math.pi - s_ * 0.5)
-    M.pendon((0, 43.8, -10.4), 4.4, 9.6, BLANCO, RIEL, ROJO, math.pi)
+        M.pendon((s_ * 7.8, 37.6, 10.9), 4.4, 12.5, RIEL, 0x4A2414, s_ * 0.5)
+        M.pendon((s_ * 6.4, 26, 11.9), 3.8, 10.5, RIEL, 0x4A2414, s_ * 0.4)
+        M.pendon((s_ * 7.8, 37.6, -10.9), 4.4, 12.5, RIEL, 0x4A2414, math.pi - s_ * 0.5)
+    M.pendon((0, 43.8, -10.4), 4.4, 9.6, RIEL, 0x4A2414, math.pi)
 
     for s_ in (-1, 1):
         x = s_ * 35
@@ -129,10 +129,10 @@ def sab001():
         M.columnas(x, 24, 0, 5.4, 6, 7, 0.8, T)
         M.piso(x, 30, 0, 8.4, MAD, RIEL, alto=1.5)
         kiosco(x, 30, 0, 7.6, 5)
-        M.pendon((x, 23, 9.2), 3.8, 10.5, BLANCO, RIEL, ROJO)
-        M.pendon((x + s_ * 9.2, 23, 0), 3.8, 10.5, BLANCO, RIEL, ROJO, s_ * math.pi / 2)
-        M.pendon((x, 23, -9.2), 3.8, 10.5, BLANCO, RIEL, ROJO, math.pi)
-        M.pendon((x, 35.4, 5.4), 2.4, 5, BLANCO, RIEL, ROJO)
+        M.pendon((x, 23, 9.2), 3.8, 10.5, RIEL, 0x4A2414)
+        M.pendon((x + s_ * 9.2, 23, 0), 3.8, 10.5, RIEL, 0x4A2414, s_ * math.pi / 2)
+        M.pendon((x, 23, -9.2), 3.8, 10.5, RIEL, 0x4A2414, math.pi)
+        M.pendon((x, 35.4, 5.4), 2.4, 5, RIEL, 0x4A2414)
         # The lower kiosk in front of each side tower.
         torre(x - s_ * 1, 15, 3.2, 5, 19, 0.5, (), 1.6)
         M.piso(x - s_ * 1, 19, 15, 6.2, MAD, RIEL, alto=1.5)
@@ -206,7 +206,8 @@ def sab002():
         M.tubo(ps, [0.55], 0xF5B92E, 4, 18, 0.2)
     M.bola(c, 2.0, 0x0FA8D4, 0x8CF0FF, 10, 5, 0.0)
     # The river and its pool.
-    M.arbol_agua(0, 8.6, 0.5, 26, 1.3, 5.8, 6, 0x10B4EC)
+    with M.adorno((0, 0.5, 8.6), 25.5, 13):
+        M.arbol_agua(0, 8.6, 0.5, 26, 1.3, 5.8, 6, 0x10B4EC)
     M.estanque(0, 11.4, 6.6)
 
     # Left: the greenhouse over the laboratory tent, joined by its curved ramp.
@@ -249,7 +250,7 @@ def sab002():
         M.cinta([V(s_ * 7.5, 28.6, 1), V((s_ * 7.5 + x) / 2, y + 2.6, (1 + z) / 2 + 1.5), V(x, y, z)], 6.4, VERDE, V(0, 1, 0), 6, 0.8)
         M.cinta([V(s_ * 7.5, 28.9, 1), V((s_ * 7.5 + x) / 2, y + 2.9, (1 + z) / 2 + 1.5), V(x, y + 0.3, z)], 1.2, RIEL, V(0, 1, 0), 6, 0.6)
     for x, y, z, g in ((-19.5, 17, 9.8, 0.5), (-37, 17, 8, -0.9), (9.8, 13, 13.8, -0.4), (26.6, 13, 13.4, 0.6), (40, 21, 4, 1.3), (-25, 8.2, 27.4, 0), (30, 8.2, 27.4, 0), (-28, 17, -8, math.pi), (33, 21, -5.4, math.pi), (12, 27.4, -9, 2.4), (-6, 8, 11.6, -0.3), (6, 8, 11.6, 0.3)):
-        M.pendon((x, y, z), 3.2, 7.6, 0x15663A, RIEL, 0xF5CF56, g)
+        M.pendon((x, y, z), 3.2, 7.6, RIEL, 0xF5CF56, g)
     return M
 
 
@@ -446,7 +447,8 @@ def sab005():
 
     # The tree of water through its two ringed decks.
     ax, az = -12, 8
-    M.arbol_agua(ax, az, 0.5, 48, 2.0, 12, 9, 0x0590D6, giro=0.3, c2=0x30C8F6, copa=0.46)
+    with M.adorno((ax, 0.5, az), 47.5, 24):
+        M.arbol_agua(ax, az, 0.5, 48, 2.0, 12, 9, 0x0590D6, giro=0.3, c2=0x30C8F6, copa=0.46)
     for x, z, r, y in ((ax, az, 12, 17.5), (16, 15, 16.4, 11), (3, -17, 14.5, 21)):
         for i in range(12):
             px, pz = polar(x, z, r * 0.97, i / 12 * TAU + 0.1)
@@ -518,7 +520,7 @@ def sab005():
     for x, y, z, l in ((-43, 17, 6, 6), (-32, 17, 9, 6), (44, 16, 8, 6), (33, 16, 10.6, 5), (4, 10, 22, 6), (28, 10, 22, 6), (1, 28, -7, 5), (-19, 16, 17, 5), (12, 20, -28, 7), (-6, 20, -26, 7)):
         M.cuelga((x, y, z), l, 0x4E9422, 0x86C238, 1.2)
     for x, y, z, g in ((ax - 6, 16.4, az + 10.6, -0.5), (bx - 8, by - 1, bz + 12.6, -0.5), (bx + 8, by - 1, bz + 12.6, 0.5), (3, 19.6, -30.2, math.pi)):
-        M.pendon((x, y, z), 2.8, 7.4, 0x7A35C8, ORO, 0xF3E2FF, g)
+        M.pendon((x, y, z), 2.8, 7.4, ORO, 0xF3E2FF, g)
     return M
 
 
@@ -573,7 +575,8 @@ def sab006():
     M.tubo([c + V(0, 6.2, 1.2), c + V(0.4, 9.4, 1.8)], [0.6, 0.45], 0x5B3618, 5, 1, 0.2)
     M.petalo(c + V(0.4, 8, 2.2), V(1, 0.55, 0.3), V(-0.3, 1, 0.7), 6.6, 3.8, 0x54A81E, 0x3C8212, 0.05, 2, 0.1, 0.5, 0xA3E04A)
     # The tree of water, from its pool to the emblem.
-    M.arbol_agua(0, 13, 0.5, 31, 3.2, 6.4, 9, 0x0590D6, puntas=False, giro=0.2, c2=0x30C8F6, copa=0.42)
+    with M.adorno((0, 0.5, 13), 30.5, 17):
+        M.arbol_agua(0, 13, 0.5, 31, 3.2, 6.4, 9, 0x0590D6, puntas=False, giro=0.2, c2=0x30C8F6, copa=0.42)
     M.estanque(0, 15, 11, n=18)
     return M
 
@@ -762,7 +765,7 @@ if __name__ == "__main__":
     for k in args or EDIFICIOS:
         M = EDIFICIOS[k]()
         if k in ELEVA:
-            for m in (M, M.tela, M.vidrio):
+            for m in (M, M.tela, M.vidrio, M.mini):
                 if m and m.n:
                     m.eleva(*ELEVA[k])
         n, b, t = M.guarda(os.path.join(RAIZ, "public", "modelos", "guerra", f"{k}.glb.gz"), k)

@@ -4,7 +4,8 @@ import * as THREE from "three";
  * THE GUARDIAN ANACONDA FLYING OVER THE AMAZON (Berón 2026-12-17: «los guardianes tienen el grimorio de la magnate
  * activado porque son hechiceros de máximo nivel, de modo que la anaconda puede volar sobre el amazonas»). The 1's
  * protector at her guardian size (3,6 km long, 160 m thick: s1-anaconda.ts, fauna/data/morfologia/anaconda.ts) swims
- * through the air in a wide ring over the selva, undulating as she does in the water, with the spells' glow along her
+ * through the Solimões and flies in a wide ring over the selva: in the air she does not swim (Berón 2026-12-30), her body
+ * follows her way without a wave of its own; with the spells' glow along her
  * (the magnate grimorio's colour). A tube along her way, rebuilt every frame (one mesh), and her head; drawn past the
  * mist (fog off) so she is seen from under the canopy's gaps.
  */
@@ -74,14 +75,13 @@ export class AnacondaVoladora {
   private en(u: number, t: number): THREE.Vector3 {
     if (this.ruta) {
       const q = this.ruta.en(t * this.ruta.velocidadMs - u);
-      return new THREE.Vector3(q.x, q.y + Math.sin((t * this.ruta.velocidadMs - u) / 380) * 25, q.z);
+      return new THREE.Vector3(q.x, q.y, q.z);
     }
     const A = this.anillo;
     // She flies at ~12 m/s (her swim, NADA_ANACONDA order), round her ring.
     const s = t * 12 - u;
     const a = s / A.r;
-    const r = A.r + Math.sin(s / 260) * 140;
-    return new THREE.Vector3(A.x + Math.cos(a) * r, A.y + Math.sin(s / 380) * 160, A.z + Math.sin(a) * r);
+    return new THREE.Vector3(A.x + Math.cos(a) * A.r, A.y, A.z + Math.sin(a) * A.r);
   }
 
   /** The line of her body, from her snout to her tail, for her power (poder-guardian.ts). */

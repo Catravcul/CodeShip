@@ -126,12 +126,16 @@ export function tempanoColosal(): { readonly x: number; readonly z: number; read
   return { x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z, r: Math.max(...t.borde.map(([x, z]) => Math.hypot(x, z))), bordo: t.y };
 }
 /**
- * Its body over the floe, in boxes (half its width, from where to where, m): its wood of stalks, its bell and its crown.
+ * Its body over the floe, in boxes (half its width, from where to where, m): its tentacles with their black leaves (low
+ * and high), its bell and its crown.
  * Nothing flies through them (her flight or a carpet); under them, on the snow, she walks among its stalks.
  */
 export const CUERPO_COLOSAL_M = [
-  { medio: 32, y0: 8, y1: 68 },
-  { medio: 45, y0: 62, y1: 120 },
+  // (Measured on the model, 2026-12-30, with the black leaves on its tentacles: they reach 67 m from its axis under
+  // 30 m of height and 56 m up to the bell's rim; the boxes are squares a little inside those circles.)
+  { medio: 58, y0: 8, y1: 32 },
+  { medio: 50, y0: 30, y1: 90 },
+  { medio: 45, y0: 88, y1: 120 },
   { medio: 34, y0: 118, y1: 174 },
 ] as const;
 

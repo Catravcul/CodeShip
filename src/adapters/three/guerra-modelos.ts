@@ -294,8 +294,20 @@ const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>
 /** A light model's geometry (public/modelos/guerra/<id>.glb.gz), fetched once. */
 export const ligero = async (id: string): Promise<THREE.BufferGeometry> => [...(await mallas(id)).values()].at(-1)!;
 
-/** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, its glass, and the crag it grips in its own land (rts_oasis.py): over the ground, or under the sea, it floats without it. */
-export const aparte = async (id: string, que: "tela" | "vidrio" | "roca"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
+/** What a light model carries apart (rts_polo.py), if it does: the cloth of its banners, to be painted in its side's colour, its glass, the crag it grips in its own land (rts_oasis.py): over the ground, or under the sea, it floats without it, and the small Commanders that adorn it, those of its own land (`sitiosDe`). */
+export const aparte = async (id: string, que: "tela" | "vidrio" | "roca" | "mini"): Promise<THREE.BufferGeometry | undefined> => (await mallas(id)).get(`${id}-${que}`);
+
+/** Where a small Commander stands in a building: its foot, and how tall and how wide it may be. */
+export interface SitioMini { readonly x: number; readonly y: number; readonly z: number; readonly alto: number; readonly ancho: number }
+/** The places of a light model's small Commanders (rts_piezas.py `adorno`: «<id>-sitio-<i>»), in its own metres. */
+export const sitiosDe = async (id: string): Promise<readonly SitioMini[]> => (await mallas(id), sitios.get(id) ?? []);
+const sitios = new Map<string, readonly SitioMini[]>();
+/** The same places once its building is fitted (`encaja`) `k` times its size. */
+export function sitiosPuestos(ss: readonly SitioMini[], g: THREE.BufferGeometry, k: number): readonly SitioMini[] {
+  g.computeBoundingBox();
+  const { min, max } = g.boundingBox!;
+  return ss.map((s) => ({ x: (s.x - (min.x + max.x) / 2) * k, y: (s.y - min.y) * k, z: (s.z - (min.z + max.z) / 2) * k, alto: s.alto * k, ancho: s.ancho * k }));
+}
 
 /** A light model's meshes, by their names. */
 function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
@@ -307,6 +319,9 @@ function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> 
       const ms = new Map<string, THREE.BufferGeometry>();
       scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
       if (!ms.size) throw new Error(`${id}: sin malla`);
+      const ss: SitioMini[] = [];
+      scene.traverse(({ name, position: p, scale: e }) => void (name.startsWith(`${id}-sitio-`) && ss.push({ x: p.x, y: p.y, z: p.z, alto: e.y, ancho: e.x })));
+      sitios.set(id, ss);
       return ms;
     });
     c.catch(() => cargas.delete(id));

@@ -6,6 +6,7 @@ import type { AsanaData, ReachEnd } from "@modules/body/domain/asana";
 import { AsanaPlayer } from "@modules/body/domain/asana-player";
 import { MotionPlayer, type ExerciseMotionData } from "@modules/body/domain/exercise-motion";
 import { contactHeights } from "@modules/body/domain/body-solver";
+import { posturaVuelo, type Rumbo } from "@modules/magia/domain/impulso";
 import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
@@ -44,6 +45,8 @@ export interface PoseAngles {
   knee: [number, number]; // + bends the knee
   /** Optional: the leg opened out (+ left, − right; the fight's stances, modules/combate). */
   hipZ?: [number, number];
+  /** Optional: the whole body tipped to a side (+ to her right: flying). */
+  rootZ?: number;
 }
 
 const STAND: PoseAngles = { rootY: 0.95, rootX: 0, torso: 0, headX: 0, headY: 0, headZ: 0, shoulderX: [0, 0], shoulderZ: [0.08, -0.08], elbow: [0, 0], hip: [0, 0], knee: [0, 0] };
@@ -684,12 +687,31 @@ export class CubeFigure {
   }
 
   /**
-   * Flying with sanctuary 3's gravity control (docs/design/gravedad-s3.md; Berón 2026-11-28: «volar debe tener
-   * animación», from swimming): going, the front crawl of `swim` with her body laid along her way (`climb`, rad: up
-   * +, down −, from the horizontal) at her middle's height; in the fast gears (`superhero`) both arms reach ahead and
-   * the legs trail together, only a slow kick left. Still: treading water, floating upright.
+   * Flying (Berón 2026-12-30: «el vuelo no será nadando […] se mueven por el aire sin necesidad de moverse»;
+   * modules/magia/domain/impulso.ts): no limb moves her. Still, going up or down, upright; going somewhere, leaning that way
+   * (`rumbo`, ahead or to a side of where she faces), the arms a little open and back, the legs together, only her
+   * breath and a slow sway. `t`: her clock, s.
    */
-  fly(phase: number, moving: boolean, o: { climb?: number; superhero?: boolean } = {}): void {
+  fly(t: number, rumbo: Rumbo, rapido = false): void {
+    this.leaveAsana();
+    this.leaveMotion();
+    const { inclina, ladea } = posturaVuelo(rumbo, rapido);
+    const va = Math.max(0, inclina);
+    const aire = Math.sin(t * 1.5);
+    this.target = P({
+      rootY: 0.95 + 0.02 * aire, rootX: inclina, rootZ: ladea,
+      torso: -0.04 + 0.015 * aire, headX: -0.55 * va,
+      shoulderX: [0.12 + 0.45 * va, 0.12 + 0.45 * va], shoulderZ: [0.42 - 0.18 * va + 0.03 * aire, -0.42 + 0.18 * va - 0.03 * aire], elbow: [-0.3 + 0.15 * va, -0.3 + 0.15 * va],
+      hip: [0.06, -0.22 + 0.2 * va], knee: [0.12, 0.5 - 0.3 * va],
+    });
+  }
+
+  /**
+   * Swimming in deep water, up or down too: `swim` with her body laid along her way (`climb`, rad: up +, down −, from the
+   * horizontal) at her middle's height; in the fast gears (`superhero`) both arms reach ahead and only a slow kick is
+   * left. Still: treading water.
+   */
+  bucea(phase: number, moving: boolean, o: { climb?: number; superhero?: boolean } = {}): void {
     this.swim(phase, moving);
     if (!moving) return;
     const climb = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, o.climb ?? 0));
@@ -723,6 +745,7 @@ export class CubeFigure {
     const lerp = (x: number, y: number) => x + (y - x) * a;
     c.rootY = lerp(c.rootY, t.rootY);
     c.rootX = lerp(c.rootX, t.rootX);
+    c.rootZ = lerp(c.rootZ ?? 0, t.rootZ ?? 0);
     c.torso = lerp(c.torso, t.torso);
     c.headX = lerp(c.headX, t.headX);
     c.headY = lerp(c.headY, t.headY);
@@ -737,6 +760,7 @@ export class CubeFigure {
     const c = this.current;
     this.root.position.y = c.rootY * this.talla;
     this.root.rotation.x = c.rootX;
+    this.root.rotation.z = c.rootZ ?? 0;
     this.torso.rotation.x = c.torso;
     this.head.rotation.set(c.headX, c.headY, c.headZ);
     for (const i of [0, 1] as const) {

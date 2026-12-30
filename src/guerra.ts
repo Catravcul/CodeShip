@@ -40,11 +40,13 @@ const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: CAMARA_F
 /** How a war is drawn; `completos`: every unit with its whole model (docs/design/macrocosmos.md §7.4). */
 export interface OpcionesGuerra {
   readonly completos?: boolean;
+  /** The escenario whose land all of it is (docs/design/macrocosmos.md §7.10); none: each side's own. */
+  readonly mapa?: string;
 }
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
@@ -97,7 +99,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       // By a key place already in view, the camera stays there.
       const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
-      hud.pista(`${edificioDe(tipo, mio.santuario)!.nombre}: toca un solar amarillo`, true);
+      hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo`, true);
     },
     reclutar(n: Nivel, p: Profesion, jefe?: number) {
       const r = partida.reclutar(mio, n, p, jefe);
@@ -140,7 +142,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     formar(id, que) {
       if (!partida.formar(mio, id, que).ok) return;
       const espera = partida.heroeDe(mio)!.heroe!.cola.length;
-      hud.aviso(espera ? `En cola: ${actividadDe(que, mio.santuario)!.nombre}` : `${mando.heroe!.nombre} va a formarse: ${actividadDe(que, mio.santuario)!.nombre}`);
+      hud.aviso(espera ? `En cola: ${actividadDe(que, mio.tierra)!.nombre}` : `${mando.heroe!.nombre} va a formarse: ${actividadDe(que, mio.tierra)!.nombre}`);
     },
     sacarHeroe() {
       const u = partida.heroeDe(mio);
@@ -209,7 +211,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const burbuja = partida.burbuja({ bando: mio.id, ...partida.solar(mio, solar) });
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
       else if (burbuja) hud.aviso(burbuja === "aire" ? "Bajo el agua, tu edificio va dentro de una burbuja de aire" : "En la superficie, tu edificio flota dentro de su burbuja de agua", "bien");
-      else if (santuarioGuerra(mio.santuario)?.flotaFueraM && !partida.agarra({ bando: mio.id, ...partida.solar(mio, solar) })) hud.aviso("Fuera de tu tierra no hay paredes ni techos a los que agarrarse: tu edificio flota", "bien");
+      else if (santuarioGuerra(mio.santuario)?.flotaFueraM && !partida.agarra({ bando: mio.id, ...partida.solar(mio, solar) })) hud.aviso("Aquí no hay paredes ni techos a los que agarrarse: tu edificio flota", "bien");
       return mando.construir(undefined);
     }
     if (apunta) {
@@ -328,21 +330,21 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   // ── What happens, told ──
   const cuenta = (ss: readonly Suceso[]): void => {
     for (const s of ss) {
-      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} pierde su ${edificioDe(s.por, partida.bandos[s.bando]!.santuario)!.nombre.toLowerCase()} y queda fuera`, s.bando === mio.id ? "mal" : "bien");
+      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} pierde su ${edificioDe(s.por, partida.bandos[s.bando]!.tierra)!.nombre.toLowerCase()} y queda fuera`, s.bando === mio.id ? "mal" : "bien");
       if (s.bando !== mio.id) continue;
       if (s.tipo === "ataque") {
         if (Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
         else if (partida.edificios.some((e) => e.bando === mio.id && Math.hypot(s.x - e.x, s.z - e.z) < COMANDANTE.claroM)) hud.aviso("Visita en tu punto clave", "mal", s);
       }
-      else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.santuario)!.nombre}: en pie`, "bien");
-      else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.santuario)!.nombre}`, "mal", s);
+      else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie`, "bien");
+      else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);
-      else if (s.tipo === "formada") hud.aviso(`${actividadDe(s.actividad, mio.santuario)!.nombre}: +${s.da} de experiencia`, "bien", s);
+      else if (s.tipo === "formada") hud.aviso(`${actividadDe(s.actividad, mio.tierra)!.nombre}: +${s.da} de experiencia`, "bien", s);
       else if (s.tipo === "sube") hud.aviso(`${mando.heroe?.nombre ?? "Tu héroe"} sube al nivel ${s.nivel} y aprende: ${hechizo(partida.heroeDe(mio)?.hechizos.at(-1) ?? "")?.nombre ?? ""}`, "bien", s);
-      else if (s.tipo === "ampliado") hud.aviso(`${edificioDe(s.edificio, mio.santuario)!.nombre}: ampliado`, "bien", s);
-      else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!, mio.santuario)}`, "bien");
+      else if (s.tipo === "ampliado") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: ampliado`, "bien", s);
+      else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!, mio.tierra)}`, "bien");
       else if (s.tipo === "liberado") hud.aviso(`Se libera ${quien(mio, 5, partida.unidades.find((u) => u.id === s.id)?.jefe)}`, "bien", s);
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
     }

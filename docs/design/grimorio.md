@@ -414,7 +414,7 @@ en el microcosmos (el grimorio del santuario que la lleva, `MicroHost.grimorio`;
   «Saltar» (con el vuelo activo, «Subir»), X «Trepar», ZR libre; en el aire A «Subir», X «Bajar» (`MANDO_VUELO`,
   `MANDO_POSADA`), ZR libre (T56), B «Acelerar», L/R «Marcha».
 - **Igual en el 1 y en el 3** (`src/sanctuary-one.ts`, `src/aerial-sanctuary.ts`: `vuelo`, `frameFly`, `endFlight`,
-  `refreshPad`/`refreshFlyPad`); la figura vuela con la pose de nado en el aire (`CubeFigure.fly`).
+  `refreshPad`/`refreshFlyPad`); la figura vuela quieta, a impulsos ([vuelo-impulsos.md](vuelo-impulsos.md)).
 
 **Quién vuela**: en el 3, ella desde la recepción (los humanos del 3 vuelan); en el 1, solo con el grimorio magnate. Las
 alfombras y los helicópteros siguen siendo transporte, no hechizo. Lo que hacía el control gravitatorio aparte de volar:

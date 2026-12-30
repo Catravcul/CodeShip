@@ -15,7 +15,9 @@
 - [x] TP5. Los mandos nuevos: las páginas SIC del yoga en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md))
 - [ ] TP5b. Las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas, remo), objetivos de instructor y que el cuerpo sea ella
 - [ ] C11 (Berón). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
-- [ ] TP6. Los hábitats de la matriz (pingüinos, hielo silvestre) y la jornada de los humanos en estos edificios
+- [x] TP6. Las reservas de la matriz: las diez celdas, la colonia de Adelia, la del emperador y el casquete silvestre con el árbol carnívoro
+- [ ] TP6b. Las especies de la matriz que faltan, la jornada y el trato de las familias nuevas, y la jornada de los humanos en estos edificios
+- [ ] C12 (Berón). El árbol carnívoro: en su celda de W1 (matriz de earth/ice) o solo bajo el agua (Cold Sanctuary)
 - [ ] TP7. De Berón: el lumen del tronco (Ø 34 m de la base común frente a los 9–15 m de las láminas)
 
 ## PT. La portada principal y el foco de los mapas (Berón 2026-12-26, [design/portada.md](design/portada.md))

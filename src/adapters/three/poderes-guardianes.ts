@@ -22,9 +22,10 @@ const largoDe = (id: keyof typeof HUESOS): number => (id === "dragon-oasis" ? LA
 
 /** In a war it is among its people, seen from over it: smaller ghosts and fainter, so that who is under them is still seen. */
 export const EN_GUERRA = { cabe: 0.5, fuerza: 0.6 } as const;
-/** The power of the guardian drawn by `raiz` (its group, moved by its own round). It hangs from the same parent as `raiz`. */
-export const poderDeHuesos = (id: keyof typeof HUESOS, raiz: THREE.Object3D, guerra = false): PoderVista =>
-  new PoderVista({ poder: PODERES[id], largo: largoDe(id), ...(guerra ? { cabe: EN_GUERRA.cabe, ligero: true } : id === "dragon-oasis" ? { cabe: CABE_OASIS } : {}), espina: porHuesos(raiz, HUESOS[id], id === "quetzalcoatlus" ? 5 : 0) });
+/** The power of the guardian drawn by `raiz` (its group, moved by its own round). It hangs from the same parent as `raiz`.
+ * `guerra`: it is in a war, and whose power it shows there: a sanctuary may send another's body in its name. */
+export const poderDeHuesos = (id: keyof typeof HUESOS, raiz: THREE.Object3D, guerra?: PoderId): PoderVista =>
+  new PoderVista({ poder: PODERES[guerra ?? id], largo: largoDe(id), ...(guerra ? { cabe: EN_GUERRA.cabe, ligero: true } : id === "dragon-oasis" ? { cabe: CABE_OASIS } : {}), espina: porHuesos(raiz, HUESOS[id], id === "quetzalcoatlus" ? 5 : 0) });
 
 /** The kraken's: it is all arms, and it lives inside the ship, so its power is measured by its mantle and its head. */
 export const poderDeKraken = (k: { espina(out: THREE.Vector3[]): boolean }): PoderVista =>

@@ -811,7 +811,9 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, fauna.amenaza);
       dragon.update(t, solV.set(solAhora.dir.x, solAhora.dir.y, solAhora.dir.z), cam);
-      poder.acompana(t, dt, dragon.estado.fase === "descanso");
+      // (its body is lost in the calima, and its power with it; and from under the water, neither)
+      poder.acompana(t, dt, dragon.estado.fase === "descanso", f.density);
+      if (sumergida) poder.root.visible = false;
       pangolin.update(t);
       if (!colosal && Math.hypot(cam.x - COLOSAL.x, cam.z - COLOSAL.z) < CARGA_COLOSAL) {
         const este = (colosal = new ComandanteColosal());

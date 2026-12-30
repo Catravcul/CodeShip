@@ -41,7 +41,7 @@ vec2 canto(vec4 p, vec4 q) { vec2 t = normalize(q.xy / -q.z - p.xy / -p.z + 1e-7
 const PROF = { 
   pv: "#include <common>\n#include <logdepthbuf_pars_vertex>\nvarying float vD;",
   v: "#include <logdepthbuf_vertex>\nvD = gl_Position.w / largo();",
-  pf: "#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying float vD;\n#define FUERZA (uK * smoothstep(.03, .15, vD))",
+  pf: "#include <common>\n#include <logdepthbuf_pars_fragment>\nvarying float vD;\nuniform float uNiebla;\n#define FUERZA (uK * smoothstep(.03, .15, vD) * exp(-uNiebla * uNiebla * vD * vD))",
   f: "#include <logdepthbuf_fragment>",
 } as const;
 
@@ -258,7 +258,7 @@ const fantasmas = (c: U, n: number, fondo: boolean): THREE.ShaderMaterial =>
       ${PROF.f}
       float c = abs(dot(normalize(vN), normalize(vV)));
       float n = rr(vP * 6. + vec3(0., -uT * .3, 0.));
-      float queda = (1. - smoothstep(.42, .92, vC.x + (n - .5) * .3)) * smoothstep(.03, .15, vD);
+      float queda = (1. - smoothstep(.42, .92, vC.x + (n - .5) * .3)) * smoothstep(.03, .15, vD) * exp(-uNiebla * uNiebla * vD * vD);
       #ifdef FONDO
       if (queda < .25) discard;
       gl_FragColor = vec4(0.);
@@ -302,6 +302,7 @@ export class PoderVista {
   private readonly e = Array.from({ length: N }, () => new THREE.Vector3());
   private readonly m: THREE.Matrix4[];
   private fuerza: number | undefined;
+  private fondo!: THREE.Object3D;
 
   constructor(private readonly o: CuerpoConPoder) {
     const { poder: p } = o;
@@ -309,7 +310,7 @@ export class PoderVista {
     this.root.visible = false;
     this.m = p.fantasmas.map(() => new THREE.Matrix4());
     const c: U = (this.comunes = {
-      uT: { value: 0 }, uK: { value: 1 }, uL: { value: o.largo }, uGrueso: { value: p.grueso }, uE: { value: this.e }, uM: { value: this.m },
+      uT: { value: 0 }, uK: { value: 1 }, uL: { value: o.largo }, uGrueso: { value: p.grueso }, uNiebla: { value: 0 }, uE: { value: this.e }, uM: { value: this.m },
       uBorde: { value: new THREE.Color(p.luz.borde) }, uDentro: { value: new THREE.Color(p.luz.dentro) },
     });
     const pon = (nombre: string, g: THREE.BufferGeometry, mat: THREE.Material, orden: number): void => {
@@ -319,6 +320,7 @@ export class PoderVista {
       // (The shaders place them: their own bounds say nothing.)
       x.frustumCulled = false;
       this.root.add(x);
+      if (nombre === "fantasmas-fondo") this.fondo = x;
     };
     const n = p.fantasmas.length;
     pon("halo", cintas(1, 40), halo(c), 1);
@@ -333,8 +335,10 @@ export class PoderVista {
     pon("chispas", new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(q, 3)), chispas(c), 4);
   }
 
-  /** With its body, once it has moved: its power swells as it goes on guard and ebbs as it rests. */
-  acompana(t: number, dt: number, descansa: boolean): void {
+  /** With its body, once it has moved: its power swells as it goes on guard and ebbs as it rests. `niebla`: the
+   * scene's fog (FogExp2's density), if it veils its body too. */
+  acompana(t: number, dt: number, descansa: boolean, niebla = 0): void {
+    this.comunes.uNiebla!.value = niebla * this.o.largo;
     const a = FUERZA[descansa ? "descanso" : "guardia"];
     this.fuerza = this.fuerza === undefined ? a : this.fuerza + (a - this.fuerza) * Math.min(1, dt * 0.6);
     this.update(t, this.fuerza);
@@ -350,6 +354,8 @@ export class PoderVista {
     for (const p of e) p.sub(this.root.position);
     this.comunes.uT!.value = t;
     this.comunes.uK!.value = fuerza;
+    // (Nearly gone, they hide nothing of what is behind them: a giant that turns into its storm.)
+    this.fondo.visible = fuerza > 0.3;
     this.m.forEach((m, i) => {
       if (o.depie) {
         const s = dondeEspiritu(PUESTOS[i]!, i, t, o.largo);

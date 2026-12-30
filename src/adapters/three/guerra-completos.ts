@@ -133,6 +133,7 @@ interface Cuerpo {
   readonly eje: THREE.Object3D;
   readonly listo: Promise<void>;
   mueve(t: number, dt: number, gesto: Gesto): void;
+  dispose?(): void;
 }
 /** A guardian's clock kept to its round: in a war it does not go to rest, however long it lasts. */
 const enRonda = (r: RondaDragon, t: number): number => r.transicionS + (t % (r.rondaS - 2 * r.transicionS));
@@ -142,20 +143,20 @@ const A_PIE = { vueloM: 0, zancadaS: ZANCADA_HEROE_S } as const;
 /** The final bosses' freed forms, beasts on the Wendigo's bones, by their model in `santuarios-guerra.ts` (tools/guerra/ligeros-pagina.ts makes their light models from the same). */
 export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo: CUERPO_EL, "wendigo-ella": CUERPO_ELLA, "wendigo-sabana": CUERPO_SABANA_EL, "wendigo-sabana-ella": CUERPO_SABANA_ELLA, "wendigo-nubes": CUERPO_NUBES_EL, "wendigo-nubes-ella": CUERPO_NUBES_ELLA, "wendigo-mar": CUERPO_MAR_EL, "wendigo-mar-ella": CUERPO_MAR_ELLA, "wendigo-oasis": CUERPO_OASIS_EL, "wendigo-oasis-ella": CUERPO_OASIS_ELLA };
 /** How each model of `santuarios-guerra.ts` is made whole: with bones of its own, or on the game's joints (a person's file). */
-const CUERPOS: Readonly<Record<string, () => Cuerpo>> = {
-  dragon: () => {
+const CUERPOS: Readonly<Record<string, (santuario: string) => Cuerpo>> = {
+  dragon: (santuario) => {
     const d = new DragonSabana(rondaDragonSabMap());
-    const poder = poderDeHuesos("dragon-sabana", d.root, true);
-    return { root: new THREE.Group().add(d.root, poder.root), eje: d.root, listo: d.listo, mueve: (t) => (d.update(enRonda(d.ronda, t)), poder.update(t, EN_GUERRA.fuerza)) };
+    const poder = poderDeHuesos("dragon-sabana", d.root, santuario === "reino" ? "dragon" : "dragon-sabana");
+    return { root: new THREE.Group().add(d.root, poder.root), eje: d.root, listo: d.listo, mueve: (t) => (d.update(enRonda(d.ronda, t)), poder.update(t, EN_GUERRA.fuerza)), dispose: () => poder.dispose() };
   },
   "dragon-hielo": () => {
     const ronda = rondaDragonPolo();
     const d = new DragonHieloVista(ronda);
     // Over the war it flies: its floe stays in the pole.
     d.tempano.visible = false;
-    const poder = poderDeHuesos("dragon-hielo", d.vista.root, true);
+    const poder = poderDeHuesos("dragon-hielo", d.vista.root, "dragon-hielo");
     d.root.add(poder.root);
-    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => (d.update(enRonda(ronda, t)), poder.update(t, EN_GUERRA.fuerza)) };
+    return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => (d.update(enRonda(ronda, t)), poder.update(t, EN_GUERRA.fuerza)), dispose: () => poder.dispose() };
   },
   ...Object.fromEntries(Object.entries(BESTIAS_GUERRA).map(([id, cuerpo]) => [id, () => unWendigo(new Wendigo(1, undefined, AQUI, A_PIE, cuerpo), cuerpo)])),
 };
@@ -261,6 +262,7 @@ export class Completos {
   private despide(u: Unico): void {
     u.caja.removeFromParent();
     for (const m of u.materiales) m.dispose();
+    u.c.dispose?.();
   }
 
   /** People of the first level: a face of their sanctuary's, its hair and the clothes of their trade, each drawn with those who share it. */
@@ -365,7 +367,7 @@ export class Completos {
     const haz = CUERPOS[modelo];
     this.unicos.set(u.id, haz ? "viene" : "no");
     if (haz)
-      this.nace(u, haz()).then(
+      this.nace(u, haz(u.santuario)).then(
         (x) => {
           if (!this.viva || !this.unicos.has(u.id)) return this.despide(x);
           this.unicos.set(u.id, x);

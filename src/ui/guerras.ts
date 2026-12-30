@@ -197,7 +197,7 @@ export class Guerras {
         <label class="gr-caja gr-tipo">${b.tipo === "humano" ? GLIFO.persona : GLIFO.robot}<select data-campo="tipo" aria-label="Quién juega el jugador ${n}"><option value="humano"${b.tipo === "humano" ? " selected" : ""}>Humano</option><option value="ia"${b.tipo === "ia" ? " selected" : ""}>IA</option></select></label>
         <label class="gr-caja gr-santuario">${GLIFO_ELEMENTO[elemento]}<select data-campo="escenario" aria-label="Santuario del jugador ${n}">${opciones}</select></label>
         <button class="gr-cara" data-elegir aria-expanded="${elige}" aria-label="Héroe del jugador ${n}: ${esc(b.heroe.nombre)}. Cambiar">${cara(b.heroe)}<span>${esc(b.heroe.nombre)} ▾</span></button>
-        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 6</p><div>${heroes()}<button data-personaje>${GLIFO.mas}<span>Crear el tuyo</span></button></div></div>` : ""}
+        ${elige ? `<div class="gr-heroes" role="group" aria-label="Elige el héroe del jugador ${n}"><p>Elige a su héroe: empieza en nivel 1 y sube hasta el 7</p><div>${heroes()}<button data-personaje>${GLIFO.mas}<span>Crear el tuyo</span></button></div></div>` : ""}
       </article>`;
   }
 

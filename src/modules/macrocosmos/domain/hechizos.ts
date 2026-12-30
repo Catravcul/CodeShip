@@ -7,17 +7,17 @@ import { santuarioGuerra } from "../data/santuarios-guerra";
  * those it reaches. Pure: the match (partida.ts `lanzar`) says where it lands and on whom.
  */
 
-/** The spells someone of that level and trade is born with in that sanctuary: a master sorcerer, its sanctuary's sphere. */
+/** The spells someone of that level and trade is born with in that sanctuary: a sorcerer, from the second level on, its sanctuary's sphere. */
 export function hechizosDe(santuario: string, n: Nivel, profesion: Profesion): readonly string[] {
   const s = santuarioGuerra(santuario);
   if (!s) return [];
-  return n === 2 && profesion === "adepto" ? [`esfera-${s.esfera}`] : [];
+  return n >= 2 && profesion === "adepto" ? [`esfera-${s.esfera}`] : [];
 }
 
 /** Those a hero of that sanctuary knows at that level: one more with each, from the second. */
 export const hechizosDeHeroe = (santuario: string, n: Nivel): readonly string[] => (HECHIZOS_DE_HEROE[santuario] ?? []).slice(0, n - 1);
 
-/** Those a Wendigo of that sanctuary knows at that level: its four, one with each from the second to the fifth. */
+/** Those a Wendigo of that sanctuary knows at that level: its five, one with each from the second to the sixth. */
 export const hechizosDeJefe = (santuario: string, jefe: number, n: Nivel): readonly string[] =>
   (HECHIZOS_DE_JEFE[santuarioGuerra(santuario)?.jefes?.[jefe]?.modelo ?? ""] ?? []).slice(0, n - 1);
 

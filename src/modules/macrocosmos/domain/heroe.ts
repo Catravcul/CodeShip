@@ -7,12 +7,14 @@ export interface Formacion {
   readonly actividad: string;
 }
 
-/** What a unit that grows carries besides, the hero or a Wendigo (partida.ts `UnidadGuerra.heroe`, `.secundario`): who it is and what it has lived (data/heroes.ts). */
+/** What everyone of a side has lived (partida.ts `UnidadGuerra.heroe`, `.secundario`, `.miembro`): all of them grow (data/heroes.ts). */
 export interface Heroe {
-  /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`); a Wendigo's, its model. */
+  /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`); a Wendigo's, its model; anyone else's, none. */
   readonly id: string;
   /** The last level it reaches. */
   readonly tope: Nivel;
+  /** What it makes of an experience (`HEROE.ritmo`). */
+  readonly ritmo: number;
   experiencia: number;
   /** The training it has done, and how many animals of each species it has beaten. */
   readonly formadas: string[];
@@ -24,7 +26,7 @@ export interface Heroe {
 }
 
 const TOPE = HEROE.niveles.length as Nivel;
-export const nuevoHeroe = (id: string, tope: Nivel = TOPE): Heroe => ({ id, tope, experiencia: 0, formadas: [], duelos: new Map(), cola: [] });
+export const nuevoHeroe = (id: string, tope: Nivel = TOPE, ritmo = 1, desde: Nivel = 1): Heroe => ({ id, tope, ritmo, experiencia: HEROE.niveles[desde - 1]!, formadas: [], duelos: new Map(), cola: [] });
 
 /** The level that experience is worth, for one who reaches that one at most. */
 export function nivelHeroe(experiencia: number, tope: Nivel = TOPE): Nivel {
@@ -52,12 +54,13 @@ export const experienciaDuelo = (energia: number, veces: number): number =>
 export const deUnaVez = (experiencia: number, mas: number): number =>
   Math.min(mas, ((HEROE.niveles as readonly number[])[nivelHeroe(experiencia) + 1] ?? Infinity) - 1 - experiencia);
 
-export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado";
+export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado" | "tope";
 /** Whether it may do that training now in a finished building of that kind. */
 export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoFormacion } {
   const a = actividad(id);
   if (!a || a.edificio !== tipo) return { ok: false, motivo: "edificio" };
   if (h.formadas.includes(id)) return { ok: false, motivo: "hecha" };
+  if (nivelHeroe(h.experiencia, h.tope) >= h.tope) return { ok: false, motivo: "tope" };
   if (h.dentro?.actividad === id || h.cola.some((c) => c.actividad === id)) return { ok: false, motivo: "ocupado" };
   if (grado < (a.grado ?? 1)) return { ok: false, motivo: "grado" };
   return { ok: true };

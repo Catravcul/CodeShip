@@ -30,7 +30,7 @@ export interface Coste extends Precio {
   readonly poblacion: number;
 }
 
-export type Nivel = 1 | 2 | 3 | 4 | 5 | 6;
+export type Nivel = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 /** The main building's tiers (the sanctuary's hall: today Sanctuary 8's building is its model). */
 export type Grado = 1 | 2 | 3;
 
@@ -47,12 +47,12 @@ export interface NivelGuerrero {
    * 2026-12-26 01:37: «los niveles de ejército van por el poder»). Lore, not the match's numbers; none: a normal human.
    * Level 5 is a sexdecillion, in the Spanish (long) scale 10^96 (in the short one it would be 10^51); level 6 is that
    * to the eighth (Berón 2026-12-27: «nivel6 sería eso elevado a la 8va potencia»), 10^768: more than a number holds,
-   * which is why the exponent is what is kept.
+   * which is why the exponent is what is kept. Level 7 (2026-12-30), the same step again, is ours.
    */
   readonly poder10?: number;
   /**
    * The building that trains them (EDIFICIOS id); at level 1, the one of each one's trade (`PROFESIONES`.edificio).
-   * None at level 6: nobody is recruited there, the hero grows into it.
+   * None from level 6 on: nobody is recruited there, one grows into it.
    */
   readonly edificio?: string;
   /** The research their building must have done first (data/investigaciones.ts id). */
@@ -86,7 +86,8 @@ export const NIVELES: readonly NivelGuerrero[] = [
   { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6, vence: "quimera" },
   { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2, vence: "abominacion" },
   { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
-  { nivel: 6, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
+  { nivel: 6, nombre: "Legendarios", quienes: "los guardianes y los Wendigos al terminar su formación, y el héroe a un paso de la suya", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
+  { nivel: 7, nombre: "Héroe pleno", quienes: "el héroe del santuario al terminar su formación: empieza en el nivel 1, igual que los demás, y es el único que llega hasta aquí", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 130 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -94,7 +95,7 @@ export const SIN_NIVEL: readonly { readonly id: string; readonly nombre: string;
   { id: "nevaeh", nombre: "Nevaeh, la Magnate", poder: Number.POSITIVE_INFINITY },
 ];
 
-/** The final bosses (called heroes before 2026-12-26, and secondary heroes since 2026-12-30: they arrive at level 1 and grow to 5, data/heroes.ts `HEROE.secundario`; what is asked for here is their arrival, so it is paid once and is that of a beginner with a future): the first one costs only its population; the 2nd needs the main building at tier 2. Only one of each (Berón 2026-12-27 22:44), and a sanctuary has two. */
+/** The final bosses (called heroes before 2026-12-26, and secondary heroes since 2026-12-30: they arrive at level 1 and grow to 6, data/heroes.ts `HEROE.secundario`; what is asked for here is their arrival, so it is paid once and is that of a beginner with a future): the first one costs only its population; the 2nd needs the main building at tier 2. Only one of each (Berón 2026-12-27 22:44), and a sanctuary has two. */
 export const HEROES = {
   primeroGratis: true,
   gradoPorHeroe: [1, 2] as readonly Grado[],
@@ -239,6 +240,7 @@ export const COMBATE = {
     4: { impactoM: 7 },
     5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.012 } },
     6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
+    7: { impactoM: 11, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
   } as Readonly<Record<Nivel, { readonly impactoM?: number; readonly pasivo?: { readonly radioM?: number; readonly mapa?: number; readonly fuerzaS: number; readonly cae?: boolean } }>>,
   /** The share of an area blow felt by those beside its target, and how often the passive one is felt (s). */
   salpica: 0.6,

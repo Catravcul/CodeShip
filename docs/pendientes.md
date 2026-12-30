@@ -96,6 +96,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [ ] LS28. Rehacer Entrenamiento del abismo cuando Berón dé su lámina, y decidir si la guerra tiene un Centro de Ingeniería (su modelo ya está: `abismo-ingenieria`).
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS14b. Los Wendigos, héroes secundarios: llegan en el nivel 1 y suben hasta el 5 (Berón 2026-12-30, [design/macrocosmos.md](design/macrocosmos.md) §7.3.1).
+- [x] LS37. Guerras: todos los miembros suben de nivel (reclutados 4, insignias 5, guardianes y Wendigos 6, héroe 7) y se forman; el Wendigo, tan alto como el héroe de su nivel (Berón 2026-12-30 14:51, [design/macrocosmos.md](design/macrocosmos.md) §7.3.2).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).

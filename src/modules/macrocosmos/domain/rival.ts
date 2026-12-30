@@ -4,7 +4,7 @@ import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
-import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Heroe } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
@@ -26,6 +26,8 @@ export class Rival {
   /** Those out for the animals, and the group they go for. */
   private cazan: number[] = [];
   private presa: Manada | undefined;
+  /** The next hunt (an easy one) is short of people. */
+  private faltan = false;
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
@@ -56,6 +58,7 @@ export class Rival {
     this.explora();
     this.caza();
     for (const u of p.crecientes(b)) this.crece(u, vivencia(u)!);
+    this.forma();
     this.tropa();
   }
 
@@ -86,6 +89,7 @@ export class Rival {
     const suyo = (id: number) => p.blanco(id)?.u;
     const entero = (u: UnidadGuerra, k: number) => u.energia >= p.lleno(u) * k;
     this.cazan = this.cazan.filter((id) => suyo(id));
+    this.faltan = false;
     // At it already: with that group until one of the two gives up, whatever species has fallen; whoever is worn out, home.
     const enElla = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.orden.tipo === "atacar");
     if (this.presa?.grupo.some((a) => a.duelo && !a.duelo.descansa) && enElla.length) return this.aCasa(enElla.filter((u) => !entero(u, 0.3)));
@@ -138,11 +142,12 @@ export class Rival {
     // As many as that group asks for, or nobody: those who would only wait are left free for the rest.
     const ya = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
     this.aCasa(ya.filter((u) => !sano(u)));
-    const nuevos = (pide ? this.deCasa() : this.libres().filter((u) => u.nivel <= 2)).filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
+    const nuevos = (pide ? this.deCasa() : this.libres().filter((u) => claseDe(u) <= 2)).filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
     if (pide) nuevos.sort((x, y) => y.energia - x.energia);
     const listos = [...ya, ...nuevos].filter(sano);
     const falta = pide?.(presa.manada);
     const hacen = falta === undefined ? Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada)) : listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
+    this.faltan = !pide && listos.length < hacen;
     if (!hacen || listos.length < hacen) return this.dejaCaza(), false;
     const van = listos.slice(0, hacen);
     this.cazan = van.map((u) => u.id);
@@ -189,6 +194,21 @@ export class Rival {
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
+  /** Of the rest of its people, a few at a time go in to train while nobody needs them, those who know the least first. */
+  private forma(): void {
+    const { p, b } = this;
+    // (Nobody new goes in while the hunt is short of people.)
+    if (this.marcha || this.faltan) return;
+    const dentro = p.unidades.filter((u) => u.bando === b.id && !esHeroe(u) && (vivencia(u)!.dentro || u.orden.tipo === "formarse")).length;
+    const libres = this.libres().filter((u) => !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) < PARTIDA.casaM * 1.5);
+    let quedan = RIVAL.forman - dentro;
+    for (const u of libres.sort((x, y) => x.nivel - y.nivel || x.id - y.id)) {
+      if (quedan <= 0) return;
+      const [clase] = p.edificios.flatMap((e) => (e.bando === b.id ? FORMACION.filter((a) => p.puedeFormarse(b, e.id, a.id, u).ok).map((a) => ({ a, e })) : [])).sort((x, y) => x.a.s - y.a.s);
+      if (clase && p.formar(b, clase.e.id, clase.a.id, u).ok) quedan--;
+    }
+  }
+
   /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
   private asienta(): number | undefined {
     const { p, b } = this;
@@ -202,7 +222,7 @@ export class Rival {
     this.guardia = punto === undefined ? [] : this.guardia.filter((id) => p.blanco(id));
     if (punto === undefined) return undefined;
     const q = p.terreno.puntos[punto]!;
-    if (this.guardia.length < RIVAL.puntos.guardia) this.guardia.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.puntos.guardia - this.guardia.length).map((u) => u.id));
+    if (this.guardia.length < RIVAL.puntos.guardia) this.guardia.push(...this.libres().filter((u) => claseDe(u) <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.puntos.guardia - this.guardia.length).map((u) => u.id));
     const van = this.guardia.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.orden.tipo === "quieto" && Math.hypot(u.x - q.x, u.z - q.z) > COMANDANTE.claroM);
     if (van.length) p.mandar(b, van.map((u) => u.id), q);
     return punto;
@@ -279,7 +299,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && u.nivel === 1 && !vivencia(u)).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe).length >= RIVAL.iniciados) return false;
     let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
     // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
     if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto"] as const).find((o) => this.tiene(o)) ?? oficio;
@@ -292,7 +312,7 @@ export class Rival {
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.
-      const menor = n >= 2 && r.motivo === "poblacion" ? this.libres().filter((u) => u.nivel < n && u.nivel < 3).sort((x, y) => x.nivel - y.nivel || x.energia - y.energia).slice(0, 2) : [];
+      const menor = n >= 2 && r.motivo === "poblacion" ? this.libres().filter((u) => claseDe(u) < 3 && u.nivel < n && !u.heroe).sort((x, y) => x.nivel - y.nivel || x.energia - y.energia).slice(0, 2) : [];
       for (const u of menor) this.p.despide(this.b, u.id);
       return menor.length > 0;
     }
@@ -314,12 +334,12 @@ export class Rival {
 
   /** Whether one goes with the waves: its hero and its Wendigos, once grown enough. */
   private sale(u: UnidadGuerra): boolean {
-    return !vivencia(u) || u.nivel >= RIVAL.heroe.sale;
+    return !esHeroe(u) || u.nivel >= RIVAL.heroe.sale;
   }
 
   /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, and the catastrophe, in its base). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || u.nivel >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || claseDe(u) >= 3));
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */
@@ -351,11 +371,11 @@ export class Rival {
     const toca = espera < RIVAL.cadaS * RIVAL.caza.aguarda ? this.grandeQueToca() : undefined;
     if (toca && this.deCasa().reduce((n, u) => n + u.energia, 0) >= RIVAL.caza.casi * this.pide(toca.manada)) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
-    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && this.sale(u) && (pelea(u.profesion) || u.nivel >= 3) ? nivel(u.nivel).energia : 0), 0);
+    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && this.sale(u) && (pelea(u.profesion) || claseDe(u) >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;
-    for (const u of tropa) if (vivencia(u)) this.conLaOla.add(u.id);
+    for (const u of tropa) if (esHeroe(u)) this.conLaOla.add(u.id);
     this.ultima = p.tiempo;
     const en = p.terreno.puntos[this.puntos[0]!]!;
     // Those already out there go on; the others gather first.

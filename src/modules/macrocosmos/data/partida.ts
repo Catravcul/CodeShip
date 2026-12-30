@@ -25,7 +25,7 @@ export const PARTIDA = {
   obraSolidezS: 100,
   manos: 6,
   /** The hero, more with each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
-  ayuda: [1, 1.5, 2, 2.5, 3, 4],
+  ayuda: [1, 1.5, 2, 2.5, 3, 4, 5],
   /** How near a building's edge its helpers must stand (m). */
   ayudaM: 8,
   /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */
@@ -139,6 +139,8 @@ export const RIVAL = {
   caza: { desdeS: 60, van: 3, porCada: 90, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
+  /** How many of its other people train at a time, those with nothing better to do. */
+  forman: 4,
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
 } as const;

@@ -81,12 +81,16 @@ números: todo lo de abajo es nuestro.
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento + haber vencido a una quimera (§7.8) | 6, una de cada |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento + haber vencido a una abominación (§7.8) | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos), héroes secundarios: **llegan en el nivel 1** y suben hasta aquí (§7.3.1) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) al llegar al 5 | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2, 200 de energía y 50 de materia técnica | 2, uno de cada |
-| 6 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
+| 6 | **Legendarios**: los guardianes y los Wendigos al terminar su formación, y el héroe a un paso de la suya | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
+| 7 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del 6 elevado a la octava: ×10^6144 (*nuestro*) | se llega | — | — |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
 > Berón, 2026-12-27: «todas las unidades siguen saliendo de residencia… los maestros puedes hacer que nazcan del centro de
 > convivencia… los insignia y guardianes podrían salir del colosal comandante de agua; quizás los wendigos deberían salir
 > del edificio maestro?». Así queda (*propuesta nuestra donde él lo dejó abierto; se cambia en una línea de `NIVELES`*).
+
+Es el nivel con que llega cada uno: desde el 2026-12-30 **todos suben** (§7.3.2). «Fila» es la de esta tabla (`UnidadGuerra.clase`); `nivel`, el
+que tiene ahora.
 
 ### 4.1 El daño va con el nivel (Berón 2026-12-27 10:01)
 
@@ -100,6 +104,7 @@ números: todo lo de abajo es nuestro.
 | 4 | De área: cae sobre todos los rivales a 7 m de donde da (la catástrofe natural, según su forma: [catastrofe-guardian.md](catastrofe-guardian.md)) | — |
 | 5 | De área, 6 m | Gasta a cada rival a menos de 11 m: el 1,2 % de su propia energía por segundo (36) |
 | 6 | De área, 9 m | Gasta a cada rival hasta un tercio del ancho del mapa: 108 por segundo a su lado, menos cuanto más lejos y nada en el borde |
+| 7 (solo el héroe) | De área, 11 m | Lo mismo que el 6, con su energía: 216 por segundo a su lado (*nuestro*) |
 
 En un golpe de área el blanco lo siente entero; los demás, gente y edificios rivales, el 60 % (`salpica`). El daño
 pasivo llega cada medio segundo y gasta a la gente, no a los edificios (*lectura nuestra*, como que «la tercera parte del
@@ -159,7 +164,7 @@ hechicero, gasta unas diez veces menos que en un Wendigo. Nadie se hace daño: c
 | Manto de plumas | ella misma | siente un 35 % de cada golpe durante 8 s y recobra un 10 % | 40 s |
 | Corriente del abismo (héroe del fondo) | a 28 m, abarca 11, se queda 6 s | cada segundo gasta ×0,3 y frena al 40 % | 22 s |
 | Nube de tinta (héroe del fondo) | a 24 m, abarca 8 | 3 s sin golpear ni lanzar, y lentos | 30 s |
-| Los cuatro elementos (solo el héroe, nivel 6) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
+| Los cuatro elementos (solo el héroe, nivel 7) | a 34 m, abarca 16 | gasta ×2, deja lentos 4 s y aturde 2 s | 40 s |
 
 Las cuatro esferas son los elementales del grimorio ([grimorio.md](grimorio.md) §Elementales); la ventisca y las cadenas
 de espinas son de Berón; **los demás hechizos y todos los números son propuesta nuestra**. Las esferas no cuestan; los
@@ -169,7 +174,7 @@ demás, de 40 a 80 de energía del bando.
   (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
   cada uno (`listos`). Lo que se queda en el campo son `zonas`. Lo que un hechizo deja en alguien (frenado o atado,
   callado, abrigado, en furia) son cuatro campos de la unidad (`Hechizado`), cada uno con su hora de fin.
-- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, todos menos los que suben de nivel (los
+- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, todos menos el héroe y los Wendigos (los
   maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos y el héroe de un jugador esperan la orden.
 - **El panel**: al elegir a una sola unidad con hechizos, la barra de la tropa muestra sus botones (signo, nombre y los
   segundos que le faltan). Tocar uno que va sobre uno mismo lo lanza; uno que va a un sitio pide un toque en el campo
@@ -182,8 +187,8 @@ pasivo de convertirse en su forma liberada… solo lo hagan cuando baje del lím
 igual o más poderoso». La regla es la de los jefes (`jefes/domain/liberacion.ts`, [jefes-finales.md](jefes-finales.md)),
 y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizos.ts`):
 
-- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 8,8 m en el campo en su nivel 5; la
-  liberada, 14 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
+- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, tan alto como el héroe de
+  su nivel; la liberada, un cuarto más: §7.3.1). Todos sus hechizos los lanza así.
 - **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
 - **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
@@ -584,54 +589,84 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   (`data/heroes.ts` `HUMANOS_HEROE`), uno distinto por bando. El bando toma su nombre, salvo que se le haya puesto otro.
   `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
 - **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le puede despedir. En nivel 1 es un
-  guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 6 supera a los Wendigos (nivel 5).
+  guerrero más; su poder por nivel es el de todos (`NIVELES`), así que en el 7 supera a los Wendigos (que llegan al 6).
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
-- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda`: 1, 1,5, 2, 2,5, 3 y 4; a solas, de ×1,5 a
-  ×3 de rápido). Gana experiencia por la parte del trabajo que es suya (`HEROE.obra`; unos 5 por un Taller en el nivel
+- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda`: 1, 1,5, 2, 2,5, 3, 4 y 5; a solas, de ×1,5 a
+  ×3,5 de rápido). Gana experiencia por la parte del trabajo que es suya (`HEROE.obra`; unos 5 por un Taller en el nivel
   1). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
   necesite a menos de 60 m.
-- **Los niveles** piden 0, 90, 220, 400, 630 y 900 de experiencia. Toda la formación suma 695: para el 6 hacen falta los
-  animales. Al subir queda con la energía llena. Números nuestros.
+- **Los niveles** piden 0, 90, 220, 400, 630, 900 y 1250 de experiencia (siete niveles desde el 2026-12-30 14:51). Toda la
+  formación suma 695: para el 6 y el 7 hacen falta los animales. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
-  aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y por
-  encima de todos en el 6 (`HEROE_TALLA`).
+  aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 16 m en
+  el 6 y 18 en el 7 (`PERSONA_TALLA`).
 - **El del rival** también se forma, echa una mano en las obras de su casa (antes de las cacerías o cansado) y vence animales, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
-  Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
-  agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
+  Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces, corteza viva y los cuatro elementos. En el
+  Polo: esfera de agua, manto de escarcha, ventisca, astas de hielo, aullido y los cuatro elementos (el del 6 es nuevo). Cuáles y cuándo es propuesta nuestra.
 
 #### 7.3.1 Los Wendigos, héroes secundarios (Berón 2026-12-30)
 
 > «Los wendigos ahora también deben crearse en nivel 1, son héroes secundarios de modo que solo llegan a nivel 5 mientras
-> el héroe principal llega a nivel 6».
+> el héroe principal llega a nivel 6». Y el mismo día, 14:51: «los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7»; «parece
+> que los wendigos no están creciendo lo suficiente, se supone que la escala por niveles es similar en humanos».
 
 Llegan en el nivel 1 y ganan experiencia como el héroe (formación, animales y obras; cada uno, la suya), con sus mismas
-marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`HEROE.secundario`, `HECHIZOS_DE_JEFE`):
+marcas (0, 90, 220, 400, 630 y 900), hasta el 6. *El reparto es propuesta nuestra* (`HEROE.secundario`, `HECHIZOS_DE_JEFE`):
 
 | Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
 |---|---|---|---|---|---|
 | 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 5,6 m |
-| 2 | los de un maestro (260) | su esfera | — | 0,75 | 6,4 m |
-| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 7,2 y 9,8 m |
-| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 8 y 11,9 m |
-| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 8,8 y 14 m |
+| 2 | los de un maestro (260) | su esfera | — | 0,75 | 8,6 m |
+| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 10,2 y 12,8 m |
+| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 11,8 y 14,8 m |
+| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 14 y 17,5 m |
+| 6 | los de un héroe de nivel 6 (9000) | + su quinto, uno de los de su pareja | sí | 2 | 16 y 20 m |
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
   segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
   20 s (antes 40). Solo hay uno de cada; mandado a casa conserva su nivel, y si se le **despide**, el que se llame después empieza otra vez en el 1.
 - **La forma liberada llega en el 3** porque es el primer nivel en que nadie del ejército es ya una persona (las insignias).
-- **En el código**: `UnidadGuerra.secundario` es lo que ha vivido (un `Heroe` con `tope` 5) y `heroe`, solo el principal;
-  `vivencia(u)` da el de cualquiera de los dos y `claseDe(u)` dice que un Wendigo es siempre de la fila 5 de `NIVELES`.
+- **En el código**: `UnidadGuerra.secundario` es lo que ha vivido (un `Heroe` con `tope` 6) y `heroe`, solo el principal;
+  `esHeroe(u)` dice si es uno de los dos y `claseDe(u)` dice que un Wendigo es siempre de la fila 5 de `NIVELES`.
 - **En la partida**: bajo el retrato del héroe, un botón plateado por cada Wendigo con su cara
   (`public/portada/cara-<modelo>.webp`, `node tools/guerra/heroes.mjs jefes caras`), su nivel y lo que hace; en la hoja de
   cada edificio se elige quién se forma; en el campo llevan un aro plateado.
 - **El del rival** hace lo mismo que su héroe: se forma, caza, ayuda y va con las visitas desde el nivel 4. Abre el salón
   del grimorio al empezar (antes, tras el grado 3).
+
+#### 7.3.2 Todos los miembros del santuario suben de nivel (Berón 2026-12-30 14:51)
+
+> «Las formaciones pueden ser para todos los individuos del santuario… todos los miembros del santuario (unidades) una vez
+> formadas son parte del santuario y pueden subir de nivel hasta el 4, excepto los insignia que podrán subir hasta el 5,
+> los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7, se mantiene el nivel inicial con que nacen los
+> insignia y guardianes».
+
+| Quién | Llega en | Sube hasta | Alto con cada nivel |
+|---|---|---|---|
+| Iniciados | 1 | 4 | el de las personas: 5,6, 8,6, 10,2 y 11,8 m |
+| Maestros | 2 | 4 | el mismo, desde 8,6 m |
+| Insignias | 3 | 5 | un 15 % más por nivel |
+| Guardianes | 4 | 6 | un 15 % más por nivel |
+| Wendigos | 1 | 6 | el de las personas; liberados, un cuarto más |
+| Héroe | 1 | 7 | el de las personas |
+
+- **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una, y aprenden de los
+  animales que vencen. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
+- *Nuestro*: los que no son héroes aprenden a la **mitad de ritmo** (`HEROE.ritmo`), para que el héroe destaque. Solo él y
+  los Wendigos echan una mano en las obras y aprenden un hechizo por nivel; un adepto recibe la esfera de su santuario
+  desde el 2. La catástrofe solo se forma dentro de su base.
+- **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
+  uno a uno con su nivel; los demás, por oficio con cuántos son. A un oficio se le manda de una vez, y van los que no
+  estén en otra cosa ni en un encuentro.
+- **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`), cuando no hay visita ni le falta gente para cazar.
+- **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora; `HEROE.topes`, el
+  máximo de cada fila; `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 

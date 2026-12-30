@@ -104,35 +104,35 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
 export const hechizo = (id: string): HechizoGuerra | undefined => HECHIZOS.find((h) => h.id === id);
 
 /**
- * Who carries what. The final bosses, four each, by their light model's id (santuarios-guerra.ts `jefes`.modelo): the
- * first is an elemental sphere, the second their land's own (the blizzard, the thorns). The masters who are sorcerers
+ * Who carries what. The final bosses, five each, by their light model's id (santuarios-guerra.ts `jefes`.modelo): the
+ * first is an elemental sphere, the second their land's own (the blizzard, the thorns), the last one learnt from the other of the pair (ours). The masters who are sorcerers
  * (level 2, adepts) carry their sanctuary's sphere (`SantuarioGuerra.esfera`): the same spell, with a master's strength.
  * A unit keeps its own list (`UnidadGuerra.hechizos`), so the hero adds its own as it grows.
  */
 export const HECHIZOS_DE_JEFE: Readonly<Record<string, readonly string[]>> = {
-  wendigo: ["esfera-agua", "ventisca", "aullido", "hambre"],
-  "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo"],
-  "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"],
-  "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
-  "wendigo-nubes": ["esfera-aire", "mar-nubes", "lluvia-huesos", "aletazo"],
-  "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas"],
-  "wendigo-mar": ["esfera-agua", "red-perdida", "dentellada", "peso-abismo"],
-  "wendigo-mar-ella": ["esfera-tierra", "red-perdida", "canto-dugongo", "caparazon-carey"],
-  "wendigo-oasis": ["esfera-agua", "vapor", "arbol-agua", "coraza-yacare"],
-  "wendigo-oasis-ella": ["esfera-fuego", "vapor", "lirios-brasa", "zarpazo-jaguar"],
+  wendigo: ["esfera-agua", "ventisca", "aullido", "hambre", "manto-escarcha"],
+  "wendigo-ella": ["esfera-aire", "ventisca", "manto-escarcha", "astas-hielo", "aullido"],
+  "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza", "savia"],
+  "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen", "temblor-raices"],
+  "wendigo-nubes": ["esfera-aire", "mar-nubes", "lluvia-huesos", "aletazo", "danza-grullas"],
+  "wendigo-nubes-ella": ["esfera-agua", "mar-nubes", "danza-grullas", "manto-plumas", "lluvia-huesos"],
+  "wendigo-mar": ["esfera-agua", "red-perdida", "dentellada", "peso-abismo", "canto-dugongo"],
+  "wendigo-mar-ella": ["esfera-tierra", "red-perdida", "canto-dugongo", "caparazon-carey", "dentellada"],
+  "wendigo-oasis": ["esfera-agua", "vapor", "arbol-agua", "coraza-yacare", "lirios-brasa"],
+  "wendigo-oasis-ella": ["esfera-fuego", "vapor", "lirios-brasa", "zarpazo-jaguar", "arbol-agua"],
 };
 
 /**
  * What the hero learns, one with each level from the second (Berón 2026-12-27: «puede subir 6 niveles y desbloquear
- * hechizos»), by its sanctuary: its sphere, something for its own, its land's, another of its land, and the four spheres
+ * hechizos»), by its sanctuary: its sphere, something for its own, its land's, two more of its land, and, at the seventh, the four spheres
  * together. Which and when is ours. At level 1 it has none: it is one more.
  */
 export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
-  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "cuatro-elementos"],
-  reino: ["esfera-aire", "polen", "ventisca", "savia", "cuatro-elementos"],
-  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "cuatro-elementos"],
-  fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "cuatro-elementos"],
-  oasis: ["esfera-fuego", "savia", "vapor", "temblor-raices", "cuatro-elementos"],
+  sabana: ["esfera-tierra", "savia", "cadenas-espinas", "temblor-raices", "corteza", "cuatro-elementos"],
+  reino: ["esfera-aire", "polen", "ventisca", "savia", "lluvia-huesos", "cuatro-elementos"],
+  "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "astas-hielo", "aullido", "cuatro-elementos"],
+  fondo: ["esfera-agua", "manto-escarcha", "corriente", "tinta", "peso-abismo", "cuatro-elementos"],
+  oasis: ["esfera-fuego", "savia", "vapor", "temblor-raices", "lirios-brasa", "cuatro-elementos"],
 };
 
 /**

@@ -1,25 +1,29 @@
 import type { Nivel, Profesion, Recurso } from "../data/ejercito";
-import { FORMA_LIBERADA, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
-import { santuarioGuerra } from "../data/santuarios-guerra";
+import { APRENDE, FORMA_LIBERADA, HECHIZOS_DE_GUARDIAN, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, type EfectoHechizo } from "../data/hechizos";
+import { guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 
 /**
  * The war's spells (data/hechizos.ts; docs/design/macrocosmos.md §4.2): who is born with which, and what a spell leaves on
  * those it reaches. Pure: the match (partida.ts `lanzar`) says where it lands and on whom.
  */
 
-/** The spells someone of that level and trade is born with in that sanctuary: a sorcerer, from the second level on, its sanctuary's sphere. */
+/** The spells of that trade, no special ones, at that level in that sanctuary: a sorcerer, from the second level on, its sanctuary's sphere. */
 export function hechizosDe(santuario: string, n: Nivel, profesion: Profesion): readonly string[] {
   const s = santuarioGuerra(santuario);
   if (!s) return [];
   return n >= 2 && profesion === "adepto" ? [`esfera-${s.esfera}`] : [];
 }
 
-/** Those a hero of that sanctuary knows at that level: one more with each, from the second. */
-export const hechizosDeHeroe = (santuario: string, n: Nivel): readonly string[] => (HECHIZOS_DE_HEROE[santuario] ?? []).slice(0, n - 1);
-
-/** Those a Wendigo of that sanctuary knows at that level: its five, one with each from the second to the sixth. */
-export const hechizosDeJefe = (santuario: string, jefe: number, n: Nivel): readonly string[] =>
-  (HECHIZOS_DE_JEFE[santuarioGuerra(santuario)?.jefes?.[jefe]?.modelo ?? ""] ?? []).slice(0, n - 1);
+/** What sets someone apart from the rest (data/hechizos.ts `APRENDE`), that the hero, or whoever joined as that line of the army, knows at that level: none for the residents. */
+export function especialesDe(santuario: string, quien: Nivel | "heroe", jefe: number, n: Nivel): readonly string[] {
+  const s = santuarioGuerra(santuario);
+  const sabe = (suyos: readonly string[] | undefined, niveles: readonly number[]) => (suyos ?? []).filter((_, i) => n >= (niveles[i] ?? Infinity));
+  if (quien === "heroe") return sabe(HECHIZOS_DE_HEROE[santuario], APRENDE.heroe);
+  if (quien === 3) return sabe([HECHIZO_DE_INSIGNIA[s?.insignias[jefe]?.especie ?? ""] ?? []].flat(), APRENDE.insignia);
+  if (quien === 4) return sabe(HECHIZOS_DE_GUARDIAN[(s && guardianesDe(s)[jefe])?.modelo ?? ""], APRENDE.guardian);
+  if (quien === 5) return sabe(HECHIZOS_DE_JEFE[s?.jefes?.[jefe]?.modelo ?? ""], APRENDE.jefe);
+  return [];
+}
 
 /** Why a spell cannot be cast now: not its own, resting, silenced, still cooling, too far, or a resource short. */
 export type MotivoHechizo = "no" | "descansa" | "calla" | "enfria" | "lejos" | Recurso;
@@ -32,6 +36,8 @@ export interface Hechizado {
   callada?: number;
   /** It feels only this share of what hits it. */
   abrigo?: { readonly hasta: number; readonly siente: number };
+  /** Somebody of its own beside it cheers it on: it walks and spends this many times as much. */
+  animada?: readonly { readonly hasta: number; readonly paso: number; readonly fuerza: number }[];
   /** Its blows and spells spend this many times more. */
   furia?: { readonly hasta: number; readonly fuerza: number };
   /**
@@ -41,10 +47,10 @@ export interface Hechizado {
   liberado?: boolean;
 }
 
-export const pasoDe = (u: Hechizado, t: number): number => (u.frenada && t < u.frenada.hasta ? u.frenada.paso : 1);
+export const pasoDe = (u: Hechizado, t: number): number => (u.frenada && t < u.frenada.hasta ? u.frenada.paso : 1) * animo(u, t, "paso");
 export const callada = (u: Hechizado, t: number): boolean => t < (u.callada ?? 0);
 export const sienteDe = (u: Hechizado, t: number): number => (u.abrigo && t < u.abrigo.hasta ? u.abrigo.siente : 1);
-export const furiaDe = (u: Hechizado, t: number): number => (u.furia && t < u.furia.hasta ? u.furia.fuerza : 1) * (u.liberado ? FORMA_LIBERADA.poder : 1);
+export const furiaDe = (u: Hechizado, t: number): number => (u.furia && t < u.furia.hasta ? u.furia.fuerza : 1) * animo(u, t, "fuerza") * (u.liberado ? FORMA_LIBERADA.poder : 1);
 
 /** What a spell leaves on a rival it reaches: slowed and silenced (of two that hold it, the harder; of two as hard, the longer). */
 export function embruja(u: Hechizado, ef: EfectoHechizo, t: number): void {
@@ -63,11 +69,21 @@ export function abriga(u: Hechizado, ef: EfectoHechizo, t: number): void {
   if (!ya || siente < ya.siente || (siente === ya.siente && t + s > ya.hasta)) u.abrigo = { hasta: t + s, siente };
 }
 
+/** Cheered on: of several at once, the best of each, and no more (they do not add up); each ends at its own time. */
+export function anima(u: Hechizado, ef: EfectoHechizo, t: number): void {
+  if (!ef.anima) return;
+  const { s, paso = 1, fuerza = 1 } = ef.anima;
+  u.animada = [...(u.animada ?? []).filter((a) => t < a.hasta && !(a.paso === paso && a.fuerza === fuerza)), { hasta: t + s, paso, fuerza }];
+}
+/** How much of that it has now. */
+const animo = (u: Hechizado, t: number, que: "paso" | "fuerza"): number => (u.animada ?? []).reduce((n, a) => (t < a.hasta ? Math.max(n, a[que]) : n), 1);
+
 /** Nothing of it is left on who gives up and goes home. */
 export function limpia(u: Hechizado): void {
   u.frenada = undefined;
   u.callada = undefined;
   u.abrigo = undefined;
   u.furia = undefined;
+  u.animada = undefined;
   u.liberado = undefined;
 }

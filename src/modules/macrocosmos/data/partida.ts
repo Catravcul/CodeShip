@@ -25,7 +25,7 @@ export const PARTIDA = {
   obraSolidezS: 100,
   manos: 6,
   /** The hero, more with each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
-  ayuda: [1, 1.5, 2, 2.5, 3, 4, 5],
+  ayuda: [1, 1.5, 2, 2.5, 3, 4, 5, 6],
   /** How near a building's edge its helpers must stand (m). */
   ayudaM: 8,
   /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */

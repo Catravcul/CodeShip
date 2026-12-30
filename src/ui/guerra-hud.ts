@@ -9,7 +9,7 @@ import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santu
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
-import { HEROE } from "@modules/macrocosmos/data/heroes";
+import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
@@ -304,9 +304,9 @@ export class GuerraHud {
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 7, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
-        ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 6. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
-        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en los edificios (lista «Formaciones»; elige arriba a quién) o rétalos con los animales. Los que reclutas llegan al ${HEROE.topes[1]}; las insignias, al ${HEROE.topes[3]}; los guardianes, al ${HEROE.topes[4]}. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
+        ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
+        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en los edificios (lista «Formaciones»; elige arriba a quién) o rétalos con los animales. Todos pueden llegar al ${TOPE}. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -329,7 +329,7 @@ export class GuerraHud {
     const dueno = p.bandos[e.bando]!;
     const d = edificioDe(e.tipo, dueno.tierra)!;
     const jefes = jefesDe(dueno, e.tipo);
-    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el ${HEROE.topes[5]}` : ""}</p>`;
+    const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el ${TOPE}` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
@@ -367,7 +367,7 @@ export class GuerraHud {
     const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number, nota = "") => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${HEROE.topes[n]}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${TOPE}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
     };
     const gente = [
       ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
@@ -462,11 +462,13 @@ export class GuerraHud {
 
   /** The spells of the one chosen, a button each (Berón 2026-12-27: «a los wendigos se les debe mostrar una UI con hechizos»); how long each still cools goes apart (`vivos`). */
   private htmlHechizos(u: UnidadGuerra | undefined): string {
-    if (!u?.hechizos.length) return "";
+    if (!u || !(u.hechizos.length || seLibera(u))) return "";
     // A final boss's passive spell, last: nobody casts it; lit while it is freed.
     const pasivo = seLibera(u) ? `<button class="gu-hechizo pasivo" data-a="pasivo" title="${esc(FORMA_LIBERADA.da)}" style="--tono:#ff8a5c"><i>${FORMA_LIBERADA.icono}</i><span>${esc(FORMA_LIBERADA.nombre)}</span><b data-p="pasivo"></b></button>` : "";
     return `<div class="gu-fila gu-hechizos" role="group" aria-label="Hechizos">${u.hechizos.map((id) => {
       const h = hechizo(id)!;
+      // A passive one is there to be read: a tap tells what it does.
+      if (h.donde === "pasivo") return `<button class="gu-hechizo pasivo activo" data-pasivo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`;
       return `<button class="gu-hechizo" data-hechizo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span><b data-p="listo-${id}"></b></button>`;
     }).join("")}${pasivo}</div>`;
   }
@@ -483,7 +485,7 @@ export class GuerraHud {
   /** What runs by the second about those chosen, apart from the buttons (so none is replaced under a finger). */
   private vivos(us: readonly UnidadGuerra[]): void {
     if (us.length === 1) this.pon("energia", `${Math.ceil(us[0]!.energia)} de ${Math.round(this.m.partida.lleno(us[0]!))} de energía`);
-    if (us.length === 1) for (const id of us[0]!.hechizos) {
+    if (us.length === 1) for (const id of us[0]!.hechizos.filter((x) => hechizo(x)!.donde !== "pasivo")) {
       const { partida: p, mio: b } = this.m;
       const s = Math.ceil(Math.max(us[0]!.listos[id] ?? 0, us[0]!.conjura) - p.tiempo);
       this.pon(`listo-${id}`, s > 0 ? `${s} s` : "");
@@ -491,9 +493,9 @@ export class GuerraHud {
       const r = p.puedeLanzar(b, us[0]!.id, id);
       this.el.querySelector(`[data-hechizo="${id}"]`)?.classList.toggle("espera", !r.ok && r.motivo !== "lejos");
     }
-    if (us.length === 1 && seLibera(us[0]!) && us[0]!.hechizos.length) {
+    if (us.length === 1 && seLibera(us[0]!)) {
       this.pon("pasivo", us[0]!.liberado ? "×2" : "");
-      this.el.querySelector(".gu-hechizo.pasivo")?.classList.toggle("activo", !!us[0]!.liberado);
+      this.el.querySelector('.gu-hechizo[data-a="pasivo"]')?.classList.toggle("activo", !!us[0]!.liberado);
     }
     if (us.length === 1) this.pon("vida-heroe", lineaHeroe(us[0]!));
     const u = us.find((x) => x.forma);
@@ -559,6 +561,10 @@ export class GuerraHud {
     }
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);
+    else if (d.pasivo) {
+      const h = hechizo(d.pasivo)!;
+      this.aviso(`${h.icono} ${h.nombre}: ${h.da}`);
+    }
     else if (d.a === "pasivo") this.aviso(`${FORMA_LIBERADA.icono} ${FORMA_LIBERADA.nombre}: ${FORMA_LIBERADA.da}`);
     else if (d.a === "velocidad") m.cambiaVelocidad();
     else if (d.a === "cancelar") m.construir(undefined);

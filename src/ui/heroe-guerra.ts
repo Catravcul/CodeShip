@@ -2,7 +2,7 @@ import { FORMACION, HEROE, formacionDe, humanoHeroe } from "@modules/macrocosmos
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { PROFESIONES, nombreMaestro } from "@modules/macrocosmos/data/ejercito";
-import { siguienteNivel } from "@modules/macrocosmos/domain/heroe";
+import { TOPE, siguienteNivel } from "@modules/macrocosmos/domain/heroe";
 import { claseDe, manosDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
 /**
@@ -91,13 +91,13 @@ export function htmlHeroe(o: OpcionHeroe, u: UnidadGuerra): string {
 }
 
 /** How far along to the next level, 0 to 1: drawn round their button without replacing it (working, it grows all the time). */
-export const avanceHeroe = (u: UnidadGuerra): string => (siguienteNivel(vivencia(u)!.experiencia, vivencia(u)!.tope)?.k ?? 1).toFixed(2);
+export const avanceHeroe = (u: UnidadGuerra): string => (siguienteNivel(vivencia(u)!.experiencia)?.k ?? 1).toFixed(2);
 
 /** What the hero has lived and lacks, in a line. */
 export function lineaHeroe(u: UnidadGuerra): string {
   const h = vivencia(u)!;
-  const sig = siguienteNivel(h.experiencia, h.tope);
-  return sig ? `Experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]} · formación ${h.formadas.length} de ${FORMACION.length}` : `Nivel ${h.tope}: su máximo`;
+  const sig = siguienteNivel(h.experiencia);
+  return sig ? `Experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]} · formación ${h.formadas.length} de ${FORMACION.length}` : `Nivel ${TOPE}: su máximo`;
 }
 
 function porqueNo(m: string, grado: number): string {
@@ -146,7 +146,7 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
     const no = van ? "" : porqueNo(r && !r.ok ? r.motivo : "libres", x.grado ?? 1);
     return `<button class="gu-carta" data-forma="${x.id}"${van ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(x.da * hs[0]!.ritmo)} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro${uno ? (ocupada && van ? " · irá a la cola" : "") : van ? ` · ${van === 1 ? "va 1" : `van ${van}`} de ${us.length}` : ""}</small>${no ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
   });
-  const niveles = uno ? "" : `<p class="gu-texto">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}. Suben hasta el ${hs[0]!.tope}</p>`;
+  const niveles = uno ? "" : `<p class="gu-texto">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}. Suben hasta el ${TOPE}</p>`;
   return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${hechas.length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${hechas.length ? `<p class="gu-texto gu-hechas">✓ ${hechas.map((x) => esc(x.nombre)).join(" · ")}</p>` : ""}${htmlCola(p, b, us)}${cartas.join("")}`;
 }
 

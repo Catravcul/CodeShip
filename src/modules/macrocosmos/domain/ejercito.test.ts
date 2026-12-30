@@ -22,20 +22,20 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(auraEn(seis, 400)).toBe(0);
     expect(auraEn(seis, 0)).toBeGreaterThan(auraEn(cinco, 0));
   });
-  it("siete niveles por poder (Berón 2026-12-26, 12-27 y 12-30): iniciados, maestros, insignias, guardianes, jefes finales y el héroe pleno; la Magnate, sin nivel", () => {
-    expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  it("ocho niveles por poder (Berón 2026-12-26, 12-27 y 12-30): iniciados, maestros, insignias, guardianes, jefes finales y el héroe pleno; la Magnate, sin nivel", () => {
+    expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const n of NIVELES) expect(n.edificio === undefined || EDIFICIOS.some((e) => e.id === n.edificio), n.nombre).toBe(true);
     // Power in times the most powerful normal animal, as powers of ten: a normal human (none), ×1, ×1000, ×1 000 000,
     // ×1 sexdecillion (10^96, long scale) and that to the eighth (10^768: beyond what a number holds).
-    expect(NIVELES.map((n) => n.poder10)).toEqual([undefined, 0, 3, 6, 96, 96 * 8, 96 * 64]);
+    expect(NIVELES.map((n) => n.poder10)).toEqual([undefined, 0, 3, 6, 96, 96 * 8, 96 * 64, 96 * 512]);
     // Nobody is recruited at level 6: the hero grows into it.
     expect(NIVELES[5]!.edificio).toBeUndefined();
     expect(puedeReclutar({ recursos: { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 }, grado: 3, edificios: EDIFICIOS.map((e) => e.id), tropas: {}, investigadas: ["grimorio"] }, 6)).toEqual({ ok: false, motivo: "edificio" });
     expect(SIN_NIVEL.find((p) => p.id === "nevaeh")!.poder).toBe(Infinity);
     // Each level lasts longer in the match than the one below.
-    for (let i = 1; i < 7; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
+    for (let i = 1; i < 8; i++) expect(NIVELES[i]!.energia).toBeGreaterThan(NIVELES[i - 1]!.energia);
     // One of each insignia (six), of each guardian (two) and of each Wendigo (two): Berón 2026-12-27 22:44.
-    expect(NIVELES.map((n) => n.tope)).toEqual([undefined, undefined, 6, 2, 2, undefined, undefined]);
+    expect(NIVELES.map((n) => n.tope)).toEqual([undefined, undefined, 6, 2, 2, undefined, undefined, undefined]);
     expect(HEROES.lista[0]).toMatchObject({ id: "wendigo", altoM: 3 });
   });
   it("la manutención recorta el ingreso cuanto más sustento usa el ejército", () => {

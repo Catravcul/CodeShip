@@ -11,8 +11,6 @@ export interface Formacion {
 export interface Heroe {
   /** Its human's id (`HUMANOS_HEROE`), or one the player made (`HEROE_PROPIO`); a Wendigo's, its model; anyone else's, none. */
   readonly id: string;
-  /** The last level it reaches. */
-  readonly tope: Nivel;
   /** What it makes of an experience (`HEROE.ritmo`). */
   readonly ritmo: number;
   experiencia: number;
@@ -25,23 +23,24 @@ export interface Heroe {
   dentro?: { readonly edificio: number; readonly actividad: string; falta: number; readonly total: number };
 }
 
-const TOPE = HEROE.niveles.length as Nivel;
-export const nuevoHeroe = (id: string, tope: Nivel = TOPE, ritmo = 1, desde: Nivel = 1): Heroe => ({ id, tope, ritmo, experiencia: HEROE.niveles[desde - 1]!, formadas: [], duelos: new Map(), cola: [] });
+/** The last level there is, everyone's. */
+export const TOPE = HEROE.niveles.length as Nivel;
+export const nuevoHeroe = (id: string, ritmo = 1, desde: Nivel = 1): Heroe => ({ id, ritmo, experiencia: HEROE.niveles[desde - 1]!, formadas: [], duelos: new Map(), cola: [] });
 
-/** The level that experience is worth, for one who reaches that one at most. */
-export function nivelHeroe(experiencia: number, tope: Nivel = TOPE): Nivel {
+/** The level that experience is worth. */
+export function nivelHeroe(experiencia: number): Nivel {
   let n = 1;
   HEROE.niveles.forEach((pide, i) => {
     if (experiencia >= pide) n = i + 1;
   });
-  return Math.min(n, tope) as Nivel;
+  return n as Nivel;
 }
 
 /** What it still lacks for its next level: how far along it is (0–1), and how much that is; none at the top. */
-export function siguienteNivel(experiencia: number, tope: Nivel = TOPE): { readonly k: number; readonly falta: number } | undefined {
-  const n = nivelHeroe(experiencia, tope);
+export function siguienteNivel(experiencia: number): { readonly k: number; readonly falta: number } | undefined {
+  const n = nivelHeroe(experiencia);
   const pide: number | undefined = (HEROE.niveles as readonly number[])[n];
-  if (pide === undefined || n >= tope) return undefined;
+  if (pide === undefined) return undefined;
   const de = HEROE.niveles[n - 1]!;
   return { k: (experiencia - de) / (pide - de), falta: pide - experiencia };
 }
@@ -60,7 +59,7 @@ export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado):
   const a = actividad(id);
   if (!a || a.edificio !== tipo) return { ok: false, motivo: "edificio" };
   if (h.formadas.includes(id)) return { ok: false, motivo: "hecha" };
-  if (nivelHeroe(h.experiencia, h.tope) >= h.tope) return { ok: false, motivo: "tope" };
+  if (nivelHeroe(h.experiencia) >= TOPE) return { ok: false, motivo: "tope" };
   if (h.dentro?.actividad === id || h.cola.some((c) => c.actividad === id)) return { ok: false, motivo: "ocupado" };
   if (grado < (a.grado ?? 1)) return { ok: false, motivo: "grado" };
   return { ok: true };

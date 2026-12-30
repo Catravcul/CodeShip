@@ -31,21 +31,14 @@ export const humanoHeroe = (id: string): HumanoHeroe | undefined => HUMANOS_HERO
 export const HEROE_PROPIO = "propio:";
 
 export const HEROE = {
-  /** The experience each level asks for, from 1 to 6. All the training there is falls short of the last one: the animals are needed too. */
-  niveles: [0, 90, 220, 400, 630, 900, 1250],
+  /** The experience each level asks for, from 1 to 8, the last of everyone (Berón 2026-12-30 15:34: «mejor permite que todas las unidades puedan llegar a nivel 8, lo que diferenciaría a un héroe o guardián o insignia o residente es las habilidades que tiene»). All the training there is falls short of the last ones: the animals are needed too. */
+  niveles: [0, 90, 220, 400, 630, 900, 1250, 1700],
   /** What beating an animal gives: this and a share of its energy; a species already beaten, this part of it. */
   duelo: { base: 8, porEnergia: 0.25, repetido: 1 / 3 },
   /** What building and mending teach it, for each point of a building's strength that is its own doing (a Workshop, alone at level 1: about 5). */
   obra: 0.02,
   /** Done with one, it goes on by itself to another building in need this near (m). */
   obraSigueM: 60,
-  /**
-   * The last level each kind reaches, by the line of the army it joined as (Berón 2026-12-30 14:51: «todos los miembros
-   * del santuario (unidades) una vez formadas son parte del santuario y pueden subir de nivel hasta el 4, excepto los
-   * insignia que podrán subir hasta el 5, los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7»); the
-   * hero's is the last of `niveles`.
-   */
-  topes: { 1: 4, 2: 4, 3: 5, 4: 6, 5: 6 } as Readonly<Partial<Record<Nivel, Nivel>>>,
   /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out). */
   ritmo: 0.5,
   /**

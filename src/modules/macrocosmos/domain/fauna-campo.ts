@@ -96,6 +96,8 @@ export class FaunaCampo {
         const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
+        // Those of a pool, a little less, or they would not fit in it.
+        const campo = (l: number): number => largoEnCampo(l) * (f.donde === "agua" ? 0.85 : 1);
         const paso = f.donde === "agua" ? 0.9 + largo * 1.1 : 2 + largoEnCampo(largo) * 0.9;
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
@@ -105,7 +107,7 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: largoEnCampo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: campo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const mezcla = llevaQuimera(f) && quimeraDe(santuarios[casa.lado]!);
         if (mezcla) this.animales.push({ id: -1 - this.animales.length, cria: false, quimera: true, especie: mezcla.id, manada: m, largoM: QUIMERA.largoM, campoM: largoEnCampo(QUIMERA.largoM), ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
@@ -133,7 +135,7 @@ export class FaunaCampo {
   private suyo(h: HabitatCampo, donde: FaunaHabitat["donde"], x: number, z: number): boolean {
     if (this.t.habitatEn(x, z) !== h) return false;
     const d = Math.hypot(x - h.x, z - h.z);
-    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 12;
+    if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 8;
     return this.t.libre(x, z) && d < h.radioM - 5 && (donde !== "orilla" || !h.nucleo || d < h.nucleoM + 13);
   }
 

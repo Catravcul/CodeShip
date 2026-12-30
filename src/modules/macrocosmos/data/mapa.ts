@@ -65,7 +65,7 @@ export const VISION = {
 export type Nucleo = "agua" | "roca";
 export const HABITATS = {
   huecos: [
-    { nucleo: "agua", radioM: 42, nucleoM: 19 },
+    { nucleo: "agua", radioM: 42, nucleoM: 15 },
     { radioM: 42, nucleoM: 0 },
     { radioM: 36, nucleoM: 0 },
     { nucleo: "roca", radioM: 38, nucleoM: 12 },

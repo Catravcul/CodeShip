@@ -14,7 +14,7 @@
 - [ ] TP4b. El colosal, más vueltas: que lata, su halo y su aurora, más capas en la campana, tallos que paren el paso
 - [x] TP5. Los mandos nuevos: las páginas SIC del yoga en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md))
 - [ ] TP5b. Las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas, remo), objetivos de instructor y que el cuerpo sea ella
-- [ ] C11 (Berón). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
+- [x] C11 (Berón, decidido 2026-12-30: se prueban en las salas de yoga; otras áreas, después). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
 - [x] TP6. Las reservas de la matriz: las diez celdas, la colonia de Adelia, la del emperador y el casquete silvestre con el árbol carnívoro
 - [ ] TP6b. Las especies de la matriz que faltan, la jornada y el trato de las familias nuevas, y la jornada de los humanos en estos edificios
 - [ ] C12 (Berón). El árbol carnívoro: en su celda de W1 (matriz de earth/ice) o solo bajo el agua (Cold Sanctuary)

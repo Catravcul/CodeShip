@@ -1263,5 +1263,5 @@ describe("el rival", () => {
     // people inside and the third tier comes later.)
     const q = guerra(4, () => true, true, 1000);
     expect(Math.max(...q.bandos.map((b) => b.grado))).toBe(3);
-  });
+  }, 120_000); // ~18 s here, over 30 s on the CI runner
 });

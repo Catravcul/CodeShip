@@ -334,18 +334,17 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 |---|---|---|---|
 | Todos | 20 m | 19 m | 9,5 m |
 | Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
-| Del Polo: entrenamiento y residencias (`anchosM`) | 20 m | 20,6 m y 20 m | 9,5 m |
 | Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
   deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
-- Los del Polo crecieron a lo ancho con su tronco de 34 m (Berón, 2026-12-30). Los dos que quedarían bajos se dibujan algo más
-  anchos; el suelo que ocupan y desde dónde se les ataca son los de todos, sin ventaja para nadie.
 - Un modelo bajo para su ancho se **eleva**: los seis de la Sabana, sobre troncos más largos que en su lámina (`ELEVA` en
   `tools/blender/rts_edificios.py`; lo colgado conserva su largo). Los hechos por código se suben solos a un gran tronco
   (`alzado`).
+- Los del Polo **no se estiran**: van con las proporciones de su lámina (Berón, 2026-12-30: «Las laminas deben coincidir»). El
+  Centro de Entrenamiento es más ancho que alto, así que llena el ancho y se queda en 15 m de alto.
 - Antes: la Sabana medía de 10 a 15 m y el Polo de 16 a 24; el colosal ocupaba 43 m de ancho y tapaba a sus vecinos.
-- Lo vigila `guerra-medidas.test.ts`: 10 % de margen en el alto, y al menos 0,7 del ancho. Los números son nuestros.
+- Lo vigila `guerra-medidas.test.ts`: 10 % de margen en el alto (0,7 si es apaisado y llena el ancho), y al menos 0,7 del ancho. Los números son nuestros.
 
 ### 5.3 Construir y reparar (Berón 2026-12-27 12:11)
 

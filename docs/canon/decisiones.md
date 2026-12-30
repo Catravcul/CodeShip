@@ -252,3 +252,5 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **Todos enseñan su poder**: energía, y fantasmas de su zona sin liberar.
 - *Elección nuestra:* qué lleva cada uno; y que también lo lleven los gigantes de las catástrofes y la anaconda. Aplicado en
   [../design/poder-guardianes.md](../design/poder-guardianes.md).
+- **Corregido el mismo día:** todos los guardianes tienen el mismo tamaño, colosal, y su cuerpo esconde su energía; se encogen donde les
+  conviene, y entonces se ve.

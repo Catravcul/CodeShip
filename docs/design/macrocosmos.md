@@ -334,7 +334,7 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 |---|---|---|---|
 | Todos | 20 m | 19 m | 9,5 m |
 | Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
-| Del Polo: entrenamiento y residencias (`anchosM`) | 20 m | 22,5 m y 20 m | 9,5 m |
+| Del Polo: entrenamiento y residencias (`anchosM`) | 20 m | 20,6 m y 20 m | 9,5 m |
 | Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin

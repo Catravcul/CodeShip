@@ -204,7 +204,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     nombre: "El Polo del dragón",
     esfera: "agua",
     enMar: true,
-    anchosM: { gimnasio: 22.5, residencias: 20 },
+    anchosM: { gimnasio: 20.6, residencias: 20 },
     // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py) and his colossal's study of 2026-12-30 (rts_polo_solar.py); the workshop, with no plate, is its scene's, simplified.
     modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia", comandante: "polo-rts-comandante" },
     // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).

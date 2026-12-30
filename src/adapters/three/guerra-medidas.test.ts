@@ -48,6 +48,7 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
     for (const s of SANTUARIOS_GUERRA)
       for (const a of Object.values(s.anchosM ?? {})) {
         expect(r - RADIO.principal - a / 2).toBeGreaterThan(4);
+        expect(q - r - mayor - a / 2).toBeGreaterThan(1.5); // (a colossal behind it, on the other ring: 2.5 for the rest)
         for (const [k, d] of [[n, r], [m, q]] as const) expect(2 * d * Math.sin(Math.PI / k) - mayor - a / 2).toBeGreaterThan(4);
       }
   });

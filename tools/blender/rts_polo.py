@@ -1633,12 +1633,12 @@ def entrenamiento():
     ala(-90, 131, 250, 52, L_, 84, 44, poses=("pesas", "pie"))  # left, at the ring (in front)
     ala(90, 322, 244, 54, L_, 84, galeria=False, cuarto=True)  # right, the solar deck
     ala(90, 210, 243, 53, L_, 84, 47, poses=("pie", "lucha", "pie"))  # right, second
-    ala(90, 60, 243, 52, -L_, 82, 45, poses=("lucha", "lucha"))  # right, low (in front)
+    ala(90, 64, 223, 52, -88, 62, 45, poses=("lucha", "lucha"))  # right, low (in front): nearer the tower, for whoever walks round it in the war
     ala(0, 288, 208, 58, 0, 104, 44, poses=("corre", "bici", "corre"), agua=True)
     ala(180, 320, 212, 58, 0, 104, galeria=False, cuarto=True)
     ala(180, 222, 204, 56, 0, 104, 44, poses=("pesas", "yoga"), agua=True)
     ala(180, 62, 190, 54, 0, 92, 46, poses=("pie", "pie"), agua=True)
-    for a, lado, y, x in ((-90, -L_, 266, 170), (-90, L_, 132, 180), (90, L_, 324, 170), (90, L_, 212, 180), (90, -L_, 61, 130)):
+    for a, lado, y, x in ((-90, -L_, 266, 170), (-90, L_, 132, 180), (90, L_, 324, 170), (90, L_, 212, 180), (90, -88, 65, 110)):
         for z in (-26, 26):
             puntal(a, x, y, 46, max(38, y - 86), 13, lado + z)
     for a, y, x in ((0, 289, 170), (180, 321, 170), (180, 223, 160), (180, 63, 140)):
@@ -1694,8 +1694,8 @@ def entrenamiento():
     M.emblema(40, 88, 200, 54, signo_fuerza(M, 0.5, 0.72), 0.95)
     for s in (-1, 1):
         for z in (-1, 1):
-            M.tubo([M.lejos((s * 212, 62, z * 147)), M.lejos((s * 212, 338, z * 147))], [2.6], 0x8A94A4, 5, 1)
-    banderas(M, signo_fuerza(M, 0.2, 1.0), 232, 149, 330, 34, 268, (212, 147), 8, 0.09)
+            M.tubo([M.lejos((s * 212, 96, z * 147)), M.lejos((s * 212, 338, z * 147))], [2.6], 0x8A94A4, 5, 1)
+    banderas(M, signo_fuerza(M, 0.2, 1.0), 232, 149, 330, 34, 232, (212, 147), 8, 0.09)
     return M.acaba()
 
 

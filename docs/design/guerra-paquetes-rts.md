@@ -23,7 +23,7 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `bio-001-mini` | Mini Comandante (el de la lámina de SAB-005) | SAB-005 RTS-00 | 2 100 | 21 KB |
 | `polo-rts-maestro` | Edificio maestro del Polo (principal) | Plantilla ortográfica | 40 100 | 601 KB |
 | `polo-rts-residencias` | Residencias del Polo | Plantilla ortográfica | 40 400 | 626 KB |
-| `polo-rts-entrenamiento` | Centro de entrenamiento del Polo (gimnasio) | Plantilla ortográfica 01 | 33 500 | 417 KB |
+| `polo-rts-entrenamiento` | Centro de entrenamiento del Polo (gimnasio) | Plantilla ortográfica 01 | 33 500 | 418 KB |
 | `polo-rts-ciencias` | Centro de ciencias del Polo (biblioteca) | Plantilla ortográfica v01 | 25 600 | 317 KB |
 | `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 29 900 | 408 KB |
 | `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 33 000 | 495 KB |

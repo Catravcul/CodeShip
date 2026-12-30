@@ -454,7 +454,7 @@ export class GuerraHud {
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
-    const estado = r === "si" ? ` · se está reparando${trabajan}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"} ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
+    const estado = r === "si" ? ` · se está reparando${trabajan}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"}; lo que falta cuesta ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
     this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;

@@ -18,6 +18,8 @@ import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
+import { conPuestos } from "@modules/macrocosmos/data/trabajo";
+import { automatico, puestosDe } from "@modules/macrocosmos/domain/trabajo";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import { SIGNO_PX, aparta } from "./signos-mapa";
@@ -121,6 +123,9 @@ export interface MandoGuerra {
   /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
   investigar(id: string): void;
   ampliar(id: number): void;
+  /** The nearest of one's people with nothing to do goes in to work in that building; one of those inside comes out. */
+  entrar(id: number): void;
+  sacar(id: number): void;
   trampa(cual: Trampa, si: boolean): void;
   tropa(): void;
   /** Chooses the hero (or that Wendigo) and takes the camera to them; training, to their building. */
@@ -469,6 +474,8 @@ export class GuerraHud {
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${mio ? this.htmlObra(e.id) : ""}`;
     // What it is goes under its lists: what one comes to do is at hand, and nothing over it comes and goes.
     const cuenta = `<div class="gu-cuenta">${nucleo}${da}</div>`;
+    // Who works inside it, always there and of one height (ui: nothing over the lists comes and goes).
+    html += this.htmlTrabajo(e);
     // Its three lists, one in sight at a time: who joins here, what is bought here and what is trained here.
     let mejoras = "";
     if (e.tipo === "principal") {
@@ -483,7 +490,7 @@ export class GuerraHud {
     if (a) {
       const va = !!(e as EdificioGuerra).amplia;
       const r = p.puedeAmpliar(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${d.produce ? ", produce un 50 % más" : ""}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos), r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos), r)}</button>`;
     } else if (d.papel !== "principal") mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta hecha" data-amplia="${e.id}" disabled><b>${esc(d.nombre)} <em>${"★".repeat(paso - 1)}</em></b>${pie("", "", "✓ Al máximo")}</button>`;
     // Who comes out of here: the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
@@ -552,6 +559,26 @@ export class GuerraHud {
     return html + (vista?.[2] ?? "") + cuenta;
   }
 
+  /**
+   * Who works inside one's producer (Berón 2026-12-30 17:05: nothing is made without people inside): its posts, what it
+   * yields with them, and the two buttons, in and out. At its last step it runs by itself.
+   */
+  private htmlTrabajo(e: Recuerdo): string {
+    const { partida: p } = this.m;
+    const suyo = p.blanco(e.id)?.e;
+    if (!suyo || !conPuestos(e.tipo)) return "";
+    const t = p.trabajo(suyo);
+    const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
+    const viene = t.vienen ? ` · ${t.vienen > 1 ? `vienen ${t.vienen}` : "viene 1"}` : "";
+    const lleno = t.automatico || t.dentro.length + t.vienen >= t.puestos;
+    const estado = t.automatico
+      ? `<b>⚙ Automatizado</b> · produce al completo sin nadie dentro`
+      : `<b>👷 Trabajan ${t.dentro.length} de ${t.puestos}</b>${niveles} · ${t.dentro.length ? `rinde al ${Math.round(t.rinde * 100)} %` : "sin nadie no produce"}${viene}`;
+    return `<div class="gu-trabajo${t.automatico ? " auto" : t.dentro.length ? "" : " vacio"}"><p class="gu-texto">${estado}</p>
+      <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
+      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : "O elige gente y tócalo. A más nivel, más rinde."}</p></div>`;
+  }
+
   /** To send one more to put it up. */
   private htmlObra(id: number): string {
     const { partida: p } = this.m;
@@ -602,7 +629,7 @@ export class GuerraHud {
     const u = uno ?? juntos(p, us)!.cara;
     const o = quienCrece(this.m.heroe, b, u);
     const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
-    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival, a un animal o un edificio que construir o reparar", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
+    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival, a un animal o un edificio que construir, reparar o donde trabajar", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
     return `${marco}${htmlRoles(us)}${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
   }
@@ -685,6 +712,8 @@ export class GuerraHud {
     else if (d.mejora !== undefined) m.mejorar();
     else if (d.investiga) m.investigar(d.investiga);
     else if (d.amplia) m.ampliar(Number(d.amplia));
+    else if (d.entra) m.entrar(Number(d.entra));
+    else if (d.sale) m.sacar(Number(d.sale));
     else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");
     else if (d.rol) m.ponRol(d.us!.split(",").map(Number), d.rol as Rol);
     else if (d.rota) m.rotar(d.us!.split(",").map(Number), d.rota === "si");

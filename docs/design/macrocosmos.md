@@ -66,6 +66,8 @@ números: todo lo de abajo es nuestro.
 - **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
   **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
   recursos que se gastan.
+- **Nada se produce solo** (Berón 2026-12-30 17:05): un edificio que produce rinde según quién trabaja dentro (§5.2c).
+  Sin nadie, nada.
 - **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
   61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
 
@@ -348,9 +350,43 @@ la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola
 ### 5.2 Ampliar un edificio
 
 Cada edificio (menos el maestro, que crece por sus grados) se amplía dos veces: **Mejorado** (grado 2, cuesta lo que el
-edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción, de
-población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
+edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mitad más de solidez, de producción (con sus
+puestos tomados, §5.2c), de población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
 crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
+
+### 5.2c Trabajar dentro: nada se produce solo (Berón 2026-12-30 17:05)
+
+> «los edificios ya no producirán recursos de forma pasiva, como base los edificios necesitarán al menos una persona allí
+> para cualquier desarrollo, como producir energía y demás recursos, cuando se amplíe a su máximo nivel tendrá todo
+> automatizado de modo que ya no necesitará de una persona dentro, además su producción dependerá de las unidades dentro
+> con un máximo por nivel, en el nivel máximo se produciría igual a tener todos los puestos llenos pero sin gente, la
+> producción también crece con el nivel del trabajador».
+
+- **Puestos** (`TRABAJO.puestos` en `data/trabajo.ts`, números nuestros): un edificio que produce tiene **2** puestos, y
+  **3** una vez Mejorado. Con todos tomados por gente de nivel 1 da lo que da ese paso (`rinde`); con parte, esa parte;
+  sin nadie, nada. Al ampliarlo a Mejorado da lo mismo que antes hasta que entra el tercero.
+- **Avanzado, automatizado**: en su último paso ya no tiene puestos, su gente sale a su lado y produce al completo.
+- **El nivel de quien trabaja**: cada nivel por encima del primero suma un 25 % a su parte (`TRABAJO.porNivel`,
+  `pesoTrabajo` y `rendimiento` en `domain/trabajo.ts`).
+- **Quién trabaja**: residentes y maestros. El héroe, los Wendigos, las insignias y los guardianes, no.
+- **En su hoja**, entre la cabecera y las listas, una caja siempre presente y de un alto (§7.13, sin saltos): cuántos
+  trabajan, cuánto rinde y los dos botones; automatizado, la misma caja con los botones apagados. `tools/guerra/saltos.mjs`
+  lo mide (casos «huerto»).
+- **Cómo se entra**: con gente elegida, tocar el edificio (entran los que quepan, los más cercanos primero); o en su hoja,
+  «Entra el más cercano» (uno cada vez, de los que no hacen nada) y «Sale uno». `Partida.trabajar`, `entra`, `sacar` y
+  `trabajo(e)`; la orden es `trabajar` y quien está dentro lleva `trabaja` (el id del edificio).
+- **Dentro**: no está en el campo (ni se le ve, ni se le pega, ni recibe órdenes), recupera energía y **no ocupa
+  población ni pesa en la manutención**: vive en su puesto. Por eso solo sale («Sale uno») si fuera cabe en la población. Si un agujero negro se lleva el edificio, sale donde estaba.
+- **El arranque**: cada bando empieza con sus tres productores llenos (`TRABAJO.inicio`, 2 en cada uno), además de sus
+  cuatro primeros en el campo: hay ingreso desde el primer segundo.
+- **Lo que sigue igual**: los comandantes colosales y los regalos del Solar dan por sí solos (son núcleos, no puestos),
+  el agua y lo que traen los puntos clave también; investigar, llamar gente y formarse no piden a nadie dentro.
+- **El rival** (`Rival.trabajo`) llena los puestos de cada productor con gente suya sin tarea cerca de casa, guardando a
+  sus cuatro primeros para pelear; si le falta, une a un residente más. Con rivales a la puerta de un edificio
+  al que ya han golpeado (`RIVAL.defiendeM`), saca a quien trabaja dentro para defenderlo, y vuelven a entrar cuando se van. Quien va de camino a un puesto no sale con las oleadas ni con la caza. Medido IA contra IA con todo lo del
+  2026-12-30 dentro: el grado 2 llega unos 35–45 s más tarde (sabana 509 → 543 s, polo 300 → 344 s), el 3 en el polo pasa
+  de 470 a 656 s, y las partidas siguen acabando (sabana 768 s, polo 942 s).
+- Vigilan: `domain/trabajo.test.ts` (la regla) y `domain/partida-trabajo.test.ts` (la partida y el rival).
 
 ### 5.2b Las medidas, iguales para todos los santuarios (Berón 2026-12-27)
 

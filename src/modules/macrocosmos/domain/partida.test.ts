@@ -7,7 +7,7 @@ import { abominacionDe } from "../data/abominaciones";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
-import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
+import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, enCampo, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
 
@@ -524,6 +524,12 @@ describe("una partida de la guerra amistosa", () => {
     expect(e.paso).toBe(2);
     expect(e.solidez).toBe(solidezDe(e));
     expect(solidezDe(e)).toBe(edificio("invernadero")!.solidez * 1.5);
+    // It gives more with its new post taken (domain/partida-trabajo.test.ts): one of the field goes in.
+    expect(p.gana(b).energia).toBeCloseTo(antes);
+    const nuevo = suya(p).find((u) => enCampo(u) && !u.heroe)!;
+    Object.assign(nuevo, { x: e.x + radioDe(e.tipo) + 2, z: e.z });
+    expect(p.trabajar(b, [nuevo.id], e.id)).toHaveLength(1);
+    p.avanza(2);
     expect(p.gana(b).energia).toBeGreaterThan(antes);
     expect(p.sucesos.some((s) => s.tipo === "ampliado")).toBe(true);
     expect(p.puedeAmpliar(b, e.id)).toEqual({ ok: false, motivo: "grado" });
@@ -1008,7 +1014,7 @@ describe("una partida de la guerra amistosa", () => {
     b.investigadas.push(nivel(5).investigacion!);
     expect(p.reclutar(b, 5, "guerrero", 0)).toEqual({ ok: true });
     p.avanza(PARTIDA.reclutaS[5]! + 1);
-    const us = suya(p);
+    const us = suya(p).filter(enCampo);
     const wendigo = us.find((u) => u.secundario)!;
     wendigo.nivel = 3;
     wendigo.secundario!.experiencia = 220;
@@ -1020,7 +1026,7 @@ describe("una partida de la guerra amistosa", () => {
     for (const u of us) expect(lejos(u), u.profesion).toBeGreaterThan(PARTIDA.casaM);
     p.aCasa(b, antes.ids);
     p.avanza(90);
-    expect(suya(p).map((u) => u.id)).toEqual(antes.ids);
+    expect(suya(p).filter(enCampo).map((u) => u.id)).toEqual(antes.ids);
     expect(p.gente(b)).toEqual(antes.gente);
     for (const u of us) {
       expect(lejos(u), u.profesion).toBeLessThan(PARTIDA.casaM);
@@ -1253,8 +1259,9 @@ describe("el rival", () => {
   it("con jefes finales también acaba, y llega a los niveles altos", () => {
     const p = guerra(2, (i) => i === 1, true, 1500);
     expect(p.ganador).toBe(1);
-    // (Three of them: between two it may be over before anyone gets that far.)
-    const q = guerra(3, () => true, true, 900);
+    // (Four of them: between two or three it may be over before anyone gets that far, now that each producer asks for
+    // people inside and the third tier comes later.)
+    const q = guerra(4, () => true, true, 1000);
     expect(Math.max(...q.bandos.map((b) => b.grado))).toBe(3);
   }, 120_000); // ~18 s here, over 30 s on the CI runner
 });

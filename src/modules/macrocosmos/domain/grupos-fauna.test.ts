@@ -253,7 +253,8 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     b.grado = 2;
     b.vencidos.push("foca-anillada", "oso-polar", "zorro-artico");
     const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number) => UnidadGuerra };
-    for (let i = 0; i < 16; i++) nace.call(p, b, 1, "guerrero", i);
+    // (Enough of them for the hunt and for the posts of the producers it builds meanwhile.)
+    for (let i = 0; i < 24; i++) nace.call(p, b, 1, "guerrero", i);
     const r = new Rival(p, b);
     while (p.tiempo < 180 && !haVencido(b.vencidos, "quimera")) (p.avanza(0.5), r.piensa());
     expect(haVencido(b.vencidos, "quimera")).toBe(true);

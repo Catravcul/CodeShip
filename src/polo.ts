@@ -6,11 +6,13 @@ import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type Vi
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { ComandanteSolar } from "./adapters/three/comandante-solar";
 import { YogaSic } from "./sic-yoga";
+import { ReservasPolaresVista } from "./adapters/three/reservas-polares-vista";
+import { ARBOL_CARNIVORO, CELDAS_POLARES, COLONIA_ADELIA, COLONIA_EMPERADOR, FAMILIAS_RESERVAS, celdaEn } from "@modules/polo/domain/reservas-polares";
 import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
 import { gestaEn, gestaJunto, textoGesta } from "@modules/sabana/domain/gestacion-lago";
-import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
+import { abrirClaros, agua as aguaPolo, bordeAlkefjellet, cresta, enCharca, frenteGlaciar, lugar, suelo as sueloPolo, techo as techoPolo, h01, TORELLNESET, type Lugar } from "@modules/polo/domain/hielo";
 import { enGuaridaOso, guaridaOso } from "@modules/polo/domain/habitats";
 import { capacidad, hogaresPolo } from "@modules/polo/domain/hogares";
 import { hogarMaestroPolo, puedeEstar } from "@modules/polo/domain/puestos";
@@ -301,6 +303,9 @@ export function crearPolo(o: {
   };
   const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: polares ? polares.claros.filter((c) => c.x === COLOSAL_POLAR.x && c.z === COLOSAL_POLAR.z) : [] });
   scene.add(fauna.root);
+  /** The Terreno Polar's reserves of the matrix (earth/ice): the two penguin colonies and the wild ice with the tree's cell. */
+  const reservas = polares ? new ReservasPolaresVista({ suelo: (x, z) => sueloPolo(x, z, opciones()) ?? 0, cresta, charca: enCharca }) : undefined;
+  if (reservas) scene.add(reservas.root);
   let seccion: SeccionPolo = COMPARTIMENTOS_POLO.de(paseo.x, paseo.z);
   let vent: Ventana = COMPARTIMENTOS_POLO.ventana(seccion);
   let detalle: THREE.Group | undefined;
@@ -455,6 +460,11 @@ export function crearPolo(o: {
   let t = 0;
   let proximoBloque = 40;
   const nombreLugar: Readonly<Record<Lugar, string>> = { mar: "en el agua", tempano: "en un témpano", banquisa: "en la banquisa", iceberg: "sobre un iceberg", acantilado: "en el acantilado", pedrera: "en la pedrera", glaciar: "sobre el casquete", playa: "en la playa" };
+  /** Outdoors in the Terreno Polar: the matrix's cell she is in, and that it is reserved. */
+  const reservaAhora = (): string => {
+    const c = polares && !pisoAhora() && !viaje ? celdaEn(paseo.x, paseo.z) : undefined;
+    return c ? ` · ${c.reservada ? "reserva" : "zona"} ${c.id}: ${c.nombre.toLowerCase()}` : "";
+  };
   const hhmm = (h: number) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
 
   const berg = (id: string) => ICEBERGS.find((b) => b.id === id)!;
@@ -467,6 +477,13 @@ export function crearPolo(o: {
     { id: "berg:esculpido", label: "El iceberg esculpido", desc: "110 m de hielo en vetas y cuchillas azules", x: berg("esculpido").x, z: berg("esculpido").z, r: 60, cat: "Icebergs" },
     // One family per kind, each at its home (hogares.ts): the Mapa's «Fauna» takes her to each.
     ...hogaresPolo().map((h) => ({ id: `fauna:${h.especie}`, label: `${FAUNA_POLO.find((f) => f.id === h.especie)?.nombre ?? h.especie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
+    // The matrix's cells (earth/ice): the new ones take her beside their family; the rest, to their middle.
+    ...(polares
+      ? CELDAS_POLARES.map((c) => {
+          const en = c.id === "A1b" ? { ...COLONIA_ADELIA, r: 7 } : c.id === "A1c" ? { ...COLONIA_EMPERADOR, r: 7 } : c.id === "W1" ? { ...ARBOL_CARNIVORO, r: ARBOL_CARNIVORO.r + 5 } : { x: c.x, z: c.z, r: 20 };
+          return { id: `reserva:${c.id}`, label: `${c.id} · ${c.nombre}`, desc: `${c.rasgos}. ${c.regla}. Aquí: ${c.montado}`, x: en.x, z: en.z, r: en.r, cat: "Reservas" };
+        })
+      : []),
     polares
       ? { id: "comandante-solar", label: "El Comandante Solar", desc: "El colosal del estudio de la carpeta de hielo: lirios y capullos encendidos sobre su campana de aurora, el núcleo negro a medio velar, el bosque de tallos con hojas negras y las raíces con fresas sobre la nieve de su témpano, que se camina; de él salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" }
       : { id: "comandante-solar", label: "El Comandante Solar", desc: "La medusa colosal de luz que es el sol del santuario: sus flores en la cima, el reactor negro bajo la campana y las fresas a lo largo de los tentáculos; de ella salen los mini que dan energía a cada edificio", x: SOLAR.x, z: SOLAR.z, r: 1, cat: "Lugares" },
@@ -555,6 +572,7 @@ export function crearPolo(o: {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
+      reservas?.frame(t, paseo);
       dragon.update(t);
       poder.acompana(t, dt, dragon.vista.estado.fase === "descanso");
       morsa.update(t);
@@ -643,7 +661,9 @@ export function crearPolo(o: {
           o.say(to.kind === "piso" ? `${to.building}: ${to.label}` : `${to.label} de ${to.building}`, 3);
         }
       }
-      if (!mundo.actuando) paseo.frame(dt, viaje ? { ...m, forward: 0, right: 0 } : m);
+      paseo.llevada = !!viaje;
+      if (mundo.actuando) paseo.ajena(dt);
+      else paseo.frame(dt, viaje ? { ...m, forward: 0, right: 0 } : m);
       if (viaje) {
         // The carpet holds her where its route is (the walk only turns the view).
         const q = along(viaje.way, viaje.s);
@@ -686,7 +706,7 @@ export function crearPolo(o: {
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
     },
     linea: () =>
-      `${polares ? "Terreno Polar" : "Polo del dragón"} · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
+      `${polares ? "Terreno Polar" : "Polo del dragón"} · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])}${reservaAhora()} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
       ...maestros.sitios(),
@@ -751,7 +771,7 @@ export function crearPolo(o: {
         const pie = AP.estaciones.find((q) => q.tower === st.tower && q.kind === "pie");
         if (pie) ponerEn(pie);
         if (pie && st.id !== pie.id) volarAlfombra(pie, st);
-      } else if (id === "fauna:oso-polar") {
+      } else if (id === "fauna:oso-polar" || id === "reserva:T2") {
         // On the talus 70 m north of the drift, looking south at its mouth: a mother with cubs charges inside ~60 m
         // (Bear ataqueM 30 ×2 outdoors), so in spring you watch from here; the rest of the year the den is empty.
         // (South of the den the cliff foot bends away west, so the talus runs on north.)
@@ -791,6 +811,22 @@ export function crearPolo(o: {
         if (paseo.volando) return undefined;
         const alguien = aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
         if (alguien) return alguien;
+        // Beside a family of the reserves, or in the tree's cell: what it is and where its kind is from.
+        const familia = polares ? FAMILIAS_RESERVAS.find((f) => Math.hypot(f.x - paseo.x, f.z - paseo.z) < (f.especie === "abeja-nieves" ? ARBOL_CARNIVORO.r : 9)) : undefined;
+        if (familia) {
+          const arbol = familia.especie === "abeja-nieves" || familia.especie === "arana-nieves";
+          return {
+            label: arbol ? "El árbol carnívoro de hielo, sus abejas y sus arañas" : `${familia.nombre}: ${familia.desc.charAt(0).toLowerCase()}${familia.desc.slice(1)}`,
+            word: "Mirar",
+            run: () =>
+              o.say(
+                arbol
+                  ? "El árbol carnívoro de hielo vive de agua y frío; su miel adormece a quien la come, y las abejas de las nieves hacen sus panales con lo que queda. Las arañas cazan abejas. Es ficción del santuario y vive aparte, en su propia celda del casquete silvestre"
+                  : `${familia.desc}. Su especie es del ${familia.procede}: el santuario es artificial y junta los dos polos, cada especie en su hábitat`,
+                12,
+              ),
+          };
+        }
         // In the Yoga room of the Centro de Entrenamiento Polar, with nobody to speak to: the body controls of earth/ice (sic-yoga.ts).
         if (yoga && !yoga.abierta && areaAhora()?.label.includes("Yoga"))
           return {

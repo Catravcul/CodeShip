@@ -24,7 +24,7 @@ karst dinárico (`escenarios.ts`, id `oasis`; carga `s4-oasis` en `src/escena-su
 - **Guardián: el dragón del oasis.** De la lámina de Berón: cuerpo de anguila, branquias de pluma como las del proteo, piel de
   travertino, musgo en el lomo y alas pequeñas de adorno. En 1689 Valvasor contó que la gente tomaba a los proteos por crías de
   los dragones de bajo tierra (real). Nada en el aire entre la copa del árbol y la bóveda (`domain/dragon.ts`). **Mide 220 m, y no
-  de 3,5 a 5 como en la lámina**: los demás guardianes miden 3,6 km, y 220 es lo que cabe volando aquí dentro (*decisión nuestra*; Berón, 2026-12-30: los tamaños no tienen que coincidir).
+  de 3,5 a 5 como en la lámina**: los demás guardianes miden 3,6 km, y 220 es lo que cabe volando aquí dentro (*decisión nuestra*). Es tan colosal como ellos y se encoge para caber; por eso se le ve la energía ([poder-guardianes.md](poder-guardianes.md)).
   Modelo: `tools/blender/dragon_oasis.py`; escena: `adapters/three/dragon-oasis.ts`.
 - **Seis insignias**, junto a su cabeza: proteo, ajolote, murciélago moreno, salangana, perrito de la pradera y conejo
   ([emblemas-y-protectores.md](emblemas-y-protectores.md)).

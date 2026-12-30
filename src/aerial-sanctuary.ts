@@ -57,6 +57,7 @@ import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
 import { aBordo, aMarco, alCruzar, deMarco, sentidoAMarco, sentidoDeMarco } from "@modules/aerial-sanctuary/domain/marco-giro";
 import type { FormaEco } from "@modules/magia/domain/eco";
 import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { FORMAS_ALADAS } from "@modules/magia/data/formas";
 import { rumboDe } from "@modules/magia/domain/impulso";
 import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
@@ -471,6 +472,8 @@ tallaRig.add(avatar.root);
 rig.add(tallaRig);
 cuerpoG.add(rig);
 const impulsoElla = new ImpulsoVuelo();
+/** This frame she flies by impulses (updateCamera says; whatever else moves her, no). */
+let porImpulsos = false;
 cuerpoG.add(impulsoElla.root);
 const EYE_M = 1.45;
 
@@ -3051,7 +3054,7 @@ const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDe
   areaSpot: (id, a) => sitioEnArea(L, id, a, hour(), dia()),
   comedorSpot: (id) => sitioEnComedor(L, id),
 });
-crowd.enAgua = NIVEL === 2;
+if (NIVEL === 2) crowd.enAgua = (x, y, z) => !!waterAt(walkIndex.near(x, z, y), x, y, z);
 marcoEscena.add(crowd.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {
@@ -3468,10 +3471,10 @@ function updateCamera(dt: number): void {
     free && vuelo.flying
       ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6, rumbo: rumboDe(v, yaw), agua: bajo }
       : mode.kind === "volando"
-        ? { climb: mode.climb, superhero: true, rumbo: { adelante: Math.cos(mode.climb), lado: 0 }, agua: bajo }
+        ? { climb: mode.climb, superhero: true, rumbo: rumboDe(impulsoElla.velocidad, yaw), agua: bajo }
         : undefined;
-  // (In another form, that form's own flight: grimorio-jugadora.ts.)
-  impulsoElla.update(dt, flying && !bajo ? rig.position : undefined, EYE_M * 1.12 * grimorio.talla);
+  // (In another form, that form's own flight, grimorio-jugadora.ts: who has wings beats them and gives no impulse.)
+  porImpulsos = !!flying && !bajo && !FORMAS_ALADAS.includes(grimorio.forma);
   poseOnFoot(avatar, walk, { body, moving: flying ? mode.kind === "volando" || Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
@@ -3695,11 +3698,13 @@ function frame(now: number): void {
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   // D8: the camera is placed in her coordinates (as it was left the last frame), then drawn in the ship's.
   camaraEnCuerpo();
+  porImpulsos = false;
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) {
     updateCamera(dt);
     // O7b: the zone's protection rocks the camera as it rocks her.
     proteccionZona?.mecer(camera, yaw);
   }
+  impulsoElla.update(dt, porImpulsos ? rig.position : undefined, EYE_M * 1.12 * grimorio.talla);
   camaraAlMundo();
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);

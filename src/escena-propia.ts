@@ -132,6 +132,8 @@ export class Paseo {
   volando = false;
   /** Under the water (a `Terreno` with `buceo`): she stays at her depth until she comes up to the top. */
   bucea = false;
+  /** Carried (a carpet's trip moves her): she stands on it and gives no impulse. */
+  llevada = false;
   subir = false;
   bajar = false;
   private posando = false;
@@ -187,6 +189,11 @@ export class Paseo {
     this.volando = this.posando = false;
     this.bucea = this.nada = true;
     this.y = y;
+  }
+
+  /** A frame in which something else moves her (a challenge): what she gave in the air dies away. */
+  ajena(dt: number): void {
+    this.impulso?.update(dt, undefined, ALTO_FIGURA_M);
   }
 
   frame(dt: number, m0: Mando): void {
@@ -247,14 +254,17 @@ export class Paseo {
     if (this.figura) {
       const { g: fg, f } = this.figura;
       // The air she parts and the impulses she gives, also seen from her own eyes.
-      if (this.volando && !this.impulso && fg.parent) fg.parent.add((this.impulso = new ImpulsoVuelo()).root);
-      this.impulso?.update(dt, this.volando ? this : undefined, ALTO_FIGURA_M);
+      const vuela = this.volando && !this.llevada;
+      if (vuela && !this.impulso) this.impulso = new ImpulsoVuelo();
+      // (In the scene she is drawn in now: a building's inside is another.)
+      if (this.impulso && fg.parent && this.impulso.root.parent !== fg.parent) fg.parent.add(this.impulso.root);
+      this.impulso?.update(dt, vuela ? this : undefined, ALTO_FIGURA_M);
       fg.visible = m.tercera;
       fg.position.set(this.x, this.y, this.z);
       fg.rotation.y = this.yaw + Math.PI;
       this.paso += mov * 3;
       if (caida) f.pose("cobra");
-      else if (this.volando) f.fly((this.reloj += dt), rumboDe(this.impulso?.velocidad ?? QUIETA, this.yaw), m.velocidad >= VUELO_RAPIDO_MS);
+      else if (vuela) f.fly((this.reloj += dt), rumboDe(this.impulso?.velocidad ?? QUIETA, this.yaw), m.velocidad >= VUELO_RAPIDO_MS);
       else if (this.nada) f.swim(this.paso, mov > 0);
       else f.walk(this.paso, mov > 0 ? 1 : 0);
       f.update(dt, 6);

@@ -79,8 +79,8 @@ export class TrainerCrowd {
   /** D45, D46: her place in an area of the rotation and at the restaurant (application/sitio-aula.ts). */
   areaSpot?: (id: string, a: AreaRotacion) => SitioPuesto | undefined;
   comedorSpot?: (id: string) => SitioPuesto | undefined;
-  /** What they cross from one place to another is water. */
-  enAgua = false;
+  /** Whether there is water at a place they cross: they swim there. */
+  enAgua?: (x: number, y: number, z: number) => boolean;
   private readonly walkers: Walker[] = [];
   /** Each trainer's merged double, drawn when the camera is far (figura-lejana.ts). */
   private readonly far: { f: FarFigure; rig: THREE.Group }[] = [];
@@ -345,8 +345,8 @@ export class TrainerCrowd {
       }
       w.stride += dt * 6;
       if (forma) w.forma!.update(dt, w.who.heightM, { en: "aire", vuela: true, rapidezMs: FLY_MS });
-      // (The 2's ship is full of water: there they swim.)
-      else if (this.enAgua) w.actor.fig.bucea(w.stride, true, { climb: Math.atan2(dy, Math.max(d, 1e-6)), superhero: true });
+      // (The 2's ship is full of water: there they swim, and in its bubbles of air they fly.)
+      else if (this.enAgua?.(rig.position.x, rig.position.y + 0.8, rig.position.z)) w.actor.fig.bucea(w.stride, true, { climb: Math.atan2(dy, Math.max(d, 1e-6)), superhero: true });
       else w.actor.fig.fly(w.stride / 6, { adelante: d / Math.max(d3, 1e-6), lado: 0 }, true);
       return;
     }

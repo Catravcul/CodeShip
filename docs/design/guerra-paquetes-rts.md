@@ -27,7 +27,7 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `polo-rts-ciencias` | Centro de ciencias del Polo (biblioteca) | Plantilla ortográfica v01 | 22 400 | 284 KB |
 | `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 25 100 | 345 KB |
 | `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 26 300 | 400 KB |
-| `polo-rts-comandante` | Comandante Solar, el colosal del Polo | Estudio ortogonal v02 | 43 000 | 487 KB |
+| `polo-rts-comandante` | Comandante Solar, el colosal del Polo | Estudio ortogonal v02 | 46 500 | 529 KB |
 
 Los del Polo salen de `tools/blender/rts_polo.py` (el colosal, de `rts_polo_solar.py`); su cristal y la tela de sus estandartes son mallas
 aparte ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Polo»).

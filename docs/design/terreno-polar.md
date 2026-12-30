@@ -20,7 +20,7 @@ su nodo del plano maestro. Su ley (guardián, insignias, jefes, maestros) es la 
 | Los seis edificios y su forma | las seis láminas ortográficas v01 (`*_plantilla-ortografica_*.png`) | en desarrollo |
 | Dónde va cada uno | `Terreno-Polar/Implantacion-y-zonificacion-terreno-polar_v04.md` y `Plano-maestro-terreno-polar_v04.svg` | en desarrollo |
 | Las salas del Centro de Entrenamiento | `Centro-Entrenamiento-Polar/` (fichas FZA, CAR, CAL, YOG, DOJ, RIN, VES, REC) | en desarrollo |
-| Hábitats y especies | `Terreno-Polar/Matriz-habitats-y-especies_v01.md` | en desarrollo (no montado: abajo) |
+| Hábitats y especies | `Terreno-Polar/Matriz-habitats-y-especies_v01.md` y la zonificación v04 | en desarrollo (montado: «Las reservas de la matriz») |
 | Los mandos nuevos | `Centro-Entrenamiento-Polar/…/25_propuesta-mandos-paginados-yoga-SIC.md` y sus JSON | en desarrollo (montados en la sala de Yoga: [sic-yoga.md](sic-yoga.md)) |
 | El Comandante Solar | `Comandante-Solar-Polar/…estudio-ortogonal_v02.png` | en desarrollo (no montado: abajo) |
 
@@ -148,6 +148,43 @@ campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos co
 
 ![El Centro de Entrenamiento en el estrecho, en el móvil](../screenshots/terreno-polar-entrenamiento-movil.jpg)
 
+## Las reservas de la matriz
+
+La matriz de hábitats de earth/ice y su zonificación v04 dan diez celdas. Están en
+`src/modules/polo/domain/reservas-polares.ts` con sus especies, sus rasgos y sus reglas tal como las escribe la matriz;
+el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en cuál se está.
+
+| Celda | Qué es | Aquí |
+| --- | --- | --- |
+| M1 | Mar abierto y corredor pelágico | del polo: jorobada, orcas (rodean el témpano del colosal) y krill |
+| M2 | Hielo fijo y borde de polinia | del polo: respiraderos y guaridas de la foca anillada, el oso nómada |
+| M3 | Bajíos y playa de grava (Torellneset) | del polo: morsas y belugas |
+| T1 | Tundra insular | del polo: renos y zorro |
+| T2 | Borde de tundra y nieve profunda | del polo: la guarida de la osa |
+| A1a | Alkefjellet | del polo: araos y zorro |
+| **A1b** | Colonia de pingüino Adelia | **nuevo**: nidos de guijarros en anillo en la orilla sur de Torellneset, y la pareja con sus dos pollos |
+| **A1c** | Colonia de pingüino emperador | **nuevo**: hielo fijo al abrigo de una cresta con sus bloques, el padre con el pollo sobre los pies y la madre |
+| A2 | Frente glaciar e icebergs de visita | del polo: el frente, sus icebergs y la gaviota marfil |
+| **W1** | Casquete silvestre | **nuevo**: cresta, ventisquero con su cueva, posadero con la pareja de petreles, flora baja, y la celda del árbol carnívoro de hielo con su miel, su enjambre de abejas de las nieves y sus arañas |
+
+- **De la matriz, sin cambios**: las reservadas (T1, T2, M2, M3, A1 y W1) no tienen dentro edificio, claro, muelle ni
+  estación (lo vigila la prueba); las dos especies de pingüino, en colonias distintas; el árbol carnívoro, aislado en su
+  celda; lo pendiente (pulpo, lemming, búho nival, foca leopardo, bosque de algas) no se dibuja.
+- **Nuestro** (la matriz dice que no define coordenadas ni superficie): el centro y el radio de cada celda, dentro de la
+  calma del polo (más allá de 650 m la ventisca empuja de vuelta) y fuera de las charcas de deshielo; la forma de cada
+  pieza. Población: **una familia por especie**, como en el polo (Berón 2026-12-17); la matriz remite al plan de fauna
+  vigente. Una colonia entera sería otra decisión.
+- **Datos reales**: Adelia pone 2 huevos (de 1 a 3) en una depresión forrada de guijarros que recoge o roba (NZ Birds
+  Online); el emperador cría sobre hielo fijo trabado entre islas o icebergs varados, solo el macho incuba y se apiñan
+  para perder menos calor (Australian Antarctic Program). Las dos especies son del antártico: el santuario es artificial
+  y junta los dos polos, y lo dice al mirarlas. El árbol, sus abejas y sus arañas son **ficción** del santuario.
+- Lo vivo va al ×2 de fuera (reglas §6.3). Cada familia se mira con el botón de acción.
+- Choque anotado ([contradicciones](../canon/contradicciones.md) C12): en Cold Sanctuary el árbol cazador vive en una
+  celda bajo el agua del Santuario Marino (Berón, 2026-11-05); la matriz lo pone en una celda silvestre propia de W1.
+  Aquí está como dice la matriz, cerrado por una cresta, hasta que Berón decida.
+
+![La colonia de Adelia, la del emperador y el árbol carnívoro de hielo](../screenshots/terreno-polar-reservas.jpg)
+
 ## Lo que falta (tandas siguientes)
 
 - **Más vueltas del bucle** en cada edificio: los otros cinco ya tienen muebles de sus fichas, pero un catálogo corto
@@ -159,9 +196,10 @@ campana de aurora con volantes, núcleo negro a medio velar, bosque de tallos co
 - **Los mandos nuevos (SIC), más rebanadas**: el yoga ya se juega con las páginas de mandos del cuerpo
   ([sic-yoga.md](sic-yoga.md)); faltan las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas,
   remo), los objetivos de instructor y que el cuerpo sea ella y no un maniquí. Los aparatos ya están en las salas.
-- **Los hábitats de la matriz**: pingüino Adelia (A1b), emperador (A1c), el hielo silvestre con el árbol carnívoro de
-  hielo y las abejas y arañas de nieve (W1); y lo que la propia matriz deja pendiente (pulpo, lemming, búho nival, foca
-  leopardo, bosque de algas).
+- **Las reservas, más vueltas**: las especies de la matriz que aún no están (foca de Weddell, delfín mular, bancos de
+  peces, buey almizclero, liebre ártica), que las familias nuevas tengan su jornada y su trato como las del polo
+  (`polo-fauna.ts`), el efecto de la miel del árbol, y más detalle en el posadero. Lo que la matriz deja pendiente
+  (pulpo, lemming, búho nival, foca leopardo, bosque de algas) sigue sin dibujarse.
 - **La jornada de los humanos y las tareas** en estos edificios (hoy, solo en el polo del dragón).
 - El mini propio de cada edificio (ballena, krill, diatomeas, orca, oso, petrel: `adapters/three/solar-minis.ts`).
 - Paredes: el cristal de las galerías aún no detiene el paso.

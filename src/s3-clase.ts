@@ -42,6 +42,9 @@ export interface SalidaMontana {
   readonly fuera: P3;
 }
 
+/** Desde más lejos no se ven sus impulsos, m. */
+const IMPULSO_VE_M = 300;
+
 export class S3Clase {
   readonly vista: ElementalesVista;
   readonly beacon = new GuideBeacon(3);
@@ -217,7 +220,9 @@ export class S3Clase {
   private impulsa(q: Persona, dt: number): void {
     const rig = q.actor.rig;
     if (!q.impulso && rig.parent) rig.parent.add((q.impulso = new ImpulsoVuelo()).root);
-    q.impulso?.update(dt, rig.position, 1.7);
+    const b = this.cuerpo;
+    const seVe = rig.visible && !!b && Math.hypot(b.x - rig.position.x, b.y - rig.position.y, b.z - rig.position.z) < IMPULSO_VE_M;
+    q.impulso?.update(dt, seVe ? rig.position : undefined, 1.7);
   }
 
   /** Para los recorridos: dónde es, quiénes enseñan hoy y dónde están las personas. */

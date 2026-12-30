@@ -26,6 +26,9 @@ Los mandos, las marchas y las velocidades son los de antes ([grimorio.md](grimor
 | El Wendigo del Polo en su ronda, de hombre | impulsos |
 | Las personas de la clase de elementales; las entrenadoras del 3 de lejos | impulsos (las entrenadoras, de cerca, vuelan con sus alas y su aire no se dibuja) |
 | Las formas sin alas del «Cambio de forma» | quietas en el aire; en el agua nadan |
+| Las formas con alas (abeja, libélula, dragón…) | baten las suyas, sin anillos |
+| En una alfombra que la lleva | de pie, sin impulsos |
+| En la nave de agua del 2 | en las burbujas de aire se vuela; en el agua, también las entrenadoras, se nada |
 | Las insignias sin alas que acompañan a un guardián en el aire | quietas, solo respiran |
 | La anaconda sobre la Amazonía y el dragón del oasis | el cuerpo sigue su camino sin ondular |
 | En las guerras, los guardianes que vuelan | anillos de aire detrás o debajo; solo los dragones de la Sabana y de hielo baten alas |

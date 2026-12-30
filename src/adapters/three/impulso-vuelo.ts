@@ -181,9 +181,12 @@ export class ImpulsoVuelo {
       const i = this.motor.paso(dt, this.v);
       if (i) this.abre(i.hacia, i.fuerza, alto);
       const rapidez = this.v.length();
-      if (rapidez > 0.3) this.dir.lerp(_v.copy(this.v).divideScalar(rapidez), a).normalize();
-      // (Straight back the way it came, the two ends cancel out.)
-      if (this.dir.lengthSq() < 0.5) this.dir.copy(this.v).normalize();
+      if (rapidez > 0.3) {
+        _v.copy(this.v).divideScalar(rapidez);
+        // (Back the way it came there is no turn to ease: halfway the two ends cancel out.)
+        if (this.dir.dot(_v) < -0.9) this.dir.copy(_v);
+        else this.dir.lerp(_v, a).normalize();
+      }
       this.u.uAlto.value = alto;
       // At high speed no faster than the eye can follow.
       this.u.uPaso.value += dt * Math.min(1.9, rapidez / (3.7 * alto));

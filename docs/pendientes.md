@@ -4,6 +4,16 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## TP. El Terreno Polar, el santuario de hielo nuevo (Berón 2026-12-30, [design/terreno-polar.md](design/terreno-polar.md))
+
+- [x] TP1. El escenario `terreno-polar`, aparte del polo del dragón: los seis edificios de earth/ice en los nodos del plano v04, con pisos, muelles y alfombras
+- [x] TP2. Los seis modelos detallados y su bucle de comparación con las láminas (`tools/blender/polar_abierto.py`, `tools/polar/comparar.py`); el Centro de Entrenamiento, con sus salas por ficha
+- [ ] TP3. Más vueltas del bucle: las salas por ficha de Ciencias, Cultivo, Convivencia, Maestro y Residencia; los puntales del Centro de Entrenamiento
+- [ ] TP4. El Comandante Solar colosal del estudio v02, a todo detalle
+- [ ] TP5. Los mandos nuevos (páginas SIC del yoga) y el ciclo de aprendizaje con sus primeras rebanadas
+- [ ] TP6. Los hábitats de la matriz (pingüinos, hielo silvestre) y la jornada de los humanos en estos edificios
+- [ ] TP7. De Berón: el lumen del tronco (Ø 34 m de la base común frente a los 9–15 m de las láminas)
+
 ## PT. La portada principal y el foco de los mapas (Berón 2026-12-26, [design/portada.md](design/portada.md))
 
 - [x] Portada con Simulación, Historia, Guerras y catálogos; santuarios con carrusel de elementos; foco compartido en el mapa mundi y en la fauna de la sabana; partidas en Historia

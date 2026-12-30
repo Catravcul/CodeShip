@@ -76,7 +76,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s4-oasis" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -142,9 +142,11 @@ function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: strin
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s4-oasis" || QUE === "edificio-ring") {
+if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1, el oasis del 4 y el edificio del ring, con el mismo anfitrión ---
-  const polo = QUE === "s1-polo-dragon";
+  // The Terreno Polar (Berón 2026-12-30): the same ice sanctuary with the polar buildings of cast-love/earth/ice (docs/design/terreno-polar.md).
+  const polar = QUE === "s1-terreno-polar";
+  const polo = QUE === "s1-polo-dragon" || polar;
   // The new savanna (SAB-MAP-001, Berón 2026-12-25): it takes the place of the oldest one (the Serengeti's).
   const sabana = QUE === "s1-sabana";
   // The Casa Santuario of the 8 (Berón 2026-12-17/18): the self-sustaining building, the ring in its basement.
@@ -169,7 +171,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     },
   };
   const golpe = (g: { dano: { kind: Parameters<typeof domenica.health.add>[0]; severidad: number; mordedura?: boolean }; causa: string }) => domenica.health.add(g.dano.kind, g.dano.severidad, g.causa, !!g.dano.mordedura);
-  const escenaPolo = polo ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), root, aula }) : undefined;
+  const escenaPolo = polo ? (await import("./polo")).crearPolo({ camera, say, golpe, seDefiende: () => defiende(), root, aula, edificios: polar ? "polares" : "arbol" }) : undefined;
   const e: EscenaPropia = escenaPolo
     ? escenaPolo
     : sabana
@@ -224,7 +226,8 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
-  ].filter((q) => q.id !== (polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : "selva"));
+    { id: "terreno-polar", label: "El Terreno Polar", desc: "Otro escenario del 1, el santuario de hielo con los edificios polares: se carga en su página", ir: () => irA("terreno-polar") },
+  ].filter((q) => q.id !== (polar ? "terreno-polar" : polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : "selva"));
   const otros = selva
     ? otrosDel1
     : [
@@ -234,7 +237,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    polo ? "El polo del dragón" : sabana ? "La Sabana" : oasis ? "El oasis subterráneo" : selva ? "La selva amazónica" : "La Casa Santuario",
+    polar ? "El Terreno Polar" : polo ? "El polo del dragón" : sabana ? "La Sabana" : oasis ? "El oasis subterráneo" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => {
       santuario?.dejarDuelo();
       e.ir(id);
@@ -254,7 +257,7 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
     grimorio: grimorio.pad(),
     zoom: (dir) => walker.holdZoom(dir),
     areas: () => mapaPropio.open(),
-    plus: polo ? { label: "Tareas", open: () => santuario?.tareas() } : tareas(selva ? "el polo del dragón" : "el ring (sótano): acércate a la jaula (su punto luminoso) para el asalto"),
+    plus: polo && !polar ? { label: "Tareas", open: () => santuario?.tareas() } : tareas(selva ? "el polo del dragón" : "el ring (sótano): acércate a la jaula (su punto luminoso) para el asalto"),
     view: () => {
       terceraPersona = !terceraPersona;
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
@@ -279,7 +282,8 @@ if (QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE
   let medioVisto = medio();
   let ofrecido = "";
   let oferta: ReturnType<EscenaPropia["aqui"]>;
-  if (escenaPolo) {
+  // (The sanctuary's game, its missions on the tree-buildings' furniture, is the pole of the dragon's: the Terreno Polar has none yet.)
+  if (escenaPolo && !polar) {
     const { PoloSantuario } = await import("./polo-santuario");
     santuario = new PoloSantuario(escenaPolo, {
       root,

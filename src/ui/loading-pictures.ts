@@ -491,6 +491,48 @@ const S1_POLO_DRAGON = `
   </g>
 </svg>`;
 
+/** Berón 2026-12-30 and the plates of cast-love/earth/ice: the Terreno Polar (docs/design/terreno-polar.md): the Polar Training Centre afloat in the strait. */
+const S1_TERRENO_POLAR = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el Terreno Polar: en el estrecho de Hinlopen flota el Centro de Entrenamiento Polar, una torre de galerías de cristal alrededor de su tronco de mar, con sus placas solares, sus flores, el arcoíris de su energía y su muelle; al fondo otra torre con sus estandartes azules, icebergs, y el dragón de hielo en el cielo">
+  <defs>
+    <linearGradient id="tp-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f86bd"/><stop offset="0.72" stop-color="#c2dbec"/><stop offset="1" stop-color="#f0d2ba"/></linearGradient>
+    <linearGradient id="tp-mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6488"/><stop offset="1" stop-color="#072438"/></linearGradient>
+    <linearGradient id="tp-tronco" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c86be"/><stop offset="0.5" stop-color="#5fe2f8"/><stop offset="1" stop-color="#0c86be"/></linearGradient>
+    <linearGradient id="tp-hielo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f9fc"/><stop offset="1" stop-color="#5fb4dc"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#tp-cielo)"/>
+  <path d="M0 196 L34 172 L92 170 L120 196 Z" fill="#2a3442"/><path d="M34 172 L92 170 L98 177 L28 178 Z" fill="#eef3f7"/>
+  <path d="M262 196 L300 174 L360 172 L360 196 Z" fill="#2a3442"/>
+  <rect y="196" width="360" height="104" fill="url(#tp-mar)"/>
+  <path d="M286 214 L308 160 L320 182 L336 176 L350 214 Z" fill="url(#tp-hielo)"/>
+  <g transform="translate(58 0)">
+    <rect x="-3" y="112" width="6" height="88" fill="url(#tp-tronco)"/><ellipse cx="0" cy="202" rx="20" ry="4" fill="#59627a"/>
+    <ellipse cx="0" cy="110" rx="15" ry="7" fill="#bfe6f7" stroke="#e6b13a" stroke-width="1.2"/>
+    ${[[-14, 128], [14, 140], [-12, 158], [13, 172]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="3" fill="#eef2fc"/><ellipse cx="${x}" cy="${y! - 3}" rx="8" ry="3.4" fill="#6fa81e"/>`).join("")}
+    <path d="M-24 118 l5 0 l0 62 l-2.5 -4 l-2.5 4 Z M19 118 l5 0 l0 62 l-2.5 -4 l-2.5 4 Z" fill="#0f4a86" stroke="#e6b13a" stroke-width="0.6"/>
+  </g>
+  <g transform="translate(196 0)">
+    <path d="M-66 214 L-60 200 L60 200 L66 214 Q0 224 -66 214 Z" fill="#6e7a90"/><rect x="-58" y="197" width="116" height="4" fill="#9aa6bc"/>
+    ${[-44, -22, 22, 44].map((x) => `<rect x="${x - 4}" y="204" width="8" height="4" rx="1" fill="#ffc23e"/>`).join("")}
+    <path d="M60 214 l16 8 l14 0 l0 3 l-34 0 Z" fill="#c8a070"/>
+    <rect x="-13" y="52" width="26" height="148" fill="url(#tp-tronco)"/>
+    ${[78, 104, 130, 156, 182].map((y) => `<rect x="-13" y="${y}" width="26" height="1.2" fill="#d6ffff"/>`).join("")}
+    <rect x="-18" y="46" width="36" height="8" rx="2" fill="#eef2fc"/><rect x="-6" y="40" width="12" height="5" fill="#ffc247"/>
+    <path d="M-20 54 L-20 200 M20 54 L20 200" stroke="#b4bac6" stroke-width="5"/>
+    ${[["#ff5fa8", -24.5], ["#ffe24a", -23], ["#59e08a", -21.5], ["#3fc8f4", 21.5], ["#8f6bff", 23], ["#ff9a3c", 24.5]].map(([c, x]) => `<path d="M${x} 62 L${x} 198" stroke="${c}" stroke-width="1.4"/>`).join("")}
+    ${[[-98, 66, 74], [28, 84, 72], [-96, 122, 72], [26, 150, 74]].map(([x, y, w]) => `<path d="M${x! + w! / 2} ${y! + 30} L${x! < 0 ? -18 : 18} ${y! + 62}" stroke="#d0deff" stroke-width="5"/><rect x="${x}" y="${y! + 26}" width="${w}" height="5" rx="2" fill="#f0f4ff"/><rect x="${x! + 2}" y="${y! + 4}" width="${w! - 4}" height="22" fill="#a8d8ff" fill-opacity="0.55" stroke="#566a84" stroke-width="1"/>${[1, 2, 3, 4, 5].map((i) => `<path d="M${x! + 2 + ((w! - 4) * i) / 6} ${y! + 4} l0 22" stroke="#566a84" stroke-width="0.7"/>`).join("")}<rect x="${x}" y="${y}" width="${w}" height="5" rx="2" fill="#f0f4ff"/><path d="M${x! + 6} ${y} l${w! * 0.36} -9 l${w! * 0.36} 0 l${w! * 0.12} 9 Z" fill="#17306e" stroke="#e9e6dd" stroke-width="0.8"/>${[0, 1, 2, 3, 4].map((i) => `<circle cx="${x! + 6 + i * ((w! - 12) / 4)}" cy="${y! + 26}" r="2.6" fill="${i % 2 ? "#f1ecdd" : "#7a42cc"}"/>`).join("")}`).join("")}
+    <ellipse cx="0" cy="118" rx="44" ry="9" fill="#f0f4ff"/><rect x="-42" y="104" width="84" height="14" fill="#ffdc9c" fill-opacity="0.7" stroke="#566a84" stroke-width="1"/><ellipse cx="0" cy="104" rx="42" ry="7" fill="#d8f0ff" stroke="#9aa3ac" stroke-width="1"/>
+    <circle cx="30" cy="108" r="10" fill="#a8d0f8" fill-opacity="0.5" stroke="#f0fbff" stroke-width="0.8"/><path d="M24 109 q6 -6 13 -1 q-6 5 -13 1 Z" fill="#ff9ad0"/>
+    <rect x="-9" y="176" width="18" height="24" fill="#2fb8d8" stroke="#ffc040" stroke-width="2"/>
+  </g>
+  <g fill="#f4f8fb">${[[14, 250, 70, 10], [128, 268, 60, 8], [262, 256, 84, 12]].map(([x, y, w, h]) => `<path d="M${x} ${y} l${w! * 0.2} -${h} l${w! * 0.7} 0 l${w! * 0.1} ${h} Z"/>`).join("")}</g>
+  <g transform="translate(296 44) scale(0.62)">
+    <path d="M0 0 L-40 -34 L-58 -6 L-34 2 Z" fill="#5aa2d6" fill-opacity="0.75" stroke="#e6f4fb" stroke-width="1.5"/>
+    <path d="M-62 14 Q -30 2 0 6 Q 26 6 44 -4 L 50 0 Q 30 14 0 14 Q -30 16 -62 14 Z" fill="#d8eaf4"/>
+    <path d="M44 -4 L60 -8 L62 -2 L48 2 Z" fill="#d8eaf4"/><circle cx="52" cy="-5" r="1.5" fill="#7ff8ff"/>
+  </g>
+</svg>`;
+
 /** Berón 2026-12-28 and his plates: the underground oasis (src/oasis.ts): the violet tree over the lake, the two colossals, the hot terraces and the buildings on the wall. */
 const S4_OASIS = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El santuario 4, el oasis subterráneo: una caverna inmensa con un gran árbol violeta que alumbra un lago turquesa, a la izquierda el colosal de fuego con sus terrazas de agua caliente, a la derecha el colosal de agua con sus hojas de cascada, y edificios con luz ámbar agarrados a la pared">
@@ -534,6 +576,7 @@ const S4_OASIS = `
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
     { area: "polo-dragon", nombre: "El polo del dragón de hielo", guardian: "dragon-hielo", svg: S1_POLO_DRAGON },
+    { area: "terreno-polar", nombre: "El Terreno Polar", guardian: "dragon-hielo", svg: S1_TERRENO_POLAR },
     { area: "sabana", nombre: "La Sabana (Santuario 01)", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
   ],

@@ -1,5 +1,7 @@
 # El polo del santuario 1 (estrecho de Hinlopen)
 
+> El mismo santuario con los edificios polares de earth/ice es otro escenario: [el Terreno Polar](terreno-polar.md).
+
 Berón 2026-12-17: «crea un nuevo escenario solo del polo en base a las imágenes que te pase, sin reutilizar el glacial
 actual, que sea al detalle y realista». Escenario `polo-dragon` (nivel terrestre, carga `s1-polo-dragon`; el `polo` sin dragón, retirado el 2026-12-26), aparte del glaciar: no usa
 nada de su escena. Se abre desde el mapa del mundo o desde el Mapa de la selva y el ring.

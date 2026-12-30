@@ -1,8 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { SIC_CANALES, SIC_CONTRATO, SIC_FUENTE, SIC_PAGINAS, SIC_TADASANA } from "../data/sic-datos";
-import { CICLO, avanzarFase, cambiarPlano, conEvento, gradosDe, interpretar, irAPagina, mover, nombreCanal, nuevaSesion, paginaDeCanal, paginasDe, pasarPagina, planosDe, respiracion, restablecer, senal, soltar, type SesionSic } from "./sesion";
+import { CICLO, alGirar, avanzarFase, cambiarPlano, conEvento, gradosDe, interpretar, irAPagina, mover, nombreCanal, nuevaSesion, paginaDeCanal, paginasDe, pasarPagina, planosDe, respiracion, restablecer, senal, soltar, type SesionSic } from "./sesion";
 
 const distintos = (a: SesionSic, b: SesionSic): string[] => SIC_CANALES.map((c) => c.id).filter((id) => JSON.stringify(a.objetivos[id] ?? []) !== JSON.stringify(b.objetivos[id] ?? []));
+
+describe("al girar la pantalla", () => {
+  it("sigue en la página que tiene el primer canal de la que miraba, y lo movido se conserva", () => {
+    let s = irAPagina(nuevaSesion(), "horizontal", 7);
+    s = mover(s, "elbow.L", 0, 1, 0.2);
+    const canal = paginasDe("horizontal")[7]!.canales.find((c) => c !== null)!;
+    const v = alGirar(s, "horizontal", "vertical");
+    expect(paginasDe("vertical")[v.pagina.vertical]!.canales).toContain(canal);
+    expect(v.objetivos).toEqual(s.objetivos);
+    expect(v.pagina.horizontal).toBe(7);
+    expect(v.paso).toBe(s.paso); // (turning the screen is not a step of hers)
+    const h = alGirar(v, "vertical", "horizontal");
+    expect(paginasDe("horizontal")[h.pagina.horizontal]!.canales).toContain(paginasDe("vertical")[v.pagina.vertical]!.canales.find((c) => c !== null)!);
+  });
+});
 
 describe("los mandos corporales SIC (cast-love/earth/ice, yoga-SIC: propuesta)", () => {
   it("son los 84 canales del documento, cada uno en una página y solo en una, en las dos pantallas: 8 mandos en horizontal, 6 en vertical", () => {
@@ -122,6 +137,11 @@ describe("los mandos corporales SIC (cast-love/earth/ice, yoga-SIC: propuesta)",
     for (let k = 0; k < 20; k++) s = avanzarFase(s, 1);
     expect(s.fase).toBe(8);
     expect(avanzarFase(nuevaSesion(), -1).fase).toBe(0);
+    // At an end, the phase she is in keeps what she did in it.
+    s = mover(s, SIC_TADASANA.fases[8]!.canales[0]!, 0, 1, 0.2);
+    expect(avanzarFase(s, 1)).toBe(s);
+    const primera = mover(nuevaSesion(), "ankle.L", 0, 1, 0.2);
+    expect(avanzarFase(primera, -1)).toBe(primera);
   });
 
   it("el ciclo de aprendizaje: tarea, inspección, preparación, acción, señal, interpretación y restablecimiento, según lo que ella hace", () => {

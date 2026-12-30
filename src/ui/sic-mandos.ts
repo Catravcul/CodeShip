@@ -36,6 +36,10 @@ export class MandosSic {
   /** The pads held now: where each one's knob is (−1…1: right, up). */
   private readonly tocados = new Map<string, { x: number; y: number }>();
   private pintada = "";
+  private planos = "";
+  private camino_ = "";
+  /** Each pad of the page puts its degrees' text up to date (a change of plane does not make the pads again: the others stay held). */
+  private alDia: Array<(s: SesionSic) => void> = [];
   private readonly gira = matchMedia("(orientation: portrait)");
 
   constructor(private readonly oye: OyeSic) {
@@ -44,17 +48,19 @@ export class MandosSic {
     r.hidden = true;
     const orbita = document.createElement("div");
     orbita.className = "sic-orbita";
-    let ultimo: { x: number; y: number } | undefined;
+    // One finger turns the camera: a second one on the free area is ignored (each move is measured against its own finger).
+    let ultimo: { id: number; x: number; y: number } | undefined;
     orbita.addEventListener("pointerdown", (e) => {
+      if (ultimo) return;
       orbita.setPointerCapture(e.pointerId);
-      ultimo = { x: e.clientX, y: e.clientY };
+      ultimo = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
     orbita.addEventListener("pointermove", (e) => {
-      if (!ultimo) return;
+      if (ultimo?.id !== e.pointerId) return;
       oye.alOrbitar(e.clientX - ultimo.x, e.clientY - ultimo.y);
-      ultimo = { x: e.clientX, y: e.clientY };
+      ultimo = { id: e.pointerId, x: e.clientX, y: e.clientY };
     });
-    for (const fin of ["pointerup", "pointercancel"] as const) orbita.addEventListener(fin, () => (ultimo = undefined));
+    for (const fin of ["pointerup", "pointercancel"] as const) orbita.addEventListener(fin, (e) => ultimo?.id === e.pointerId && (ultimo = undefined));
     const cabecera = document.createElement("div");
     cabecera.className = "sic-cabecera";
     this.pagina.className = "sic-pagina";
@@ -97,7 +103,7 @@ export class MandosSic {
   abrir(): void {
     this.root.hidden = false;
     document.body.classList.add("in-sic");
-    this.pintada = "";
+    this.pintada = this.camino_ = "";
   }
   cerrar(): void {
     this.suelta();
@@ -127,15 +133,26 @@ export class MandosSic {
     const i = s.pagina[o];
     const p = ps[i]!;
     const f = SIC_TADASANA.fases[s.fase]!;
-    const clave = `${o}:${i}:${s.fase}:${p.canales.map((c) => (c ? (s.plano[c] ?? 0) : "")).join("")}`;
+    const clave = `${o}:${i}:${s.fase}`;
+    const planos = p.canales.map((c) => (c ? (s.plano[c] ?? 0) : "")).join("");
+    const camino = `${clave}:${s.movidos.join(",")}`;
     this.pagina.textContent = `${p.id} / ${ps.length} · ${p.nombre}`;
     this.fase.textContent = `Fase ${f.id} · ${f.nombre} · ${CICLO.indexOf(s.paso) + 1}/${CICLO.length} ${s.paso}`;
-    if (clave === this.pintada) return;
-    this.suelta();
-    this.pintada = clave;
-    // As the document's sheet lays them: the slots go left, right, left, right… down the two sides (so L and R of a joint face each other).
-    this.izq.replaceChildren(...p.canales.filter((_, k) => k % 2 === 0).map((c) => this.mando(c, s, f.canales)));
-    this.der.replaceChildren(...p.canales.filter((_, k) => k % 2 === 1).map((c) => this.mando(c, s, f.canales)));
+    if (clave !== this.pintada) {
+      this.suelta();
+      this.pintada = clave;
+      this.planos = planos;
+      this.alDia = [];
+      // As the document's sheet lays them: the slots go left, right, left, right… down the two sides (so L and R of a joint face each other).
+      this.izq.replaceChildren(...p.canales.filter((_, k) => k % 2 === 0).map((c) => this.mando(c, s, f.canales)));
+      this.der.replaceChildren(...p.canales.filter((_, k) => k % 2 === 1).map((c) => this.mando(c, s, f.canales)));
+    } else if (planos !== this.planos) {
+      this.planos = planos;
+      for (const pon of this.alDia) pon(s);
+    }
+    // The trail: where she is, and the pages that still hold channels of the phase she has not moved.
+    if (camino === this.camino_) return;
+    this.camino_ = camino;
     const n = senal(s);
     this.camino.replaceChildren(
       ...ps.map((q, k) => {
@@ -165,12 +182,16 @@ export class MandosSic {
     nombre.className = "sic-nombre";
     nombre.textContent = `${deFase.includes(id) ? "● " : ""}${nombreCanal(id)}`;
     const g = gradosDe(id);
-    const k = (s.plano[id] ?? 0) * 2;
     const grados = document.createElement("div");
     grados.className = "sic-grados";
-    grados.textContent = `↕ ${g[k]}${g[k + 1] ? ` · ↔ ${g[k + 1]}` : ""}${g.length > 2 ? ` (${k / 2 + 1}/${Math.ceil(g.length / 2)})` : ""}`;
     pad.setAttribute("role", "slider");
-    pad.setAttribute("aria-label", `${nombreCanal(id)}: ${grados.textContent}`);
+    const pinta = (q: SesionSic): void => {
+      const k = (q.plano[id] ?? 0) * 2;
+      grados.textContent = `↕ ${g[k]}${g[k + 1] ? ` · ↔ ${g[k + 1]}` : ""}${g.length > 2 ? ` (${k / 2 + 1}/${Math.ceil(g.length / 2)})` : ""}`;
+      pad.setAttribute("aria-label", `${nombreCanal(id)}: ${grados.textContent}`);
+    };
+    pinta(s);
+    this.alDia.push(pinta);
     let inicio: { x: number; y: number; t: number; movido: boolean } | undefined;
     const pon = (e: PointerEvent): void => {
       const r = pad.getBoundingClientRect();

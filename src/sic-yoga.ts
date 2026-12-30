@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { CuerpoSic } from "./adapters/three/sic-cuerpo";
-import { avanzarFase, cambiarPlano, conEvento, interpretar, mover, nombreCanal, nuevaSesion, paginasDe, pasarPagina, respiracion, restablecer, senal, soltar, type SesionSic } from "@modules/sic/domain/sesion";
+import { alGirar, avanzarFase, cambiarPlano, conEvento, interpretar, mover, nombreCanal, nuevaSesion, paginasDe, pasarPagina, respiracion, restablecer, senal, soltar, type SesionSic } from "@modules/sic/domain/sesion";
 import { SIC_TADASANA } from "@modules/sic/data/sic-datos";
 import { MandosSic } from "./ui/sic-mandos";
 
@@ -27,6 +27,7 @@ export class YogaSic {
   /** How far the camera can be before a wall hides her (looked at a few times a second). */
   private tope = Infinity;
   private mirado = 0;
+  private pantalla: "horizontal" | "vertical" = "horizontal";
   private readonly _p = new THREE.Vector3();
   private readonly _q = new THREE.Vector3();
 
@@ -92,6 +93,7 @@ export class YogaSic {
     this.mirado = 0;
     this.abierta = true;
     this.mandos.abrir();
+    this.pantalla = this.mandos.orientacion;
     this.mandos.decir(`${SIC_TADASANA.titulo}. Ejemplo sin revisar por instructor: mueve tu cuerpo canal a canal; nada se encaja solo.`);
     this.o.say("Yoga con los mandos del cuerpo: un mando por articulación, por páginas", 5);
   }
@@ -136,6 +138,14 @@ export class YogaSic {
   frame(dt: number): void {
     if (!this.abierta) return;
     this.t += dt;
+    // The phone turned: she stays with the joints she was on, on the page the other screen has them.
+    const o = this.mandos.orientacion;
+    if (o !== this.pantalla) {
+      this.mandos.suelta();
+      this.sesion = alGirar(this.sesion, this.pantalla, o);
+      this.pantalla = o;
+      this.encarar();
+    }
     for (const [id, d] of this.mandos.enMano()) if (d.x !== 0 || d.y !== 0) this.sesion = mover(this.sesion, id, d.x, d.y, dt);
     this.mandos.pintar(this.sesion);
     this.cuerpo.aplicar(this.sesion.objetivos, respiracion(this.sesion, this.t));

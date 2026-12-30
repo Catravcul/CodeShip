@@ -115,6 +115,12 @@ export const irAPagina = (s: SesionSic, o: Orientacion, i: number): SesionSic =>
   const n = SIC_PAGINAS[o].length;
   return { ...s, pagina: { ...s.pagina, [o]: ((i % n) + n) % n }, paso: "preparación" };
 };
+/** The screen turned from `de` to `a`: she stays with the joints she was on (the page of `a` that holds the first channel of her page of `de`). Not a step of hers. */
+export function alGirar(s: SesionSic, de: Orientacion, a: Orientacion): SesionSic {
+  const canal = SIC_PAGINAS[de][s.pagina[de]]?.canales.find((c) => c !== null);
+  const i = canal ? paginaDeCanal(a, canal) : -1;
+  return i < 0 || de === a ? s : { ...s, pagina: { ...s.pagina, [a]: i } };
+}
 export const pasarPagina = (s: SesionSic, o: Orientacion, d: number): SesionSic => irAPagina(s, o, s.pagina[o] + d);
 
 /** A channel, or all, back to as she stands; her breathing, on its own again if it was one of its channels (or all). */
@@ -137,7 +143,8 @@ export function respiracion(s: SesionSic, t: number): { readonly torax: number; 
 /** To the next phase or the one before: hers to say (its condition is an instructor's, not authored yet). What she reached stays. */
 export function avanzarFase(s: SesionSic, d: number): SesionSic {
   const fase = Math.max(0, Math.min(SIC_TADASANA.fases.length - 1, s.fase + d));
-  return { ...s, fase, movidos: [], paso: "tarea" };
+  // (At either end there is no other phase: the one she is in keeps what she did in it.)
+  return fase === s.fase ? s : { ...s, fase, movidos: [], paso: "tarea" };
 }
 
 /** What she did, or looks at (the cycle's steps that are not a pad's). */

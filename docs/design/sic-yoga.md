@@ -42,6 +42,10 @@ fase, Revisar, Restablecer y Salir. Mientras está abierta solo se ven los mando
   eje del cuerpo aro de rayas; un punto ● señala los canales que pide la fase.
 - **La cámara** mira a las articulaciones de la página, se pone del lado de la mano o el pie que toca, se acerca a la
   articulación que se mueve en las páginas de dedos y no se queda detrás de una pared.
+- **Girar el móvil** la deja con las mismas articulaciones: pasa a la página de la otra pantalla que las tiene, y lo
+  movido se conserva. Cambiar de plano un mando no suelta los otros que se sostienen.
+- En tercera persona su figura se esconde mientras están abiertos: el cuerpo es el de los mandos. Si en la sala hay
+  alguien con quien hablar (un maestro, un guardián), el botón es el suyo; el de Yoga aparece cuando no hay nadie cerca.
 - **Revisar** dice cuántos canales de la fase se han movido. El ejemplo del documento no trae objetivos (todos «pendiente
   o no evaluable; no equivale a encajado»), así que el juego **no evalúa ni da nada por encajado**: lo dice tal cual y
   espera los objetivos de un instructor.

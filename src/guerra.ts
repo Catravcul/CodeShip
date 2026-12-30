@@ -184,6 +184,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => claseDe(u) === n)),
+    aCasa() {
+      const us = mando.elegidas();
+      if (!us.length) return;
+      partida.aCasa(mio, us.map((u) => u.id));
+      hud.aviso(us.length === 1 ? "Vuelve a tu base y espera allí" : `${us.length} vuelven a tu base y esperan allí`);
+    },
     despedir() {
       for (const u of mando.elegidas()) partida.despide(mio, u.id);
       elige([]);

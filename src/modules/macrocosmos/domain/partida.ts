@@ -794,7 +794,15 @@ export class Partida {
     }
   }
 
-  /** Thanks someone and lets them go home for good: their place in the population is free for another. */
+  /**
+   * Calls these people back to their base: they walk to its main building and wait there, whole and ready for the next
+   * order. On the side the camera looks from (+z), where the building does not hide them.
+   */
+  aCasa(b: BandoGuerra, ids: readonly number[]): void {
+    this.mandar(b, ids, { x: b.x, z: b.z + RADIO.principal + 7 });
+  }
+
+  /** Thanks someone and lets them leave the army for good: their place in the population is free for another. Not `aCasa`. */
   despide(b: BandoGuerra, id: number): void {
     const u = this.porId.get(id)?.u;
     if (!u || u.bando !== b.id || u.heroe) return;

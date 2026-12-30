@@ -109,6 +109,9 @@ export interface MandoGuerra {
   ayudar(id: number, u?: number): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
+  /** Those chosen go back to their base and wait there. */
+  aCasa(): void;
+  /** Those chosen leave the army for good (never the hero): the panel asks twice. */
   despedir(): void;
   /** The catastrophe among those chosen changes shape. */
   forma(): void;
@@ -122,6 +125,9 @@ export interface MandoGuerra {
   /** Where the camera looks and how much it takes in (m), for the map. */
   mirada(): { readonly x: number; readonly z: number; readonly r: number };
 }
+
+/** Who is chosen, to tell whether they are still the same. */
+const quienes = (us: readonly UnidadGuerra[]): string => us.map((u) => u.id).join();
 
 export class GuerraHud {
   readonly el = document.createElement("div");
@@ -140,6 +146,8 @@ export class GuerraHud {
   /** Whose training the buildings' sheets show: the hero's, or of those chosen last (`Alumnos.clave`). */
   private alumno: string | undefined;
   private abierta = "";
+  /** Whom «Despedir» was tapped once for (their ids): it asks again, and only the second tap lets them go. */
+  private despide = "";
   private readonly partes = new Map<string, string>();
   private ultimo = 0;
   private final = false;
@@ -178,6 +186,9 @@ export class GuerraHud {
   }
 
   abre(h: Hoja | undefined): void {
+    this.despide = "";
+    const fila = this.el.querySelector(".gu-hoja .gu-fila:not(.gu-hechizos)");
+    if (fila) fila.scrollLeft = 0;
     this.hoja = h;
     this.pinta(true);
   }
@@ -215,10 +226,11 @@ export class GuerraHud {
     this.partes.set(p, html);
     const el = this.el.querySelector<HTMLElement>(`[data-p="${p}"]`)!;
     const y = el.scrollTop;
-    const x = el.querySelector(".gu-oficios")?.scrollLeft ?? 0;
+    const rueda = ".gu-oficios, .gu-fila:not(.gu-hechizos)";
+    const x = el.querySelector(rueda)?.scrollLeft ?? 0;
     el.innerHTML = html;
     el.scrollTop = y;
-    const fila = el.querySelector(".gu-oficios");
+    const fila = el.querySelector(rueda);
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
     if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
@@ -436,7 +448,13 @@ export class GuerraHud {
     const uno = us.length === 1 ? us[0]! : undefined;
     const quien = uno ? `${esc(quienCrece(this.m.heroe, this.m.mio, uno).nombre)}${uno.especie ? ` (${esc(nombreEspecie(uno.especie).toLowerCase())})` : ""}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
     return `<p><b>${quien}</b> ${uno ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
-      <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${us.some((u) => !u.heroe) ? `<button data-a="despedir" title="Deja sitio en la población">Mandar a casa</button>` : ""}</div>`;
+      <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
+  }
+
+  /** Letting those chosen leave for good, to make room for others: a second tap confirms it, for nothing brings them back. */
+  private htmlDespedir(us: readonly UnidadGuerra[]): string {
+    if (us.every((u) => u.heroe)) return "";
+    return `<button class="gu-despide" data-a="despedir" title="Dejan el ejército para siempre y su sitio en la población queda libre">${this.despide === quienes(us) ? "¿Seguro?" : "Despedir"}</button>`;
   }
 
   /** The spells of the one chosen, a button each (Berón 2026-12-27: «a los wendigos se les debe mostrar una UI con hechizos»); how long each still cools goes apart (`vivos`). */
@@ -503,6 +521,8 @@ export class GuerraHud {
     if (!b || b.disabled) return;
     const { m } = this;
     const d = b.dataset;
+    const seguro = this.despide;
+    this.despide = "";
     if (d.obra) m.construir(d.obra);
     else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.de as Profesion, d.jefe === undefined ? undefined : Number(d.jefe));
     else if (d.mejora !== undefined) m.mejorar();
@@ -524,7 +544,16 @@ export class GuerraHud {
     else if (d.a === "sacar") m.dejarFormarse(this.alumno);
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma, this.alumno);
     else if (d.alumno) this.alumno = d.alumno;
-    else if (d.a === "despedir") m.despedir();
+    else if (d.a === "casa") m.aCasa();
+    else if (d.a === "despedir") {
+      const us = m.elegidas();
+      if (seguro === quienes(us)) m.despedir();
+      else {
+        this.despide = quienes(us);
+        const n = us.filter((u) => !u.heroe).length;
+        this.aviso(`${n === 1 ? "Se irá" : `Se irán ${n}`} para siempre. Toca «¿Seguro?» para despedir`, "mal");
+      }
+    }
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);
     else if (d.a === "pasivo") this.aviso(`${FORMA_LIBERADA.icono} ${FORMA_LIBERADA.nombre}: ${FORMA_LIBERADA.da}`);

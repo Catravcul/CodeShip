@@ -258,6 +258,15 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-30 17:05 — subir de nivel solo con formaciones, y Nevaeh
+
+> «las unidades ya no ganarán experiencia peleando, la única forma de subir niveles serán las formaciones, pero tendrán un coste de recursos
+> por cada unidad y será más elevado conforme al nivel […] para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará teletransportado
+> entre puntos ocultos por el mapa cada cierto tiempo y es la única que puede subir a nivel 8 con sus formaciones […] no debe ser jugable».
+
+- *Lecturas nuestras:* construir tampoco da experiencia; los grupos de animales siguen entrenándose solos; Nevaeh deja de ser jugable en las
+  guerras y sigue igual en el mundo abierto. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3 y §7.3.3.
+
 ## 2026-12-30 15:34 — nivel 8 para todos y hechizos especiales
 
 > «mejor permite que todas las unidades puedan llegar a nivel8, lo que diferenciaría a un héroe o guardián o insignia o residente es

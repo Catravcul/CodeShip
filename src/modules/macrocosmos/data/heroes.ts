@@ -1,4 +1,4 @@
-import type { Grado, Nivel } from "./ejercito";
+import type { Grado, Nivel, Precio } from "./ejercito";
 
 /**
  * EL HÉROE DE CADA BANDO (Berón 2026-12-27; docs/design/macrocosmos.md §7.3): «podemos agregar a cada santuario un héroe que
@@ -16,9 +16,9 @@ export interface HumanoHeroe {
 }
 
 const H = (id: string, nombre: string, figura?: string): HumanoHeroe => ({ id, nombre, ...(figura ? { figura } : {}) });
-/** Every human of the sanctuaries: the three the page already showed, then the rest by their name (guarded by heroes.test.ts). */
+/** Every human of the sanctuaries but Nevaeh, whom nobody plays (`NEVAEH`, below): the two the page already showed, then the rest by their name (guarded by heroes.test.ts). */
 export const HUMANOS_HEROE: readonly HumanoHeroe[] = [
-  H("domenica", "Doménica"), H("kushal", "Kushal"), H("nevaeh", "Nevaeh"),
+  H("domenica", "Doménica"), H("kushal", "Kushal"),
   H("adaguchi", "Adaguchi"), H("adonis", "Adonis"), H("alicita", "Alicita"), H("amykhuz", "Amykhuz"), H("andrea", "Andrea"), H("consol", "Consol"),
   H("david", "David"), H("ducristin", "Ducristin"), H("fausto", "Fausto"), H("fernando", "Fernando"), H("gallarle", "Gallarle"), H("gohageneis", "Gohageneis"),
   H("goluis", "Goluis"), H("irosene", "Irosene"), H("ivelyna", "Ivelyna"), H("josedrilo", "Josedrilo"), H("karen", "Karen"), H("lale", "Lale"),
@@ -31,16 +31,16 @@ export const humanoHeroe = (id: string): HumanoHeroe | undefined => HUMANOS_HERO
 export const HEROE_PROPIO = "propio:";
 
 export const HEROE = {
-  /** The experience each level asks for, from 1 to 8, the last of everyone (Berón 2026-12-30 15:34: «mejor permite que todas las unidades puedan llegar a nivel 8, lo que diferenciaría a un héroe o guardián o insignia o residente es las habilidades que tiene»). All the training there is falls short of the last ones: the animals are needed too. */
+  /**
+   * The experience each level asks for, from 1 to 8, the last of everyone (Berón 2026-12-30 15:34: «mejor permite que todas
+   * las unidades puedan llegar a nivel 8»). It comes only from training (17:05: «las unidades ya no ganarán experiencia
+   * peleando, la única forma de subir niveles serán las formaciones»): the buildings', up to the seventh; the eighth, Nevaeh's.
+   */
   niveles: [0, 90, 220, 400, 630, 900, 1250, 1700],
-  /** What beating an animal gives: this and a share of its energy; a species already beaten, this part of it. */
-  duelo: { base: 8, porEnergia: 0.25, repetido: 1 / 3 },
-  /** What building and mending teach it, for each point of a building's strength that is its own doing (a Workshop, alone at level 1: about 5). */
-  obra: 0.02,
   /** Done with one, it goes on by itself to another building in need this near (m). */
   obraSigueM: 60,
-  /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out). */
-  ritmo: 0.5,
+  /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out; what they start with takes them to the second level). */
+  ritmo: 0.75,
   /**
    * The Wendigos, secondary heroes. Ours: the level their freed form comes with, the first at which nobody of the army
    * used to be a person (the insignias'); and how much of a hero's hand theirs is worth in a building.
@@ -48,7 +48,39 @@ export const HEROE = {
   secundario: { libera: 3, manos: 0.5 },
 } as const;
 
-/** What a hero does inside a building to train: once each. */
+/**
+ * What each point of experience costs at each level, from the first to the seventh, in energy and food (Berón 2026-12-30
+ * 17:05: «tendrán un coste de recursos por cada unidad y será más elevado conforme al nivel»). The numbers are ours.
+ */
+export const PRECIO_FORMACION = { energia: [0.4, 0.6, 0.9, 1.3, 1.8, 2.4, 3.2], alimentos: 0.5 } as const;
+/** What a training costs one of that level. */
+export function precioFormacion(a: Actividad, n: Nivel): Precio {
+  const energia = Math.ceil(a.da * PRECIO_FORMACION.energia[Math.min(n, 7) - 1]!);
+  return { energia, alimentos: Math.ceil(energia * PRECIO_FORMACION.alimentos) };
+}
+
+/**
+ * NEVAEH, LA MAGNATE (Berón 2026-12-30 17:05): «para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará
+ * teletransportado entre puntos ocultos por el mapa cada cierto tiempo y es la única que puede subir a nivel 8 con sus
+ * formaciones como si fuese un edificio, no debe ser jugable como personaje». Nobody's: she teaches whichever side finds
+ * her, and no blow reaches her. The numbers are ours.
+ */
+export const NEVAEH = {
+  id: "nevaeh",
+  nombre: "Nevaeh, la Magnate",
+  /** How long she stays in a place (s): time for a pupil to cross half the field and take both lessons. */
+  quedaS: 120,
+  /** Her hiding places: so many, and one more for each side; this far (m) from any base, from any key place and from the field's edge. */
+  puntos: 4,
+  baseM: 125,
+  claveM: 62,
+  bordeM: 24,
+  /** The open ground round her, and how near her one takes a lesson (m). */
+  claroM: 11,
+  cercaM: 6,
+} as const;
+
+/** What one does inside a building to train: once each at each level. */
 export interface Actividad {
   readonly id: string;
   /** The building it is done in (`EDIFICIOS` id), and the main building's tier it asks for. */
@@ -79,5 +111,11 @@ export const FORMACION: readonly Actividad[] = [
   { id: "auxilios", edificio: "hospital", nombre: "Primeros auxilios", hace: "Aprende a devolver la energía a otros", s: 18, da: 40 },
   { id: "simbiosis", edificio: "comandante", nombre: "Simbiosis con el Comandante del Agua", hace: "Entra en el lago y coopera con el árbol", s: 30, da: 80 },
 ];
-export const actividad = (id: string): Actividad | undefined => FORMACION.find((a) => a.id === id);
-export const formacionDe = (edificio: string): readonly Actividad[] => FORMACION.filter((a) => a.edificio === edificio);
+/** Nevaeh's lessons, for those of the seventh level: both together, the eighth, whatever one's pace. */
+export const LECCIONES: readonly Actividad[] = [
+  { id: "nevaeh-origen", edificio: NEVAEH.id, nombre: "El origen del poder", hace: "Nevaeh le enseña de dónde viene la energía", s: 20, da: 225 },
+  { id: "nevaeh-plenitud", edificio: NEVAEH.id, nombre: "La plenitud", hace: "Nevaeh le enseña a soltarla entera sin cansarse", s: 20, da: 225 },
+];
+const TODAS = [...FORMACION, ...LECCIONES];
+export const actividad = (id: string): Actividad | undefined => TODAS.find((a) => a.id === id);
+export const formacionDe = (edificio: string): readonly Actividad[] => TODAS.filter((a) => a.edificio === edificio);

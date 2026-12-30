@@ -5,6 +5,7 @@ import { actividadDe, comandanteDe, conJefes, edificioDe, guardianesDe, santuari
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { HEROE } from "@modules/macrocosmos/data/heroes";
+import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, manosDe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
@@ -63,7 +64,7 @@ export interface OpcionesGuerra {
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), suerte: Math.floor(Math.random() * 1000), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
@@ -171,11 +172,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       mando.construir(undefined);
       const { dentro: en } = vivencia(u)!;
       const dentro = en && partida.edificios.find((e) => e.id === en.edificio);
+      const conNevaeh = en?.edificio === partida.nevaeh.id;
       mando.irA((dentro ?? u).x, (dentro ?? u).z);
       if (enCampo(u)) return elige([u]);
       elegidas.clear();
-      hud.abre(dentro && { tipo: "edificio", id: dentro.id });
-      if (!dentro) hud.aviso(`${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
+      hud.abre(dentro ? { tipo: "edificio", id: dentro.id } : conNevaeh ? { tipo: "nevaeh" } : undefined);
+      if (!dentro && !conNevaeh) hud.aviso(`${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
     formar(id, que, quienes) {
       const a = alumnos(quienes);
@@ -276,6 +278,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       return;
     }
     const t = vista.bajo(q.x, q.z);
+    if (!t && vista.nevaehBajo(q.x, q.z)) {
+      elegidas.clear();
+      return hud.abre({ tipo: "nevaeh" });
+    }
     const mias = mando.elegidas();
     if (t && t.bando !== mio.id && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
@@ -388,6 +394,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       }
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
+      else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))

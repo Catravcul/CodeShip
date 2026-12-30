@@ -380,9 +380,9 @@ export class GuerraHud {
     this.pon("pista", texto ? `<span>${esc(texto)}</span>${cancelar ? `<button data-a="cancelar">Cancelar</button>` : ""}` : "");
   }
 
-  /** `cargas`: with a strip under it for what is under way, always there (`marcha`). */
+  /** `cargas`: with the place of the button that calls someone to mend it (seen only when it needs it) and a strip under it for what is under way, always there (`marcha`). */
   private cabeza(titulo: string, sub = "", cargas = false): string {
-    return `<header${cargas ? ` class="con-marcha"` : ""}><div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ""}</div><button data-a="cerrar" aria-label="Cerrar">✕</button>${cargas ? `<div class="gu-marcha" data-p="marcha"></div>` : ""}</header>`;
+    return `<header${cargas ? ` class="con-marcha"` : ""}><div><h2>${titulo}</h2>${sub ? `<p>${sub}</p>` : ""}</div>${cargas ? `<button class="gu-llamar" data-a="llamar" title="Va a repararlo el más cercano de los libres" aria-label="Que venga alguien a repararlo">🔧<small>Reparar</small></button>` : ""}<button data-a="cerrar" aria-label="Cerrar">✕</button>${cargas ? `<div class="gu-marcha" data-p="marcha"></div>` : ""}</header>`;
   }
 
   private htmlHoja(h: Hoja, us: readonly UnidadGuerra[]): string {
@@ -458,10 +458,9 @@ export class GuerraHud {
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`, mio && e.obra >= 1);
     const crecen = mio ? p.crecientes(b).map((u) => [u, quienCrece(this.m.heroe, b, u)] as const) : [];
-    const ayuda = mio ? this.htmlObra(e.id) : "";
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
-    if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
+    if (!mio || e.obra < 1) return `${html}${da}${nucleo}${mio ? this.htmlObra(e.id) : ""}`;
     // What it is goes under its lists: what one comes to do is at hand, and nothing over it comes and goes.
     const cuenta = `<div class="gu-cuenta">${nucleo}${da}</div>`;
     // Its three lists, one in sight at a time: who joins here, what is bought here and what is trained here.
@@ -547,14 +546,13 @@ export class GuerraHud {
     return html + (vista?.[2] ?? "") + cuenta;
   }
 
-  /** To send one more to build or mend it, where there is something to do. */
+  /** To send one more to put it up. */
   private htmlObra(id: number): string {
     const { partida: p } = this.m;
     const e = p.blanco(id)?.e;
     if (!e || !p.pideManos(e)) return "";
     const n = p.obreros(e).length;
-    const que = e.obra < 1 ? "construir" : "reparar";
-    return `<button class="gu-carta" data-a="llamar"><b>${n ? "Que venga uno más" : `Que venga alguien a ${que}`}</b><small>Va el más cercano de los libres. O elige a un grupo y toca el edificio: cuantos más, menos tarda, y a cada uno le cuesta energía</small></button>`;
+    return `<button class="gu-carta" data-a="llamar"><b>${n ? "Que venga uno más" : "Que venga alguien a construir"}</b><small>Va el más cercano de los libres. O elige a un grupo y toca el edificio: cuantos más, menos tarda, y a cada uno le cuesta energía</small></button>`;
   }
 
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
@@ -570,9 +568,10 @@ export class GuerraHud {
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
-    const estado = r === "si" ? ` · se está reparando${trabajan}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"}; lo que falta cuesta ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
+    const estado = r === "si" ? ` · se está reparando${trabajan}; cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"}; cuesta ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
     this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
+    this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
     // One line each, side by side: however many there are, the strip keeps its height.
     const barra = (texto: string, falta: number, k: number, mas = "") => `<div class="gu-progreso"><span>${texto}</span><b>${Math.ceil(falta)} s${mas}</b><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";

@@ -54,7 +54,7 @@ async function caso(nombre, prepara, hace, cambia = false) {
       const antes = S.foto();
       eval(`(${h})()`);
       const luego = S.foto();
-      return Object.keys(antes).filter((k) => luego[k] && antes[k].some((v, i) => Math.abs(v - luego[k][i]) > 1)).map((k) => `${k.slice(0, 80)}: ${antes[k]} → ${luego[k]}`).concat(Object.keys(antes).filter((k) => !cambia && !luego[k] && !/aviso|visita|formarse|Residentes #/i.test(k)).map((k) => `(se va) ${k.slice(0, 80)}`));
+      return Object.keys(antes).filter((k) => luego[k] && antes[k].some((v, i) => Math.abs(v - luego[k][i]) > 1)).map((k) => `${k.slice(0, 80)}: ${antes[k]} → ${luego[k]}`).concat(Object.keys(antes).filter((k) => !cambia && !luego[k] && !/aviso|visita|formarse|llamar|Residentes #/i.test(k)).map((k) => `(se va) ${k.slice(0, 80)}`));
     } catch (e) { return [`FALLA: ${e.message}`]; }
   }, [String(prepara), String(hace), cambia]);
   total += r.length;

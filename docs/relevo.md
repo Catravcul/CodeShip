@@ -115,11 +115,13 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   seis modelos detallados y su bucle ([terreno-polar.md](design/terreno-polar.md)); el Centro de Entrenamiento con sus
   salas por ficha; los otros cinco con muebles de sus fichas dentro de los invernaderos y en las terrazas libres; el
   Comandante Solar colosal del estudio v02 en su témpano caminable (`tools/blender/polar_solar.py`); los mandos del
-  cuerpo SIC en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md): `src/modules/sic/`, `src/sic-yoga.ts`).
+  cuerpo SIC en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md): `src/modules/sic/`, `src/sic-yoga.ts`); las
+  reservas de la matriz (`modules/polo/domain/reservas-polares.ts`, `adapters/three/reservas-polares-vista.ts`).
 - **Cambios mínimos fuera de lo mío:** `src/polo.ts` y `src/escena-suelta.ts` (la opción `edificios: "polares"`),
   `escenarios.ts`, `boot.ts`, portadas y sus pruebas (el escenario nuevo). `tools/blender/rts_polo.py` no se toca: el
   generador lo usa y le cambia la clase y `terraza` mientras corre.
-- **Pendiente** (en orden): TP6 los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
+- **Pendiente** (en orden): lo nuevo de earth/ice del 30 por la mañana (09:00–09:40: las hojas negras del colosal
+  nacen de los tentáculos, cuatro ejercicios de yoga más, tronco de 34 × 34 m, base común); TP6b lo que queda de los hábitats de la matriz y la jornada de los humanos; TP3b más vueltas del bucle (módulos uno a
   uno, cuartos encendidos por dentro, más verde, puntales del Centro de Entrenamiento); TP4b el colosal (que lata, halo,
   aurora, más capas en la campana); TP5b las otras rebanadas del ciclo de aprendizaje (jaula, cinta, anillas, remo).
 - **Decisiones de Berón:** ninguna nueva; espera la suya C11 (el yoga con código, regla 4.1, o con los mandos del

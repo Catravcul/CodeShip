@@ -218,9 +218,18 @@ Añade a [lecciones.md](lecciones.md) lo aprendido, corrige aquí lo que ya no s
 
 ## El catálogo de edificios (2026-12-25)
 
-`?edificios` (portada: «Catálogo de edificios») enseña cada edificio de la tabla común `src/adapters/three/catalogo-edificios.ts`
+**Los de todos los santuarios, con su filtro** (Berón 2026-12-30): `src/edificios-catalogo.ts` (`FICHAS_EDIFICIOS`) reúne los
+de la Sabana (la tabla de abajo), los edificios-árbol del polo del dragón, los seis del Terreno Polar y su colosal, los
+molinos-árbol del reino, los del oasis, la Casa Santuario y todo lo que cada santuario levanta en las guerras. Salen de los datos de su
+escena (`SITIOS_POLARES`, `ARBOLES_POLO`, `especsReino`, `EDIFICIOS` del oasis, `SANTUARIOS_GUERRA`): uno nuevo allí entra
+solo, y `edificios-catalogo.test.ts` vigila que no falte ninguno; solo hay que subir `MODELOS.edificios` (`ui/catalogo-marco.ts`). El que
+está en los dos sitios es una ficha con dos vistas, «Mundo abierto» y «Guerra». En la dirección: `&vista=guerra`,
+`&santuario=polo-dragon`. Los de la guerra sin lámina están dibujados por código y su ficha lo dice. Fuera quedan los pisos en
+esferas de la nave de agua y la planta nuclear (no son edificios con exterior) y los de plasma del Sol, sin rehacer.
+
+`?edificios` (portada: «Catálogo de edificios») enseña cada edificio. Los de la Sabana salen de la tabla común `src/adapters/three/catalogo-edificios.ts`
 (`CATALOGO_EDIFICIOS`: su exterior con los niveles, sus puertas y sus salas, en coordenadas del modelo). **Un edificio nuevo
-es una entrada allí**, y así se revisa antes de ponerlo en una sabana; la sabana nueva lee la misma tabla. «Entrar» abre sus
+de la Sabana es una entrada allí**, y así se revisa antes de ponerlo en una sabana; la sabana nueva lee la misma tabla. «Entrar» abre sus
 salas (`EscenaInterior`), «Salir» vuelve a su puerta; abajo se fuerza un nivel de detalle (cerca, media, lejos) para mirarlos
 uno a uno. En consola: `codeshipEdificios.ver("SAB-002", "sab-002:biblioteca", "cerca")`, `.estado()`.
 

@@ -12,6 +12,8 @@ import { CAMBIO_S, suave } from "@modules/jefes/domain/forma";
 import { enCampo, radioDe, seLibera, solidezDe, vuela, type Burbuja, type EdificioGuerra, type Partida, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { AgujerosGuerra } from "./agujero-guerra";
 import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
+import type { PoderVista } from "./poder-guardian";
+import { EN_GUERRA, poderDeLigero } from "./poderes-guardianes";
 import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { energiaLlena } from "@modules/macrocosmos/domain/duelos-fauna";
@@ -186,6 +188,8 @@ export class GuerraVista {
   private readonly retratos = new Map<number, THREE.Sprite>();
   /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
   private readonly catastrofes = new Map<number, CatastrofeVista>();
+  /** The energy of each guardian drawn with its light model: shrunk to fight here, its body no longer hides it. */
+  private readonly poderes = new Map<number, { readonly caja: THREE.Group; readonly vista: PoderVista }>();
   private readonly discos: Tanda;
   private readonly elegidos: Tanda;
   private readonly barras: Tanda;
@@ -663,11 +667,17 @@ export class GuerraVista {
       this.emblemas.delete(id);
     }
     for (const c of this.catastrofes.values()) c.root.visible = false;
+    for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
     for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
       this.catastrofes.delete(id);
+    }
+    for (const [id, q] of this.poderes) if (!p.blanco(id)) {
+      q.vista.dispose();
+      q.caja.removeFromParent();
+      this.poderes.delete(id);
     }
     p.terreno.puntos.forEach((q, i) => {
       const { mini } = comandanteDe(p.santuarioClave(q.x, q.z), i);
@@ -764,6 +774,22 @@ export class GuerraVista {
     c.frame(dt, { x: u.x, z: u.z, yaw: u.yaw, forma: u.forma!, cambia: u.cambia ?? 0, andando: u.andando, golpe: this.p.tiempo - u.proximo + PARTIDA.golpeS });
   }
 
+  /** A guardian's energy round its light model, where it is drawn. */
+  private poder(u: UnidadGuerra, santuario: string, g: THREE.BufferGeometry, y: number, k: number): void {
+    let q = this.poderes.get(u.id);
+    if (!q) {
+      const vista = poderDeLigero(santuario, g);
+      if (!vista) return;
+      this.poderes.set(u.id, (q = { caja: new THREE.Group().add(vista.root), vista }));
+      this.escena.add(q.caja);
+    }
+    q.caja.visible = true;
+    q.caja.position.set(u.x, y, u.z);
+    q.caja.rotation.y = u.yaw;
+    q.caja.scale.setScalar(k);
+    q.vista.update(this.t + u.id * 7, EN_GUERRA.fuerza);
+  }
+
   /** Someone with their whole model, `k` times their size; false: draw the light one. */
   private entero(u: UnidadGuerra, santuario: string, lanza: boolean, k: number, humano: boolean, n: Nado): boolean {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
@@ -843,6 +869,7 @@ export class GuerraVista {
       const k = (lanza ? 1.1 : 1) * crece;
       if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, u.nivel === 5 ? TALLA_UNIDAD.jefe * k : 4, k);
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, enAire ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
+      if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
       alto = ALTO_BARRA[u.nivel]!;
     }
     if (!vuela(u)) alto += n.agua * n.sube * 0.45;
@@ -967,6 +994,7 @@ export class GuerraVista {
   dispose(): void {
     this.completos?.dispose();
     for (const c of this.catastrofes.values()) c.dispose();
+    for (const q of this.poderes.values()) q.vista.dispose();
     for (const s of this.retratos.values()) s.material.map?.dispose(), s.material.dispose();
     this.agujeros.dispose();
     for (const g of this.enteros.values()) g.dispose();

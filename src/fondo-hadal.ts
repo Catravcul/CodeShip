@@ -28,7 +28,7 @@ import { PoolMorfologico } from "./adapters/three/morfologia-instancias";
 import { limitingFactor } from "./adapters/three/limiting-factor";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { personFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { EcoVision, type EcoBlanco } from "./adapters/three/eco-vision";
 import type { EfectoMundo } from "@modules/magia/domain/efectos";
@@ -144,7 +144,7 @@ class FondoHadal implements EscenaCompuerta {
   readonly scene = new THREE.Scene();
   private readonly sub: ReturnType<typeof limitingFactor>;
   /** T105: a nado, ella (la figura de la nave) y la luz de su hechizo. */
-  private readonly yo = personFigure("Doménica");
+  private readonly yo = figuraJugadora();
   /**
    * T117 (D154): su sitio en el agua. La figura escribe su pelvis en `yo.root` cada fotograma (adapters/three/interior/
    * figure.ts), así que se mueve este grupo, no la figura: antes no se movía ni subía.

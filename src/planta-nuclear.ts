@@ -10,7 +10,8 @@ import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { namedLook } from "@modules/sanctuary-one/data/looks";
 import { NUCLEAR } from "@modules/sanctuary-one/domain/ropa";
 import { REALITY_NAME } from "@core/reality";
-import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { textSign } from "./adapters/three/interior/sign";
 import { MAT_PN, caja, cil, modelosPN, type PartesPN } from "./adapters/three/planta-nuclear-modelos";
 import { sheetLens } from "./adapters/three/interior/reto-focus";
@@ -100,7 +101,7 @@ class PlantaNuclear implements EscenaCompuerta {
   private vuelo = 0;
   private readonly solidos: Rect[] = [];
   private readonly partes: PartesPN;
-  private readonly yo = personFigure("Doménica");
+  private readonly yo = figuraJugadora();
   private readonly personal = new Map<string, { root: THREE.Group; fig: CubeFigure }>();
   private readonly ui = document.createElement("div");
   private readonly hud = document.createElement("div");
@@ -151,7 +152,6 @@ class PlantaNuclear implements EscenaCompuerta {
     this.solidos.push({ ...pis, x1: pu.x0, h: 1.2 }, { ...pis, x0: pu.x1, h: 1.2 });
     this.paredesSalaControl();
     for (const id of ["irosene", "lizmibet"]) this.ponerPersona(id);
-    this.yo.root.scale.setScalar(1.6 / 1.6);
     s.add(this.yo.root);
     this.montarUi();
     // T119 (D157) + T117 (D154): the pad from the host: the ship's spells, Misiones and Mapa (inside, to these rooms:

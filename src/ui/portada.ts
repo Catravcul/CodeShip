@@ -6,12 +6,13 @@ import { pictureHtml, traerLasDemas } from "./imagenes-menu";
 import "./portada.css";
 
 /** Where the main cover leads (Berón 2026-12-26: «una portada principal que lleve a los catálogos, simulaciones, historia y guerras»). */
-export type DestinoPortada = "simulacion" | "historia" | "guerras";
+export type DestinoPortada = "simulacion" | "historia" | "guerras" | "personaje";
 
 const MODOS = [
   { id: "simulacion", nombre: "Simulación", desc: "Explora, planifica y descubre", glifo: GLIFO.arbol },
   { id: "historia", nombre: "Historia", desc: "Vive la aventura", glifo: GLIFO.copo },
   { id: "guerras", nombre: "Guerras", desc: "Estrategia y poder", glifo: GLIFO.espadas },
+  { id: "personaje", nombre: "Tu personaje", desc: "Créalo y juega con él", glifo: GLIFO.persona },
   { id: "catalogos", nombre: "Catálogos 3D", desc: "Conoce nuestro mundo", glifo: GLIFO.cubo },
 ] as const;
 
@@ -25,7 +26,7 @@ function sitiosDe(e: Elemento): string {
  * EL MUNDO, LA PORTADA PRINCIPAL (Berón 2026-12-26: «vamos a cambiar la entrada al juego, tendremos una portada principal
  * que lleve a los catálogos, simulaciones (la portada actual de santuarios), historia y guerras»; su diseño,
  * docs/design/referencias/menus/el-mundo.jpg; docs/design/portada.md). Es lo primero que sale al cargar: los tres
- * protagonistas, «Explorar el mundo» (Simulación, en el elemento elegido abajo), las cuatro entradas y los elementos. Sin
+ * protagonistas, «Explorar el mundo» (Simulación, en el elemento elegido abajo), las cinco entradas y los elementos. Sin
  * menú árbol: aún no hay juego.
  */
 export class Portada {
@@ -92,6 +93,11 @@ export class Portada {
 
   close(): void {
     this.el.remove();
+  }
+
+  /** A line under the elements (a page that could not load). */
+  avisa(texto: string): void {
+    this.el.querySelector(".pt-sitios")!.textContent = texto;
   }
 
   /** Picks an element: «Explorar el mundo» opens the map on it. */

@@ -28,10 +28,30 @@ esqueleto del juego, así que se mueve como cualquier otra figura.
 
 ## 2. El creador
 
-Desde Guerras, «Crear personaje» (`#personaje`, `src/ui/creador-personaje.ts`): la persona arriba, que gira con el dedo, y
+Página propia de los menús, fuera de las guerras (Berón, 2026-12-30: «se debe mover fuera, pasaría a ser externo a las
+guerras y serviría para jugar modo libre y guerras»): «Tu personaje» en la portada y «Personaje» en la barra
+(`#personaje`, `src/ui/creador-personaje.ts`): la persona arriba, que gira con el dedo, y
 abajo cuatro hojas (Cuerpo, Cara, Pelo y Ropa), el botón «Al azar» y su nombre. Se guardan hasta seis en el navegador
-(`ui/personajes-store.ts`, `domain/guardados.ts`), con una foto de su cara. En Guerras salen los
-primeros al elegir héroe (`propio:<id>`), y en la partida se les ve con su cuerpo entero también en el modo ligero.
+(`ui/personajes-store.ts`, `domain/guardados.ts`), con una foto de su cara. Una vez guardado, dos botones llevan a jugar con él:
+
+- **Modo libre**: abre el mapa del mundo con él elegido. La ficha de cada santuario dice «Juegas como…» y deja cambiar
+  entre Doménica, los propios y «+» (crear otro) (`ui/juegas-como.ts`).
+- **Guerras**: abre Guerras con él como héroe de tu bando (`propio:<id>`); también salen los primeros al elegir héroe. En
+  la partida se les ve con su cuerpo entero también en el modo ligero.
+
+### En el modo libre
+
+Leemos «modo libre» como Simulación: todos los escenarios. Historia es siempre de Doménica, también al seguir allí una
+partida empezada con otro.
+
+- `boot.ts` fija quién juega antes de cargar la escena (`modules/personajes/application/jugadora.ts`) y lo guarda en la
+  pestaña, porque al pasar de un escenario a otro la página se recarga.
+- Cada escena pide su figura a `figuraJugadora` (`adapters/three/jugadora.ts`), nunca `personFigure("Doménica")`: es ella,
+  o el personaje con su altura, su ropa y los uniformes del juego ajustados a él (`cuerpo-propio.ts`).
+- Mientras cargan sus piezas, con ropa sin uniforme modelado (la túnica de los microcosmos) y en el retrato de los
+  diálogos, sale la figura esculpida con sus colores (`domain/aspecto.ts`).
+- Los textos de las misiones y de los santuarios siguen hablando de Doménica, y los ojos en primera persona van a la
+  altura de ella.
 
 ## 3. Las tropas
 

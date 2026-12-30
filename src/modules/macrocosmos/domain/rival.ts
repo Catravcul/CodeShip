@@ -1,6 +1,7 @@
 import { GASTABLES, casaDe, combateDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
 import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
+import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { PRIMER_SOLAR_PUNTO, enCampo, esNucleo, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
@@ -75,21 +76,24 @@ export class Rival {
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
   }
 
-  /** A few of its people go for the animals of its own land, the smallest first, one species after another; never for a chimera, too hard for them (its hero, once it can match one: `heroe`). */
+  /** Some of its people go for the animals of its own land, the easiest group first, one species after another: as many as that group asks for, together, since it answers together. Never where a chimera or an abomination goes with them (its hero, once it can match one: `heroe`). */
   private caza(): void {
     const { p, b } = this;
     const presa = p.tiempo < RIVAL.caza.desdeS || b.vencidos.length >= RIVAL.caza.especies || this.marcha ? undefined : p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && !a.quimera && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
-      .sort((x, y) => p.duelos.energia(x) - p.duelos.energia(y) || y.id - x.id)[0];
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
     this.cazan = presa ? this.cazan.filter((id) => p.blanco(id)) : [];
     if (!presa) return;
-    if (this.cazan.length < RIVAL.caza.van) this.cazan.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, RIVAL.caza.van - this.cazan.length).map((u) => u.id));
+    const hacen = Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada));
+    if (this.cazan.length < hacen) this.cazan.push(...this.libres().filter((u) => u.nivel <= 2 && u.orden.tipo === "quieto" && u.rival === undefined).slice(0, hacen - this.cazan.length).map((u) => u.id));
     const listos = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
     // Those who are worn out, home first.
     const [van, vuelven] = [listos.filter((u) => u.energia >= p.lleno(u) * 0.6), listos.filter((u) => u.energia < p.lleno(u) * 0.6)];
     if (vuelven.length) p.mandar(b, vuelven.filter((u) => u.orden.tipo !== "ir").map((u) => u.id), { x: b.x, z: b.z });
     // Out of sight, to where that animal lives (its own land it knows); in sight, at it.
     const ve = p.niebla.ve(b.id, presa.x, presa.z);
+    // Too few for that group: they wait for the rest (those already at it, on with it).
+    if (van.length < hacen && !presa.duelo) return;
     const parados = van.filter((u) => u.orden.tipo === "quieto");
     if (ve && van.length) p.mandar(b, van.filter((u) => u.orden.tipo !== "atacar").map((u) => u.id), { id: presa.id });
     else if (parados.length) p.mandar(b, parados.map((u) => u.id), presa.manada.viaje === "casa" ? presa : presa.manada.casa);
@@ -113,7 +117,7 @@ export class Rival {
     if (obra && !caza) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energia(a) <= p.lleno(u) * 0.8)
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u))
       .sort((x, y) => (u.heroe!.duelos.get(x.especie) ?? 0) - (u.heroe!.duelos.get(y.especie) ?? 0) || lejos(x) - lejos(y));
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }

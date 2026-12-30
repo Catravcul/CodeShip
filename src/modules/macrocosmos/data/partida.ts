@@ -117,7 +117,7 @@ export const RIVAL = {
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
   /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), so many at a time, until it has beaten so many species. */
-  caza: { desdeS: 60, van: 3, especies: 5 },
+  caza: { desdeS: 60, van: 3, porCada: 90, especies: 5 },
   /** The level its hero goes with the waves from. */
   heroe: { sale: 4 },
   /** Trades it takes on at level 1, in turn (more warriors than anything). */

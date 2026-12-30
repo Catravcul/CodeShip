@@ -427,6 +427,17 @@ export async function quimeraCampo(id: string): Promise<Readonly<Record<PoseGent
   return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().translate(0, -min.y, -(min.z + max.z) / 2).scale(k, k, k)])) as unknown as Record<PoseGente, THREE.BufferGeometry>;
 }
 
+/** How tall an abomination stands: a little over a freed final boss, so one knows it from afar. */
+export const ABOMINACION_ALTO = TALLA_UNIDAD.jefe * 1.15;
+/** An abomination in each pose, in metres; until its model is there, in its place its land's chimera, grown (`quimera`). */
+export function abominacionCampo(id: string, quimera: string | undefined): Promise<EnPoses<PoseGente>> {
+  const suya = enPoses(id, ABOMINACION_ALTO, POSES_GENTE);
+  return quimera ? suya.catch(async () => {
+    const g = await quimeraCampo(quimera);
+    return Object.fromEntries(POSES_GENTE.map((p) => [p, g[p].clone().scale(ABOMINACION_ALTO, ABOMINACION_ALTO, ABOMINACION_ALTO)])) as unknown as EnPoses<PoseGente>;
+  }) : suya;
+}
+
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */
 async function enPoses<K extends string>(archivo: string, alto: number, poses: readonly K[]): Promise<EnPoses<K>> {

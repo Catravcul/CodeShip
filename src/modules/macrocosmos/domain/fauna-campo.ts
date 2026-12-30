@@ -1,5 +1,6 @@
 import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
-import { QUIMERA, llevaQuimera, quimeraDe } from "../data/quimeras";
+import { ABOMINACION, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
+import { QUIMERA, quimeraDe } from "../data/quimeras";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
@@ -7,15 +8,15 @@ import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, t
  * pero sería ideal que tuvieran sus hábitats recreados… como si fuesen la sabana original o polo original»): each group
  * lives in its habitat of its side's land (terreno.ts `habitats`; who lives where, `habitats` of santuarios-guerra.ts),
  * strolls there, and some walk now and then to another habitat and back (the herds to the pool), through woods and over
- * roads: no wall of ours holds them. They take no side and heed nobody, unless someone challenges one to a friendly duel (duelos-fauna.ts).
+ * roads: no wall of ours holds them. They take no side and heed nobody, unless someone challenges one to a friendly duel: then its whole group answers (duelos-fauna.ts).
  */
 export interface Animal {
   /** Below zero: apart from the people's and the buildings' of the match (partida.ts), who can be sent to it. */
   readonly id: number;
   /** The young are left in peace. */
   readonly cria: boolean;
-  /** The chimera that goes with the group, of level 3 (data/quimeras.ts). */
-  readonly quimera?: true;
+  /** Whoever goes with the group: its chimera, of level 3, or its abomination, of level 5 (data/grupos-fauna.ts). */
+  readonly grande?: "quimera" | "abominacion";
   readonly especie: string;
   readonly manada: Manada;
   readonly largoM: number;
@@ -43,14 +44,18 @@ export interface DueloAnimal {
 }
 export interface Manada {
   readonly especie: string;
+  /** All of it, whoever goes with it included. */
+  readonly grupo: Animal[];
+  /** Who has challenged any of it since it was last at peace: they answer them together. */
+  readonly rivales: Set<number>;
   readonly casa: HabitatCampo;
   readonly donde: FaunaHabitat["donde"];
   /** Its spot at home, to come back to. */
   readonly hogar: Punto;
   readonly visita?: HabitatCampo;
-  /** How hard it is (`nivel` of its entry in santuarios-guerra.ts). */
+  /** How hard the whole group is (`nivelGrupo`). */
   readonly nivel: number;
-  /** Whether it hunts or goes in a herd (`claseFauna`): what the map and the field mark it with. */
+  /** Whether it hunts or goes in a herd (`claseFauna`): what the map marks it with. */
   readonly clase: ClaseFauna | undefined;
   readonly semilla: number;
   x: number;
@@ -90,7 +95,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, casa, donde: f.donde, hogar, nivel: f.nivel ?? 1, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, grupo: [], rivales: new Set(), casa, donde: f.donde, hogar, nivel: nivelGrupo(f), clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
         const paso = (f.donde === "agua" ? 0.9 : 2) + largo * (f.donde === "agua" ? 1.1 : 1.9);
@@ -104,13 +109,15 @@ export class FaunaCampo {
           const cria = j >= f.n - (f.crias ?? 0);
           this.animales.push({ id: -1 - this.animales.length, cria, especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
-        const mezcla = llevaQuimera(f) && quimeraDe(santuarios[casa.lado]!);
-        if (mezcla) this.animales.push({ id: -1 - this.animales.length, cria: false, quimera: true, especie: mezcla.id, manada: m, largoM: QUIMERA.largoM, ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
+        const de = santuarios[casa.lado]!;
+        const grande = f.con === "abominacion" ? idAbominacion(de) : f.con && quimeraDe(de)?.id;
+        if (grande) this.animales.push({ id: -1 - this.animales.length, cria: false, grande: f.con!, especie: grande, manada: m, largoM: f.con === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM, ...this.junto(m, Math.sqrt(f.n) * paso), yaw: azar(semilla, 75) * 6.28, andando: false });
+        m.grupo.push(...this.animales.filter((a) => a.manada === m));
       });
     });
   }
 
-  /** Where a chimera stands in its group: at its edge, with the most room round it that the ground allows. */
+  /** Where whoever goes with a group (its chimera, its abomination) stands in its group: at its edge, with the most room round it that the ground allows. */
   private junto(m: Manada, radio: number): { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number } {
     const otros = this.animales.filter((a) => a.manada.casa === m.casa);
     let mejor = { dx: 0, dz: 0, x: m.hogar.x, z: m.hogar.z };
@@ -199,22 +206,6 @@ export class FaunaCampo {
     const pasos = Math.ceil(Math.hypot(q.x - x0, q.z - z0) / 2);
     for (let i = 1; i < pasos; i++) if ((c[this.t.celda(x0 + ((q.x - x0) * i) / pasos, z0 + ((q.z - z0) * i) / pasos)] ?? -1) < 0) return false;
     return true;
-  }
-
-  /** How hard a habitat is: its hardest group's level (0: nobody lives there). */
-  nivel(h: HabitatCampo): number {
-    return this.manadas.reduce((n, m) => (m.casa === h ? Math.max(n, m.nivel) : n), 0);
-  }
-
-  /** Whether there is a chimera in a habitat. */
-  conQuimera(h: HabitatCampo): boolean {
-    return this.animales.some((a) => a.quimera && a.manada.casa === h);
-  }
-
-  /** What a habitat is marked as: with someone who hunts, that; if not, with a herd, that; if not, nothing. */
-  clase(h: HabitatCampo): ClaseFauna | undefined {
-    const suyas = this.manadas.filter((m) => m.casa === h);
-    return suyas.some((m) => m.clase === "caza") ? "caza" : suyas.some((m) => m.clase === "manada") ? "manada" : undefined;
   }
 
   avanza(dt: number): void {

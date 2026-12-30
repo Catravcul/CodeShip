@@ -47,7 +47,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   Hecho ya: su modelo de guerra y el mini (`bio-001`, `bio-001-mini`; [guerra-paquetes-rts.md](design/guerra-paquetes-rts.md)).
 - [x] CN2b. El Comandante Solar del Polo, colosal y mini, en el mundo abierto y en la guerra ([design/comandante-solar.md](design/comandante-solar.md)).
 - [x] CN2c. Las guerras del Polo, al día con `earth/ice` (2026-12-30): colosal nuevo, un mini por edificio, estandartes, escudos y fresas que alimentan.
-- [x] CN2e. Los seis edificios de guerra del Polo, con el tronco de Ø 34 m de agua libre y el exterior agrandado (Berón, 2026-12-30).
+- [x] CN2e. Los seis edificios de guerra del Polo, con las proporciones exactas de sus láminas v01: el tronco de Ø 34 m se alcanza agrandando el edificio entero, no ensanchándolo (Berón, 2026-12-30).
 - [ ] CN2d. El taller del Polo en la guerra: no tiene lámina; sigue siendo el de su escenario simplificado (`polo-produccion`) y desentona con los otros seis.
 - [x] CN2c. En la guerra, los mini solares dan energía por cada edificio que rondan.
 - [ ] CN3. Extensiones mini de BIO-001 en cada edificio que la tenga (SAB-005, 006, 007, 008): misma inteligencia,
@@ -95,6 +95,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS31. El santuario subterráneo en mundo abierto (Berón 2026-12-28, [oasis.md](design/oasis.md)). Queda: sus maestros, uno por especie; y que Berón diga si le vale el dragón a 220 m.
 - [ ] LS28. Rehacer Entrenamiento del abismo cuando Berón dé su lámina, y decidir si la guerra tiene un Centro de Ingeniería (su modelo ya está: `abismo-ingenieria`).
 - [x] LS14. Un héroe por bando a elegir entre todos los humanos, que sube 6 niveles con formación y animales ([design/macrocosmos.md](design/macrocosmos.md) §7.3).
+- [x] LS14b. Los Wendigos, héroes secundarios: llegan en el nivel 1 y suben hasta el 5 (Berón 2026-12-30, [design/macrocosmos.md](design/macrocosmos.md) §7.3.1).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).

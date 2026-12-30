@@ -80,7 +80,7 @@ números: todo lo de abajo es nuestro.
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento | 6, una de cada |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento | 2, uno de cada |
-| 5 | **Jefes finales** (los Wendigos) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2 y 300 de conocimiento | 2, uno de cada |
+| 5 | **Jefes finales** (los Wendigos), héroes secundarios: **llegan en el nivel 1** y suben hasta aquí (§7.3.1) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) al llegar al 5 | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2, 200 de energía y 50 de materia técnica | 2, uno de cada |
 | 6 | **Héroe pleno**: el héroe del santuario al terminar su formación (empieza en el 1, con el poder de cualquier iniciado) | el del nivel 5 elevado a la octava: ×10^768 | nadie se recluta aquí: se llega | — | — |
 | — | **Sin nivel**: la Magnate (Nevaeh) y quizá algún otro personaje | infinito | — | — | — |
 
@@ -169,7 +169,7 @@ demás, de 40 a 80 de energía del bando.
   (`hechizos`, al nacer `hechizosDe` de `domain/hechizos.ts`; quien crece puede recibir más) y cuándo vuelve a estar listo
   cada uno (`listos`). Lo que se queda en el campo son `zonas`. Lo que un hechizo deja en alguien (frenado o atado,
   callado, abrigado, en furia) son cuatro campos de la unidad (`Hechizado`), cada uno con su hora de fin.
-- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, quien está por debajo del nivel 5 (los
+- **Quién los lanza solo** (`solo`): la gente del rival y, en todos los bandos, todos menos los que suben de nivel (los
   maestros hechiceros son demasiados para mandarlos uno a uno). Los Wendigos y el héroe de un jugador esperan la orden.
 - **El panel**: al elegir a una sola unidad con hechizos, la barra de la tropa muestra sus botones (signo, nombre y los
   segundos que le faltan). Tocar uno que va sobre uno mismo lo lanza; uno que va a un sitio pide un toque en el campo
@@ -182,14 +182,14 @@ pasivo de convertirse en su forma liberada… solo lo hagan cuando baje del lím
 igual o más poderoso». La regla es la de los jefes (`jefes/domain/liberacion.ts`, [jefes-finales.md](jefes-finales.md)),
 y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizos.ts`):
 
-- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 6,9 m en el campo; la
-  liberada, 11,5 m). Todos sus hechizos los lanza así.
+- Un Wendigo **nace y anda de hombre o de mujer** (su figura ligera, `<modelo>-humano.glb.gz`, 6,9 m en el campo en su nivel 5; la
+  liberada, 11,5 m; antes, menos: §7.3.1). Todos sus hechizos los lanza así.
 - **Al bajar de la mitad de su energía se libera solo**: la recobra entera y sus golpes y hechizos gastan el doble. Un
   golpe que lo vencería lo libera en vez de vencerlo.
 - **No vuelve a su forma humana hasta recuperarse** (Berón 13:49): sigue liberado hasta que acaba el combate (8 s sin
   golpear ni recibir, `calmaS`) y su energía está entera otra vez (se recobra en paz, como la de todos: de vacía, unos
   33 s). Liberado y a cero, se rinde como cualquiera.
-- **El héroe no la tiene**, tampoco en el nivel 5 (`seLibera`): es de los Wendigos.
+- **La tienen desde el nivel 3** (`HEROE.secundario.libera`, §7.3.1). **El héroe no la tiene** en ninguno (`seLibera`): es de los Wendigos.
 - **Se ve**: el cambio dura 2,4 s (la persona crece y deja paso a la bestia, con un aro del color de su bando) y su
   panel lleva al final un quinto botón, «Forma liberada», de borde discontinuo: no se lanza (tocarlo lo explica) y se
   enciende con «×2» mientras está liberado. Suceso `liberado`. El modo sin optimizar (§7.4) aún lo dibuja siempre liberado.
@@ -334,18 +334,17 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 |---|---|---|---|
 | Todos | 20 m | 19 m | 9,5 m |
 | Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
-| Del Polo: entrenamiento y residencias (`anchosM`) | 20 m | 20,6 m y 20 m | 9,5 m |
 | Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
   deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
-- Los del Polo crecieron a lo ancho con su tronco de 34 m (Berón, 2026-12-30). Los dos que quedarían bajos se dibujan algo más
-  anchos; el suelo que ocupan y desde dónde se les ataca son los de todos, sin ventaja para nadie.
 - Un modelo bajo para su ancho se **eleva**: los seis de la Sabana, sobre troncos más largos que en su lámina (`ELEVA` en
   `tools/blender/rts_edificios.py`; lo colgado conserva su largo). Los hechos por código se suben solos a un gran tronco
   (`alzado`).
+- Los del Polo **no se estiran**: van con las proporciones de su lámina (Berón, 2026-12-30: «Las laminas deben coincidir»). El
+  Centro de Entrenamiento es más ancho que alto, así que llena el ancho y se queda en 15 m de alto.
 - Antes: la Sabana medía de 10 a 15 m y el Polo de 16 a 24; el colosal ocupaba 43 m de ancho y tapaba a sus vecinos.
-- Lo vigila `guerra-medidas.test.ts`: 10 % de margen en el alto, y al menos 0,7 del ancho. Los números son nuestros.
+- Lo vigila `guerra-medidas.test.ts`: 10 % de margen en el alto (0,7 si es apaisado y llena el ancho), y al menos 0,7 del ancho. Los números son nuestros.
 
 ### 5.3 Construir y reparar (Berón 2026-12-27 12:11)
 
@@ -364,9 +363,9 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
   dice, con lo que cuesta lo que falta. *Lectura nuestra: se repara sin pedirlo, como se construye; el precio del
   edificio entero es el de su primer paso, esté ampliado o no.*
 - **Quién echa una mano** (`manosDe`): los Wendigos y el héroe. Al lado de un edificio suyo en obras o gastado (a 8 m de
-  su borde) lo aceleran la mitad más cada uno, hasta 6 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
-  el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera el héroe según su
-  nivel y la experiencia que gana, en §7.3.
+  su borde) lo aceleran, hasta 6 manos (`Partida.manos`), al mismo precio. Con uno elegido se toca
+  el edificio y va a su lado hasta que acaba (orden `obrar`); los demás solo van. Cuánto acelera cada uno según su
+  nivel y la experiencia que gana, en §7.3 y §7.3.1.
 
 ## 6. El Wendigo, héroe de 3 m (hecho)
 
@@ -419,7 +418,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   él y ella, con su forma humana y la liberada (§4.2; `jefes` en `santuarios-guerra.ts`, `modelo` y `humano`): el Wendigo y la Wendigo de la Sabana, el Wendigo y
   la Wendigo del Polo, el Wendigo y la Wendigo de las Nubes y los dos del Fondo Marino (provisionales). En el Edificio maestro hay una carta por cada uno y se elige a cuál llamar: **solo uno de cada Wendigo**
   (Berón 2026-12-27 22:44; antes, 3 en total y se podía repetir); el rival llama al que le falta.
-- **Conocimiento**: no paga nada, pero se compra (§5.1). El 2.º jefe final pide 300.
+- **Conocimiento**: no paga nada, pero se compra (§5.1). Los jefes finales ya no piden conocimiento (2026-12-30).
 - **El rival** (`RIVAL.plan`): una sola lista en orden con edificios, investigaciones (`inv:`), ampliaciones (`amp:`) y grados (`grado:`);
   ahorra para lo que no puede pagar aún, y para alguien de más poder cuando solo le falta el precio. IA contra IA: grado 2
   hacia el minuto 3, grado 3 hacia el 7 (su comandante ya está al empezar, §5.0); las partidas acaban.
@@ -545,7 +544,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   sin ella. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vence a los animales** (§7.2): cuanta más energía tiene el animal, más experiencia; repetir especie da un tercio.
-- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda.heroe`: 1, 1,5, 2, 2,5, 3 y 4; a solas, de ×1,5 a
+- **Construye y repara** (§5.3), con más manos cada nivel (`PARTIDA.ayuda`: 1, 1,5, 2, 2,5, 3 y 4; a solas, de ×1,5 a
   ×3 de rápido). Gana experiencia por la parte del trabajo que es suya (`HEROE.obra`; unos 5 por un Taller en el nivel
   1). Se le manda tocando el edificio con él elegido, o con «Que ayude…» en su hoja; al acabar sigue con otro que lo
   necesite a menos de 60 m.
@@ -559,6 +558,34 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Aprende un hechizo con cada nivel** desde el 2 (`HECHIZOS_DE_HEROE`; §4.2), y como su golpe crece, crecen todos. En la
   Sabana: esfera de tierra, savia, cadenas de espinas, temblor de raíces y los cuatro elementos. En el Polo: esfera de
   agua, manto de escarcha, ventisca, astas de hielo y los cuatro elementos. Cuáles y cuándo es propuesta nuestra.
+
+#### 7.3.1 Los Wendigos, héroes secundarios (Berón 2026-12-30)
+
+> «Los wendigos ahora también deben crearse en nivel 1, son héroes secundarios de modo que solo llegan a nivel 5 mientras
+> el héroe principal llega a nivel 6».
+
+Llegan en el nivel 1 y ganan experiencia como el héroe (formación, animales y obras; cada uno, la suya), con sus mismas
+marcas (0, 90, 220, 400 y 630), hasta el 5. *El reparto es propuesta nuestra* (`HEROE.secundario`, `HECHIZOS_DE_JEFE`):
+
+| Nivel | Energía y golpe | Hechizos | Forma liberada | Manos en una obra | Alto, de persona y liberado |
+|---|---|---|---|---|---|
+| 1 | los de cualquier iniciado (100) | ninguno | — | 0,5 | 3,5 m |
+| 2 | los de un maestro (260) | su esfera | — | 0,75 | 4,5 m |
+| 3 | los de una insignia (600) | + el de su tierra | **sí** | 1 | 5,4 y 8 m |
+| 4 | los de un guardián (1500), sin volar | + su tercero | sí | 1,25 | 6,2 y 9,8 m |
+| 5 | los de siempre (3000), con su aura | + su cuarto | sí | 1,5 | 6,9 y 11,5 m |
+
+- **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
+  segundo pide grado 2 y cuesta 200 de energía y 50 de materia técnica (antes 425 y 100, y 300 de conocimiento). Tardan
+  20 s (antes 40). Solo hay uno de cada; si se le manda a casa, el que se llame después empieza otra vez en el 1.
+- **La forma liberada llega en el 3** porque es el primer nivel en que nadie del ejército es ya una persona (las insignias).
+- **En el código**: `UnidadGuerra.secundario` es lo que ha vivido (un `Heroe` con `tope` 5) y `heroe`, solo el principal;
+  `vivencia(u)` da el de cualquiera de los dos y `claseDe(u)` dice que un Wendigo es siempre de la fila 5 de `NIVELES`.
+- **En la partida**: bajo el retrato del héroe, un botón plateado por cada Wendigo con su cara
+  (`public/portada/cara-<modelo>.webp`, `node tools/guerra/heroes.mjs jefes caras`), su nivel y lo que hace; en la hoja de
+  cada edificio se elige quién se forma; en el campo llevan un aro plateado.
+- **El del rival** hace lo mismo que su héroe: se forma, caza, ayuda y va con las visitas desde el nivel 4. Abre el salón
+  del grimorio al empezar (antes, tras el grado 3).
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 

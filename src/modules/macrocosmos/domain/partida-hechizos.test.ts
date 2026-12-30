@@ -3,20 +3,23 @@ import { nivel } from "../data/ejercito";
 import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
-import { hechizosDe } from "./hechizos";
+import { hechizosDe, hechizosDeJefe } from "./hechizos";
 import { Partida, type UnidadGuerra } from "./partida";
 
 const dos = (ia: readonly [boolean, boolean] = [false, false], santuario = "sabana") =>
   new Partida({ bandos: ia.map((x, i) => ({ nombre: `B${i}`, santuario, ia: x })), conJefes: true });
 const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
-/** The side's final boss of that index, called and on the field at (0, 32), the middle's open ground, alone with whom the test puts beside it. */
+/** A Wendigo at the end of its way: level 5, with its four spells, whole. */
+const crecido = (p: Partida, u: UnidadGuerra): UnidadGuerra => (Object.assign(u, { nivel: 5, hechizos: hechizosDeJefe(p.bandos[u.bando]!.santuario, u.jefe ?? 0, 5) }), Object.assign(u, { energia: p.lleno(u) }));
+/** The side's final boss of that index, called, grown to its last level and on the field at (0, 32), the middle's open ground, alone with whom the test puts beside it. */
 function conJefe(p: Partida, jefe: number, b = 0): UnidadGuerra {
   const bando = p.bandos[b]!;
   Object.assign(bando.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
   bando.investigadas.push("grimorio");
   expect(p.reclutar(bando, 5, "guerrero", jefe)).toEqual({ ok: true });
   p.avanza(PARTIDA.reclutaS[5]! + 1);
-  const u = suya(p, b).find((x) => x.nivel === 5)!;
+  const u = suya(p, b).find((x) => x.secundario)!;
+  crecido(p, u);
   for (const o of p.unidades) if (o !== u) o.descansa = 9999;
   // Held where it stands, so each test says who is where.
   Object.assign(u, { x: 0, z: 32, calma: 0, frenada: { hasta: 1e9, paso: 0 } });
@@ -45,7 +48,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
       expect(hechizosDe(s.escenario, 2, "guerrero")).toEqual([]);
       expect(hechizosDe(s.escenario, 1, "adepto")).toEqual([]);
       for (const [i, j] of (s.jefes ?? []).entries()) {
-        const suyos = hechizosDe(s.escenario, 5, "guerrero", i);
+        const suyos = hechizosDeJefe(s.escenario, i, 5);
         expect(suyos, j.nombre).toHaveLength(4);
         expect(suyos).toEqual(HECHIZOS_DE_JEFE[j.modelo]);
         for (const id of suyos) expect(hechizo(id), id).toBeDefined();
@@ -53,10 +56,10 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
       }
     }
     // The pole's carry the blizzard; the savanna's, the chains of thorns.
-    expect(hechizosDe("polo-dragon", 5, "guerrero", 0)).toContain("ventisca");
-    expect(hechizosDe("polo-dragon", 5, "guerrero", 1)).toContain("ventisca");
-    expect(hechizosDe("sabana", 5, "guerrero", 0)).toContain("cadenas-espinas");
-    expect(hechizosDe("sabana", 5, "guerrero", 1)).toContain("cadenas-espinas");
+    expect(hechizosDeJefe("polo-dragon", 0, 5)).toContain("ventisca");
+    expect(hechizosDeJefe("polo-dragon", 1, 5)).toContain("ventisca");
+    expect(hechizosDeJefe("sabana", 0, 5)).toContain("cadenas-espinas");
+    expect(hechizosDeJefe("sabana", 1, 5)).toContain("cadenas-espinas");
   });
 
   it("una esfera se lanza a un sitio a su alcance: gasta a los rivales que coge, se paga y tarda en volver a estar lista", () => {

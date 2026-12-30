@@ -141,32 +141,25 @@ describe("una partida de la guerra amistosa", () => {
   it("produce con sus edificios; quien trabaja dentro de ellos no es una unidad y el conocimiento no se produce solo", () => {
     const p = dos();
     const b = p.bandos[0]!;
-    expect(p.reclutar(b, 1, "agricultor")).toEqual({ ok: false, motivo: "edificio" });
+    expect(p.puedeUnirse(b, 1, "agricultor")).toEqual({ ok: false, motivo: "edificio" });
     p.avanza(6);
     expect(b.recursos.materiaTecnica).toBeGreaterThan(PARTIDA.inicio.recursos.materiaTecnica);
     expect(p.gana(b).conocimiento).toBe(0);
     expect(b.recursos.conocimiento).toBe(0);
   });
-  it("cada unidad sale de su edificio: los guerreros, del centro de entrenamiento; de las Residencias, nadie (Berón 2026-12-27)", () => {
+  it("los residentes salen todos del edificio maestro, sea cual sea su rol; cada edificio tiene su cola (Berón 2026-12-30 15:34)", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rica(p);
-    expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
-    expect(p.puedeUnirse(b, 1, "adepto")).toEqual({ ok: false, motivo: "edificio" });
-    expect(p.reclutar(b, 1, "constructor")).toEqual({ ok: false, motivo: "edificio" });
-    expect(suya(p).some((u) => u.profesion === "constructor")).toBe(false);
-    p.construir(b, "gimnasio");
-    p.avanza(20);
+    expect(p.puedeUnirse(b, 1, "constructor")).toEqual({ ok: false, motivo: "edificio" });
     const antes = new Set(suya(p));
-    expect(p.reclutar(b, 1, "guerrero")).toEqual({ ok: true });
+    expect(p.reclutar(b, 1, "adepto")).toEqual({ ok: true });
     p.avanza(6);
-    const nuevo = suya(p).find((u) => !antes.has(u) && u.profesion === "guerrero")!;
-    const gym = p.edificios.find((e) => e.bando === 0 && e.tipo === "gimnasio")!;
-    expect(Math.hypot(nuevo.x - gym.x, nuevo.z - gym.z)).toBeLessThan(radioDe("gimnasio") + 6);
-    // Each building has its own line: the training centre full, the main one still takes people on.
-    for (let i = 0; i < PARTIDA.cola; i++) p.reclutar(b, 1, "guerrero");
-    expect(p.puedeUnirse(b, 1, "guerrero")).toEqual({ ok: false, motivo: "maximo" });
-    expect(p.puedeUnirse(b, 1, "explorador")).toEqual({ ok: true });
+    const nuevo = suya(p).find((u) => !antes.has(u))!;
+    expect(nuevo).toMatchObject({ profesion: "adepto", rota: false, clase: 1 });
+    expect(Math.hypot(nuevo.x - b.x, nuevo.z - b.z)).toBeLessThan(radioDe("principal") + 6);
+    for (let i = 0; i < PARTIDA.cola; i++) p.reclutar(b, 1);
+    expect(p.puedeUnirse(b, 1)).toEqual({ ok: false, motivo: "maximo" });
   });
   it("construir se paga y tarda, y el edificio sube solo; un Wendigo o el héroe a su lado lo aceleran; en obras no cuenta", () => {
     const [con, sin] = [dos(), dos()];

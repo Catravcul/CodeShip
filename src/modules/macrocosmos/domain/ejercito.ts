@@ -124,11 +124,11 @@ export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerre
   const v = nivel(n);
   // Those who work inside the buildings are not units; the others come out of their own building.
   const casa = casaDe(n, profesion);
-  if (!casa || !casaDe(1, profesion) || !b.edificios.includes(casa)) return { ok: false, motivo: "edificio" };
+  if (!casa || !b.edificios.includes(casa)) return { ok: false, motivo: "edificio" };
   if (v.investigacion && !b.investigadas?.includes(v.investigacion)) return { ok: false, motivo: "investigacion" };
   // The masters come of a symbiosis with the sanctuary's animals: science (above), combat and having faced them.
-  const combate = combateDe(n, profesion);
-  if (combate && !b.investigadas?.includes(combate)) return { ok: false, motivo: "combate" };
+  const combate = combateDe(n);
+  if (combate.length && !combate.some((c) => b.investigadas?.includes(c))) return { ok: false, motivo: "combate" };
   if ((b.vencidos ?? 0) < (v.animales ?? 0)) return { ok: false, motivo: "animales" };
   const tiene = b.tropas[n] ?? 0;
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;

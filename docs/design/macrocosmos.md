@@ -76,7 +76,7 @@ números: todo lo de abajo es nuestro.
 
 | Nivel | Quiénes | Poder | De dónde sale | Pide | Tope |
 |---|---|---|---|---|---|
-| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | El edificio de su oficio (abajo) | grado 1 | población |
+| 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Edificio maestro (SAB-003) | grado 1 | población |
 | 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento + haber vencido a una quimera (§7.8) | 6, una de cada |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento + haber vencido a una abominación (§7.8) | 2, uno de cada |
@@ -225,8 +225,7 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
 
 - **Tres requisitos** (`NIVELES[2]`, `puedeReclutar`), cada uno con su marca en la carta del maestro:
   **ciencia** (la investigación «Cuidado de animales» y 250 de conocimiento), **combate** (una investigación del Centro
-  de entrenamiento: «Fuerza» para los oficios del cuerpo, como el guerrero; «Yoga» para los de invocación, como el
-  hechicero; `combateDe`) y **animales** (3 especies **del mapa** vencidas en duelo, sean del bioma que sean, §7.2).
+  de entrenamiento: «Fuerza» o «Yoga», cualquiera de las dos, porque un maestro cubre cualquier rol; `combateDe`) y **animales** (3 especies **del mapa** vencidas en duelo, sean del bioma que sean, §7.2).
   *Qué investigación de combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple
   hacia el minuto 5 a 8.
 - **De qué animal nace cada maestro** (Berón 2026-12-30 11:24: «los maestros nacen de los animales
@@ -234,7 +233,7 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
   las especies conquistadas, de modo que se puede tener mucha variedad de maestros en un mapa que tenga varios biomas»):
   al unirse, cada maestro toma **al azar una de las especies que su bando ha vencido en ese mapa** (`especieDeMaestro`,
   `UnidadGuerra.especie`) y la conserva; no depende del santuario del bando. Vale igual para el rival, que caza en su
-  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació («Maestro guerrero (oso polar)»).
+  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació («Maestro (oso polar)»).
   *Nuestro:* una quimera o una abominación vencidas cuentan para el requisito pero no son especie de la que nacer; el azar se repite (sale
   del número de la unidad), así que la misma partida da los mismos maestros.
 - **Cómo se ve cada uno**: figura humana con la cabeza y la cola de su animal (`vestirAnimal`) y los colores de su
@@ -242,24 +241,17 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
   `santuarios-guerra.test.ts`). El cuerpo mide lo mismo en todos: los cuernos del markhor o las astas del reno se alzan
   por encima en vez de encogerlo, y la capa y el bastón van por los brazos, no por las antenas (`cuerpoMaestro`). Los
   maestros de `SantuarioGuerra.maestros` quedan para quien no tenga especie (uno puesto a mano en una prueba).
-- **Nombres**: «Maestro guerrero», «Maestro hechicero» (el adepto, `nombreMaestro`); los demás oficios, «Maestro …».
+- **Nombres**: «Maestro» y su animal; lo que hace en cada momento lo dice su rol (§7.11).
 - **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 5,6; un maestro, 8,6 (la mitad más);
   una insignia, 13,5 de largo; un Wendigo, 14 de alto; el dragón, 31 de envergadura. El aro del suelo crece igual. Por qué
   son así frente a los edificios, en §5.2b (`TALLA_UNIDAD` de `data/partida.ts`).
 - **Diseño**: el maestro guerrero es ancho, con hombreras y escudo redondo; el hechicero lleva un bastón con la esfera
-  de su santuario encima y una capa de su color. Los maestros de los demás oficios llevan su figura sola.
+  de su santuario encima y una capa de su color. Los maestros en los demás roles llevan su figura sola; al cambiar de rol cambian de avíos.
 
 **Solo salen al campo unidades de guerra** (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se
-encuentran dentro de los edificios haciendo su trabajo»). Cada oficio de campo sale de su edificio (`PROFESIONES`.edificio,
-`casaDe` en `data/ejercito.ts`); de las Residencias y del Centro de alimentación no sale nadie:
-
-| Oficio (nivel 1) | Sale de |
-|---|---|
-| Guerrero (cuerpo a cuerpo) | Centro de entrenamiento (SAB-001) |
-| Adepto elemental (hechicero a distancia) | Centro de ciencias (SAB-002) |
-| Explorador | Edificio maestro (SAB-003) |
-| Médico y estratega | Centro de convivencia (SAB-005) |
-| Piloto | Taller |
+encuentran dentro de los edificios haciendo su trabajo»). Desde el
+2026-12-30 los oficios de campo son **roles** que cualquiera toma (§7.11): los residentes salen todos del Edificio maestro
+(`casaDe` en `data/ejercito.ts`), y de las Residencias y del Centro de alimentación no sale nadie.
 
 Constructor, agricultor, científico, ingeniero y especialista en simbiosis siguen en el canon (`PROFESIONES`), pero trabajan dentro
 de sus edificios y no son unidades. En la partida, cada nivel aguanta más que el de abajo: por eso los jefes finales
@@ -468,8 +460,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   que combaten; luego se toca el suelo o un rival. **«🏠 A casa»** hace volver a los elegidos a su base, donde esperan vivos
   y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba); **«Despedir»**, aparte y con un segundo toque para confirmar, los
   saca del ejército para siempre y libera su sitio en la población (`Partida.despide`; al héroe, nunca). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
-- **Oficios** (`OFICIOS`): estratega, piloto, médico y explorador ayudan a los de
-  alrededor o ven y andan más. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
+- **Roles** (`OFICIOS`, §7.11): cada uno ayuda a los de alrededor, o pelea, ve o anda mejor. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
 - **Nivel 5**: solo juega si todos los santuarios de la guerra tienen sus jefes finales. Cada santuario lleva a los dos,
@@ -676,10 +667,9 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una, y aprenden de los
   animales que vencen. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
 - *Nuestro*: los que no son héroes aprenden a la **mitad de ritmo** (`HEROE.ritmo`), para que el héroe destaque. Solo él y
-  los Wendigos echan una mano en las obras; un adepto recibe la esfera de su santuario
-  desde el 2. La catástrofe solo se forma dentro de su base.
+  los Wendigos echan una mano en las obras; la esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
 - **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
-  uno a uno con su nivel; los demás, por oficio con cuántos son. A un oficio se le manda de una vez, y van los que no
+  uno a uno con su nivel; los demás, juntos los residentes y juntos los maestros, con cuántos son. Se les manda de una vez, y van los que no
   estén en otra cosa ni en un encuentro.
 - **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`), cuando no hay visita ni le falta gente para cazar.
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
@@ -902,6 +892,41 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.
 - Pruebas: `domain/tierra.test.ts`, `src/adapters/three/guerra-adornos.test.ts`, `src/ui/guerras.test.ts`.
+
+### 7.11 Los roles (Berón 2026-12-30 15:34)
+
+> «El RTS debe ser un reflejo del mundo abierto, en el mundo abierto todos saben hacer de todo y se rotan trabajos por
+> jornada, aquí igual todos los residentes pueden cubrir cualquier puesto, además del nivel general se agregará el nivel de
+> rol; entonces ahora solo se generan humanos generales y se puede ver sus casillas con una opción por rol, de ese modo el
+> jugador decide si hacerles rotar o dejar a uno siempre de medico… todos tienen el rol».
+
+- **Residentes generales**: del Edificio maestro sale «Residente», y del Centro de convivencia, «Maestro»; ya no se elige
+  oficio al llamarlos. Llegan al puesto que más falta (`siguienteRol`, `ROL.reparto`) y rotan.
+- **Rotar o fijo**: quien rota cambia de rol cada **jornada** (90 s), nunca en plena pelea ni al mismo; darle un rol a mano
+  lo deja fijo (`Partida.ponRol`, `Partida.rotar`). Insignias, guardianes, Wendigos y héroe también tienen rol: llegan de
+  guerreros y fijos, y se les puede cambiar o poner a rotar.
+- **Nivel de rol**, de 1 a 8, uno por cada rol y persona, aparte del general: no da energía, hace mayor lo que da el rol. Se
+  aprende por segundos en él, cuatro veces más trabajando que esperando, y el doble con el edificio de ese rol en pie
+  (`PROFESIONES`.edificio). Lo aprendido no se pierde al cambiar. Los maestros llegan con nivel 2 en todos.
+- **Qué da cada rol**, en el nivel de rol 1 → 8 (`OFICIOS` y `ROL.porNivel`; las palabras, `queDa`):
+
+| Rol | Da |
+|---|---|
+| 🛡️ Guerrero | siente un 20 % → 41 % menos cada golpe; golpea hasta un 35 % más fuerte |
+| ⭐ Adepto | golpea de lejos, hasta un 35 % más fuerte; desde el nivel de rol 2, la esfera de su santuario (se suma a los hechizos propios) |
+| ➕ Médico | a cada uno de los cercanos, 4 de energía por segundo más un 1 % de la suya, ×1 → ×2; los rendidos a su lado descansan un 40 % → 70 % menos |
+| 🚩 Estratega | los cercanos golpean un 15 % → 31 % más fuerte |
+| 🧭 Explorador | anda un 40 % → 82 % más rápido y ve un 60 % → 123 % más lejos |
+| ⏩ Piloto | él y los cercanos van un 30 % → 62 % más rápido |
+
+- **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
+- **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
+  nivel; las mismas casillas salen al elegir a alguien. En el campo, cada uno lleva la marca de su rol, que late cuando
+  trabaja; a quien ayudan se le ve un aro de ese color, y al elegir a uno solo, hasta dónde llega su ayuda.
+- **El rival** da un rol fijo a cada uno (`RIVAL.oficios`) y pone a alguien de explorador si no lo hay.
+- *Nuestro*: todos los números, la duración de la jornada y el reparto. Los trabajos de dentro de los edificios
+  (agricultor, científico…) siguen sin ser puestos del tablero, por la regla del 2026-12-27.
+- Código: `data/roles.ts`, `domain/roles.ts` (pruebas, `roles.test.ts`), `ui/roles-guerra.ts`, `adapters/three/guerra-roles.ts`.
 
 ## 8. Lo que queda
 

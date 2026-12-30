@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { BASE_CATASTROFE } from "@modules/macrocosmos/data/catastrofe";
-import { type Nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
+import type { Nivel } from "@modules/macrocosmos/data/ejercito";
 import { actividadDe, comandanteDe, conJefes, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
@@ -129,9 +129,18 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo`, true);
     },
-    reclutar(n: Nivel, p: Profesion, jefe?: number) {
-      const r = partida.reclutar(mio, n, p, jefe);
+    reclutar(n: Nivel, jefe?: number) {
+      const r = partida.reclutar(mio, n, undefined, jefe);
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
+    },
+    ponRol: (ids, rol) => partida.ponRol(mio, ids, rol),
+    rotar: (ids, si) => partida.rotar(mio, ids, si),
+    veA(id) {
+      const u = partida.blanco(id)?.u;
+      if (!u) return;
+      mando.irA(u.x, u.z);
+      if (enCampo(u)) elige([u]);
+      else hud.aviso(u.descansa > 0 ? `${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s` : `${nombreDe(u)} se está formando`);
     },
     mejorar() {
       const r = partida.mejorar(mio);
@@ -152,8 +161,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     tropa() {
       mando.construir(undefined);
       // Whoever is on the way to train, or lending a hand to a building, goes on; the catastrophe stays in its base.
-      const us = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !vivencia(u)?.cola.length && (claseDe(u) >= 2 || ["guerrero", "adepto", "estratega", "medico", "explorador", "piloto"].includes(u.profesion)));
-      if (!us.length) return hud.aviso("Aún no tienes tropa: los guerreros salen del Centro de entrenamiento", "mal");
+      const us = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "obrar" && !vivencia(u)?.cola.length);
+      if (!us.length) return hud.aviso("Aún no tienes tropa: los residentes salen del Edificio maestro", "mal");
       elige(us);
     },
     alHeroe(id) {

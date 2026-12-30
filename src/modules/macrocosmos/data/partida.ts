@@ -1,4 +1,4 @@
-import type { Grado, Nivel, Papel, Precio, Profesion, Recursos } from "./ejercito";
+import type { Grado, Nivel, Papel, Precio, Recursos, Rol } from "./ejercito";
 
 /**
  * LOS NÚMEROS DE UNA PARTIDA (docs/design/macrocosmos.md §7): lo que `ejercito.ts` (el canon: costes, niveles, edificios)
@@ -15,7 +15,7 @@ export const PARTIDA = {
     /** And its colossal commander (or commanders), on its own plot behind the main one (domain/partida.ts `solaresColosales`). */
     edificios: ["principal", "residencias", "invernadero", "campos", "taller"],
     /** Its first people: three warriors and who goes to see what is out there (and its hero). */
-    gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Profesion[],
+    gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Rol[],
   },
   /**
    * A building goes up by itself, at this much strength per second (Berón 2026-12-27 12:11: «los edificios se
@@ -58,13 +58,23 @@ export const PARTIDA = {
   trampas: { recursos: 9999, prisa: 40 },
 } as const;
 
-/** What each trade does in a match besides fighting (Sabana master §09, `PROFESIONES`.hace), in numbers. */
+/**
+ * What each role does in a match (Sabana master §09, `PROFESIONES`.hace), in numbers, at its first level: what it adds
+ * (shares) grows with the level of role (domain/roles.ts, data/roles.ts `ROL`).
+ */
 export const OFICIOS = {
-  /** The strategist's troops nearby strike this much harder; the pilot's go faster; the medic's give energy back. */
-  estratega: { radioM: 16, fuerza: 1.15 },
-  piloto: { radioM: 14, paso: 1.3 },
-  medico: { radioM: 14, energiaS: 6, reposo: 0.6 },
-  explorador: { paso: 1.4, vista: 1.6 },
+  /** The strategist's troops nearby strike that much harder; the pilot's go that much faster. */
+  estratega: { radioM: 16, fuerza: 0.15 },
+  piloto: { radioM: 14, paso: 0.3 },
+  /** The medic's get so much energy back per second and that share of their whole one, and rest that much less (never under `reposoMinimo`). */
+  medico: { radioM: 14, energiaS: 4, parteS: 0.01, reposo: 0.4, reposoMinimo: 0.3 },
+  explorador: { paso: 0.4, vista: 0.6 },
+  /** The warrior stands in front: it feels each blow that much less. */
+  guerrero: { aguanta: 0.2 },
+  /** The level of role at which the adept casts its sanctuary's sphere. */
+  adepto: { esfera: 2 },
+  /** What each level of role adds to the warrior's and the adept's blows. */
+  golpe: 0.05,
 } as const;
 
 /** The footprint's radius of a building on the field (m), and the plots around the main one: rings of [how many, how far]. */
@@ -142,5 +152,5 @@ export const RIVAL = {
   /** How many of its other people train at a time, those with nothing better to do. */
   forman: 4,
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
-  oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Profesion[],
+  oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Rol[],
 } as const;

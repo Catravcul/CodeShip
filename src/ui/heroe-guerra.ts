@@ -1,7 +1,6 @@
 import { FORMACION, HEROE, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
-import { PROFESIONES, nombreMaestro } from "@modules/macrocosmos/data/ejercito";
 import { TOPE, siguienteNivel } from "@modules/macrocosmos/domain/heroe";
 import { claseDe, manosDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
@@ -33,7 +32,7 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
   return h && { id, nombre: h.nombre, cara: `${import.meta.env.BASE_URL}portada/cara-${id}.webp` };
 };
 
-/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; anyone else, by their trade. */
+/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; a resident, by their number: their role changes. */
 export function quienCrece(heroe: OpcionHeroe | undefined, b: BandoGuerra, u: UnidadGuerra): OpcionHeroe {
   if (u.heroe) return heroe ?? { id: u.heroe.id, nombre: "Tu héroe" };
   const s = santuarioGuerra(b.santuario);
@@ -41,16 +40,13 @@ export function quienCrece(heroe: OpcionHeroe | undefined, b: BandoGuerra, u: Un
   if (u.secundario) return { id: u.secundario.id, nombre: s?.jefes?.[i]?.nombre ?? "El Wendigo", cara: `${import.meta.env.BASE_URL}portada/cara-${u.secundario.id}.webp` };
   const c = claseDe(u);
   const suyo = s && (c === 4 ? guardianesDe(s)[i] : c === 3 ? s.insignias[i] : undefined);
-  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? nombreMaestro(u.profesion) : PROFESIONES.find((o) => o.id === u.profesion)!.nombre) };
+  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? "Maestro" : `Residente ${u.numero ?? ""}`.trim()) };
 }
 
-/** Several of a trade: «Guerreros», «Maestros hechiceros», «Especialistas en simbiosis». */
-const plural = (nombre: string): string => {
-  const [quien, ...resto] = nombre.split(/(?= en )/);
-  return quien!.split(" ").map((p) => p + (/[aeiouáéó]$/.test(p) ? "s" : "es")).join(" ") + resto.join("");
-};
+/** Several of a line without a name of their own. */
+const varios = (u: UnidadGuerra): string => (claseDe(u) === 2 ? "Maestros" : "Residentes");
 
-/** Who trains together, asked at once: one alone, or all those of a trade. */
+/** Who trains together, asked at once: one alone, or all the residents or the masters (the general level has nothing to do with their role). */
 export interface Alumnos {
   readonly clave: string;
   readonly opcion: OpcionHeroe;
@@ -58,9 +54,9 @@ export interface Alumnos {
 }
 /** Whether it is one with a name of their own (the hero, a Wendigo, a guardian, an insignia), who trains alone. */
 export const conNombre = (u: UnidadGuerra): boolean => !!u.heroe || claseDe(u) >= 3;
-export const claveAlumno = (u: UnidadGuerra): string => (conNombre(u) ? `u${u.id}` : `${claseDe(u)}-${u.profesion}`);
+export const claveAlumno = (u: UnidadGuerra): string => (conNombre(u) ? `u${u.id}` : `c${claseDe(u)}`);
 
-/** Everyone of the side who may train: its heroes first, then those of more power, then the masters and the rest by their trade. */
+/** Everyone of the side who may train: its heroes first, then those of more power, then the masters and the residents. */
 export function alumnosDe(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undefined): readonly Alumnos[] {
   const grupos = new Map<string, UnidadGuerra[]>();
   const orden = (u: UnidadGuerra) => (u.heroe ? 0 : 6 - claseDe(u));
@@ -70,7 +66,7 @@ export function alumnosDe(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undef
   }
   return [...grupos].map(([clave, us]) => {
     const o = quienCrece(heroe, b, us[0]!);
-    return { clave, us, opcion: us.length > 1 ? { ...o, nombre: plural(o.nombre) } : o };
+    return { clave, us, opcion: us.length > 1 ? { ...o, nombre: varios(us[0]!) } : o };
   });
 }
 
@@ -109,8 +105,8 @@ function htmlCola(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[]): stri
   const hs = us.map((u) => vivencia(u)!);
   const cola = us.length > 1 ? [] : hs[0]!.cola.map((c, i) => `${i + 1}. ${esc(actividadDe(c.actividad, b.tierra)!.nombre)} (${esc(edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
   const dentro = hs.filter((h) => h.dentro || h.cola.length).length;
-  const varios = us.length > 1 && dentro ? `<p class="gu-texto gu-cola">${dentro} de ${us.length} ${dentro > 1 ? "se están formando" : "se está formando"}</p>` : "";
-  return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : varios}${dentro ? `<div class="gu-fila"><button data-a="sacar">${us.length > 1 ? "Que dejen" : "Dejar"} de formarse</button></div>` : ""}`;
+  const juntos = us.length > 1 && dentro ? `<p class="gu-texto gu-cola">${dentro} de ${us.length} ${dentro > 1 ? "se están formando" : "se está formando"}</p>` : "";
+  return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : juntos}${dentro ? `<div class="gu-fila"><button data-a="sacar">${us.length > 1 ? "Que dejen" : "Dejar"} de formarse</button></div>` : ""}`;
 }
 
 /** To send them to lend a hand here, where there is something to put up or mend. */
@@ -162,9 +158,8 @@ export function formandose(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | unde
   });
 }
 
-/** «2 guerreros suben al nivel 2» for those without a name, all who did at once. */
+/** «2 residentes suben al nivel 2» for those without a name, all who did at once. */
 export const subenJuntos = (us: readonly UnidadGuerra[], nivel: number): string => {
-  const { profesion } = us[0]!;
-  const n = claseDe(us[0]!) === 2 ? nombreMaestro(profesion) : PROFESIONES.find((o) => o.id === profesion)!.nombre;
-  return us.length > 1 ? `${us.length} ${plural(n).toLowerCase()} suben al nivel ${nivel}` : `Un ${n.toLowerCase()} sube al nivel ${nivel}`;
+  const [u] = us;
+  return us.length > 1 ? `${us.length} ${varios(u!).toLowerCase()} suben al nivel ${nivel}` : `Un ${claseDe(u!) === 2 ? "maestro" : "residente"} sube al nivel ${nivel}`;
 };

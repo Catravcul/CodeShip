@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { capasDe } from "@modules/poderes/domain/talla";
 import { PUESTOS, dondeEspiritu } from "@modules/jefes/domain/espiritus";
 import { PUESTOS_FANTASMA, dondeFantasma, type PoderGuardian } from "@modules/poderes/domain/poder";
 import { RUIDO, VELADO } from "./espiritus";
@@ -288,6 +289,8 @@ export interface CuerpoConPoder {
   readonly cabe?: number;
   /** What it is drawn after (renderOrder): before the water that veils it, if it swims in some. */
   readonly orden?: number;
+  /** How much of its energy its body does not hide (1: all is seen). */
+  readonly energia?: number;
   /** Standing, like a giant: its ghosts go round it as a Wendigo's animals do. */
   readonly depie?: boolean;
   /** Fewer strands: a small screen's share of it. */
@@ -302,17 +305,23 @@ export class PoderVista {
   private readonly e = Array.from({ length: N }, () => new THREE.Vector3());
   private readonly m: THREE.Matrix4[];
   private fuerza: number | undefined;
+  /** How much of its energy its body does not hide (modules/poderes/domain/talla.ts `energiaVisible`): none while it is colossal. */
+  energia: number;
+  private readonly capas = { aura: { value: 1 }, emite: { value: 1 }, fantasmas: { value: 1 } };
   private fondo!: THREE.Object3D;
 
   constructor(private readonly o: CuerpoConPoder) {
     const { poder: p } = o;
     this.root.name = "poder";
     this.root.visible = false;
+    this.energia = o.energia ?? 1;
     this.m = p.fantasmas.map(() => new THREE.Matrix4());
     const c: U = (this.comunes = {
-      uT: { value: 0 }, uK: { value: 1 }, uL: { value: o.largo }, uGrueso: { value: p.grueso }, uNiebla: { value: 0 }, uE: { value: this.e }, uM: { value: this.m },
+      uT: { value: 0 }, uK: this.capas.aura, uL: { value: o.largo }, uGrueso: { value: p.grueso }, uNiebla: { value: 0 }, uE: { value: this.e }, uM: { value: this.m },
       uBorde: { value: new THREE.Color(p.luz.borde) }, uDentro: { value: new THREE.Color(p.luz.dentro) },
     });
+    const emite = { ...c, uK: this.capas.emite };
+    const espectros = { ...c, uK: this.capas.fantasmas };
     const pon = (nombre: string, g: THREE.BufferGeometry, mat: THREE.Material, orden: number): void => {
       const x = nombre === "chispas" ? new THREE.Points(g, mat) : new THREE.Mesh(g, mat);
       x.name = `poder-${nombre}`;
@@ -325,11 +334,11 @@ export class PoderVista {
     const n = p.fantasmas.length;
     pon("halo", cintas(1, 40), halo(c), 1);
     const g = juntaFantasmas(p.fantasmas);
-    pon("fantasmas-fondo", g, fantasmas(c, n, true), 2);
-    pon("fantasmas", g, fantasmas(c, n, false), 3);
+    pon("fantasmas-fondo", g, fantasmas(espectros, n, true), 2);
+    pon("fantasmas", g, fantasmas(espectros, n, false), 3);
     pon("hebras", cintas(o.ligero ? 10 : 26, 40), hebras(c), 4);
-    if (p.ondas) pon("ondas", cintas(p.ondas, 48), ondas(c, p.ondas), 4);
-    if (p.rayos) pon("rayos", cintas(p.rayos * 2, 42), rayos(c), 5);
+    if (p.ondas) pon("ondas", cintas(p.ondas, 48), ondas(emite, p.ondas), 4);
+    if (p.rayos) pon("rayos", cintas(p.rayos * 2, 42), rayos(emite), 5);
     const q: number[] = [];
     for (let i = 0; i < (o.ligero ? 40 : 140); i++) q.push((i * 0.6180339) % 1, (i * 0.7548777) % 1, (i * 0.5698403) % 1);
     pon("chispas", new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(q, 3)), chispas(c), 4);
@@ -347,15 +356,16 @@ export class PoderVista {
   /** At the scene's clock (s), once its body has moved. `fuerza`: how much of its power it shows (asleep, less). */
   update(t: number, fuerza = 1): void {
     const { o, e } = this;
-    this.root.visible = fuerza > 0.004 && o.espina(e);
+    const capas = capasDe(this.energia);
+    this.root.visible = fuerza * capas.aura > 0.004 && o.espina(e);
     if (!this.root.visible) return;
     // From its middle, so that a guardian kilometres away does not tremble.
     this.root.position.copy(e[N >> 1]!);
     for (const p of e) p.sub(this.root.position);
     this.comunes.uT!.value = t;
-    this.comunes.uK!.value = fuerza;
+    for (const k of ["aura", "emite", "fantasmas"] as const) this.capas[k].value = fuerza * capas[k];
     // (Nearly gone, they hide nothing of what is behind them: a giant that turns into its storm.)
-    this.fondo.visible = fuerza > 0.3;
+    this.fondo.visible = fuerza * capas.fantasmas > 0.3;
     this.m.forEach((m, i) => {
       if (o.depie) {
         const s = dondeEspiritu(PUESTOS[i]!, i, t, o.largo);

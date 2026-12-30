@@ -5,7 +5,25 @@
 > como las formas humanas de los wendigos, pero sus fantasmas no irían de animales sino del ambiente, podrían ser nubes o ríos o
 > arcoíris o montañas o árboles o lagunas o piedras o tornados y otros elementos que puedan describir a su zona».
 
-Con esto queda resuelto el tamaño del dragón del oasis: mide 220 m en su caverna, y no tiene que coincidir con su lámina.
+> Berón, 2026-12-30, después: «esto es en relación del cuerpo del guardián, si es colosal su energía no se muestra porque tiene
+> el cuerpo que la oculta en su interior, pero para casos en que por alguna razón el guardián deba adoptar una forma más pequeña
+> la energía comenzaría a volverse visible, todos los guardianes tienen el mismo tamaño, pero dependiendo de dónde se encuentren
+> pueden reducir su tamaño a conveniencia con el efecto energético».
+
+## Una talla para todos, y su energía
+
+- **Todos miden lo mismo: el tamaño colosal**, ~3,6 km de la cabeza a la cola (`COLOSAL`). Así su cuerpo esconde su energía: no se ve nada.
+- **Cada uno se encoge donde le conviene**, y cuanto más pequeño, más se ve: primero el aura, luego los rayos u ondas y al final los
+  fantasmas. Con 16 veces menos (`PLENA`, ~220 m, *elección nuestra*: lo que se encoge el del oasis) se ve entera.
+
+| Dónde | Su tamaño | Su energía |
+|---|---|---|
+| Sabana, polo, nave, fondo, reino, isla y sobre la Amazonía | colosal | escondida |
+| La caverna del oasis (1,25 km) | encogido a 220 m para volar dentro | entera |
+| Las guerras | encogido entre los edificios | entera |
+| Catálogos | «Encogido» (en el del oasis, «Colosal») cambia de talla a la vista | aparece o se esconde |
+
+- **Una catástrofe es colosal de tormenta y encogida de gigante**: la misma regla.
 
 ## Qué enseña cada uno
 
@@ -27,9 +45,9 @@ humana. Qué lleva cada uno es *elección nuestra* sobre la lista de Berón.
 
 - **De tormenta, una catástrofe no lleva fantasmas:** su poder es la tormenta.
 - **Descansando** (o al acecho, el kraken) el poder baja a menos de la mitad.
-- **De cerca se apaga:** un guardián de kilómetros pasa por encima de ella, y dentro de su aura se tiene que ver el escenario.
-- **En las guerras** los fantasmas de los dragones van a la mitad de tamaño y más tenues, para que se vea a la gente de debajo. Solo los
-  llevan los modelos completos de los dragones (el de la Sabana y el de hielo); los gigantes, siempre. El Reino manda el cuerpo del dragón de la Sabana, pero con el poder del suyo.
+- **De cerca se apaga:** dentro de su aura se tiene que ver el escenario.
+- **En las guerras** los fantasmas de los dragones van a la mitad de tamaño y algo más tenues, para que se vea a la gente de debajo. Los
+  llevan todos, con el modelo ligero (`poderDeLigero`, por el eje de su cuerpo) y con el completo. El Reino manda el cuerpo del dragón de la Sabana, pero con el poder del suyo.
 - **Con calima** el poder se pierde en ella como su cuerpo, y desde debajo del agua no se ve.
 
 ## Cómo está hecho
@@ -40,6 +58,7 @@ humana. Qué lleva cada uno es *elección nuestra* sobre la lista de Berón.
 | Los elementos, sus sitios y la línea del cuerpo, puro | `src/modules/poderes/domain/poder.ts` |
 | Los 21 fantasmas, modelados en código (nada que descargar) | `src/adapters/three/fantasmas-ambiente.ts` |
 | Aura, hebras, rayos, ondas y la luz de los fantasmas | `src/adapters/three/poder-guardian.ts` (`PoderVista`) |
+| El tamaño colosal y cuánta energía deja ver cada talla, puro | `src/modules/poderes/domain/talla.ts` |
 | Qué huesos sigue en cada cuerpo | `src/adapters/three/poderes-guardianes.ts` |
 
 - `PoderVista` cuelga del **mismo grupo que el cuerpo**, no de él: así las montañas siguen derechas cuando el dragón se ladea. Se
@@ -52,5 +71,5 @@ humana. Qué lleva cada uno es *elección nuestra* sobre la lista de Berón.
 
 ## Añadir uno
 
-Un guardián nuevo es una entrada en `PODERES` con su id del catálogo y sus huesos en `poderes-guardianes.ts`. Un elemento nuevo es su
+Un guardián nuevo es una entrada en `PODERES` con su id del catálogo, su santuario en `PODER_EN_GUERRA` y sus huesos en `poderes-guardianes.ts`. Un elemento nuevo es su
 nombre en `ELEMENTOS` y su forma en `FORMAS`. Lo vigila `src/adapters/three/poderes-guardianes.test.ts`: ningún guardián sin poder.

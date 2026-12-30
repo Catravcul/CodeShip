@@ -1,15 +1,16 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
+import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
 import { techo } from "@modules/oasis/domain/caverna";
 import { RONDA_DRAGON_OASIS, LARGO_DRAGON_OASIS } from "@modules/oasis/data/dragon";
 import { enSuCamino } from "@modules/oasis/domain/dragon";
 import { ELEMENTOS, PUESTOS_FANTASMA, dondeFantasma } from "@modules/poderes/domain/poder";
-import { PODERES, poderDe } from "@modules/poderes/data/poderes";
+import { PODERES, PODER_EN_GUERRA, poderDe } from "@modules/poderes/data/poderes";
 import { CATALOGO_GUARDIANES } from "../../guardianes-catalogo";
 import { formaFantasma, juntaFantasmas } from "./fantasmas-ambiente";
-import { CABE_OASIS } from "./poderes-guardianes";
+import { CABE_OASIS, poderDeHuesos, poderDeLigero } from "./poderes-guardianes";
 import { PoderVista, porHuesos } from "./poder-guardian";
 
 /** Berón 2026-12-30: no guardian without its power (docs/design/poder-guardianes.md). */
@@ -60,5 +61,27 @@ describe("el poder de los guardianes, dibujado", () => {
     expect(v.root.visible).toBe(true);
     expect(v.root.position.x).toBeCloseTo(100);
     expect(v.root.position.y).toBeCloseTo(20);
+  });
+  it("colosal en su santuario no se ve; el que vive encogido, sí; y en las guerras, todos", () => {
+    const quien = (id: "dragon-sabana" | "dragon-oasis", guerra?: string) => {
+      const raiz = new THREE.Group();
+      new THREE.Group().add(raiz);
+      ["cabeza", "cuello", "cuello2", "pecho", "vientre", "cadera", "cola4", "cola5", "cola8", "cola10", "cola12", "cola15", "cola16", "cola19", "cola20", "cola22"].forEach((n, i) => raiz.add(Object.assign(new THREE.Object3D(), { name: n }).translateZ(-i)));
+      const v = poderDeHuesos(id, raiz, guerra);
+      v.acompana(0, 0.1, false);
+      return v.root.visible;
+    };
+    expect(quien("dragon-sabana")).toBe(false);
+    expect(quien("dragon-oasis")).toBe(true);
+    expect(quien("dragon-sabana", "reino")).toBe(true);
+    for (const s of SANTUARIOS_GUERRA) {
+      expect(PODER_EN_GUERRA[s.escenario], s.escenario).toBeDefined();
+      const v = poderDeLigero(s.escenario, new THREE.BoxGeometry(20, 2, 12, 1, 1, 12))!;
+      v.update(0, 1);
+      expect(v.root.visible, s.escenario).toBe(true);
+    }
+  });
+  it("en el catálogo, cada guardián se ve de las dos tallas", () => {
+    for (const e of CATALOGO_GUARDIANES.filter((e) => e.clase === "Guardián")) expect(e.modos.map((m) => m.id), e.id).toContain(e.id === "dragon-oasis" ? "colosal" : "encogido");
   });
 });

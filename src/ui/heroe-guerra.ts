@@ -102,16 +102,19 @@ export function lineaHeroe(u: UnidadGuerra): string {
 
 function porqueNo(m: string, grado: number): string {
   if ((GASTABLES as readonly string[]).includes(m)) return `Falta ${{ energia: "energía", biomasa: "biomasa", materiaTecnica: "materia técnica", alimentos: "comida" }[m]}`;
-  return { nevaeh: "Los edificios enseñan hasta el nivel 7: el 8, solo Nevaeh", temprano: "Nevaeh enseña a quien ya es de nivel 7", escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ahora están ocupados en otra cosa" }[m] ?? m;
+  return { nevaeh: "Los edificios enseñan hasta el nivel 7: el 8, solo Nevaeh", temprano: "Nevaeh enseña a quien ya es de nivel 7", escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa" }[m] ?? m;
 }
 
-/** The training that comes after, in order, and the way out of it all. */
+/** What they are at and the training that comes after, in order, and the way out of it all: always there, so what is under it does not move. */
 function htmlCola(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[]): string {
   const hs = us.map((u) => vivencia(u)!);
-  const cola = us.length > 1 ? [] : hs[0]!.cola.map((c, i) => `${i + 1}. ${esc(actividadDe(c.actividad, b.tierra)!.nombre)} (${esc(c.edificio === p.nevaeh.id ? NEVAEH.nombre : edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
-  const dentro = hs.filter((h) => h.dentro || h.cola.length).length;
-  const juntos = us.length > 1 && dentro ? `<p class="gu-texto gu-cola">${dentro} de ${us.length} ${dentro > 1 ? "se están formando" : "se está formando"}</p>` : "";
-  return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : juntos}${dentro ? `<div class="gu-fila"><button data-a="sacar">${us.length > 1 ? "Que dejen" : "Dejar"} de formarse</button></div>` : ""}`;
+  const nombre = (id: string) => esc(actividadDe(id, b.tierra)!.nombre);
+  const yendo = us.filter((u, i) => hs[i]!.dentro || hs[i]!.cola.length || u.orden.tipo === "formarse");
+  const cola = us.length > 1 ? [] : hs[0]!.cola.map((c, i) => `${i + 1}. ${nombre(c.actividad)} (${esc(c.edificio === p.nevaeh.id ? NEVAEH.nombre : edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
+  const { orden } = us[0]!;
+  const ahora = us.length > 1 ? `${yendo.length} de ${us.length} ${yendo.length > 1 ? "se están formando" : "se está formando"}` : hs[0]!.dentro ? `Dentro: ${nombre(hs[0]!.dentro.actividad)}` : orden.tipo === "formarse" ? `De camino: ${nombre(orden.actividad)}` : "";
+  const texto = yendo.length ? [ahora, cola.length ? `En cola: ${cola.join(" · ")}` : ""].filter(Boolean).join(" · ") : "Ahora no se forma nadie: elige una formación";
+  return `<div class="gu-cola"><p>${texto}</p><button data-a="sacar"${yendo.length ? "" : " disabled"}>Dejarlo</button></div>`;
 }
 
 /** To send them to lend a hand here, where there is something to put up or mend. */
@@ -138,7 +141,7 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
   const { us, opcion: o } = a;
   const hs = us.map((u) => vivencia(u)!);
   const uno = us.length === 1;
-  const hechas = todas.filter((x) => hs.every((h) => h.formadas.includes(x.id)));
+  const hecha = (x: { readonly id: string }) => hs.every((h) => h.formadas.includes(x.id));
   const ocupada = uno && (!!hs[0]!.dentro || hs[0]!.cola.length > 0 || us[0]!.orden.tipo === "formarse" || us[0]!.descansa > 0);
   const da = (que: string) => trasFormarse(0, que, hs[0]!.ritmo);
   // What it asks of each: of several of different levels, from the least to the most.
@@ -147,25 +150,30 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
     const [menos, mas] = [cs[0], cs.at(-1)];
     return menos && mas ? `${precio(menos)}${mas.energia! > menos.energia! ? ` a ${precio(mas)}` : ""}` : "";
   };
-  const cartas = todas.filter((x) => !hechas.includes(x) && !hs.every((h) => h.dentro?.actividad === x.id)).map((x) => {
+  // Every one of them, done or not, always in its place.
+  const cartas = todas.map((x) => {
     const van = quienesVan(p, b, us, id, x.id).length;
     // Nobody goes: why not the first of those who lack it; able, they are busy.
     const r = van ? undefined : us.filter((u) => !vivencia(u)!.formadas.includes(x.id)).map((u) => p.puedeFormarse(b, id, x.id, u))[0];
-    const no = van ? "" : porqueNo(r && !r.ok ? r.motivo : "libres", x.grado ?? 1);
-    return `<button class="gu-carta" data-forma="${x.id}"${van ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro${uno ? (ocupada && van ? " · irá a la cola" : "") : van ? ` · ${van === 1 ? "va 1" : `van ${van}`} de ${us.length}` : ""}</small><span class="gu-pie">${precios(x.id)}${uno ? "" : " cada uno"}</span>${no ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
+    const motivo = r && !r.ok ? r.motivo : "libres";
+    const no = van ? "" : porqueNo(motivo, x.grado ?? 1);
+    // How it stands goes beside its price, on a line that is always there; only what takes long to change, under it.
+    const va = hecha(x) ? "✓ Hecha en este nivel" : hs.every((h) => h.dentro?.actividad === x.id) ? "Dentro" : van ? (uno ? (ocupada ? "Irá a la cola" : "") : `${van === 1 ? "Va 1" : `Van ${van}`} de ${us.length}`) : "";
+    const corto = !va && no && ((GASTABLES as readonly string[]).includes(motivo) || ["libres", "ocupado", "hecha"].includes(motivo));
+    return `<button class="gu-carta${hecha(x) ? " hecha" : ""}" data-forma="${x.id}"${van && !hecha(x) ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro</small><span class="gu-pie">${precios(x.id)}${uno ? "" : " cada uno"}${va ? `<i class="gu-va">${va}</i>` : corto ? `<i>⊘ ${esc(no)}</i>` : ""}</span>${no && !corto && !va ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
   });
-  const niveles = uno ? "" : `<p class="gu-texto">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}. Los edificios enseñan hasta el ${TOPE_EDIFICIOS}; el ${TOPE}, Nevaeh</p>`;
-  return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${hechas.length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${hechas.length ? `<p class="gu-texto gu-hechas">✓ ${hechas.map((x) => esc(x.nombre)).join(" · ")}</p>` : ""}${htmlCola(p, b, us)}${cartas.join("")}`;
+  const niveles = uno ? "" : `<p class="gu-texto gu-niveles">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}. Los edificios enseñan hasta el ${TOPE_EDIFICIOS}; el ${TOPE}, Nevaeh</p>`;
+  return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, us)}${cartas.join("")}`;
 }
 
 /** The bars of those who train inside this building now, if any: those of a trade at the same thing, in one. */
-export function formandose(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undefined, id: number): readonly { readonly texto: string; readonly k: number }[] {
+export function formandose(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undefined, id: number): readonly { readonly texto: string; readonly falta: number; readonly k: number }[] {
   return alumnosDe(p, b, heroe).flatMap(({ us, opcion }) => {
     const dentro = us.map((u) => vivencia(u)!.dentro).filter((d) => d?.edificio === id).map((d) => d!);
     return [...new Set(dentro.map((d) => d.actividad))].map((que) => {
       const suyos = dentro.filter((d) => d.actividad === que);
       const d = suyos.reduce((x, y) => (y.falta > x.falta ? y : x));
-      return { texto: `${esc(opcion.nombre)}${us.length > 1 ? ` (${suyos.length})` : ""} · ${esc(actividadDe(que, b.tierra)!.nombre)}: faltan ${Math.ceil(d.falta)} s`, k: 1 - d.falta / d.total };
+      return { texto: `${esc(opcion.nombre)}${us.length > 1 ? ` (${suyos.length})` : ""} · ${esc(actividadDe(que, b.tierra)!.nombre)}`, falta: d.falta, k: 1 - d.falta / d.total };
     });
   });
 }

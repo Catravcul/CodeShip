@@ -1,4 +1,4 @@
-import { GASTABLES, casaDe, combateDe, edificio, nivel, type Nivel, type Profesion } from "../data/ejercito";
+import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
@@ -78,7 +78,13 @@ export class Rival {
   /** Whoever scouts goes to the nearest thing not seen; all seen, round the key places again. */
   private explora(): void {
     const { p, b } = this;
-    const quien = p.unidades.find((u) => u.bando === b.id && u.profesion === "explorador" && enCampo(u));
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe);
+    // Nobody at it: one of its people with nothing else to do takes the role.
+    if (!suyos.some((u) => u.profesion === "explorador")) {
+      const libre = suyos.find((u) => u.profesion === "guerrero" && enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
+      if (libre) p.ponRol(b, [libre.id], "explorador");
+    }
+    const quien = suyos.find((u) => u.profesion === "explorador" && enCampo(u));
     if (!quien || quien.orden.tipo !== "quieto") return;
     p.mandar(b, [quien.id], this.sinVer()[0] ?? p.terreno.puntos[this.vuelta++ % p.terreno.puntos.length]!);
   }
@@ -300,14 +306,7 @@ export class Rival {
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
     if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe).length >= RIVAL.iniciados) return false;
-    let oficio: Profesion = n <= 2 ? this.siguienteOficio() : "guerrero";
-    // Whoever's building is not up yet waits: meanwhile, those of the buildings it has.
-    if (n === 1 && !this.tiene(oficio)) oficio = (["guerrero", "adepto"] as const).find((o) => this.tiene(o)) ?? oficio;
-    // A master whose advance in combat is not researched yet: meanwhile, one of the other kind.
-    if (n === 2) {
-      const r = this.p.puedeUnirse(this.b, 2, oficio);
-      if (!r.ok && r.motivo === "combate") oficio = (["guerrero", "adepto"] as const).find((o) => combateDe(2, o) !== combateDe(2, oficio)) ?? oficio;
-    }
+    const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
     if (!r.ok) {
@@ -318,18 +317,6 @@ export class Rival {
     }
     if (n <= 2) this.oficio++;
     return true;
-  }
-
-  /** Whether the building that trade comes out of at level 1 is up. */
-  private tiene(o: Profesion): boolean {
-    const casa = casaDe(1, o);
-    return this.p.edificios.some((e) => e.bando === this.b.id && e.tipo === casa && e.obra >= 1);
-  }
-
-  /** The next trade in its round. */
-  private siguienteOficio(): Profesion {
-    if (!this.p.unidades.some((u) => u.bando === this.b.id && u.profesion === "explorador") && !this.b.colas.some((c) => c.profesion === "explorador")) return "explorador";
-    return RIVAL.oficios[this.oficio % RIVAL.oficios.length]!;
   }
 
   /** Whether one goes with the waves: its hero and its Wendigos, once grown enough. */
@@ -417,7 +404,7 @@ export class Rival {
 const ESPERA: ReadonlySet<string> = new Set(["grado", ...GASTABLES]);
 
 /** The trades that go with a wave. */
-const pelea = (o: Profesion): boolean => o === "guerrero" || o === "adepto" || o === "medico" || o === "estratega";
+const pelea = (o: Rol): boolean => o === "guerrero" || o === "adepto" || o === "medico" || o === "estratega";
 
 /** Its plan names real buildings and its list, real researches (guarded by the tests). */
 export const planValido = (): boolean =>

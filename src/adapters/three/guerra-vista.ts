@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { EDIFICIOS, edificio, nivel, type Profesion } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, edificio, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import type { Receta } from "@modules/personajes/domain/receta";
-import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { OFICIOS, PARTIDA } from "@modules/macrocosmos/data/partida";
+import { ROL, ROLES } from "@modules/macrocosmos/data/roles";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { CAMBIO_S, suave } from "@modules/jefes/domain/forma";
@@ -22,6 +23,7 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
+import { marcaRol } from "./guerra-roles";
 import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, type OficioMaestro } from "./guerra-modelos";
 
 /**
@@ -31,7 +33,7 @@ import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, AB
  */
 export const COLOR_PROFESION: Readonly<Record<Profesion, number>> = {
   constructor: 0xf2a33a, agricultor: 0x7fbf4d, cientifico: 0xf4f7fb, ingeniero: 0x8f9bb0, guerrero: 0xc8453b, adepto: 0x4fb7ff,
-  estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0x9a6b3f, piloto: 0x3f7fd0, simbiosis: 0x3fc7d6,
+  estratega: 0x6d4fb3, medico: 0x3fc79a, explorador: 0xc98a4a, piloto: 0xffc83a, simbiosis: 0x3fc7d6,
 };
 /** How much bigger a building is drawn for each step it has grown. */
 const CRECE = 0.08;
@@ -215,6 +217,8 @@ export class GuerraVista {
   private readonly barras: Tanda;
   private readonly bolas: Tanda;
   private readonly ondas: Tanda;
+  /** The mark of each role, over whoever has it. */
+  private readonly marcas = new Map<Rol, Tanda>();
   /** The rings of air a guardian in flight throws behind and under it. */
   private readonly impulsos: Tanda;
   private readonly charcos: Tanda;
@@ -279,6 +283,7 @@ export class GuerraVista {
     this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
+    for (const r of ROLES) this.marcas.set(r, this.nueva(new Tanda(marcaRol(r, Math.atan2(1, CAMARA_FUGA)), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), CAP_GENTE, true)));
     this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
@@ -679,7 +684,7 @@ export class GuerraVista {
     for (const c of this.catastrofes.values()) c.root.visible = false;
     for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
-    for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt);
+    for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
     for (const [id, c] of this.catastrofes) if (!p.blanco(id)) {
       c.dispose();
       this.catastrofes.delete(id);
@@ -713,7 +718,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -799,7 +804,7 @@ export class GuerraVista {
     return a;
   }
 
-  private alguien(u: UnidadGuerra, elegida: boolean, dt: number): void {
+  private alguien(u: UnidadGuerra, elegida: boolean, dt: number, sola: boolean): void {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
     // A final boss: a man or a woman until its passive spell frees it; the change takes a moment.
@@ -867,8 +872,21 @@ export class GuerraVista {
       cara.position.set(u.x, alto + 3.4 + 0.2 * u.nivel, u.z);
     }
     if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
+    this.rol(u, alto, r, elegida && sola);
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno);
+  }
+
+  /** Its role: the mark over its head, which beats while it is at it; how far its help goes, if it alone is chosen; and round whoever is being helped, a ring of that role's colour. */
+  private rol(u: UnidadGuerra, alto: number, r: number, elegida: boolean): void {
+    const ahora = this.p.tiempo;
+    const obra = ahora - (u.trabajo ?? -99) < ROL.sigueS;
+    const k = (1.05 + 0.13 * u.nivel) * (obra ? 1.12 + 0.12 * Math.sin(this.t * 7 + u.id) : 1);
+    this.marcas.get(u.profesion)!.pon(u.x, alto + 1.5 + k * 0.6, u.z, 0, k, k, k, _c.set(0xffffff));
+    const alcance = u.profesion === "medico" || u.profesion === "estratega" || u.profesion === "piloto" ? OFICIOS[u.profesion].radioM : 0;
+    if (alcance && elegida) this.aros.pon(u.x, 0.26, u.z, 0, alcance, 1, alcance, _c.set(COLOR_PROFESION[u.profesion]));
+    for (const [i, q] of (["medico", "estratega", "piloto"] as const).entries())
+      if (ahora - (u.ayudada?.[q] ?? -99) < ROL.sigueS / 3) this.ondas.pon(u.x, 0.34 + i * 0.08, u.z, 0, r * (1.15 + 0.22 * i + 0.08 * Math.sin(this.t * 6 + u.id)), 1, undefined, _c.set(COLOR_PROFESION[q]));
   }
 
   /** In flight: two rings of air going out, behind if it is on its way and under it if it is still, widening and dying away. */

@@ -2,16 +2,18 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { ABOMINACION, haVencido } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
-import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, EVOLUCION, NIVELES, RECURSOS, combateDe, edificio, nivel, type Gastable, type Nivel, type Precio, type Recurso, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
@@ -82,7 +84,7 @@ const precio = (c: Precio, r: BandoGuerra["recursos"]): string =>
 const redondo = (c: Precio): Precio => Object.fromEntries(Object.entries(c).map(([k, v]) => [k, Math.max(1, Math.round(v))]));
 const reloj = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
+export type Hoja = { readonly tipo: "construir" } | { readonly tipo: "edificio"; readonly id: number } | { readonly tipo: "tropa" } | { /** The board of roles (roles-guerra.ts). */ readonly tipo: "roles" } | { readonly tipo: "pausa" } | { readonly tipo: "ayuda" };
 
 export interface MandoGuerra {
   readonly partida: Partida;
@@ -94,7 +96,12 @@ export interface MandoGuerra {
   /** Starts choosing a plot for this building (or stops, with none). */
   construir(tipo: string | undefined): void;
   /** `jefe`: at level 5, which of its sanctuary's final bosses. */
-  reclutar(n: Nivel, p: Profesion, jefe?: number): void;
+  reclutar(n: Nivel, jefe?: number): void;
+  /** Those of one's own (ids) stay in that role, or rotate each working day (or no longer). */
+  ponRol(ids: readonly number[], rol: Rol): void;
+  rotar(ids: readonly number[], si: boolean): void;
+  /** Chooses that one and takes the camera to them. */
+  veA(id: number): void;
   mejorar(): void;
   /** Buys a research of one of its buildings, grows a building a step, or turns one of the tester's tricks. */
   investigar(id: string): void;
@@ -138,7 +145,6 @@ export class GuerraHud {
   private readonly mando: VirtualStick;
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
-  private oficio: Profesion = "guerrero";
   /**
    * Which of a building's lists is in sight (Berón 2026-12-30 14:51: «en los edificios muestra listas separadas para ver
    * formaciones, mejoras y unidades»), and of which building: another one opens on its first list, as does one that
@@ -245,7 +251,7 @@ export class GuerraHud {
     const g = p.gana(b);
     this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join(""));
     const gente = p.gente(b);
-    this.pon("estado", `<span title="Población">👥 ${gente.usado}/${gente.tope}</span><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
+    this.pon("estado", `<button data-a="roles" title="Población y roles">👥 ${gente.usado}/${gente.tope} <b>Roles</b></button><span>Grado ${b.grado}</span><span>⏱ ${reloj(p.tiempo)}</span><button data-a="velocidad" aria-label="Velocidad: por ${this.m.velocidad()}">×${this.m.velocidad()}</button>`);
     const crecen = p.crecientes(b);
     this.pon("heroe", crecen.map((u) => htmlHeroe(quienCrece(this.m.heroe, b, u), u)).join(""));
     for (const u of crecen) {
@@ -261,6 +267,7 @@ export class GuerraHud {
     // Those chosen take one line over the controls: the camera and the field stay at hand to send them.
     const barra = this.hoja?.tipo === "tropa";
     el.classList.toggle("barra", barra);
+    el.classList.toggle("alta", this.hoja?.tipo === "roles");
     this.el.classList.toggle("con-barra", barra);
     this.el.classList.toggle("con-hoja", !!this.hoja && !barra);
     if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
@@ -293,14 +300,16 @@ export class GuerraHud {
     }
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
+    if (h.tipo === "roles") return this.cabeza("Roles", "Todos saben hacer de todo") + htmlTablero(p, b, (u) => quienCrece(this.m.heroe, b, u).nombre);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
-        <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a tu explorador (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
+        <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a quien esté de explorador 🧭 (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
         <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
-        <li><b>Toca un edificio</b> tuyo: de cada uno sale su gente (los guerreros, del Centro de entrenamiento), sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
+        <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> y de otros, los maestros y las insignias; sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
+        <li><b>Roles</b> (arriba, junto a la población 👥): cualquiera puede cubrir cualquier puesto. Tus residentes rotan solos cada jornada; en el tablero (o al elegir a alguien) decides quién se queda fijo, por ejemplo siempre de médico. El nivel de rol va aparte del general: cuanto más trabaja en algo, más ayuda.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
@@ -349,39 +358,38 @@ export class GuerraHud {
         ? `<button class="gu-carta" data-mejora${r.ok ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small><span class="gu-pie">${precio(c, b.recursos)}</span>${no(r)}</button>`
         : `<p class="gu-texto">✓ Grado al máximo</p>`;
     }
-    // Who comes out of here: at level 1, each trade of this building; above, the levels it trains.
+    // Who comes out of here: the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
     // What a master asks for, each with its mark: science, combat and the sanctuary's animals faced.
-    const pide = (n: Nivel, o: Profesion): string => {
+    const pide = (n: Nivel): string => {
       const v = nivel(n);
-      const c = combateDe(n, o);
+      const c = combateDe(n);
       const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
       if (v.vence) return `<small class="gu-pide">${si(haVencido(b.vencidos, v.vence), v.vence === "quimera" ? "Vencer a una quimera del mapa" : "Vencer a una abominación del mapa")}</small>`;
-      if (!c || !v.investigacion || !v.animales) return "";
+      if (!c.length || !v.investigacion || !v.animales) return "";
       const saber = saberNivel(n);
       // What it will be born of: one of the animals beaten on the map, by chance (domain/partida.ts `especieDeMaestro`).
       const animales = b.vencidos.filter(esAnimal).map((e) => nombreEspecie(e).toLowerCase());
       const nace = animales.length ? `<span class="gu-nace">Nace de uno de los animales que has vencido, al azar: ${esc(animales.join(", "))}</span>` : "";
-      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(b.investigadas.includes(c), `Combate: ${investigacion(c)!.nombre}`)}${si(b.vencidos.length >= v.animales, `Animales del mapa: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}${nace}</small>`;
+      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(c.some((x) => b.investigadas.includes(x)), `Combate: ${c.map((x) => investigacion(x)!.nombre).join(" o ")}`)}${si(b.vencidos.length >= v.animales, `Animales del mapa: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}${nace}</small>`;
     };
-    const carta = (n: Nivel, o: Profesion, nombre: string, jefe?: number, nota = "") => {
+    const carta = (n: Nivel, nombre: string, jefe?: number, nota = "") => {
       const v = nivel(n);
-      const r = p.puedeUnirse(b, n, o, jefe);
-      return `<button class="gu-carta" data-recluta="${n}" data-de="${o}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${HEROE.topes[n]}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${n === 1 ? `${esc(PROFESIONES.find((x) => x.id === o)!.hace)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n, o)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n, o) : v.investigacion)}</button>`;
+      const r = p.puedeUnirse(b, n, undefined, jefe);
+      return `<button class="gu-carta" data-recluta="${n}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${HEROE.topes[n]}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small><span class="gu-pie">${precio(coste(p.comoBando(b), n), b.recursos)}</span>${pide(n)}${no(r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n)[0] : v.investigacion)}</button>`;
     };
     const gente = [
-      ...OFICIOS_DE_CAMPO.filter((o) => o.edificio === e.tipo).map((o) => carta(1, o.id, PROFESIONES.find((x) => x.id === o.id)!.nombre)),
       // (a final boss, in the building it is born of: the main one, unless its sanctuary says another)
-      ...NIVELES.filter((v) => v.nivel > 1 && (v.nivel === 5 ? s.jefes?.some((_, i) => p.casa(b, 5, "guerrero", i) === e.tipo) : v.edificio === e.tipo)).map((v) => {
+      ...NIVELES.filter((v) => (v.nivel === 5 ? s.jefes?.some((_, i) => p.casa(b, 5, "guerrero", i) === e.tipo) : v.edificio === e.tipo)).map((v) => {
+        if (v.nivel === 1) return carta(1, "Residente", undefined, "Cubre cualquier puesto: llega al puesto que falte y rota cada jornada, o lo dejas fijo en «Roles»");
         // Its two final bosses, a card each: one chooses whom to call.
-        if (v.nivel === 5) return s.jefes!.map((j, i) => (p.casa(b, 5, "guerrero", i) === e.tipo ? carta(5, "guerrero", j.nombre, i) : "")).join("");
-        if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, "guerrero", g.nombre, i)).join("");
+        if (v.nivel === 5) return s.jefes!.map((j, i) => (p.casa(b, 5, "guerrero", i) === e.tipo ? carta(5, j.nombre, i) : "")).join("");
+        if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, g.nombre, i)).join("");
         if (v.nivel === 3) {
           // Six, in a list (Berón 2026-12-30 14:51: «los insignia deberían aparecer en lista»): a card each, which says what was done to it, and whether it is already this side's (only one of each).
-          return s.insignias.map((q, i) => carta(3, "guerrero", q.nombre, i, `${p.cuantos(b, 3, i) ? "✓ Ya está contigo · " : ""}${q.explotada.replace(/^./, (l) => l.toUpperCase())}`)).join("");
+          return s.insignias.map((q, i) => carta(3, q.nombre, i, `${p.cuantos(b, 3, i) ? "✓ Ya está contigo · " : ""}${q.explotada.replace(/^./, (l) => l.toUpperCase())}`)).join("");
         }
-        const o = OFICIOS_DE_CAMPO.some((x) => x.id === this.oficio) ? this.oficio : "guerrero";
-        return `<div class="gu-oficios" role="group" aria-label="Profesión del maestro">${OFICIOS_DE_CAMPO.map((x) => `<button data-oficio="${x.id}" aria-pressed="${x.id === o}">${esc(PROFESIONES.find((y) => y.id === x.id)!.nombre)}</button>`).join("")}</div>${carta(2, o, nombreMaestro(o))}`;
+        return carta(2, "Maestro", undefined, `Cubre cualquier puesto, y llega con nivel de rol ${ROL.maestro} en todos`);
       }),
     ];
     const unidades = gente.join("");
@@ -450,7 +458,7 @@ export class GuerraHud {
     const por = NIVELES.map((n) => [n, us.filter((u) => claseDe(u) === n.nivel)] as const).filter(([, l]) => l.length);
     const uno = us.length === 1 ? us[0]! : undefined;
     const quien = uno ? `${esc(quienCrece(this.m.heroe, this.m.mio, uno).nombre)}${uno.especie ? ` (${esc(nombreEspecie(uno.especie).toLowerCase())})` : ""}, nivel ${uno.nivel} · <span data-p="energia"></span>` : `${us.length} elegidos`;
-    return `<p><b>${quien}</b> ${uno ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${this.htmlHechizos(uno)}
+    return `<p><b>${quien}</b> ${uno ? `<span data-p="vida-heroe"></span>` : "Toca adónde van, a un rival o a un animal"}</p>${htmlRoles(us)}${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
   }
 
@@ -527,17 +535,23 @@ export class GuerraHud {
     const seguro = this.despide;
     this.despide = "";
     if (d.obra) m.construir(d.obra);
-    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.de as Profesion, d.jefe === undefined ? undefined : Number(d.jefe));
+    else if (d.recluta) m.reclutar(Number(d.recluta) as Nivel, d.jefe === undefined ? undefined : Number(d.jefe));
     else if (d.mejora !== undefined) m.mejorar();
     else if (d.investiga) m.investigar(d.investiga);
     else if (d.amplia) m.ampliar(Number(d.amplia));
     else if (d.trampa) m.trampa(d.trampa as Trampa, b.getAttribute("aria-checked") !== "true");
-    else if (d.oficio) this.oficio = d.oficio as Profesion;
+    else if (d.rol) m.ponRol(d.us!.split(",").map(Number), d.rol as Rol);
+    else if (d.rota) m.rotar(d.us!.split(",").map(Number), d.rota === "si");
+    else if (d.que) this.aviso(cuentaRol(d.que as Rol));
+    else if (d.ve) m.veA(Number(d.ve));
     else if (d.lista && this.hoja?.tipo === "edificio") this.lista = { id: this.hoja.id, cual: d.lista as ListaEdificio };
     else if (d.nivel) m.soloNivel(Number(d.nivel) as Nivel);
     else if (d.a === "construir") {
       m.construir(undefined);
       this.hoja = this.hoja?.tipo === "construir" ? undefined : { tipo: "construir" };
+    } else if (d.a === "roles") {
+      m.construir(undefined);
+      this.hoja = { tipo: "roles" };
     } else if (d.a === "tropa") m.tropa();
     else if (d.a === "heroe") {
       this.alumno = `u${d.u}`;

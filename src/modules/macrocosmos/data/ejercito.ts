@@ -160,15 +160,15 @@ export interface Edificio {
  * mending it is reckoned from (and rebuilding it after a war): in a match nobody builds it (`nucleo`).
  */
 export const EDIFICIOS: readonly Edificio[] = [
-  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen exploradores; su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
+  { id: "principal", nombre: "Edificio maestro", papel: "principal", da: "Grados 1 → 2 → 3; recibe los recursos; de él salen los residentes y aquí se aprende antes el rol de explorador; su población inicial y algo de agua (lluvia y rocío)", coste: { energia: 400, materiaTecnica: 200 }, solidez: 3000, poblacion: 12, agua: 20, sala: "el edificio entero (exterior)", sab: "SAB-003" },
   { id: "residencias", nombre: "Residencias", papel: "tropa", da: "Población: sube el tope del ejército (como las granjas). No da unidades", poblacion: 12, coste: { energia: 80, biomasa: 60 }, solidez: 500, agua: -6, sala: "residencia", sab: "SAB-004" },
   { id: "campos", nombre: "Centro de alimentación", papel: "recurso", da: "Alimentos y biomasa. No da unidades", produce: { alimentos: 40, biomasa: 20 }, coste: { energia: 80, biomasa: 20 }, solidez: 500, agua: -12, sala: "cocinas, conservas y huertos", sab: "SAB-006" },
   { id: "invernadero", nombre: "Huerto solar", papel: "recurso", da: "Energía", produce: { energia: 60 }, coste: { energia: 120, materiaTecnica: 60 }, solidez: 600, agua: -2, sab: "SAB-011" },
-  { id: "taller", nombre: "Taller", papel: "recurso", da: "Materia técnica (metales, cerámicas, componentes); de él salen los pilotos", produce: { materiaTecnica: 30 }, coste: { energia: 100, biomasa: 40 }, solidez: 700, agua: -4, sab: "SAB-009" },
+  { id: "taller", nombre: "Taller", papel: "recurso", da: "Materia técnica (metales, cerámicas, componentes); aquí se aprende antes el rol de piloto", produce: { materiaTecnica: 30 }, coste: { energia: 100, biomasa: 40 }, solidez: 700, agua: -4, sab: "SAB-009" },
   { id: "depuradora", nombre: "Gestión hídrica", papel: "recurso", da: "Agua (sistema secundario): capta lluvia y humedad, depura y recircula", coste: { energia: 120, materiaTecnica: 80 }, solidez: 700, agua: 40, sab: "SAB-012" },
-  { id: "gimnasio", nombre: "Centro de entrenamiento", papel: "tropa", da: "De él salen los guerreros; sus salas (gimnasio, yoga y artes marciales) son mejoras de combate que se compran", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio, yoga y artes marciales", sab: "SAB-001" },
-  { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. De él salen los adeptos (hechiceros a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
-  { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "De él salen médicos y estrategas y, con el refugio de animales, los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
+  { id: "gimnasio", nombre: "Centro de entrenamiento", papel: "tropa", da: "Aquí se aprende antes el rol de guerrero; sus salas (gimnasio, yoga y artes marciales) son mejoras de combate que se compran", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio, yoga y artes marciales", sab: "SAB-001" },
+  { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. Aquí se aprende antes el rol de adepto (hechicero a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
+  { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "Aquí se aprenden antes los roles de médico y estratega y, con el refugio de animales, nacen los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
   { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", nucleo: true, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
   // The other colossal of the underground sanctuary (Berón 2026-12-28: «el santuario tendrá los dos colosales»), which no other has. What it gives is worth the water its brother of Water leaves of BIO-001's (santuarios-guerra.ts `colosal.rinde`; the test looks).
@@ -190,33 +190,28 @@ export const PROFESIONES = [
   { id: "agricultor", nombre: "Agricultor", hace: "Cultiva y cosecha, dentro del centro de alimentación", cuerpo: 0.4 },
   { id: "cientifico", nombre: "Científico", hace: "Investiga, dentro del centro de ciencias", cuerpo: 0.2 },
   { id: "ingeniero", nombre: "Ingeniero", hace: "Fabrica y mantiene máquinas, dentro del taller", cuerpo: 0.3 },
-  { id: "guerrero", nombre: "Guerrero", hace: "Combate en primera línea, cuerpo a cuerpo", cuerpo: 0.8, edificio: "gimnasio" },
+  { id: "guerrero", nombre: "Guerrero", hace: "Combate en primera línea, cuerpo a cuerpo, y aguanta más que nadie", cuerpo: 0.8, edificio: "gimnasio" },
   { id: "adepto", nombre: "Adepto elemental", hace: "Hechicero a distancia: campos y proyectiles", cuerpo: 0.1, edificio: "biblioteca" },
   { id: "estratega", nombre: "Estratega", hace: "Coordina: mejora a las tropas cercanas", cuerpo: 0.4, edificio: "convivencia" },
   { id: "medico", nombre: "Médico", hace: "Cura: devuelve energía a los de alrededor", cuerpo: 0.3, edificio: "convivencia" },
   { id: "explorador", nombre: "Explorador", hace: "Descubre el mapa: anda más rápido y ve más lejos", cuerpo: 0.6, edificio: "principal" },
-  { id: "piloto", nombre: "Piloto", hace: "Lleva vehículos: los de alrededor van más rápido", cuerpo: 0.5, edificio: "taller" },
+  { id: "piloto", nombre: "Piloto", hace: "Guía la marcha: los de alrededor van más rápido", cuerpo: 0.5, edificio: "taller" },
   { id: "simbiosis", nombre: "Especialista en simbiosis", hace: "Coopera con organismos simbióticos y BIO-001, dentro del Comandante del Agua", cuerpo: 0.3 },
 ] as const satisfies readonly { readonly id: string; readonly nombre: string; readonly hace: string; readonly cuerpo: number; readonly edificio?: string }[];
 export type Profesion = (typeof PROFESIONES)[number]["id"];
+/** The trades of the field: the roles anyone on it may take. */
+export type Rol = Extract<(typeof PROFESIONES)[number], { readonly edificio: string }>["id"];
 /**
- * The trades that go out to the field, each from its building (Berón 2026-12-27: «solo producimos unidades de guerra
- * porque los demás se encuentran dentro de los edificios haciendo su trabajo»): the others work inside and are not units.
+ * The trades done on the field (Berón 2026-12-27: «solo producimos unidades de guerra porque los demás se encuentran
+ * dentro de los edificios haciendo su trabajo»): the others are done inside. Since 2026-12-30 they are roles anyone takes
+ * (data/roles.ts), and `edificio` is where each is learnt faster, not where its people come from.
  */
-export const OFICIOS_DE_CAMPO: readonly { readonly id: Profesion; readonly edificio: string }[] = PROFESIONES.flatMap((p) => ("edificio" in p ? [{ id: p.id, edificio: p.edificio }] : []));
-/**
- * What a master of that trade is called (Berón 2026-12-27 10:01: «maestros guerreros y maestros hechiceros, que tenemos
- * documentado como unidad nivel2»): the adept, as a master, is the sorcerer.
- */
-export const nombreMaestro = (o: Profesion): string => (o === "adepto" ? "Maestro hechicero" : `Maestro ${PROFESIONES.find((x) => x.id === o)!.nombre.toLowerCase()}`);
-/** The advance in combat one of that level and trade asks for (a research id), if any. */
-export function combateDe(n: Nivel, profesion: Profesion): string | undefined {
-  const c = nivel(n).combate;
-  return c && (PROFESIONES.find((x) => x.id === profesion)!.cuerpo >= 0.5 ? c.cuerpo : c.invocacion);
-}
-/** The building one of that level and trade comes out of: at level 1, the trade's; above, the level's. */
-export function casaDe(n: Nivel, profesion: Profesion): string | undefined {
-  return n === 1 ? OFICIOS_DE_CAMPO.find((o) => o.id === profesion)?.edificio : nivel(n).edificio;
+export const OFICIOS_DE_CAMPO: readonly { readonly id: Rol; readonly edificio: string }[] = PROFESIONES.flatMap((p) => ("edificio" in p ? [{ id: p.id, edificio: p.edificio }] : []));
+/** The advances in combat one of that level asks for (research ids): any of them will do, since whoever comes may take any role. */
+export const combateDe = (n: Nivel): readonly string[] => Object.values(nivel(n).combate ?? {});
+/** The building one of that level comes out of (none for the trades done inside: they are not units). */
+export function casaDe(n: Nivel, profesion: Profesion = "guerrero"): string | undefined {
+  return OFICIOS_DE_CAMPO.some((o) => o.id === profesion) ? nivel(n).edificio : undefined;
 }
 
 /** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */

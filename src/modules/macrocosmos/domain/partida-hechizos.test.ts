@@ -3,7 +3,7 @@ import { nivel } from "../data/ejercito";
 import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, hechizo } from "../data/hechizos";
 import { PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
-import { hechizosDe, hechizosDeJefe } from "./hechizos";
+import { hechizosDeRol, hechizosDeJefe } from "./hechizos";
 import { Partida, type UnidadGuerra } from "./partida";
 
 const dos = (ia: readonly [boolean, boolean] = [false, false], santuario = "sabana") =>
@@ -28,7 +28,8 @@ function conJefe(p: Partida, jefe: number, b = 0): UnidadGuerra {
 /** One of the other side, awake, there, with that much energy, held and silent until the test lets it go. After placing them, one step of the match (`quieta`) puts everyone where the match looks for them. */
 function rival(p: Partida, i: number, x: number, z: number, energia = 1e4, b = 1): UnidadGuerra {
   const o = suya(p, b)[i]!;
-  return Object.assign(o, { descansa: 0, x, z, energia, calma: 0, frenada: { hasta: 1e9, paso: 0 }, callada: 1e9 });
+  // (a pilot: the warriors feel less of each blow)
+  return Object.assign(o, { profesion: "piloto" as const, descansa: 0, x, z, energia, calma: 0, frenada: { hasta: 1e9, paso: 0 }, callada: 1e9 });
 }
 
 const quieta = (p: Partida) => p.avanza(PARTIDA.pasoS);
@@ -44,9 +45,9 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     }
     for (const s of SANTUARIOS_GUERRA) {
       expect(hechizo(`esfera-${s.esfera}`), s.escenario).toBeDefined();
-      expect(hechizosDe(s.escenario, 2, "adepto")).toEqual([`esfera-${s.esfera}`]);
-      expect(hechizosDe(s.escenario, 2, "guerrero")).toEqual([]);
-      expect(hechizosDe(s.escenario, 1, "adepto")).toEqual([]);
+      expect(hechizosDeRol(s.escenario, "adepto", 2)).toEqual([`esfera-${s.esfera}`]);
+      expect(hechizosDeRol(s.escenario, "guerrero", 2)).toEqual([]);
+      expect(hechizosDeRol(s.escenario, "adepto", 1)).toEqual([]);
       for (const [i, j] of (s.jefes ?? []).entries()) {
         const suyos = hechizosDeJefe(s.escenario, i, 6);
         expect(suyos, j.nombre).toHaveLength(5);

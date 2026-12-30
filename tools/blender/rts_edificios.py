@@ -749,7 +749,7 @@ ELEVA = {
     "sab-004": (3, 10.5, 24, 1.14),
     "sab-005": (2.5, 7.5, 30, 1.14),
     "sab-006": (4, 14, 11, 1.06),
-    "polo-rts-entrenamiento": (0, 1, 0, 1.22),  # the only wide one of the Polo's: only stretched
+    "polo-rts-entrenamiento": (0, 1, 0, 1.3),  # the only wide one of the Polo's: only stretched
 }
 
 EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO, **EDIFICIOS_POLO_SOLAR, **EDIFICIOS_ABISMO, **EDIFICIOS_CIUDAD, **EDIFICIOS_OASIS}

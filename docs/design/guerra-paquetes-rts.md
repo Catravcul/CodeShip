@@ -21,12 +21,12 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `sab-006` | Centro de Alimentación (hoy: campos) | RTS-00 | 14 300 | 165 KB |
 | `bio-001` | Comandante del Agua colosal (150 m) | El modelo del mundo abierto | 29 100 | 437 KB |
 | `bio-001-mini` | Mini Comandante (el de la lámina de SAB-005) | SAB-005 RTS-00 | 2 100 | 21 KB |
-| `polo-rts-maestro` | Edificio maestro del Polo (principal) | Plantilla ortográfica | 34 800 | 522 KB |
-| `polo-rts-residencias` | Residencias del Polo | Plantilla ortográfica | 32 100 | 494 KB |
-| `polo-rts-entrenamiento` | Centro de entrenamiento del Polo (gimnasio) | Plantilla ortográfica 01 | 30 900 | 393 KB |
-| `polo-rts-ciencias` | Centro de ciencias del Polo (biblioteca) | Plantilla ortográfica v01 | 22 400 | 284 KB |
-| `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 25 100 | 345 KB |
-| `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 26 300 | 400 KB |
+| `polo-rts-maestro` | Edificio maestro del Polo (principal) | Plantilla ortográfica | 40 100 | 601 KB |
+| `polo-rts-residencias` | Residencias del Polo | Plantilla ortográfica | 40 400 | 626 KB |
+| `polo-rts-entrenamiento` | Centro de entrenamiento del Polo (gimnasio) | Plantilla ortográfica 01 | 33 500 | 418 KB |
+| `polo-rts-ciencias` | Centro de ciencias del Polo (biblioteca) | Plantilla ortográfica v01 | 25 600 | 317 KB |
+| `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 29 900 | 408 KB |
+| `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 33 000 | 495 KB |
 | `polo-rts-comandante` | Comandante Solar, el colosal del Polo | Estudio ortogonal v02 | 46 500 | 529 KB |
 
 Los del Polo salen de `tools/blender/rts_polo.py` (el colosal, de `rts_polo_solar.py`); su cristal y la tela de sus estandartes son mallas

@@ -334,10 +334,13 @@ crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura 
 |---|---|---|---|
 | Todos | 20 m | 19 m | 9,5 m |
 | Edificio maestro y comandante colosal | 26 m | 28 m | 14 m |
+| Del Polo: entrenamiento y residencias (`anchosM`) | 20 m | 20,6 m y 20 m | 9,5 m |
 | Comandante de un punto clave (`COMANDANTE`) | 40 m | 30 m | 15 m |
 
 - `MEDIDAS` y `RADIO` en `data/partida.ts`; `tallaEdificio` en `guerra-modelos.ts`. Cada modelo se escala **sin
   deformarlo** hasta el alto o el ancho, lo que llegue antes. Los que flotan cuentan el alto desde el suelo.
+- Los del Polo crecieron a lo ancho con su tronco de 34 m (Berón, 2026-12-30). Los dos que quedarían bajos se dibujan algo más
+  anchos; el suelo que ocupan y desde dónde se les ataca son los de todos, sin ventaja para nadie.
 - Un modelo bajo para su ancho se **eleva**: los seis de la Sabana, sobre troncos más largos que en su lámina (`ELEVA` en
   `tools/blender/rts_edificios.py`; lo colgado conserva su largo). Los hechos por código se suben solos a un gran tronco
   (`alzado`).

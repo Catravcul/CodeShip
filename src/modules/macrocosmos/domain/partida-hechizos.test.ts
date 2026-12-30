@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { nivel } from "../data/ejercito";
+import { COMBATE, nivel } from "../data/ejercito";
 import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, hechizo } from "../data/hechizos";
-import { PARTIDA } from "../data/partida";
+import { CANSA, PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { anima, especialesDe, furiaDe, hechizosDeRol, pasoDe, sienteDe, type Hechizado } from "./hechizos";
 import { Partida, type UnidadGuerra } from "./partida";
@@ -124,8 +124,8 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     expect(p.lanzar(b, w.id, h.id)).toEqual({ ok: false, motivo: "lejos" });
     p.sucesos = [];
     expect(p.lanzar(b, w.id, h.id, { x: 20, z: 32 })).toEqual({ ok: true });
-    // A Wendigo's strongest blow is a tenth of its energy by its share of the body; the rock spends that many times it.
-    const golpe = (nivel(5).energia / 10) * 0.8 * h.efecto.fuerza!;
+    // A Wendigo's strongest blow is a twentieth of its energy by its share of the body; the rock spends that many times it.
+    const golpe = nivel(5).energia * COMBATE.golpe * 0.8 * h.efecto.fuerza!;
     expect(1e4 - dentro.energia).toBeCloseTo(golpe);
     expect(1e4 - borde.energia).toBeCloseTo(golpe);
     expect(fuera.energia).toBe(1e4);
@@ -171,7 +171,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     p.avanza(cadenas.duraS! - 0.5);
     expect(Math.hypot(o.x - 12, o.z - 32)).toBeLessThan(1);
     // Felt once a second while it stays.
-    expect(1e6 - o.energia).toBeGreaterThan((nivel(5).energia / 10) * 0.8 * cadenas.efecto.fuerza! * (cadenas.duraS! - 1.5));
+    expect(1e6 - o.energia).toBeGreaterThan(nivel(5).energia * COMBATE.golpe * 0.8 * cadenas.efecto.fuerza! * (cadenas.duraS! - 1.5));
     p.avanza(4);
     expect(p.zonas).toHaveLength(0);
     // One turn a second while it stays, the one of its cast among them: none as it ends.
@@ -189,10 +189,10 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     quieta(p);
     w.energia = lleno * 0.2;
     expect(p.lanzar(b, w.id, "hambre")).toEqual({ ok: true });
-    expect(w.energia).toBeCloseTo(lleno * (0.2 + hechizo("hambre")!.efecto.recobra!));
+    expect(w.energia).toBeCloseTo(lleno * (0.2 - CANSA.hechizo + hechizo("hambre")!.efecto.recobra!));
     p.avanza(1.1);
     expect(p.lanzar(b, w.id, "esfera-agua", { x: 20, z: 32 })).toEqual({ ok: true });
-    expect(1e4 - o.energia).toBeCloseTo((nivel(5).energia / 10) * 0.8 * hechizo("esfera-agua")!.efecto.fuerza! * hechizo("hambre")!.efecto.furia!.fuerza);
+    expect(1e4 - o.energia).toBeCloseTo(nivel(5).energia * COMBATE.golpe * 0.8 * hechizo("esfera-agua")!.efecto.fuerza! * hechizo("hambre")!.efecto.furia!.fuerza);
 
     // The savanna's: his bark makes him feel less; her sap gives energy back to her own round her, not to the rival.
     const q = dos();
@@ -203,7 +203,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     el.proximo = 1e9;
     const antes = el.energia;
     q.avanza(1.3);
-    const golpe = nivel(1).energia / 10;
+    const golpe = nivel(1).energia * COMBATE.golpe;
     expect(antes - el.energia).toBeGreaterThan(0);
     expect(antes - el.energia).toBeLessThan(golpe * 0.8 * 0.5);
     expect(pega.descansa).toBe(0);
@@ -242,9 +242,9 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     p.avanza(1.5);
     const esfera = p.sucesos.find((s) => s.tipo === "conjuro");
     expect(esfera).toMatchObject({ bando: 0, hechizo: "esfera-tierra" });
-    // A master sorcerer's strongest blow: a tenth of its level's energy by its share of invocation.
-    const deMaestro = (nivel(2).energia / 10) * 0.9 * hechizo("esfera-tierra")!.efecto.fuerza!;
-    const deWendigo = (nivel(5).energia / 10) * 0.8 * hechizo("esfera-tierra")!.efecto.fuerza!;
+    // A master sorcerer's strongest blow: a twentieth of its level's energy by its share of invocation.
+    const deMaestro = nivel(2).energia * COMBATE.golpe * 0.9 * hechizo("esfera-tierra")!.efecto.fuerza!;
+    const deWendigo = nivel(5).energia * COMBATE.golpe * 0.8 * hechizo("esfera-tierra")!.efecto.fuerza!;
     expect(1e4 - o.energia).toBeGreaterThanOrEqual(deMaestro - 1e-6);
     expect(deMaestro * 5).toBeLessThan(deWendigo);
   });
@@ -286,7 +286,13 @@ describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 1
     p.avanza(1);
     expect(w.liberado).toBeFalsy();
     p.sucesos = [];
+    // Tired of its own doings, in peace, neither: only a fight frees it.
     w.energia = lleno * (FORMA_LIBERADA.limite - 0.05);
+    w.calma = 99;
+    p.avanza(0.2);
+    expect(w.liberado).toBeFalsy();
+    w.energia = lleno * (FORMA_LIBERADA.limite - 0.05);
+    w.calma = 0;
     p.avanza(0.2);
     expect(w.liberado).toBe(true);
     expect(w.energia).toBe(lleno);
@@ -325,7 +331,7 @@ describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 1
     const w = conJefe(p, 0);
     const lleno = p.lleno(w);
     quieta(p);
-    w.energia = lleno * 0.3;
+    Object.assign(w, { energia: lleno * 0.3, calma: 0 });
     p.avanza(0.2);
     expect(w.liberado).toBe(true);
     // The fight spent it: the calm of the freed form passes and it is freed still, getting its energy back.
@@ -338,7 +344,7 @@ describe("la forma liberada de los Wendigos, hechizo pasivo (Berón 2026-12-27 1
     p.avanza(0.8 / PARTIDA.recuperaS + 1);
     expect(w.energia).toBe(lleno);
     expect(w.liberado).toBe(false);
-    w.energia = lleno * 0.3;
+    Object.assign(w, { energia: lleno * 0.3, calma: 0 });
     p.avanza(0.2);
     expect(w.liberado).toBe(true);
     const h = suya(p).find((u) => u.heroe);

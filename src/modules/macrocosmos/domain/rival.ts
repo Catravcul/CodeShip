@@ -55,6 +55,7 @@ export class Rival {
     this.proximo = p.tiempo + RIVAL.piensaS;
     const punto = this.asienta();
     this.casa(punto);
+    this.obras();
     this.explora();
     this.caza();
     for (const u of p.crecientes(b)) this.crece(u, vivencia(u)!);
@@ -200,6 +201,19 @@ export class Rival {
     if (presa) p.mandar(b, [u.id], p.niebla.ve(b.id, presa.x, presa.z) ? { id: presa.id } : presa);
   }
 
+  /** Nothing goes up or is mended by itself: a few of those with nothing better to do go to each work near home, the nearest ones. */
+  private obras(): void {
+    const { p, b } = this;
+    if (this.marcha) return;
+    const cerca = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z) < PARTIDA.casaM * 1.5;
+    const libres = p.unidades.filter((u) => u.bando === b.id && enCampo(u) && !u.forma && !u.cansada && !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && cerca(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
+    for (const e of p.edificios.filter((x) => x.bando === b.id && cerca(x) && p.adelanta(x)).sort((x, y) => Number(x.obra >= 1) - Number(y.obra >= 1))) {
+      const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
+      const van = libres.sort((x, y) => lejos(x) - lejos(y)).splice(0, Math.max(0, RIVAL.obreros - p.obreros(e).length));
+      if (van.length) p.mandar(b, van.map((u) => u.id), { id: e.id });
+    }
+  }
+
   /** Of the rest of its people, a few at a time go in to train while nobody needs them, those who know the least first. */
   private forma(): void {
     const { p, b } = this;
@@ -277,7 +291,11 @@ export class Rival {
           continue;
         }
         r = p.puedeConstruir(b, t);
-        if (r.ok) p.construir(b, t, REPETIBLES.has(t) ? this.solarEn(punto) : undefined);
+        if (r.ok) {
+          // At a key place, those who hold it; at home, `obras` sends more.
+          const solar = REPETIBLES.has(t) ? this.solarEn(punto) : undefined;
+          p.construir(b, t, solar, solar === undefined ? [] : this.guardia);
+        }
       }
       // Done, or under way, or not its turn yet: on to the next. A tier or a price it lacks: it waits for it.
       if (r.ok && !t.includes(":")) break;

@@ -18,18 +18,18 @@ export const PARTIDA = {
     gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Rol[],
   },
   /**
-   * A building goes up by itself, at this much strength per second (Berón 2026-12-27 12:11: «los edificios se
-   * construían solos y eso es correcto… se debe retirar al constructor como unidad»). Each hand beside it adds half
-   * again, up to `manos`: the hands are the hero's and, at a share (data/heroes.ts `HEROE.secundario`), the Wendigos'.
+   * A building goes up only by the hands of those sent to it (Berón 2026-12-30 17:05: «todos pueden construir y reparar, ya
+   * no se harán automáticamente»): the first hand gives this much strength per second, and each of the others half as much
+   * again, up to `manos` hands.
    */
   obraSolidezS: 100,
-  manos: 6,
-  /** The hero, more with each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
+  manos: 12,
+  /** The hands anyone is worth at each level (Berón: «mientras mayor nivel más rápido puede reparar o construir»), from the first. */
   ayuda: [1, 1.5, 2, 2.5, 3, 4, 5, 6],
   /** How near a building's edge its helpers must stand (m). */
   ayudaM: 8,
-  /** What a worn building gives itself back per second once left in peace, paying its share of what it cost; the hands hurry it too. */
-  reparaS: 9,
+  /** What the first hand gives back per second to a worn building left in peace, its side paying its share of what it cost; the others hurry it as they do a work. */
+  reparaS: 20,
   /** Recruits waiting in one building's queue at most. */
   cola: 5,
   /** Time each level takes to join (s). */
@@ -47,8 +47,8 @@ export const PARTIDA = {
   recuperaS: 0.03,
   /** One tires of a long war: every so many minutes the rests last as long again (or two full sides would never end). */
   cansancioMin: 7,
-  /** What defends itself: its spell (energy per blow) and its reach from its edge (m). */
-  defensas: { principal: { fuerza: 34, alcanceM: 28.5 }, comandante: { fuerza: 70, alcanceM: 31 }, "comandante-fuego": { fuerza: 70, alcanceM: 31 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
+  /** What defends itself: its spell (energy per blow) and its reach from its edge (m). Twice as hard since everyone has twice the energy, or the first visit would end the match. */
+  defensas: { principal: { fuerza: 68, alcanceM: 28.5 }, comandante: { fuerza: 140, alcanceM: 31 }, "comandante-fuego": { fuerza: 140, alcanceM: 31 } } as Readonly<Record<string, { readonly fuerza: number; readonly alcanceM: number }>>,
   /** Within this of its main building one is at home. */
   casaM: 68,
   /**
@@ -56,6 +56,24 @@ export const PARTIDA = {
    * resources» keeps of each spendable one, and how many times faster works, researches, tiers and recruits go.
    */
   trampas: { recursos: 9999, prisa: 40 },
+} as const;
+
+/**
+ * WHAT ONE'S OWN DOINGS SPEND (Berón 2026-12-30 17:05: «todas las acciones restan energía a las unidades, de modo que lanzar
+ * un ataque les resta energía pero también al rival»): shares of one's whole energy. Walking, resting and training spend
+ * nothing. Nobody gives up of tiredness: down to `suelo` one is worn out (`UnidadGuerra.cansada`), and neither strikes,
+ * casts, heals nor builds until back to `vuelve`. Our numbers, looked at machine against machine.
+ */
+export const CANSA = {
+  /** Each blow, each spell. */
+  golpe: 0.01,
+  hechizo: 0.04,
+  /** Each second at work on a building going up, on one being mended, and healing others. */
+  obraS: 0.02,
+  reparaS: 0.012,
+  curaS: 0.005,
+  suelo: 0.05,
+  vuelve: 0.3,
 } as const;
 
 /**
@@ -141,14 +159,16 @@ export const RIVAL = {
   cadaS: 80,
   /** A wave waits this long at most for the last ones to gather (s). */
   reuneS: 45,
-  tropa: 700,
+  tropa: 1400,
   crece: 1.3,
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
   /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for (with a chimera or an abomination, so many times its energy between them, of those within `cercaM` of home; with `casi` of that gathered, its waves wait for the rest at most so many of their turns), once they are all this near it (m), until it has beaten so many species. */
-  caza: { desdeS: 60, van: 3, porCada: 90, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
+  caza: { desdeS: 60, van: 3, porCada: 180, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
+  /** How many of its people with nothing better to do it wants at each building going up or worn. */
+  obreros: 2,
   /** How many of its other people train at a time, those with nothing better to do. */
   forman: 4,
   /** Trades it takes on at level 1, in turn (more warriors than anything). */

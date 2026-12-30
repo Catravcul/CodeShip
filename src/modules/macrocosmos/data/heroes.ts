@@ -34,18 +34,16 @@ export const HEROE = {
   /** The experience each level asks for, from 1 to 8, the last of everyone (Berón 2026-12-30 15:34: «mejor permite que todas las unidades puedan llegar a nivel 8, lo que diferenciaría a un héroe o guardián o insignia o residente es las habilidades que tiene»). All the training there is falls short of the last ones: the animals are needed too. */
   niveles: [0, 90, 220, 400, 630, 900, 1250, 1700],
   /** What beating an animal gives: this and a share of its energy; a species already beaten, this part of it. */
-  duelo: { base: 8, porEnergia: 0.25, repetido: 1 / 3 },
-  /** What building and mending teach it, for each point of a building's strength that is its own doing (a Workshop, alone at level 1: about 5). */
-  obra: 0.02,
-  /** Done with one, it goes on by itself to another building in need this near (m). */
+  duelo: { base: 8, porEnergia: 0.125, repetido: 1 / 3 },
+  /** Done with a building, whoever was at it goes on by itself to another one going up this near (m). */
   obraSigueM: 60,
   /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out). */
   ritmo: 0.5,
   /**
    * The Wendigos, secondary heroes. Ours: the level their freed form comes with, the first at which nobody of the army
-   * used to be a person (the insignias'); and how much of a hero's hand theirs is worth in a building.
+   * used to be a person (the insignias').
    */
-  secundario: { libera: 3, manos: 0.5 },
+  secundario: { libera: 3 },
 } as const;
 
 /** What a hero does inside a building to train: once each. */

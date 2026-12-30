@@ -151,7 +151,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
       const p = dos();
       const [a, c] = suya(p) as [UnidadGuerra, UnidadGuerra];
       solos(p, [[a, rol], [c, "guerrero"]]);
-      c.energia = herido ? 1 : 100;
+      c.energia = herido ? 1 : p.lleno(c);
       p.avanza(2);
       return a.roles[rol]!;
     };

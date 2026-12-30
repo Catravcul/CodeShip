@@ -7,7 +7,7 @@ import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, manosDe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { especialesDe } from "@modules/macrocosmos/domain/hechizos";
 import { Rival } from "@modules/macrocosmos/domain/rival";
 import { abominacion } from "@modules/macrocosmos/data/abominaciones";
@@ -89,6 +89,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
 
   const elegidas = new Set<number>();
   let obra: string | undefined;
+  /** Whom the building chosen is for: those who were chosen (none: the nearest one goes). */
+  const obreros = (): readonly number[] => suyas().filter((u) => elegidas.has(u.id)).map((u) => u.id);
   /** The spell waiting for a tap on the field to say where it goes, and who casts it. */
   let apunta: { readonly u: number; readonly id: string } | undefined;
   let velocidad = 1;
@@ -123,11 +125,11 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       vista.apunta(undefined);
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
-      elegidas.clear();
       // By a key place already in view, the camera stays there.
       const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
-      hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo`, true);
+      const n = obreros().length;
+      hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo. ${n ? (n === 1 ? "Lo levanta quien has elegido" : `Lo levantan tus ${n} elegidos`) : "Lo empieza el más cercano"}`, true);
     },
     reclutar(n: Nivel, jefe?: number) {
       const r = partida.reclutar(mio, n, undefined, jefe);
@@ -192,11 +194,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       for (const u of a.us) if (vivencia(u)!.dentro || vivencia(u)!.cola.length || u.orden.tipo === "formarse") partida.dejaFormarse(mio, u);
       if (a.us.length === 1 && esHeroe(a.us[0]!)) mando.alHeroe(a.us[0]!.id);
     },
-    ayudar(id, quien) {
-      const u = crece(quien);
-      if (!u) return;
-      partida.mandar(mio, [u.id], { id });
-      hud.aviso(`${nombreDe(u)} va a echar una mano`);
+    llamar(id) {
+      const u = partida.llama(mio, id);
+      hud.aviso(u ? `Va ${nombreDe(u)}` : "Ahora no hay nadie libre: elige tú a quién mandar", u ? "" : "mal");
     },
     soltar: () => elegidas.clear(),
     soloNivel: (n) => elige(mando.elegidas().filter((u) => claseDe(u) === n)),
@@ -255,12 +255,15 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (obra) {
       const solar = vista.solares.map((i) => [i, partida.solar(mio, i)] as const).find(([, s]) => Math.hypot(s.x - q.x, s.z - q.z) < 10)?.[0];
       if (solar === undefined) return hud.pista("Toca uno de los solares amarillos", true);
-      const r = partida.construir(mio, obra, solar);
+      const r = partida.construir(mio, obra, solar, obreros());
       const burbuja = partida.burbuja({ bando: mio.id, ...partida.solar(mio, solar) });
       if (!r.ok) hud.aviso(porque(r.motivo, partida, mio), "mal");
       else if (burbuja) hud.aviso(burbuja === "aire" ? "Bajo el agua, tu edificio va dentro de una burbuja de aire" : "En la superficie, tu edificio flota dentro de su burbuja de agua", "bien");
       else if (santuarioGuerra(mio.santuario)?.flotaFueraM && !partida.agarra({ bando: mio.id, ...partida.solar(mio, solar) })) hud.aviso("Aquí no hay paredes ni techos a los que agarrarse: tu edificio flota", "bien");
-      return mando.construir(undefined);
+      if (r.ok && partida.edificios.some((e) => e.bando === mio.id && e.solar === solar && e.espera)) hud.aviso("Nadie está libre: empezará el primero que pueda");
+      mando.construir(undefined);
+      if (obreros().length) hud.abre({ tipo: "tropa" });
+      return;
     }
     if (apunta) {
       const { u: de, id } = apunta;
@@ -282,11 +285,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       return vista.senala(t.x, t.z, true);
     }
     if (t && "nivel" in t && t.bando === mio.id) return elige([t]);
-    // One of its own with work to do, and who lends a hand chosen (a final boss, the hero): they go and help.
+    // One of its own with work to do, and people chosen: they go to build it or to mend it.
     const suyo = t && "tipo" in t && t.bando === mio.id ? partida.blanco(t.id)?.e : undefined;
-    if (t && suyo && partida.pideManos(suyo) && mias.some((u) => manosDe(u) > 0)) {
+    if (t && suyo && partida.pideManos(suyo) && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
-      hud.aviso(suyo.obra < 1 ? "Va a echar una mano en la obra: sube más rápido" : "Va a echar una mano: se repara más rápido");
+      const van = partida.obreros(suyo).length;
+      hud.aviso(van ? `${van === 1 ? "Va 1" : `Van ${van}`} a ${suyo.obra < 1 ? "construir" : "reparar"}` : "No pueden trabajar ahí", van ? "" : "mal");
       return vista.senala(t.x, t.z, false);
     }
     if (t && "tipo" in t && !(mias.length && t.bando === mio.id && t.obra < 1)) {

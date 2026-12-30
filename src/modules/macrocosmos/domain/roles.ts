@@ -1,4 +1,4 @@
-import type { Rol } from "../data/ejercito";
+import { nivel, type Rol } from "../data/ejercito";
 import { OFICIOS } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
 
@@ -63,7 +63,7 @@ export function queDa(rol: Rol, n: number): string {
   switch (rol) {
     case "guerrero": return `Siente un ${Math.round((1 - aguantePropio(u)) * 100)} % menos cada golpe${pega}. Pelea de cerca`;
     case "adepto": return `Golpea de lejos${n > 1 ? `, un ${mas(golpePropio(u))} más fuerte` : ""}${n >= OFICIOS.adepto.esfera ? ", y lanza la esfera de tu santuario" : `. En el nivel de rol ${OFICIOS.adepto.esfera} aprende la esfera de tu santuario`}`;
-    case "medico": return `Da ${coma(curaCon(s, 100))} de energía por segundo a cada uno de los cercanos (más a los grandes), y los rendidos a su lado descansan un ${Math.round((1 - reposoCon(s)) * 100)} % menos`;
+    case "medico": return `Da ${coma(curaCon(s, nivel(1).energia))} de energía por segundo a cada uno de los cercanos (más a los grandes), y los rendidos a su lado descansan un ${Math.round((1 - reposoCon(s)) * 100)} % menos`;
     case "estratega": return `Los cercanos golpean un ${mas(fuerzaCon(s))} más fuerte`;
     case "explorador": return `Anda un ${mas(pasoPropio(u))} más rápido y ve un ${mas(vistaPropia(u))} más lejos`;
     case "piloto": return `Él y los cercanos van un ${mas(pasoCon(s))} más rápido`;

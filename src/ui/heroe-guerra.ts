@@ -2,7 +2,7 @@ import { FORMACION, HEROE, formacionDe, humanoHeroe } from "@modules/macrocosmos
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TOPE, siguienteNivel } from "@modules/macrocosmos/domain/heroe";
-import { claseDe, manosDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { claseDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
 /**
  * THE HERO ON THE WAR'S SCREENS (docs/design/macrocosmos.md §7.3): whom one may choose (guerras.ts), and in the match their
@@ -107,16 +107,6 @@ function htmlCola(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[]): stri
   const dentro = hs.filter((h) => h.dentro || h.cola.length).length;
   const juntos = us.length > 1 && dentro ? `<p class="gu-texto gu-cola">${dentro} de ${us.length} ${dentro > 1 ? "se están formando" : "se está formando"}</p>` : "";
   return `${cola.length ? `<p class="gu-texto gu-cola">En cola: ${cola.join(" · ")}</p>` : juntos}${dentro ? `<div class="gu-fila"><button data-a="sacar">${us.length > 1 ? "Que dejen" : "Dejar"} de formarse</button></div>` : ""}`;
-}
-
-/** To send them to lend a hand here, where there is something to put up or mend. */
-export function htmlAyuda(p: Partida, u: UnidadGuerra, o: OpcionHeroe, id: number): string {
-  const e = p.blanco(id)?.e;
-  const h = vivencia(u);
-  if (!e || !h || !p.pideManos(e)) return "";
-  if (u.orden.tipo === "obrar" && u.orden.edificio === id) return `<p class="gu-texto">✓ ${esc(o.nombre)} está echando una mano aquí</p>`;
-  const deja = h.dentro || h.cola.length || u.orden.tipo === "formarse";
-  return `<button class="gu-carta" data-a="ayudar" data-u="${u.id}"${u.descansa > 0 ? " disabled" : ""}><b>Que ayude ${esc(enFrase(o.nombre))} <em>×${String(1 + manosDe(u) / 2).replace(".", ",")} de velocidad</em></b><small>Gana experiencia trabajando${deja ? " · deja su formación" : ""}</small>${u.descansa > 0 ? "<i>⊘ Descansa en casa</i>" : ""}</button>`;
 }
 
 /** Whose training a building's sheet shows, to choose: one alone, with their level; those of a trade, with how many they are. */

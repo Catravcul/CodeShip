@@ -1,4 +1,4 @@
-import { type Grande, AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { type Grande, AGUA, COMBATE, EDIFICIOS, DUREZA, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 import { investigacion, type Efecto } from "../data/investigaciones";
 
 /**
@@ -258,6 +258,14 @@ export function ampliacion(tipo: string, paso: number): { readonly paso: number;
   const n = EVOLUCION.niveles.find((x) => x.nivel === paso + 1);
   if (!e || !n || e.papel === "principal") return undefined;
   return { paso: n.nivel, nombre: n.nombre, grado: n.grado, coste: Object.fromEntries(GASTABLES.flatMap((k) => (e.coste[k] ? [[k, Math.round(e.coste[k]! * n.coste)]] : []))), s: n.s };
+}
+
+/** What hardening a building to its next level costs (a share of its price), and what it asks for; none at the top (data `DUREZA`). */
+export function endurecimiento(tipo: string, dureza: number): { readonly nivel: number; readonly grado: Grado; readonly coste: Precio; readonly s: number } | undefined {
+  const e = edificio(tipo);
+  const n = DUREZA.niveles.find((x) => x.nivel === dureza + 1);
+  if (!e || !n) return undefined;
+  return { nivel: n.nivel, grado: n.grado, coste: Object.fromEntries(GASTABLES.flatMap((k) => (e.coste[k] ? [[k, Math.round(e.coste[k]! * n.coste)]] : []))), s: n.s };
 }
 
 /** Moving a unit towards one side with experience (heroes and masters): its body share shifts by d, within 0–1. */

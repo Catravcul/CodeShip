@@ -354,6 +354,40 @@ edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mi
 puestos tomados, §5.2c), de población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
 crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
 
+### 5.2d La dureza, aparte de ampliar (Berón 2026-12-30 17:41)
+
+La gente llega al nivel 8 y cada nivel pega mucho más (§4.1); un edificio solo ampliado se quedaba en 2,25 veces su
+solidez. Por eso hay dos mejoras distintas: **ampliar** (§5.2: producir, alojar y puestos) y **endurecer**, que solo
+sube lo que aguanta y llega a la **dureza 6**.
+
+| Dureza | Aguanta | Grado | Cuesta (del precio del edificio) | Tarda |
+| --- | --- | --- | --- | --- |
+| 1 | × 1 (de salida) | | | |
+| 2 | × 2,6 | 1 | 0,6 | 15 s |
+| 3 | × 6 | 2 | 1 | 20 s |
+| 4 | × 15 | 2 | 1,6 | 30 s |
+| 5 | × 30 | 3 | 2,5 | 40 s |
+| 6 | × 90 | 3 | 4 | 50 s |
+
+- **Parejo con las unidades**: el factor de cada dureza es la energía de la gente de ese nivel entre la del nivel 1
+  (`aguanta` en `data/ejercito.ts`, sobre `NIVELES`). Como el golpe es una parte fija de la energía de quien pega
+  (`COMBATE.golpe`), un edificio de dureza N aguanta de la gente de nivel N los mismos golpes que aguantaba de salida de la
+  de nivel 1. Si cambia la tabla de niveles, la dureza cambia con ella. La base es la solidez de hoy (ya doblada con la
+  energía de las unidades, §5.3): no se suma dos veces.
+- **Aparte de ampliar**: se multiplican (`solidezDe` = solidez × `rinde(paso)` × `aguanta(dureza)`), no se piden una a
+  otra, cada una tiene su carta y pueden ir a la vez en el mismo edificio (sus cargas, una junto a otra en la franja).
+- **Todos los edificios**, también los núcleos (el maestro y el comandante colosal, que no se amplían). Al acabar, sube
+  lo que aguanta y conserva el daño que tenía (lo que le faltaba sigue faltando).
+- **Reparar** va con la dureza: se repara la misma parte por segundo, así un edificio duro no tarda 90 veces más.
+- **El rival** endurece con lo que le sobra (`Rival.endurece`): el menos duro primero y, a igual dureza, sus núcleos; solo
+  con `RIVAL.duroCon` (3) veces el precio a mano, para no frenar su plan ni sus insignias.
+- **Se ve**: en «Mejoras», el bloque «Dureza del edificio n de 6» con la carta de la siguiente («Aguanta X en vez de Y: a
+  la altura de la gente de nivel N»), su carga «Endureciendo» en la franja fija y, hecha, «· dureza N» junto a la solidez;
+  al tope la carta se queda, apagada (§7.13).
+
+Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejercito.ts`), la orden en
+`Partida.endurecer`; prueba, `domain/dureza.test.ts`.
+
 ### 5.2c Trabajar dentro: nada se produce solo (Berón 2026-12-30 17:05)
 
 > «los edificios ya no producirán recursos de forma pasiva, como base los edificios necesitarán al menos una persona allí

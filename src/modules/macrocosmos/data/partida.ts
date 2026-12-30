@@ -149,6 +149,8 @@ export const RIVAL = {
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
   ],
+  /** It hardens a building (domain/rival.ts `endurece`) only with this many times its price at hand: never instead of what its plan is saving for. */
+  duroCon: 3,
   /** Level 1 people it takes on at most: the rest of its population is for the higher levels. */
   iniciados: 20,
   /** While it saves it still keeps this many fighters, one more every so many seconds, up to so many (past them it saves, or it would spend everything on people and never grow). */

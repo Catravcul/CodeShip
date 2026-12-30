@@ -259,5 +259,25 @@ export const EVOLUCION = {
   /** What each step adds to what the building gives. */
   mas: 0.5,
 } as const;
+/**
+ * HARDNESS (Berón 2026-12-30 17:41: «se tenga las mejoras generales y las mejoras de dureza que podrían subir a 6 y así
+ * quedar más parejos con las subidas de poder de las unidades»): apart from its steps, a building is hardened level by
+ * level up to the sixth, and at each it withstands what the people of that level do (`aguanta`): as many of their blows
+ * as it took of the first level's at the first. Each level costs a share of the building's price, takes its time and asks
+ * for a tier of the main building. Our numbers.
+ */
+export const DUREZA = {
+  tope: 6,
+  niveles: [
+    { nivel: 2, grado: 1 as Grado, coste: 0.6, s: 15 },
+    { nivel: 3, grado: 2 as Grado, coste: 1, s: 20 },
+    { nivel: 4, grado: 2 as Grado, coste: 1.6, s: 30 },
+    { nivel: 5, grado: 3 as Grado, coste: 2.5, s: 40 },
+    { nivel: 6, grado: 3 as Grado, coste: 4, s: 50 },
+  ],
+} as const;
+/** How much a building of that hardness withstands, in times the first: what the energy of that level is of the first's. */
+export const aguanta = (dureza = 1): number => nivel(Math.min(DUREZA.tope, Math.max(1, dureza)) as Nivel).energia / nivel(1).energia;
+
 /** How much a building at that step gives, in times its first one. */
 export const rinde = (n = 1): number => 1 + EVOLUCION.mas * (n - 1);

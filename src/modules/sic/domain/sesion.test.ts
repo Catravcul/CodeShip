@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { SIC_CANALES, SIC_CONTRATO, SIC_FUENTE, SIC_PAGINAS, SIC_TADASANA } from "../data/sic-datos";
-import { CICLO, alGirar, avanzarFase, cambiarPlano, conEvento, gradosDe, interpretar, irAPagina, mover, nombreCanal, nuevaSesion, paginaDeCanal, paginasDe, pasarPagina, planosDe, respiracion, restablecer, senal, soltar, type SesionSic } from "./sesion";
+import { SIC_CANALES, SIC_CONTRATO, SIC_EJERCICIOS, SIC_FUENTE, SIC_NULO, SIC_PAGINAS } from "../data/sic-datos";
+import { CICLO, alGirar, avanzarFase, cambiarPlano, conEvento, ejercicioDe, elegirEjercicio, faseDe, gradosDe, interpretar, irAPagina, mover, nombreCanal, nuevaSesion, paginaDeCanal, paginasDe, pasarPagina, planosDe, respiracion, restablecer, senal, soltar, type SesionSic } from "./sesion";
 
+const SIC_TADASANA = SIC_EJERCICIOS[0]!;
 const distintos = (a: SesionSic, b: SesionSic): string[] => SIC_CANALES.map((c) => c.id).filter((id) => JSON.stringify(a.objetivos[id] ?? []) !== JSON.stringify(b.objetivos[id] ?? []));
 
 describe("al girar la pantalla", () => {
@@ -112,6 +113,8 @@ describe("los mandos corporales SIC (cast-love/earth/ice, yoga-SIC: propuesta)",
   });
 
   it("el ejercicio de ejemplo (Tadasana) tiene sus nueve fases con sus canales, y nada se da por encajado: sin objetivos de instructor no se evalúa", () => {
+    expect(SIC_TADASANA.id).toBe("YOG-TAD-EXAMPLE-01");
+    expect(SIC_NULO).toContain("no equivale a encajado");
     expect(SIC_TADASANA.fases.map((f) => f.id).join("")).toBe("ABCDEFGHI");
     const ids = new Set(SIC_CANALES.map((c) => c.id));
     for (const f of SIC_TADASANA.fases) {
@@ -142,6 +145,50 @@ describe("los mandos corporales SIC (cast-love/earth/ice, yoga-SIC: propuesta)",
     expect(avanzarFase(s, 1)).toBe(s);
     const primera = mover(nuevaSesion(), "ankle.L", 0, 1, 0.2);
     expect(avanzarFase(primera, -1)).toBe(primera);
+  });
+
+  it("los ejercicios de pie de Mysore de la carpeta: cada uno con sus fases, sus canales del rig y su fuente; ninguno con objetivos, así que ninguno se evalúa", () => {
+    expect(SIC_EJERCICIOS.map((e) => e.id)).toEqual(["YOG-TAD-EXAMPLE-01", "YOG-MYS-SAL-B-01", "YOG-MYS-PAD-01", "YOG-MYS-PADH-01", "YOG-MYS-TRI-01", "YOG-MYS-PAR-TRI-01", "YOG-MYS-PARSV-01", "YOG-MYS-PARSV-REV-01"]);
+    expect(SIC_EJERCICIOS.map((e) => e.fases.length)).toEqual([9, 17, 6, 7, 6, 6, 6, 6]);
+    const ids = new Set(SIC_CANALES.map((c) => c.id));
+    for (const e of SIC_EJERCICIOS) {
+      expect(new Set(e.fases.map((f) => f.id)).size, e.id).toBe(e.fases.length);
+      for (const f of e.fases) {
+        expect(f.objetivos, `${e.id} ${f.id}`).toBeNull();
+        expect(f.canales.length, `${e.id} ${f.id}`).toBeGreaterThan(0);
+        for (const c of f.canales) expect(ids.has(c), `${e.id} ${f.id}: ${c}`).toBe(true);
+        expect(f.nombre.length, `${e.id} ${f.id}`).toBeGreaterThan(0);
+      }
+      // (Mysore's: a published branch as their source, said as one branch and not as the practice's rule.)
+      if (e.id.startsWith("YOG-MYS-")) {
+        expect(e.fuente, e.id).toMatch(/^https:\/\//);
+        expect(e.linaje, e.id).toContain("Ashtanga Yoga Denver"); // (one published branch, not the practice's rule)
+        for (const f of e.fases) expect(f.evento, `${e.id} ${f.id}`).not.toBeNull(); // its sheet's row, in Spanish
+      }
+      const s = elegirEjercicio(nuevaSesion(), SIC_EJERCICIOS.indexOf(e));
+      expect(interpretar(s)).toMatchObject({ evaluable: false, encajado: false });
+    }
+  });
+
+  it("elegir otro ejercicio empieza por su primera fase y no mueve su cuerpo ni sus páginas (sin encaje de postura); el mismo, no cambia nada", () => {
+    let s = mover(nuevaSesion(), "ankle.L", 0, 1, 0.3);
+    s = cambiarPlano(irAPagina(avanzarFase(s, 1), "horizontal", 3), "shoulder.L");
+    expect(elegirEjercicio(s, 0)).toBe(s);
+    const pad = elegirEjercicio(s, 2);
+    expect(ejercicioDe(pad).id).toBe("YOG-MYS-PAD-01");
+    expect(pad).toMatchObject({ ejercicio: 2, fase: 0, movidos: [], paso: "tarea" });
+    expect(faseDe(pad).id).toBe("P0");
+    expect(pad.objetivos).toBe(s.objetivos);
+    expect(pad.plano).toBe(s.plano);
+    expect(pad.pagina).toBe(s.pagina);
+    // Its phases are its own: to its last one and no further; its signal, of its channels.
+    let fin = pad;
+    for (let k = 0; k < 30; k++) fin = avanzarFase(fin, 1);
+    expect(fin.fase).toBe(5);
+    expect(senal(pad).pendientes).toEqual(SIC_EJERCICIOS[2]!.fases[0]!.canales);
+    // Round the list either way.
+    expect(elegirEjercicio(s, -1).ejercicio).toBe(SIC_EJERCICIOS.length - 1);
+    expect(elegirEjercicio(pad, SIC_EJERCICIOS.length).ejercicio).toBe(0);
   });
 
   it("el ciclo de aprendizaje: tarea, inspección, preparación, acción, señal, interpretación y restablecimiento, según lo que ella hace", () => {

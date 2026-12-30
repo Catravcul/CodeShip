@@ -13,10 +13,15 @@ juego no cambian.
 | Las páginas: 11 de 8 mandos en horizontal, 14 de 6 en vertical | `control-pages-SIC.json` y la hoja `YOG-SIC-CONTROLES-01.png` | en desarrollo |
 | El contrato de los mandos | los dos JSON (`contract`, `control_contract`) | en desarrollo |
 | El ejercicio de ejemplo (Tadasana, nueve fases A–I) | `YOG-TAD-EXAMPLE-01.json` | en desarrollo, sin revisar por instructor |
+| Los siete ejercicios de pie de Mysore (2026-12-30): Surya Namaskara B (17 fases), Padangusthasana (6), Padahastasana (7), Utthita Trikonasana (6), Parivritta Trikonasana (6), Utthita Parsvakonasana (6), Parivritta Parsvakonasana (6) | `YOG-MYS-SAL-B-01`, `-PAD-01`, `-PADH-01`, `-TRI-01`, `-PAR-TRI-01`, `-PARSV-01`, `-PARSV-REV-01` (`.json`), y sus fichas 27 a 33 (los nombres de las fases, qué se articula y su contacto, en español) | en desarrollo: «targets pending teacher review»; siguen la rama publicada de Ashtanga Yoga Denver (real, [ayd.yoga](https://ayd.yoga/primary-series/)), que la carpeta toma como una rama y no como norma de Mysore |
 | El cuerpo que se mueve (maniquí) y cuánto gira cada articulación | nuestro, para poder ver los mandos | ficción (no es anatomía medida) |
 
-Los tres JSON se copian tal cual a los archivos del proyecto (`terreno-polar/yoga-SIC/`) y de ahí salen los datos del
-juego: `python3 tools/polar/sic_datos.py <carpeta>` escribe `src/modules/sic/data/sic-datos.ts` (no se edita a mano).
+Los JSON se copian tal cual a los archivos del proyecto (`terreno-polar/yoga-SIC/`, y las fichas a su `fichas/`) y de
+ahí salen los datos del juego: `python3 tools/polar/sic_datos.py <carpeta>` escribe
+`src/modules/sic/data/sic-datos.ts` (no se edita a mano). Entra todo `YOG-*.json` que tenga fases, en el orden de la
+práctica (`ORDEN` en el script); uno nuevo de la carpeta entra con solo volver a correrlo, detrás de los demás. Las
+plantillas de escuela sin fases (Hatha, Kundalini, Shambhavi, Surya Kriya y la de Mysore) no entran: son esqueletos
+vacíos a la espera de fuente e instructor.
 
 ## El contrato (del documento, sin cambios)
 
@@ -46,7 +51,12 @@ fase, Revisar, Restablecer y Salir. Mientras está abierta solo se ven los mando
   movido se conserva. Cambiar de plano un mando no suelta los otros que se sostienen.
 - En tercera persona su figura se esconde mientras están abiertos: el cuerpo es el de los mandos. Si en la sala hay
   alguien con quien hablar (un maestro, un guardián), el botón es el suyo; el de Yoga aparece cuando no hay nadie cerca.
-- **Revisar** dice cuántos canales de la fase se han movido. El ejemplo del documento no trae objetivos (todos «pendiente
+- **Ejercicio** abre la lista (el de ejemplo y los siete de pie de Mysore, en el orden de la práctica); elegir uno
+  empieza por su primera fase y **no mueve el cuerpo**: sigue como ella lo dejó, porque el contrato prohíbe encajar
+  posturas y porque los de pie se enlazan sin volver al principio (Padangusthasana entrega a Padahastasana, los
+  Trikonasana y los Parsvakonasana heredan la base amplia). El elegido se conserva al salir y volver a entrar. Al pasar
+  de fase se dice su contacto o evento como lo escribe su ficha.
+- **Revisar** dice cuántos canales de la fase se han movido. Ningún ejercicio trae objetivos todavía (todos «pendiente
   o no evaluable; no equivale a encajado»), así que el juego **no evalúa ni da nada por encajado**: lo dice tal cual y
   espera los objetivos de un instructor.
 

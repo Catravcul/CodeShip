@@ -1,4 +1,4 @@
-import { SIC_CANALES, SIC_PAGINAS, SIC_TADASANA, type PaginaDato } from "../data/sic-datos";
+import { SIC_CANALES, SIC_EJERCICIOS, SIC_PAGINAS, type EjercicioDato, type FaseDato, type PaginaDato } from "../data/sic-datos";
 
 /**
  * LOS MANDOS CORPORALES SIC (Berón 2026-12-30: la carpeta de hielo «contiene información para crear juegos/simulaciones
@@ -9,7 +9,9 @@ import { SIC_CANALES, SIC_PAGINAS, SIC_TADASANA, type PaginaDato } from "../data
  * donde llegó; cambiar de página conserva los objetivos; la respiración va sola al cancelar.
  *
  * Aquí, la sesión: los objetivos de cada canal (una componente por grado, de −1 a 1; 0: como está de pie), qué plano
- * de cada canal lleva su mando, la página de cada pantalla, la fase del ejercicio y el paso del ciclo de aprendizaje.
+ * de cada canal lleva su mando, la página de cada pantalla, el ejercicio y su fase, y el paso del ciclo de aprendizaje.
+ * Los ejercicios (data/sic-datos.ts `SIC_EJERCICIOS`): el de ejemplo y los de pie de Mysore que la carpeta va ganando,
+ * cada uno enlazado con el siguiente; elegir otro no mueve su cuerpo (sin encaje de postura: sigue donde ella lo dejó).
  *
  * Nuestro (el documento lo deja pendiente: «joint-specific axes and limits», «define per joint after rig validation»):
  * el reparto de los ejes de un canal en su mando (arriba y abajo, su primer grado; a los lados, el segundo; los
@@ -26,7 +28,8 @@ export interface SesionSic {
   /** Which pair of its degrees a channel's pad drives now (0: the first two). */
   readonly plano: Readonly<Record<string, number>>;
   readonly pagina: Readonly<Record<Orientacion, number>>;
-  /** The phase of the exercise (data/sic-datos.ts `SIC_TADASANA`). */
+  /** Which exercise (its place in data/sic-datos.ts `SIC_EJERCICIOS`), and its phase. */
+  readonly ejercicio: number;
   readonly fase: number;
   readonly respira: "automatica" | "manual";
   /** The channels she has moved in this phase. */
@@ -80,7 +83,21 @@ export const paginasDe = (o: Orientacion): readonly PaginaDato[] => SIC_PAGINAS[
 /** The page a channel's pad is on. */
 export const paginaDeCanal = (o: Orientacion, id: string): number => SIC_PAGINAS[o].findIndex((p) => p.canales.includes(id));
 
-export const nuevaSesion = (): SesionSic => ({ objetivos: {}, plano: {}, pagina: { horizontal: 0, vertical: 0 }, fase: 0, respira: "automatica", movidos: [], paso: "tarea" });
+export const nuevaSesion = (): SesionSic => ({ objetivos: {}, plano: {}, pagina: { horizontal: 0, vertical: 0 }, ejercicio: 0, fase: 0, respira: "automatica", movidos: [], paso: "tarea" });
+
+/** The exercise she is in, and its phase. */
+export const ejercicioDe = (s: SesionSic): EjercicioDato => SIC_EJERCICIOS[s.ejercicio]!;
+export const faseDe = (s: SesionSic): FaseDato => ejercicioDe(s).fases[s.fase]!;
+
+/**
+ * Another exercise, from its first phase: her body stays as she left it (no pose is snapped; the standing ones hand over to
+ * each other as they are), and so do her pages. The one she is in already: nothing changes.
+ */
+export function elegirEjercicio(s: SesionSic, i: number): SesionSic {
+  const n = SIC_EJERCICIOS.length;
+  const ejercicio = ((Math.trunc(i) % n) + n) % n;
+  return ejercicio === s.ejercicio ? s : { ...s, ejercicio, fase: 0, movidos: [], paso: "tarea" };
+}
 
 const tope = (v: number): number => Math.max(-1, Math.min(1, v));
 const esRespiracion = (id: string): boolean => id.startsWith("breath.");
@@ -95,7 +112,7 @@ export function mover(s: SesionSic, id: string, x: number, y: number, dt: number
   const v = [...(s.objetivos[id] ?? g.map(() => 0))];
   v[k] = tope(v[k]! + (tope(y) * dt) / RECORRIDO_S);
   if (k + 1 < g.length) v[k + 1] = tope(v[k + 1]! + (tope(x) * dt) / RECORRIDO_S);
-  const deFase = SIC_TADASANA.fases[s.fase]!.canales.includes(id);
+  const deFase = faseDe(s).canales.includes(id);
   return {
     ...s,
     objetivos: { ...s.objetivos, [id]: v },
@@ -142,7 +159,7 @@ export function respiracion(s: SesionSic, t: number): { readonly torax: number; 
 
 /** To the next phase or the one before: hers to say (its condition is an instructor's, not authored yet). What she reached stays. */
 export function avanzarFase(s: SesionSic, d: number): SesionSic {
-  const fase = Math.max(0, Math.min(SIC_TADASANA.fases.length - 1, s.fase + d));
+  const fase = Math.max(0, Math.min(ejercicioDe(s).fases.length - 1, s.fase + d));
   // (At either end there is no other phase: the one she is in keeps what she did in it.)
   return fase === s.fase ? s : { ...s, fase, movidos: [], paso: "tarea" };
 }
@@ -152,18 +169,18 @@ export const conEvento = (s: SesionSic, e: "mira" | "revisa"): SesionSic => ({ .
 
 /** The signal: of this phase's channels, which she has moved and which not yet. */
 export function senal(s: SesionSic): { readonly fase: string; readonly nombre: string; readonly movidos: readonly string[]; readonly pendientes: readonly string[] } {
-  const f = SIC_TADASANA.fases[s.fase]!;
+  const f = faseDe(s);
   return { fase: f.id, nombre: f.nombre, movidos: s.movidos, pendientes: f.canales.filter((c) => !s.movidos.includes(c)) };
 }
 
 /**
- * What it means: nothing is «fitted» without targets, and the example has none (null: «pendiente o no evaluable; no
- * equivale a encajado»): it says what an instructor has yet to author.
+ * What it means: nothing is «fitted» without targets, and no exercise has any yet (null: «pendiente o no evaluable; no
+ * equivale a encajado», `SIC_NULO`): it says what an instructor has yet to author.
  */
 export function interpretar(s: SesionSic): { readonly evaluable: boolean; readonly encajado: boolean; readonly texto: string } {
-  const f = SIC_TADASANA.fases[s.fase]!;
+  const f = faseDe(s);
   const n = senal(s);
   if (f.objetivos === null)
-    return { evaluable: false, encajado: false, texto: `Fase ${f.id} (${f.nombre}): ${n.movidos.length} de ${f.canales.length} canales movidos. Sin evaluar: sus objetivos son de un instructor y están por escribir (${f.avanza}).` };
+    return { evaluable: false, encajado: false, texto: `Fase ${f.id} (${f.nombre}): ${n.movidos.length} de ${f.canales.length} canales movidos. Sin evaluar: sus objetivos son de un instructor y están por escribir (${f.avanza ?? "su condición para avanzar, también"}).` };
   return { evaluable: true, encajado: false, texto: `Fase ${f.id} (${f.nombre}): con objetivos, por comparar.` };
 }

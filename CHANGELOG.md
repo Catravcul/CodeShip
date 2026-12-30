@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Yoga del Terreno Polar, siete ejercicios más en los mandos del cuerpo** (lo nuevo de earth/ice): Surya Namaskara B, Padangusthasana, Padahastasana, los dos Trikonasana y los dos Parsvakonasana, con sus fases en español como las escriben sus fichas. El botón **Ejercicio** abre la lista; cambiar de ejercicio no mueve el cuerpo. Ninguno trae objetivos de instructor, así que nada se evalúa ([sic-yoga.md](docs/design/sic-yoga.md)).
 - **Terreno Polar, las hojas negras del colosal nacen de los tentáculos** (Berón): el modelo del mundo abierto se ha vuelto a generar con la forma corregida, y lo que no se atraviesa volando se ha ensanchado hasta donde llegan ahora las hojas.
 - **Tu personaje, fuera de las guerras** (Berón): el creador tiene su página en la portada y sus personajes sirven para el modo libre (cualquier santuario del mapa, con su cuerpo, su altura y su ropa) y para las guerras ([creador-personajes.md](docs/design/creador-personajes.md)).
 - **El catálogo de edificios, con los de todos los santuarios y su filtro** (Berón): de 7 pasa a 71, de la Sabana, el Polo, el reino de las nubes, el fondo marino, el oasis y la Casa Santuario. El que está en el mundo abierto y en las guerras se ve de las dos maneras, con un botón ([edificios-arbol](docs/edificios-arbol/README.md#el-catálogo-de-edificios-2026-12-25)).

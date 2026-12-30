@@ -1060,7 +1060,7 @@ export class Partida {
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
     // Trying to get out of a fog wears one out (last: it may give up here).
     const e = u.andando ? this.extravia(u) : undefined;
-    if (e) this.siente(u, lleno * e.cansaS * dt, false);
+    if (e) this.siente(u, lleno * e.cansaS * dt, false, false);
   }
 
   /** On its way somewhere it takes on only who is on that way: told to leave, it leaves whoever is behind. */
@@ -1453,11 +1453,11 @@ export class Partida {
     return true;
   }
 
-  /** A spell on someone: at zero energy they give up laughing and go home to rest. */
-  private siente(u: UnidadGuerra, fuerza: number, avisa = true): void {
+  /** A spell on someone: at zero energy they give up laughing and go home to rest. `golpe` false: it is no blow (the fog's tiredness), and no strategist helps against it. */
+  private siente(u: UnidadGuerra, fuerza: number, avisa = true, golpe = true): void {
     // The tester's trick (Berón 2026-12-30 14:51: «agrega trampa de invencibilidad»): nothing spends its side's people.
     if (this.bandos[u.bando]!.trampas.invencible) return;
-    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u) * defensaCon(this.ayuda(u, "estratega")));
+    const r = soplo(u, fuerza * sienteDe(u, this.tiempo) * aguantePropio(u) * (golpe ? defensaCon(this.ayuda(u, "estratega")) : 1));
     u.energia = r.energia;
     u.calma = 0;
     if (avisa) this.avisa(u.bando, u.x, u.z);

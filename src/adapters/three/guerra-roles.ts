@@ -4,11 +4,11 @@ import type { Rol } from "@modules/macrocosmos/data/ejercito";
 
 /**
  * THE ROLES' MARKS in a war (docs/design/macrocosmos.md §7.6): one flat sign over each head, told by its shape and not only
- * by its colour: a shield, a star, a cross, a flag, a compass needle and a double arrow. The war's camera never turns, so
+ * by its colour: a shield, a star, a cross, a flag and a compass needle. The war's camera never turns, so
  * they are made leaning to it once.
  */
 const FONDO = 0x14201c;
-const TINTA: Readonly<Record<Rol, number>> = { guerrero: 0xff6a55, adepto: 0x6fd0ff, medico: 0x5ff0b4, estratega: 0xb79bff, explorador: 0xffb066, piloto: 0xffd84a };
+const TINTA: Readonly<Record<Rol, number>> = { guerrero: 0xff6a55, adepto: 0x6fd0ff, medico: 0x5ff0b4, estratega: 0xb79bff, explorador: 0xffb066 };
 /** Each sign's outlines, within a unit circle. */
 const SIGNO: Readonly<Record<Rol, readonly (readonly (readonly [number, number])[])[]>> = {
   guerrero: [[[-0.55, 0.55], [0.55, 0.55], [0.55, 0], [0, -0.68], [-0.55, 0]]],
@@ -16,7 +16,6 @@ const SIGNO: Readonly<Record<Rol, readonly (readonly (readonly [number, number])
   medico: [[[-0.2, 0.62], [0.2, 0.62], [0.2, 0.2], [0.62, 0.2], [0.62, -0.2], [0.2, -0.2], [0.2, -0.62], [-0.2, -0.62], [-0.2, -0.2], [-0.62, -0.2], [-0.62, 0.2], [-0.2, 0.2]]],
   estratega: [[[-0.45, 0.68], [-0.28, 0.68], [-0.28, -0.7], [-0.45, -0.7]], [[-0.2, 0.66], [0.62, 0.32], [-0.2, -0.02]]],
   explorador: [[[0, 0.74], [0.26, 0], [-0.26, 0]], [[-0.17, -0.1], [0.17, -0.1], [0, -0.66]]],
-  piloto: [[[-0.6, 0.5], [-0.05, 0], [-0.6, -0.5]], [[0.02, 0.5], [0.6, 0], [0.02, -0.5]]],
 };
 
 const tinte = (g: THREE.BufferGeometry, color: number): THREE.BufferGeometry => {

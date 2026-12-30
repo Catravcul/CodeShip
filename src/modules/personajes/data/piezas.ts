@@ -82,7 +82,11 @@ export const ROPAS: readonly { readonly id: UniformeId; readonly nombre: string 
   { id: "cocina", nombre: "Cocina" }, { id: "sanitario", nombre: "Sanitario" }, { id: "quirofano", nombre: "Quirófano" }, { id: "electricista", nombre: "Electricista" },
   { id: "buceo", nombre: "Buceo" }, { id: "nuclear", nombre: "Planta nuclear" },
 ];
-/** What each trade of level 1 wears in the war. */
+/**
+ * What each trade wears in the war (Berón 2026-12-30 17:05: «tenemos los uniformes y se deben usar para representar el rol,
+ * los magos usarán uniformes de científico, los guerreros el de entrenamiento»). No sheet is called «científico»: the coat
+ * of the computing labs is the one that tells the adept from the medic's white one; the strategist's and the scout's are our choice.
+ */
 export const ROPA_OFICIO: Readonly<Partial<Record<Profesion, UniformeId>>> = {
-  guerrero: "guardias", adepto: "entrenamiento", constructor: "obra", medico: "medico", estratega: "informatica", piloto: "mecanico", explorador: "huerto",
+  guerrero: "entrenamiento", adepto: "informatica", constructor: "obra", medico: "medico", estratega: "guardias", piloto: "mecanico", explorador: "huerto",
 };

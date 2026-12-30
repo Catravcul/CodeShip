@@ -173,4 +173,19 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     expect(suya(p, 1).filter((u) => enCampo(u) && !u.heroe).length).toBeGreaterThanOrEqual(PARTIDA.inicio.gente.length);
     expect(p.gana(b).energia).toBeGreaterThan(0);
   });
+
+  it("con rivales a la puerta de un edificio suyo, el rival saca a quien trabaja dentro para defenderlo, y vuelven al irse", () => {
+    const p = dos([false, true]);
+    const r = new Rival(p, p.bandos[1]!);
+    const taller = el(p, "taller", 1);
+    const piensa = (s: number) => { for (let t = 0; t < s; t += 0.5) (p.avanza(0.5), r.piensa()); };
+    const intruso = suya(p).find((u) => enCampo(u) && !u.heroe)!;
+    Object.assign(junto(intruso, taller), { energia: 1e6 });
+    piensa(3);
+    expect(p.trabajo(taller).dentro).toHaveLength(0);
+    expect(p.trabajo(el(p, "invernadero", 1)).dentro.length + p.trabajo(el(p, "campos", 1)).dentro.length).toBeGreaterThan(0);
+    intruso.descansa = 9999;
+    piensa(40);
+    expect(p.trabajo(taller).dentro).toHaveLength(TRABAJO.puestos[0]);
+  });
 });

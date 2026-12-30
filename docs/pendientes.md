@@ -263,6 +263,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6e. Guerras: los grupos de animales responden juntos, en tres clases (solos, con quimera, con abominación), y su dificultad se marca por grupo y solo en el mapa (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [x] M6f. Guerras: vencer a una quimera abre las insignias y a una abominación, los guardianes; cada abominación, con dos quimeras (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [x] M6h. Guerras: roles para todos, con su nivel, rotación por jornada y tablero de casillas (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.11).
+- [x] M6i. Guerras: un uniforme por rol, burbuja bajo el agua para quien no es guerrero, estratega con defensa, guerrero con stats propias y sin piloto (Berón 2026-12-30 17:05, [macrocosmos.md](design/macrocosmos.md) §7.11 y §7.7).
+- [ ] M6j. Guerras: el uniforme del rol también en el héroe y los jefes humanos (hoy, su ropa); los modelos ligeros habría que hornearlos por uniforme (`tools/guerra/heroes.mjs`).
 - [x] M6g. Guerras: hechizos de quimeras y abominaciones, y el de mayor nivel entrena a su grupo (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).

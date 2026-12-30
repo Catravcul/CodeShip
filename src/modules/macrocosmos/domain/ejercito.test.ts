@@ -166,7 +166,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(inclinacion(inclinar(sabio, -0.05)).cuerpo).toBeCloseTo(0.05);
   });
   it("solo salen al campo unidades de guerra, cada una del edificio de su línea; nadie sale de las Residencias (Berón 2026-12-27; los residentes, del edificio maestro, 2026-12-30)", () => {
-    expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "estratega", "explorador", "guerrero", "medico", "piloto"]);
+    expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "estratega", "explorador", "guerrero", "medico"]);
     for (const o of OFICIOS_DE_CAMPO) expect(EDIFICIOS.some((e) => e.id === o.edificio), o.id).toBe(true);
     expect(OFICIOS_DE_CAMPO.some((o) => o.edificio === "residencias")).toBe(false);
     expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "explorador"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["principal", "principal", "principal", "convivencia", "comandante", "comandante", "principal"]);

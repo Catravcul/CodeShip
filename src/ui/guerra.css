@@ -75,6 +75,9 @@ button.gu-aviso { min-height: 44px; }
 .gu-pide { display: flex; flex-direction: column; gap: 1px; }
 .gu-pide .si { color: #9fdc8a; }
 .gu-pide .gu-nace { margin-top: 2px; opacity: .85; }
+.gu-nevaeh { display: flex; gap: 12px; align-items: center; margin: 0 0 10px; }
+.gu-nevaeh img { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; border: 2px solid #e6a8ff; flex: none; }
+.gu-nevaeh p { margin: 0; font-size: 13px; line-height: 1.4; }
 .gu-pie { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .gu-precio { font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .gu-precio.falta { color: #ff9a88; text-decoration: underline dotted; }

@@ -1,0 +1,32 @@
+import type { Grande } from "./ejercito";
+
+/**
+ * THE SPELLS OF THE MAP'S BEINGS (Berón 2026-12-30 15:34: «los seres del mapa que ya empiezan con nivel alto es porque son
+ * los especiales y tendrían sus hechizos especiales, en los grupos de animales el de mayor nivel puede hacer subir a sus
+ * compañeros de menor nivel… sería una habilidad pasiva que les sube exp a sus compañeros cada segundo, pues los entrena»;
+ * docs/design/macrocosmos.md §7.8). The spells are those of the war (data/hechizos.ts), measured in their caster's blow.
+ * As many as those of the sanctuaries as strong as them: a chimera, one, like an insignia; an abomination, three, like a
+ * Wendigo. Which ones, and every number, ours.
+ */
+export const HECHIZOS_DE_FAUNA: Readonly<Record<string, Readonly<Record<Grande, readonly string[]>>>> = {
+  sabana: { quimera: ["temblor-raices"], abominacion: ["cadenas-espinas", "savia", "corteza"] },
+  "polo-dragon": { quimera: ["aullido"], abominacion: ["ventisca", "astas-hielo", "manto-escarcha"] },
+  reino: { quimera: ["aletazo"], abominacion: ["mar-nubes", "lluvia-huesos", "manto-plumas"] },
+  fondo: { quimera: ["corriente"], abominacion: ["tinta", "peso-abismo", "manto-escarcha"] },
+  oasis: { quimera: ["aletazo"], abominacion: ["lirios-brasa", "polen", "arbol-agua"] },
+};
+
+/** The passive spell of whoever has the highest level of a group: at peace, it teaches those below it, up to its own level. */
+export const ENTRENA = {
+  nombre: "Entrena a los suyos",
+  icono: "🎓",
+  da: "Pasivo. En paz, los de su grupo con menos nivel ganan experiencia cada segundo, hasta llegar al suyo",
+  /** Experience a second (the levels ask for the same as the people's: data/heroes.ts `HEROE.niveles`). */
+  porS: 0.5,
+  /** An animal's energy with each level, in times the one before (a chimera's and an abomination's are the army's, `NIVELES`), and how much bigger it is drawn. */
+  energia: 1.3,
+  talla: 0.08,
+} as const;
+
+/** Their spells spend this share of what the same one would in a person's hands of as strong a blow: it is a friendly duel, and they fall on the whole troop at once. */
+export const FUERZA_HECHIZO_FAUNA = 0.5;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMANDANTE, HABITATS, MAPA } from "../data/mapa";
 import { RADIO } from "../data/partida";
-import { nivelGrupo } from "../data/grupos-fauna";
+import { energiaManada, nivelGrupo } from "../data/grupos-fauna";
 import { COLOR_NIVEL_FAUNA, MANADA_DESDE, NIVELES_FAUNA, SANTUARIOS_GUERRA, claseFauna } from "../data/santuarios-guerra";
 import { ALIMENTACION } from "@modules/fauna/data/morfologia/alimentacion";
 import { GRUPOS_REALES } from "@modules/fauna/data/grupos-reales";
@@ -210,7 +210,8 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
           expect(f.n, f.especie).toBeGreaterThanOrEqual(g.min);
           expect(f.n, f.especie).toBeLessThanOrEqual(g.max);
           expect(f.crias ?? 0, f.especie).toBeLessThan(f.n);
-          expect(Number.isInteger(nivelGrupo(f)) && nivelGrupo(f) >= 1 && nivelGrupo(f) <= NIVELES_FAUNA, f.especie).toBe(true);
+          const n = nivelGrupo(f, energiaManada(f));
+          expect(Number.isInteger(n) && n >= 1 && n <= NIVELES_FAUNA, f.especie).toBe(true);
           // Who hunts is who really tears its prey; who goes in a herd, a group of so many grown ones.
           expect(!!f.caza, f.especie).toBe(ALIMENTACION[f.especie]!.modo === "desgarrar-presa");
           expect(claseFauna(f), f.especie).toBe(f.caza ? "caza" : f.n - (f.crias ?? 0) >= MANADA_DESDE ? "manada" : undefined);

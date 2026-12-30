@@ -1,10 +1,14 @@
 import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
-import { ABOMINACION } from "../data/grupos-fauna";
-import { QUIMERA } from "../data/quimeras";
+import { nivel } from "../data/ejercito";
+import { nivelGrupo } from "../data/grupos-fauna";
+import { CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
+import { ENTRENA, FUERZA_HECHIZO_FAUNA } from "../data/hechizos-fauna";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
+import { abriga, furiaDe, sienteDe } from "./hechizos";
+import { nivelHeroe } from "./heroe";
 
-/** An animal's energy when whole: by its size, or a chimera's or an abomination's, by its level. */
-export const energiaLlena = (a: Animal): number => (a.grande === "abominacion" ? ABOMINACION.energia : a.grande ? QUIMERA.energia : energiaAnimal(a.largoM));
+/** An animal's energy when whole: by its size and what it has grown, or a chimera's or an abomination's, by its level. */
+export const energiaLlena = (a: Animal): number => (a.grande ? nivel(a.nivel).energia : Math.round(energiaAnimal(a.largoM) * ENTRENA.energia ** (a.nivel - 1)));
 
 /** In what order those of a group are taken on. */
 const PESO = { animal: 0, quimera: 1, abominacion: 2 } as const;
@@ -16,6 +20,8 @@ export interface AnfitrionDuelos {
   donde(id: number): { readonly x: number; readonly z: number } | undefined;
   /** The animal's blow on them. */
   responde(id: number, fuerza: number, de: Animal): void;
+  /** The animal's spell, cast there: on those who challenged its group (what it does to its own is done here). */
+  conjura(de: Animal, h: HechizoGuerra, fuerza: number, x: number, z: number): void;
 }
 
 /**
@@ -66,7 +72,7 @@ export class DuelosFauna {
       o.duelo.calma = 0;
     }
     const d = a.duelo!;
-    d.energia = Math.max(0, d.energia - Math.max(0, fuerza));
+    d.energia = Math.max(0, d.energia - Math.max(0, fuerza) * sienteDe(d, this.p.tiempo));
     d.rivales.add(quien);
     if (d.energia > 0) return undefined;
     d.descansa = DUELO_FAUNA.descansaS;
@@ -81,7 +87,64 @@ export class DuelosFauna {
       // At peace, whoever challenged them is forgotten, even while one of them still lies resting.
       if (!siguen) m.rivales.clear();
       for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen);
+      if (!siguen) this.entrena(m, dt);
     }
+  }
+
+  /**
+   * At peace, whoever has the highest level of a group trains those below it, up to its own level (`ENTRENA`): with a
+   * chimera, to 3; with an abomination, to 5, its chimeras too. While it lies resting it teaches nobody; the young do not train.
+   */
+  private entrena(m: Manada, dt: number): void {
+    if (!m.con) return;
+    const estan = m.grupo.filter((a) => !a.cria && !a.duelo);
+    const tope = Math.max(...estan.map((a) => a.nivel)) as Animal["nivel"];
+    let sube = false;
+    for (const a of estan) {
+      if (a.nivel >= tope) continue;
+      a.experiencia += ENTRENA.porS * dt;
+      const n = nivelHeroe(a.experiencia, tope);
+      if (n > a.nivel) (a.nivel = n), (sube = true);
+    }
+    if (sube) m.nivel = nivelGrupo(m, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
+  }
+
+  /** Its own that are up and near enough for a spell of its. */
+  private suyos(a: Animal, x: number, z: number, radioM: number): readonly Animal[] {
+    return a.manada.grupo.filter((o) => o === a || (!!o.duelo && this.puede(o) && Math.hypot(o.x - x, o.z - z) <= radioM));
+  }
+
+  /** What a spell does to its caster's own: it gives them back energy and shelters them. `queda`: one that stays, felt again, only by those still there, its caster too. */
+  ampara(a: Animal, h: HechizoGuerra, x: number, z: number, queda = false): void {
+    if (!h.efecto.cura && !h.efecto.abriga) return;
+    for (const o of this.suyos(a, x, z, h.radioM)) {
+      if (!o.duelo || o.duelo.descansa || (queda && Math.hypot(o.x - x, o.z - z) > h.radioM)) continue;
+      if (h.efecto.cura) o.duelo.energia = Math.min(energiaLlena(o), o.duelo.energia + energiaLlena(o) * h.efecto.cura);
+      abriga(o.duelo, h.efecto, this.p.tiempo);
+    }
+  }
+
+  /** In a duel, the first of its spells that is ready and has something to do now. */
+  private hechiza(a: Animal, d: NonNullable<Animal["duelo"]>, q: { readonly x: number; readonly z: number }, lejos: number): void {
+    const t = this.p.tiempo;
+    if (t < (a.listos.todos ?? 0)) return;
+    const bajo = (o: Animal) => this.energia(o) < energiaLlena(o) * CONJURO.curaBajo;
+    const h = a.hechizos.map((id) => hechizo(id)!).find(({ id, donde, alcanceM, radioM, efecto: ef }) => {
+      if (t < (a.listos[id] ?? 0)) return false;
+      if (donde === "lugar") return lejos <= alcanceM!;
+      if (ef.cura) return this.suyos(a, a.x, a.z, radioM).some(bajo);
+      if (ef.fuerza || ef.frena || ef.calla) return lejos <= radioM;
+      return !ef.recobra || bajo(a);
+    });
+    if (!h) return;
+    const fuerza = energiaLlena(a) * DUELO_FAUNA.golpe * furiaDe(d, t) * FUERZA_HECHIZO_FAUNA;
+    a.listos[h.id] = t + h.enfriaS;
+    a.listos.todos = t + CONJURO.entreS;
+    if (h.efecto.recobra) d.energia = Math.min(energiaLlena(a), d.energia + energiaLlena(a) * h.efecto.recobra);
+    if (h.efecto.furia) d.furia = { hasta: t + h.efecto.furia.s, fuerza: h.efecto.furia.fuerza };
+    const { x, z } = h.donde === "lugar" ? q : a;
+    this.ampara(a, h, x, z);
+    this.p.conjura(a, h, fuerza, x, z);
   }
 
   private paso(a: Animal, d: NonNullable<Animal["duelo"]>, dt: number, siguen: boolean): void {
@@ -110,13 +173,16 @@ export class DuelosFauna {
     const dz = q.z - a.z;
     const lejos = Math.hypot(dx, dz) || 0.01;
     a.yaw = Math.atan2(dx, dz);
+    if (a.hechizos.length) this.hechiza(a, d, q, lejos);
+    // (Its spell may have been enough.)
+    if (!cerca(d.reta!)) return;
     if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2) {
       const s = Math.min(lejos, DUELO_FAUNA.correMs * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
       if (lejosDelGrupo(x, z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(m, x, z)) Object.assign(a, { x, z, andando: true });
     } else if (this.p.tiempo >= d.proximo) {
       d.proximo = this.p.tiempo + DUELO_FAUNA.golpeS;
-      this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe, a);
+      this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe * furiaDe(d, this.p.tiempo), a);
     }
   }
 }

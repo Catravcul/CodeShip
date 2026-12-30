@@ -79,7 +79,9 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
 /** A spell that stays on the field: felt by those inside each time its turn comes, until it ends (s of the match). */
 export interface ZonaGuerra {
   readonly hechizo: string;
+  /** Whose it is; −1, an animal's (`de`), felt only by those who challenged its group. */
   readonly bando: number;
+  readonly de?: Animal;
   readonly x: number;
   readonly z: number;
   /** The caster's strongest blow when it cast it. */
@@ -367,6 +369,23 @@ export class Partida {
   responde(id: number, fuerza: number): void {
     const u = this.porId.get(id)?.u;
     if (u) this.siente(u, fuerza, false);
+  }
+
+  /** An animal's spell (duelos-fauna.ts): it is felt at once, and one that stays, again each turn of its own. */
+  conjura(de: Animal, h: HechizoGuerra, fuerza: number, x: number, z: number): void {
+    this.sucesos.push({ tipo: "conjuro", bando: -1, hechizo: h.id, de: [de.x, de.z], a: [x, z] });
+    if (h.duraS) this.zonas.push({ hechizo: h.id, bando: -1, de, x, z, fuerza, desde: this.tiempo, hasta: this.tiempo + h.duraS, proximo: this.tiempo + (h.cadaS ?? h.duraS) });
+    this.alcanza(de, h, fuerza, x, z);
+  }
+
+  /** An animal's spell is felt there by the people of the sides that challenged its group, and by nobody else: it is still a friendly duel, so no building and no alarm. */
+  private alcanza(de: Animal, { efecto: ef, radioM }: HechizoGuerra, fuerza: number, x: number, z: number): void {
+    if (!radioM || !(ef.fuerza || ef.frena || ef.calla)) return;
+    const retan = new Set([...de.manada.rivales].map((id) => this.porId.get(id)?.u?.bando));
+    for (const o of this.cerca(x, z, radioM, (o) => retan.has(o.bando))) {
+      embruja(o, ef, this.tiempo);
+      if (ef.fuerza) this.siente(o, fuerza * ef.fuerza, false);
+    }
   }
 
   blanco(id: number): Blanco | undefined {
@@ -857,12 +876,15 @@ export class Partida {
   private pasoZonas(): void {
     for (const z of this.zonas) {
       // Its turns are the one of its cast and one every `cadaS` while it stays: none on its last instant.
-      if (this.tiempo + 1e-9 < z.proximo || z.proximo + 1e-9 >= z.hasta || this.bandos[z.bando]!.fuera) continue;
+      if (this.tiempo + 1e-9 < z.proximo || z.proximo + 1e-9 >= z.hasta || this.bandos[z.bando]?.fuera) continue;
       const h = hechizo(z.hechizo)!;
       z.proximo += h.cadaS ?? h.duraS ?? 1;
-      this.surte(z.bando, h, z.fuerza, z.x, z.z);
+      if (z.de) {
+        this.duelos.ampara(z.de, h, z.x, z.z, true);
+        this.alcanza(z.de, h, z.fuerza, z.x, z.z);
+      } else this.surte(z.bando, h, z.fuerza, z.x, z.z);
     }
-    const quedan = this.zonas.filter((z) => this.tiempo + 1e-9 < z.hasta && !this.bandos[z.bando]!.fuera);
+    const quedan = this.zonas.filter((z) => this.tiempo + 1e-9 < z.hasta && !this.bandos[z.bando]?.fuera);
     if (quedan.length < this.zonas.length) this.zonas.splice(0, this.zonas.length, ...quedan);
   }
 

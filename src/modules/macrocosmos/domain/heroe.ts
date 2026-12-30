@@ -27,13 +27,13 @@ export interface Heroe {
 export const TOPE = HEROE.niveles.length as Nivel;
 export const nuevoHeroe = (id: string, ritmo = 1, desde: Nivel = 1): Heroe => ({ id, ritmo, experiencia: HEROE.niveles[desde - 1]!, formadas: [], duelos: new Map(), cola: [] });
 
-/** The level that experience is worth. */
-export function nivelHeroe(experiencia: number): Nivel {
+/** The level that experience is worth, for one who reaches that one at most. */
+export function nivelHeroe(experiencia: number, tope: Nivel = TOPE): Nivel {
   let n = 1;
   HEROE.niveles.forEach((pide, i) => {
     if (experiencia >= pide) n = i + 1;
   });
-  return n as Nivel;
+  return Math.min(n, tope) as Nivel;
 }
 
 /** What it still lacks for its next level: how far along it is (0–1), and how much that is; none at the top. */

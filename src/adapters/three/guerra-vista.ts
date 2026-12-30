@@ -15,6 +15,7 @@ import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import type { PoderVista } from "./poder-guardian";
 import { EN_GUERRA, poderDeLigero } from "./poderes-guardianes";
 import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
+import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { energiaLlena } from "@modules/macrocosmos/domain/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
 import { MINI_PROPIO, MinisGuerra } from "./solar-guerra";
@@ -736,7 +737,8 @@ export class GuerraVista {
       const vuela = VUELAN[a.especie];
       const y = vuela ? vuela + (i % 4) * 0.7 + Math.sin(this.t * 1.6 + i * 2.1) * 0.8 : a.manada.donde === "agua" ? HONDO - 0.22 * a.campoM : NADAN.has(a.especie) ? 0.5 + (a.grande ? 0 : a.campoM * 0.45) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
       const tumbado = !!a.duelo?.descansa;
-      const k = a.campoM;
+      // (Trained by the highest of its group, it is seen bigger.)
+      const k = a.campoM * (1 + ENTRENA.talla * (a.nivel - a.nace));
       if (a.manada.donde !== "agua") this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
       if (a.grande) {
         const golpea = !!a.duelo && !tumbado && a.duelo.proximo - this.p.tiempo > DUELO_FAUNA.golpeS - 0.5;

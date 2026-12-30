@@ -40,10 +40,16 @@ const especie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.
 
 /** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
 function conQuien(a: Animal): string {
-  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => especie(o.especie)))];
+  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande).map((o) => especie(o.especie)))];
   const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
-  return [a.grande ? `, con ${n} de los suyos` : n > 1 ? `, en un grupo de ${n}` : "", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
+  return [n > 1 ? `, en un grupo de ${n}` : "", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
+
+/** What is told of an animal one taps with nobody chosen: how strong it is, who answers with it and, of a chimera or an abomination, what it can do. */
+const cuentaDe = (a: Animal): string =>
+  a.grande
+    ? `${especie(a.especie)}, de nivel ${a.nivel}: lanza ${a.hechizos.map((id) => hechizo(id)!.nombre).join(", ")}, y entrena a los suyos. Elige a tu gente y tócala: su grupo responde junto`
+    : `${especie(a.especie)}, de nivel ${a.nivel}${conQuien(a)}. Elige a tu gente y tócalo para retarlo a un duelo amistoso: su grupo responde junto`;
 
 /** The camera: how high it may be (m), its slope, and its speed with the joystick (its own height per second). */
 const CAMARA = { min: 34, minCompletos: 9, max: 210, inicio: 118, fuga: CAMARA_FUGA, paso: 1.05, zoomS: 1.5, fov: 42 } as const;
@@ -284,7 +290,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       return vista.senala(animal.x, animal.z, true);
     }
     if (animal && !hud.hoja)
-      return hud.aviso(`${especie(animal.especie)}${animal.cria ? ", cría: no juega" : animal.duelo?.descansa ? ": descansa del duelo" : `${conQuien(animal)}. Elige a tu gente y tócalo para retarlo a un duelo amistoso: su grupo responde junto`}`);
+      return hud.aviso(animal.cria ? `${especie(animal.especie)}, cría: no juega` : animal.duelo?.descansa ? `${especie(animal.especie)}: descansa del duelo` : cuentaDe(animal));
     if (mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { x: q.x, z: q.z });
       vista.senala(q.x, q.z, false);

@@ -5,7 +5,7 @@ import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, 
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, NEVAEH, actividad, precioFormacion } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
-import { AIRE, ANILLOS, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
+import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
 import { abominacion } from "../data/abominaciones";
 import { quimera } from "../data/quimeras";
@@ -29,7 +29,7 @@ import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
  * They walk round the mountains and woods of the field (terreno.ts) and each side sees only round its own (niebla.ts).
  * A side is out when its main building goes; the last one standing wins. No drawing, no clock and no chance in here.
  */
-export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number } | { /** Beside a building of its side that goes up or is being mended, to lend a hand (`manosDe`), until it is done. */ readonly tipo: "obrar"; readonly edificio: number } | ({ /** Into a building (or up to Nevaeh) to train. */ readonly tipo: "formarse" } & Formacion);
+export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number } | { /** Beside a building of its side that goes up or is being mended, to work on it (`manosDe`), until it is done. */ readonly tipo: "obrar"; readonly edificio: number } | ({ /** Into a building (or up to Nevaeh) to train. */ readonly tipo: "formarse" } & Formacion);
 
 export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   readonly id: number;
@@ -66,6 +66,9 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   proximo: number;
   /** Seconds since it last felt a spell. */
   calma: number;
+  /** When it last did something that tires (s of the match), and whether it is worn out: it does nothing of the kind until it gets its breath back (data/partida.ts `CANSA`). */
+  faena?: number;
+  cansada?: boolean;
   /** The next bend of its way, where that way ends, and when to look for it again (s of the match). */
   via?: { readonly x: number; readonly z: number; readonly a: Punto; readonly hasta: number };
   /**
@@ -103,6 +106,8 @@ export interface EdificioGuerra {
   solidez: number;
   /** How much of it is up (0–1): under way it neither gives nor trains. */
   obra: number;
+  /** Going up with nobody sent to it yet: the first of its side who is free goes (`Partida.llama`). */
+  espera?: boolean;
   proximo: number;
   /** Seconds since it last felt a spell (nobody mends it under them). */
   calma: number;
@@ -191,7 +196,7 @@ export interface Golpe {
 /** What someone has lived (its experience, its training): everyone of a side has it. */
 type Creciente = { readonly heroe?: Heroe; readonly secundario?: Heroe; readonly miembro?: Heroe };
 export const vivencia = (u: Creciente): Heroe | undefined => u.heroe ?? u.secundario ?? u.miembro;
-/** The hero, or a Wendigo: told one by one, they lend a hand in the works and cast at their side's word. */
+/** The hero, or a Wendigo: told one by one, they cast at their side's word. */
 export const esHeroe = (u: Creciente): boolean => !!(u.heroe ?? u.secundario);
 /** Which line of the army it is one of (`NIVELES`), whatever level it has grown to: a Wendigo, always the final bosses'. */
 export const claseDe = (u: Pick<UnidadGuerra, "clase">): Nivel => u.clase;
@@ -246,12 +251,8 @@ export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
 export const esNucleo = (tipo: string): boolean => edificio(tipo)?.papel === "principal" || !!edificio(tipo)?.nucleo;
 /** What a building at its step withstands whole. */
 export const solidezDe = (e: { readonly tipo: string; readonly paso?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso);
-/**
- * How many hands one lends to a building going up or being mended beside it (Berón 2026-12-27 12:11: «los wendigo y el
- * heroe si que pueden participar en reparaciones y construcciones disminuyendo el tiempo»): the hero, more with each
- * level, and the Wendigos, a share of a hero's of their level; nobody else.
- */
-export const manosDe = (u: UnidadGuerra): number => (esHeroe(u) ? PARTIDA.ayuda[u.nivel - 1]! * (u.secundario ? HEROE.secundario.manos : 1) : 0);
+/** How many hands one is worth on a building going up or being mended: everyone's, by their level (Berón 2026-12-30 17:05: «todos pueden construir y reparar»). */
+export const manosDe = (u: Pick<UnidadGuerra, "nivel">): number => PARTIDA.ayuda[u.nivel - 1]!;
 /** Who has the final bosses' passive spell, the freed form (`FORMA_LIBERADA`): the Wendigos grown enough for it, and not the hero. */
 export const seLibera = (u: Pick<UnidadGuerra, "nivel" | "secundario">): boolean => !!u.secundario && u.nivel >= HEROE.secundario.libera;
 
@@ -483,15 +484,48 @@ export class Partida {
     return k ? no(k) : SI;
   }
 
-  /** Starts a building on that plot (or the first free one). */
-  construir(b: BandoGuerra, tipo: string, solar?: number): Permiso<MotivoObra> {
+  /**
+   * Starts a building on that plot (or the first free one). Those told to (`quienes`) raise it, and the more they are the
+   * sooner it is up; nobody told, the nearest one goes (Berón 2026-12-30 17:05).
+   */
+  construir(b: BandoGuerra, tipo: string, solar?: number, quienes: readonly number[] = []): Permiso<MotivoObra> {
     const p = this.puedeConstruir(b, tipo);
     if (!p.ok || b.fuera) return b.fuera ? no("sitio") : p;
     const libres = this.libres(b);
     if (solar !== undefined && !libres.includes(solar)) return no("sitio");
     this.paga(b, edificio(tipo)!.coste);
-    this.levantar(b, tipo, solar ?? libres[0]!, 0);
+    const e = this.levantar(b, tipo, solar ?? libres[0]!, 0);
+    this.mandar(b, quienes, { id: e.id });
+    if (!this.obreros(e).length && !this.llama(b, e.id)) e.espera = true;
     return SI;
+  }
+
+  /** Whether that one may work on that building: anyone, but the catastrophe only within its base. */
+  private puedeObrar(u: UnidadGuerra, e: EdificioGuerra): boolean {
+    const b = this.bandos[e.bando]!;
+    return u.bando === e.bando && (!u.forma || Math.hypot(e.x - b.x, e.z - b.z) <= BASE_CATASTROFE.radioM);
+  }
+
+  /** Those sent to work on a building, there already or on their way. */
+  obreros(e: EdificioGuerra): readonly UnidadGuerra[] {
+    return this.unidades.filter((u) => u.orden.tipo === "obrar" && u.orden.edificio === e.id);
+  }
+
+  /**
+   * Sends one more to work on that building of its side, if it has work: the nearest by road, of those with nothing else to do; if
+   * all are busy, of those on their way somewhere, unless only the idle ones are wanted (`libres`). Nobody leaves for it a
+   * fight, another building or their training, the ones in line included.
+   */
+  llama(b: BandoGuerra, id: number, libres = false): UnidadGuerra | undefined {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id || !this.pideManos(e)) return undefined;
+    const lejos = (u: UnidadGuerra) => (vuela(u) ? Math.hypot(u.x - e.x, u.z - e.z) : this.terreno.distancia(u.x, u.z, e));
+    const [u] = this.unidades
+      .filter((u) => enCampo(u) && !u.cansada && u.rival === undefined && (u.orden.tipo === "quieto" || (!libres && u.orden.tipo === "ir")) && !vivencia(u)?.cola.length && this.puedeObrar(u, e))
+      .map((u) => ({ u, ocupada: u.orden.tipo !== "quieto", d: lejos(u) }))
+      .sort((x, y) => Number(x.ocupada) - Number(y.ocupada) || x.d - y.d);
+    if (u) this.mandar(b, [u.u.id], { id });
+    return u?.u;
   }
 
   /**
@@ -650,9 +684,9 @@ export class Partida {
       }
       if (!t && sabe) return this.mandar(b, ids, { x: sabe.x, z: sabe.z });
       if (t?.e && t.e.bando === b.id) {
-        // One of its own: beside it, and whoever lends a hand stays at it while there is work.
+        // One of its own: to work on it while there is something to do; else, beside it.
         const e = t.e;
-        const manos = this.pideManos(e) ? us.filter((u) => manosDe(u) > 0) : [];
+        const manos = this.pideManos(e) ? us.filter((u) => this.puedeObrar(u, e)) : [];
         const resto = us.filter((u) => !manos.includes(u));
         if (resto.length) this.mandar(b, resto.map((u) => u.id), { x: e.x, z: e.z });
         for (const u of manos) {
@@ -661,6 +695,7 @@ export class Partida {
           u.via = undefined;
           u.orden = { tipo: "obrar", edificio: e.id };
         }
+        if (manos.length) e.espera = false;
         return;
       }
     } else destino = this.terreno.pisable(destino.x, destino.z);
@@ -700,7 +735,8 @@ export class Partida {
   /** The catastrophe's spell: from giant to storm, or back (domain/catastrofe.ts). False when it cannot yet. */
   cambiarForma(b: BandoGuerra, id: number): boolean {
     const u = this.porId.get(id)?.u;
-    if (!u || u.bando !== b.id || u.descansa > 0 || !cambiaForma(u)) return false;
+    if (!u || u.bando !== b.id || u.descansa > 0 || u.cansada || !cambiaForma(u)) return false;
+    this.cansa(u, CANSA.hechizo);
     u.via = undefined;
     // A giant again over a mountain: down at its foot.
     if (!vuela(u)) Object.assign(u, this.terreno.pisable(u.x, u.z));
@@ -733,6 +769,7 @@ export class Partida {
     const h = hechizo(cual);
     if (!u || !h || u.bando !== b.id || h.donde === "pasivo" || !u.hechizos.includes(cual) || b.fuera) return no("no");
     if (!enCampo(u) || cambiando(u)) return no("descansa");
+    if (u.cansada) return no("cansada");
     if (callada(u, this.tiempo)) return no("calla");
     if (this.tiempo < u.conjura || this.tiempo < (u.listos[cual] ?? 0)) return no("enfria");
     const k = falta(b.recursos, h.coste);
@@ -754,6 +791,7 @@ export class Partida {
     if (h.donde === "lugar") u.yaw = Math.atan2(x - u.x, z - u.z);
     const fuerza = this.fuerzaDe(u, b);
     this.sucesos.push({ tipo: "conjuro", bando: b.id, hechizo: cual, de: [u.x, u.z], a: [x, z] });
+    this.cansa(u, CANSA.hechizo);
     // On itself: what it gets back, and its fury (after this spell's own blow is weighed).
     const lleno = this.lleno(u);
     if (h.efecto.recobra) u.energia = Math.min(lleno, u.energia + lleno * h.efecto.recobra);
@@ -804,7 +842,7 @@ export class Partida {
   /** By itself, at its turn: the first of its spells that is ready and has something to do now. */
   private conjuraSolo(u: UnidadGuerra, b: BandoGuerra, t: Blanco | undefined): void {
     const cada = Math.round(CONJURO.piensaS / PARTIDA.pasoS);
-    if (!u.hechizos.length || this.pasos % cada !== u.id % cada || !this.solo(u, b)) return;
+    if (!u.hechizos.length || u.cansada || this.pasos % cada !== u.id % cada || !this.solo(u, b)) return;
     for (const id of u.hechizos) {
       const h = hechizo(id)!;
       if (h.donde === "pasivo") continue;
@@ -976,24 +1014,45 @@ export class Partida {
     });
   }
 
-  /** The hands at work on a building: those of its side's Wendigos and hero beside it (`manosDe`), up to `PARTIDA.manos`. */
-  manos(e: EdificioGuerra): number {
-    return Math.min(PARTIDA.manos, this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (u) => u.bando === e.bando).reduce((n, u) => n + manosDe(u), 0));
+  /** Those at work on a building now: sent to it, beside it and with breath left. */
+  private obrando(e: EdificioGuerra): readonly UnidadGuerra[] {
+    return this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (u) => u.orden.tipo === "obrar" && u.orden.edificio === e.id && !u.cansada && !callada(u, this.tiempo));
   }
 
-  /** Whether a building is mending itself now: "no" whole, in works or still under spells; "falta" when its side cannot pay the next bit. */
-  repara(e: EdificioGuerra): "si" | "no" | "falta" {
+  /** The hands at work on a building (`manosDe`), up to `PARTIDA.manos`. */
+  manos(e: EdificioGuerra): number {
+    return Math.min(PARTIDA.manos, this.obrando(e).reduce((n, u) => n + manosDe(u), 0));
+  }
+
+  /** What someone does tires them: that share of their whole energy, never down to giving up (`CANSA`). */
+  cansa(u: UnidadGuerra, parte: number): void {
+    u.faena = this.tiempo;
+    if (this.bandos[u.bando]!.trampas.invencible) return;
+    const lleno = this.lleno(u);
+    const suelo = lleno * CANSA.suelo;
+    if (u.energia > suelo) u.energia = Math.max(suelo, u.energia - lleno * parte);
+    if (u.energia <= suelo) u.cansada = true;
+  }
+
+  /** Whether a building is being mended now: "no" whole, in works or still under spells; "falta" when its side cannot pay the next bit; "manos" when nobody is at it. */
+  repara(e: EdificioGuerra): "si" | "no" | "falta" | "manos" {
     if (e.obra < 1 || e.solidez >= solidezDe(e) || e.calma <= PARTIDA.calmaS) return "no";
     const b = this.bandos[e.bando]!;
-    return GASTABLES.some((k) => b.recursos[k] <= 0 && (edificio(e.tipo)!.coste[k] ?? 0) > 0) ? "falta" : "si";
+    return GASTABLES.some((k) => b.recursos[k] <= 0 && (edificio(e.tipo)!.coste[k] ?? 0) > 0) ? "falta" : this.obrando(e).length ? "si" : "manos";
   }
 
   private pasoEdificio(e: EdificioGuerra, dt: number): void {
     const b = this.bandos[e.bando]!;
     const total = solidezDe(e);
     const obra = dt * this.prisa(b);
-    const prisa = (1 + this.manos(e) / 2) * this.factor(b, "obra");
+    // Nobody at it, no pace; and whoever is at it tires.
+    const manos = this.pideManos(e) ? this.manos(e) : 0;
+    const prisa = manos ? ((1 + manos) / 2) * this.factor(b, "obra") : 0;
     if (e.obra < 1) {
+      // (Waiting, it takes nobody from where they were told to go since.)
+      if (e.espera && this.pasos % 5 === e.id % 5) this.llama(b, e.id, true);
+      if (!manos) return;
+      for (const u of this.obrando(e)) this.cansa(u, CANSA.obraS * dt);
       const sube = ((PARTIDA.obraSolidezS * obra) / total) * prisa;
       e.obra = Math.min(1, e.obra + sube);
       e.solidez = Math.min(total, e.solidez + sube * total);
@@ -1001,7 +1060,7 @@ export class Partida {
       return;
     }
     e.calma += dt;
-    // Worn and left in peace, it mends itself, paying as it goes; short of that, it waits.
+    // Worn and left in peace, those at it mend it, its side paying as it goes; short of that, it waits.
     if (this.repara(e) === "si") {
       const quiere = Math.min(total - e.solidez, PARTIDA.reparaS * obra * prisa);
       // No more than it can pay for now.
@@ -1009,6 +1068,8 @@ export class Partida {
       const sube = quiere * Math.min(1, ...GASTABLES.map((k) => (pide[k] ? Math.max(0, b.recursos[k]) / pide[k]! : 1)));
       this.paga(b, reparacion(e.tipo, sube / total));
       e.solidez += sube;
+      // What could not be paid was not done, and tires nobody.
+      if (quiere > 0) for (const u of this.obrando(e)) this.cansa(u, (CANSA.reparaS * dt * sube) / quiere);
     }
     if (e.investiga && (e.investiga.falta -= obra) <= 0) {
       const { id } = e.investiga;
@@ -1043,6 +1104,7 @@ export class Partida {
       u.descansa = Math.max(0, u.descansa - dt);
       if (u.descansa > 0) return;
       u.energia = this.lleno(u);
+      u.cansada = false;
       this.sucesos.push({ tipo: "vuelve", bando: u.bando, x: u.x, z: u.z, nivel: u.nivel });
       return;
     }
@@ -1054,16 +1116,20 @@ export class Partida {
     // While it changes shape it does nothing else.
     if (cambiando(u)) return;
     const lleno = this.lleno(u);
-    if (u.calma > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
+    if (u.calma > PARTIDA.calmaS && this.tiempo - (u.faena ?? -99) > PARTIDA.calmaS) u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
     this.liberacion(u);
-    if (u.energia < lleno) {
+    // (A medic tired of healing rests, or two of them would heal each other for ever.)
+    if (u.energia < lleno && !(u.profesion === "medico" && u.calma > PARTIDA.calmaS)) {
       const s = this.ayuda(u, "medico");
       if (s) u.energia = Math.min(lleno, u.energia + curaCon(s, lleno) * dt);
     }
+    if (u.cansada && u.energia >= lleno * CANSA.vuelve) u.cansada = false;
     this.practica(u, b, dt);
     this.rodea(u);
     this.pasivos(u, b);
-    const quien = this.elige(u);
+    // Worn out, it takes on nobody until it gets its breath back; what it was told, it goes on with then.
+    if (u.cansada) u.rival = undefined;
+    const quien = u.cansada ? undefined : this.elige(u);
     this.conjuraSolo(u, b, quien);
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {
@@ -1195,6 +1261,7 @@ export class Partida {
     const modo = d <= cuerpo.alcanceM && cuerpo.fuerza >= inv.fuerza ? "cuerpo" : "invocacion";
     const g = this.golpe(u, modo === "cuerpo" ? cuerpo.fuerza : inv.fuerza, x, z);
     u.proximo = this.tiempo + PARTIDA.golpeS;
+    this.cansa(u, CANSA.golpe);
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3, ...(g.radioM ? { radio: g.radioM } : {}) });
     if (t.a) this.reta(b, u, t.a, g.fuerza);
     this.estalla(u.bando, g, t);
@@ -1250,13 +1317,17 @@ export class Partida {
   private ayuda(u: UnidadGuerra, rol: "medico" | "estratega"): number {
     const quienes = this.quienesAyudan(u, rol);
     if (!quienes.length) return 0;
-    for (const o of quienes) o.trabajo = this.tiempo;
+    for (const o of quienes) {
+      // Healing tires, however many it heals at once.
+      if (rol === "medico" && o.trabajo !== this.tiempo) this.cansa(o, CANSA.curaS * PARTIDA.pasoS);
+      o.trabajo = this.tiempo;
+    }
     (u.ayudada ??= {})[rol] = this.tiempo;
     return suma(quienes.map((o) => nivelRol(o)));
   }
 
   private quienesAyudan(u: UnidadGuerra, rol: "medico" | "estratega"): UnidadGuerra[] {
-    return this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u);
+    return this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
   }
   /** The help it would have now, only looked at: no one learns from it (its frame, domain/ficha.ts). */
   apoyo(u: UnidadGuerra, rol: "medico" | "estratega"): number {
@@ -1482,6 +1553,7 @@ export class Partida {
     const k = lejos > 0 ? d / lejos : 0;
     const propio = f.centro === "propio";
     const g = this.golpe(u, Math.max(ataque(bando, u, "cuerpo").fuerza, ataque(bando, u, "invocacion").fuerza), propio ? u.x : u.x + (x - u.x) * k, propio ? u.z : u.z + (z - u.z) * k);
+    this.cansa(u, CANSA.golpe);
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo: "cuerpo", de: [u.x, u.z], a: [g.x, g.z], grande: true, radio: g.radioM });
     if (t.a) this.reta(b, u, t.a, g.fuerza);
     // The fist, whole on whom it strikes and a share on those beside; the storm, the same on everyone.
@@ -1500,6 +1572,8 @@ export class Partida {
    */
   private liberacion(u: UnidadGuerra): boolean {
     if (!seLibera(u)) return false;
+    // Its own doings tire it; only a fight frees it.
+    if (!u.liberado && u.calma >= FORMA_LIBERADA.calmaS) return false;
     const lleno = this.lleno(u);
     const antes: EstadoJefe = { energia: u.energia >= lleno ? 1 : Math.max(0, u.energia) / lleno, liberado: !!u.liberado };
     const enCombate = u.calma < FORMA_LIBERADA.calmaS || this.tiempo < Math.max(u.proximo, u.conjura) + FORMA_LIBERADA.calmaS;
@@ -1582,19 +1656,19 @@ export class Partida {
     return e.obra < 1 || e.solidez < solidezDe(e);
   }
 
-  /** Whether that work goes on now: a building worn under spells, or one its side cannot pay for, waits. */
+  /** Whether that work can go on now, with someone at it: a building worn under spells, or one its side cannot pay for, waits. */
   adelanta(e: EdificioGuerra): boolean {
-    return e.obra < 1 || this.repara(e) === "si";
+    return e.obra < 1 || ["si", "manos"].includes(this.repara(e));
   }
 
-  /** Sent to lend a hand: to the building's side, and there until it is done (or gone). */
+  /** Sent to work: to the building's side, and there until it is done (or gone). */
   private obra(u: UnidadGuerra, o: Extract<Orden, { tipo: "obrar" }>, dt: number): void {
     const e = this.porId.get(o.edificio)?.e;
     if (!e || !this.pideManos(e)) {
       u.orden = { tipo: "quieto" };
-      // It goes on to the nearest one that needs it.
+      // It goes on to the nearest one going up (nothing is mended but when told).
       const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
-      const [otro] = esHeroe(u) ? this.edificios.filter((x) => x.bando === u.bando && this.adelanta(x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y)) : [];
+      const [otro] = this.edificios.filter((x) => x.obra < 1 && this.puedeObrar(u, x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y));
       if (otro) u.orden = { tipo: "obrar", edificio: otro.id };
       return;
     }
@@ -1724,12 +1798,13 @@ export class Partida {
     for (const k of GASTABLES) b.recursos[k] -= p[k] ?? 0;
   }
 
-  private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): void {
+  private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): EdificioGuerra {
     const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
     const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, proximo: 0, calma: 99, paso: 1, enCola: [] };
     this.edificios.push(e);
     this.porId.set(e.id, { e });
+    return e;
   }
 
   /** In front of the building it comes out of (or the main one), on the side of the field's middle. */

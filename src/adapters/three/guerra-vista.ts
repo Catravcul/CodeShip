@@ -156,6 +156,9 @@ class Tanda {
   }
 }
 
+/** The bar of whoever is worn out by their own doings (data/partida.ts `CANSA`). */
+const CANSADO = 0x9fb4d8;
+
 export class GuerraVista {
   readonly escena = new THREE.Scene();
   readonly campo: CampoGuerra;
@@ -856,7 +859,7 @@ export class GuerraVista {
       if (h.donde === "pasivo" && h.radioM) this.halos.pon(u.x, 0.22, u.z, 0, h.radioM * (0.97 + 0.03 * Math.sin(this.t * 2 + u.id)), 1, undefined, _c.set(h.color));
     }
     // Lending a hand in a building, its arms up now and then.
-    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && Math.sin(this.t * 4 + u.id) > 0);
+    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && !u.cansada && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
     let alto = altoBarra(u, crece, humano);
     const n = this.nado(u, lanza, crece, humano, dt);
@@ -908,7 +911,7 @@ export class GuerraVista {
     if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
     this.rol(u, alto, r, elegida && sola);
     const lleno = this.p.lleno(u);
-    if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno);
+    if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno, u.cansada ? CANSADO : undefined);
   }
 
   /** Nevaeh, where one sees her: her figure, as tall as the last level, a ring of light and her face over it; just come, a wave goes out from her. */

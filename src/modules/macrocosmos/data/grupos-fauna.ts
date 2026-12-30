@@ -15,7 +15,7 @@ export const ABOMINACION = { nivel: 5, energia: nivel(5).energia, largoM: 4, qui
 export const idAbominacion = (escenario: string): string => `abominacion-${escenario}`;
 
 /** From this much energy between all its grown animals, a group is a level harder than the easiest of its kind: those alone, and those with a chimera. */
-export const GRUPO_FUERTE = { solos: 350, quimera: 700 } as const;
+export const GRUPO_FUERTE = { solos: 700, quimera: 1400 } as const;
 
 /** The energy of a group's grown animals together, without who goes with them. */
 export const energiaManada = (f: FaunaHabitat): number => (f.n - (f.crias ?? 0)) * energiaAnimal(f.comoM ?? f.largoM);

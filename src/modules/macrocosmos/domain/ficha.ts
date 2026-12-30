@@ -82,10 +82,11 @@ export function fichaDe(p: Partida, u: UnidadGuerra): Ficha {
     siente: sienteDe(u, t) * aguantePropio(u) * defensaCon(guia),
     pasoMs: PARTIDA.andaMs * pasoDe(u, t) * (f ? f.paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * p.factor(b, "paso"),
     estados: [
+      ...(u.cansada ? [{ icono: "😮‍💨", texto: "Sin aliento: no pelea, ni lanza, ni trabaja hasta recuperarse" }] : []),
       ...hechizada(u, t),
       ...(Object.keys(AYUDA) as Rol[]).filter((r) => t - ((u.ayudada as Partial<Record<Rol, number>> | undefined)?.[r] ?? -99) < ROL.sigueS && u.profesion !== r).map((r) => ({ icono: ICONO_ROL[r], texto: AYUDA[r]! })),
     ],
-    animo: animoCon(u.energia / lleno, u.calma < PELEA_S || t < u.proximo),
+    animo: u.cansada ? "cansada" : animoCon(u.energia / lleno, u.calma < PELEA_S || t < u.proximo),
   };
 }
 

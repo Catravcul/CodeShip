@@ -60,6 +60,9 @@ describe("la ficha de una unidad (Berón 2026-12-30 17:05)", () => {
     expect(fichaDe(p, u).animo).toBe("pelea");
     u.energia = p.lleno(u) * 0.2;
     expect(fichaDe(p, u).animo).toBe("cansada");
+    u.cansada = true;
+    expect(fichaDe(p, u).estados.some((e) => e.texto.startsWith("Sin aliento"))).toBe(true);
+    u.cansada = false;
   });
   it("de un animal: la energía y el golpe de sus duelos; una cría no golpea y lo dice", () => {
     const p = dos();

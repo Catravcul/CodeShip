@@ -12,7 +12,7 @@ import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { avanceHeroe, formandose, htmlAyuda, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, lineaHeroe, alumnosDe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlRoles, htmlTablero } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
@@ -71,6 +71,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       hecha: "Ya investigada",
       no: "No sabe ese hechizo",
       descansa: "Ahora no puede lanzarlo",
+      cansada: "Está sin aliento: gastó su energía y tiene que recuperarla",
       calla: "Está aturdido: no puede lanzar hechizos",
       enfria: "Aún no está listo",
       lejos: "Demasiado lejos: acércalo",
@@ -119,8 +120,8 @@ export interface MandoGuerra {
   formar(id: number, actividad: string, quienes?: string): void;
   /** They leave the training, and what was asked for after it. */
   dejarFormarse(quienes?: string): void;
-  /** Sends the hero (or that Wendigo) to lend a hand in that building. */
-  ayudar(id: number, u?: number): void;
+  /** Sends one more to build or mend that building: the nearest one free. */
+  llamar(id: number): void;
   soltar(): void;
   soloNivel(n: Nivel): void;
   /** Those chosen go back to their base and wait there. */
@@ -317,7 +318,8 @@ export class GuerraHud {
     const vida = this.el.querySelector<HTMLElement>("[data-vida]")!;
     vida.style.setProperty("--k", (energia / lleno).toFixed(3));
     vida.dataset.queda = energia / lleno > 0.55 ? "bien" : energia / lleno > 0.25 ? "justa" : "poca";
-    this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía`);
+    const agotados = g && us.length > 1 ? us.filter((u) => u.cansada).length : 0;
+    this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía${agotados ? ` · ${agotados} sin aliento` : ""}`);
     if (g && us.length > 1) return;
     this.pon("stats", htmlStats(f));
     this.pon("estados", htmlEstados(f));
@@ -355,7 +357,8 @@ export class GuerraHud {
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
       const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
       return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
-        <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo.</li>
+        <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo. Nada se levanta ni se repara solo: <b>todos saben hacerlo</b>. Con gente elegida, lo hacen ellos, y cuantos más, menos tarda; sin nadie elegido, empieza el más cercano. Para <b>reparar</b>, elige gente y toca el edificio.</li>
+        <li><b>Todo cansa</b>: construir, reparar, curar, golpear y lanzar hechizos gastan la energía de quien lo hace; un golpe, también la del rival. Quien la agota no se rinde: se queda sin aliento y descansa un poco antes de seguir. En calma se recupera.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a quien esté de explorador 🧭 (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
         <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
         <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> y de otros, los maestros y las insignias; sus salas son <b>mejoras que se compran</b> y se puede <b>ampliar</b>.</li>
@@ -397,7 +400,7 @@ export class GuerraHud {
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`);
     const crecen = mio ? p.crecientes(b).map((u) => [u, quienCrece(this.m.heroe, b, u)] as const) : [];
-    const ayuda = crecen.map(([u, o]) => htmlAyuda(p, u, o, e.id)).join("");
+    const ayuda = mio ? this.htmlObra(e.id) : "";
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
     const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${ayuda}`;
@@ -480,19 +483,31 @@ export class GuerraHud {
     return html + (vista?.[2] ?? "");
   }
 
+  /** To send one more to build or mend it, where there is something to do. */
+  private htmlObra(id: number): string {
+    const { partida: p } = this.m;
+    const e = p.blanco(id)?.e;
+    if (!e || !p.pideManos(e)) return "";
+    const n = p.obreros(e).length;
+    const que = e.obra < 1 ? "construir" : "reparar";
+    return `<button class="gu-carta" data-a="llamar"><b>${n ? "Que venga uno más" : `Que venga alguien a ${que}`}</b><small>Va el más cercano de los libres. O elige a un grupo y toca el edificio: cuantos más, menos tarda, y a cada uno le cuesta energía</small></button>`;
+  }
+
   /** What runs by the second in a building's sheet, apart from its buttons (so none is replaced under a finger). */
   private marcha(e: Recuerdo): void {
     const { mio: b } = this.m;
     if (e.bando !== b.id && !this.m.partida.niebla.ve(b.id, e.x, e.z)) return this.pon("estado-edificio", "como lo viste la última vez");
-    // Its own: whether it mends itself, what the rest costs, and whether someone lends a hand.
+    // Its own: whether it is being mended, what the rest costs, and how many are at it.
     const p = this.m.partida;
     const mio = e.bando === b.id ? p.blanco(e.id)?.e : undefined;
-    const ayuda = mio && p.manos(mio) ? " · con ayuda" : "";
+    const van = mio && p.pideManos(mio) ? p.obreros(mio) : [];
+    const estan = van.filter((u) => !u.andando && !u.cansada).length;
+    const trabajan = !van.length ? "" : estan ? ` · ${estan === 1 ? "trabaja 1" : `trabajan ${estan}`}` : van.every((u) => u.cansada) ? " · sin aliento: descansan y siguen" : " · van de camino";
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
-    const estado = r === "si" ? ` · se repara sola${ayuda}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : falta ? ` · se reparará cuando la dejen en paz ${falta}` : "";
-    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${ayuda}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
+    const estado = r === "si" ? ` · se está reparando${trabajan}; lo que falta cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"}; lo que falta cuesta ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     const barra = (texto: string, k: number) => `<div class="gu-progreso"><span>${texto}</span><i style="--k:${k.toFixed(2)}"></i></div>`;
     let html = "";
@@ -516,7 +531,7 @@ export class GuerraHud {
     const u = uno ?? juntos(p, us)!.cara;
     const o = quienCrece(this.m.heroe, b, u);
     const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
-    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival o a un animal", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
+    const marco = htmlMarco({ nombre, sub: uno ? "" : "Toca adónde van, a un rival, a un animal o un edificio que construir o reparar", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { pie: `<p class="gu-nota" data-p="vida-heroe"></p>` } : { varios: true }) });
     return `${marco}${htmlRoles(us)}${this.htmlHechizos(uno)}
       <div class="gu-fila"><button data-a="cerrar" aria-label="Soltar">✕</button>${this.htmlForma(us)}<button data-a="casa" title="Vuelven a tu base y esperan allí">🏠 A casa</button>${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}${this.htmlDespedir(us)}</div>`;
   }
@@ -619,7 +634,7 @@ export class GuerraHud {
       this.alumno = `u${d.u}`;
       m.alHeroe(Number(d.u));
     }
-    else if (d.a === "ayudar" && this.hoja?.tipo === "edificio") m.ayudar(this.hoja.id, Number(d.u));
+    else if (d.a === "llamar" && this.hoja?.tipo === "edificio") m.llamar(this.hoja.id);
     else if (d.a === "sacar") m.dejarFormarse(this.alumno);
     else if (d.forma && this.hoja?.tipo === "edificio") m.formar(this.hoja.id, d.forma, this.alumno);
     else if (d.forma && this.hoja?.tipo === "nevaeh") m.formar(m.partida.nevaeh.id, d.forma, this.alumno);
@@ -643,12 +658,16 @@ export class GuerraHud {
     else if (d.stat) this.aviso(d.stat);
     else if (d.a === "pasivo") this.aviso(`${FORMA_LIBERADA.icono} ${FORMA_LIBERADA.nombre}: ${FORMA_LIBERADA.da}`);
     else if (d.a === "velocidad") m.cambiaVelocidad();
-    else if (d.a === "cancelar") m.construir(undefined);
+    else if (d.a === "cancelar") {
+      m.construir(undefined);
+      // Whoever was chosen still is.
+      if (m.elegidas().length) this.hoja = { tipo: "tropa" };
+    }
     else if (d.a === "pausa") this.hoja = { tipo: "pausa" };
     else if (d.a === "cerrar") {
       if (this.hoja?.tipo === "tropa") m.soltar();
-      // Looking at someone else does not let go of one's own.
-      this.hoja = this.hoja?.tipo === "mira" && m.elegidas().length ? { tipo: "tropa" } : undefined;
+      // Neither looking at someone else nor closing what there is to build lets go of one's own.
+      this.hoja = (this.hoja?.tipo === "mira" || this.hoja?.tipo === "construir") && m.elegidas().length ? { tipo: "tropa" } : undefined;
     } else if (d.a === "otra") m.otra();
     else if (d.a === "salir") m.salir();
     else return;

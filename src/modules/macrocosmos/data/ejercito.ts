@@ -73,7 +73,7 @@ export interface NivelGuerrero {
   readonly grado: Grado;
   readonly conocimiento: number;
   readonly coste: Coste;
-  /** Their energy (what a friendly spell spends; at 0 they give up) and how long they rest before coming back (s). */
+  /** Their energy (what a friendly spell spends, and their own doings: `CANSA`, data/partida.ts; at 0 they give up), twice what it was since Berón 2026-12-30 17:05 («duplicar la energía de todos los niveles para que puedan durar más»), and how long they rest before coming back (s). */
   readonly energia: number;
   readonly reposoS: number;
   /** How many a side may have at once (undefined: only the population cap limits them): one of each insignia, guardian and Wendigo (domain/partida.ts `puedeUnirse`). */
@@ -81,14 +81,14 @@ export interface NivelGuerrero {
 }
 
 export const NIVELES: readonly NivelGuerrero[] = [
-  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 100, reposoS: 20 },
-  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 260, reposoS: 35 },
-  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 600, reposoS: 60, tope: 6, vence: "quimera" },
-  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 1500, reposoS: 120, tope: 2, vence: "abominacion" },
-  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 3000, reposoS: 90, tope: 2 },
-  { nivel: 6, nombre: "Legendarios", quienes: "quien ha crecido más allá de los jefes finales, sea quien sea: residente, insignia, guardián, Wendigo o héroe", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 9000, reposoS: 120 },
-  { nivel: 7, nombre: "Eminencias", quienes: "los que están a un paso de terminar su formación", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 130 },
-  { nivel: 8, nombre: "Plenos", quienes: "los que han terminado su formación: cualquiera del santuario puede llegar, y solo lo distinguen su rol y sus hechizos especiales", poder10: 96 * 512, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 30000, reposoS: 140 },
+  { nivel: 1, nombre: "Recién iniciados", quienes: "humanos normales que han llegado al santuario", edificio: "principal", grado: 1, conocimiento: 0, coste: { energia: 60, alimentos: 20, poblacion: 1 }, energia: 200, reposoS: 20 },
+  { nivel: 2, nombre: "Maestros", quienes: "humanos capaces de enfrentarse al animal normal más poderoso que exista o haya existido, y los animales (o microorganismos) que han aprendido la transformación, en humano y en otros animales, con ese mismo poder: los maestros de cada santuario", poder10: 0, edificio: "convivencia", investigacion: "cuidado-animales", combate: { cuerpo: "fuerza", invocacion: "yoga" }, animales: 3, grado: 2, conocimiento: 250, coste: { energia: 140, alimentos: 40, poblacion: 3 }, energia: 520, reposoS: 35 },
+  { nivel: 3, nombre: "Insignias", quienes: "los emblemas nacidos de su esfera (el cerdo, la abeja, el cangrejo herradura…), en forma animal", poder10: 3, edificio: "comandante", grado: 3, conocimiento: 700, coste: { energia: 280, biomasa: 120, poblacion: 5 }, energia: 1200, reposoS: 60, tope: 6, vence: "quimera" },
+  { nivel: 4, nombre: "Guardianes", quienes: "el dragón (o criatura dracónica) y la catástrofe natural que cubre los límites del mapa", poder10: 6, edificio: "comandante", grado: 3, conocimiento: 1300, coste: { energia: 600, materiaTecnica: 400, poblacion: 8 }, energia: 3000, reposoS: 120, tope: 2, vence: "abominacion" },
+  { nivel: 5, nombre: "Jefes finales", quienes: "la criatura final de cada santuario, como el Wendigo, la criatura fantástica de terror humanoide del santuario de hielo (3 m), al terminar su formación: llega al santuario en el nivel 1", poder10: 96, edificio: "principal", investigacion: "grimorio", grado: 1, conocimiento: 0, coste: { energia: 200, materiaTecnica: 50, poblacion: 5 }, energia: 6000, reposoS: 90, tope: 2 },
+  { nivel: 6, nombre: "Legendarios", quienes: "quien ha crecido más allá de los jefes finales, sea quien sea: residente, insignia, guardián, Wendigo o héroe", poder10: 96 * 8, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 18000, reposoS: 120 },
+  { nivel: 7, nombre: "Eminencias", quienes: "los que están a un paso de terminar su formación", poder10: 96 * 64, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 36000, reposoS: 130 },
+  { nivel: 8, nombre: "Plenos", quienes: "los que han terminado su formación: cualquiera del santuario puede llegar, y solo lo distinguen su rol y sus hechizos especiales", poder10: 96 * 512, grado: 1, conocimiento: 0, coste: { poblacion: 5 }, energia: 60000, reposoS: 140 },
 ];
 
 /** Beyond the levels: characters whose power is infinite (Berón 2026-12-26 01:37: «la magnate y quizás algún otro personaje»). */
@@ -217,6 +217,8 @@ export function casaDe(n: Nivel, profesion: Profesion = "guerrero"): string | un
 
 /** How each inclination fights (our numbers): the body strikes up close, invocation reaches far. */
 export const COMBATE = {
+  /** The share of its level's energy a blow spends on a rival (all body, or all invocation). Half of what it was when the energy was doubled: blows are as hard as ever. */
+  golpe: 0.05,
   /** Reach of each inclination (m). */
   alcanceM: { cuerpo: 3, invocacion: 14 },
   /**
@@ -234,10 +236,10 @@ export const COMBATE = {
     2: {},
     3: {},
     4: { impactoM: 7 },
-    5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.012 } },
-    6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
-    7: { impactoM: 11, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
-    8: { impactoM: 13, pasivo: { mapa: 1 / 3, fuerzaS: 0.012, cae: true } },
+    5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.006 } },
+    6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
+    7: { impactoM: 11, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
+    8: { impactoM: 13, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
   } as Readonly<Record<Nivel, { readonly impactoM?: number; readonly pasivo?: { readonly radioM?: number; readonly mapa?: number; readonly fuerzaS: number; readonly cae?: boolean } }>>,
   /** The share of an area blow felt by those beside its target, and how often the passive one is felt (s). */
   salpica: 0.6,

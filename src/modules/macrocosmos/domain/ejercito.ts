@@ -106,10 +106,8 @@ export function falta(r: Recursos, p: Precio): Recurso | undefined {
 
 export type Motivo = "edificio" | "investigacion" | "combate" | "animales" | "grado" | "tope" | "poblacion" | Recurso;
 
-/** The conocimiento gathered that unlocks level n, for a side with this many of them (each final boss asks for more). */
-export function saberNivel(n: Nivel, tiene = 0): number {
-  return n === 5 ? HEROES.conocimientoPorHeroe[tiene] ?? 0 : nivel(n).conocimiento;
-}
+/** The conocimiento gathered that unlocks level n. */
+export const saberNivel = (n: Nivel): number => nivel(n).conocimiento;
 
 /** The marks of conocimiento in order, with what each one unlocks (buildings' ids and levels). */
 export const MARCAS: readonly { readonly saber: number; readonly edificios: readonly string[]; readonly niveles: readonly Nivel[] }[] = [
@@ -134,7 +132,7 @@ export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerre
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };
   if (b.grado < grado) return { ok: false, motivo: "grado" };
-  if (b.recursos.conocimiento < saberNivel(n, tiene)) return { ok: false, motivo: "conocimiento" };
+  if (b.recursos.conocimiento < saberNivel(n)) return { ok: false, motivo: "conocimiento" };
   const s = poblacion(b);
   if (s.usado + v.coste.poblacion > s.tope) return { ok: false, motivo: "poblacion" };
   const k = falta(b.recursos, coste(b, n));

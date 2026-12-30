@@ -134,9 +134,83 @@ class Lujo(Fina, Polo):
         if not self._mudo:
             self.ocupado.append((float(p[0]), float(p[1]), float(p[-1]), float(r)))
 
-    def invernadero(self, c, a, largo, ancho, alto, *mas, **k):
-        self.ocupa(c, max(largo, ancho) * 0.62)
-        super().invernadero(c, a, largo, ancho, alto, *mas, **k)
+    #: What goes inside each building's glass houses, along their aisle: (what, the least height of the house, its least half width).
+    DENTRO = {
+        "ciencias": (("mesa_lab", 14, 0), ("mesa_holo", 16, 30), ("mesa_lab", 14, 0), ("estanteria", 18, 0), ("banco", 0, 0)),
+        "cultivo": (("hidroponia", 18, 0), ("torre_cultivo", 18, 0), ("cajones", 0, 0), ("hidroponia", 18, 0)),
+        "convivencia": (("mesa_redonda", 0, 30), ("sofa", 0, 0), ("caballete", 14, 0), ("mesa_redonda", 0, 30), ("banco", 0, 0)),
+        "maestro": (("banco_taller", 16, 0), ("estanteria", 18, 0), ("mesa_redonda", 0, 30), ("sofa", 0, 0)),
+        "residencias": (("sofa", 0, 0), ("mesa_redonda", 0, 30), ("tumbona", 0, 0), ("sofa", 0, 0)),
+    }
+    que = None
+    _sin_plantas = 0
+    _dentro = 0
+
+    def bola(self, *a, **k):
+        if not self._sin_plantas:
+            super().bola(*a, **k)
+
+    def roseta(self, *a, **k):
+        if not self._sin_plantas:
+            super().roseta(*a, **k)
+
+    def invernadero(self, c, a, largo, ancho, alto, dentro=rts_polo.HOJA, *mas, **k):
+        """rts_polo's glass house, and inside it, in place of its mass of green, a room of its building: an aisle with what its sheets
+        list, between two rows of planters with a tree or a bush each (the plate's green, at its size)."""
+        self.ocupa(c, max(largo, ancho) * 1.02)  # (they are half its length and half its width)
+        cuarto = k.get("cuarto", mas[4] if len(mas) > 4 else False)
+        if cuarto or self.que not in self.DENTRO:
+            return super().invernadero(c, a, largo, ancho, alto, dentro, *mas, **k)
+        self._sin_plantas += 1
+        super().invernadero(c, a, largo, ancho, alto, dentro, *mas, **k)
+        self._sin_plantas -= 1
+        self._mudo += 1
+        F = Marco(self, V(*c) + UP * 1.6, a)
+        paso = max(4.6, ancho * 0.3)
+        F.cara([(-paso, 0, -largo * 0.86), (paso, 0, -largo * 0.86), (paso, 0, largo * 0.86), (-paso, 0, largo * 0.86)], 0xF2ECDD, 0.5)
+        F.cara([(-0.3, 0.05, -largo * 0.84), (0.3, 0.05, -largo * 0.84), (0.3, 0.05, largo * 0.84), (-0.3, 0.05, largo * 0.84)], 0xE6B13A, 0.3)
+        verdes = [t for t in dentro if ((t >> 8) & 255) > ((t >> 16) & 255)] or list(dentro)
+        frutos = [t for t in dentro if t not in verdes] or [0xE8506A, 0xF2A03A]
+        n = max(3, round(largo * 1.5 / 4.4))
+        for lado in (-1, 1):
+            for i in range(n):
+                z = ((i + 0.5) / n * 2 - 1) * largo * 0.8
+                dentro_de = math.sqrt(max(0.0, 0.8 - (z / largo) ** 2))  # how far across the house reaches there
+                x = lado * max(paso + 2.2, ancho * dentro_de * 0.74)
+                if abs(x) > ancho * dentro_de * 0.9:
+                    continue
+                techo = alto * 0.9 * math.sqrt(max(0.05, 1 - (abs(x) / ancho) ** 2 - (z / largo) ** 2))
+                F.caja(x, 0, z, 3.6, 1.2, 3.6, 0xE8E2D4, 0.6)
+                F.caja(x, 1.2, z, 3.0, 0.1, 3.0, 0x5A4630, 0.4)
+                t = verdes[(i + (lado > 0)) % len(verdes)]
+                if (i + (lado > 0)) % 2 == 0 and techo > 9:  # a tree: its trunk, its crown in two, its fruit
+                    h = min(techo * 0.86, self.az.uniform(9, 15))
+                    F.tubo([(x, 1.2, z), (x + self.az.uniform(-0.4, 0.4), h * 0.62, z)], [0.5, 0.3], 0x7A5630, 5)
+                    r = min(2.9, h * 0.26)
+                    F.M.bola(F.p(x, h * 0.7, z), (r, r * 0.8, r), mezcla(t, 0x1E4A14, 0.4), mezcla(t, 0xE8F27A, 0.15), 7, 4, 0.6)
+                    F.M.bola(F.p(x + 0.8, h * 0.84, z - 0.6), (r * 0.66, r * 0.6, r * 0.66), mezcla(t, 0xE8F27A, 0.1), mezcla(t, 0xE8F27A, 0.3), 6, 4, 0.5)
+                    for j in range(4):
+                        b = j * 1.7 + i
+                        F.M.bola(F.p(x + math.sin(b) * r * 0.9, h * 0.62 + (j % 2) * r * 0.5, z + math.cos(b) * r * 0.9), 0.42, frutos[(i + j) % len(frutos)], None, 5, 3, 0.3)
+                else:  # a bush, in flower or in fruit
+                    self.mata(F.p(x, 1.3, z), min(2.6, techo * 0.5), [mezcla(t, 0x1E4A14, 0.3), t, mezcla(t, 0xE8F27A, 0.25)], 5)
+                    for j in range(3):
+                        b = j * 2.1 + i
+                        F.M.bola(F.p(x + math.sin(b) * 1.3, 2.6 + (j % 2) * 0.8, z + math.cos(b) * 1.3), 0.4, frutos[(i + j) % len(frutos)], None, 5, 3, 0.3)
+        lista = [q for q in self.DENTRO[self.que] if alto >= q[1] and ancho >= q[2]] or [("banco", 0, 0)]
+        m = max(1, int(largo * 1.3 // 17))
+        for i in range(m):
+            cosa = lista[self._dentro % len(lista)][0]
+            type(self)._dentro = self._dentro + 1
+            getattr(self, cosa)(F.en(0, 0, ((i + 0.5) / m * 2 - 1) * largo * 0.62, 90 if i % 2 else -90))
+        # its door, at each end: a frame and its light on the floor
+        for z in (-1, 1):
+            g = F.en(0, 0, z * largo * 0.93, 0 if z > 0 else 180)
+            for x in (-2.6, 2.6):
+                g.caja(x, 0, 0, 0.6, 10.5, 0.8, 0xE4EFF8, 0.4)
+            g.caja(0, 10.5, 0, 5.8, 0.7, 0.8, 0xE6B13A, 0.4)
+            g.cara([(-2.3, 0.06, -4), (2.3, 0.06, -4), (2.3, 0.06, 3), (-2.3, 0.06, 3)], 0xFFE9B8, 0.0)
+        self._mudo -= 1
 
     def tanque(self, c, y0, y1, r=6.5, *mas, **k):
         self.ocupa((c[0], y0, c[-1]), r + 3)
@@ -1084,6 +1158,8 @@ def construye(k):
     Suyo.extra = staticmethod(extra) if extra else None
     Suyo.sala_alto = sala
     Suyo.aros = aros
+    Suyo.que = k.split("-", 1)[1]
+    Suyo._dentro = 0
     rts_polo.Polo = Suyo
     terraza = rts_polo.terraza
 

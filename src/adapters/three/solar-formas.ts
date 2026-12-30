@@ -6,13 +6,13 @@ import { CAMPANA, CASQUETE, CUELGA, type Tentaculo } from "@modules/polo/domain/
  * LAS FORMAS DEL COMANDANTE SOLAR DEL POLO, colosal y mini, hechas por código desde sus láminas
  * (docs/design/comandante-solar.md): la campana, la flor, la fresa, los tentáculos y el krill. Solo la
  * geometría, con lo que cada punto es en `aParte` y su sitio en `uv`; la luz la ponen comandante-solar.ts y
- * krill-solar.ts, y para la guerra se pintan en los vértices (solar-guerra.ts).
+ * krill-solar.ts. Los mini de cada edificio de la guerra, con otras formas, en solar-minis.ts.
  */
 const TAU = Math.PI * 2;
 export const PARTE = { petalo: 0, estambre: 1, sepalo: 2, corazon: 3, fresa: 0, hoja: 1, tallo: 2, concha: 0, ojo: 1, pata: 2, antena: 3, cola: 4 } as const;
 
 /** A sheet of points `f(u, v)` (0 … 1 each), with its uv and what it is. */
-function lamina(nu: number, nv: number, parte: number, f: (u: number, v: number) => readonly [number, number, number], fase = 0): THREE.BufferGeometry {
+export function lamina(nu: number, nv: number, parte: number, f: (u: number, v: number) => readonly [number, number, number], fase = 0): THREE.BufferGeometry {
   const pos = new Float32Array((nu + 1) * (nv + 1) * 3);
   const uv = new Float32Array((nu + 1) * (nv + 1) * 2);
   const idx: number[] = [];
@@ -31,7 +31,7 @@ function lamina(nu: number, nv: number, parte: number, f: (u: number, v: number)
   return marca(g, parte, fase);
 }
 /** Says of all its points what they are, and their turn in what moves. */
-function marca(g: THREE.BufferGeometry, parte: number, fase = 0): THREE.BufferGeometry {
+export function marca(g: THREE.BufferGeometry, parte: number, fase = 0): THREE.BufferGeometry {
   const n = g.attributes.position!.count;
   const a = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) a.set([parte, fase], i * 2);
@@ -39,7 +39,7 @@ function marca(g: THREE.BufferGeometry, parte: number, fase = 0): THREE.BufferGe
   return g;
 }
 /** Along a curve, round, thinning as `r(v)` says. */
-function tubo(curva: THREE.Curve<THREE.Vector3>, n: number, lados: number, r: (v: number) => number, parte: number, fase = 0): THREE.BufferGeometry {
+export function tubo(curva: THREE.Curve<THREE.Vector3>, n: number, lados: number, r: (v: number) => number, parte: number, fase = 0): THREE.BufferGeometry {
   const m = curva.computeFrenetFrames(n, false);
   const p = Array.from({ length: n + 1 }, (_, j) => curva.getPointAt(j / n));
   return lamina(lados, n, parte, (u, v) => {

@@ -47,19 +47,25 @@ carpeta. Las funciones están en `tools/blender/rts_polo.py`, medidas en los pí
 - **Las láminas se contradicen** en parte: donde el alzado frontal enseña agua libre, los perfiles y el cenital ponen un ala
   delante. Manda el frontal, que es lo que se ve en la guerra: el ala de arriba lleva el agua pintada en su cristal y la de
   la altura del anillo no está.
-- **Estandartes** («Banderas de identidad RTS»): su tela es una malla aparte (`<id>-tela`), que la guerra tiñe del color del
-  bando. Son cuatro, girados 38°, para que se vean de frente y de lado.
+- **Puesta al día del 2026-12-30** (base común de `earth/ice`, las láminas no cambiaron): estandartes de la corona casi hasta la
+  base en los seis, un escudo de función gigante en el suelo de la base, delante y detrás (`Polo.emblema`), un mini propio por
+  edificio y cada uno flotando en su poza de mar (`enMar`, `pozaHielo`). Las plantas asimétricas (maestro en tríada, «Escudo florecido»)
+  son propuestas sin aprobar y no se usan.
+- **Estandartes** («Banderas de identidad RTS»): su tela, y el campo de los escudos, es una malla aparte (`<id>-tela`), que la guerra
+  tiñe del color del bando. Son cuatro, girados 38°, para que se vean de frente y de lado. La lámina de entrenamiento no trae: van en
+  mástiles en las puntas de sus alas, con un signo nuestro (alguien que levanta una barra).
 - **Cristal**: va en otra malla (`<id>-vidrio`), transparente de verdad en la guerra (`materialVidrio`, `guerra-modelos.ts`), con las
   plantas y las salas encendidas detrás.
 - **El cenital cuenta tanto como el alzado**: la guerra se mira desde arriba. En las residencias, el estanque con la beluga del
   cenital es el techo de la sala encendida que enseña el alzado.
-- **Mini Comandante Solar** («energía principal» en las láminas): el del centro de entrenamiento va modelado en su burbuja; los de
-  los otros cinco vuelan sobre su corona con su aurora (`MINI_PROPIO`, `solar-guerra.ts`). La lámina del maestro trae también las
-  «formas del mini solar» (krill, medusa y capullo): el edificio solo usa la de krill.
+- **Mini Comandante Solar** («energía principal» en las láminas): el krill de la burbuja del centro de entrenamiento sigue modelado; el
+  mini propio de cada edificio, sobre su corona ([comandante-solar.md](../design/comandante-solar.md) «En la guerra»).
+- **El colosal** (`polo-rts-comandante`, 4 vueltas, `rts_polo_solar.py`): el cenital del estudio trae tres lirios y el alzado dos; van cuatro. Sus
+  capullos brillan menos que en el dibujo, porque la guerra no tiene luz propia en los modelos.
 - **Las cinco torres** son más altas que anchas y no se achatan: `TALLA_MODELO` en `guerra-vista.ts`.
 
 - **Peso** (medido el 2026-12-27, iPhone 13 emulado, un bando con sus siete edificios a la vista): 587 000 triángulos y 116 llamadas
-  de dibujo por fotograma, frente a 472 000 y 102 en la misma escena de la Sabana.
+  de dibujo por fotograma, frente a 472 000 y 102 en la misma escena de la Sabana. El 2026-12-30, con nueve edificios y el colosal nuevo: 714 000 y 135.
 
 El taller del Polo no tiene lámina: sigue siendo `polo-produccion`, el de su escenario simplificado.
 

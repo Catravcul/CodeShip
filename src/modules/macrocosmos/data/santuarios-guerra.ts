@@ -15,11 +15,12 @@ export interface TraeClave {
   readonly agua: number;
   readonly energia: number;
 }
-/** Per minute: the water of a colossal, and the energy its minis give to each of so many buildings. */
+/** Per minute: the water of a colossal, the energy its minis give to each of so many buildings, and the food of its fruit. */
 export interface RindeColosal {
   readonly agua: number;
   readonly energia: number;
   readonly hasta: number;
+  readonly alimentos?: number;
 }
 export interface SantuarioGuerra {
   readonly escenario: string;
@@ -30,7 +31,7 @@ export interface SantuarioGuerra {
   readonly modelos: Readonly<Record<string, string>>;
   /**
    * Its own colossal commander, where it is not BIO-001's of Water (`EDIFICIOS` «comandante»: the same cost and rules, but
-   * for what it gives, `rinde`); drawn by code (adapters/three/solar-guerra.ts), its small forms round its side's buildings.
+   * for what it gives, `rinde`); its model, in `modelos.comandante`; the small form of its own that lights each building, in adapters/three/solar-guerra.ts.
    * `clave`: what the key places of its land bring, in place of `COMANDANTE.agua`.
    */
   readonly comandante?: { readonly nombre: string; readonly icono: string; readonly da: string; readonly simbiosis: { readonly nombre: string; readonly hace: string }; readonly rinde: RindeColosal; readonly clave: TraeClave };
@@ -58,6 +59,8 @@ export interface SantuarioGuerra {
    * take up the same ground and anyone reaches them, no edge over the others (Berón 2026-12-27).
    */
   readonly flotaM?: number;
+  /** Its buildings float on the sea (Berón's base of the Polo, 2026-12-30): each in its pool of open water, with its broken ice round it. Only how they look, as `flotaM`; its colossal stands on the snow. */
+  readonly enMar?: true;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
   readonly canones?: true;
   /**
@@ -194,20 +197,23 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     escenario: "polo-dragon",
     nombre: "El Polo del dragón",
     esfera: "agua",
-    // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py); the workshop, with no plate, is its scene's, simplified.
-    modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia" },
+    enMar: true,
+    // Those of Berón's six plates of 2026-12-27 (tools/blender/rts_polo.py) and his colossal's study of 2026-12-30 (rts_polo_solar.py); the workshop, with no plate, is its scene's, simplified.
+    modelos: { principal: "polo-rts-maestro", residencias: "polo-rts-residencias", taller: "polo-produccion", gimnasio: "polo-rts-entrenamiento", biblioteca: "polo-rts-ciencias", campos: "polo-rts-cultivo", convivencia: "polo-rts-convivencia", comandante: "polo-rts-comandante" },
     // Berón 2026-12-27: «el que sirva al santuario de hielo en lugar del de agua» (docs/design/comandante-solar.md).
     comandante: {
       nombre: "Comandante Solar",
       icono: "🪼",
-      da: "La medusa colosal, el sol del santuario: derrite hielo y da algo de agua, sus mini dan energía por cada edificio tuyo que rondan (hasta diez), se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      da: "La medusa colosal, el sol del santuario: derrite hielo y da algo de agua, las fresas de sus raíces dan alimento, cada edificio tuyo recibe energía de su propio mini (hasta diez), se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
       simbiosis: { nombre: "Simbiosis con el Comandante Solar", hace: "Bucea hasta las burbujas y coopera con la medusa" },
-      // Half BIO-001's water (60); the other 30 in energy, at what each costs to get from its own building: the Gestión
-      // hídrica gives 40 of water for 200, the Huerto solar 60 of energy for 180 (and 2 of water). Ours; the test looks.
-      rinde: { agua: 30, energia: 5, hasta: 10 },
+      // A third of BIO-001's water (60); the rest in energy and in the food of its strawberries (Berón 2026-12-30: enough
+      // for everyone), at what each costs to get from its own building: the Gestión hídrica gives 40 of water for 200, the
+      // Huerto solar 60 of energy for 180 (and 2 of water), the Centro de alimentación 60 of food and biomass for 100 (and
+      // 12 of water). Ours; the test looks.
+      rinde: { agua: 20, energia: 4, hasta: 10, alimentos: 30 },
       // Berón 2026-12-27: «los comandantes-solares serían los puntos de construcción en el mapa de hielo pues es lo que
-      // provee del recurso que permite la vida». The same split, at the same prices: half the 30 of water a key place
-      // of BIO-001 brings, the other half in energy. Ours; the test looks.
+      // provee del recurso que permite la vida». At the same prices: half the 30 of water a key place
+      // of BIO-001 brings, the other half in energy (its krill carry no strawberries). Ours; the test looks.
       clave: { agua: 15, energia: 25 },
     },
     maestros: ["oso-polar", "zorro-artico", "reno"],

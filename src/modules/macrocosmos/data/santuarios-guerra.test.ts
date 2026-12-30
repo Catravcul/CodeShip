@@ -71,13 +71,18 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(actividadDe("simbiosis", "polo-dragon")!.nombre).toContain("Comandante Solar");
     // The same rules: only its name, its words and what it gives are its own.
     expect({ ...sol, nombre: agua.nombre, da: agua.da, agua: agua.agua }).toEqual(agua);
-    // What it gives is worth the same: the water it lacks, in energy, at the price of getting each from its own building.
+    // What it gives is worth the same: the water it lacks, in energy and in food, at the price of getting each from its own building.
     const precio = (id: string) => Object.values(edificio(id)!.coste).reduce((s, n) => s + n, 0);
     const porAgua = precio("depuradora") / edificio("depuradora")!.agua!;
     const huerto = edificio("invernadero")!;
     const porEnergia = (precio("invernadero") - huerto.agua! * porAgua) / huerto.produce!.energia!;
     const r = SANTUARIOS_GUERRA.find((s) => s.escenario === "polo-dragon")!.comandante!.rinde;
-    expect((r.agua * porAgua + r.energia * r.hasta * porEnergia) / (agua.agua! * porAgua)).toBeCloseTo(1, 1);
+    const campos = edificio("campos")!;
+    const porAlimento = (precio("campos") - campos.agua! * porAgua) / (campos.produce!.alimentos! + campos.produce!.biomasa!);
+    expect(r.alimentos).toBeGreaterThan(0);
+    expect((r.agua * porAgua + r.energia * r.hasta * porEnergia + r.alimentos! * porAlimento) / (agua.agua! * porAgua)).toBeCloseTo(1, 1);
+    // Its strawberries never replace the growing centre, which gives more.
+    expect(r.alimentos).toBeLessThan(campos.produce!.alimentos!);
     // Its key places too: half the water BIO-001's bring, the other half in energy, and never dry.
     const c = traeClave("polo-dragon");
     expect(traeClave("sabana")).toEqual({ agua: COMANDANTE.agua, energia: 0 });
@@ -86,7 +91,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect((c.agua * porAgua + c.energia * porEnergia) / (COMANDANTE.agua * porAgua)).toBeCloseTo(1, 1);
     expect(edificioDe("comandante", "sabana")).toBe(agua);
     expect(edificioDe("biblioteca", "polo-dragon")).toBe(edificio("biblioteca"));
-    // Drawn by code: it names no light model.
-    for (const s of SANTUARIOS_GUERRA) if (s.comandante) expect(s.modelos.comandante, s.escenario).toBeUndefined();
+    // One of its own rules has a light model of its own too.
+    for (const s of SANTUARIOS_GUERRA) if (s.comandante) expect(s.modelos.comandante, s.escenario).toBeDefined();
   });
 });

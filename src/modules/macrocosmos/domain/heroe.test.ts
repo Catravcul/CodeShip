@@ -324,14 +324,14 @@ describe("todos los miembros del santuario suben de nivel (Berón 2026-12-30 14:
     aprende(p, u, 99999);
     expect(p.puedeFormarse(b, casa(p, "taller").id, "componentes", u)).toEqual({ ok: false, motivo: "tope" });
   });
-  it("un guardián vuela a cualquier nivel, y un maestro hechicero conserva su esfera", () => {
+  it("un guardián vuela a cualquier nivel, y la esfera la da el rol de adepto, no el nivel general", () => {
     const { p, b } = rica();
     const g = nace(p, b, 4, "guerrero", 0);
     const m = nace(p, b, 2, "adepto");
     const i = nace(p, b, 1, "adepto");
     for (const u of [g, m, i]) aprende(p, u, 99999);
     expect([vuela(g), vuela(m), vuela(i)]).toEqual([true, false, false]);
-    expect([m.hechizos, i.hechizos, g.hechizos]).toEqual([["esfera-tierra"], ["esfera-tierra"], []]);
+    expect([m.hechizos, i.hechizos, g.hechizos]).toEqual([["esfera-tierra"], [], []]);
   });
   it("el rival también forma a los suyos, unos pocos a la vez", () => {
     const p = guerra(["kushal", "lale"], true);

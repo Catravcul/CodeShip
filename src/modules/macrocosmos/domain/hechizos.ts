@@ -1,5 +1,6 @@
 import type { Nivel, Profesion, Recurso } from "../data/ejercito";
 import { FORMA_LIBERADA, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, type EfectoHechizo } from "../data/hechizos";
+import { OFICIOS } from "../data/partida";
 import { santuarioGuerra } from "../data/santuarios-guerra";
 
 /**
@@ -7,11 +8,10 @@ import { santuarioGuerra } from "../data/santuarios-guerra";
  * those it reaches. Pure: the match (partida.ts `lanzar`) says where it lands and on whom.
  */
 
-/** The spells someone of that level and trade is born with in that sanctuary: a sorcerer, from the second level on, its sanctuary's sphere. */
-export function hechizosDe(santuario: string, n: Nivel, profesion: Profesion): readonly string[] {
+/** The spells a role gives at that level of role, beside whatever else one knows: the adept's, its sanctuary's sphere. */
+export function hechizosDeRol(santuario: string, rol: Profesion, n: number): readonly string[] {
   const s = santuarioGuerra(santuario);
-  if (!s) return [];
-  return n >= 2 && profesion === "adepto" ? [`esfera-${s.esfera}`] : [];
+  return s && rol === "adepto" && n >= OFICIOS.adepto.esfera ? [`esfera-${s.esfera}`] : [];
 }
 
 /** Those a hero of that sanctuary knows at that level: one more with each, from the second. */

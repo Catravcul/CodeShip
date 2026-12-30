@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { NIVELES } from "@modules/macrocosmos/data/ejercito";
 import { UNIFORMES } from "@modules/sanctuary-one/domain/ropa";
+import { ROLES } from "@modules/macrocosmos/data/roles";
+import { prendaDe } from "@modules/sanctuary-one/domain/ropa";
 import { BARBAS, BASES, CEJAS, PELOS, RASGOS, ROPAS, ROPA_OFICIO, SIN_BARBA, SIN_PELO } from "../data/piezas";
 import { alAzar, azar, carasDe, normaliza } from "./receta";
 
@@ -57,5 +59,9 @@ describe("las piezas y sus archivos", () => {
     const oficios = ["guerrero", "adepto", "constructor", "medico", "estratega", "piloto", "explorador"] as const;
     expect(NIVELES.length).toBeGreaterThan(0);
     for (const o of oficios) expect(ROPA_OFICIO[o]).toBeDefined();
+    // Each role of the war is told by its uniform: none shares it, and all have their colours for the light models.
+    const ropas = ROLES.map((r) => ROPA_OFICIO[r]!);
+    expect(new Set(ropas).size).toBe(ROLES.length);
+    for (const r of ropas) expect(prendaDe(r), r).toBeDefined();
   });
 });

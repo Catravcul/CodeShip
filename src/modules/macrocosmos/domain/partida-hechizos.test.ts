@@ -34,7 +34,7 @@ function conJefe(p: Partida, jefe: number, b = 0): UnidadGuerra {
 function rival(p: Partida, i: number, x: number, z: number, energia = 1e4, b = 1): UnidadGuerra {
   const o = suya(p, b)[i]!;
   // (a pilot: the warriors feel less of each blow)
-  return Object.assign(o, { profesion: "piloto" as const, descansa: 0, x, z, energia, calma: 0, frenada: { hasta: 1e9, paso: 0 }, callada: 1e9 });
+  return Object.assign(o, { profesion: "explorador" as const, descansa: 0, x, z, energia, calma: 0, frenada: { hasta: 1e9, paso: 0 }, callada: 1e9 });
 }
 
 const quieta = (p: Partida) => p.avanza(PARTIDA.pasoS);

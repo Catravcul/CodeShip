@@ -26,7 +26,7 @@ import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
 import { marcaRol } from "./guerra-roles";
-import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, type OficioMaestro } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -89,9 +89,8 @@ const alcanza = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.lib
 /** How high its energy bar goes over someone `k` times their kind's size (m). */
 const altoBarra = (u: UnidadGuerra, k: number, humano = !!u.secundario && !u.liberado): number =>
   humano ? JEFE_HUMANO_ALTO * k + 0.9 : [0, GENTE_ALTO * k + 0.9, TALLA_UNIDAD.maestro * k + 1.6, TALLA_UNIDAD.insigniaAlto * k + 0.5, GUARDIAN_ALTO + 7 * k, TALLA_UNIDAD.jefe * k + 2][claseDe(u)]!;
-const oficioDe = (u: UnidadGuerra): OficioMaestro | undefined => (u.profesion === "guerrero" || u.profesion === "adepto" ? u.profesion : undefined);
-/** The instances a master is drawn with: its species and its trade; a sorcerer's, its sanctuary's too, for its sphere is of that colour. */
-const claveMaestro = (especie: string, u: UnidadGuerra, santuario: string): string => `2|${especie}|${oficioDe(u) ?? ""}|${u.profesion === "adepto" ? santuario : ""}`;
+/** The instances a master is drawn with: its species and its role; a sorcerer's, its sanctuary's too, for its sphere is of that colour. */
+const claveMaestro = (especie: string, u: UnidadGuerra, santuario: string): string => `2|${especie}|${u.profesion}|${u.profesion === "adepto" ? santuario : ""}`;
 
 interface Destello { readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly color: THREE.Color; readonly r: number; readonly cuerpo: boolean; /** The blow lands on all within this (m). */ readonly area?: number; /** How high over the ground it lands (a floating building). */ readonly alto?: number; t: number }
 
@@ -101,9 +100,11 @@ const NADAN: ReadonlySet<string> = new Set(["pez-caracol-hadal", "bassozetus", "
 const VUELAN: Readonly<Record<string, number>> = { "murcielago-cueva": 5.5 };
 /** The rings of the water where someone crosses the barrier. */
 const CRUZA = new THREE.Color(0xc8f4ff);
-/** How someone is in the water now: whether they swim, how far into it, how high they go in it and are, and how far they lean. */
-interface Nado { readonly nada: boolean; readonly agua: number; readonly sube: number; readonly y: number; readonly cabeceo: number }
-const EN_SECO: Nado = { nada: false, agua: 0, sube: 0, y: 0, cabeceo: 0 };
+/** The radius of the bubble someone goes in under water, in times how tall they are: with room for what they carry. */
+const BURBUJA_PERSONA = 0.68;
+/** How someone is in the water now: whether they swim, how much higher their energy bar goes, how high they are, how far they lean, and the bubble they go in, if they do: how high its middle and how big. */
+interface Nado { readonly nada: boolean; readonly alza: number; readonly y: number; readonly cabeceo: number; readonly pompa?: { readonly y: number; readonly r: number } }
+const EN_SECO: Nado = { nada: false, alza: 0, y: 0, cabeceo: 0 };
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _v = new THREE.Vector3();
@@ -190,6 +191,8 @@ export class GuerraVista {
   /** The water of the field, where some side is of water; the bubbles of who builds in the other's medium; and in which each one was last seen. */
   private readonly mar: MarGuerra | undefined;
   private readonly burbujas: Readonly<Record<Burbuja, Tanda>> | undefined;
+  /** The bubbles the people who do not swim go in under water. */
+  private readonly pompas: Tanda | undefined;
   private readonly bajoAgua = new Map<number, boolean>();
   /** How far each one is into the water (0 walks, 1 swims), and how far it leans along its way. */
   private readonly nados = new Map<number, { agua: number; tumbado: number }>();
@@ -316,6 +319,10 @@ export class GuerraVista {
       };
       this.burbujas = { aire: de("aire"), agua: de("agua") };
     }
+    if (this.mar?.agua) {
+      this.pompas = this.nueva(new Tanda(formaBurbuja("aire", CAMARA_FUGA), this.niebla.viste(materialBurbuja("aire")), CAP_GENTE));
+      this.pompas.mesh.renderOrder = 3;
+    }
     this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
     this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, 240));
     this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), 240));
@@ -323,10 +330,10 @@ export class GuerraVista {
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
 
-    for (const [pose, g] of [...POSES_GENTE.map((q) => [q, gente(q)] as const), ...(this.mar?.agua ? POSES_AGUA.map((q) => [q, genteAgua(q)] as const) : [])]) {
-      this.gente.set(`${pose}-cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
-      this.gente.set(`${pose}-ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
-      this.gente.set(`${pose}-gorro`, this.nueva(new Tanda(g.gorro, this.mat, CAP_GENTE, true)));
+    // In each role's uniform; under water only the warriors swim, in the wetsuit.
+    for (const [k, g] of [...ROLES.flatMap((r) => POSES_GENTE.map((q) => [`${r}|${q}`, gente(q, r)] as const)), ...(this.mar?.agua ? POSES_AGUA.map((q) => [`guerrero|${q}`, genteAgua(q)] as const) : [])]) {
+      this.gente.set(`${k}|cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
+      this.gente.set(`${k}|ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
     }
     const parejas = new Set(tierras.flatMap((s) => santuarioGuerra(s)?.colosal?.pareja?.minis ?? []));
     const matMini = (id: string) => (!id || id === COMANDANTE.modelo ? this.mat : parejas.has(id) ? this.matPareja : this.matFuego);
@@ -733,7 +740,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
@@ -868,9 +875,8 @@ export class GuerraVista {
       this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (claseDe(u) === 1 || humano) {
       const k = humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : crece;
-      this.gente.get(`${pose}-cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
-      this.gente.get(`${pose}-ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
-      this.gente.get(`${pose}-gorro`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, _c.set(COLOR_PROFESION[u.profesion]));
+      this.gente.get(`${u.profesion}|${pose}|cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
+      this.gente.get(`${u.profesion}|${pose}|ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
     } else {
       const buzo = n.nada && claseDe(u) === 2;
       const enAire = vuela(u);
@@ -882,9 +888,10 @@ export class GuerraVista {
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
     }
+    if (n.pompa) this.pompas?.pon(u.x, n.pompa.y, u.z, 0, n.pompa.r);
     // A silver ring round a Wendigo's, so it is found among the others from its first level.
     if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
-    if (!vuela(u)) alto += n.agua * n.sube * 0.45;
+    if (!vuela(u)) alto += n.alza;
     else if (!u.forma) this.impulsa(u, GUARDIAN_ALTO);
     const cara = u.heroe && this.retratos.get(u.bando);
     if (cara) {
@@ -926,9 +933,9 @@ export class GuerraVista {
     // (beside the hero's portrait, which would cover it)
     const x = u.x + (u.heroe && this.retratos.has(u.bando) ? 3 + 0.2 * u.nivel : 0);
     this.marcas.get(u.profesion)!.pon(x, alto + 1.5 + k * 0.6, u.z, 0, k, k, k, _c.set(0xffffff));
-    const alcance = u.profesion === "medico" || u.profesion === "estratega" || u.profesion === "piloto" ? OFICIOS[u.profesion].radioM : 0;
+    const alcance = u.profesion === "medico" || u.profesion === "estratega" ? OFICIOS[u.profesion].radioM : 0;
     if (alcance && elegida) this.aros.pon(u.x, 0.26, u.z, 0, alcance, 1, alcance, _c.set(COLOR_PROFESION[u.profesion]));
-    for (const [i, q] of (["medico", "estratega", "piloto"] as const).entries())
+    for (const [i, q] of (["medico", "estratega"] as const).entries())
       if (ahora - (u.ayudada?.[q] ?? -99) < ROL.sigueS / 3) this.ayudas.pon(u.x, 0.34 + i * 0.08, u.z, 0, r * (1.15 + 0.22 * i + 0.08 * Math.sin(this.t * 6 + u.id)), 1, undefined, _c.set(COLOR_PROFESION[q]));
   }
 
@@ -950,9 +957,10 @@ export class GuerraVista {
   }
 
   /**
-   * Who is under water swims, whatever their sanctuary (Berón 2026-12-28): off the ground, the people lying along their way
-   * in the wetsuit or treading, the insignias rocking and a freed final boss leaning into it. Who flies over all, and the
-   * catastrophe, as in the air.
+   * Who is under water, whatever their sanctuary (Berón 2026-12-28 and 2026-12-30 17:05: «bajo el agua los guerreros se siguen
+   * moviendo con el traje de nado y los demás usan la burbuja para poder llevar sus uniformes especiales»): off the ground,
+   * the warriors lying along their way in the wetsuit or treading, the people of the other roles standing in a bubble in
+   * their uniform, the insignias rocking and a freed final boss leaning into it. Who flies over all, and the catastrophe, as in the air.
    */
   private nado(u: UnidadGuerra, lanza: boolean, crece: number, humano: boolean, dt: number): Nado {
     if (!this.mar || u.forma || vuela(u)) return EN_SECO;
@@ -967,19 +975,25 @@ export class GuerraVista {
     const bestia = !u.heroe && (claseDe(u) === 3 || (!!u.secundario && !humano));
     const sube = 1.2 + alto * (bestia ? 0.12 : 0.4);
     const mece = Math.sin(this.t * 1.5 + u.id * 1.7);
+    if (!bestia && u.profesion !== "guerrero") {
+      // It closes round them as they go in; they stand in it, off the ground.
+      const r = alto * BURBUJA_PERSONA;
+      const y = m.agua * (r - alto * 0.5 + 0.5 + mece * 0.25);
+      return { nada: false, alza: y + r - alto * 0.5, y, cabeceo: 0, pompa: { y: y + alto * 0.5, r: r * suave(m.agua) } };
+    }
     // One who stands in the water has the feet lower than one who lies in it: by how they are drawn, also on their way out.
     const tendido = m.agua > 0.5 && u.andando && !lanza;
     const y = m.agua * (sube * (bestia || tendido ? 1 : 0.4) + mece * 0.25);
     const cabeceo = !bestia ? 0 : claseDe(u) === 3 ? m.agua * mece * 0.13 : m.agua * suave(m.tumbado) * 1.1;
-    return { nada: m.agua > 0.5, agua: m.agua, sube, y, cabeceo };
+    return { nada: m.agua > 0.5, alza: m.agua * sube * 0.45, y, cabeceo };
   }
 
-  /** A master in the wetsuit, in one of the poses of under water: made the first time one is seen so. */
+  /** A warrior master in the wetsuit, in one of the poses of under water: made the first time one is seen so. */
   private maestroBuzo(u: UnidadGuerra, santuario: string, pose: PoseAgua): Tanda {
     const id = especieMaestro(u, santuario);
     const k = `${claveMaestro(id, u, santuario)}|${pose}`;
     let t = this.criaturas.get(k);
-    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestroAgua(id, pose, oficioDe(u), hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
+    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestroAgua(id, pose, avioDe(u.profesion), hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
     return t;
   }
 
@@ -991,7 +1005,7 @@ export class GuerraVista {
     const id = especieMaestro(u, santuario);
     const k = claveMaestro(id, u, santuario);
     let t = this.criaturas.get(k);
-    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestro(id, oficioDe(u), hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
+    if (!t) this.criaturas.set(k, (t = this.nueva(new Tanda(maestro(id, u.profesion, hechizo(`esfera-${santuarioGuerra(santuario)!.esfera}`)!.color), this.mat, 120))));
     return t;
   }
 

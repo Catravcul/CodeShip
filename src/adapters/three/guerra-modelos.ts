@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
-import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
+import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
+import { BUCEO, prendaDe, type Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
 import { descargar, montarGlb } from "./descarga";
@@ -9,7 +10,7 @@ import { bakeFigure } from "./figura-lejana";
 import { CubeFigure, P } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
-import { edificio } from "@modules/macrocosmos/data/ejercito";
+import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { MEDIDAS, TALLA_UNIDAD, medidaDe } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
@@ -364,7 +365,7 @@ function aSuTalla<T extends Readonly<Record<string, THREE.BufferGeometry>>>(part
   return partes;
 }
 
-/** A level 1 person under water, in the wetsuit: `ropa` and `gorro` still take the side's colour and their trade's. */
+/** A warrior of level 1 under water, in the wetsuit (the others go in a bubble, in their uniform): `ropa` still takes the side's colour. */
 export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
   const nada = p === "nado1" ? 1 : p === "nado2" ? -1 : 0;
   const pierna = (s: number) => {
@@ -385,8 +386,7 @@ export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
       pieza(caja(0.52, 0.24, 0.12), 0x9fe8ff, [0, 3.06, 0.32]),
       ...[1, -1].map((s) => pieza(tubo(0.17, 0.17, 0.95, 7), BOTELLA, [s * 0.19, 2.05, -0.46])),
     ]),
-    ropa: une([pieza(caja(1.02, 1.2, 0.6), 0xffffff, [0, 2.05, 0])]),
-    gorro: une([pieza(caja(0.7, 0.62, 0.42), 0xffffff, [0, 3.1, -0.16])]),
+    ropa: une([pieza(caja(1.02, 1.2, 0.6), 0xffffff, [0, 2.05, 0]), pieza(caja(0.7, 0.62, 0.42), 0xffffff, [0, 3.1, -0.16])]),
   };
   if (nada) for (const g of Object.values(partes)) acuesta(g, 1.8);
   return aSuTalla(partes);
@@ -394,21 +394,68 @@ export function genteAgua(p: PoseAgua): ReturnType<typeof gente> {
 /** Lays a shape made standing along +z, face down, with the point `medio` up it on the origin. */
 const acuesta = (g: THREE.BufferGeometry, medio: number): THREE.BufferGeometry => g.translate(0, -medio, 0).rotateX(Math.PI / 2);
 
-/** A level 1 person in one pose, as tall as `TALLA_UNIDAD` says (over life, to be seen from up here): `cuerpo` (skin, trousers, shoes), `ropa` (white: the side's colour is laid on it) and `gorro` (white: their trade's). */
-export function gente(p: PoseGente): { readonly cuerpo: THREE.BufferGeometry; readonly ropa: THREE.BufferGeometry; readonly gorro: THREE.BufferGeometry } {
+/** What each role wears, in colours and pieces: the uniform of its trade (personajes/data/piezas.ts `ROPA_OFICIO`). */
+export const uniformeDe = (rol: Rol): Outfit => prendaDe(ROPA_OFICIO[rol]!)!;
+/** What tells each uniform from up there, as its sheet has it (PER-001.x): the colour of its trims. */
+const VIVO: Readonly<Record<Rol, number>> = { guerrero: 0xf2ead8, adepto: 0x7a4fc0, medico: 0x35b8a6, estratega: 0xd9c9a0, explorador: 0xd9b54a };
+const PELO = 0x3a2a1e;
+
+/**
+ * A level 1 person in one pose and the uniform of their role, as tall as `TALLA_UNIDAD` says (over life, to be seen from up
+ * here): `cuerpo`, and `ropa` (white: the side's colour is laid on it), the cape and the shoulders that tell whose they are.
+ */
+export function gente(p: PoseGente, rol: Rol = "guerrero"): { readonly cuerpo: THREE.BufferGeometry; readonly ropa: THREE.BufferGeometry } {
   const paso = p === "paso1" ? 0.6 : p === "paso2" ? -0.6 : 0;
   const PIEL = 0xb98058;
-  const pierna = (s: number) => pieza(caja(0.42, 1.5, 0.46), 0x3b3a44, [s * 0.28, 0.75, Math.sin(paso * s) * 0.55], [-paso * s, 0, 0]);
+  const o = uniformeDe(rol);
+  const vivo = VIVO[rol];
+  const manga = o.coat ?? o.sleeves ?? (o.sleeveless ? PIEL : o.top);
+  const pierna = (s: number) => {
+    // Hung from the hip: `d` down the leg, in front of it by `z`.
+    const de = (d: number, z = 0): P3 => [s * 0.28, 1.5 - d * Math.cos(paso) + z * Math.sin(paso * s), Math.sin(paso * s) * d + z * Math.cos(paso)];
+    const giro: P3 = [-paso * s, 0, 0];
+    return [
+      pieza(caja(0.42, 0.75, 0.46), o.pants, de(0.38), giro),
+      pieza(caja(0.4, 0.6, 0.42), o.shorts ? PIEL : o.pants, de(1), giro),
+      pieza(caja(0.44, 0.24, 0.6), o.shoes, de(1.36, 0.06), giro),
+      ...(o.coat ? [] : [pieza(caja(0.46, 0.14, 0.5), vivo, de(0.72), giro)]),
+    ];
+  };
   const alza = p === "hechizo";
-  const brazo = (s: number) => pieza(caja(0.3, 1.15, 0.32), PIEL, alza ? [s * 0.55, 2.35, 0.65] : [s * 0.68, 1.95, Math.sin(-paso * s) * 0.4], alza ? [-1.35, 0, 0] : [paso * s, 0, 0]);
+  const brazo = (s: number) => {
+    const giro: P3 = alza ? [-1.35, 0, 0] : [paso * s, 0, 0];
+    // From the shoulder: the sleeve, then the forearm (bare, or in the glove).
+    const de = (d: number): P3 => (alza ? [s * 0.55, 2.42 - d * 0.22, 0.12 + d * 0.98] : [s * 0.68, 2.5 - d * Math.cos(paso), Math.sin(-paso * s) * d]);
+    return [pieza(caja(0.3, 0.7, 0.32), manga, de(0.32), giro), pieza(caja(0.28, 0.5, 0.3), o.gloves ?? PIEL, de(0.9), giro)];
+  };
+  // The coat to the knee, open in front over the shirt and the trousers.
+  const bata = o.coat !== undefined
+    ? [
+        pieza(caja(1.1, 1.24, 0.5), o.coat, [0, 2.04, -0.08]),
+        ...[1, -1].flatMap((s) => [pieza(caja(0.32, 2, 0.2), o.coat!, [s * 0.4, 1.68, 0.28]), pieza(caja(0.07, 2, 0.22), vivo, [s * 0.23, 1.68, 0.29])]),
+        pieza(caja(1.14, 0.9, 0.16), o.coat, [0, 1.12, -0.32]),
+        pieza(caja(0.4, 1.2, 0.5), o.top, [0, 2.04, 0.1]),
+      ]
+    : [pieza(caja(1.06, 1.2, 0.62), o.top, [0, 2.05, 0]), pieza(caja(1.1, 0.16, 0.66), vivo, [0, 1.52, 0]), pieza(caja(0.2, 0.9, 0.66), vivo, [0, 2.1, 0.01])];
+  const cabeza = [
+    pieza(caja(0.62, 0.66, 0.62), PIEL, [0, 3, 0]),
+    ...(o.hat
+      ? [pieza(tubo(0.72, 0.72, 0.1, 8), o.hat.color, [0, 3.34, 0]), pieza(tubo(0.3, 0.4, 0.34, 8), o.hat.color, [0, 3.52, 0])]
+      : [pieza(caja(0.68, 0.34, 0.68), PELO, [0, 3.3, -0.03]), pieza(caja(0.66, 0.4, 0.2), PELO, [0, 3.05, -0.26])]),
+    // (the warrior's band, the strategist's cap)
+    ...(rol === "guerrero" ? [pieza(caja(0.72, 0.14, 0.72), 0xc8453b, [0, 3.2, 0])] : []),
+    ...(rol === "estratega" ? [pieza(caja(0.76, 0.24, 0.76), o.top, [0, 3.44, 0]), pieza(caja(0.6, 0.08, 0.3), vivo, [0, 3.34, 0.46])] : []),
+  ];
   return aSuTalla({
-    cuerpo: une([pierna(1), pierna(-1), brazo(1), brazo(-1), pieza(caja(0.62, 0.66, 0.62), PIEL, [0, 3, 0])]),
-    ropa: une([pieza(caja(1.08, 1.2, 0.64), 0xffffff, [0, 2.05, 0]), pieza(caja(0.95, 1.5, 0.12), 0xffffff, [0, 1.75, -0.4], [0.12, 0, 0])]),
-    gorro: une([pieza(tubo(0.62, 0.62, 0.14, 8), 0xffffff, [0, 3.32, 0]), pieza(tubo(0.3, 0.42, 0.34, 8), 0xffffff, [0, 3.52, 0])]),
+    cuerpo: une([...pierna(1), ...pierna(-1), ...brazo(1), ...brazo(-1), ...bata, ...cabeza]),
+    ropa: une([
+      pieza(caja(0.8, 1.3, 0.1), 0xffffff, [0, 1.85, -0.46], [0.12, 0, 0]),
+      ...[1, -1].map((s) => pieza(caja(0.44, 0.16, 0.6), 0xffffff, [s * 0.58, 2.68, 0], [0, 0, -s * 0.2])),
+    ]),
   });
 }
 
-/** How tall one is on the field at level 1, with their hat. */
+/** How tall one is on the field at level 1, with their hat, if any. */
 export const GENTE_ALTO = (TALLA_UNIDAD.gente * 3.7) / GENTE_HECHA_M;
 /** A final boss as a man or a woman, by the same measure (with it they are as tall as a hero of their level: Berón 2026-12-30 14:51). */
 export const JEFE_HUMANO_ALTO = (TALLA_UNIDAD.jefeHumano * GENTE_ALTO) / TALLA_UNIDAD.gente;
@@ -446,8 +493,9 @@ async function enPoses<K extends string>(archivo: string, alto: number, poses: r
   return Object.fromEntries(poses.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as EnPoses<K>;
 }
 
-/** The masters drawn each in their own way; those of the other trades, as their animal alone. */
+/** The masters who carry something of their trade; the others are told by their uniform. */
 export type OficioMaestro = "guerrero" | "adepto";
+export const avioDe = (rol?: Rol): OficioMaestro | undefined => (rol === "guerrero" || rol === "adepto" ? rol : undefined);
 /**
  * The animal a master is drawn as: the one it was born of (domain/partida.ts `especieDeMaestro`: one its side beat on the
  * map); with none, one of its sanctuary's own, always the same for it.
@@ -456,19 +504,20 @@ export function especieMaestro(u: { readonly id: number; readonly especie?: stri
   const suyos = santuarioGuerra(santuario)!.maestros;
   return u.especie ?? suyos[u.id % suyos.length]!;
 }
-/** A master in their human form (their species' head and tail), as their sanctuary's scene draws them. */
-export function figuraMaestro(id: string, ancho = 0.15, agua = false): CubeFigure {
-  const f = humanoMaestro(id, ancho, agua);
+/** A master in their human form (their species' head and tail), in what `lleva` says; without it, as their sanctuary's scene draws them. */
+export function figuraMaestro(id: string, ancho = 0.15, lleva?: Outfit): CubeFigure {
+  const f = humanoMaestro(id, ancho, lleva);
   vestirAnimal(f, id);
   f.pose("stand");
   return f;
 }
 /** Their human body, before their animal's head goes on it. */
-function humanoMaestro(id: string, ancho: number, agua: boolean): CubeFigure {
+function humanoMaestro(id: string, ancho: number, lleva?: Outfit): CubeFigure {
   const { piel, ropa, pantalon } = maestroGuerra(id).humana;
-  const f = new CubeFigure(piel, agua ? NEOPRENO : ropa, piel);
-  f.dress({ hairStyle: "rapado", hair: piel, skin: piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: agua ? NEOPRENO : ropa, pants: agua ? NEOPRENO : pantalon, shoes: agua ? ALETA : 0x2a2420, jaw: 0.8 });
-  if (agua) f.wear(BUCEO);
+  const f = new CubeFigure(piel, ropa, piel);
+  f.dress({ hairStyle: "rapado", hair: piel, skin: piel, eyes: 0x1a120c, beard: "ninguna", build: ancho, top: ropa, pants: pantalon, shoes: 0x2a2420, jaw: 0.8 });
+  // (no hat: their animal's head goes there)
+  if (lleva) f.wear({ ...lleva, hat: undefined });
   return f;
 }
 const CUERPOS = new Map<number, { readonly alto: number; readonly brazo: number }>();
@@ -482,7 +531,7 @@ export function cuerpoMaestro(oficio?: OficioMaestro): { readonly alto: number; 
   const ancho = anchoMaestro(oficio);
   let c = CUERPOS.get(ancho);
   if (!c) {
-    const f = humanoMaestro("", ancho, false);
+    const f = humanoMaestro("", ancho);
     f.pose("stand");
     const b = new THREE.Box3().setFromObject(f.root);
     CUERPOS.set(ancho, (c = { alto: b.max.y, brazo: b.max.x }));
@@ -494,7 +543,7 @@ export const anchoMaestro = (oficio?: OficioMaestro): number => (oficio === "gue
 /**
  * What tells the masters apart from up there, for a figure `H` tall whose arms reach `a` from its middle: the
  * warrior's shoulder plates and round shield, the sorcerer's staff with the sphere of their
- * sanctuary on top, and a cape of its colour. All of it goes with the chest: in a hand, the arm that casts would lay the
+ * sanctuary on top, and a collar of its colour (no cape: it would hide their coat). All of it goes with the chest: in a hand, the arm that casts would lay the
  * staff flat.
  */
 export function aviosMaestro(id: string, oficio: OficioMaestro, esfera: number, a: number, H: number): readonly THREE.BufferGeometry[] {
@@ -512,15 +561,15 @@ export function aviosMaestro(id: string, oficio: OficioMaestro, esfera: number, 
         pieza(tubo(H * 0.014, H * 0.018, H * 1.02, 6), 0x6b4a2c, [a * 1.1, H * 0.51, H * 0.05]),
         pieza(bola(H * 0.085), esfera, [a * 1.1, H * 1.09, H * 0.05]),
         pieza(tubo(a * 0.6, a * 0.8, H * 0.045, 8), esfera, [0, H * 0.785, 0]),
-        pieza(caja(a * 1.45, H * 0.42, H * 0.02), esfera, [0, H * 0.585, -H * 0.085], [-0.12, 0, 0]),
       ];
 }
-/** A master on the field: the warrior and the sorcerer each in their own way, the other trades as their figure alone. */
-export function maestro(id: string, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
+/** A master on the field, in the uniform of their role; the warrior and the sorcerer, with what they carry too. */
+export function maestro(id: string, rol?: Rol, esfera = 0xffffff): THREE.BufferGeometry {
+  const oficio = avioDe(rol);
   const H = TALLA_UNIDAD.maestro;
   const c = cuerpoMaestro(oficio);
   // Its body, `H` tall: whatever its animal's head adds stands over that (`cuerpoMaestro`).
-  const todo = bakeFigure(figuraMaestro(id, anchoMaestro(oficio)).root)!;
+  const todo = bakeFigure(figuraMaestro(id, anchoMaestro(oficio), rol && uniformeDe(rol)).root)!;
   todo.computeBoundingBox();
   const g = encaja(todo, { alto: (H * (todo.boundingBox!.max.y - todo.boundingBox!.min.y)) / c.alto });
   if (!oficio) return g;
@@ -540,7 +589,7 @@ export function anchoInsignia(b: THREE.Box3): number {
  */
 export function maestroAgua(id: string, pose: PoseAgua, oficio?: OficioMaestro, esfera = 0xffffff): THREE.BufferGeometry {
   const H = TALLA_UNIDAD.maestro;
-  const f = figuraMaestro(id, anchoMaestro(oficio), true);
+  const f = figuraMaestro(id, anchoMaestro(oficio), BUCEO);
   const { alto } = cuerpoMaestro(oficio);
   const nada = pose === "nado1" || pose === "nado2";
   const s = pose === "nado2" ? 1 : -1;

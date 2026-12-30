@@ -227,6 +227,10 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
      219–242 m, así que caben, pero cambian las huellas de guerra, los claros y hay que volver a comprobar el iceberg
      vecino de Entrenamiento. Escalar el edificio entero hasta Ø 34 m (170–230 m de ancho) no cabe.
   3. **Dejarlos como las láminas** hasta que la carpeta fije pared y exterior.
-  Recomendado: el 1, empezando por Entrenamiento. La forma de cada edificio sale de `tools/blender/rts_polo.py` (del
-  hilo de guerra), así que se hace con ese hilo. Hasta que Berón decida, siguen a la medida de la lámina.
+  **Berón eligió el 2** (2026-12-30, [D-TP7](../canon/decisiones.md)): agrandar también el exterior. Comprobado en el
+  mapa con cada claro crecido lo que crece su tronco (de 47–63 m a 60–74 m de radio): los seis siguen en agua libre, sin
+  tierra, glaciar ni iceberg; ninguna reserva a menos de 37 m (A1a, del Maestro); el Maestro queda a 40 m del borde de
+  la calma y Convivencia a 17 m del claro del colosal. **Ningún edificio cambia de nodo.** La forma de cada edificio
+  sale de `tools/blender/rts_polo.py` (del hilo de guerra), así que se hace con ese hilo, empezando por Entrenamiento;
+  hasta que cada modelo se regenere, sigue a la medida de la lámina.
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.

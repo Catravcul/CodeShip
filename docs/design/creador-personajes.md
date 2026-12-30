@@ -51,8 +51,9 @@ partida empezada con otro.
 - Mientras cargan sus piezas, con ropa sin uniforme modelado (la túnica de los microcosmos) y en el retrato de los
   diálogos, sale la figura esculpida con sus colores (`domain/aspecto.ts`).
 - Los textos están escritos con el nombre de Doménica; con un personaje propio, lo que llega a la página dice el suyo
-  (`ui/nombra-jugadora.ts`, un solo sitio), y los letreros dibujados en lienzo pasan por `conNombre`. El género de las
-  frases («una ofanim», «ella») sigue siendo el de Doménica.
+  (`ui/nombra-jugadora.ts`, un solo sitio), y los letreros dibujados en lienzo pasan por `conNombre`. Las
+  frases en femenino se le dicen de otra forma que vale para cualquiera (`data/frases-neutras.ts`: «Querida Doménica» →
+  «Hola, Bruno»), porque el creador guarda un cuerpo, no cómo quiere que le hablen; con Doménica no cambia ninguna.
 - Los ojos en primera persona van a la altura de ella.
 
 ## 3. Las tropas

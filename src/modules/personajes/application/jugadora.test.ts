@@ -22,4 +22,13 @@ describe("the name of whom is played", () => {
     con("Doménica II");
     expect(conNombre(conNombre("Hola, Doménica"))).toBe("Hola, Doménica");
   });
+  it("speaks to anybody: the phrases in the feminine are said another way, only to an own character", () => {
+    expect(conNombre("Querida Doménica:")).toBe("Querida Doménica:");
+    con("Bruno");
+    expect(conNombre("Querida Doménica:")).toBe("Hola, Bruno:");
+    expect(conNombre("Bienvenida al grupo, Doménica.")).toBe("Te damos la bienvenida al grupo, Bruno.");
+    expect(conNombre("Ya estás acoplada a la ISS")).toBe("Ya tienes hecho el acople con la ISS");
+    con("Doménica II");
+    expect(conNombre("Eres Doménica, una ofanim.")).toBe("Eres Doménica, del pueblo ofanim.");
+  });
 });

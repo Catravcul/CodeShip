@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { abominacionDe } from "../data/abominaciones";
 import { nivel } from "../data/ejercito";
-import { ABOMINACION, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
+import { ABOMINACION, haVencido, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { FORMACION } from "../data/heroes";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
@@ -49,8 +49,10 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     for (const m of p.fauna.manadas) {
       const f = habitats[m.casa.hueco]!.fauna.find((x) => x.especie === m.especie)!;
       const grandes = m.grupo.filter((a) => a.grande);
-      expect(m.grupo).toHaveLength(f.n + (f.con ? 1 : 0));
-      expect(grandes.map((a) => a.especie)).toEqual(f.con === "quimera" ? [quimeraDe(escenario)!.id] : f.con ? [idAbominacion(escenario)] : []);
+      expect(m.grupo).toHaveLength(f.n + (f.con === "abominacion" ? 1 + ABOMINACION.quimeras : f.con ? 1 : 0));
+      expect(grandes.map((a) => a.especie)).toEqual(f.con === "quimera" ? [quimeraDe(escenario)!.id] : f.con ? [idAbominacion(escenario), ...Array.from({ length: ABOMINACION.quimeras }, () => quimeraDe(escenario)!.id)] : []);
+      // The chimeras of an abomination, by its side: one sees them together.
+      if (f.con === "abominacion") for (const q of grandes.slice(1)) expect(Math.hypot(q.x - grandes[0]!.x, q.z - grandes[0]!.z), escenario).toBeLessThan(20);
       for (const q of grandes) {
         expect(p.terreno.habitatEn(q.x, q.z)).toBe(m.casa);
         const cerca = Math.min(...p.fauna.animales.filter((a) => a !== q).map((a) => Math.hypot(a.x - q.x, a.z - q.z)));
@@ -130,12 +132,37 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     while (p.tiempo < 600 && p.ganador === undefined && !p.heroeDe(b)?.heroe?.duelos.size) (p.avanza(0.5), r.piensa());
     expect(p.heroeDe(b)!.heroe!.duelos.size).toBeGreaterThan(0);
   }, 30000);
-  it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; dos jefes finales, u ocho insignias, la abominación", () => {
+  it("cada clase pide más gente: tres recién llegados, los fáciles; una docena o dos insignias, con quimera; un jefe final crecido, la abominación, que ni las seis insignias solas pueden", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
     expect([vence("jirafa", 1, 5), vence("jirafa", 1, 14), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
-    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 8), vence("leon", 5, 2)]).toEqual([false, false, true, true]);
+    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 6), vence("leon", 5, 1)]).toEqual([false, false, false, true]);
   }, 30000);
-  it("el rival no manda a los suyos donde hay una quimera o una abominación", () => {
+  it("vencer a una quimera abre las insignias y a una abominación, los guardianes; de cualquier tierra, y además de lo de siempre", () => {
+    expect([haVencido(["leon", "quimera-reino"], "quimera"), haVencido(["quimera-reino"], "abominacion"), haVencido(["abominacion-fondo"], "abominacion"), haVencido([], "quimera")]).toEqual([true, false, true, false]);
+    const p = guerra();
+    const b = p.bandos[0]!;
+    b.recursos = { energia: 9999, biomasa: 9999, materiaTecnica: 9999, alimentos: 9999, conocimiento: 9999 };
+    const motivo = (n: 3 | 4) => { const r = p.puedeUnirse(b, n); return r.ok ? "" : r.motivo; };
+    expect([motivo(3), motivo(4)]).toEqual(["grado", "grado"]);
+    b.grado = 3;
+    expect([motivo(3), motivo(4)]).toEqual(["quimera", "abominacion"]);
+    b.vencidos.push("quimera-oasis");
+    expect([motivo(3), motivo(4)]).toEqual(["", "abominacion"]);
+    b.vencidos.push("abominacion-sabana");
+    expect(motivo(4)).toBe("");
+  });
+  it("el rival va a por una quimera cuando le toca, con gente de sobra", () => {
+    const p = guerra("polo-dragon");
+    const b = p.bandos[1]!;
+    b.grado = 2;
+    b.vencidos.push("foca-anillada", "oso-polar", "zorro-artico");
+    const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number) => UnidadGuerra };
+    for (let i = 0; i < 16; i++) nace.call(p, b, 1, "guerrero", i);
+    const r = new Rival(p, b);
+    while (p.tiempo < 180 && !haVencido(b.vencidos, "quimera")) (p.avanza(0.5), r.piensa());
+    expect(haVencido(b.vencidos, "quimera")).toBe(true);
+  });
+  it("el rival no manda a los suyos donde hay una quimera o una abominación si no le toca", () => {
     const p = guerra("polo-dragon");
     const b = p.bandos[1]!;
     b.vencidos.push("foca-anillada", "oso-polar", "zorro-artico");

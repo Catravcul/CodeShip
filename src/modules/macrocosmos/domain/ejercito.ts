@@ -1,4 +1,4 @@
-import { AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { type Grande, AGUA, COMBATE, EDIFICIOS, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 import { investigacion, type Efecto } from "../data/investigaciones";
 
 /**
@@ -20,6 +20,8 @@ export interface Bando {
   readonly investigadas?: readonly string[];
   /** How many of the sanctuary's species it has faced and defeated. */
   readonly vencidos?: number;
+  /** Whom of those who go with them it has beaten (data/grupos-fauna.ts `haVencido`). */
+  readonly grandes?: readonly Grande[];
   /** What its colossal commander gives, if it is the Solar one (data/santuarios-guerra.ts); missing: BIO-001's water. */
   readonly solar?: RindeSolar;
 }
@@ -104,7 +106,7 @@ export function falta(r: Recursos, p: Precio): Recurso | undefined {
   return GASTABLES.find((k) => r[k] < (p[k] ?? 0));
 }
 
-export type Motivo = "edificio" | "investigacion" | "combate" | "animales" | "grado" | "tope" | "poblacion" | Recurso;
+export type Motivo = "edificio" | "investigacion" | "combate" | "animales" | Grande | "grado" | "tope" | "poblacion" | Recurso;
 
 /** The conocimiento gathered that unlocks level n. */
 export const saberNivel = (n: Nivel): number => nivel(n).conocimiento;
@@ -132,6 +134,7 @@ export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerre
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };
   if (b.grado < grado) return { ok: false, motivo: "grado" };
+  if (v.vence && !b.grandes?.includes(v.vence)) return { ok: false, motivo: v.vence };
   if (b.recursos.conocimiento < saberNivel(n)) return { ok: false, motivo: "conocimiento" };
   const s = poblacion(b);
   if (s.usado + v.coste.poblacion > s.tope) return { ok: false, motivo: "poblacion" };

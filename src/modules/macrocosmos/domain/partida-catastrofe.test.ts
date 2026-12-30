@@ -13,6 +13,7 @@ function conTormenta(): { readonly p: Partida; readonly c: UnidadGuerra; readonl
   const b = p.bandos[0]!;
   Object.assign(b.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
   b.grado = 3;
+  b.vencidos.push("abominacion-sabana");
   p.trampa(b, "prisa", true);
   expect(p.construir(b, "residencias")).toEqual({ ok: true });
   p.avanza(20);

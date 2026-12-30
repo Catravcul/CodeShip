@@ -256,6 +256,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6b. Guerras: los hábitats de cada santuario en el mapa, habitados, y los animales libres (regla §6.5 de [design/reglas.md](design/reglas.md)).
 - [x] M6c. Guerras: una quimera de nivel 3 en cada manada (Berón 2026-12-28, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [x] M6e. Guerras: los grupos de animales responden juntos, en tres clases (solos, con quimera, con abominación), y su dificultad se marca por grupo y solo en el mapa (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
+- [x] M6f. Guerras: vencer a una quimera abre las insignias y a una abominación, los guardianes; cada abominación, con dos quimeras (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).
 - [ ] M4. Guerras: los demás santuarios, los edificios que hoy son de código (`SENAS`), guerras entre personas, reconstruir lo absorbido en el santuario y dificultades del rival (§8).

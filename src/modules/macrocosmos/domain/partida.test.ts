@@ -133,6 +133,7 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.puedeUnirse(b, 3)).toEqual({ ok: false, motivo: "grado" });
     expect(p.puedeUnirse(b, 4)).toEqual({ ok: false, motivo: "grado" });
     b.grado = 3;
+    b.vencidos.push("quimera-sabana", "abominacion-sabana");
     expect(p.puedeUnirse(b, 3)).toEqual({ ok: true });
     // Its water runs from the first moment.
     expect(agua(p.comoBando(b).edificios).oferta).toBeGreaterThanOrEqual(edificio("comandante")!.agua! + edificio("principal")!.agua!);
@@ -595,6 +596,7 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
+    b.vencidos.push("quimera-sabana", "abominacion-sabana");
     const arbol = p.edificios.find((e) => e.bando === 0 && e.tipo === "comandante")!;
     expect(arbol.obra).toBe(1);
     const suyos = p.comoBando(b).edificios;
@@ -613,6 +615,7 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
+    b.vencidos.push("quimera-sabana", "abominacion-sabana");
     expect(p.puedeUnirse(b, 3, "guerrero", 6)).toEqual({ ok: false, motivo: "jefe" });
     expect(p.reclutar(b, 3, "guerrero", 2)).toEqual({ ok: true });
     // Only one of each insignia (Berón 2026-12-27 22:44): that one is on its way.
@@ -647,6 +650,7 @@ describe("una partida de la guerra amistosa", () => {
     const b = p.bandos[0]!;
     rica(p);
     b.grado = 3;
+    b.vencidos.push("quimera-sabana", "abominacion-sabana");
     // Six of them are more than its first houses hold.
     for (let i = 0; i < 2; i++) expect(p.construir(b, "residencias")).toEqual({ ok: true });
     p.avanza(60);

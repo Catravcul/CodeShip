@@ -1,5 +1,5 @@
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
-import { ABOMINACION } from "@modules/macrocosmos/data/grupos-fauna";
+import { ABOMINACION, haVencido } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
 import { EDIFICIOS, EVOLUCION, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, combateDe, edificio, nivel, nombreMaestro, type Gastable, type Nivel, type Precio, type Profesion, type Recurso } from "@modules/macrocosmos/data/ejercito";
@@ -57,6 +57,8 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       combate: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}» del ${edificio(investigacion(antes ?? "")?.edificio ?? "")?.nombre.toLowerCase() ?? "centro de entrenamiento"}`,
       animales: `Antes, enfréntate a los animales del mapa: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
+      quimera: "Antes, vence a una quimera del mapa: va con los grupos de señal naranja o roja",
+      abominacion: "Antes, vence a una abominación del mapa: va con el grupo de señal morada",
       requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       hecha: "Ya investigada",
       no: "No sabe ese hechizo",
@@ -280,7 +282,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
-        <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final). Hay una por tierra.</li>
+        <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel 6, con un hechizo nuevo en cada uno: toca un edificio para que se forme dentro (puedes pedir varias formaciones seguidas), y rétalo con los animales. También aprende ayudando a construir y reparar.</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual, hasta el 5. Un hechizo en cada nivel y, desde el 3, su forma liberada. Solo hay uno de cada.</li>` : ""}
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
@@ -329,8 +331,9 @@ export class GuerraHud {
     const pide = (n: Nivel, o: Profesion): string => {
       const v = nivel(n);
       const c = combateDe(n, o);
-      if (!c || !v.investigacion || !v.animales) return "";
       const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
+      if (v.vence) return `<small class="gu-pide">${si(haVencido(b.vencidos, v.vence), v.vence === "quimera" ? "Vencer a una quimera del mapa" : "Vencer a una abominación del mapa")}</small>`;
+      if (!c || !v.investigacion || !v.animales) return "";
       const saber = saberNivel(n);
       // What it will be born of: one of the animals beaten on the map, by chance (domain/partida.ts `especieDeMaestro`).
       const animales = b.vencidos.filter(esAnimal).map((e) => nombreEspecie(e).toLowerCase());

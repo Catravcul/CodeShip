@@ -6,6 +6,9 @@ import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 /** An animal's energy when whole: by its size, or a chimera's or an abomination's, by its level. */
 export const energiaLlena = (a: Animal): number => (a.grande === "abominacion" ? ABOMINACION.energia : a.grande ? QUIMERA.energia : energiaAnimal(a.largoM));
 
+/** In what order those of a group are taken on. */
+const PESO = { animal: 0, quimera: 1, abominacion: 2 } as const;
+
 /** What a duel needs to know of the match and to tell it (partida.ts). */
 export interface AnfitrionDuelos {
   readonly tiempo: number;
@@ -35,11 +38,11 @@ export class DuelosFauna {
     return a.duelo?.energia ?? energiaLlena(a);
   }
 
-  /** The one to go for when that one cannot be: the nearest of its group that can; its chimera or its abomination, the last. */
+  /** The one to go for when that one cannot be: the nearest of its group that can; its chimeras after its animals, and its abomination the last. */
   siguiente(a: Animal): Animal | undefined {
     if (this.puede(a)) return a;
     const d = (o: Animal) => Math.hypot(o.x - a.x, o.z - a.z);
-    return a.manada.grupo.filter((o) => this.puede(o)).sort((x, y) => Number(!!x.grande) - Number(!!y.grande) || d(x) - d(y))[0];
+    return a.manada.grupo.filter((o) => this.puede(o)).sort((x, y) => PESO[x.grande ?? "animal"] - PESO[y.grande ?? "animal"] || d(x) - d(y))[0];
   }
 
   /** The energy of a whole group, as it is now: what someone who challenges one of it has before them. */

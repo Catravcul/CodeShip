@@ -12,7 +12,9 @@
 - [ ] TP3b. Más vueltas del bucle: los módulos uno a uno (CP de Ciencias, fichas 00–20 de Cultivo…), los cuartos encendidos por dentro, más verde en los invernaderos; los puntales del Centro de Entrenamiento
 - [x] TP4. El Comandante Solar colosal del estudio v02, a todo detalle, en su témpano caminable (`tools/blender/polar_solar.py`)
 - [ ] TP4b. El colosal, más vueltas: que lata, su halo y su aurora, más capas en la campana, tallos que paren el paso
-- [ ] TP5. Los mandos nuevos (páginas SIC del yoga) y el ciclo de aprendizaje con sus primeras rebanadas
+- [x] TP5. Los mandos nuevos: las páginas SIC del yoga en la sala de Yoga ([sic-yoga.md](design/sic-yoga.md))
+- [ ] TP5b. Las otras rebanadas del ciclo de aprendizaje (jaula de fuerza, cinta, anillas, remo), objetivos de instructor y que el cuerpo sea ella
+- [ ] C11 (Berón). El yoga, con retos de código (regla 4.1) o con los mandos del cuerpo de earth/ice ([contradicciones](canon/contradicciones.md))
 - [ ] TP6. Los hábitats de la matriz (pingüinos, hielo silvestre) y la jornada de los humanos en estos edificios
 - [ ] TP7. De Berón: el lumen del tronco (Ø 34 m de la base común frente a los 9–15 m de las láminas)
 

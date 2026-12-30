@@ -5,6 +5,7 @@ import { personFigure, type CubeFigure } from "./adapters/three/interior/figure"
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ESTACIONES, FAUNA_POLO, HINLOPEN, ICEBERGS, type Estacion } from "@modules/polo/data/hinlopen";
 import { ComandanteSolar } from "./adapters/three/comandante-solar";
+import { YogaSic } from "./sic-yoga";
 import { VientresColosal } from "./adapters/three/vientres-colosal";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { CAMPANA, CLARO_SOLAR, CUNA_POLO, servidos, SOLAR, VIENTRE_MAYOR } from "@modules/polo/domain/comandante-solar";
@@ -196,6 +197,52 @@ export function crearPolo(o: {
   const cristal = polares ? undefined : new PisosCristalVista(AP.cuartos);
   if (cristal) scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
+  /** The Terreno Polar's new controls (cast-love/earth/ice, yoga-SIC): in its Yoga room. */
+  const rayoYoga = new THREE.Raycaster();
+  /** What can hide her from the Yoga camera: the triangles of the buildings near where she opened it (made once, on opening: a ray against a whole building, several times a second, is too much for a phone). */
+  let paredesYoga: THREE.Mesh | undefined;
+  const dosCaras = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+  const paredesCerca = (x: number, y: number, z: number, r = 6.5): THREE.Mesh => {
+    paredesYoga?.geometry.dispose();
+    const pos: number[] = [];
+    const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+    const cerca = (v: THREE.Vector3): boolean => Math.abs(v.x - x) < r && Math.abs(v.y - y) < r && Math.abs(v.z - z) < r;
+    polaresVista?.root.updateMatrixWorld(true);
+    polaresVista?.root.traverse((m) => {
+      // (Their glass does not hide her; a building that is not near is not looked at.)
+      if (!(m instanceof THREE.Mesh) || (m.material as THREE.Material).transparent) return;
+      const g = m.geometry as THREE.BufferGeometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      const bola = g.boundingSphere!.clone().applyMatrix4(m.matrixWorld);
+      if (bola.center.distanceTo(a.set(x, y, z)) > bola.radius + r) return;
+      const p = g.getAttribute("position");
+      const idx = g.getIndex();
+      const n = idx ? idx.count : p.count;
+      for (let i = 0; i < n; i += 3) {
+        const [i0, i1, i2] = idx ? [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)] : [i, i + 1, i + 2];
+        a.fromBufferAttribute(p, i0).applyMatrix4(m.matrixWorld);
+        b.fromBufferAttribute(p, i1).applyMatrix4(m.matrixWorld);
+        c.fromBufferAttribute(p, i2).applyMatrix4(m.matrixWorld);
+        if (cerca(a) || cerca(b) || cerca(c)) pos.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    return new THREE.Mesh(g, dosCaras);
+  };
+  const yoga = polares
+    ? new YogaSic({
+        scene,
+        camera: o.camera,
+        say: o.say,
+        tapa: (desde, hacia, lejos) => {
+          if (!paredesYoga) return undefined;
+          rayoYoga.set(desde, hacia);
+          rayoYoga.far = lejos;
+          return rayoYoga.intersectObject(paredesYoga, false)[0]?.distance;
+        },
+      })
+    : undefined;
 
   // --- The Solar Commander (Berón 2026-12-27), the sanctuary's sun: the colossal over the strait, its minis round every
   // tree, and under the sea, at the ends of its tentacles, the bubbles where the ice's insignias form. ---
@@ -598,6 +645,9 @@ export function crearPolo(o: {
         paseo.y = q.y;
       }
       if (!mundo.actuando) barrera(dt);
+      // The Yoga controls: their camera, over the walk's; her body is the one of the controls (her figure, in third person, hides).
+      if (yoga?.abierta) avatar.g.visible = false;
+      yoga?.frame(dt);
       // Under the sea: its air is water, and the wombs are seen.
       o.camera.getWorldPosition(camara);
       const w = paseo.nada ? terreno.agua(camara.x, camara.z) : undefined;
@@ -732,16 +782,36 @@ export function crearPolo(o: {
         return { label: `${v.insignia.nombre}: ${v.ahora.etapa.nombre.toLowerCase()}`, word: "Mirar", run: () => o.say(textoGesta(v), 12) };
       }
       const st = alfombras.at(paseo.x, paseo.y, paseo.z);
-      if (!st) return paseo.volando ? undefined : aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
+      if (!st) {
+        if (paseo.volando) return undefined;
+        const alguien = aquiGuardian() ?? jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
+        if (alguien) return alguien;
+        // In the Yoga room of the Centro de Entrenamiento Polar, with nobody to speak to: the body controls of earth/ice (sic-yoga.ts).
+        if (yoga && !yoga.abierta && areaAhora()?.label.includes("Yoga"))
+          return {
+            label: "Yoga: los mandos del cuerpo (un mando por articulación)",
+            word: "Yoga",
+            run: () => {
+              paredesYoga = paredesCerca(paseo.x, paseo.y + 1, paseo.z);
+              yoga.abrir({ x: paseo.x, y: paseo.y, z: paseo.z, yaw: paseo.yaw });
+            },
+          };
+        return undefined;
+      }
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
-    ocupada: () => alfombras.window.visible,
+    ocupada: () => alfombras.window.visible || !!yoga?.abierta,
     paseo,
     seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()],
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour, the season.
     prueba: {
+      yoga,
+      /** How many triangles the Yoga camera's wall check looks at (the ones near where she opened it). */
+      get paredesYoga() {
+        return (paredesYoga?.geometry.getAttribute("position")?.count ?? 0) / 3;
+      },
       get seccion() {
         return seccion.id;
       },

@@ -31,6 +31,28 @@ def aurora(t):
     return mezcla(AURORA[i % len(AURORA)], AURORA[(i + 1) % len(AURORA)], suave(0, 1, q - i))
 
 
+# The two skirts of the bell: [(radius, height)…] from top to hem, petals, how deep the hem waves, how much it lifts in front, its turn
+# and how late it lifts.
+DENTRO = ([(96, 470), (138, 420), (168, 376), (180, 336)], 9, 26, 150, 0.2, 1)
+FUERA = ([(20, 566), (70, 556), (126, 528), (176, 482), (206, 432), (216, 398)], 8, 20, 118, 0.0, 2)
+
+
+def pliegue(r, y, v, a, lobulos, onda, abre, giro, lento):
+    """The (radius, height) of a skirt at `a` radians, where its profile is at (`r`, `y`), `v` of the way to its hem."""
+    g = lobulos * (a + giro)
+    frente = math.exp(-((((a + math.pi) % TAU) - math.pi) / 0.6) ** 2) * v**lento
+    k = r * (1 + 0.07 * math.cos(g) * v * v + 0.022 * math.sin(g * 3 + 1) * suave(0.7, 1, v)) * (1 + 0.06 * frente)
+    return k, y + onda * (-math.cos(g) * v**3 + 0.24 * math.sin(g * 3) * suave(0.72, 1, v)) + abre * frente
+
+
+def techo(falda, p):
+    """The height of that skirt over the point `p`: a tentacle that ends there hangs from the bell."""
+    perfil, *mas = falda
+    a, q = math.atan2(p[0], p[2]), math.hypot(p[0], p[2])
+    K = [pliegue(c[0], c[1], i / 40, a, *mas) for i, c in enumerate(curva([V(r, y, 0) for r, y in perfil], 40))]
+    return float(np.interp(q, [k for k, _ in K], [h for _, h in K])) - 2  # (just under it, not through it)
+
+
 class Solar(Polo):
     def tela_viva(self, perfil, nu, nv, lobulos, onda, abre, tono, giro=0.0, vena=0.5, filo=0xFFF2FF, lento=2):
         """A skirt of the bell. `perfil`: [(radius, height)…] from its top to its hem; `lobulos`: how many petals; `onda`: how deep
@@ -43,9 +65,7 @@ class Solar(Polo):
             for j in range(nu):
                 a = j / nu * TAU
                 g = lobulos * (a + giro)
-                frente = math.exp(-((((a + math.pi) % TAU) - math.pi) / 0.6) ** 2) * v ** lento
-                k = r * (1 + 0.07 * math.cos(g) * v * v + 0.022 * math.sin(g * 3 + 1) * suave(0.7, 1, v)) * (1 + 0.06 * frente)
-                h = y + onda * (-math.cos(g) * v**3 + 0.24 * math.sin(g * 3) * suave(0.72, 1, v)) + abre * frente
+                k, h = pliegue(r, y, v, a, lobulos, onda, abre, giro, lento)
                 f.append((math.sin(a) * k, h, math.cos(a) * k))
                 hilo = max(max(0.0, -math.cos(g)) ** 24, 0.55 * max(0.0, math.cos(g * 4)) ** 8) * vena * suave(0.02, 0.3, v)
                 t = mezcla(tono(a, v), 0xFFFFFF, min(1, 0.12 + 0.75 * hilo))
@@ -195,17 +215,13 @@ def comandante():
         if i % 3 == 0:
             M.fresas(puntas[2] + d * 14 + UP * 1, 1, 9)
     # ── The wood under the bell: every black leaf is born of a tentacle (Berón 2026-12-30) ───────────────────────────
-    def techo(q, a):
-        """Where the inner skirt is over a tentacle `q` from the middle at `a`°, lifted in front: it hangs from there."""
-        v = min(1.0, max(0.0, (q - 96) / 84))
-        return float(np.interp(q, [96, 138, 168, 180], [470, 420, 376, 336])) + 150 * v * math.exp(-((((a + 180) % 360) - 180) / 34.4) ** 2) + 8
-
     for s in (-1, 1):
         hebras = []
         for k in range(4):  # each trunk, four strands that twist about one another, up past the core into the bell
             g = k / 4 * TAU
             q = lambda y, r, w: V(s * w + math.sin(g + y * 0.0105 * s) * r, y, math.cos(g + y * 0.0105 * s) * r)
             pts = [q(0, 34, 78), q(40, 17, 78), q(120, 11, 74), q(210, 12, 84), q(300, 12, 72), q(380, 16, 52), q(452, 26, 44), q(545, 14, 26)]
+            pts[-1][1] = techo(FUERA, pts[-1])
             M.rama(pts, [13, 10, 8, 6.6, 6, 6, 5, 4], 23, 6)
             hebras.append(curva(pts, 90))
 
@@ -229,10 +245,10 @@ def comandante():
             a += 11 if a < 180 else -11  # (clear of the core, in front)
         d, l = dirs(a)
         if fuera:
-            pts = [d * 190, d * 197 + l * 8 + UP * 90, d * 190 - l * 7 + UP * 190, d * 198 + l * 5 + UP * 290, d * 192 + UP * 380, d * 172 + UP * 474]
+            pts = [d * 190, d * 197 + l * 8 + UP * 90, d * 190 - l * 7 + UP * 190, d * 198 + l * 5 + UP * 290, d * 192 + UP * 380, d * 176 + UP * techo(FUERA, d * 176)]
         else:
             r = 150 if i % 2 else 128
-            pts = [d * (r + 6), d * (r - 6) + l * 7 + UP * 90, d * (r + 5) - l * 6 + UP * 190, d * (r - 2) + l * 4 + UP * 290, d * r * 0.85 + UP * techo(r * 0.85, a)]
+            pts = [d * (r + 6), d * (r - 6) + l * 7 + UP * 90, d * (r + 5) - l * 6 + UP * 190, d * (r - 2) + l * 4 + UP * 290, d * r * 0.85 + UP * techo(DENTRO, d * r * 0.85)]
         M.rama(pts, [5.4, 4.2, 3.4, 3], 14, 5)
         C = curva(pts, 60)
         for k, y in enumerate(np.linspace(70, 330, 5) + (i % 3) * 14):
@@ -243,15 +259,15 @@ def comandante():
         a = i * 137.5
         d, _ = dirs(a)
         r = 30 + 130 * math.sqrt((i + 0.5) / 30)
-        y = min(techo(r, a), 488)
+        y = techo(DENTRO if r > 96 else FUERA, d * r)
         M.tubo([d * r + UP * y, d * r + UP * y / 2, d * r], [0.9], 0xFFEFD6, 3, 2, 0.0, 0xE6D2FF)
     # ── The core, black, its light round it ─────────────────────────────────────────────────────────────────────────
     M.bola((0, 446, 40), 43, 0x000000, 0x000000, 16, 10, 0.0)
     for r, g, c in ((45, 2.6, 0xFFD070), (48.5, 1.5, 0xFF9E3A)):
         M.tubo([V(math.cos(t) * r, 446 + math.sin(t) * r, 40) for t in np.linspace(0, TAU, 33)], [g], c, 4, 32, 0.0)
     # ── The bell ────────────────────────────────────────────────────────────────────────────────────────────────────
-    M.tela_viva([(96, 470), (138, 420), (168, 376), (180, 336)], 108, 7, 9, 26, 150, lambda a, v: mezcla(aurora(a / TAU * 3 + v * 0.35 + 0.2), ENVES, 0.38 + 0.2 * v), 0.2, 0.7, lento=1)
-    M.tela_viva([(20, 566), (70, 556), (126, 528), (176, 482), (206, 432), (216, 398)], 160, 11, 8, 20, 118, lambda a, v: mezcla(aurora(a / TAU * 2 + v * 0.5 + 0.08 * math.sin(a * 5)), 0x8F7CF0, 0.2 * (1 - v)), 0.0, 1.0)
+    M.tela_viva(DENTRO[0], 108, 7, *DENTRO[1:4], lambda a, v: mezcla(aurora(a / TAU * 3 + v * 0.35 + 0.2), ENVES, 0.38 + 0.2 * v), DENTRO[4], 0.7, lento=DENTRO[5])
+    M.tela_viva(FUERA[0], 160, 11, *FUERA[1:4], lambda a, v: mezcla(aurora(a / TAU * 2 + v * 0.5 + 0.08 * math.sin(a * 5)), 0x8F7CF0, 0.2 * (1 - v)), FUERA[4], 1.0, lento=FUERA[5])
     M.torno(0, 0, [(34, 566, 0xFFC04A), (0.01, 574, 0xFFE9B0)], LUZ, 12, 0.0)
     for i in range(24):  # the light that runs over it from the crown
         a = i * 15

@@ -23,12 +23,14 @@ export interface Bando {
   /** What its colossal commander gives, if it is the Solar one (data/santuarios-guerra.ts); missing: BIO-001's water. */
   readonly solar?: RindeSolar;
 }
-/** A Solar Commander's gifts per minute: its water, and the energy its minis give to each building they go round. */
+/** A Solar Commander's gifts per minute: its water, its food, and the energy each building gets from its mini. */
 export interface RindeSolar {
   readonly agua: number;
   readonly energia: number;
   /** How many buildings its minis reach. */
   readonly hasta: number;
+  /** The food of the strawberries at its roots. */
+  readonly alimentos?: number;
 }
 /** How many buildings of these a Solar Commander's minis feed: the others, up to its reach (none until it stands). */
 export function alumbrados(edificios: readonly string[], s: RindeSolar): number {
@@ -85,9 +87,14 @@ export function ingreso(b: Bando, traida = 0, luz = 0): Recursos {
     const p = edificio(id)?.produce;
     if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]);
   });
-  // The light of the minis needs no water.
+  // The light of the minis and the strawberries at the colossal's roots need no water.
   r.energia += luz * mantiene;
-  if (b.solar) r.energia += alumbrados(b.edificios, b.solar) * b.solar.energia * rinde(b.pasos?.[b.edificios.indexOf("comandante")]) * mantiene;
+  const sol = b.edificios.indexOf("comandante");
+  if (b.solar && sol >= 0) {
+    const k = rinde(b.pasos?.[sol]) * mantiene;
+    r.energia += alumbrados(b.edificios, b.solar) * b.solar.energia * k;
+    r.alimentos += (b.solar.alimentos ?? 0) * k;
+  }
   for (const k of RECURSOS) r[k] *= mejoraProduce(b, k);
   return r;
 }

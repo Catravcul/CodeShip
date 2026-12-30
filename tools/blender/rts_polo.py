@@ -322,6 +322,22 @@ class Polo(Malla):
         self.tela.pon([q(0, 0.47, 1.4), *[q(x, y, 1.2) for x, y in e(0.86)]], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], 0xFFFFFF, 0.2)
         signo(lambda x, y, o=0.0: q(x * 0.8, y / alto, 2.0 + o), medio * 0.8, alto)
 
+    def emblema(self, y, r0, r1, medio, signo, k=0.9):
+        """The great sign of what the building is for, lying on its floating ring in front and behind, to be read from the game's
+        camera (Berón's base of 2026-12-30: «un escudo o un icono de función gigantesco… legible desde la cámara superior»): a
+        raft in the shape of a shield, golden rim, the field in its side's colour (cloth) and the sign, all but flat."""
+        for a in (0, 180):
+            d, l = dirs(a)
+            alto = r1 - r0
+            q = lambda x, t, o=0.0: d * (r0 + t * alto) + l * x * medio + UP * (y + o - 5 * t)
+            lado = [(0.52, 0.02), (1.0, 0.0), (1.0, 0.45), (0.86, 0.68), (0.5, 0.88)]
+            B = [(0.0, 0.05), *lado, (0.0, 1.0), *[(-x, t) for x, t in reversed(lado)]]
+            e = lambda g: [(x * g, 0.46 + (t - 0.46) * g) for x, t in B]
+            n = len(B)
+            self.malla([[q(x, t, -9) for x, t in e(0.9)], [q(x, t, -2) for x, t in B], [q(x, t, 2.4) for x, t in e(0.985)], [q(x, t, 3.4) for x, t in e(0.93)], [q(x, t, 1.8) for x, t in e(0.87)]], np.array([lin(0x5C6880), lin(0xB07C18), lin(0xF6C03A), lin(0xFFE27A), lin(0xE0A020)]), 0.3)
+            self.tela.pon([q(0, 0.46, 2.0), *[q(x, t, 1.8) for x, t in e(0.88)]], [(0, i + 1, (i + 1) % n + 1) for i in range(n)], 0xFFFFFF, 0.0)
+            signo(lambda x, h, o=0.0: q(x * k * 0.8, 0.46 + (h / alto - 0.46) * k, 2.6 + o * 2), medio * k * 0.8, alto)
+
     # ── Energy ────────────────────────────────────────────────────────────────────────────────────────────────────
     def placa(self, c, u, w, largo, ancho, nu=4, nw=2, marco=0xE9E6DD, redondo=0.0, doble=False):
         """A solar panel centred on `c`: `u` along it, `w` across; its white frame and its blue cells with their joints."""
@@ -618,8 +634,10 @@ def franja(M, q, ps, ancho, tonos):
         M.malla([[q(p[0], p[1] + g(k / 8, i / n)), q(p[0], p[1] + g(k / 8, (i + 1) / n))] for k, p in enumerate(P)], c, 0.0, False)
 
 
-def signo_ciencias(M):
+def signo_ciencias(M, larga=False):
+    """The compass of discovery and the light it follows; `larga`: on a long banner, drawn as tall as on the short one of the plate."""
     def f(q, w, largo):
+        largo = min(largo, w * 5) if larga else largo
         y = largo * 0.36
         c = [(math.sin(i / 14 * TAU), math.cos(i / 14 * TAU)) for i in range(15)]
         M.malla([[q(x * 0.72, y - z * w * 0.72) for x, z in c], [q(x * 0.58, y - z * w * 0.58) for x, z in c]], 0xFFD238, 0.0, False)
@@ -646,17 +664,31 @@ def signo_cultivo(M):
     return f
 
 
-def signo_convivencia(M):
+def signo_cultivo_llano(M):
+    """The same sun over its two leaves, in the squarer field of the great shield."""
     def f(q, w, largo):
-        y = largo * 0.36
+        y = largo * 0.32
+        for i in range(12):
+            a = i / 12 * TAU
+            e = 0.72 if i % 2 == 0 else 0.56
+            t = lambda k, h: q(math.sin(k) * h, y - math.cos(k) * w * h)
+            M.cara([t(a - 0.1, 0.34), t(a, e), t(a + 0.1, 0.34)], 0xFFDC28, 0.0)
+        M.cara([q(math.sin(k) * 0.33, y - math.cos(k) * w * 0.33) for k in np.linspace(0, TAU, 13)[:-1]], 0xFFE83C, 0.0)
+        hojas_signo(M, q, w, largo * 0.86, 1.05)
+    return f
+
+
+def signo_convivencia(M, centro=0.36, t=1.0):
+    def f(q0, w, largo):
+        q = lambda x, h, o=0.0: q0(x * t, largo * centro + h * t, o)
         c = np.linspace(0, TAU, 17)
-        M.malla([[q(math.sin(k) * 0.8, y - math.cos(k) * w * 0.8) for k in c], [q(math.sin(k) * 0.74, y - math.cos(k) * w * 0.74) for k in c]], 0xF4F8FF, 0.0, False)
-        hojas_signo(M, q, w, y + w * 0.66, 1.15)
+        M.malla([[q(math.sin(k) * 0.8, -math.cos(k) * w * 0.8) for k in c], [q(math.sin(k) * 0.74, -math.cos(k) * w * 0.74) for k in c]], 0xF4F8FF, 0.0, False)
+        hojas_signo(M, q, w, w * 0.66, 1.15)
         for s in (-1, 1):
             for i in range(2 if s > 0 else 3):
                 e, z = 0.62 - i * 0.16, w * (1.06 + (2 - i if s < 0 else 1 - i) * 0.2)
                 ks = np.linspace(-1, 1, 6)
-                g = lambda k, o: q(k * e, y + s * (z + o - w * 0.24 * k * k * e / 0.6))
+                g = lambda k, o: q(k * e, s * (z + o - w * 0.24 * k * k * e / 0.6))
                 M.malla([[g(k, 0) for k in ks], [g(k, w * 0.09) for k in ks]], 0xF4F8FF, 0.0, False)
     return f
 
@@ -698,6 +730,23 @@ def signo_hogar(M, centro=0.4, k=1.0):
             M.cara([q(0.37 * s * k, y + w * 0.08 * k, 0.4), q(0.37 * s * k, y + w * 0.62 * k, 0.4), q(0.28 * s * k, y + w * 0.62 * k, 0.4), q(0.28 * s * k, y + w * 0.02 * k, 0.4)], 0xF8FCFF, 0.0)
         M.cara([q(-0.1 * k, y + w * 0.24 * k, 0.4), q(0.1 * k, y + w * 0.24 * k, 0.4), q(0.1 * k, y + w * 0.62 * k, 0.4), q(-0.1 * k, y + w * 0.62 * k, 0.4)], 0xF8FCFF, 0.0)
         hojas_signo(M, q, w, y + w * 1.3 * k, 1.0 * k)
+    return f
+
+
+def signo_fuerza(M, centro=0.44, k=1.0):
+    """Somebody lifting a bar over their head, between two leaves: strength."""
+    def f(q, w, largo):
+        y = largo * centro
+        p = lambda x, h, o=0.4: q(x * k, y - h * w * k, o)
+        for (x0, y0), (x1, y1), g in (((0, 0.3), (0, -0.28), 0.34), ((-0.04, -0.2), (-0.34, -0.9), 0.2), ((0.04, -0.2), (0.34, -0.9), 0.2), ((-0.08, 0.24), (-0.46, 0.5), 0.15), ((0.08, 0.24), (0.46, 0.5), 0.15), ((-0.46, 0.46), (-0.42, 0.98), 0.14), ((0.46, 0.46), (0.42, 0.98), 0.14)):
+            t = uni(V(x1 - x0, y1 - y0, 0)) * g / 2
+            M.cara([p(x0 - t[1], y0 + t[0]), p(x1 - t[1] * 0.75, y1 + t[0] * 0.75), p(x1 + t[1] * 0.75, y1 - t[0] * 0.75), p(x0 + t[1], y0 - t[0])], 0xF8FCFF, 0.0)
+        M.cara([p(math.sin(t) * 0.17, 0.56 + math.cos(t) * 0.19) for t in np.linspace(0, TAU, 11)[:-1]], 0xF8FCFF, 0.0)
+        M.cara([p(-0.95, 0.94, 0.8), p(0.95, 0.94, 0.8), p(0.95, 1.05, 0.8), p(-0.95, 1.05, 0.8)], 0xFFC93A, 0.0)
+        for s in (-1, 1):
+            for x, h in ((0.66, 0.36), (0.82, 0.26)):
+                M.cara([p(s * (x - 0.065), 1 - h, 1.0), p(s * (x + 0.065), 1 - h, 1.0), p(s * (x + 0.065), 1 + h, 1.0), p(s * (x - 0.065), 1 + h, 1.0)], 0xFFC93A, 0.0)
+        hojas_signo(M, q, w * k, y + w * 1.5 * k, 0.95 * k)
     return f
 
 
@@ -769,7 +818,8 @@ def ciencias():
         for s in (-1, 1):
             for r in (52, 64):
                 M.mata(d * r + l * s * 46 + UP * 332, 7, [0x6E8F2A, 0x8AA634], 3)
-    banderas(M, signo_ciencias(M), 118, 90, 318, 35, 82, (84, 44), 38, 0.2)
+    M.emblema(33, 44, 146, 50, signo_ciencias(M), 0.92)
+    banderas(M, signo_ciencias(M, True), 118, 90, 318, 35, 244, (84, 44), 38, 0.1)
 
     # solar panels round the crown, high by the dome and low outside
     for a, r, w, l_, cae in ((90, 98, 34, 52, 0.5), (111, 98, 24, 48, 0.42), (69, 98, 24, 48, 0.42), (131, 94, 32, 50, 0.16), (149, 92, 28, 44, 0.06), (49, 94, 32, 50, 0.16), (31, 92, 28, 44, 0.06)):
@@ -865,6 +915,7 @@ def cultivo():
         M.placa(d * 103 + UP * 360, d + UP * 0.2, l, 74, 38, 5, 2)
         for s in (-1, 1):
             M.tubo([d * 132 + l * s * 15 + UP * 364, d * 88 + l * s * 13 + UP * 337], [1.6], 0xA8B0BA, 4, 1)
+    M.emblema(40, 44, 142, 48, signo_cultivo_llano(M), 0.92)
     banderas(M, signo_cultivo(M), 121, 92, 329, 34, 258, (100, 16))
     disco_agua(M, 358, 36)
     M.torno(0, 0, [(36, 358.5, 0xE8B844), (40, 358.5, 0xE8B844), (56, 358, 0x7A8A5A)], CLARO, 24, 0.4)
@@ -1004,6 +1055,7 @@ def convivencia():
         d, l = dirs(a)
         M.placa(d * 112 + UP * 354, d + UP * 0.5, l, 72, 46, 4, 3, redondo=0.3)
         M.tubo([d * 118 + UP * 350, d * 98 + UP * 332], [2.4], 0xC4C6CE, 5, 1)
+    M.emblema(40, 44, 142, 48, signo_convivencia(M, 0.46, 0.78), 0.92)
     banderas(M, signo_convivencia(M), 128, 94, 316, 39, 240, (92, 32), 38, 0.11)
     disco_agua(M, 352, 34)
     M.torno(0, 0, [(34, 352.5, 0xE8B844), (38, 352.5, 0xE8B844), (55, 352, 0x7A8A5A)], CLARO, 24, 0.4)
@@ -1189,8 +1241,9 @@ def maestro():
         M.escudo(dirs(a)[0] * 60 + UP * 330, a, 35, 99, signo_maestro(M, 0.43, 0.86, True))
     f = signo_maestro(M, 0.42)
     for s in (-1, 1):
-        M.bandera((s * 141, 288, 96), 31, 180, s * 38, f, (s * 112, 293, 80), 0.16)
-        M.bandera((s * 118, 336, 0), 41, 202, s * 90, f, (s * 96, 338, 0), 0.16)
+        M.bandera((s * 141, 288, 96), 31, 206, s * 38, f, (s * 112, 293, 80), 0.14)
+        M.bandera((s * 118, 336, 0), 41, 252, s * 90, f, (s * 96, 338, 0), 0.13)
+    M.emblema(37, 46, 148, 52, signo_maestro(M, 0.42, 0.84, True), 0.95)
     return M.acaba()
 
 
@@ -1307,6 +1360,7 @@ def residencias():
         if a != -90:
             M.escudo(d * (78 if a % 180 == 0 else 60) + UP * (351 if a % 180 == 0 else 320), a, 28, 68, signo_hogar(M, 0.42, 0.9))
         M.escudo(d * 34 + UP * 173, a, 20, 54, signo_hogar(M, 0.42, 0.9))
+    M.emblema(38, 44, 142, 48, signo_hogar(M, 0.46, 0.8), 0.92)
     banderas(M, signo_hogar(M, 0.33, 1.15), 132, 95, 321, 34, 243, (100, 60), 38, 0.13)
     return M.acaba()
 
@@ -1543,6 +1597,12 @@ def entrenamiento():
     for a in (0, 120, 240):
         d, _ = dirs(a)
         M.tubo([d * 48 + UP * 393, d * 15 + UP * 405], [1.1], 0x7A828C, 4, 1)
+    # Its sign, floating over the way the sea comes in, and its long banners at the ends of the wings.
+    M.emblema(40, 88, 200, 54, signo_fuerza(M, 0.5, 0.72), 0.95)
+    for s in (-1, 1):
+        for z in (-1, 1):
+            M.tubo([V(s * 212, 62, z * 147), V(s * 212, 338, z * 147)], [2.6], 0x8A94A4, 5, 1)
+    banderas(M, signo_fuerza(M, 0.2, 1.0), 232, 149, 330, 34, 268, (212, 147), 8, 0.09)
     return M.acaba()
 
 

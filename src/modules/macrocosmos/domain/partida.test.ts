@@ -538,6 +538,16 @@ describe("una partida de la guerra amistosa", () => {
     // With people of the other side's sanctuary, none: theirs is of water.
     expect(p.comoBando(p.bandos[1]!).solar).toBeUndefined();
   });
+  it("las fresas del Comandante Solar alimentan a su santuario mientras está en pie, sin agua de por medio", () => {
+    const p = new Partida({ bandos: ["polo-dragon", "sabana"].map((santuario) => ({ nombre: "", santuario, ia: false })), conJefes: false });
+    const [polo, sabana] = p.bandos.map((b) => p.comoBando(b)) as [ReturnType<Partida["comoBando"]>, ReturnType<Partida["comoBando"]>];
+    const { alimentos } = santuarioGuerra("polo-dragon")!.comandante!.rinde;
+    const solo = { ...polo, edificios: ["comandante"], pasos: [], tropas: {} };
+    expect(ingreso(solo).alimentos).toBe(alimentos);
+    expect(ingreso({ ...solo, edificios: ["hospital"] }).alimentos).toBe(0);
+    // A side whose colossal is of water gets none.
+    expect(ingreso({ ...sabana, edificios: ["comandante"], pasos: [], tropas: {} }).alimentos).toBe(0);
+  });
   it("las insignias y el guardián nacen del Comandante del Agua colosal, que además da agua y se defiende", () => {
     const p = dos();
     const b = p.bandos[0]!;

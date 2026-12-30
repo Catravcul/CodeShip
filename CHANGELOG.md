@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Guerras: el Polo, al día con la carpeta de hielo** (Berón): el Comandante Solar es el de su lámina nueva, con lirios, hojas negras y fresas en las raíces, y ahora también da alimento; cada edificio lleva su propio mini (ballena, krill, diatomeas, orca, oso o petrel), estandartes largos y un escudo gigante con su función, y flota en su poza de mar ([comandante-solar.md](docs/design/comandante-solar.md) «En la guerra»).
 - **Los guardianes enseñan su poder** (Berón): cada uno lleva un aura que sigue su cuerpo, rayos u ondas de energía y fantasmas de su zona, a medio manifestar como los de los Wendigos: volcanes y acacias en la Sabana, montañas y auroras en el Polo, arcoíris y nubes en el reino, un agujero negro en la nave, cristales y cascadas en el oasis. También los gigantes de las catástrofes y la anaconda. Se ven en el mundo abierto, en Catálogos y en las guerras ([poder-guardianes.md](docs/design/poder-guardianes.md)).
 
 ## 2026-12-28

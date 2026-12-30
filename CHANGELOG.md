@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-30
+- **Terreno Polar, las hojas negras del colosal nacen de los tentáculos** (Berón): el modelo del mundo abierto se ha vuelto a generar con la forma corregida, y lo que no se atraviesa volando se ha ensanchado hasta donde llegan ahora las hojas.
 - **Terreno Polar, las reservas de la matriz de hábitats** (Berón): las diez celdas de la carpeta de hielo, cerradas a edificios; nuevas la colonia de pingüino Adelia con sus nidos de guijarros, la del emperador al abrigo de su cresta y el casquete silvestre con los petreles y el árbol carnívoro de hielo, su miel, sus abejas y sus arañas. El Mapa las lista en «Reservas».
 - **La energía de un guardián solo se ve cuando se encoge** (Berón): todos tienen el mismo tamaño colosal, y así su cuerpo la esconde. El del oasis, encogido para caber en su caverna, y todos en las guerras la llevan a la vista, también con los modelos ligeros; en Catálogos, «Encogido» lo hace delante de ti ([poder-guardianes.md](docs/design/poder-guardianes.md)).
 - **Guerras: las hojas negras del Comandante Solar nacen de los tentáculos** (Berón): cada hoja sale con su tallo de un tentáculo que cuelga de la campana, y ninguna de las raíces ([comandante-solar.md](docs/design/comandante-solar.md)).

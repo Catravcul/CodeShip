@@ -18,6 +18,7 @@ import { INSIGNIAS, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { JEFES, type JefeFinal } from "@modules/jefes/data/jefes";
 import type { FormaJefe } from "@modules/jefes/domain/forma";
 import { poderDe } from "@modules/poderes/data/poderes";
+import { COLOSAL, PLENA, cambiaTalla, energiaVisible } from "@modules/poderes/domain/talla";
 import { NOMBRE_ELEMENTO } from "@modules/poderes/domain/poder";
 import { nombreEscenario } from "@modules/levels/data/escenarios";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
@@ -40,6 +41,7 @@ import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
 import { TALLA_UNIDAD, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
+import type { PoderVista } from "./adapters/three/poder-guardian";
 import { poderDeHuesos, poderDeKraken } from "./adapters/three/poderes-guardianes";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { DragonVista } from "./adapters/three/s3-dragon";
@@ -146,10 +148,26 @@ class Traida {
   }
 }
 
-const MODOS_VUELO = (descansa: string, datos: ModoCatalogo["datos"]): readonly ModoCatalogo[] => [
-  { id: "ronda", nombre: "De guardia", que: "En su ronda, como guarda su santuario.", datos },
-  { id: "descanso", nombre: "Descansando", que: descansa, datos },
-];
+/** Its size in each mode: its own in its sanctuary, unless the mode is another size. */
+const tallaEn = (modo: string, suya: number): number => (modo === "encogido" ? COLOSAL / PLENA : modo === "colosal" ? COLOSAL : suya);
+/** How much smaller it is seen when all its energy is out (not 16 times: it would not be seen on the stage). */
+const MENGUA = 0.3;
+/** A guardian that changes size before one's eyes: it shrinks, and its energy comes out (modules/poderes/domain/talla.ts). */
+class Talla {
+  private largo: number;
+  private hacia: number;
+  constructor(private readonly suya: number, modo: string, private readonly caja: Traida, private readonly poder: PoderVista) {
+    this.largo = this.hacia = tallaEn(modo, suya);
+  }
+  cambia(modo: string): void {
+    this.hacia = tallaEn(modo, this.suya);
+  }
+  frame(dt: number): void {
+    this.largo = cambiaTalla(this.largo, this.hacia, dt);
+    this.poder.energia = energiaVisible(this.largo);
+    this.caja.root.scale.setScalar(this.caja.k * (1 - MENGUA * this.poder.energia));
+  }
+}
 
 /** One of those that go round on the dragon's round (aerial-sanctuary/domain/dragon.ts): its clock kept to the round or to the rest. */
 function enSuRonda(id: Parameters<typeof poderDeHuesos>[0], modo: string, R: RondaDragon, v: { readonly root: THREE.Object3D; readonly eje: THREE.Object3D; update(t: number, descansa: boolean): void; readonly archivos?: readonly string[]; esperando?(): boolean }): Sujeto {
@@ -160,6 +178,7 @@ function enSuRonda(id: Parameters<typeof poderDeHuesos>[0], modo: string, R: Ron
   const caja = new Traida(TALLA / talla, ...(v.eje === v.root ? [v.root, poder.root] : [v.root]));
   // (The ice dragon takes 60 s down to its floe.)
   const llega = Math.max(R.transicionS, 60);
+  const suya = new Talla(COLOSAL, modo, caja, poder);
   let descansa = modo === "descanso";
   let t = 0;
   const m = new THREE.Matrix4();
@@ -174,8 +193,9 @@ function enSuRonda(id: Parameters<typeof poderDeHuesos>[0], modo: string, R: Ron
       return !!v.esperando?.();
     },
     cambia(a) {
+      suya.cambia(a);
+      if (descansa !== (a === "descanso")) t = 0;
       descansa = a === "descanso";
-      t = 0;
     },
     frame(dt) {
       t += dt;
@@ -183,6 +203,7 @@ function enSuRonda(id: Parameters<typeof poderDeHuesos>[0], modo: string, R: Ron
       // Its place and its way are left behind; its banks and bows stay.
       const { position: p, rotation: g } = v.eje;
       caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)));
+      suya.frame(dt);
       poder.acompana(t, dt, descansa);
     },
   };
@@ -193,6 +214,7 @@ function kraken(modo: string): Sujeto {
   const k = new KrakenS2(R, 0);
   const poder = poderDeKraken(k);
   const caja = new Traida(TALLA / TALLA_KRAKEN.total, k.root, poder.root);
+  const suya = new Talla(TALLA_KRAKEN.total, modo, caja, poder);
   let acecha = modo === "descanso";
   let t = 0;
   let s = 0;
@@ -205,7 +227,10 @@ function kraken(modo: string): Sujeto {
     centro: 0,
     archivos: NADA,
     esperando: false,
-    cambia: (a) => void (acecha = a === "descanso"),
+    cambia(a) {
+      suya.cambia(a);
+      acecha = a === "descanso";
+    },
     frame(dt) {
       t += dt;
       if (!acecha) s += avanceKraken(dt, t);
@@ -214,6 +239,7 @@ function kraken(modo: string): Sujeto {
       const f = enRonda(R, s - TALLA_KRAKEN.total / 2);
       m.makeBasis(x.set(-f.b.x, -f.b.y, -f.b.z), y.set(f.a.x, f.a.y, f.a.z), z.set(f.t.x, f.t.y, f.t.z)).setPosition(f.p.x, f.p.y, f.p.z);
       caja.desde(m);
+      suya.frame(dt);
       poder.acompana(t, dt, acecha);
     },
   };
@@ -225,6 +251,7 @@ function dragonOasis(modo: string): Sujeto {
   const d = new DragonOasis();
   const poder = poderDeHuesos("dragon-oasis", d.root);
   const caja = new Traida(TALLA / LARGO_DRAGON_OASIS.value, d.root, poder.root);
+  const suya = new Talla(LARGO_DRAGON_OASIS.value, modo, caja, poder);
   let descansa = modo === "descanso";
   let t = 0;
   const m = new THREE.Matrix4();
@@ -235,8 +262,9 @@ function dragonOasis(modo: string): Sujeto {
       return !d.montado;
     },
     cambia(a) {
+      suya.cambia(a);
+      if (descansa !== (a === "descanso")) t = 0;
       descansa = a === "descanso";
-      t = 0;
     },
     frame(dt) {
       t += dt;
@@ -244,6 +272,7 @@ function dragonOasis(modo: string): Sujeto {
       // From the middle of its length, which is behind the joint its root stands on.
       const { position: p, rotation: g } = d.root;
       caja.desde(m.makeTranslation(p.x, p.y, p.z).multiply(giro.makeRotationY(g.y)).multiply(giro.makeTranslation(0, 0, (TALLA_DRAGON_OASIS.delante - TALLA_DRAGON_OASIS.detras) / 2)));
+      suya.frame(dt);
       poder.acompana(t, dt, descansa);
     },
   };
@@ -328,16 +357,35 @@ function poderEnPalabras(id: string): string {
   return `aura, ${emite} y fantasmas de su zona: ${[...new Set(p.fantasmas)].map((f) => NOMBRE_ELEMENTO[f]).join(", ")}`;
 }
 
-const guardian = (g: GuardianDef): EntradaCatalogo => ({
-  id: g.id,
-  parte: "guardianes",
-  nombre: g.nombre,
-  clase: "Guardián",
-  escenario: g.escenario,
-  modos: MODOS_VUELO(g.descansa, [["Largo", metros(g.largo)], ["Su poder", poderEnPalabras(g.id)]]).map((m) => (m.id === "ronda" ? { ...m, que: `${g.que}.` } : m)),
-  mini: { imagen: g.id },
-  crea: g.crea,
-});
+/** What is said of its size and its energy when it is `largo` m long. */
+function datosTalla(id: string, largo: number): ModoCatalogo["datos"] {
+  const e = energiaVisible(largo);
+  return [
+    ["Tamaño", e ? `${metros(Math.round(largo))}: ${Math.round(COLOSAL / largo)} veces menor que su tamaño colosal` : `${metros(largo)}: colosal, como todos los guardianes`],
+    ["Su poder", e ? poderEnPalabras(id) : "su cuerpo colosal lo esconde dentro; al encogerse, se ve"],
+  ];
+}
+
+const guardian = (g: GuardianDef): EntradaCatalogo => {
+  const datos = datosTalla(g.id, g.largo);
+  return {
+    id: g.id,
+    parte: "guardianes",
+    nombre: g.nombre,
+    clase: "Guardián",
+    escenario: g.escenario,
+    modos: [
+      { id: "ronda", nombre: "De guardia", que: `${g.que}.`, datos },
+      { id: "descanso", nombre: "Descansando", que: g.descansa, datos },
+      // The other size: shrunk, or for the one that lives shrunk, colossal.
+      energiaVisible(g.largo)
+        ? { id: "colosal", nombre: "Colosal", que: "A su tamaño entero, el que no cabe en su caverna.", datos: datosTalla(g.id, COLOSAL) }
+        : { id: "encogido", nombre: "Encogido", que: "Se encoge donde le conviene, como en las guerras: su energía sale a la vista.", datos: datosTalla(g.id, COLOSAL / PLENA) },
+    ],
+    mini: { imagen: g.id },
+    crea: g.crea,
+  };
+};
 
 // ── The guardians that are a natural catastrophe ──
 const NOMBRE_FORMA: Readonly<Record<Forma, string>> = { gigante: "Gigante", catastrofe: "Catástrofe" };

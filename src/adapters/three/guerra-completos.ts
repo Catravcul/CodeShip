@@ -146,15 +146,15 @@ export const BESTIAS_GUERRA: Readonly<Record<string, CuerpoWendigo>> = { wendigo
 const CUERPOS: Readonly<Record<string, (santuario: string) => Cuerpo>> = {
   dragon: (santuario) => {
     const d = new DragonSabana(rondaDragonSabMap());
-    const poder = poderDeHuesos("dragon-sabana", d.root, santuario === "reino" ? "dragon" : "dragon-sabana");
+    const poder = poderDeHuesos("dragon-sabana", d.root, santuario);
     return { root: new THREE.Group().add(d.root, poder.root), eje: d.root, listo: d.listo, mueve: (t) => (d.update(enRonda(d.ronda, t)), poder.update(t, EN_GUERRA.fuerza)), dispose: () => poder.dispose() };
   },
-  "dragon-hielo": () => {
+  "dragon-hielo": (santuario) => {
     const ronda = rondaDragonPolo();
     const d = new DragonHieloVista(ronda);
     // Over the war it flies: its floe stays in the pole.
     d.tempano.visible = false;
-    const poder = poderDeHuesos("dragon-hielo", d.vista.root, "dragon-hielo");
+    const poder = poderDeHuesos("dragon-hielo", d.vista.root, santuario);
     d.root.add(poder.root);
     return { root: d.root, eje: d.vista.root, listo: Promise.resolve(), mueve: (t) => (d.update(enRonda(ronda, t)), poder.update(t, EN_GUERRA.fuerza)), dispose: () => poder.dispose() };
   },

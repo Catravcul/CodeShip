@@ -14,6 +14,11 @@ export interface Bando {
   readonly edificios: readonly string[];
   /** The step each of those buildings has grown to (`EVOLUCION`), in the same order; missing: the first. */
   readonly pasos?: readonly number[];
+  /**
+   * The share of its yield each of those buildings gives with the people working inside it (domain/trabajo.ts
+   * `rendimiento`), in the same order; missing: all of it.
+   */
+  readonly trabajo?: readonly number[];
   /** Warriors alive, by level (heroes alive or resting count too). */
   readonly tropas: Readonly<Partial<Record<Nivel, number>>>;
   /** The researches it has done (data/investigaciones.ts ids). */
@@ -87,7 +92,8 @@ export function ingreso(b: Bando, traida = 0, luz = 0): Recursos {
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
   b.edificios.forEach((id, i) => {
     const p = edificio(id)?.produce;
-    if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]);
+    // Nothing is made by itself: what the people inside it make (Berón 2026-12-30 17:05).
+    if (p) for (const k of RECURSOS) r[k] += (p[k] ?? 0) * factor * rinde(b.pasos?.[i]) * (b.trabajo?.[i] ?? 1);
   });
   // The light of the minis and the strawberries at the colossal's roots need no water.
   r.energia += luz * mantiene;

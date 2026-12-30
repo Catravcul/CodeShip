@@ -10,7 +10,9 @@ import { ROL, ROLES } from "../data/roles";
 import { abominacion } from "../data/abominaciones";
 import { quimera } from "../data/quimeras";
 import { haVencido } from "../data/grupos-fauna";
+import { TRABAJO, conPuestos } from "../data/trabajo";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
+import { automatico, puestosDe, rendimiento } from "./trabajo";
 import { MARCAS, ampliacion, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
@@ -28,7 +30,7 @@ import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
  * They walk round the mountains and woods of the field (terreno.ts) and each side sees only round its own (niebla.ts).
  * A side is out when its main building goes; the last one standing wins. No drawing, no clock and no chance in here.
  */
-export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number } | { /** Beside a building of its side that goes up or is being mended, to lend a hand (`manosDe`), until it is done. */ readonly tipo: "obrar"; readonly edificio: number } | { /** The hero, into a building to train. */ readonly tipo: "formarse"; readonly edificio: number; readonly actividad: string };
+export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number } | { /** Beside a building of its side that goes up or is being mended, to lend a hand (`manosDe`), until it is done. */ readonly tipo: "obrar"; readonly edificio: number } | { /** The hero, into a building to train. */ readonly tipo: "formarse"; readonly edificio: number; readonly actividad: string } | { /** Into a building that produces, to work there (domain/trabajo.ts). */ readonly tipo: "trabajar"; readonly edificio: number };
 
 export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   readonly id: number;
@@ -52,6 +54,11 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   readonly secundario?: Heroe;
   /** What anyone else has lived. */
   readonly miembro?: Heroe;
+  /**
+   * The building it works inside (its id), if it does (Berón 2026-12-30 17:05: «los edificios necesitarán al menos una
+   * persona allí para cualquier desarrollo»): off the field until it comes out (`Partida.trabajar`, `Partida.sacar`).
+   */
+  trabaja?: number;
   x: number;
   z: number;
   yaw: number;
@@ -197,7 +204,9 @@ export const claseDe = (u: Pick<UnidadGuerra, "clase">): Nivel => u.clase;
 export const vuela = (u: Pick<UnidadGuerra, "clase"> & Cambiante): boolean => (u.forma ? vuelaForma(u) : u.clase === 4);
 
 /** Whether someone is on the field: neither resting nor inside a building. */
-export const enCampo = (u: UnidadGuerra): boolean => u.descansa === 0 && !vivencia(u)?.dentro;
+export const enCampo = (u: UnidadGuerra): boolean => u.descansa === 0 && !vivencia(u)?.dentro && u.trabaja === undefined;
+/** Who may work inside a building: the people and the masters; neither the hero nor those of more power (ours). */
+export const puedeTrabajar = (u: UnidadGuerra): boolean => claseDe(u) <= 2 && !u.heroe && !u.forma;
 
 export type MotivoObra = "existe" | "sitio" | "grado" | "jefe" | "ocupado" | "maximo" | Recurso;
 export type Permiso<M> = { readonly ok: true } | { readonly ok: false; readonly motivo: M };
@@ -307,6 +316,8 @@ export class Partida {
   private pasos = 0;
   private readonly avisado = new Map<string, number>();
   private readonly porId = new Map<number, Blanco>();
+  /** Where the buildings a black hole took stood: whoever worked inside comes out there. */
+  private readonly idos = new Map<number, { readonly x: number; readonly z: number; readonly tipo: string }>();
   /** What each side's researches multiply each thing by, kept until it learns another. */
   private readonly factores = new Map<string, number>();
   /** Those on the field by 24 m cells, made anew each step. */
@@ -330,6 +341,8 @@ export class Partida {
       const colosales = colosalesDe(b.tierra);
       solaresColosales(colosales.length).forEach((solar, i) => this.levantar(b, colosales[i]!, solar, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i, undefined, undefined, !b.ia));
+      // And someone already at work inside each of its producers: there is an income to start on.
+      for (const e of this.edificios.filter((x) => x.bando === b.id && conPuestos(x.tipo))) for (let i = 0; i < TRABAJO.inicio; i++) Object.assign(this.nace(b, 1, undefined, i), { trabaja: e.id, x: e.x, z: e.z });
       const heroe = o.bandos[b.id]!.heroe;
       if (heroe) this.nace(b, 1, "guerrero", PARTIDA.inicio.gente.length, undefined, nuevoHeroe(heroe));
     }
@@ -340,10 +353,11 @@ export class Partida {
   comoBando(b: BandoGuerra): Bando {
     const tropas: Partial<Record<Nivel, number>> = {};
     // The hero takes nobody's place: neither population nor a final boss's.
-    for (const u of this.unidades) if (u.bando === b.id && !u.heroe) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
+    // Whoever works inside a building lives at their post: no room taken of the population, nor upkeep.
+    for (const u of this.unidades) if (u.bando === b.id && !u.heroe && u.trabaja === undefined) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
-    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, grandes: (["quimera", "abominacion"] as const).filter((g) => haVencido(b.vencidos, g)), solar: rindeColosal(b.tierra) };
+    return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), trabajo: suyos.map((e) => this.trabajo(e).rinde), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, grandes: (["quimera", "abominacion"] as const).filter((g) => haVencido(b.vencidos, g)), solar: rindeColosal(b.tierra) };
   }
 
   /** What the side's researches multiply that by. */
@@ -618,6 +632,86 @@ export class Partida {
     return SI;
   }
 
+  // ── Work inside the buildings (domain/trabajo.ts) ───────────────────────────────────────────────────────────
+  /**
+   * Who works inside that building, how many are on their way to it, its posts at its step, the share of its yield it
+   * gives with them, and whether it runs by itself (its last step).
+   */
+  trabajo(e: EdificioGuerra): { readonly dentro: readonly UnidadGuerra[]; readonly vienen: number; readonly puestos: number; readonly rinde: number; readonly automatico: boolean } {
+    const puestos = e.obra >= 1 ? puestosDe(e.tipo, e.paso) : 0;
+    const dentro = puestos ? this.unidades.filter((u) => u.trabaja === e.id) : [];
+    const vienen = puestos ? this.unidades.filter((u) => u.orden.tipo === "trabajar" && u.orden.edificio === e.id).length : 0;
+    return { dentro, vienen, puestos, rinde: rendimiento(e.tipo, e.paso, dentro.map((u) => u.nivel)), automatico: conPuestos(e.tipo) && automatico(e.paso) };
+  }
+
+  /**
+   * Sends those people to work inside that building: as many as it has posts free (those on their way count), the
+   * nearest first. Whoever cannot (`puedeTrabajar`), or does not fit, is left as they were. Who goes.
+   */
+  trabajar(b: BandoGuerra, ids: readonly number[], id: number): UnidadGuerra[] {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id || e.obra < 1 || b.fuera) return [];
+    const t = this.trabajo(e);
+    const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
+    const van = ids.map((x) => this.porId.get(x)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && enCampo(u) && puedeTrabajar(u) && u.orden.tipo !== "trabajar")
+      .sort((x, y) => lejos(x) - lejos(y) || x.id - y.id).slice(0, Math.max(0, t.puestos - t.dentro.length - t.vienen));
+    for (const u of van) {
+      this.dejaTodo(u);
+      u.rival = undefined;
+      u.via = undefined;
+      u.orden = { tipo: "trabajar", edificio: e.id };
+    }
+    return van;
+  }
+
+  /** The sheet's button: the nearest of its people with nothing else to do goes in to work there. */
+  entra(b: BandoGuerra, id: number): Permiso<"edificio" | "automatico" | "lleno" | "nadie"> {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id || e.obra < 1 || !conPuestos(e.tipo)) return no("edificio");
+    const t = this.trabajo(e);
+    if (t.automatico) return no("automatico");
+    if (t.dentro.length + t.vienen >= t.puestos) return no("lleno");
+    const libres = this.unidades.filter((u) => u.bando === b.id && enCampo(u) && puedeTrabajar(u) && u.orden.tipo === "quieto" && u.rival === undefined);
+    return this.trabajar(b, libres.map((u) => u.id), id).length ? SI : no("nadie");
+  }
+
+  /** Out of their posts, to the building's side: `cuantos` of those who work there (those of least level first). How many came out. */
+  sacar(b: BandoGuerra, id: number, cuantos = 1): number {
+    const e = this.porId.get(id)?.e;
+    if (!e || e.bando !== b.id) return 0;
+    const salen = this.unidades.filter((u) => u.trabaja === e.id).sort((x, y) => x.nivel - y.nivel || y.id - x.id).slice(0, cuantos);
+    salen.forEach((u, i) => this.dejaPuesto(u, e, i));
+    return salen.length;
+  }
+
+  /** Out by the door, on the side of the field's middle (or where the building was, if it is gone). */
+  private dejaPuesto(u: UnidadGuerra, e: { readonly x: number; readonly z: number; readonly tipo: string } | undefined, i = 0): void {
+    u.trabaja = undefined;
+    if (!e) return;
+    const a = Math.atan2(-e.z, -e.x) + ((i % 5) - 2) * 0.3;
+    const r = radioDe(e.tipo) + 3;
+    Object.assign(u, this.terreno.pisable(e.x + Math.cos(a) * r, e.z + Math.sin(a) * r));
+  }
+
+  /** On its way to its post: at the door it goes in, if there is still one free. */
+  private vaATrabajar(u: UnidadGuerra, o: Extract<Orden, { tipo: "trabajar" }>, dt: number): void {
+    const e = this.porId.get(o.edificio)?.e;
+    const t = e && this.trabajo(e);
+    if (!e || !t || t.dentro.length >= t.puestos) return void (u.orden = { tipo: "quieto" });
+    if (Math.hypot(e.x - u.x, e.z - u.z) > radioDe(e.tipo) + 4) return this.anda(u, e.x, e.z, dt);
+    u.orden = { tipo: "quieto" };
+    u.trabaja = e.id;
+    Object.assign(u, { x: e.x, z: e.z });
+  }
+
+  /** Inside, at its post: it gets its breath back; out when the building is gone, or grown to run by itself. */
+  private enSuPuesto(u: UnidadGuerra, b: BandoGuerra, dt: number): void {
+    const e = this.porId.get(u.trabaja!)?.e;
+    if (!e || !puestosDe(e.tipo, e.paso)) return this.dejaPuesto(u, e ?? this.idos.get(u.trabaja!), u.id);
+    const lleno = this.lleno(u);
+    u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
+  }
+
   /** Turns one of the tester's tricks on or off for a side (the pause's sheet). */
   trampa(b: BandoGuerra, cual: Trampa, si: boolean): void {
     b.trampas[cual] = si;
@@ -628,7 +722,7 @@ export class Partida {
 
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
   mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
-    const us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0);
+    let us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0 && u.trabaja === undefined);
     if ("id" in destino) {
       // What one does not see, one goes to where it was.
       const t = this.porId.get(destino.id);
@@ -644,6 +738,9 @@ export class Partida {
       if (t?.e && t.e.bando === b.id) {
         // One of its own: beside it, and whoever lends a hand stays at it while there is work.
         const e = t.e;
+        // One that produces, whole and with posts free: whoever of them can goes in to work; the rest, beside it.
+        const entran = this.pideManos(e) ? [] : this.trabajar(b, us.map((u) => u.id), e.id);
+        if (entran.length) us = us.filter((u) => !entran.includes(u));
         const manos = this.pideManos(e) ? us.filter((u) => manosDe(u) > 0) : [];
         const resto = us.filter((u) => !manos.includes(u));
         if (resto.length) this.mandar(b, resto.map((u) => u.id), { x: e.x, z: e.z });
@@ -1031,6 +1128,7 @@ export class Partida {
     u.andando = false;
     const suya = vivencia(u);
     if (suya?.dentro) return this.seForma(u, suya, b, dt);
+    if (u.trabaja !== undefined) return this.enSuPuesto(u, b, dt);
     pasaTiempo(u, dt);
     // While it changes shape it does nothing else.
     if (cambiando(u)) return;
@@ -1055,6 +1153,7 @@ export class Partida {
       else this.anda(u, x, z, dt, grupo);
     } else if (u.orden.tipo === "formarse") this.vaAFormarse(u, u.orden, dt);
     else if (u.orden.tipo === "obrar") this.obra(u, u.orden, dt);
+    else if (u.orden.tipo === "trabajar") this.vaATrabajar(u, u.orden, dt);
     else if (suya?.cola.length) this.sigueFormandose(u, suya);
     this.aparta(u, quien);
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
@@ -1096,7 +1195,7 @@ export class Partida {
   /** Whom it takes on: the one it was told to, else the nearest rival in sight (people before buildings). */
   private elige(u: UnidadGuerra): Blanco | undefined {
     // On its way to train it takes on nobody.
-    if (u.orden.tipo === "formarse") return undefined;
+    if (u.orden.tipo === "formarse" || u.orden.tipo === "trabajar") return undefined;
     if (u.orden.tipo === "atacar") {
       const t = this.porId.get(u.orden.a);
       if (t?.a) return this.eligeAnimal(u, t.a);
@@ -1487,6 +1586,7 @@ export class Partida {
     const b = this.bandos[e.bando]!;
     this.edificios.splice(this.edificios.indexOf(e), 1);
     this.porId.delete(e.id);
+    this.idos.set(e.id, { x: e.x, z: e.z, tipo: e.tipo });
     b.absorbidos.push(e.tipo);
     this.sucesos.push({ tipo: "absorbido", bando: b.id, x: e.x, z: e.z, edificio: e.tipo });
     // Without one of its cores, the side is out.

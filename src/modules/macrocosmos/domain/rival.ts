@@ -4,6 +4,7 @@ import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
+import { conPuestos } from "../data/trabajo";
 import { PRIMER_SOLAR_PUNTO, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
 import type { Heroe } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
@@ -53,6 +54,7 @@ export class Rival {
     const { p, b } = this;
     if (b.fuera || p.tiempo < this.proximo) return;
     this.proximo = p.tiempo + RIVAL.piensaS;
+    this.trabajo();
     const punto = this.asienta();
     this.casa(punto);
     this.explora();
@@ -60,6 +62,29 @@ export class Rival {
     for (const u of p.crecientes(b)) this.crece(u, vivencia(u)!);
     this.forma();
     this.tropa();
+  }
+
+  /**
+   * Its producers, with their posts taken (Berón 2026-12-30 17:05: nothing is made without people inside): those of its
+   * people with nothing else to do go in, the nearest building first. Its first ones stay on the field to fight: short
+   * of people for a post, one more joins for it.
+   */
+  private trabajo(): void {
+    const { p, b } = this;
+    const lejos = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z);
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u));
+    const sobran = () => suyos.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
+    let quedan = suyos.length - PARTIDA.inicio.gente.length;
+    for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1 && conPuestos(x.tipo)).sort((x, y) => lejos(x) - lejos(y))) {
+      const t = p.trabajo(e);
+      const faltan = t.puestos - t.dentro.length - t.vienen;
+      if (faltan <= 0) continue;
+      const van = quedan > 0 ? p.trabajar(b, sobran().slice(0, Math.min(faltan, quedan)).map((u) => u.id), e.id) : [];
+      quedan -= van.length;
+      // Nobody to spare: one more of the first level joins for it, one at a time.
+      if (van.length < faltan && !b.colas.some((c) => c.nivel === 1)) p.reclutar(b, 1, "guerrero");
+      if (van.length < faltan) return;
+    }
   }
 
   /** The rivals' buildings it has seen (and those sides still in). */
@@ -305,7 +330,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados) return false;
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);

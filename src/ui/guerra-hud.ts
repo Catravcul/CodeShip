@@ -49,6 +49,8 @@ export const desbloquea = (m: (typeof MARCAS)[number], santuario: string): strin
 
 /** Why not yet, at the foot of a card: what is only short of something to spend comes and goes by the second, so it goes beside the price, where its line already is. */
 const esGastable = (m: string): boolean => (RECURSOS as readonly string[]).includes(m) && m !== "conocimiento";
+/** What else comes and goes with what one asks for, said short to fit there. */
+const CORTO: Readonly<Record<string, string>> = { ocupado: "Ya hay algo en marcha", maximo: "Al máximo", tope: "Ya contigo o en camino", poblacion: "Faltan Residencias", sitio: "No quedan solares", existe: "Ya lo tienes" };
 /** The foot of a card: its price and, beside it, how it stands (`va`: under way, or done). */
 const pie = (coste: string, falta = "", va = ""): string => `<span class="gu-pie">${coste}${va ? `<i class="gu-va">${va}</i>` : falta ? `<i>⊘ ${esc(falta)}</i>` : ""}</span>`;
 /** How long a notice stays (ms), and how many there are at once. */
@@ -175,6 +177,8 @@ export class GuerraHud {
   /** How tall each card has been since then, at that width: none shrinks under a finger. */
   private readonly alturas = new Map<string, number>();
   private ancho = 0;
+  /** How far the strip of what is under way was slid, to put it back when the sheet is drawn again. */
+  private franja = 0;
   /** Whom «Despedir» was tapped once for (their ids): it asks again, and only the second tap lets them go. */
   private despide = "";
   private readonly partes = new Map<string, string>();
@@ -289,6 +293,7 @@ export class GuerraHud {
     this.partes.set(p, html);
     const el = this.el.querySelector<HTMLElement>(`[data-p="${p}"]`)!;
     const y = el.scrollTop;
+    if (p === "hoja") this.franja = el.querySelector(".gu-marcha")?.scrollLeft ?? 0;
     const rueda = ".gu-oficios, .gu-fila:not(.gu-hechizos)";
     const x = el.querySelector(rueda)?.scrollLeft ?? 0;
     el.innerHTML = html;
@@ -443,8 +448,9 @@ export class GuerraHud {
   /** The foot of a card with its price and why not yet, if so. */
   private pide(coste: string, r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string): string {
     if (r.ok) return pie(coste);
-    const texto = porque(r.motivo!, this.m.partida, this.m.mio, saber, antes);
-    return esGastable(r.motivo!) || r.motivo === "ocupado" ? pie(coste, texto) : `${pie(coste)}<i>⊘ ${esc(texto)}</i>`;
+    const corto = CORTO[r.motivo!];
+    const texto = corto ?? porque(r.motivo!, this.m.partida, this.m.mio, saber, antes);
+    return corto || esGastable(r.motivo!) ? pie(coste, texto) : `${pie(coste)}<i>⊘ ${esc(texto)}</i>`;
   }
 
   private htmlEdificio(e: Recuerdo): string {
@@ -508,7 +514,7 @@ export class GuerraHud {
         if (v.nivel === 4) return guardianesDe(s).map((g, i) => carta(4, g.nombre, i)).join("");
         if (v.nivel === 3) {
           // Six, in a list (Berón 2026-12-30 14:51: «los insignia deberían aparecer en lista»): a card each, which says what was done to it, and whether it is already this side's (only one of each).
-          return s.insignias.map((q, i) => carta(3, q.nombre, i, `${p.cuantos(b, 3, i) ? "✓ Ya está contigo · " : ""}${q.explotada.replace(/^./, (l) => l.toUpperCase())}`)).join("");
+          return s.insignias.map((q, i) => carta(3, q.nombre, i, q.explotada.replace(/^./, (l) => l.toUpperCase()))).join("");
         }
         return carta(2, "Maestro", undefined, `Cubre cualquier puesto, y llega con nivel de rol ${ROL.maestro} en todos`);
       }),
@@ -568,7 +574,7 @@ export class GuerraHud {
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
-    const estado = r === "si" ? ` · se está reparando${trabajan}; cuesta ${falta}` : r === "falta" ? ` · no puede repararse: faltan recursos ${falta}` : r === "manos" ? `${trabajan || " · nadie lo repara"}; cuesta ${falta}` : falta ? ` · se podrá reparar cuando lo dejen en paz ${falta}` : "";
+    const estado = r === "si" ? ` · ${falta} · se está reparando${trabajan}` : r === "falta" ? ` · ${falta} · no puede repararse: faltan recursos` : r === "manos" ? ` · ${falta}${trabajan || " · nadie lo repara"}` : falta ? ` · ${falta} · se podrá reparar cuando lo dejen en paz` : "";
     this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
@@ -584,6 +590,8 @@ export class GuerraHud {
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
     if (cola[0]) html += barra("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), cola.length > 1 ? ` · ${cola.length - 1} en cola` : "");
     this.pon("marcha", html || `<p>Nada en marcha</p>`);
+    if (this.franja) this.el.querySelector(".gu-marcha")!.scrollLeft = this.franja;
+    this.franja = 0;
   }
 
   private htmlTropa(us: readonly UnidadGuerra[]): string {

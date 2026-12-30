@@ -65,11 +65,14 @@ async function caso(nombre, prepara, hace, cambia = false) {
 const toca = (sel) => `() => { const b = [...document.querySelectorAll('${sel}')].find((x) => !x.disabled); if (!b) throw Error('no hay ${sel}'); b.click(); S.g.hud.pinta(); }`;
 await caso("maestro: llamar a un residente", () => { S.rico(); S.levanta("residencias"); S.abre("principal"); S.lista("unidades"); }, toca('[data-recluta="1"]'));
 await caso("maestro: el residente llega", () => {}, () => S.pasa(40));
+await caso("maestro: la cola se llena", () => S.rico(), `() => { for (let i = 0; i < 5; i++) { const b = document.querySelector('[data-recluta="1"]'); if (!b.disabled) b.click(); } S.g.hud.pinta(); }`);
+await caso("maestro: llegan todos", () => {}, () => S.pasa(60));
 await caso("maestro: faltan recursos", () => { S.rico(); }, () => S.rico(3));
 await caso("maestro: cambiar a mejoras", () => { S.rico(); }, () => S.lista("mejoras"), true);
 await caso("maestro: comprar una mejora", () => {}, toca("[data-investiga]"));
 await caso("maestro: subir de grado", () => {}, toca("[data-mejora]"));
 await caso("maestro: acaban las mejoras", () => {}, () => S.pasa(200));
+await caso("maestro: llamar a los dos Wendigos", () => { S.rico(); S.lista("unidades"); }, `() => { for (const j of [0, 1]) document.querySelector('[data-recluta="5"][data-jefe="' + j + '"]').click(); S.pasa(60); }`);
 await caso("maestro: cambiar a formaciones", () => { S.rico(); }, () => S.lista("formaciones"), true);
 await caso("maestro: formar al héroe", () => {}, toca("[data-forma]"));
 await caso("maestro: el héroe entra y acaba", () => {}, () => S.pasa(120));

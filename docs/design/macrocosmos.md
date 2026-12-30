@@ -1011,8 +1011,8 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   precio (`siguen`), y lo que abre sale detrás. Que falte un recurso se dice en la línea del precio, y ninguna encoge (`sostiene`).
 - **Las formaciones** se ven siempre todas, hechas o no, y «Dejarlo» está siempre en el mismo sitio.
 - **Los avisos** no se empujan: el que se va deja su hueco hasta que otro lo ocupa (`aviso`).
-- **La barra de la tropa** reserva las líneas que cambian (estados, experiencia, lo que da el rol), y el héroe y los Wendigos van en
-  fila en vertical, haya barra o no.
+- **La barra de la tropa** reserva las líneas que cambian (estados, experiencia, lo que da el rol), y los Wendigos van
+  al lado del héroe en vertical, haya barra o no, sin tocar los avisos.
 - **Se mide** con `node tools/guerra/saltos.mjs` (el servidor de Vite en marcha): repasa las situaciones en vivo y lista qué se mueve.
   Al añadir algo a la interfaz de la guerra, añade ahí su caso.
 

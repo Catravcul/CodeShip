@@ -275,7 +275,7 @@ Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entre
 de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
 salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejercito.test.ts`).
 
-En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 30 de agua y 5 de energía por edificio, hasta 10 ([comandante-solar.md](comandante-solar.md) «En la guerra»).
+En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua, 30 de alimento (sus fresas) y 4 de energía por edificio, hasta 10 ([comandante-solar.md](comandante-solar.md) «En la guerra»).
 
 ### 5.0 Los núcleos: el edificio maestro y el comandante colosal (Berón 2026-12-28 04:53)
 

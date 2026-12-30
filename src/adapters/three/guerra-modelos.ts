@@ -12,7 +12,6 @@ import { vestirAnimal } from "./s1-maestros";
 import { edificio } from "@modules/macrocosmos/data/ejercito";
 import { MEDIDAS, medidaDe } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
-import { comandanteSolar } from "./solar-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -219,7 +218,6 @@ const alzado = (t: Tonos, y: number): THREE.BufferGeometry[] => [
 
 /** A building made here: its plinth and its own signs, raised until it is `alto` (its width is about 19.2). */
 export function edificioHecho(tipo: string, santuario: string, alto = 0): THREE.BufferGeometry {
-  if (tipo === "comandante" && santuarioGuerra(santuario)?.comandante) return comandanteSolar();
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
@@ -260,6 +258,36 @@ export const nubeSuelo = (): THREE.BufferGeometry =>
     ...ronda(9, 0.8, (a, x, z) => [pieza(bola(0.3), a % 1.4 < 0.7 ? 0xffffff : 0xdfe9f4, [x, -0.3, z], [a, a, 0], [1, 0.95, 1])]),
     ...ronda(5, 0.42, (a, x, z) => [pieza(bola(0.36), 0xc3d3e6, [x, -0.55, z], [a, 0, a], [1, 1.15, 1])]),
   ]);
+
+/** The open water a building of the pole floats on: a pool 1 of radius, lit from the tower's water in its middle, the ice broken round it. */
+export function pozaHielo(): THREE.BufferGeometry {
+  const n = 26;
+  const orilla = (i: number): number => 0.93 + 0.05 * Math.sin(i * 2.3) + 0.02 * Math.sin(i * 5.1);
+  const anillo = (r0: (i: number) => number, r1: (i: number) => number, y0: number, y1: number, c0: number, c1: number): THREE.BufferGeometry => {
+    const p: number[] = [];
+    const c: number[] = [];
+    const [a, b] = [new THREE.Color(c0), new THREE.Color(c1)];
+    for (let i = 0; i < n; i++) {
+      const q = (k: number, r: (i: number) => number, y: number): number[] => [Math.sin((k / n) * Math.PI * 2) * r(k % n), y, Math.cos((k / n) * Math.PI * 2) * r(k % n)];
+      p.push(...q(i, r0, y0), ...q(i, r1, y1), ...q(i + 1, r1, y1), ...q(i, r0, y0), ...q(i + 1, r1, y1), ...q(i + 1, r0, y0));
+      for (const k of [a, b, b, a, b, a]) c.push(k.r, k.g, k.b);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(c, 3));
+    return g;
+  };
+  return une([
+    anillo(() => 0, () => 0.66, 0, 0, 0x4fe6e2, 0x1a8ea6),
+    anillo(() => 0.66, orilla, 0, 0, 0x1a8ea6, 0x083a56),
+    anillo(orilla, (i) => orilla(i) + 0.012, 0, 0.022, 0x9fd8ea, 0xeaf6fc),
+    anillo((i) => orilla(i) + 0.012, (i) => orilla(i) + 0.05, 0.022, 0.01, 0xf6fbff, 0xdcebf5),
+    ...ronda(9, 0.84, (a, x, z) => {
+      const k = 0.9 + 0.12 * Math.sin(a * 7);
+      return [pieza(tubo(0.03 + 0.022 * Math.abs(Math.sin(a * 3)), 0.045 + 0.022 * Math.abs(Math.sin(a * 3)), 0.02, 5), 0xf2f9fe, [x * k, 0.01, z * k], [0, a * 3, 0], [1, 1, 0.7])];
+    }),
+  ]);
+}
 
 export const urlLigero = (id: string): string => `${import.meta.env.BASE_URL}modelos/guerra/${id}.glb.gz`;
 const cargas = new Map<string, Promise<ReadonlyMap<string, THREE.BufferGeometry>>>();

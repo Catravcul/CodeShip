@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-30
+- **Guerras: el Polo, al día con la carpeta de hielo** (Berón): el Comandante Solar es el de su lámina nueva, con lirios, hojas negras y fresas en las raíces, y ahora también da alimento; cada edificio lleva su propio mini (ballena, krill, diatomeas, orca, oso o petrel), estandartes largos y un escudo gigante con su función, y flota en su poza de mar ([comandante-solar.md](docs/design/comandante-solar.md) «En la guerra»).
+- **Los guardianes enseñan su poder** (Berón): cada uno lleva un aura que sigue su cuerpo, rayos u ondas de energía y fantasmas de su zona, a medio manifestar como los de los Wendigos: volcanes y acacias en la Sabana, montañas y auroras en el Polo, arcoíris y nubes en el reino, un agujero negro en la nave, cristales y cascadas en el oasis. También los gigantes de las catástrofes y la anaconda. Se ven en el mundo abierto, en Catálogos y en las guerras ([poder-guardianes.md](docs/design/poder-guardianes.md)).
+
 ## 2026-12-28
 - **El santuario subterráneo, en mundo abierto** (Berón): el oasis de las láminas ya se recorre desde el mapa, en el 4. Una caverna de 1,25 km con el gran árbol violeta, el lago donde se bucea, las terrazas calientes, los dos colosales y los edificios agarrados a la pared. Su dragón nada en el aire con las seis insignias, el terremoto cierra el mapa, la fauna es la real de las cuevas de Herzegovina y sus dos jefes finales esperan ante el colosal del que salieron ([oasis.md](docs/design/oasis.md)).
 - **Guerras: el santuario subterráneo entra en juego** (Berón): el oasis bajo tierra, con sus hongos gigantes, sus terrazas de travertino y su fauna de cueva; dos colosales desde el principio, el del Agua y el del Fuego; edificios que se agarran a la roca en casa, flotan en la superficie y van en burbuja en el mar; una pareja de minis en cada punto clave; su barrera de roca y vapor, su dragón y el terremoto ([macrocosmos §7.9](docs/design/macrocosmos.md)).

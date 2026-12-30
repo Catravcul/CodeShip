@@ -76,6 +76,7 @@ VISTAS = {
         "Centro-de-Convivencia-Polar_plantilla-ortografica_v01.png",
         ("frente", (24, 122, 334, 558), 0, 3), ("izquierda", (666, 122, 922, 558), -90, 3), ("derecha", (944, 122, 1204, 558), 90, 3), ("cenital", (1238, 118, 1530, 336), 0, 89), ("foro", (708, 596, 1192, 976), 0, 12),
     ),
+    "polo-rts-comandante": celda("Comandante-Solar-Polar_estudio-ortogonal_v02.png", ("frente", (20, 20, 540, 860), 0, 3), ("lado", (560, 20, 830, 860), 90, 3), ("cenital", (1240, 130, 1752, 690), 0, 89), tam=(1752, 897)),
     # The sea bed's (tools/blender/rts_abismo.py, rts_abismo_ciudad.py): the folder cast-love/water/abism.
     "abismo-comandante": [
         (n, "Comandante-Fuego-Abisal/Comandante-Fuego-Abisal_" + f, (x0 / 1672, y0 / 941, x1 / 1672, y1 / 941), g, h)

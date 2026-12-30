@@ -39,16 +39,22 @@ medidas, nuestras.
 
 - El santuario del Polo lleva el suyo (`SantuarioGuerra.comandante`): nombre, icono, textos y la simbiosis del héroe
   (`edificioDe`, `actividadDe`). Coste, conocimiento, defensa y lo que nace de él son los del Comandante del Agua.
-- **Lo que da** (`rinde`; números nuestros): 30 de agua, la mitad que BIO-001, y 5 de energía por cada edificio que rondan
-  sus mini, hasta 10. Vale lo mismo que los 60 de agua, a lo que cuesta sacar cada cosa de su edificio. La energía no
-  depende del agua, crece al ampliar el colosal y con las investigaciones de energía, y cesa si él cae.
-- `adapters/three/solar-guerra.ts`: el mismo colosal en una malla ligera. También son suyos los puntos clave que
-  caen en tierra de un bando del Polo (`comandanteClave`, `Partida.santuarioClave`): allí no se dibuja el colosal, sino sus krill arcoíris volando
-  en círculos sobre el área de construcción (`MinisGuerra.corro`; macrocosmos.md §7.1). Esos puntos traen 15 de agua y
-  25 de energía por minuto (`clave`), en vez de los 30 de agua de un punto de BIO-001: el mismo reparto que el colosal.
-- Con el Comandante Solar en pie, un mini da vueltas a cada edificio al que da energía.
-- El edificio maestro, las residencias y los centros de ciencias, cultivo y convivencia llevan además su propio mini sobre la corona, con su aurora, como en sus láminas
-  (`MINI_PROPIO`). Es solo aspecto: la energía sigue siendo la del colosal (`rinde`).
+- **Lo que da** (`rinde`; números nuestros): 20 de agua (BIO-001 da 60), 4 de energía por edificio, hasta 10, y 30 de
+  alimento de las fresas de sus raíces («la producción basta para todos», estudio de Berón del 2026-12-30). Vale lo mismo que
+  los 60 de agua, a lo que cuesta sacar cada cosa de su edificio, y da menos alimento que un centro de cultivo. La energía y el
+  alimento no dependen del agua, crecen al ampliar el colosal y con sus investigaciones, y cesan si él cae. Los colosales de
+  los demás santuarios no cambian.
+- **El colosal** es `polo-rts-comandante` (`tools/blender/rts_polo_solar.py`), del estudio ortogonal v02 de la carpeta
+  `earth/ice` (2026-12-30): lirios y capullos encendidos, campana de aurora con volantes, núcleo negro a medio velar, bosque de
+  tentáculos con hojas negras, y raíces por la nieve con racimos de fresas. Está sobre la nieve; a su pie sigue el agua que
+  derrite, con las burbujas de las insignias. El Comandante Solar del Polo de mundo abierto no cambia.
+- **Cada edificio tiene su propio mini**, de una forma que lo distingue (base común del 2026-12-30; formas del plano conceptual
+  del terreno): ballena en el maestro, krill en ciencias, diatomeas en cultivo, orca en entrenamiento, oso en residencias y petrel
+  en convivencia (`MINI_PROPIO`, `solar-guerra.ts`; dibujo en `solar-minis.ts`). El mini es lo que le da su energía: el edificio que no
+  la recibe no lo lleva. A los que no tienen lámina (taller, huerto solar, gestión hídrica, hospital) los ronda un krill.
+- Los puntos clave que caen en tierra de un bando del Polo son suyos (`comandanteClave`, `Partida.santuarioClave`): allí no se
+  dibuja el colosal, sino sus krill arcoíris volando en círculos sobre el área de construcción (`MinisGuerra.corro`;
+  macrocosmos.md §7.1). Traen 15 de agua y 25 de energía por minuto (`clave`), en vez de los 30 de agua de un punto de BIO-001.
 
 ## Pruebas
 

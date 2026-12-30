@@ -21,7 +21,7 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
-import { POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, tallaEdificio, type PoseAgua } from "./guerra-modelos";
+import { POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, tallaEdificio, type PoseAgua } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -150,6 +150,7 @@ export class GuerraVista {
   private readonly enteros = new Map<string, THREE.BufferGeometry>();
   /** The banks of cloud the floating buildings stand on, and their shade on the ground. */
   private readonly nubes: Tanda;
+  private readonly pozas: Tanda;
   private readonly sombrasNube: Tanda;
   /** The water of the field, where some side is of water; the bubbles of who builds in the other's medium; and in which each one was last seen. */
   private readonly mar: MarGuerra | undefined;
@@ -232,7 +233,7 @@ export class GuerraVista {
       pedidos.push(quimeraCampo(id).then((g) => POSES_GENTE.forEach((k) => this.quimeras.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, quimeras.filter((q) => q === id).length)))), (err: unknown) => console.warn("guerra:", id, err)));
     for (const a of p.fauna.animales) if (!a.quimera && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
     this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
-    this.escena.add(this.minis.mesh, this.minis.estelas, this.krillClave.mesh);
+    this.escena.add(this.minis.root, this.krillClave.root);
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
     const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
     sol.position.set(-60, 120, 50);
@@ -274,6 +275,7 @@ export class GuerraVista {
       this.burbujas = { aire: de("aire"), agua: de("agua") };
     }
     this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
+    this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, 240));
     this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), 240));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
@@ -302,7 +304,7 @@ export class GuerraVista {
         if (e.nucleo && !colosalesDe(s).includes(e.id)) continue;
         const k = `${s}|${e.id}`;
         const id = sg.modelos[e.id];
-        // (the Solar Commander is made here for good; the rest, until their model arrives)
+        // (until their model arrives)
         this.geo.set(k, edificioPuesto(e.id, s));
         const cristal = id ? undefined : cristalPuesto(e.id, s);
         if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, 48)));
@@ -570,9 +572,6 @@ export class GuerraVista {
       this.telas.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
       this.vidrios.get(k)?.pon(e.x, y, e.z, yaw, crece, sube * crece, crece);
       if (p.agarra(e)) this.rocas.get(k)?.pon(e.x, 0, e.z, yaw, crece);
-      // Its own small Commander, of its plate, over its crown.
-      const mini = this.conMini.get(k);
-      if (mini && sube === 1 && !e.recuerdo) this.minis.propio(this.t, e.id, mini.modelo, e.x, y, e.z, mini.escala * crece);
       this.erguidos.set(`${e.x}|${e.z}`, { crece, sube, y: flota });
       if (en) {
         // Its bubble, as big as what it holds from the first day of the works.
@@ -582,13 +581,21 @@ export class GuerraVista {
         this.burbujas![en].pon(e.x, y + b.y, e.z, 0, b.r * late, b.ry / late, b.r * late);
         if (flota) this.sombrasNube.pon(e.x, 0.14, e.z, 0, b.r * 0.9);
       }
-      this.discos.pon(e.x, 0.12, e.z, 0, r * 1.12, 1, r * 1.12, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
-      // With its side's Solar Commander standing, one of its minis goes round it, giving it energy.
-      if (!e.recuerdo && rondados.has(e.id)) {
-        this.minis.ronda(this.t, e.id, e.x, e.z, r * 1.25 + 3, y + this.altoDe(k) * 0.55 * crece);
+      // On its pool of sea (not under water, nor the colossal, that stands on the snow), its side's ring round it.
+      const poza = !!santuarioGuerra(b.santuario)?.enMar && !edificio(e.tipo)?.nucleo && !en;
+      if (poza) this.pozas.pon(e.x, 0.2, e.z, e.id, r * 1.04, r * 1.04, r * 1.04);
+      const disco = r * (poza ? 1.24 : 1.12);
+      this.discos.pon(e.x, 0.12, e.z, 0, disco, 1, disco, b.fuera ? _c.set(0x777777) : this.colores[e.bando]!);
+      // With its side's Solar Commander standing, the mini that gives it its energy: its own, over its crown, or a krill round it.
+      const mini = this.conMini.get(k);
+      if (!e.recuerdo && sube === 1 && rondados.has(e.id)) {
+        if (mini) this.minis.propio(this.t, e.id, mini.modelo, e.x, y, e.z, mini.escala * crece);
+        else this.minis.ronda(this.t, e.id, e.x, e.z, r * 1.25 + 3, y + this.altoDe(k) * 0.55 * crece);
       }
       if (e.id === edificioElegido) this.elegidos.pon(e.x, 0.2, e.z, 0, r);
       const alto = this.altoDe(k) * crece * Math.max(0.4, sube) + (e.tipo === "principal" ? 7 : 5) + y;
+      // (over its mini, not before it)
+      const libre = mini ? MINI_PROPIO[mini.modelo]!.largo * mini.escala * crece * 0.5 : 0;
       let s = this.emblemas.get(e.id);
       if (s && s.userData.paso !== (e.paso ?? 1)) {
         s.removeFromParent();
@@ -596,7 +603,7 @@ export class GuerraVista {
         s = undefined;
       }
       if (!s) this.emblemas.set(e.id, (s = this.emblema(e)));
-      s.position.set(e.x, alto, e.z);
+      s.position.set(e.x, alto + libre, e.z);
       s.material.opacity = b.fuera ? 0.25 : e.recuerdo ? 0.5 : 1;
       const queda = e.obra < 1 ? e.obra : e.solidez / solidezDe(e);
       if (queda < 0.999 && !b.fuera && !e.recuerdo) this.barra(e.x, alto - (e.tipo === "principal" ? 6 : 4.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
@@ -638,7 +645,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.quimeras]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.charcos, this.aros, this.sitios, this.sombras, this.senales.caza, this.senales.manada, this.senalQuimera, this.nubes, this.pozas, this.sombrasNube, ...Object.values(this.burbujas ?? {})]) t.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
   }

@@ -45,6 +45,7 @@ import { along, flightSpeed, route, type Route } from "@modules/sanctuary-one/do
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { PisosCristalVista } from "./adapters/three/pisos-cristal";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { DragonHieloVista } from "./adapters/three/dragon-hielo";
 import { CarpetStations } from "./ui/carpet-stations";
 import {
@@ -292,6 +293,8 @@ export function crearPolo(o: {
   // --- The ice dragon, the pole's guardian (Berón 2026-12-18, «idéntico a la foto»): its dance round the pole, outside
   // the ventisca, high over the trees (modules/polo/data/dragon-hielo.ts). ---
   const dragon = new DragonHieloVista(rondaDragonPolo());
+  const poder = poderDeHuesos("dragon-hielo", dragon.vista.root);
+  dragon.root.add(poder.root);
   scene.add(dragon.root);
   // By its head the insignia, the walrus (O1/O16: fauna/application/guardias.ts), whose young grows in its sphere.
   const pareja = PAREJAS[EMBLEMA_POLO.id]!;
@@ -482,6 +485,7 @@ export function crearPolo(o: {
     frame(dt: number, m: Mando) {
       t += dt;
       dragon.update(t);
+      poder.acompana(t, dt, dragon.vista.estado.fase === "descanso");
       morsa.update(t);
       cortejo.update(t);
       const h = hora + (24 * dt) / S1_DAY_REAL_S;

@@ -84,6 +84,12 @@ export class AnacondaVoladora {
     return new THREE.Vector3(A.x + Math.cos(a) * r, A.y + Math.sin(s / 380) * 160, A.z + Math.sin(a) * r);
   }
 
+  /** The line of her body, from her snout to her tail, for her power (poder-guardian.ts). */
+  espina(out: THREE.Vector3[]): boolean {
+    out.forEach((p, i) => p.copy(this.en((LARGO_M * i) / (out.length - 1), this.t)));
+    return true;
+  }
+
   /** Where her head is now (to look at her). */
   get cabezaEn(): THREE.Vector3 {
     return this.cabeza.position;

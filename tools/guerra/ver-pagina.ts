@@ -30,7 +30,7 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
     const minis = new MinisGuerra(1);
     minis.propio(1.2, 0, id, 0, 0, 0, 1);
     minis.acaba();
-    s.add(minis.mesh, minis.estelas);
+    s.add(minis.root);
     caja.expandByPoint(new THREE.Vector3(0, MINI_PROPIO[id].y + 5, 0)); // its Commander, over the dome
   }
   const centro = caja.getCenter(new THREE.Vector3());

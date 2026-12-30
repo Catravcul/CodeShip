@@ -36,6 +36,7 @@ import { ECOVISION, LUZ } from "@modules/magia/data/hechizos";
 import { ECO } from "@modules/magia/domain/eco";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { bajoElVientre, distanciaAlGuardian, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { EMBLEMA_FONDO_S2 } from "@modules/aerial-sanctuary/application/personajes";
@@ -209,6 +210,7 @@ class FondoHadal implements EscenaCompuerta {
   private hacia?: SitioFondo;
   /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
   readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
+  private readonly poder = poderDeHuesos("ichthyotitan", this.guardian.root);
   /**
    * B3 (D163): the floor's emblem, the blobfish, grown up at the emblems' scale (×776: 233 m). O1 (Berón 2026-12-16: «el
    * emblema del fondo marino no viaja con el guardián»): it goes in the Ichthyotitan's wake, playing round it, on the same
@@ -282,7 +284,7 @@ class FondoHadal implements EscenaCompuerta {
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.pleno);
     s.add(this.fondo(), this.meseta(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo());
-    s.add(this.guardian.root, this.borron.root, this.nidoBorron.root, this.cortejo.root);
+    s.add(this.guardian.root, this.poder.root, this.borron.root, this.nidoBorron.root, this.cortejo.root);
     s.add(this.jefes.root, ...sitiosJefesFondo().map(luzJefe));
     this.barreraVista = new BarreraVista(this.barrera.barrera, barreraDe("fondo").paleta);
     s.add(this.barreraVista.root);
@@ -1078,6 +1080,7 @@ class FondoHadal implements EscenaCompuerta {
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
+    this.poder.acompana(this.t, dt, this.guardian.estado.fase === "descanso");
     // O13: the barrier's wall (its water masses, with the same clock as its push) and the current round her; each zone
     // said once in the corner as she enters it.
     this.barreraVista.update(this.barrera.t, this.mece, sub.position);

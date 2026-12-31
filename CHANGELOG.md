@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-31
+- **Guerras: una interfaz más ligera** (Berón): al elegir a alguien solo sale su marco, con su rol y una barra de experiencia; los roles quedan en su tablero y se va «Despedir». Formaciones y mejoras tienen su propia hoja, arriba junto a «Roles» y desde cada edificio ([macrocosmos §7.14](docs/design/macrocosmos.md)).
 - **Guerras: la dureza de los edificios llega al 7** (Berón): un nivel más de dureza, que aguanta 180 veces la de salida, a la altura de la gente de nivel 7; el nivel 8 sigue por encima ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).
 
 ## 2026-12-30

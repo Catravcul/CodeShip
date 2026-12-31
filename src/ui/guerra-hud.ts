@@ -683,7 +683,7 @@ export class GuerraHud {
     if (amplia) cargas.push(carga("Ampliando", amplia.falta, 1 - amplia.falta / amplia.total));
     if (endurece) cargas.push(carga("Endureciendo", endurece.falta, 1 - endurece.falta / endurece.total));
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
-    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), para || (cola.length > 1 ? ` · ${cola.length - 1} en cola` : "")));
+    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (cola.length > 1 ? ` · ${cola.length - 1} en cola` : "")));
     this.enMarcha(cargas);
   }
 

@@ -110,10 +110,11 @@ export class Rival {
       }
       const faltan = t.puestos - t.dentro.length - t.vienen;
       if (faltan <= 0) continue;
-      // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it.)
+      // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it. All
+      // of them are offered: `trabajar` takes the nearest who can, as many as it has posts free.)
       const maestro = !antes(e);
       const quien = maestro && !sobran().length ? [...suyos].sort((x, y) => Math.hypot(x.x - e.x, x.z - e.z) - Math.hypot(y.x - e.x, y.z - e.z)) : sobran();
-      const van = quedan > 0 || maestro ? p.trabajar(b, quien.slice(0, maestro ? faltan : Math.min(faltan, quedan)).map((u) => u.id), e.id) : [];
+      const van = quedan > 0 || maestro ? p.trabajar(b, (maestro ? quien : quien.slice(0, Math.min(faltan, quedan))).map((u) => u.id), e.id) : [];
       quedan -= van.length;
       // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.

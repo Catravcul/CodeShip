@@ -8,6 +8,7 @@ import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { conPuestos } from "@modules/macrocosmos/data/trabajo";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import type { Animo } from "@modules/macrocosmos/domain/ficha";
 import { especialesDe } from "@modules/macrocosmos/domain/hechizos";
@@ -335,7 +336,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     // One of its own that produces, with posts free: whoever of those chosen can goes in to work.
     const entran = t && suyo && !partida.pideManos(suyo) ? partida.trabajar(mio, mias.map((u) => u.id), t.id) : [];
     if (t && entran.length) {
-      hud.aviso(entran.length > 1 ? `${entran.length} entran a trabajar: producirá más` : "Entra a trabajar: producirá más");
+      hud.aviso(!conPuestos(suyo!.tipo) ? "Entra a atenderlo" : entran.length > 1 ? `${entran.length} entran a trabajar: producirá más` : "Entra a trabajar: producirá más");
       elige(mias.filter((u) => !entran.includes(u)));
       return vista.senala(t.x, t.z, false);
     }
@@ -456,7 +457,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       }
       else if (s.tipo === "nace") hud.aviso(`Nevaeh crea en tus tierras: ${especie(s.especie).replace(/^L/, "l")}. Va de camino a su puesto`, "", s);
       else if (s.tipo === "titan") hud.aviso({ llega: `¡${especie(s.especie)} viene a retar a tu santuario!`, vencido: `${especie(s.especie)}, vencido: se va a descansar`, seVa: `${especie(s.especie)} se queda sin energía y se va a descansar` }[s.fase], s.fase === "llega" ? "mal" : "bien", s);
-      else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie`, "bien");
+      else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie. Mete a alguien dentro para que funcione`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");

@@ -21,8 +21,8 @@ import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { conPuestos } from "@modules/macrocosmos/data/trabajo";
-import { automatico, puestosDe } from "@modules/macrocosmos/domain/trabajo";
+import { PARA_SIN_NADIE, conPuestos } from "@modules/macrocosmos/data/trabajo";
+import { atencionDe, automatico, puestosDe } from "@modules/macrocosmos/domain/trabajo";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
 import { SIGNO_PX, aparta } from "./signos-mapa";
@@ -74,6 +74,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       tope: "Ya está contigo o en camino: solo puede haber uno de cada uno",
       maximo: "Al máximo",
       ocupado: "Ya hay algo en marcha aquí",
+      nadie: "Nadie lo atiende: mete a alguien a trabajar dentro",
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
       combate: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}» del ${edificio(investigacion(antes ?? "")?.edificio ?? "")?.nombre.toLowerCase() ?? "centro de entrenamiento"}`,
       animales: `Antes, enfréntate a los animales del mapa: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
@@ -635,8 +636,22 @@ export class GuerraHud {
   private htmlTrabajo(e: Recuerdo): string {
     const { partida: p } = this.m;
     const suyo = p.blanco(e.id)?.e;
-    if (!suyo || !conPuestos(e.tipo)) return "";
+    if (!suyo) return "";
     const t = p.trabajo(suyo);
+    // A building that makes no resource has one post: whoever attends it (Berón 2026-12-31 14:03). The same box, the same height.
+    if (!conPuestos(e.tipo)) {
+      const dentro = t.dentro.length;
+      const sobra = t.automatico || dentro + t.vienen >= t.puestos;
+      const hace = atencionDe(e.tipo);
+      const para = hace.filter((x) => PARA_SIN_NADIE.includes(x));
+      const dice = t.automatico ? `<b>⚙ Funciona solo</b> · ya no pide a nadie dentro` : dentro ? `<b>👷 Atendido</b> · ${hace.join(", ").replace(/, ([^,]*)$/, " y $1")}` : `<b>👷 Nadie dentro</b>${para.length ? " · está parado" : ""}${t.vienen ? " · viene 1" : ""}`;
+      const pie = t.automatico
+        ? edificio(e.tipo)?.papel === "principal" ? "En su último grado ya no necesita gente dentro." : "Ampliado al máximo: ya no necesita gente dentro."
+        : dentro ? "O elige a alguien y tócalo. Un puesto: quien lo atiende." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
+      return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${dice}</p>
+      <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${dentro ? "" : " disabled"}>Sale uno</button></div>
+      <p class="gu-texto">${pie}</p></div>`;
+    }
     const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
     const viene = t.vienen ? ` · ${t.vienen > 1 ? `vienen ${t.vienen}` : "viene 1"}` : "";
     const lleno = t.automatico || t.dentro.length + t.vienen >= t.puestos;
@@ -645,7 +660,7 @@ export class GuerraHud {
       : `<b>👷 Trabajan ${t.dentro.length} de ${t.puestos}</b>${niveles} · ${t.dentro.length ? `rinde al ${Math.round(t.rinde * 100)} %` : "sin nadie no produce"}${viene}`;
     return `<div class="gu-trabajo${t.automatico ? " auto" : t.dentro.length ? "" : " vacio"}"><p class="gu-texto">${estado}</p>
       <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
-      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : "O elige gente y tócalo. A más nivel, más rinde."}</p></div>`;
+      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : t.dentro.length ? "O elige gente y tócalo. A más nivel, más rinde." : atencionDe(e.tipo).some((x) => PARA_SIN_NADIE.includes(x)) ? `Sin nadie tampoco ${atencionDe(e.tipo).filter((x) => PARA_SIN_NADIE.includes(x)).join(" ni ")}.` : "O elige gente y tócalo. A más nivel, más rinde."}</p></div>`;
   }
 
   /** To send one more to put it up. */
@@ -675,15 +690,17 @@ export class GuerraHud {
     if (e.bando !== b.id || e.obra < 1) return;
     this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
     const cargas: string[] = [];
+    // Nobody inside: what it researches and whoever it calls in wait (Berón 2026-12-31 14:03).
+    const para = mio && !p.atiende(mio) ? " · parado: nadie dentro" : "";
     if (this.hoja?.tipo === "edificio") for (const f of formandose(this.m.partida, b, this.m.heroe, e.id)) cargas.push(carga(f.texto, f.falta, f.k));
     const m = b.mejora;
     if (m && e.tipo === "principal") cargas.push(carga("Subiendo de grado", m.falta, 1 - m.falta / m.total));
     const { investiga, amplia, endurece, enCola } = e as EdificioGuerra;
-    if (investiga) cargas.push(carga(esc(investigacion(investiga.id)!.nombre), investiga.falta, 1 - investiga.falta / investiga.total, enCola.length ? ` · ${enCola.length} en cola` : ""));
+    if (investiga) cargas.push(carga(esc(investigacion(investiga.id)!.nombre), investiga.falta, 1 - investiga.falta / investiga.total, para || (enCola.length ? ` · ${enCola.length} en cola` : "")));
     if (amplia) cargas.push(carga("Ampliando", amplia.falta, 1 - amplia.falta / amplia.total));
     if (endurece) cargas.push(carga("Endureciendo", endurece.falta, 1 - endurece.falta / endurece.total));
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
-    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), cola.length > 1 ? ` · ${cola.length - 1} en cola` : ""));
+    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (cola.length > 1 ? ` · ${cola.length - 1} en cola` : "")));
     this.enMarcha(cargas);
   }
 

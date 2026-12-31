@@ -13,7 +13,7 @@ import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { ALIMENTA, TITAN, comidaDe, type Ser } from "../data/neutrales";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
-import { automatico, puestosDe, rendimiento } from "./trabajo";
+import { atendido, automatico, puestosDe, rendimiento } from "./trabajo";
 import { MARCAS, ampliacion, endurecimiento, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
@@ -405,8 +405,8 @@ export class Partida {
       const colosales = colosalesDe(b.tierra);
       solaresColosales(colosales.length).forEach((solar, i) => this.levantar(b, colosales[i]!, solar, 1));
       PARTIDA.inicio.gente.forEach((p, i) => this.nace(b, 1, p, i, undefined, undefined, !b.ia));
-      // And someone already at work inside each of its producers: there is an income to start on.
-      for (const e of this.edificios.filter((x) => x.bando === b.id && conPuestos(x.tipo))) for (let i = 0; i < TRABAJO.inicio; i++) Object.assign(this.nace(b, 1, undefined, i), { trabaja: e.id, x: e.x, z: e.z });
+      // And someone already at work inside each of its buildings: there is an income to start on, and whoever attends the rest.
+      for (const e of this.edificios.filter((x) => x.bando === b.id)) for (let i = 0; i < (conPuestos(e.tipo) ? TRABAJO.inicio : TRABAJO.encargados); i++) Object.assign(this.nace(b, 1, undefined, i), { trabaja: e.id, x: e.x, z: e.z });
       const heroe = o.bandos[b.id]!.heroe;
       if (heroe) this.nace(b, 1, "guerrero", PARTIDA.inicio.gente.length, undefined, nuevoHeroe(heroe));
     }
@@ -620,7 +620,7 @@ export class Partida {
   }
 
   /** Whether one of that level may join now, each out of its own building (`casa`), for that role (none said, whichever is needed: `reclutar`). */
-  puedeUnirse(b: BandoGuerra, n: Nivel, profesion?: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
+  puedeUnirse(b: BandoGuerra, n: Nivel, profesion?: Profesion, jefe?: number): Permiso<Motivo | "jefe" | "maximo" | "nadie"> {
     if (n === 5 && (!this.conJefes || (jefe !== undefined && !santuarioGuerra(b.santuario)?.jefes?.[jefe]))) return no("jefe");
     if (n === 3 && jefe !== undefined && !santuarioGuerra(b.santuario)?.insignias[jefe]) return no("jefe");
     // Only one of each insignia, of each guardian and of each Wendigo (Berón 2026-12-27 22:44: «solo se puede crear uno de
@@ -628,11 +628,13 @@ export class Partida {
     if ((n === 3 || n === 4 || n === 5) && this.cuantos(b, n, jefe ?? this.jefeQueFalta(b, n)) > 0) return no("tope");
     const casa = this.casa(b, n, profesion, n === 5 ? jefe ?? this.jefeQueFalta(b, 5) : undefined);
     if (b.colas.filter((c) => this.casa(b, c.nivel, c.profesion, c.jefe) === casa).length >= PARTIDA.cola) return no("maximo");
-    return puedeReclutar(this.comoBando(b), n, profesion);
+    const p = puedeReclutar(this.comoBando(b), n, profesion);
+    // Someone has to receive whoever comes (a newcomer's initiation): the building is up and nobody attends it.
+    return p.ok && !this.atendida(b, casa) ? no("nadie") : p;
   }
 
   /** `jefe`: at levels 3, 4 and 5, which of its insignias, guardians or final bosses is called; none said, the one it has fewest of. A final boss arrives at level 1. `profesion`: the role they stay in; none, they rotate. */
-  reclutar(b: BandoGuerra, n: Nivel, profesion?: Rol, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
+  reclutar(b: BandoGuerra, n: Nivel, profesion?: Rol, jefe?: number): Permiso<Motivo | "jefe" | "maximo" | "nadie"> {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
     this.paga(b, coste(this.comoBando(b), n));
@@ -679,13 +681,15 @@ export class Partida {
    * Whether that research may be bought now: its building up, the one before it done (or ahead of it in the same line),
    * the tier and the price; not twice, and no more in one building's line than `PARTIDA.cola`.
    */
-  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe"> {
+  puedeInvestigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe" | "nadie"> {
     if (id === nivel(5).investigacion && !this.conJefes) return no("jefe");
     if (this.edificios.some((e) => e.bando === b.id && (e.investiga?.id === id || e.enCola.includes(id)))) return no("ocupado");
     const e = this.salaPara(b, id);
     const r = puedeInvestigar(this.comoBando(b), id, e ? this.fila(e) : []);
     if (!r.ok) return r;
-    return e && this.fila(e).length < PARTIDA.cola ? SI : no("maximo");
+    if (!e || this.fila(e).length >= PARTIDA.cola) return no("maximo");
+    // Someone has to be inside to research (Berón 2026-12-31 14:03).
+    return this.atiende(e) ? SI : no("nadie");
   }
 
   /** What a building has in hand, in order: the research under way and those waiting. */
@@ -697,7 +701,8 @@ export class Partida {
   private salaPara(b: BandoGuerra, id: string): EdificioGuerra | undefined {
     const i = investigacion(id);
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.tipo === i?.edificio && e.obra >= 1);
-    return suyos.find((e) => i?.requiere && this.fila(e).includes(i.requiere)) ?? suyos.sort((x, y) => this.fila(x).length - this.fila(y).length)[0];
+    // (of two alike, the attended one first)
+    return suyos.find((e) => i?.requiere && this.fila(e).includes(i.requiere)) ?? suyos.sort((x, y) => Number(this.atiende(y)) - Number(this.atiende(x)) || this.fila(x).length - this.fila(y).length)[0];
   }
 
   /** Whether that research would start at once: its building has nothing in hand (the rival does not pay for a line). */
@@ -707,7 +712,7 @@ export class Partida {
   }
 
   /** Pays for a research: it starts in its building, or waits its turn there (lost, with what it cost, if a black hole takes it meanwhile). */
-  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe"> {
+  investigar(b: BandoGuerra, id: string): Permiso<MotivoInvestiga | "ocupado" | "maximo" | "jefe" | "nadie"> {
     const p = this.puedeInvestigar(b, id);
     if (!p.ok || b.fuera) return b.fuera ? no("edificio") : p;
     this.paga(b, investigacion(id)!.coste);
@@ -770,10 +775,30 @@ export class Partida {
    * gives with them, and whether it runs by itself (its last step).
    */
   trabajo(e: EdificioGuerra): { readonly dentro: readonly UnidadGuerra[]; readonly vienen: number; readonly puestos: number; readonly rinde: number; readonly automatico: boolean } {
-    const puestos = e.obra >= 1 ? puestosDe(e.tipo, e.paso) : 0;
+    const paso = this.escalon(e);
+    const puestos = e.obra >= 1 ? puestosDe(e.tipo, paso) : 0;
     const dentro = puestos ? this.unidades.filter((u) => u.trabaja === e.id) : [];
     const vienen = puestos ? this.unidades.filter((u) => u.orden.tipo === "trabajar" && u.orden.edificio === e.id).length : 0;
-    return { dentro, vienen, puestos, rinde: rendimiento(e.tipo, e.paso, dentro.map((u) => u.nivel)), automatico: conPuestos(e.tipo) && automatico(e.paso) };
+    return { dentro, vienen, puestos, rinde: rendimiento(e.tipo, e.paso, dentro.map((u) => u.nivel)), automatico: automatico(paso) };
+  }
+
+  /** The step its posts go by: the main building, which is not enlarged, runs by itself at its side's last tier. */
+  private escalon(e: EdificioGuerra): number {
+    return edificio(e.tipo)?.papel === "principal" ? this.bandos[e.bando]!.grado : e.paso;
+  }
+
+  /**
+   * Whether that building is attended (Berón 2026-12-31 14:03: «llamar gente e investigar requieren a alguien»): it is up
+   * and someone works inside, or it runs by itself. Unattended it researches nothing and calls nobody in (its classes are
+   * given by whoever `instructorDe` finds).
+   */
+  atiende(e: EdificioGuerra): boolean {
+    return e.obra >= 1 && atendido(this.escalon(e), this.unidades.filter((u) => u.trabaja === e.id).length);
+  }
+
+  /** Whether one of its buildings of that kind is attended. */
+  private atendida(b: BandoGuerra, tipo: string | undefined): boolean {
+    return this.edificios.some((e) => e.bando === b.id && e.tipo === tipo && this.atiende(e));
   }
 
   /**
@@ -799,7 +824,7 @@ export class Partida {
   /** The sheet's button: the nearest of its people with nothing else to do goes in to work there. */
   entra(b: BandoGuerra, id: number): Permiso<"edificio" | "automatico" | "lleno" | "nadie"> {
     const e = this.porId.get(id)?.e;
-    if (!e || e.bando !== b.id || e.obra < 1 || !conPuestos(e.tipo)) return no("edificio");
+    if (!e || e.bando !== b.id || e.obra < 1) return no("edificio");
     const t = this.trabajo(e);
     if (t.automatico) return no("automatico");
     if (t.dentro.length + t.vienen >= t.puestos) return no("lleno");
@@ -845,7 +870,7 @@ export class Partida {
   /** Inside, at its post: it gets its breath back; out when the building is gone, or grown to run by itself. */
   private enSuPuesto(u: UnidadGuerra, b: BandoGuerra, dt: number): void {
     const e = this.porId.get(u.trabaja!)?.e;
-    if (!e || !puestosDe(e.tipo, e.paso)) return this.dejaPuesto(u, e ?? this.idos.get(u.trabaja!), u.id);
+    if (!e || !puestosDe(e.tipo, this.escalon(e))) return this.dejaPuesto(u, e ?? this.idos.get(u.trabaja!), u.id);
     const lleno = this.lleno(u);
     u.energia = Math.min(lleno, u.energia + lleno * PARTIDA.recuperaS * this.factor(b, "recupera") * dt);
   }
@@ -1273,7 +1298,8 @@ export class Partida {
       const ed = this.casa(b, c.nivel, c.profesion, c.jefe)!;
       if (vistos.has(ed)) continue;
       vistos.add(ed);
-      if (!this.edificios.some((e) => e.bando === b.id && e.tipo === ed && e.obra >= 1)) continue;
+      // (and attended: nobody inside to receive them, they wait)
+      if (!this.atendida(b, ed)) continue;
       if ((c.falta -= dt) > 0) continue;
       b.colas.splice(b.colas.indexOf(c), 1);
       const u = this.nace(b, c.nivel, c.profesion, this.siguiente, c.jefe);
@@ -1353,7 +1379,8 @@ export class Partida {
       // What could not be paid was not done, and tires nobody.
       if (quiere > 0) for (const u of this.obrando(e)) this.cansa(u, (CANSA.reparaS * dt * sube) / quiere);
     }
-    if (e.investiga && (e.investiga.falta -= obra) <= 0) {
+    // (Nobody inside, nobody researches: it waits where it was.)
+    if (e.investiga && this.atiende(e) && (e.investiga.falta -= obra) <= 0) {
       const { id } = e.investiga;
       e.investiga = undefined;
       b.investigadas.push(id);

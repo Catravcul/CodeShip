@@ -2,10 +2,10 @@ import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
 import { nivel } from "../data/ejercito";
 import { nivelGrupo } from "../data/grupos-fauna";
 import { CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
-import { ENTRENA, FUERZA_HECHIZO_FAUNA } from "../data/hechizos-fauna";
+import { ENTRENA, FUERZA_HECHIZO_FAUNA, TOPE_FAUNA } from "../data/hechizos-fauna";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 import { abriga, furiaDe, sienteDe } from "./hechizos";
-import { nivelHeroe } from "./heroe";
+import { experienciaDuelo, nivelHeroe, trasDuelo } from "./heroe";
 
 /** An animal's energy when whole: by its size and what it has grown, or a chimera's or an abomination's, by its level. */
 export const energiaLlena = (a: Animal): number => (a.grande ? nivel(a.nivel).energia : Math.round(energiaAnimal(a.largoM) * ENTRENA.energia ** (a.nivel - 1)));
@@ -78,7 +78,30 @@ export class DuelosFauna {
     d.descansa = DUELO_FAUNA.descansaS;
     d.reta = undefined;
     a.andando = false;
+    // It learns too from the duel it loses.
+    this.gana(a, experienciaDuelo(energiaLlena(a), 0) * ENTRENA.pierde);
     return [...d.rivales];
+  }
+
+  /** One of those who challenged it gave up to its group: everyone of it still up in the duel learns from it. */
+  vence(de: Animal, da: number): void {
+    for (const a of de.manada.grupo) if (a.duelo && this.puede(a)) this.gana(a, da);
+  }
+
+  /** Experience for one of the map's beings, up to the last level of its kind (`TOPE_FAUNA`), a level more at once at most (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»). */
+  gana(a: Animal, da: number): void {
+    const tope = TOPE_FAUNA[a.grande ?? "animal"];
+    if (a.cria || a.nivel >= tope) return;
+    a.experiencia = trasDuelo(a.experiencia, da, 1);
+    const n = nivelHeroe(a.experiencia, tope);
+    if (n <= a.nivel) return;
+    a.nivel = n;
+    this.mide(a.manada);
+  }
+
+  /** How hard a group is now that some of it have grown. */
+  private mide(m: Manada): void {
+    m.nivel = nivelGrupo(m, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
   }
 
   avanza(dt: number): void {
@@ -98,15 +121,16 @@ export class DuelosFauna {
   private entrena(m: Manada, dt: number): void {
     if (!m.con) return;
     const estan = m.grupo.filter((a) => !a.cria && !a.duelo);
-    const tope = Math.max(...estan.map((a) => a.nivel)) as Animal["nivel"];
+    const mayor = Math.max(...estan.map((a) => a.nivel)) as Animal["nivel"];
     let sube = false;
     for (const a of estan) {
+      const tope = Math.min(mayor, TOPE_FAUNA[a.grande ?? "animal"]) as Animal["nivel"];
       if (a.nivel >= tope) continue;
       a.experiencia += ENTRENA.porS * dt;
       const n = nivelHeroe(a.experiencia, tope);
       if (n > a.nivel) (a.nivel = n), (sube = true);
     }
-    if (sube) m.nivel = nivelGrupo(m, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
+    if (sube) this.mide(m);
   }
 
   /** Its own that are up and near enough for a spell of its. */

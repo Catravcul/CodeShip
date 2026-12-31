@@ -90,7 +90,7 @@ describe("guerras entre grupos de santuarios (Berón 2026-12-31)", () => {
     expect(p.ganador).toBe(p.bandos[0]!.grupo);
   });
 
-  it("la IA acude a la puerta de su aliado", () => {
+  it("la IA acude con la mitad cuando atacan a su aliado, no por quien pasa, y luego vuelve a casa", () => {
     const p = porGrupos();
     const r = new Rival(p, p.bandos[1]!, 0);
     const visita = suya(p, 2)[0]!;
@@ -105,8 +105,19 @@ describe("guerras entre grupos de santuarios (Berón 2026-12-31)", () => {
     const q = p.terreno.pisable(casa.x * (1 - 22 / Math.hypot(casa.x, casa.z)), casa.z * (1 - 22 / Math.hypot(casa.x, casa.z)));
     Object.assign(visita, { x: q.x, z: q.z, energia: 1e6 });
     p.avanza(1);
+    const van = (b: { x: number; z: number }) => maestros.filter((u) => u.orden.tipo === "ir" && Math.hypot(u.orden.grupo.x - b.x, u.orden.grupo.z - b.z) < PARTIDA.casaM + 5);
+    const piensa = () => (p.avanza(3), r.piensa());
+    visita.proximo = visita.conjura = Infinity;
     r.piensa();
-    const van = maestros.filter((u) => u.orden.tipo === "ir" && Math.hypot(u.orden.grupo.x - casa.x, u.orden.grupo.z - casa.z) < PARTIDA.casaM + 5);
-    expect(van.length).toBeGreaterThan(0);
+    expect(van(casa)).toHaveLength(0);
+    Object.assign(principal(p, 0), { solidez: 100, calma: 0 });
+    piensa();
+    const n = van(casa).length;
+    expect(n).toBeGreaterThan(0);
+    expect(n).toBeLessThanOrEqual(Math.ceil(maestros.length / 2));
+    visita.descansa = 9999;
+    piensa();
+    expect(van(casa)).toHaveLength(0);
+    expect(van(p.bandos[1]!).length).toBeGreaterThan(0);
   });
 });

@@ -1141,8 +1141,8 @@ grupo más pequeño. Hacen falta al menos dos grupos. *Lo que hacen los aliados 
   de médicos y estrategas, sí les llega. Mandar gente a un aliado la lleva a su lado.
 - **Ven lo mismo**: la niebla, lo explorado y lo recordado son uno por grupo (también la trampa de ver el mapa).
 - **Cada uno manda a los suyos**: recursos, edificios, investigaciones y especies vencidas no se comparten.
-- **La IA** no asienta puntos clave donde ya está un aliado y, si hay visita en la base de uno, manda a los libres de
-  nivel 2 o más y a su héroe.
+- **La IA** no asienta puntos clave donde ya está un aliado y, si atacan la base de uno, manda a la mitad de sus libres de
+  nivel 2 o más (y su héroe), que vuelven a casa al acabar.
 - **Quién gana**: un santuario queda fuera al perder un núcleo (§5.0); la guerra sigue mientras quede uno de su grupo, y
   gana el grupo que deja fuera a todos los demás, también para sus caídos. Si cae el de quien juega, se queda mirando.
 

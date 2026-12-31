@@ -59,6 +59,12 @@ export function grupoMenor(grupos: readonly string[]): string {
   return [...new Set(grupos)].sort((x, y) => cuantos(x) - cuantos(y) || x.localeCompare(y))[0] ?? "A";
 }
 
+/** The same groups with the first letters: with fewer sides there are fewer letters, and who goes with whom stays. */
+export function primerasLetras(grupos: readonly string[]): readonly string[] {
+  const hay = [...new Set(grupos)].sort();
+  return grupos.map((g) => LETRAS[hay.indexOf(g)]!);
+}
+
 /** The sides as they are set round the map: the person's first, then its allies, and each other group together. */
 export function ordenSala<T extends { readonly tipo: "humano" | "ia"; readonly grupo: string }>(bandos: readonly T[], porGrupos: boolean): readonly T[] {
   const mio = bandos.find((b) => b.tipo === "humano")?.grupo;
@@ -301,10 +307,8 @@ export class Guerras {
     this.siguiente++;
   }
 
-  /** With fewer sides there are fewer letters: whoever had one that is gone goes to the smallest group. */
   private ajustaGrupos(): void {
-    const hay: readonly string[] = LETRAS.slice(0, this.bandos.length);
-    for (const b of this.bandos) if (!hay.includes(b.grupo)) b.grupo = grupoMenor(this.bandos.map((x) => x.grupo).filter((g) => hay.includes(g)));
+    primerasLetras(this.bandos.map((b) => b.grupo)).forEach((g, i) => (this.bandos[i]!.grupo = g));
   }
 
   private clic(t: HTMLElement): void {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 vi.mock("./portada.css", () => ({}));
 vi.mock("./marco.css", () => ({}));
-import { cuentaMapa, faltaSala, grupoMenor, ordenSala, repartoGrupos } from "./guerras";
+import { cuentaMapa, faltaSala, grupoMenor, ordenSala, primerasLetras, repartoGrupos } from "./guerras";
 
 describe("Guerras: cuándo se puede crear la sala", () => {
   const b = (tipo: "humano" | "ia", escenario = "sabana") => ({ nombre: "x", tipo, escenario });
@@ -24,6 +24,8 @@ describe("Guerras: cuándo se puede crear la sala", () => {
     expect(repartoGrupos(5)).toEqual(["A", "A", "A", "B", "B"]);
     expect(grupoMenor(["A", "A", "B"])).toBe("B");
     expect(grupoMenor(["A", "B"])).toBe("A");
+    // One gone: the letters move up, and nobody changes company.
+    expect(primerasLetras(["A", "D", "D"])).toEqual(["A", "B", "B"]);
   });
   it("en el mapa, quien juega va primero y cada grupo junto", () => {
     const s = (["ia", "ia", "humano", "ia"] as const).map((tipo, i) => ({ id: i, tipo, grupo: "ABBA"[i]! }));

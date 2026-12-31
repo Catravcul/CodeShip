@@ -32,7 +32,7 @@ export const TITAN = {
   /** Level 8 has 60 000, and each level from the sixth on about twice the one before; ours holds back to twice that. */
   energia: 120_000,
   /** The first assault (s of the match), and how long it rests far away before the next. */
-  primeroS: 420,
+  primeroS: 480,
   descansaS: 240,
   /** Alone, just by being here, it is spent in so long (s): no assault lasts for ever. */
   duraS: 170,

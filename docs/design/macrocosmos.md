@@ -1249,7 +1249,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 7 cada uno baja del cielo a 150 m del
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 8 cada uno baja del cielo a 150 m del
   suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
   minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
   guerra por un titán. Si entre todos le quitan un tercio de su

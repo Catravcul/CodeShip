@@ -267,6 +267,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6f. Guerras: vencer a una quimera abre las insignias y a una abominación, los guardianes; cada abominación, con dos quimeras (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [x] M6h. Guerras: roles para todos, con su nivel, rotación por jornada y tablero de casillas (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.11).
 - [x] M6i. Guerras: un uniforme por rol, burbuja bajo el agua para quien no es guerrero, estratega con defensa, guerrero con stats propias y sin piloto (Berón 2026-12-30 17:05, [macrocosmos.md](design/macrocosmos.md) §7.11 y §7.7).
+- [x] M6i2. Guerras: insignias, guardianes y Wendigos también rotan de rol (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.11).
 - [x] M6k. Guerras: la interfaz sin saltos (Berón 2026-12-30, [design/macrocosmos.md](design/macrocosmos.md) §7.13).
 - [x] M6l. Guerras: interfaz más ligera, con formaciones y mejoras en su propia hoja (Berón 2026-12-31, [design/macrocosmos.md](design/macrocosmos.md) §7.14).
 - [ ] M6j. Guerras: el uniforme del rol también en el héroe y los jefes humanos (hoy, su ropa); los modelos ligeros habría que hornearlos por uniforme (`tools/guerra/heroes.mjs`).

@@ -97,7 +97,7 @@ export class Rival {
       const t = p.trabajo(e);
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
-      if (e.solidez < solidezDe(e) && p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      if (e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
@@ -313,7 +313,8 @@ export class Rival {
     const { p, b } = this;
     const cuantos = Math.min(RIVAL.puntos.maximo, Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
     const suyos = new Set(p.puntosDe(b));
-    const ajenos = this.conocidos();
+    // Nor those an ally has: between them they hold more.
+    const ajenos = [...this.conocidos(), ...p.edificios.filter((e) => e.bando !== b.id && p.aliados(e.bando, b.id) && p.enPie(e))];
     const punto = cuantos <= suyos.size ? undefined : this.puntos.find((i) => {
       const q = p.terreno.puntos[i]!;
       return !suyos.has(i) && !ajenos.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < COMANDANTE.claroM);
@@ -452,7 +453,7 @@ export class Rival {
     if (this.marcha) this.sigue(this.marcha);
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);
-    const visita = p.unidades.find((u) => u.bando !== b.id && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
+    const visita = p.unidades.find((u) => !p.aliados(u.bando, b.id) && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       // The hunters too.
       const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));
@@ -460,6 +461,10 @@ export class Rival {
       const cerca = [...tropa, ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }
+    // Someone at an ally's door: its best who are free go and help (the residents stay at their work).
+    const casas = p.bandos.filter((o) => o !== b && !o.fuera && p.aliados(o.id, b.id));
+    const alli = casas.length ? p.unidades.find((u) => !p.aliados(u.bando, b.id) && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && casas.some((o) => Math.hypot(u.x - o.x, u.z - o.z) < PARTIDA.casaM)) : undefined;
+    if (alli && !this.marcha) p.mandar(b, tropa.filter((u) => (claseDe(u) > 1 || u.heroe) && u.orden.tipo === "quieto" && u.rival === undefined).map((u) => u.id), { x: alli.x, z: alli.z });
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
     const espera = p.tiempo - this.ultima;
     if (p.tiempo < RIVAL.primeraS || espera < RIVAL.cadaS || this.marcha) return;

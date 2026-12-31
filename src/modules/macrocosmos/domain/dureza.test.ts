@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMBATE, DUREZA, EDIFICIOS, aguanta, edificio, nivel, rinde, type Nivel } from "../data/ejercito";
+import { COMBATE, DUREZA, EDIFICIOS, NIVELES, aguanta, edificio, nivel, rinde, type Nivel } from "../data/ejercito";
 import { PARTIDA, RIVAL } from "../data/partida";
 import { endurecimiento } from "./ejercito";
 import { Partida, esNucleo, solidezDe, type EdificioGuerra } from "./partida";
@@ -10,22 +10,23 @@ const el = (p: Partida, tipo: string, b = 0): EdificioGuerra => p.edificios.find
 const rico = (p: Partida, b = 0) => Object.assign(p.bandos[b]!.recursos, { biomasa: 9e5, materiaTecnica: 9e5, energia: 9e5, alimentos: 9e5, conocimiento: 9e5 });
 
 describe("la dureza de los edificios (Berón 2026-12-30 17:41)", () => {
-  it("sube hasta el nivel 6, y en cada uno el edificio aguanta lo que la gente de ese nivel: los mismos golpes de los suyos", () => {
-    expect(DUREZA.tope).toBe(6);
-    expect(DUREZA.niveles.map((n) => n.nivel)).toEqual([2, 3, 4, 5, 6]);
+  it("sube hasta el nivel 7 (la gente llega al 8, que sigue por encima), y en cada uno el edificio aguanta lo que la gente de ese nivel: los mismos golpes de los suyos", () => {
+    expect(DUREZA.tope).toBe(7);
+    expect(DUREZA.tope).toBeLessThan(NIVELES.length);
+    expect(DUREZA.niveles.map((n) => n.nivel)).toEqual([2, 3, 4, 5, 6, 7]);
     expect(aguanta(1)).toBe(1);
     expect(aguanta()).toBe(1);
     const golpes = (n: Nivel) => (edificio("invernadero")!.solidez * aguanta(n)) / (nivel(n).energia * COMBATE.golpe);
-    for (const n of [2, 3, 4, 5, 6] as const) {
+    for (const n of [2, 3, 4, 5, 6, 7] as const) {
       expect(aguanta(n)).toBeGreaterThan(aguanta((n - 1) as Nivel));
       expect(golpes(n)).toBeCloseTo(golpes(1));
     }
   });
 
   it("cada nivel cuesta una parte mayor del precio del edificio, tarda más y pide el grado del maestro; los núcleos también", () => {
-    const pasos = [1, 2, 3, 4, 5].map((d) => endurecimiento("invernadero", d)!);
-    expect(pasos.map((x) => x.nivel)).toEqual([2, 3, 4, 5, 6]);
-    expect(endurecimiento("invernadero", 6)).toBeUndefined();
+    const pasos = [1, 2, 3, 4, 5, 6].map((d) => endurecimiento("invernadero", d)!);
+    expect(pasos.map((x) => x.nivel)).toEqual([2, 3, 4, 5, 6, 7]);
+    expect(endurecimiento("invernadero", 7)).toBeUndefined();
     for (let i = 1; i < pasos.length; i++) {
       expect(pasos[i]!.coste.energia!).toBeGreaterThan(pasos[i - 1]!.coste.energia!);
       expect(pasos[i]!.s).toBeGreaterThanOrEqual(pasos[i - 1]!.s);
@@ -67,7 +68,7 @@ describe("la dureza de los edificios (Berón 2026-12-30 17:41)", () => {
     expect(solidezDe(e)).toBeCloseTo(edificio("invernadero")!.solidez * rinde(2) * aguanta(2));
   });
 
-  it("pide el grado de su nivel y sus recursos, y en el 6 ya no sube más; el edificio maestro también se endurece", () => {
+  it("pide el grado de su nivel y sus recursos, y en el 7 ya no sube más; el edificio maestro también se endurece", () => {
     const p = dos();
     const b = p.bandos[0]!;
     const casa = el(p, "principal");
@@ -78,11 +79,11 @@ describe("la dureza de los edificios (Berón 2026-12-30 17:41)", () => {
     casa.dureza = pide.nivel - 1;
     expect(p.puedeEndurecer(b, casa.id)).toEqual({ ok: false, motivo: "grado" });
     b.grado = 3;
-    casa.dureza = 5;
+    casa.dureza = 6;
     expect(p.endurecer(b, casa.id)).toEqual({ ok: true });
-    p.avanza(endurecimiento("principal", 5)!.s + 1);
-    expect(casa.dureza).toBe(6);
-    expect(solidezDe(casa)).toBeCloseTo(edificio("principal")!.solidez * aguanta(6));
+    p.avanza(endurecimiento("principal", 6)!.s + 1);
+    expect(casa.dureza).toBe(7);
+    expect(solidezDe(casa)).toBeCloseTo(edificio("principal")!.solidez * aguanta(7));
     expect(p.puedeEndurecer(b, casa.id)).toEqual({ ok: false, motivo: "maximo" });
     // Its rivals know it as they saw it.
     expect(p.endurecer(p.bandos[1]!, casa.id).ok).toBe(false);

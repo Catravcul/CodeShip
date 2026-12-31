@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-31
 - **Guerras: las unidades especiales también rotan de rol** (Berón): insignias, guardianes y Wendigos llegan al puesto que falta y cambian cada jornada, como los demás; el héroe se queda en el que elijas ([macrocosmos §7.11](docs/design/macrocosmos.md)).
+- **Guerras: la dureza de los edificios llega al 7** (Berón): un nivel más de dureza, que aguanta 180 veces la de salida, a la altura de la gente de nivel 7; el nivel 8 sigue por encima ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).
 
 ## 2026-12-30
 - **Guerras: la dureza de los edificios** (Berón): además de ampliarlo, cada edificio se endurece hasta la dureza 6, y cada dureza lo deja a la altura de la gente de ese nivel (aguanta 2,6 · 6 · 15 · 30 · 90 veces más). Vale para todos, también el edificio maestro y el comandante colosal; reparar va al mismo ritmo y el rival endurece con lo que le sobra ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).

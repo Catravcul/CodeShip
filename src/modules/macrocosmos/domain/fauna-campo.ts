@@ -2,10 +2,13 @@ import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from 
 import { ABOMINACION, energiaManada, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { HEROE } from "../data/heroes";
+import { MAPA } from "../data/mapa";
 import { QUIMERA, quimeraDe } from "../data/quimeras";
-import type { Grande, Nivel } from "../data/ejercito";
+import type { Grande, Nivel, Rol } from "../data/ejercito";
+import { NACEN, type NivelNeutral, type Ser } from "../data/neutrales";
 import { largoEnCampo } from "../data/partida";
 import type { Hechizado } from "./hechizos";
+import { siguienteRol } from "./roles";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
 
 /**
@@ -20,11 +23,20 @@ export interface Animal {
   readonly id: number;
   /** The young are left in peace. */
   readonly cria: boolean;
-  /** Whoever goes with the group: its chimera, of level 3, or its abomination, of level 5, with its chimeras (data/grupos-fauna.ts). */
-  readonly grande?: Grande;
+  /** Whoever goes with the group: its chimera, of level 3, or its abomination, of level 5, with its chimeras (data/grupos-fauna.ts). A titan goes alone, and in no group of the field's (domain/titanes.ts). */
+  readonly grande?: Ser;
+  /**
+   * Not at its post: not born yet (or, a titan, resting far away), or on its way there from the edge of the field
+   * (domain/neutrales.ts). It neither duels nor trains, and only those on their way are seen.
+   */
+  fuera?: "lejos" | "camino";
+  /** Its way to its post, while it walks it. */
+  camino?: Campo;
+  /** What it does in its group now, one working day after another (data/neutrales.ts `ROL_NEUTRAL`); the young and those alone, nothing. */
+  rol?: Rol;
   /** Its level, and the one it began with: whoever has the highest of its group trains it (duelos-fauna.ts `entrena`). */
-  nivel: Nivel;
-  readonly nace: Nivel;
+  nivel: NivelNeutral;
+  readonly nace: NivelNeutral;
   experiencia: number;
   /** A chimera's or an abomination's spells (data/hechizos-fauna.ts), and the second of the match each is ready again. */
   readonly hechizos: readonly string[];
@@ -53,6 +65,8 @@ export interface DueloAnimal extends Hechizado {
   calma: number;
   descansa: number;
   proximo: number;
+  /** Someone fed it while it lay resting: it gets up sooner. */
+  comio?: boolean;
 }
 export interface Manada {
   readonly especie: string;
@@ -70,6 +84,8 @@ export interface Manada {
   /** Who goes with it, and how hard the whole group is now (`nivelGrupo`). */
   readonly con: FaunaHabitat["con"];
   nivel: number;
+  /** Seconds since its own last changed roles. */
+  jornada: number;
   /** Whether it hunts or goes in a herd (`claseFauna`): what the map marks it with. */
   readonly clase: ClaseFauna | undefined;
   readonly semilla: number;
@@ -103,7 +119,8 @@ export class FaunaCampo {
   /** Where those who walk to a habitat arrive: one spot each, so all who go there share a way. */
   private readonly llegadas = new Map<HabitatCampo, Punto>();
 
-  constructor(private readonly t: Terreno, santuarios: readonly string[]) {
+  /** `nacidos`: false, those Nevaeh makes are yet to be born (domain/neutrales.ts). */
+  constructor(private readonly t: Terreno, santuarios: readonly string[], nacidos = true) {
     t.habitats.forEach((casa, q) => {
       const habitats = santuarioGuerra(santuarios[casa.lado]!)?.habitats ?? [];
       const grupos = habitats[casa.hueco]?.fauna ?? [];
@@ -115,7 +132,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(f, energiaManada(f)), clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(nacidos ? f : {}, energiaManada(f)), jornada: azar(semilla, 77) * 60, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const largo = f.comoM ?? f.largoM;
         // Those of a pool, a little less, or they would not fit in it.
@@ -134,13 +151,15 @@ export class FaunaCampo {
         const de = santuarios[casa.lado]!;
         const pone = (grande: Grande, especie: string | undefined, en: { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number }): void => {
           const largoM = grande === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM;
-          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, largoM, campoM: largoEnCampo(largoM), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
+          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, largoM, campoM: largoEnCampo(largoM), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
         };
         if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(de) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
         // An abomination, with its chimeras beside it.
         const suya = this.animales.at(-1)!;
         if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoEnCampo(QUIMERA.largoM), suya));
         m.grupo.push(...this.animales.filter((a) => a.manada === m));
+        const adultos = m.grupo.filter((a) => !a.cria);
+        if (adultos.length > 1) for (const a of adultos) a.rol = siguienteRol(adultos.flatMap((o) => (o.rol ? [{ profesion: o.rol }] : [])), {});
         m.anchoM = Math.max(...m.grupo.map((a) => Math.hypot(a.dx, a.dz)));
       });
     });
@@ -243,7 +262,53 @@ export class FaunaCampo {
     // A group waits for whoever of it is in a duel or resting from one.
     const esperan = new Set(this.animales.filter((a) => a.duelo).map((a) => a.manada));
     for (const m of this.manadas) if (!esperan.has(m)) this.lleva(m, dt);
-    for (const a of this.animales) if (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined)) this.anda(a, dt);
+    for (const a of this.animales) if (!a.fuera && a.grande !== "titan" && (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined))) this.anda(a, dt);
+  }
+
+  /** Just born, it comes in: by the open ground nearest the edge of the field from which one walks to its group's home. */
+  entra(a: Animal): void {
+    const { t } = this;
+    // (Those of a pool, to its shore: nobody walks to the middle of it.)
+    const fin = (a.manada.donde === "agua" && this.llegada(a.manada.casa)) || a.manada.hogar;
+    const c = t.campoFauna(fin.x, fin.z);
+    // (A straight step of a way counts 5.)
+    const [cerca, lejos] = NACEN.desdeM.map((m) => (m / MAPA.celdaM) * 5) as [number, number];
+    let k = -1;
+    let r = -1;
+    for (const minimo of [cerca, 0]) {
+      for (let i = 0; i < c.length; i++) {
+        if (c[i]! < minimo || c[i]! > lejos) continue;
+        const d = Math.hypot(t.medio(i % t.lado), t.medio(Math.floor(i / t.lado)));
+        if (d > r) (r = d), (k = i);
+      }
+      if (k >= 0) break;
+    }
+    Object.assign(a, { fuera: "camino", camino: c, x: t.medio(k % t.lado), z: t.medio(Math.floor(k / t.lado)) });
+  }
+
+  /** On its way to its post; at its group's home, one of them (domain/neutrales.ts tells it to). */
+  llega(a: Animal, dt: number): void {
+    const { hogar, anchoM, donde } = a.manada;
+    const c = a.camino;
+    // Past the shore, straight in.
+    if (!c) {
+      if (this.pisa(a.manada, a.x, a.z) || Math.hypot(hogar.x - a.x, hogar.z - a.z) < 1) return void (a.fuera = undefined);
+      return this.hacia(a, hogar, NACEN.andaMs * dt);
+    }
+    const sig = [3, 2, 1].map((pasos) => this.baja(c, a.x, a.z, pasos)).find((q, i) => !q || i === 2 || this.sigue(c, a.x, a.z, q));
+    const d = sig ? Math.hypot(sig.x - a.x, sig.z - a.z) : 0;
+    if (!sig || d < 0.5 || (donde !== "agua" && Math.hypot(hogar.x - a.x, hogar.z - a.z) < Math.max(12, anchoM))) {
+      a.camino = undefined;
+      if (donde !== "agua") a.fuera = undefined;
+      return;
+    }
+    this.hacia(a, sig, NACEN.andaMs * dt);
+  }
+
+  private hacia(a: Animal, q: Punto, m: number): void {
+    const d = Math.hypot(q.x - a.x, q.z - a.z) || 1;
+    const s = Math.min(d, m) / d;
+    Object.assign(a, { x: a.x + (q.x - a.x) * s, z: a.z + (q.z - a.z) * s, yaw: Math.atan2(q.x - a.x, q.z - a.z), andando: true });
   }
 
   private lleva(m: Manada, dt: number): void {

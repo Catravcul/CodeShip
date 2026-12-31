@@ -1,17 +1,26 @@
 import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
-import { nivel } from "../data/ejercito";
+import { nivel, type Nivel } from "../data/ejercito";
 import { nivelGrupo } from "../data/grupos-fauna";
 import { CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { ENTRENA, FUERZA_HECHIZO_FAUNA, TOPE_FAUNA } from "../data/hechizos-fauna";
+import { ALIMENTA, ROL_NEUTRAL, TITAN } from "../data/neutrales";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 import { abriga, furiaDe, sienteDe } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, trasDuelo } from "./heroe";
+import { siguienteRol } from "./roles";
 
 /** An animal's energy when whole: by its size and what it has grown, or a chimera's or an abomination's, by its level. */
-export const energiaLlena = (a: Animal): number => (a.grande ? nivel(a.nivel).energia : Math.round(energiaAnimal(a.largoM) * ENTRENA.energia ** (a.nivel - 1)));
+export const energiaLlena = (a: Animal): number => (a.nivel === TITAN.nivel ? TITAN.energia : a.grande ? nivel(a.nivel).energia : Math.round(energiaAnimal(a.largoM) * ENTRENA.energia ** (a.nivel - 1)));
 
 /** In what order those of a group are taken on. */
-const PESO = { animal: 0, quimera: 1, abominacion: 2 } as const;
+const PESO = { animal: 0, quimera: 1, abominacion: 2, titan: 3 } as const;
+
+/** Who goes with a group now: born, and with it already. */
+const conAhora = (m: Manada): Manada["con"] => (["abominacion", "quimera"] as const).find((g) => m.grupo.some((a) => a.grande === g && !a.fuera));
+/** How hard a group is now, by who is with it and what they have grown. */
+export function mide(m: Manada): void {
+  m.nivel = nivelGrupo({ con: conAhora(m) }, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
+}
 
 /** What a duel needs to know of the match and to tell it (partida.ts). */
 export interface AnfitrionDuelos {
@@ -35,9 +44,9 @@ export class DuelosFauna {
     private readonly p: AnfitrionDuelos,
   ) {}
 
-  /** Whether it can be challenged now: a grown one that is not resting. */
+  /** Whether it can be challenged now: a grown one at its post that is not resting. */
   puede(a: Animal): boolean {
-    return !a.cria && !a.duelo?.descansa;
+    return !a.cria && !a.fuera && !a.duelo?.descansa;
   }
 
   energia(a: Animal): number {
@@ -72,7 +81,7 @@ export class DuelosFauna {
       o.duelo.calma = 0;
     }
     const d = a.duelo!;
-    d.energia = Math.max(0, d.energia - Math.max(0, fuerza) * sienteDe(d, this.p.tiempo));
+    d.energia = Math.max(0, d.energia - Math.max(0, fuerza) * sienteDe(d, this.p.tiempo) * (a.rol === "guerrero" ? 1 - ROL_NEUTRAL.guerrero.aguanta : 1));
     d.rivales.add(quien);
     if (d.energia > 0) return undefined;
     d.descansa = DUELO_FAUNA.descansaS;
@@ -90,18 +99,15 @@ export class DuelosFauna {
 
   /** Experience for one of the map's beings, up to the last level of its kind (`TOPE_FAUNA`), a level more at once at most (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»). */
   gana(a: Animal, da: number): void {
+    // (A titan is born with the last level there is.)
+    if (a.grande === "titan") return;
     const tope = TOPE_FAUNA[a.grande ?? "animal"];
     if (a.cria || a.nivel >= tope) return;
     a.experiencia = trasDuelo(a.experiencia, da, 1);
     const n = nivelHeroe(a.experiencia, tope);
     if (n <= a.nivel) return;
     a.nivel = n;
-    this.mide(a.manada);
-  }
-
-  /** How hard a group is now that some of it have grown. */
-  private mide(m: Manada): void {
-    m.nivel = nivelGrupo(m, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
+    mide(a.manada);
   }
 
   avanza(dt: number): void {
@@ -110,8 +116,40 @@ export class DuelosFauna {
       // At peace, whoever challenged them is forgotten, even while one of them still lies resting.
       if (!siguen) m.rivales.clear();
       for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen);
-      if (!siguen) this.entrena(m, dt);
+      if (siguen) continue;
+      this.entrena(m, dt);
+      this.rotan(m, dt);
     }
+  }
+
+  /** Their working day over, each of a group at peace takes another role, shared out as the people's (domain/roles.ts). */
+  private rotan(m: Manada, dt: number): void {
+    if ((m.jornada += dt) < ROL_NEUTRAL.jornadaS) return;
+    m.jornada = 0;
+    const van = m.grupo.filter((a) => a.rol && !a.fuera);
+    for (const a of van) a.rol = siguienteRol(van.filter((o) => o !== a).map((o) => ({ profesion: o.rol! })), {}, a.rol);
+  }
+
+  /** Someone brought it something to eat: it gets up soon (whether it was still to be fed). */
+  come(a: Animal): boolean {
+    const d = a.duelo;
+    if (!d?.descansa || d.comio) return false;
+    d.comio = true;
+    d.descansa = Math.min(d.descansa, ALIMENTA.descansaS);
+    return true;
+  }
+
+  /** What one's own blow is worth by its role and by whoever leads its group. */
+  private fuerzaRol(a: Animal): number {
+    const guia = a.manada.grupo.some((o) => o !== a && o.rol === "estratega" && o.duelo && !o.duelo.descansa);
+    return (a.rol === "guerrero" ? 1 + ROL_NEUTRAL.guerrero.fuerza : 1) * (guia ? 1 + ROL_NEUTRAL.estratega.fuerza : 1);
+  }
+
+  /** The healer of a group gives energy back to the most hurt of the others. */
+  private cura(a: Animal, dt: number): void {
+    const falta = (o: Animal) => 1 - this.energia(o) / energiaLlena(o);
+    const [o] = a.manada.grupo.filter((x) => x !== a && x.duelo && this.puede(x)).sort((x, y) => falta(y) - falta(x));
+    if (o) o.duelo!.energia = Math.min(energiaLlena(o), o.duelo!.energia + energiaLlena(o) * ROL_NEUTRAL.medico.parteS * dt);
   }
 
   /**
@@ -120,17 +158,17 @@ export class DuelosFauna {
    */
   private entrena(m: Manada, dt: number): void {
     if (!m.con) return;
-    const estan = m.grupo.filter((a) => !a.cria && !a.duelo);
-    const mayor = Math.max(...estan.map((a) => a.nivel)) as Animal["nivel"];
+    const estan = m.grupo.filter((a) => !a.cria && !a.duelo && !a.fuera);
+    const mayor = Math.max(...estan.map((a) => a.nivel));
     let sube = false;
     for (const a of estan) {
-      const tope = Math.min(mayor, TOPE_FAUNA[a.grande ?? "animal"]) as Animal["nivel"];
+      const tope = Math.min(mayor, TOPE_FAUNA[a.grande === "titan" ? "animal" : (a.grande ?? "animal")]) as Nivel;
       if (a.nivel >= tope) continue;
       a.experiencia += ENTRENA.porS * dt;
       const n = nivelHeroe(a.experiencia, tope);
       if (n > a.nivel) (a.nivel = n), (sube = true);
     }
-    if (sube) this.mide(m);
+    if (sube) mide(m);
   }
 
   /** Its own that are up and near enough for a spell of its. */
@@ -197,16 +235,17 @@ export class DuelosFauna {
     const dz = q.z - a.z;
     const lejos = Math.hypot(dx, dz) || 0.01;
     a.yaw = Math.atan2(dx, dz);
+    if (a.rol === "medico") this.cura(a, dt);
     if (a.hechizos.length) this.hechiza(a, d, q, lejos);
     // (Its spell may have been enough.)
     if (!cerca(d.reta!)) return;
-    if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2) {
-      const s = Math.min(lejos, DUELO_FAUNA.correMs * dt) / lejos;
+    if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2 + (a.rol === "adepto" ? ROL_NEUTRAL.adepto.alcanceM : 0)) {
+      const s = Math.min(lejos, DUELO_FAUNA.correMs * (a.rol === "explorador" ? 1 + ROL_NEUTRAL.explorador.paso : 1) * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
       if (lejosDelGrupo(x, z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(m, x, z)) Object.assign(a, { x, z, andando: true });
     } else if (this.p.tiempo >= d.proximo) {
       d.proximo = this.p.tiempo + DUELO_FAUNA.golpeS;
-      this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe * furiaDe(d, this.p.tiempo), a);
+      this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe * furiaDe(d, this.p.tiempo) * this.fuerzaRol(a), a);
     }
   }
 }

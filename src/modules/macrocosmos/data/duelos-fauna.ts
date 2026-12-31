@@ -14,9 +14,9 @@ export const DUELO_FAUNA = {
   alcanceM: 3,
   correMs: 5,
   sueltaM: 22,
-  /** Left alone this long, it forgets the duel; and it is whole again after so many seconds lying down. */
+  /** Left alone this long, it forgets the duel; and it is whole again after so many seconds lying down, if nobody feeds it (data/neutrales.ts `ALIMENTA`). */
   olvidaS: 8,
-  descansaS: 60,
+  descansaS: 150,
 } as const;
 
 /** The energy of an adult of that length (a chimera's: `QUIMERA.energia`, data/quimeras.ts). */

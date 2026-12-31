@@ -182,6 +182,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     Object.assign(b.recursos, { energia: 9999, alimentos: 9999 });
     for (const [tipo, que] of [["taller", "componentes"], ["principal", "acogida"]] as const) expect(p.formar(b, casa(p, tipo).id, que).ok).toBe(true);
     const a = p.fauna.animales.find((x) => x.grande === "abominacion")!;
+    a.fuera = undefined;
     p.duelos.siente(a, h.id, 1);
     (p as unknown as { reta(...x: unknown[]): void }).reta(b, p.unidades.find((u) => u.bando === 0 && !u.heroe)!, a, 1e6);
     expect([h.nivel, h.heroe!.cola, h.orden.tipo]).toMatchObject([7, [{ actividad: "acogida" }], "formarse"]);
@@ -576,6 +577,8 @@ describe("todos ganan experiencia en los retos (Berón 2026-12-31 14:03)", () =>
     const h = p.heroeDe(p.bandos[0]!)!;
     for (const grande of [undefined, "quimera", "abominacion"] as const) {
       const a = p.fauna.animales.find((x) => !x.cria && x.grande === grande)!;
+      // (Born already, and at its post.)
+      a.fuera = undefined;
       const e0 = a.experiencia;
       p.duelos.siente(a, h.id, 1);
       h.descansa = 0;

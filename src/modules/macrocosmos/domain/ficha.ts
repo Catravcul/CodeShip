@@ -1,3 +1,4 @@
+import { TITAN } from "../data/neutrales";
 import type { Nivel, Rol } from "../data/ejercito";
 import { DEFENSA_CATASTROFE, FORMA } from "../data/catastrofe";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
@@ -5,6 +6,7 @@ import { PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL } from "../data/roles";
 import { energiaLlena } from "./duelos-fauna";
 import { ataque, impacto, inclinacion } from "./ejercito";
+import type { NivelNeutral } from "../data/neutrales";
 import type { Animal } from "./fauna-campo";
 import { callada, furiaDe, pasoDe, sienteDe, type Hechizado } from "./hechizos";
 import type { Partida, UnidadGuerra } from "./partida";
@@ -24,7 +26,7 @@ export interface Estado {
 }
 
 export interface Ficha {
-  readonly nivel: Nivel;
+  readonly nivel: NivelNeutral;
   readonly energia: number;
   readonly lleno: number;
   /** What a blow of its spends on its target. */
@@ -95,6 +97,10 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
   const d = a.duelo;
   const lleno = energiaLlena(a);
   const energia = d?.descansa ? 0 : p.duelos.energia(a);
+  if (a.grande === "titan") {
+    const estados = d ? hechizada(d, t) : [];
+    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza, alcanceM: TITAN.alcanceM, areaM: TITAN.radioM, siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
+  }
   return {
     nivel: a.nivel,
     energia,
@@ -104,7 +110,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
     areaM: 0,
     siente: d ? sienteDe(d, t) : 1,
     pasoMs: DUELO_FAUNA.correMs,
-    estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],
+    estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(a.fuera ? [{ icono: "✨", texto: "Recién creada: va a su puesto" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],
     animo: animoCon(energia / lleno, !!d && !d.descansa),
   };
 }

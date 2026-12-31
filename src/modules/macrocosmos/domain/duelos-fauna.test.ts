@@ -7,7 +7,7 @@ import type { Animal } from "./fauna-campo";
 import { Partida, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
-const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false });
+const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false, nacidos: true });
 const guerreros = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b && u.profesion === "guerrero");
 const adulto = (p: Partida, especie: string, lado = 0): Animal => p.fauna.animales.find((a) => a.especie === especie && !a.cria && a.manada.casa.lado === lado)!;
 /** Puts them near an animal, on ground they can stand on. */

@@ -3,12 +3,14 @@ import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import type { Forma } from "@modules/macrocosmos/data/catastrofe";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { ALIMENTA, NOMBRE_SER, TITAN, comidaDe } from "@modules/macrocosmos/data/neutrales";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { titan } from "@modules/macrocosmos/data/titanes";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import { fichaAnimal, fichaDe, type Ficha } from "@modules/macrocosmos/domain/ficha";
+import { energiaLlena } from "@modules/macrocosmos/domain/duelos-fauna";
 import { claseDe, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
@@ -120,12 +122,15 @@ function htmlSabe(ids: readonly string[]): string {
 
 /** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
 function conQuien(a: Animal): string {
-  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande && o !== a).map((o) => nombreEspecie(o.especie)))];
+  const grandes = [...new Set(a.manada.grupo.filter((o) => o.grande && !o.fuera && o !== a).map((o) => nombreEspecie(o.especie)))];
   const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
   return [n > 1 ? `Va en un grupo de ${n}` : "Va a su aire", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
 export function notaAnimal(a: Animal): string {
+  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve.`;
   if (a.cria) return "Una cría: no juega.";
+  if (a.fuera) return "Nevaeh acaba de crearla y va de camino a su puesto. Podrás retarla cuando llegue.";
+  if (a.duelo?.descansa) return `Descansa del duelo. Con gente elegida, tócalo para darle de comer (${comidaDe(energiaLlena(a))} de comida): se levanta en ${ALIMENTA.descansaS} segundos.`;
   return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;
 }
 
@@ -134,7 +139,7 @@ export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly 
   const cerrar = `<button class="gu-cierra" data-a="cerrar" aria-label="Cerrar">✕</button>`;
   if (q.a) {
     const a = q.a;
-    const que = a.grande === "quimera" ? "Quimera" : a.grande ? "Abominación" : "Animal en libertad";
+    const que = `${a.grande ? NOMBRE_SER[a.grande] : "Animal en libertad"}${a.grande ? " de Nevaeh" : ""}${a.rol ? ` · ${nombreRol(a.rol)}` : ""}`;
     return htmlMarco({ nombre: nombreEspecie(a.especie), sub: que, nivel: a.nivel, color: "#5d7a4a", retratado: retratadoAnimal(a), pie: `<p class="gu-nota">${esc(notaAnimal(a))}</p>` }) + htmlSabe(a.hechizos) + cerrar;
   }
   const u = q.u!;

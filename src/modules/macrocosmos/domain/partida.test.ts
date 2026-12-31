@@ -788,8 +788,9 @@ describe("una partida de la guerra amistosa", () => {
   });
   it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("el rival de %s llama a sus seis insignias, no siempre empezando por la primera (Berón 2026-12-27: «solo se generaba pangolín»)", (santuario) => {
     const bandos = [santuario === "sabana" ? "polo-dragon" : "sabana", santuario];
-    const p = new Partida({ bandos: bandos.map((x) => ({ nombre: x, santuario: x, ia: true })), conJefes: conJefes(bandos) });
+    const p = new Partida({ bandos: bandos.map((x) => ({ nombre: x, santuario: x, ia: true })), conJefes: conJefes(bandos), nacidos: true });
     const r = new Rival(p, p.bandos[1]!, 3);
+    // (With everyone of Nevaeh's born and no titan: this is about whom it calls, not about how it fares.)
     // The other side only holds out. (Stronger from its duels, it beats the abomination sooner and its guardians come among them.)
     p.trampa(p.bandos[0]!, "invencible", true);
     const salen: number[] = [];

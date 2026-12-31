@@ -34,13 +34,16 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
       expect(gana.materiaTecnica).toBeGreaterThan(0);
     }
     const b = p.bandos[0]!;
+    const dentro = p.unidades.filter((u) => u.bando === 0 && u.trabaja !== undefined).length;
     for (const e of p.edificios.filter((x) => x.bando === 0)) p.sacar(b, e.id, 9);
     expect(p.gana(b)).toMatchObject({ energia: 0, alimentos: 0, biomasa: 0, materiaTecnica: 0 });
     const antes = { ...b.recursos };
     p.avanza(30);
     expect(b.recursos.energia).toBe(antes.energia);
     // Those who came out are on the field again, beside their building.
-    expect(suya(p).filter((u) => enCampo(u) && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length + 3 * TRABAJO.inicio);
+    expect(suya(p).filter((u) => enCampo(u) && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length + dentro);
+    // (those of its three producers, and whoever attended each of the others)
+    expect(dentro).toBeGreaterThan(3 * TRABAJO.inicio);
   });
 
   it("se manda a alguien a trabajar: va hasta el edificio, entra y el edificio rinde más; no caben más que sus puestos", () => {

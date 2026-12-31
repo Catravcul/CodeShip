@@ -6,7 +6,7 @@ import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { conPuestos } from "../data/trabajo";
-import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type UnidadGuerra } from "./partida";
 import { TOPE_DUELOS } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
@@ -39,6 +39,8 @@ export class Rival {
   private readonly mirados = new Map<number, number>();
   /** Of its hero and its Wendigos, those who went out with a wave: they stay with it until they give up and rest, or have nothing left to do there. */
   private readonly conLaOla = new Set<number>();
+  /** The kinds of building it asked something of (a research, someone to join) and found nobody inside (Berón 2026-12-31 14:03): `trabajo` sends someone in. */
+  private readonly sinNadie = new Set<string>();
   /** A wave under way: it gathers outside first (until everyone is there, or for so long), then goes on together. */
   private marcha: { readonly ids: readonly number[]; readonly en: Punto; readonly desde: number } | undefined;
 
@@ -85,7 +87,8 @@ export class Rival {
   }
 
   /**
-   * Its producers, with their posts taken (Berón 2026-12-30 17:05: nothing is made without people inside): those of its
+   * Its buildings, with their posts taken (Berón 2026-12-30 17:05: nothing is made without people inside; 2026-12-31
+   * 14:03: nor researched, nor anyone called in or taught, without whoever attends each): those of its
    * people with nothing else to do go in, the nearest building first. Its first ones stay on the field to fight: short
    * of people for a post, one more joins for it. With rivals at a building's door, its workers come out to defend it.
    */
@@ -95,17 +98,35 @@ export class Rival {
     const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u));
     const sobran = () => suyos.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
     let quedan = suyos.length - PARTIDA.inicio.gente.length;
-    for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1 && conPuestos(x.tipo)).sort((x, y) => lejos(x) - lejos(y))) {
+    // Its main building first: with nobody there to receive them, nobody else can join (Berón 2026-12-31 14:03). Then what
+    // gives it an income, and last whoever attends the rest.
+    const antes = (e: EdificioGuerra) => (edificio(e.tipo)?.papel === "principal" ? 0 : conPuestos(e.tipo) ? 1 : 2);
+    for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1).sort((x, y) => antes(x) - antes(y) || lejos(x) - lejos(y))) {
       const t = p.trabajo(e);
+      // One that makes nothing is attended only when it wants something of it (`sinNadie`), and one of each kind is enough:
+      // each one inside is one fewer on the field, and one more to pay for.
+      if (antes(e) === 2) {
+        if (p.edificios.some((x) => x !== e && x.bando === b.id && x.tipo === e.tipo && (p.atiende(x) || p.trabajo(x).vienen))) {
+          this.sinNadie.delete(e.tipo);
+          continue;
+        }
+        if (!this.sinNadie.has(e.tipo) && !e.investiga) continue;
+        if (t.dentro.length + t.vienen > 0) this.sinNadie.delete(e.tipo);
+      }
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
-      if (e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      // Not whoever attends one that makes nothing: one more fighter is little, and with nobody there it could call nobody in.
+      if (conPuestos(e.tipo) && e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
       const faltan = t.puestos - t.dentro.length - t.vienen;
       if (faltan <= 0) continue;
-      const van = quedan > 0 ? p.trabajar(b, sobran().slice(0, Math.min(faltan, quedan)).map((u) => u.id), e.id) : [];
+      // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it. All
+      // of them are offered: `trabajar` takes the nearest who can, as many as it has posts free.)
+      const maestro = !antes(e);
+      const quien = maestro && !sobran().length ? [...suyos].sort((x, y) => Math.hypot(x.x - e.x, x.z - e.z) - Math.hypot(y.x - e.x, y.z - e.z)) : sobran();
+      const van = quedan > 0 || maestro ? p.trabajar(b, (maestro ? quien : quien.slice(0, Math.min(faltan, quedan))).map((u) => u.id), e.id) : [];
       quedan -= van.length;
       // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.
@@ -377,6 +398,8 @@ export class Rival {
         if (b.investigadas.includes(id)) continue;
         // It pays for one research at a time in each building: no lines.
         r = p.salaLibre(b, id) ? p.investigar(b, id) : { ok: false, motivo: "ocupado" };
+        // Nobody inside its building: someone goes in (`trabajo`), and it asks again.
+        if (!r.ok && r.motivo === "nadie") this.sinNadie.add(investigacion(id)!.edificio);
       } else if (t.startsWith("amp:")) {
         // The nth time a kind is named: one of them at that step at least.
         const tipo = t.slice(4);
@@ -430,6 +453,8 @@ export class Rival {
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
+    // Nobody to receive them where they would come from: someone goes in (`trabajo`), and it asks again.
+    if (!r.ok && r.motivo === "nadie") this.sinNadie.add(this.p.casa(this.b, n, oficio, n === 5 ? this.p.jefeQueFalta(this.b, 5) : undefined) ?? "");
     if (!r.ok) {
       // No room for someone of more power: two of its smallest fighters go home, one turn at a time.
       const menor = n >= 2 && r.motivo === "poblacion" ? this.libres().filter((u) => claseDe(u) < 3 && u.nivel < n && !u.heroe).sort((x, y) => x.nivel - y.nivel || x.energia - y.energia).slice(0, 2) : [];

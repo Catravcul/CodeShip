@@ -4,11 +4,16 @@ import { FORMA_LIBERADA, HECHIZOS, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, hechiz
 import { CANSA, PARTIDA } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { anima, especialesDe, furiaDe, hechizosDeRol, pasoDe, sienteDe, type Hechizado } from "./hechizos";
-import { Partida, type UnidadGuerra } from "./partida";
+import { Partida, type BandoGuerra, type UnidadGuerra } from "./partida";
 
 const dos = (ia: readonly [boolean, boolean] = [false, false], santuario = "sabana") =>
   new Partida({ bandos: ia.map((x, i) => ({ nombre: `B${i}`, santuario, ia: x })), conJefes: true });
 const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
+/** Someone inside each of that side's buildings that has nobody: whoever attends it (Berón 2026-12-31 14:03), come for that. */
+const atendidos = (p: Partida, b = 0) => {
+  for (const e of p.edificios.filter((x) => x.bando === b && x.obra >= 1 && !p.atiende(x)))
+    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z });
+};
 /** What each Wendigo casts in these tests: more than it knows in a match, to try every kind of spell. */
 const PRUEBA: Readonly<Record<string, readonly string[]>> = {
   "wendigo-sabana": ["esfera-tierra", "cadenas-espinas", "temblor-raices", "corteza"], "wendigo-sabana-ella": ["esfera-fuego", "cadenas-espinas", "savia", "polen"],
@@ -231,6 +236,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     b.vencidos.push("leon", "cebra", "nu", "elefante-africano", "jirafa");
     p.construir(b, "convivencia");
     p.avanza(40);
+    atendidos(p);
     expect(p.reclutar(b, 2, "adepto")).toEqual({ ok: true });
     p.avanza(PARTIDA.reclutaS[2]! + 1);
     const m = suya(p).find((u) => u.nivel === 2)!;

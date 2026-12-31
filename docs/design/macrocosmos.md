@@ -413,16 +413,60 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
   `trabajo(e)`; la orden es `trabajar` y quien está dentro lleva `trabaja` (el id del edificio).
 - **Dentro**: no está en el campo (ni se le ve, ni se le pega, ni recibe órdenes), recupera energía y **no ocupa
   población ni pesa en la manutención**: vive en su puesto. Por eso solo sale («Sale uno») si fuera cabe en la población. Si un agujero negro se lleva el edificio, sale donde estaba.
-- **El arranque**: cada bando empieza con sus tres productores llenos (`TRABAJO.inicio`, 2 en cada uno), además de sus
-  cuatro primeros en el campo: hay ingreso desde el primer segundo.
-- **Lo que sigue igual**: los comandantes colosales y los regalos del Solar dan por sí solos (son núcleos, no puestos),
-  el agua y lo que traen los puntos clave también; investigar, llamar gente y formarse no piden a nadie dentro.
+- **El arranque**: cada bando empieza con sus tres productores llenos (`TRABAJO.inicio`, 2 en cada uno) y con alguien
+  atendiendo cada uno de los demás (§5.2e), además de sus cuatro primeros en el campo: hay ingreso desde el primer segundo.
+- **Lo que sigue igual**: lo que un comandante colosal da y los regalos del Solar son suyos, con gente o sin ella, y el
+  agua y lo que traen los puntos clave también. Investigar y llamar gente sí piden a alguien dentro desde el
+  2026-12-31 (§5.2e).
 - **El rival** (`Rival.trabajo`) llena los puestos de cada productor con gente suya sin tarea cerca de casa, guardando a
   sus cuatro primeros para pelear; si le falta, une a un residente más. Con rivales a la puerta de un edificio
   al que ya han golpeado (`RIVAL.defiendeM`), saca a quien trabaja dentro para defenderlo, y vuelven a entrar cuando se van. Quien va de camino a un puesto no sale con las oleadas ni con la caza. Medido IA contra IA con todo lo del
   2026-12-30 dentro: el grado 2 llega unos 35–45 s más tarde (sabana 509 → 543 s, polo 300 → 344 s), el 3 en el polo pasa
   de 470 a 656 s, y las partidas siguen acabando (sabana 768 s, polo 942 s).
 - Vigilan: `domain/trabajo.test.ts` (la regla) y `domain/partida-trabajo.test.ts` (la partida y el rival).
+
+### 5.2e Atender un edificio: investigar, llamar gente y las clases (Berón 2026-12-31 14:03)
+
+> «llamar gente e investigar requieren a alguien, las guerras son el macrocosmos, por lo cual sería ver desde arriba como
+> funcionan los santuarios, tengo entendido que está establecido que los recién llegados deben pasar por una iniciación
+> para lo cual es necesario un trabajador, de igual manera es necesario tener alguien dando las clases de yoga y en la
+> cocina».
+
+- **Todo edificio tiene su puesto**. Los que producen, los suyos (§5.2c); los demás, **uno**: quien lo atiende
+  (`TRABAJO.encargados`, `puestosDe` en `domain/trabajo.ts`). En un edificio que produce, cualquiera de los que trabajan
+  dentro lo atiende.
+- **Sin nadie dentro, el edificio** (`Partida.atiende(e)`, la pregunta única; `atencionDe(tipo)` dice qué hace en cada
+  uno quien lo atiende, y `PARA_SIN_NADIE`, qué se para):
+  - **no investiga**: no se puede pedir (motivo `nadie`) y lo que estaba en marcha se para donde iba;
+  - **no llama gente**: quien llega pasa su iniciación con quien atiende el edificio del que sale (el residente, en el
+    edificio maestro; los maestros, en convivencia; insignias y guardianes, en el comandante). No se puede pedir y quien
+    venía espera;
+  Nada se pierde ni se devuelve: al entrar alguien, todo sigue.
+- **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
+  tiene más nivel que el alumno. Sin nadie dentro no se paran: va a darla alguien libre de más nivel o se contrata a un
+  externo (`Partida.instructorDe`, la regla del instructor, §7.3). Siempre hay alguien dando la clase; tener a alguien
+  dentro ahorra sacarlo del campo o pagar al externo.
+- **Funciona solo** ampliado a su último paso, como los que producen; el edificio maestro, que no se amplía, en su grado 3.
+- **Lo que no pide a nadie** (lecturas nuestras): subir de grado, ampliar y endurecer (son obra del edificio), lo que un
+  comandante da y su defensa, y el descanso de los rendidos en el hospital.
+- **Quién atiende**: los mismos que trabajan (residentes y maestros); tampoco ocupan población dentro. Mandar a alguien a
+  un edificio suyo entero con el puesto libre lo mete a atenderlo.
+- **El arranque**: cada edificio de salida empieza atendido (el maestro, las residencias y el comandante, con uno).
+  Un edificio nuevo no: hay que meter a alguien.
+- **El rival** (`Rival.trabajo`) atiende siempre su edificio maestro, con quien tenga más cerca aunque sea de su guardia
+  (sin él no puede llamar a nadie); después llena los que producen; y los demás solo cuando les pide algo (una
+  investigación, alguien que se una) y no hay nadie dentro (`sinNadie`), uno por tipo: cada persona dentro es una menos
+  en el campo y una más que pagar. Con rivales a la puerta saca a quien trabaja en un productor, no a quien atiende.
+  Medido con cuatro IA en la sabana (2026-12-31, antes → después): el primer grado 2 a los 531 → 585 s y el primer grado
+  3 a los 887 → 876 s; atendiendo todos sus edificios sin pedirlo, ninguno llegaba al grado 3 en 1000 s.
+- **Se ve**: la caja de trabajo de la hoja, la misma y del mismo alto (§7.13), dice «Atendido · investiga, llama gente y da
+  clases» o «Nadie dentro · está parado» («Sin nadie no investiga ni llama gente»), con sus dos botones; las cargas
+  paradas dicen «parado: nadie dentro»; las cartas, «Nadie lo atiende: mete a alguien a trabajar dentro»; y al acabar una
+  obra, el aviso recuerda meter a alguien. `tools/guerra/saltos.mjs` lo mide (casos «entrenamiento»).
+- En el mundo abierto la iniciación es el examen de llegada en el hospital con quien esté de turno
+  (`sanctuary-one/data/iniciacion.ts`); en las guerras el hospital llega tarde, así que la recibe quien atiende el edificio
+  del que sale cada uno. Ver a los residentes cumplir su jornada es de otro trabajo, sobre estos puestos.
+- Vigilan: `domain/trabajo.test.ts` (los puestos y qué atiende cada edificio) y `domain/partida-atencion.test.ts`.
 
 ### 5.2b Las medidas, iguales para todos los santuarios (Berón 2026-12-27)
 

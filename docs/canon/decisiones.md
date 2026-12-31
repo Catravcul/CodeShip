@@ -243,6 +243,23 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
 
+## 2026-12-31 14:03 — investigar y llamar gente piden a alguien dentro, que también da las clases
+
+> «llamar gente e investigar requieren a alguien, las guerras son el macrocosmos, por lo cual sería ver desde arriba como funcionan los
+> santuarios, tengo entendido que está establecido que los recién llegados deben pasar por una iniciación para lo cual es necesario un
+> trabajador, de igual manera es necesario tener alguien dando las clases de yoga y en la cocina».
+
+- Responde a la lectura del 2026-12-30 17:05 («cualquier desarrollo» se aplicaba solo a producir): ahora también investigar y llamar gente
+  piden a alguien trabajando dentro del edificio, y ese alguien es el primero en dar sus clases.
+- *Lecturas nuestras:* cada edificio que no produce tiene un puesto, el de quien lo atiende; la iniciación de quien llega la da quien
+  atiende el edificio del que sale (en el mundo abierto es en el hospital, que en las guerras llega tarde); «alguien dando las clases de yoga y en la cocina» lo
+  cumple la regla del instructor (misma fecha): la da quien atiende el edificio si tiene más nivel y, si no, alguien que va a darla o un
+  externo, así que una clase nunca se queda sin nadie; sin nadie dentro, la investigación y quien venía se paran y siguen al volver
+  alguien, sin perder nada; ampliado al máximo
+  funciona solo, y el edificio maestro, en su grado 3; subir de grado, ampliar y endurecer no piden a nadie; el comandante colosal también
+  pide a alguien para llamar a sus insignias y guardianes, pero lo que da y su defensa son suyos. Aplicado en
+  [../design/macrocosmos.md](../design/macrocosmos.md) §5.2e.
+
 ## 2026-12-31 10:15 — vuelve la experiencia por combates
 
 > «vamos a recuperar la exp ganada por combates».

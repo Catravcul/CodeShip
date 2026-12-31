@@ -41,7 +41,9 @@ await p.evaluate(() => {
     abre(tipo) { const e = g.partida.edificios.find((x) => x.bando === 0 && x.tipo === tipo); g.hud.abre({ tipo: "edificio", id: e.id }); return e; },
     hojaDe: (a, tipo) => { S.abre(tipo); document.querySelector(`.gu-accesos [data-a="${a}"]`).click(); },
     rico(n = 1e4) { for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"]) g.mio.recursos[k] = n; g.hud.pinta(); },
-    levanta(tipo) { if (!g.partida.edificios.some((x) => x.bando === 0 && x.tipo === tipo)) g.partida.construir(g.mio, tipo, g.partida.libres(g.mio)[0]); const e = g.partida.edificios.find((x) => x.bando === 0 && x.tipo === tipo); if (e) { e.obra = 1; } },
+    levanta(tipo) { if (!g.partida.edificios.some((x) => x.bando === 0 && x.tipo === tipo)) g.partida.construir(g.mio, tipo, g.partida.libres(g.mio)[0]); const e = g.partida.edificios.find((x) => x.bando === 0 && x.tipo === tipo); if (e) { e.obra = 1; S.atiende(e); } },
+    // Whoever attends it: with nobody inside it researches nothing, calls nobody in and gives no class.
+    atiende(e) { if (!g.partida.atiende(e)) Object.assign(g.partida.nace(g.mio, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z }); },
   });
   g.partida.fauna.manadas.length; void S;
 });
@@ -93,6 +95,8 @@ await caso("huerto: endurecer", () => { S.rico(); S.hojaDe("mejoras", "invernade
 await caso("huerto: endurecido", () => {}, () => S.pasa(30));
 await caso("maestro: endurecer hasta el tope", () => { S.rico(1e6); S.hojaDe("mejoras", "principal"); }, `() => { for (let i = 0; i < 6; i++) { (${toca("[data-endurece]")})(); S.pasa(70); S.rico(1e6); } }`);
 await caso("mejoras: otro edificio", () => S.rico(), toca('[data-edificio][aria-pressed="false"]'), true);
+await caso("entrenamiento: sale quien lo atiende", () => { S.rico(); S.levanta("gimnasio"); S.abre("gimnasio"); S.g.partida.investigar(S.g.mio, "fuerza"); S.g.hud.pinta(); }, toca("[data-sale]"));
+await caso("entrenamiento: vuelve a estar atendido", () => {}, () => { S.atiende(S.g.partida.edificios.find((x) => x.bando === 0 && x.tipo === "gimnasio")); S.g.hud.pinta(); });
 await caso("edificio dañado", () => S.abre("biblioteca"), () => { const e = S.g.partida.edificios.find((x) => x.bando === 0 && x.tipo === "biblioteca"); e.solidez *= 0.5; S.g.hud.pinta(); });
 await caso("dañado y sin recursos", () => {}, () => { S.rico(0); S.pasa(12); });
 await caso("construir: faltan recursos", () => { S.rico(); S.g.hud.abre({ tipo: "construir" }); }, () => S.rico(3));

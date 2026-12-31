@@ -6,7 +6,7 @@ import { QUIMERA } from "../data/quimeras";
 import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { conPuestos } from "../data/trabajo";
-import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
+import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type EdificioGuerra, type Partida, type UnidadGuerra } from "./partida";
 import { TOPE_EDIFICIOS } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
@@ -83,7 +83,8 @@ export class Rival {
   }
 
   /**
-   * Its producers, with their posts taken (Berón 2026-12-30 17:05: nothing is made without people inside): those of its
+   * Its buildings, with their posts taken (Berón 2026-12-30 17:05: nothing is made without people inside; 2026-12-31
+   * 14:03: nor researched, nor anyone called in or taught, without whoever attends each): those of its
    * people with nothing else to do go in, the nearest building first. Its first ones stay on the field to fight: short
    * of people for a post, one more joins for it. With rivals at a building's door, its workers come out to defend it.
    */
@@ -93,17 +94,24 @@ export class Rival {
     const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u));
     const sobran = () => suyos.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
     let quedan = suyos.length - PARTIDA.inicio.gente.length;
-    for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1 && conPuestos(x.tipo)).sort((x, y) => lejos(x) - lejos(y))) {
+    // Its main building first: with nobody there to receive them, nobody else can join (Berón 2026-12-31 14:03). Then what
+    // gives it an income, and last whoever attends the rest.
+    const antes = (e: EdificioGuerra) => (edificio(e.tipo)?.papel === "principal" ? 0 : conPuestos(e.tipo) ? 1 : 2);
+    for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1).sort((x, y) => antes(x) - antes(y) || lejos(x) - lejos(y))) {
       const t = p.trabajo(e);
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
-      if (e.solidez < solidezDe(e) && p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      // Not whoever attends one that makes nothing: one more fighter is little, and with nobody there it could call nobody in.
+      if (conPuestos(e.tipo) && e.solidez < solidezDe(e) && p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
       const faltan = t.puestos - t.dentro.length - t.vienen;
       if (faltan <= 0) continue;
-      const van = quedan > 0 ? p.trabajar(b, sobran().slice(0, Math.min(faltan, quedan)).map((u) => u.id), e.id) : [];
+      // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it.)
+      const maestro = !antes(e);
+      const quien = maestro && !sobran().length ? [...suyos].sort((x, y) => Math.hypot(x.x - e.x, x.z - e.z) - Math.hypot(y.x - e.x, y.z - e.z)) : sobran();
+      const van = quedan > 0 || maestro ? p.trabajar(b, quien.slice(0, maestro ? faltan : Math.min(faltan, quedan)).map((u) => u.id), e.id) : [];
       quedan -= van.length;
       // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.

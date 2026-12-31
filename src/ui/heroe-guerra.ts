@@ -101,7 +101,7 @@ export function lineaHeroe(u: UnidadGuerra): string {
 
 function porqueNo(m: string, grado: number): string {
   if ((GASTABLES as readonly string[]).includes(m)) return `Falta ${{ energia: "energía", biomasa: "biomasa", materiaTecnica: "materia técnica", alimentos: "comida" }[m]}`;
-  return { nevaeh: "Los edificios enseñan hasta el nivel 7: el 8, solo Nevaeh", temprano: "Nevaeh enseña a quien ya es de nivel 7", escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa" }[m] ?? m;
+  return { nevaeh: "Los edificios enseñan hasta el nivel 7: el 8, solo Nevaeh", temprano: "Nevaeh enseña a quien ya es de nivel 7", escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa", nadie: "Nadie da la clase: mete a alguien a trabajar dentro" }[m] ?? m;
 }
 
 /** What they are at and the training that comes after, in order, and the way out of it all: always there, so what is under it does not move. */

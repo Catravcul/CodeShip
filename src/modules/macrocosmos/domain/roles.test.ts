@@ -3,12 +3,17 @@ import { EDIFICIOS, OFICIOS_DE_CAMPO, nivel, type Rol } from "../data/ejercito";
 import { OFICIOS, PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL, ROLES } from "../data/roles";
 import { CATASTROFE } from "../data/santuarios-guerra";
-import { Partida, radioDe, type UnidadGuerra } from "./partida";
+import { Partida, radioDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelDe, nivelRol, pasoPropio, pesoRol, queDa, reposoCon, sabiendo, siguienteRol, suma } from "./roles";
 
 const dos = (ia = false) => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: "sabana", ia })), conJefes: false });
 const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
+/** Someone inside each of that side's buildings that has nobody: whoever attends it (Berón 2026-12-31 14:03), come for that. */
+const atendidos = (p: Partida, b = 0) => {
+  for (const e of p.edificios.filter((x) => x.bando === b && x.obra >= 1 && !p.atiende(x)))
+    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z });
+};
 /** Only these on the field, out of reach of any building, in a row. */
 function solos(p: Partida, us: readonly (readonly [UnidadGuerra, Rol, number?])[]): void {
   for (const e of p.edificios) e.proximo = Infinity;
@@ -139,6 +144,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     b.vencidos.push("leon", "cebra", "nu");
     p.construir(b, "convivencia");
     p.avanza(20);
+    atendidos(p);
     expect(p.reclutar(b, 2)).toEqual({ ok: true });
     p.avanza(13);
     const m = suya(p).find((x) => x.clase === 2)!;

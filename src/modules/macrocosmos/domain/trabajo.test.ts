@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { EDIFICIOS, rinde } from "../data/ejercito";
-import { PASO_MAXIMO, TRABAJO, conPuestos } from "../data/trabajo";
+import { ATENCION, PASO_MAXIMO, TRABAJO, conPuestos } from "../data/trabajo";
 import { ingreso, type Bando } from "./ejercito";
-import { automatico, pesoTrabajo, puestosDe, rendimiento } from "./trabajo";
+import { atencionDe, atendido, automatico, pesoTrabajo, puestosDe, rendimiento } from "./trabajo";
 
 describe("el trabajo dentro de los edificios (Berón 2026-12-30 17:05)", () => {
   it("trabajan dentro los edificios que producen un recurso; un comandante colosal no es un puesto de trabajo", () => {
@@ -21,7 +21,28 @@ describe("el trabajo dentro de los edificios (Berón 2026-12-30 17:05)", () => {
     expect(TRABAJO.puestos).toHaveLength(PASO_MAXIMO - 1);
     expect(automatico(PASO_MAXIMO)).toBe(true);
     expect(puestosDe("invernadero", PASO_MAXIMO)).toBe(0);
-    expect(puestosDe("residencias", 1)).toBe(0);
+  });
+
+  it("los demás edificios tienen un puesto, el de quien lo atiende, hasta que funcionan solos (Berón 2026-12-31 14:03)", () => {
+    for (const e of EDIFICIOS) {
+      expect(puestosDe(e.id, 1), e.id).toBe(conPuestos(e.id) ? TRABAJO.puestos[0] : TRABAJO.encargados);
+      expect(puestosDe(e.id, PASO_MAXIMO), e.id).toBe(0);
+    }
+    expect(TRABAJO.encargados).toBe(1);
+    expect(puestosDe("principal", 2)).toBe(1);
+    expect(puestosDe("comandante", 1)).toBe(1);
+    expect(puestosDe("no-existe", 1)).toBe(0);
+    // Attended: someone inside, or grown to run by itself.
+    expect(atendido(1, 0)).toBe(false);
+    expect(atendido(1, 1)).toBe(true);
+    expect(atendido(2, 0)).toBe(false);
+    expect(atendido(PASO_MAXIMO, 0)).toBe(true);
+    // What each one stops doing with nobody inside: every building has something to attend.
+    for (const e of EDIFICIOS) expect(atencionDe(e.id).length, e.id).toBeGreaterThan(0);
+    expect(atencionDe("principal")).toEqual(ATENCION);
+    expect(atencionDe("gimnasio")).toEqual(["investiga", "da clases"]);
+    expect(atencionDe("comandante")).toContain("llama gente");
+    expect(atencionDe("residencias")).not.toContain("llama gente");
   });
 
   it("sin nadie dentro no produce; con todos los puestos llenos da lo de su paso; quien sobra no cuenta", () => {

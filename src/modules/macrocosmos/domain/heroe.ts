@@ -69,7 +69,7 @@ export function trasDuelo(experiencia: number, da: number, ritmo: number): numbe
   return Math.max(experiencia, Math.min(experiencia + da * ritmo, tope));
 }
 
-export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado" | "tope" | "nevaeh" | "temprano" | "escondida" | Recurso;
+export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado" | "tope" | "nevaeh" | "temprano" | "escondida" | "nadie" | Recurso;
 /** Whether it may do that training now in a finished building of that kind (or with Nevaeh, `NEVAEH.id`), once done with what it has asked for (`nivel`: the level it will be of by then). */
 export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado, nivel = nivelHeroe(h.experiencia)): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoFormacion } {
   const a = actividad(id);

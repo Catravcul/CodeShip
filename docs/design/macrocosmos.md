@@ -1127,6 +1127,37 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
 
+### 7.15 Las jornadas de los residentes (Berón 2026-12-31)
+
+> «me parece que ya tenemos planteado en el mundo abierto las jornadas, entonces los residentes tendrían que cumplirlas y se
+> les vería moverse de un lugar a otro como en la construcción que se lleva material y se coloca en su lugar, o en los
+> guardias que deben cuidar a los animales del santuario o los médicos y demás».
+
+- **El día** es el del mundo abierto (`WORKDAY`, [misiones-y-jornada.md](misiones-y-jornada.md)): entrenar, tareas (45 s), comer y tiempo
+  libre, una parte tras otra. Cada uno empieza por una distinta. Entrenan junto al Centro de entrenamiento, comen junto al de
+  alimentación y descansan junto a las Residencias; si falta el edificio, siguen con sus tareas.
+- **Las tareas van por el rol** (`TAREAS`), con lo que llevan en las manos (`adapters/three/guerra-cargas.ts`):
+
+| Rol | Su tarea | Lleva |
+|---|---|---|
+| Guerrero (los guardias) | hace la ronda entre los edificios; uno de cada tres, dos como mucho a la vez, lleva comida a una de las tres manadas más cercanas de su tierra | la cesta |
+| Médico | prepara el botiquín y va a quien tiene menos energía, o descansa, en la base | el botiquín |
+| Adepto | recoge muestras y las estudia en el Centro de ciencias | las muestras |
+| Estratega | prepara los planes y revisa la defensa delante de la base | el plano |
+| Explorador | vigila por fuera de la base | — |
+
+- **La obra**: quien construye o repara pasa antes por el Taller o el Edificio maestro, si le queda de camino, y llega con material;
+  luego trabaja unos 7 s y va a por más. Esos viajes cuentan como manos; el primero, no.
+- **Las órdenes mandan**: la jornada es lo que hacen los residentes y maestros que no tienen nada que hacer y están en casa. Su orden sigue siendo
+  `quieto`, así que cuentan como libres. A quien mandas a un sitio de la base se queda allí 90 s antes de seguir con su día; lejos de
+  casa, se queda siempre. Con la base atacada, todos la dejan 15 s y quien está fuera vuelve.
+- **Quien trabaja dentro** de un edificio (§5.2c) no hace esta jornada: no lo saca de su puesto. El héroe, las insignias, los
+  guardianes y los Wendigos tampoco la hacen (*lectura nuestra*: Berón dice «residentes»).
+- **No da ni quita nada**: ni recursos, ni experiencia, ni energía. Solo el médico cura a quien visita, como siempre. El rival
+  hace lo mismo. En el marco de cada uno, una línea fija dice qué hace.
+- *Nuestro*: los tiempos, el reparto de tareas y cuántos guardias salen.
+- Código: `data/jornada-guerra.ts`, `domain/jornada-guerra.ts` (pruebas, `jornada-guerra.test.ts`), `suJornada`, `lugar` y `obra` en `domain/partida.ts`.
+
 ## 8. Lo que queda
 
 - Los demás santuarios en la guerra (selva, nave…), cada uno con sus edificios.

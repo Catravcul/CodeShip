@@ -1,0 +1,63 @@
+import type { Rol } from "./ejercito";
+import { ROL } from "./roles";
+
+/**
+ * LA JORNADA EN LA GUERRA (Berón 2026-12-31: «los residentes tendrían que cumplirlas y se les vería moverse de un lugar a
+ * otro como en la construcción que se lleva material y se coloca en su lugar, o en los guardias que deben cuidar a los
+ * animales del santuario o los médicos y demás»; docs/design/macrocosmos.md §7.15). The open world's working day
+ * (sanctuary-one/domain/motion.ts `WORKDAY`: training, tasks, the meal, free time) one after another.
+ * Whoever has nothing to do at home goes about it (domain/jornada-guerra.ts). Our numbers.
+ */
+export type Bloque = "entrenamiento" | "tareas" | "comida" | "libre";
+export const DIA: readonly Bloque[] = ["entrenamiento", "tareas", "comida", "libre"];
+
+/** What one carries from one place to the next. */
+export type Carga = "material" | "comida" | "botiquin" | "muestras" | "plano";
+/** Where a step is done: a building (the first of these that stands), the way round the base, its front, someone worn, or a herd of its land. */
+export type Lugar = { readonly edificio: readonly string[] } | "ronda" | "lejos" | "frente" | "herido" | "manada";
+export interface Paso {
+  readonly en: Lugar;
+  /** How long it stays there (s). */
+  readonly s: number;
+  /** What it brings there. */
+  readonly lleva?: Carga;
+  /** What it is at, in words, for its frame. */
+  readonly dice: string;
+}
+
+const en = (...edificio: string[]): Lugar => ({ edificio });
+
+export const PASOS: Readonly<Record<Exclude<Bloque, "tareas">, readonly Paso[]>> = {
+  entrenamiento: [{ en: en("gimnasio"), s: 8, dice: "entrena" }],
+  comida: [{ en: en("campos"), s: 7, dice: "va a comer" }],
+  libre: [{ en: en("residencias", "principal"), s: 8, dice: "tiempo libre" }],
+};
+export const TAREAS: Readonly<Record<Rol, readonly Paso[]>> = {
+  guerrero: [{ en: "ronda", s: 2, dice: "hace guardia" }, { en: "ronda", s: 2, dice: "hace guardia" }],
+  medico: [{ en: en("hospital", "convivencia", "principal"), s: 3, dice: "prepara el botiquín" }, { en: "herido", s: 7, lleva: "botiquin", dice: "visita a los cansados" }],
+  adepto: [{ en: en("invernadero", "campos", "taller"), s: 4, dice: "recoge muestras" }, { en: en("biblioteca", "principal"), s: 7, lleva: "muestras", dice: "estudia" }],
+  estratega: [{ en: en("principal"), s: 4, dice: "prepara los planes" }, { en: "frente", s: 6, lleva: "plano", dice: "revisa la defensa" }],
+  explorador: [{ en: "lejos", s: 1, dice: "vigila los alrededores" }, { en: "lejos", s: 1, dice: "vigila los alrededores" }],
+};
+/** The guards' other task: food for the animals of the sanctuary's land. */
+export const CUIDA_ANIMALES: readonly Paso[] = [{ en: en("campos", "principal"), s: 3, dice: "recoge comida para los animales" }, { en: "manada", s: 7, lleva: "comida", dice: "cuida a los animales" }];
+
+export const JORNADA_GUERRA = {
+  /** One goes on with the tasks until they have taken this long (s); of the rest of the day, once each. */
+  tareasS: 45,
+  /** Idle this long, one goes about the day; told to be somewhere, one first stays there a whole working day. */
+  ocioS: 3,
+  firmeS: ROL.jornadaS,
+  /** One of every so many warriors goes to the animals at a time, at most so many. */
+  guardias: { uno: 3, maximo: 2 },
+  /** The guards' round, between the two rings of plots, the scouts', outside them, and the front (m from the main building). */
+  rondaM: 49,
+  lejosM: 74,
+  frenteM: 49,
+  /** A step one cannot get to in this long is left (s). */
+  tardaS: 50,
+  /** After a blow at home, everyone leaves the day's work and stays by the base this long (s). */
+  alarmaS: 15,
+  /** Those building or mending: so long at it (s) between two loads, brought from no further than this (m); and how far out of their way they go for the first (m). */
+  obra: { entreS: 7, lejosM: 75, rodeoM: 45 },
+} as const;

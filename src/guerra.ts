@@ -234,7 +234,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const us = mando.elegidas();
       if (!us.length) return;
       partida.aCasa(mio, us.map((u) => u.id));
-      hud.aviso(us.length === 1 ? "Vuelve a tu base y espera allí" : `${us.length} vuelven a tu base y esperan allí`);
+      hud.aviso(us.length === 1 ? "Vuelve a tu base; si no la llamas, seguirá con su jornada" : `${us.length} vuelven a tu base; si no los llamas, seguirán con su jornada`);
     },
     forma() {
       const u = mando.elegidas().find((x) => x.forma);

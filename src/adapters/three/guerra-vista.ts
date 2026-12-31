@@ -26,6 +26,9 @@ import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
 import { marcaRol } from "./guerra-roles";
+import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
+import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
+import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
 import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, abominacionCampo, animalCampo, quimeraCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
 
 /**
@@ -232,6 +235,8 @@ export class GuerraVista {
   private readonly ondas: Tanda;
   /** The mark of each role, over whoever has it. */
   private readonly marcas = new Map<Rol, Tanda>();
+  /** What each one carries as they go about their day. */
+  private readonly cargas = new Map<Carga, Tanda>();
   /** Round whoever is being helped (up to three each). */
   private readonly ayudas: Tanda;
   /** The rings of air a guardian in flight throws behind and under it. */
@@ -301,6 +306,7 @@ export class GuerraVista {
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
     this.ayudas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_GENTE * 3, true));
     for (const r of ROLES) this.marcas.set(r, this.nueva(new Tanda(marcaRol(r, Math.atan2(1, CAMARA_FUGA)), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), CAP_GENTE, true)));
+    for (const c of CARGAS) this.cargas.set(c, this.nueva(new Tanda(formaCarga(c), this.mat, CAP_GENTE)));
     this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
@@ -748,7 +754,7 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
+    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.cargas, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
@@ -859,7 +865,7 @@ export class GuerraVista {
       if (h.donde === "pasivo" && h.radioM) this.halos.pon(u.x, 0.22, u.z, 0, h.radioM * (0.97 + 0.03 * Math.sin(this.t * 2 + u.id)), 1, undefined, _c.set(h.color));
     }
     // Lending a hand in a building, its arms up now and then.
-    const lanza = u.proximo - this.p.tiempo > 0.75 || (u.orden.tipo === "obrar" && !u.andando && !u.cansada && Math.sin(this.t * 4 + u.id) > 0);
+    const lanza = u.proximo - this.p.tiempo > 0.75 || ((u.orden.tipo === "obrar" || !!u.quehacer?.ahi) && !u.andando && !u.cansada && Math.sin(this.t * 4 + u.id) > 0);
     const ritmo = this.t * 9 + u.id;
     let alto = altoBarra(u, crece, humano);
     const n = this.nado(u, lanza, crece, humano, dt);
@@ -910,6 +916,11 @@ export class GuerraVista {
     }
     if (this.mar?.agua && this.mar.cortinas.length && !u.forma) this.cruza(u, r);
     this.rol(u, alto, r, elegida && sola);
+    const carga = cargaDe(u);
+    if (carga) {
+      const k = crece * (claseDe(u) === 2 ? TALLA_UNIDAD.maestro / TALLA_UNIDAD.gente : 1);
+      this.cargas.get(carga)!.pon(u.x + Math.sin(u.yaw) * EN_MANOS.delante * k, n.y + n.alza + y * k + EN_MANOS.alto * k, u.z + Math.cos(u.yaw) * EN_MANOS.delante * k, u.yaw, k);
+    }
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno, u.cansada ? CANSADO : undefined);
   }

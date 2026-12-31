@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-31
+- **Guerras: se ve a los residentes cumplir su jornada** (Berón): sin órdenes, entrenan, hacen las tareas de su rol, comen y descansan, y van de un edificio a otro. Los guardias llevan comida a los animales, los médicos visitan con su botiquín a los cansados y quien construye trae el material y lo coloca. Tus órdenes van siempre antes ([macrocosmos §7.15](docs/design/macrocosmos.md)).
 - **Guerras: cada abominación tiene su guarida** (Berón): un claro cercado de bosque en cada tierra, solo para ella, sus quimeras y su grupo, con algo enorme en medio que la distingue: el baobab hueco, el jardín de verano, el nido gigante, los lirios gigantes y el hongo madre. En el mapa redondo lleva un aro morado ([macrocosmos §7.1b](docs/design/macrocosmos.md)).
 - **Guerras: las unidades especiales también rotan de rol** (Berón): insignias, guardianes y Wendigos llegan al puesto que falta y cambian cada jornada, como los demás; el héroe se queda en el que elijas ([macrocosmos §7.11](docs/design/macrocosmos.md)).
 - **Guerras: vencer a los animales vuelve a dar experiencia** (Berón) a todos los que participan, hasta el nivel 7; las formaciones siguen igual y el 8 lo enseña solo Nevaeh ([macrocosmos §7.3](docs/design/macrocosmos.md)).

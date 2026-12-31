@@ -243,6 +243,13 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
 
+## 2026-12-31 10:15 — vuelve la experiencia por combates
+
+> «vamos a recuperar la exp ganada por combates».
+
+- Además de las formaciones de pago, que siguen. *Lectura nuestra:* vuelve la que había, la de vencer animales; el nivel 8 lo sigue dando solo
+  Nevaeh. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3.
+
 ## 2026-12-30 11:24 — en las guerras, los maestros nacen de los animales vencidos en el mapa
 
 > «recuerda que los maestros nacen de los animales vencidos/domesticados, por lo cual son locales y no dependen del
@@ -257,6 +264,14 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   los mapas que no tenían figura de maestro la tienen ahora, con los colores de su animal. En el mundo abierto sigue
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
+
+## 2026-12-31 10:15 — la dureza de los edificios llega al 7
+
+> «Puedes incrementarle un nivel 7 de dureza».
+
+- La dureza sube del 6 al 7: aguanta 180 veces la de salida, a la altura de la gente de nivel 7.
+- *Lecturas nuestras:* la dureza 7 cuesta 6 veces el precio del edificio, tarda 60 s y pide grado 3; el nivel 8 de la gente sigue por
+  encima de cualquier edificio. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2d.
 
 ## 2026-12-30 17:41 — la dureza de los edificios, aparte de las mejoras generales
 

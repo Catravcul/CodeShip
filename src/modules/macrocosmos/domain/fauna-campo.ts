@@ -110,7 +110,8 @@ export class FaunaCampo {
       grupos.forEach((f, g) => {
         // (The lairs' after all the others', whose herds so stay where they were before there were any.)
         const semilla = (casa.nucleo === "guarida" ? t.habitats.length + casa.lado : q - casa.lado) * 7 + g;
-        const hogar = this.sitio(casa, f.donde, semilla, g / grupos.length);
+        // (In a lair, right before its landmark.)
+        const hogar = this.sitio(casa, f.donde, semilla, casa.nucleo === "guarida" ? 0.15 : g / grupos.length);
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);

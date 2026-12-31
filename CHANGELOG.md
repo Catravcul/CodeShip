@@ -5,6 +5,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-31
 - **Guerras: cada abominación tiene su guarida** (Berón): un claro cercado de bosque en cada tierra, solo para ella, sus quimeras y su grupo, con algo enorme en medio que la distingue: el baobab hueco, el jardín de verano, el nido gigante, los lirios gigantes y el hongo madre. En el mapa redondo lleva un aro morado ([macrocosmos §7.1b](docs/design/macrocosmos.md)).
+- **Guerras: vencer a los animales vuelve a dar experiencia** (Berón) a todos los que participan, hasta el nivel 7; las formaciones siguen igual y el 8 lo enseña solo Nevaeh ([macrocosmos §7.3](docs/design/macrocosmos.md)).
+- **Guerras: una interfaz más ligera** (Berón): al elegir a alguien solo sale su marco, con su rol y una barra de experiencia; los roles quedan en su tablero y se va «Despedir». Formaciones y mejoras tienen su propia hoja, arriba junto a «Roles» y desde cada edificio ([macrocosmos §7.14](docs/design/macrocosmos.md)).
+- **Guerras: la dureza de los edificios llega al 7** (Berón): un nivel más de dureza, que aguanta 180 veces la de salida, a la altura de la gente de nivel 7; el nivel 8 sigue por encima ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).
 
 ## 2026-12-30
 - **Guerras: la dureza de los edificios** (Berón): además de ampliarlo, cada edificio se endurece hasta la dureza 6, y cada dureza lo deja a la altura de la gente de ese nivel (aguanta 2,6 · 6 · 15 · 30 · 90 veces más). Vale para todos, también el edificio maestro y el comandante colosal; reparar va al mismo ritmo y el rival endurece con lo que le sobra ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).

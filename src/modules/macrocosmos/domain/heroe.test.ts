@@ -6,7 +6,8 @@ import { especialesDe } from "./hechizos";
 import { FORMACION, HEROE, LECCIONES, NEVAEH, actividad, precioFormacion } from "../data/heroes";
 import { PARTIDA, RIVAL } from "../data/partida";
 import { ataque } from "./ejercito";
-import { nivelHeroe, siguienteNivel } from "./heroe";
+import { experienciaDuelo, nivelHeroe, siguienteNivel, trasDuelo } from "./heroe";
+import { energiaLlena } from "./duelos-fauna";
 import { Partida, claseDe, enCampo, manosDe, radioDe, seLibera, vivencia, vuela, type BandoGuerra, type EdificioGuerra, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
@@ -150,17 +151,45 @@ describe("el héroe (Berón 2026-12-27)", () => {
     expect(p.edificios).not.toContain(taller);
     expect([enCampo(h), h.heroe!.experiencia]).toEqual([true, 0]);
   });
-  it("vencer a un animal cuenta para su santuario, pero no da experiencia", () => {
+  it("vencer a un animal da experiencia a quienes participan, menos si ya vencieron a su especie, y cuenta para su santuario", () => {
     const p = guerra();
     const b = p.bandos[0]!;
     const h = p.heroeDe(b)!;
-    const a = p.fauna.animales.find((x) => x.especie === "gacela-thomson" && x.manada.casa.lado === 0)!;
-    Object.assign(h, p.terreno.pisable(a.x + 4, a.z));
-    p.avanza(0.6);
-    p.mandar(b, [h.id], { id: a.id });
-    for (let i = 0; i < 400 && !b.vencidos.length; i++) (h.energia = Math.max(h.energia, 60)), p.avanza(0.1);
+    const otro = p.unidades.find((u) => u.bando === 0 && !u.heroe)!;
+    const lejano = p.unidades.find((u) => u.bando === 0 && !u.heroe && u !== otro)!;
+    const [una, dos] = p.fauna.animales.filter((x) => x.especie === "gacela-thomson" && x.manada.casa.lado === 0 && !x.cria);
+    const vence = (a: typeof una) => {
+      p.duelos.siente(a!, otro.id, 1);
+      (p as unknown as { reta(...x: unknown[]): void }).reta(b, h, a, 1e6);
+    };
+    vence(una);
+    const da = experienciaDuelo(energiaLlena(una!), 0);
+    expect(da).toBeGreaterThan(0);
+    expect([h.heroe!.experiencia, otro.miembro!.experiencia, lejano.miembro!.experiencia]).toEqual([da, da * HEROE.duelo.otros, 0]);
     expect(b.vencidos).toEqual(["gacela-thomson"]);
-    expect([h.heroe!.experiencia, h.nivel]).toEqual([0, 1]);
+    vence(dos);
+    expect(h.heroe!.experiencia - da).toBe(experienciaDuelo(energiaLlena(dos!), 1));
+    expect(h.heroe!.experiencia - da).toBeLessThan(da);
+  });
+  it("si un duelo lo lleva al 7 cuando iba a formarse, recupera lo que pagó: los edificios ya no le enseñan nada", () => {
+    const p = guerra();
+    const b = p.bandos[0]!;
+    const h = p.heroeDe(b)!;
+    h.heroe!.experiencia = HEROE.niveles[6]! - 200;
+    h.nivel = 6;
+    Object.assign(b.recursos, { energia: 9999, alimentos: 9999 });
+    const antes = { ...b.recursos };
+    for (const [tipo, que] of [["taller", "componentes"], ["principal", "acogida"]] as const) expect(p.formar(b, casa(p, tipo).id, que).ok).toBe(true);
+    const a = p.fauna.animales.find((x) => x.grande === "abominacion")!;
+    p.duelos.siente(a, h.id, 1);
+    (p as unknown as { reta(...x: unknown[]): void }).reta(b, p.unidades.find((u) => u.bando === 0 && !u.heroe)!, a, 1e6);
+    expect([h.nivel, h.heroe!.cola, h.orden.tipo]).toEqual([7, [], "quieto"]);
+    expect(b.recursos).toEqual(antes);
+  });
+  it("de un duelo se sube un nivel como mucho, y nunca al 8", () => {
+    for (const e of [0, 100, 300, 500, 900]) expect(nivelHeroe(trasDuelo(e, 99999, 1))).toBe(nivelHeroe(e) + 1);
+    for (const e of [1249, 1250, 1475, 1700]) expect(trasDuelo(e, 99999, 1)).toBe(Math.max(e, HEROE.niveles[6]!));
+    expect(trasDuelo(0, 20, 0.5)).toBe(10);
   });
   it("cada formación se paga al pedirla, según el nivel que tendrá para entonces, y se devuelve si no se acaba", () => {
     const p = guerra();

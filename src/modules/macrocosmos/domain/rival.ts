@@ -235,17 +235,18 @@ export class Rival {
     if (this.conLaOla.has(u.id) || this.cazan.includes(u.id) || !enCampo(u) || !(u.orden.tipo === "quieto" || parada) || u.rival !== undefined || this.marcha) return;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     if (this.aprende(u) || this.buscaNevaeh(u)) return;
-    // With nothing to learn, or to pay for it with, it goes hunting whom its side has not beaten yet; before the hunts begin, or tired from one, it lends a hand in the works near home.
+    // With nothing to learn, or to pay for it with, it goes hunting, and learns from it (past what animals teach, only whom its side has not beaten yet); before the hunts begin, or tired from one, it lends a hand in the works near home.
     const caza = p.tiempo >= RIVAL.caza.desdeS && u.energia >= p.lleno(u) * 0.8;
     const [obra] = p.edificios.filter((e) => e.bando === b.id && p.adelanta(e) && Math.hypot(e.x - b.x, e.z - b.z) < PARTIDA.casaM * 1.5).sort((x, y) => lejos(x) - lejos(y));
     // (Work tires: only with breath to spare.)
     if (obra && !caza && u.energia >= p.lleno(u) * 0.5) return p.mandar(b, [u.id], { id: obra.id });
     if (!caza) return;
     const toca = this.grandeQueToca()?.manada;
+    const veces = (a: Animal) => vivencia(u)!.duelos.get(a.especie) ?? 0;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (a.manada === toca || !b.vencidos.includes(a.especie)))
-      // First, whom its side needs to beat for its next level.
-      .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || lejos(x) - lejos(y));
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_EDIFICIOS || a.manada === toca || !b.vencidos.includes(a.especie)))
+      // First, whom its side needs to beat for its next level; then, the species it has beaten the least, which teach it more.
+      .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || veces(x) - veces(y) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.
     const suya = this.cazan.map((id) => p.blanco(id)?.u?.orden).find((o) => o?.tipo === "atacar");
     if (!presa && suya?.tipo === "atacar") return p.mandar(b, [u.id], { id: suya.a });

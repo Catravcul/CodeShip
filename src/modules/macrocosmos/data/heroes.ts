@@ -33,10 +33,17 @@ export const HEROE_PROPIO = "propio:";
 export const HEROE = {
   /**
    * The experience each level asks for, from 1 to 8, the last of everyone (Berón 2026-12-30 15:34: «mejor permite que todas
-   * las unidades puedan llegar a nivel 8»). It comes only from training (17:05: «las unidades ya no ganarán experiencia
-   * peleando, la única forma de subir niveles serán las formaciones»): the buildings', up to the seventh; the eighth, Nevaeh's.
+   * las unidades puedan llegar a nivel 8»). It comes from training
+   * and from beating animals, up to the seventh; the eighth, only Nevaeh teaches.
    */
   niveles: [0, 90, 220, 400, 630, 900, 1250, 1700],
+  /**
+   * What beating an animal gives everyone who took part, up to the seventh level (Berón 2026-12-31 10:15: «vamos a recuperar
+   * la exp ganada por combates»): this and a share of its energy (half what it was, with twice the energy: the same
+   * experience); of a species one has already beaten, this part of it.
+   * Everyone but the heroes takes `otros` of it, as before.
+   */
+  duelo: { base: 8, porEnergia: 0.125, repetido: 1 / 3, otros: 0.5 },
   /** Done with a building, whoever was at it goes on by itself to another one going up this near (m). */
   obraSigueM: 60,
   /** What everyone but the hero and the Wendigos makes of an experience (ours: they are many, and the hero is to stand out; what they start with takes them to the second level). */

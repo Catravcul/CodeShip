@@ -243,6 +243,13 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
 
+## 2026-12-31 10:15 — vuelve la experiencia por combates
+
+> «vamos a recuperar la exp ganada por combates».
+
+- Además de las formaciones de pago, que siguen. *Lectura nuestra:* vuelve la que había, la de vencer animales; el nivel 8 lo sigue dando solo
+  Nevaeh. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3.
+
 ## 2026-12-30 11:24 — en las guerras, los maestros nacen de los animales vencidos en el mapa
 
 > «recuerda que los maestros nacen de los animales vencidos/domesticados, por lo cual son locales y no dependen del

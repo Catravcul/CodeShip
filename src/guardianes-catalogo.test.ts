@@ -58,6 +58,11 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
     for (const e of de("abominaciones")) for (const [k] of e.modos[0]!.datos) expect(k, e.id).not.toMatch(/^[a-z-]+$/);
   });
 
+  it("tiene el titán de cada santuario en guerra, con las fuentes de su mundo", () => {
+    expect(de("titanes").map((e) => e.escenario).sort()).toEqual(SANTUARIOS_GUERRA.map((s) => s.escenario).sort());
+    for (const e of de("titanes")) expect(e.historia?.fuentes.length, e.id).toBeGreaterThan(0);
+  });
+
   it("la flora de cada abominación es de la escena de su santuario (la del oasis, ficción de las láminas)", () => {
     const hay: Record<string, readonly string[]> = {
       sabana: ESPECIES.map((e) => e.id),

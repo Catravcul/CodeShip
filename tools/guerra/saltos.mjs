@@ -91,7 +91,7 @@ await caso("huerto: ampliado, un puesto más", () => { S.g.mio.grado = 3; S.rico
 await caso("huerto: automatizado", () => S.rico(), () => { S.g.mando.ampliar(S.g.hud.hoja.id); S.pasa(60); });
 await caso("huerto: endurecer", () => { S.rico(); S.hojaDe("mejoras", "invernadero"); }, toca("[data-endurece]"));
 await caso("huerto: endurecido", () => {}, () => S.pasa(30));
-await caso("maestro: endurecer hasta el tope", () => { S.rico(1e6); S.hojaDe("mejoras", "principal"); }, `() => { for (let i = 0; i < 5; i++) { (${toca("[data-endurece]")})(); S.pasa(60); S.rico(1e6); } }`);
+await caso("maestro: endurecer hasta el tope", () => { S.rico(1e6); S.hojaDe("mejoras", "principal"); }, `() => { for (let i = 0; i < 6; i++) { (${toca("[data-endurece]")})(); S.pasa(70); S.rico(1e6); } }`);
 await caso("mejoras: otro edificio", () => S.rico(), toca('[data-edificio][aria-pressed="false"]'), true);
 await caso("edificio dañado", () => S.abre("biblioteca"), () => { const e = S.g.partida.edificios.find((x) => x.bando === 0 && x.tipo === "biblioteca"); e.solidez *= 0.5; S.g.hud.pinta(); });
 await caso("dañado y sin recursos", () => {}, () => { S.rico(0); S.pasa(12); });

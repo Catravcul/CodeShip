@@ -354,11 +354,12 @@ edificio, 20 s) y **Avanzado** (grado 3, 1,6 veces, 35 s). Cada paso le da la mi
 puestos tomados, §5.2c), de población y de agua (`EVOLUCION` y `rinde` en `data/ejercito.ts`, `ampliacion` en `domain/ejercito.ts`). En la vista
 crece un 8 % por paso y su emblema lleva una estrella por paso; su arquitectura ampliada llegará con sus láminas.
 
-### 5.2d La dureza, aparte de ampliar (Berón 2026-12-30 17:41)
+### 5.2d La dureza, aparte de ampliar (Berón 2026-12-30 17:41 y 2026-12-31 10:15)
 
 La gente llega al nivel 8 y cada nivel pega mucho más (§4.1); un edificio solo ampliado se quedaba en 2,25 veces su
 solidez. Por eso hay dos mejoras distintas: **ampliar** (§5.2: producir, alojar y puestos) y **endurecer**, que solo
-sube lo que aguanta y llega a la **dureza 6**.
+sube lo que aguanta y llega a la **dureza 7** (primero fue hasta la 6; Berón le sumó la 7 el 2026-12-31). La gente
+llega al nivel 8, que sigue por encima de cualquier edificio.
 
 | Dureza | Aguanta | Grado | Cuesta (del precio del edificio) | Tarda |
 | --- | --- | --- | --- | --- |
@@ -368,6 +369,7 @@ sube lo que aguanta y llega a la **dureza 6**.
 | 4 | × 15 | 2 | 1,6 | 30 s |
 | 5 | × 30 | 3 | 2,5 | 40 s |
 | 6 | × 90 | 3 | 4 | 50 s |
+| 7 | × 180 | 3 | 6 | 60 s |
 
 - **Parejo con las unidades**: el factor de cada dureza es la energía de la gente de ese nivel entre la del nivel 1
   (`aguanta` en `data/ejercito.ts`, sobre `NIVELES`). Como el golpe es una parte fija de la energía de quien pega
@@ -381,7 +383,7 @@ sube lo que aguanta y llega a la **dureza 6**.
 - **Reparar** va con la dureza: se repara la misma parte por segundo, así un edificio duro no tarda 90 veces más.
 - **El rival** endurece con lo que le sobra (`Rival.endurece`): el menos duro primero y, a igual dureza, sus núcleos; solo
   con `RIVAL.duroCon` (3) veces el precio a mano, para no frenar su plan ni sus insignias.
-- **Se ve**: en «Mejoras», el bloque «Dureza del edificio n de 6» con la carta de la siguiente («Aguanta X en vez de Y: a
+- **Se ve**: en «Mejoras», el bloque «Dureza del edificio n de 7» con la carta de la siguiente («Aguanta X en vez de Y: a
   la altura de la gente de nivel N»), su carga «Endureciendo» en la franja fija y, hecha, «· dureza N» junto a la solidez;
   al tope la carta se queda, apagada (§7.13).
 

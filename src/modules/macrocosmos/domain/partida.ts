@@ -21,6 +21,8 @@ import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, 
 import { TOPE_EDIFICIOS, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
+import { CUIDA_ANIMALES, DIA, JORNADA_GUERRA, type Bloque, type Lugar, type Paso } from "../data/jornada-guerra";
+import { bloqueTras, guardiasFuera, pasosDe, type Quehacer } from "./jornada-guerra";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
 
@@ -60,6 +62,13 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
    * persona allí para cualquier desarrollo»): off the field until it comes out (`Partida.trabajar`, `Partida.sacar`).
    */
   trabaja?: number;
+  /** What it is at of its working day, with no order to follow (domain/jornada-guerra.ts), how long it has had none (s), and whether it was told to be where it is. */
+  quehacer?: Quehacer;
+  ocio?: number;
+  firme?: boolean;
+  /** At work on a building: off for a load of material, or back with it; and how long since the last one (s; −1: on its way with the first). */
+  acarreo?: "ida" | "vuelta";
+  tanda?: number;
   x: number;
   z: number;
   yaw: number;
@@ -837,6 +846,8 @@ export class Partida {
           u.rival = undefined;
           u.via = undefined;
           u.orden = { tipo: "obrar", edificio: e.id };
+          // (A trip for other works is none of these's.)
+          u.acarreo = u.tanda = undefined;
         }
         if (manos.length) e.espera = false;
         return;
@@ -872,6 +883,7 @@ export class Partida {
       // The catastrophe, as far that way as its base goes.
       if (u.forma) q = this.alBorde(b, q.x, q.z);
       u.orden = { tipo: "ir", x: q.x, z: q.z, grupo: u.forma ? q : grupo };
+      u.firme = true;
     });
   }
 
@@ -1157,9 +1169,9 @@ export class Partida {
     });
   }
 
-  /** Those at work on a building now: sent to it, beside it and with breath left. */
+  /** Those at work on a building now: sent to it, beside it (or bringing it a load) and with breath left. */
   private obrando(e: EdificioGuerra): readonly UnidadGuerra[] {
-    return this.cerca(e.x, e.z, radioDe(e.tipo) + PARTIDA.ayudaM, (u) => u.orden.tipo === "obrar" && u.orden.edificio === e.id && !u.cansada && !callada(u, this.tiempo));
+    return this.obreros(e).filter((u) => enCampo(u) && !u.cansada && !callada(u, this.tiempo) && (u.acarreo ? u.tanda !== -1 && u.rival === undefined : Math.hypot(u.x - e.x, u.z - e.z) <= radioDe(e.tipo) + PARTIDA.ayudaM));
   }
 
   /** The hands at work on a building (`manosDe`), up to `PARTIDA.manos`. */
@@ -1252,7 +1264,15 @@ export class Partida {
 
   private pasoUnidad(u: UnidadGuerra, dt: number): void {
     const b = this.bandos[u.bando]!;
+    // An order, a rest or a post inside comes before the working day.
+    if (u.orden.tipo !== "quieto" || !enCampo(u)) {
+      u.quehacer = undefined;
+      u.ocio = 0;
+      if (u.orden.tipo !== "ir" && u.orden.tipo !== "quieto") u.firme = false;
+    }
+    if (u.orden.tipo !== "obrar") u.acarreo = u.tanda = undefined;
     if (u.descansa > 0) {
+      u.firme = false;
       u.descansa = Math.max(0, u.descansa - dt);
       if (u.descansa > 0) return;
       u.energia = this.lleno(u);
@@ -1295,6 +1315,7 @@ export class Partida {
     else if (u.orden.tipo === "obrar") this.obra(u, u.orden, dt);
     else if (u.orden.tipo === "trabajar") this.vaATrabajar(u, u.orden, dt);
     else if (suya?.cola.length) this.sigueFormandose(u, suya);
+    else if (!u.cansada) this.suJornada(u, b, dt);
     this.aparta(u, quien);
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
     // Trying to get out of a fog wears one out (last: it may give up here).
@@ -1840,6 +1861,7 @@ export class Partida {
     const e = this.porId.get(o.edificio)?.e;
     if (!e || !this.pideManos(e)) {
       u.orden = { tipo: "quieto" };
+      u.acarreo = u.tanda = undefined;
       // It goes on to the nearest one going up (nothing is mended but when told).
       const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
       const [otro] = this.edificios.filter((x) => x.obra < 1 && this.puedeObrar(u, x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y));
@@ -1847,8 +1869,137 @@ export class Partida {
       return;
     }
     const d = Math.hypot(e.x - u.x, e.z - u.z);
+    // It does not come empty-handed, if the store is more or less on its way.
+    if (u.tanda === undefined) {
+      const s = this.adelanta(e) && !vuela(u) && !u.forma ? this.almacen(e, u) : undefined;
+      const rodeo = s && Math.hypot(s.x - u.x, s.z - u.z) + Math.hypot(e.x - s.x, e.z - s.z) - d;
+      u.tanda = -1;
+      if (rodeo !== undefined && rodeo < JORNADA_GUERRA.obra.rodeoM) u.acarreo = "ida";
+    }
+    const de = u.acarreo === "ida" ? this.almacen(e, u) : undefined;
+    if (de) {
+      if (Math.hypot(de.x - u.x, de.z - u.z) > radioDe(de.tipo) + 4) return this.anda(u, de.x, de.z, dt);
+      u.acarreo = "vuelta";
+    }
     if (d > radioDe(e.tipo) + PARTIDA.ayudaM / 2) return this.anda(u, e.x, e.z, dt);
     u.yaw = Math.atan2(e.x - u.x, e.z - u.z);
+    // There: it puts its load in its place, and works on it a while before going for the next (Berón 2026-12-31).
+    if (u.acarreo || u.tanda < 0) (u.acarreo = undefined), (u.tanda = 0);
+    u.tanda += dt;
+    if (u.tanda >= JORNADA_GUERRA.obra.entreS + (u.id % 4) && !u.cansada && !vuela(u) && !u.forma && this.adelanta(e) && this.almacen(e, u)) u.acarreo = "ida";
+  }
+
+  /** Where the material of those works is fetched: a workshop or the main building, whichever is less out of that one's way; none near, they work with what there is. */
+  private almacen(e: EdificioGuerra, u: Punto): EdificioGuerra | undefined {
+    const lejos = (o: EdificioGuerra) => Math.hypot(o.x - e.x, o.z - e.z);
+    const suyos = this.edificios.filter((o) => o !== e && o.bando === e.bando && o.obra >= 1 && (o.tipo === "taller" || o.tipo === "principal") && lejos(o) <= JORNADA_GUERRA.obra.lejosM);
+    return suyos.sort((x, y) => lejos(x) + Math.hypot(x.x - u.x, x.z - u.z) - lejos(y) - Math.hypot(y.x - u.x, y.z - u.z))[0];
+  }
+
+  // ── The working day (domain/jornada-guerra.ts) ──────────────────────────────────────────────────────────────────
+  /** With no order to follow, the people and the masters who are at home go about their day; told to stand somewhere, they first stay there a good while. */
+  private suJornada(u: UnidadGuerra, b: BandoGuerra, dt: number): void {
+    if (!puedeTrabajar(u)) return;
+    u.ocio = (u.ocio ?? 0) + dt;
+    const enCasa = Math.hypot(u.x - b.x, u.z - b.z) <= PARTIDA.casaM + 8;
+    const alarma = this.tiempo - (this.avisado.get(`${b.id}|casa`) ?? -99) < JORNADA_GUERRA.alarmaS;
+    if (alarma) {
+      // Whoever is out with the animals comes back; at home, everyone stays ready.
+      if (u.quehacer && !enCasa) this.anda(u, b.x, b.z, dt);
+      else u.quehacer = undefined;
+      return;
+    }
+    let q = u.quehacer;
+    if (!q) {
+      if (!enCasa || u.ocio < (u.firme ? JORNADA_GUERRA.firmeS : JORNADA_GUERRA.ocioS)) return;
+      u.firme = false;
+      q = u.quehacer = this.siguienteQuehacer(u, b);
+      if (!q) return;
+    }
+    q.lleva += dt;
+    // To where the patient is now, who goes on with their day.
+    const h = q.paciente === undefined ? undefined : this.porId.get(q.paciente)?.u;
+    if (h && h.trabaja === undefined && !vivencia(h)?.dentro && Math.hypot(h.x - b.x, h.z - b.z) <= PARTIDA.casaM + 8) {
+      q.destino = { x: h.x, z: h.z };
+      if (q.ahi && Math.hypot(h.x - u.x, h.z - u.z) > OFICIOS.medico.radioM * 0.7) return this.anda(u, h.x, h.z, dt), void ((q.queda -= dt) <= 0 && (u.quehacer = this.siguienteQuehacer(u, b)));
+    }
+    if (!q.ahi) {
+      const lejos = Math.hypot(q.destino.x - u.x, q.destino.z - u.z);
+      const m = q.manada === undefined ? undefined : this.fauna.manadas[q.manada];
+      if (m && lejos < 30) {
+        // In sight of its home: to where the herd grazes now.
+        q.manada = undefined;
+        if (Math.hypot(m.x - u.x, m.z - u.z) < 60) q.destino = this.terreno.pisable(m.x, m.z);
+        return;
+      } else if (lejos <= q.cercaM) q.ahi = true;
+      else if (q.lleva < JORNADA_GUERRA.tardaS) return this.anda(u, q.destino.x, q.destino.z, dt);
+    }
+    if (q.ahi && (q.queda -= dt) > 0) return;
+    u.quehacer = this.siguienteQuehacer(u, b);
+  }
+
+  /** The next step of what it is at, or the first of what the time of day asks for (its tasks, if there is nowhere to do that). */
+  private siguienteQuehacer(u: UnidadGuerra, b: BandoGuerra): Quehacer | undefined {
+    const antes = u.quehacer;
+    const toca = antes?.sigue.length ? antes.bloque : bloqueTras(antes, this.tiempo, u.id);
+    const planes: (readonly [Bloque, readonly Paso[]])[] = antes?.sigue.length ? [[toca, antes.sigue]] : [];
+    // With nowhere to do that, on to the next part of the day.
+    DIA.forEach((_, i) => {
+      const que = DIA[(DIA.indexOf(toca) + i) % DIA.length]!;
+      planes.push([que, pasosDe(que, u.profesion, que === "tareas" && this.tocaAnimales(u))]);
+    });
+    for (const [bloque, [paso, ...sigue]] of planes) {
+      const d = paso && this.lugar(u, b, paso.en);
+      if (paso && d) return { bloque, tareasDesde: bloque === "tareas" && antes?.bloque === "tareas" ? antes.tareasDesde : this.tiempo, paso, sigue, ...d, queda: paso.s, lleva: 0, ahi: false };
+    }
+    return undefined;
+  }
+
+  /** Whether that warrior goes to the animals now: a few of them at a time, and not twice running. */
+  private tocaAnimales(u: UnidadGuerra): boolean {
+    if (u.profesion !== "guerrero" || u.energia < this.lleno(u) * 0.8 || CUIDA_ANIMALES.some((p) => p === u.quehacer?.paso)) return false;
+    const guerreros = this.unidades.filter((o) => o.bando === u.bando && o.profesion === "guerrero" && enCampo(o) && puedeTrabajar(o));
+    const fuera = guerreros.filter((o) => o !== u && o.quehacer && [o.quehacer.paso, ...o.quehacer.sigue].some((p: Paso) => p.en === "manada"));
+    return fuera.length < guardiasFuera(guerreros.length);
+  }
+
+  /** Where that is for that one now; none, there is no such place. */
+  private lugar(u: UnidadGuerra, b: BandoGuerra, en: Lugar): Pick<Quehacer, "destino" | "cercaM" | "manada" | "paciente"> | undefined {
+    const J = JORNADA_GUERRA;
+    const vuelta = Math.floor(this.tiempo / 7);
+    const junto = (e: { readonly x: number; readonly z: number; readonly tipo: string }) => {
+      // At its door, on the side of the camera and of whoever comes: each at their own spot.
+      const a = Math.PI / 2 + (((u.id * 5) % 9) - 4) * 0.28;
+      const r = radioDe(e.tipo) + 3;
+      return { destino: this.terreno.pisable(e.x + Math.cos(a) * r, e.z + Math.sin(a) * r), cercaM: 2.5 };
+    };
+    const alrededor = (r: number, a: number) => ({ destino: this.fueraDe(this.terreno.pisable(b.x + Math.cos(a) * r, b.z + Math.sin(a) * r)), cercaM: 3 });
+    if (en === "ronda" || en === "lejos") {
+      // On round the base from where it stands: a turn of a sixth at a time, half of them each way.
+      const a = Math.atan2(u.z - b.z, u.x - b.x) + (u.id % 2 ? 1 : -1) * (Math.PI / 3);
+      return alrededor(en === "ronda" ? J.rondaM : J.lejosM, a);
+    }
+    if (en === "frente") return alrededor(J.frenteM, Math.atan2(-b.z, -b.x) + (azar(u.id, vuelta) - 0.5) * 1.6);
+    if (en === "herido") {
+      const [h] = this.unidades
+        .filter((o) => o !== u && o.bando === b.id && !vivencia(o)?.dentro && o.trabaja === undefined && (o.descansa > 0 || o.energia < this.lleno(o) * 0.9) && Math.hypot(o.x - b.x, o.z - b.z) <= PARTIDA.casaM)
+        .sort((x, y) => x.energia / this.lleno(x) - y.energia / this.lleno(y) || x.id - y.id);
+      return h ? { destino: this.fueraDe(this.terreno.pisable(h.x, h.z)), cercaM: 5, paciente: h.id } : this.lugar(u, b, { edificio: ["residencias", "principal"] });
+    }
+    if (en === "manada") {
+      // One of the three nearest herds of its land, those at home and not at a duel; never a lair.
+      const suyas = this.fauna.manadas
+        .map((m, i) => ({ m, i, d: Math.hypot(m.hogar.x - b.x, m.hogar.z - b.z) }))
+        .filter(({ m }) => m.casa.lado === b.id && m.casa.nucleo !== "guarida" && m.viaje === "casa" && !m.rivales.size)
+        .sort((x, y) => x.d - y.d).slice(0, 3);
+      const t = suyas[Math.floor(azar(u.id, vuelta) * suyas.length)];
+      return t && { destino: this.terreno.pisable(t.m.hogar.x, t.m.hogar.z), cercaM: 7, manada: t.i };
+    }
+    for (const tipo of en.edificio) {
+      const suyos = this.edificios.filter((e) => e.bando === b.id && e.tipo === tipo && e.obra >= 1);
+      if (suyos.length) return junto(suyos[(u.id + vuelta) % suyos.length]!);
+    }
+    return undefined;
   }
 
   /** The rival fog it walks in, if any: what it does to it (data/catastrofe.ts `extravio`). */
@@ -1876,7 +2027,8 @@ export class Partida {
     const d = Math.hypot(dx, dz);
     if (d < 1e-6) return;
     const v = PARTIDA.andaMs * pasoDe(u, this.tiempo) * (u.forma ? FORMA[u.forma].paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * this.factor(this.bandos[u.bando]!, "paso");
-    if (u.profesion === "explorador") u.trabajo = this.tiempo;
+    // (Its rounds at home are its day's work, not the scouting one learns from.)
+    if (u.profesion === "explorador" && !u.quehacer) u.trabajo = this.tiempo;
     const p = Math.min(d, v * dt);
     const e = this.extravia(u);
     u.yaw = Math.atan2(dx, dz) + (e ? rumboPerdido(e, this.tiempo, u.id) : 0);

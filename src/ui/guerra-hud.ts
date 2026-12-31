@@ -13,6 +13,7 @@ import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes
 import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, alumnosDe, quienCrece, claveAlumno, type OpcionHeroe } from "./heroe-guerra";
+import { diceQuehacer } from "@modules/macrocosmos/domain/jornada-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
@@ -300,7 +301,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
     if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "estados", "se-va"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "quehacer", "estados", "se-va"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -380,6 +381,7 @@ export class GuerraHud {
     this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía${agotados ? ` · ${agotados} sin aliento` : ""}`);
     if (g && us.length > 1) return;
     this.pon("stats", htmlStats(f));
+    if (g) this.pon("quehacer", esc(diceQuehacer(g.cara)));
     this.pon("estados", htmlEstados(f));
   }
 
@@ -686,7 +688,7 @@ export class GuerraHud {
     const u = uno ?? juntos(p, us)!.cara;
     const o = quienCrece(this.m.heroe, b, u);
     const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
-    const marco = htmlMarco({ nombre, sub: uno ? nombreRol(uno.profesion) : "Toca adónde van", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { crece: true } : { varios: true }), mandos: `<button data-a="cerrar" aria-label="Soltar">✕</button><button data-a="casa" aria-label="A casa" title="Vuelven a tu base y esperan allí">🏠<small>A casa</small></button>` });
+    const marco = htmlMarco({ nombre, sub: uno ? nombreRol(uno.profesion) : "Toca adónde van", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { crece: true } : { varios: true }), mandos: `<button data-a="cerrar" aria-label="Soltar">✕</button><button data-a="casa" aria-label="A casa" title="Vuelven a tu base; pasado un rato siguen con su jornada">🏠<small>A casa</small></button>` });
     const fila = `${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}`;
     return `${marco}${this.htmlHechizos(uno)}${fila ? `<div class="gu-fila">${fila}</div>` : ""}`;
   }

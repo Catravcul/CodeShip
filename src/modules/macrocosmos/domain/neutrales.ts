@@ -1,5 +1,5 @@
 import { CUADRILLA, NACEN, type Ser } from "../data/neutrales";
-import type { Rol } from "../data/ejercito";
+import type { Nivel, Rol } from "../data/ejercito";
 import { mide } from "./duelos-fauna";
 import type { Animal, FaunaCampo } from "./fauna-campo";
 import { siguienteRol } from "./roles";
@@ -20,6 +20,7 @@ export interface PersonaNeutral extends Punto {
   z: number;
   yaw: number;
   andando: boolean;
+  nivel: Nivel;
   rol: Rol;
 }
 /** Some of them together, going round the habitats. */
@@ -32,7 +33,7 @@ interface Cuadrilla {
 }
 
 /**
- * NEVAEH'S SIDE (data/neutrales.ts; docs/design/macrocosmos.md §7.15): when each of those she makes is born and comes to
+ * NEVAEH'S SIDE (data/neutrales.ts; docs/design/macrocosmos.md §7.16): when each of those she makes is born and comes to
  * its post, and the people of the open world nobody plays, who go round the habitats in crews, each with a role that
  * changes with the working day. They take no side and nobody can challenge the people. The titans: domain/titanes.ts.
  */
@@ -64,7 +65,7 @@ export class Neutrales {
       const puesto = Math.floor((i * this.puestos.length) / n);
       const { x, z } = this.puestos[puesto]!;
       const gente: PersonaNeutral[] = [];
-      for (const id of personas.filter((_p, j) => j % n === i)) gente.push({ id, x, z, yaw: 0, andando: false, rol: siguienteRol(gente.map((p) => ({ profesion: p.rol })), {}) });
+      for (const id of personas.filter((_p, j) => j % n === i)) gente.push({ id, x, z, yaw: 0, andando: false, nivel: 1, rol: siguienteRol(gente.map((p) => ({ profesion: p.rol })), {}) });
       gente.forEach((p, j) => Object.assign(p, this.sitio({ x, z }, j)));
       return { gente, x, z, puesto, queda: CUADRILLA.quedaS * (0.5 + i / n) };
     });

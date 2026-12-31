@@ -5,7 +5,7 @@ import { ROL } from "./roles";
 /**
  * NEVAEH'S SIDE, NOBODY'S (Berón 2026-12-31: «un jugador neutral que sería nevaeh y en su grupo tiene a los demás personajes
  * del mundo abierto que no se están jugando, ella crea sus unidades quimera, abominaciones y titanes, y cuando nacen van a
- * sus puestos del mapa, de modo que el mismo mapa debe ir cambiando»; docs/design/macrocosmos.md §7.15). As if there were a
+ * sus puestos del mapa, de modo que el mismo mapa debe ir cambiando»; docs/design/macrocosmos.md §7.16). As if there were a
  * sanctuary that is not on the map: whoever is born there comes in by the edge of the field. The numbers are ours.
  */
 export const NACEN = {

@@ -679,7 +679,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | El fondo | Los lirios gigantes: un lirio de mar de 21 m entre otros menores | Ofiuras |
   | El oasis | El hongo madre: el hongo violeta más viejo, con cristales a su pie | Escarabajos de cueva |
 
-- **En el mapa redondo**, un aro morado la señala desde el principio.
+- **En el mapa redondo**, un aro morado la señala desde el principio, a trazos mientras la abominación no ha nacido (§7.16).
 - **Nevaeh no se esconde en ninguna** (`escondites`): a ella se va a aprender. Y el rival no llama a cazar a su alumno entre una lección y otra.
 - Lo vigilan `terreno.test.ts` (cabe con 2 a 8 bandos, cercada y con entrada), `grupos-fauna.test.ts` (nadie más vive en ella, no queda
   tapada) y `guerra-guaridas.test.ts` (cada santuario tiene la suya).
@@ -691,7 +691,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 
 - Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: responde
   **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
-  y, cuando su grupo queda en paz, descansa 60 s y se levanta entero. Las crías no juegan.
+  y, cuando su grupo queda en paz, descansa 150 s y se levanta entero; si le dan de comer, 15 s (§7.16). Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
 - Su energía va por su talla real (de unos 100 el zorro ártico a 480 el elefante) y su golpe es la veinteava parte: un león vale
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
@@ -927,7 +927,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   los bandos que retaron al grupo: ni edificios ni terceros. Gastan la mitad que en manos de una persona (`FUERZA_HECHIZO_FAUNA`): caen sobre toda la tropa a la vez.
 - **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
-  (a los 7 min) y 5 con abominación (a los 21 min; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
+  (a los 7 min de tenerla) y 5 con abominación (a los 21; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
   de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
 - **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
   como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
@@ -994,7 +994,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   cara son dos luces sobre su mundo.
 - **Los modelos**: `tools/blender/titanes.py` (sobre el cuerpo de `abominaciones.py`), de 19 000 a 24 000 triángulos y de 375 a
   455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
-  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida es del bando neutral.
+  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida: §7.16.
 
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
@@ -1174,6 +1174,37 @@ grupo más pequeño. Hacen falta al menos dos grupos. *Lo que hacen los aliados 
 Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo), `Partida.aliados`, `Partida.sigue` y
 `ganador` (el grupo) en `domain/partida.ts`; **toda comparación entre bandos rivales pasa por `aliados`**, no por
 `bando !== bando`. Pruebas: `domain/grupos-guerra.test.ts` y `ui/guerras.test.ts`.
+
+### 7.16 El bando neutral de Nevaeh (Berón 2026-12-31)
+
+> «Lo que vamos a implementar es un jugador neutral que sería nevaeh y en su grupo tiene a los demás personajes del mundo
+> abierto que no se están jugando, ella crea sus unidades quimera, abdominales y titanes, y cuando nacen van a sus puestos del
+> mapa, de modo que el mismo mapa debe ir cambiando… el titán es nivel 10 y cuando aparece es un retador de los santuarios
+> existentes… si son derrotados desaparecen del mapa hasta haber descansado para lanzar un siguiente asalto.»
+
+Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando máquina contra máquina.
+
+- **Nacen con la partida** (`NACEN`, `domain/neutrales.ts`): en cada tierra, la primera quimera en el minuto 2 y otra cada 50 s, la
+  del grupo más fácil primero; la abominación, con sus quimeras, en el 7. Entran andando desde lejos (como si hubiera un
+  santuario que no sale en el mapa) y no se les puede retar hasta que llegan. Su grupo es más fácil mientras no están: el color
+  de su señal en el mapa cambia al llegar.
+- **Retar y dar de comer** (`ALIMENTA`): ganado el duelo, quienes lo ganaron van de uno en uno a los que descansan y les dan
+  de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
+  También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
+  una quimera vencida abre las insignias; una abominación, los guardianes.
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
+  suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
+  minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
+  guerra por un titán. Si lo vencen, todos los que lo retaron ganan experiencia; no abre ninguna unidad.
+  La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
+- **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
+  cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
+- **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
+  hábitat, cada uno con su rol sobre la cabeza y un aro lila. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
+- **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
+  dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
+- `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
+- Pruebas: `domain/neutrales.test.ts`.
 
 ## 8. Lo que queda
 

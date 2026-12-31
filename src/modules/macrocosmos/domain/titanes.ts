@@ -30,7 +30,7 @@ export interface TitanCampo {
 }
 
 /**
- * The titans (data/neutrales.ts `TITAN`; docs/design/macrocosmos.md §7.15): one for each sanctuary, which it comes to
+ * The titans (data/neutrales.ts `TITAN`; docs/design/macrocosmos.md §7.16): one for each sanctuary, which it comes to
  * challenge again and again. It comes down from the sky, walks to it over whatever there is, strikes its people and its
  * buildings, and is spent by being here as well as by their blows; at zero it goes, and is back once rested.
  */

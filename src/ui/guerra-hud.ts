@@ -7,6 +7,8 @@ import { investigacion, investigacionesDe, type Investigacion } from "@modules/m
 import { CATASTROFE, COLOR_NIVEL_FAUNA, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
+import { ALIMENTA, NACEN, TITAN } from "@modules/macrocosmos/data/neutrales";
+import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
 import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes";
@@ -352,13 +354,21 @@ export class GuerraHud {
     this.mapa();
   }
 
+  /** Who is still to come to one's own land, and when. */
+  private htmlFaltan(): string {
+    const { partida: p, mio } = this.m;
+    const n = p.neutrales.nacen.find((x) => x.lado === mio.id);
+    const t = p.titanes?.todos[mio.id];
+    return [n && `En tus tierras, la próxima ${n.cual === "quimera" ? "quimera" : "abominación"} nace en ${reloj(Math.max(0, n.enS - p.tiempo))}.`, t && (t.a.fuera ? `Tu titán llega en ${reloj(Math.max(0, t.falta))}.` : "Tu titán ya está aquí.")].filter(Boolean).join(" ");
+  }
+
   /** The rival or the animal looked at, while it is there and in sight. */
   mirado(): { readonly u?: UnidadGuerra; readonly a?: Animal } | undefined {
     if (this.hoja?.tipo !== "mira") return undefined;
     const { partida: p, mio: b } = this.m;
     const q = p.blanco(this.hoja.id);
     const x = q?.u ?? q?.a;
-    if (!q || !x || (q.u && !enCampo(q.u)) || (q.u?.bando !== b.id && !p.niebla.ve(b.id, x.x, x.z))) return undefined;
+    if (!q || !x || q.a?.fuera === "lejos" || (q.u && !enCampo(q.u)) || (q.u?.bando !== b.id && !p.niebla.ve(b.id, x.x, x.z))) return undefined;
     return q.u ? { u: q.u } : { a: q.a! };
   }
 
@@ -430,6 +440,9 @@ export class GuerraHud {
         <li><b>El marco</b> de quien eliges enseña su cara, su nivel, su energía y sus números: fuerza ⚔, aguante 🛡, alcance 🎯 y paso 👟 (toca uno y te dice qué es). Sin gente elegida, toca a un <b>rival</b> o a un <b>animal</b> para ver el suyo; con gente elegida, mantén el dedo sobre él.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra, en su <b>guarida</b>: un claro cercado de bosque, con un aro morado en el mapa. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
+        <li><b>Nevaeh crea</b> a las quimeras, las abominaciones y los titanes durante la partida: las quimeras nacen desde el minuto ${NACEN.quimera.primeraS / 60} y la abominación en el ${NACEN.abominacion.primeraS / 60}, y van andando a su puesto. Mientras falta la abominación, el aro de su guarida sale a trazos. ${this.htmlFaltan()}</li>
+        <li><b>Un titán</b> (nivel ${TITAN.nivel}) viene a retar a cada santuario desde el minuto ${TITAN.primeroS / 60}; el tuyo sale siempre en el mapa, en morado con borde dorado. Golpea a tu gente y tus edificios, pero nunca derriba un núcleo. Se va cuando se queda sin energía, descansa ${TITAN.descansaS / 60} minutos y vuelve. Junta a tu gente en casa: si lo vencéis antes, todos los que lo retaron ganan experiencia.</li>
+        <li><b>Dar de comer</b>: al ganar un duelo, tu gente alimenta sola a los vencidos si tienes comida, y así se levantan en ${ALIMENTA.descansaS} segundos en vez de ${DUELO_FAUNA.descansaS}. También puedes mandarla tú: elige gente y toca a quien descansa.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges qué aprende y en qué edificio (puedes pedir varias formaciones seguidas).</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
@@ -921,10 +934,16 @@ export class GuerraHud {
     g.strokeStyle = COLOR_NIVEL_FAUNA[ABOMINACION.nivel - 1]!;
     g.lineWidth = 2;
     for (const h of p.terreno.habitats) if (h.nucleo === "guarida") {
+      // Paler, and broken, while she is yet to be born.
+      const falta = p.neutrales.nacen.some((n) => n.cual === "abominacion" && n.lado === h.lado);
+      g.globalAlpha = falta ? 0.55 : 1;
+      g.setLineDash(falta ? [4, 4] : []);
       g.beginPath();
       g.arc(X(h.x), X(h.z), 9.5, 0, 7);
       g.stroke();
     }
+    g.globalAlpha = 1;
+    g.setLineDash([]);
     g.lineWidth = 1;
     // The groups of animals, one sign each and only here (Berón 2026-12-30): the colour of how hard the whole group is, and
     // the shape of who they are, a triangle where they hunt, a diamond where they go in a herd, a dot for the rest. Seen
@@ -964,6 +983,24 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
+    // Nevaeh's group, in sight; and the titans, one's own from wherever it comes.
+    g.fillStyle = "#e6a8ff";
+    for (const q of p.neutrales.gente) if (niebla.ve(yo, q.x, q.z)) g.fillRect(X(q.x) - 1.5, X(q.z) - 1.5, 3, 3);
+    g.lineWidth = 2;
+    for (const t of p.titanes?.todos ?? []) if (!t.a.fuera && (t.lado === yo || niebla.ve(yo, t.a.x, t.a.z))) {
+      const [x, z] = [X(t.a.x), X(t.a.z)];
+      g.fillStyle = "#6b2fa0";
+      g.strokeStyle = "#ffd257";
+      g.beginPath();
+      g.arc(x, z, 9, 0, 7);
+      g.fill();
+      g.stroke();
+      g.fillStyle = "#fff";
+      g.beginPath();
+      g.arc(x, z, 3, 0, 7);
+      g.fill();
+    }
+    g.lineWidth = 1;
     if (niebla.ve(yo, p.nevaeh.x, p.nevaeh.z)) {
       const [x, z] = [X(p.nevaeh.x), X(p.nevaeh.z)];
       g.fillStyle = "#f3c8ff";

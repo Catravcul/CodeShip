@@ -1081,10 +1081,26 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   precio (`siguen`), y lo que abre sale detrás. Que falte un recurso se dice en la línea del precio, y ninguna encoge (`sostiene`).
 - **Las formaciones** se ven siempre todas, hechas o no, y «Dejarlo» está siempre en el mismo sitio.
 - **Los avisos** no se empujan: el que se va deja su hueco hasta que otro lo ocupa (`aviso`).
-- **La barra de la tropa** reserva las líneas que cambian (estados, experiencia, lo que da el rol), y los Wendigos van
+- **La barra de la tropa** reserva la línea de los estados, y los Wendigos van
   al lado del héroe en vertical, haya barra o no, sin tocar los avisos.
 - **Se mide** con `node tools/guerra/saltos.mjs` (el servidor de Vite en marcha): repasa las situaciones en vivo y lista qué se mueve.
   Al añadir algo a la interfaz de la guerra, añade ahí su caso.
+
+### 7.14 Menos paneles (Berón 2026-12-31)
+
+> «parece que la ui está muy cargada, imagino que podemos reducir los paneles cuando se selecciona a una unidad, los roles se quedan
+> en la modal propia de roles, se retira el botón de despedir, las formaciones también pasan a su propia modal; […] las mejoras
+> también van a su propia modal».
+
+- **Al elegir a alguien** sale su marco (§7.12) y nada más: el rol junto al nombre, la experiencia en una barra fina bajo la energía, y
+  ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
+- **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
+- **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
+  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
+    con él.
+  - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
+- **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
+- Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
 
 ## 8. Lo que queda
 

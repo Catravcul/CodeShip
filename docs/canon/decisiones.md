@@ -265,6 +265,14 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   valiendo «un maestro por especie de la fauna del santuario». Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §4.3.
 
+## 2026-12-31 10:15 — la dureza de los edificios llega al 7
+
+> «Puedes incrementarle un nivel 7 de dureza».
+
+- La dureza sube del 6 al 7: aguanta 180 veces la de salida, a la altura de la gente de nivel 7.
+- *Lecturas nuestras:* la dureza 7 cuesta 6 veces el precio del edificio, tarda 60 s y pide grado 3; el nivel 8 de la gente sigue por
+  encima de cualquier edificio. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2d.
+
 ## 2026-12-30 17:41 — la dureza de los edificios, aparte de las mejoras generales
 
 > «imagino que ahora los edificios deben subir sus resistenci mucho más por nivel, o también podría ser que se tenga las mejoras generales y

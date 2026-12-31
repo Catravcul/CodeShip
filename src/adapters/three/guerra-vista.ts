@@ -577,10 +577,10 @@ export class GuerraVista {
     return this.p.niebla.ve(this.yo, x, z);
   }
 
-  /** The buildings this side knows of: its own, those in sight, and those it remembers. */
+  /** The buildings this side knows of: its group's, those in sight, and those it remembers. */
   private sabidos(): readonly (Recuerdo & { readonly recuerdo?: boolean })[] {
     return [
-      ...this.p.edificios.filter((e) => e.bando === this.yo || this.veo(e.x, e.z)),
+      ...this.p.edificios.filter((e) => this.p.aliados(e.bando, this.yo) || this.veo(e.x, e.z)),
       ...[...this.p.niebla.recuerdos[this.yo]!.values()].filter((e) => !this.veo(e.x, e.z)).map((e) => ({ ...e, recuerdo: true })),
     ];
   }

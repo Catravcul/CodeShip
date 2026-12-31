@@ -717,13 +717,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
-  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. *Lectura nuestra*: como antes, ni rendir a un rival ni construir la dan.
+  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
+- **La gente del rival también la da** (Berón 2026-12-31 14:03): al rendirse alguien, a todos los que le han quitado energía desde que estuvo en calma,
+  con la misma cuenta, por la energía de su nivel; de los siguientes de ese mismo nivel, un tercio.
 - **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
   1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
   1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
 - **Construye y repara** como todos (§5.3): cuantos más niveles, más rápido.
 - **Los niveles** piden 0, 90, 220, 400, 630, 900, 1250 y 1700 de experiencia (ocho niveles desde el 2026-12-30 15:34). Toda la
-  formación suma 695 y basta para cada nivel hasta el 7; el 8 lo enseña Nevaeh (§7.3.3). Al subir queda con la energía llena. Números nuestros.
+  formación suma 695 y basta para cada nivel; quién la da, en §7.3.4. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
@@ -791,7 +793,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
   `TOPE`, para todos); `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
 
-#### 7.3.3 Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)
+#### 7.3.3 Nevaeh, escondida, enseña a cualquiera (Berón 2026-12-30 17:05 y 2026-12-31 14:03)
 
 > «Para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará teletransportado entre puntos ocultos por el mapa cada cierto
 > tiempo y es la única que puede subir a nivel 8 con sus formaciones como si fuese un edificio, no debe ser jugable como personaje».
@@ -801,10 +803,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Sus escondites** (`domain/nevaeh.ts` `escondites`): cuatro y uno más por bando, a 125 m o más de cualquier base y fuera de los puntos clave,
   entre montañas y bosques, donde todos pueden llegar a pie. Cada **2 minutos** pasa a otro, nunca al mismo; el orden cambia en cada partida.
 - **Encontrarla** es verla: avisa, y sale con una estrella en el mapa mientras esté a la vista. Al irse, también avisa.
-- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida) piden el nivel 7 y juntas dan el 8,
-  a todos igual. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
+- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida en el nivel 7, mucho menos en los primeros) las puede hacer cualquiera desde
+  el 2026-12-31 («pueden formar a todos en el mundo hasta su nivel máximo»); a quien es del 7, juntas le dan el 8, a todos igual. No cobra de más. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
 - **El rival**, con alguien del nivel 7, recorre los escondites hasta verla. Sabe dónde están, pero no en cuál está ella.
 - Los números son *propuesta nuestra* (`NEVAEH`).
+
+#### 7.3.4 Cada formación la da un instructor de nivel superior (Berón 2026-12-31 14:03)
+
+> «Las formaciones son dadas por un instructor de nivel superior, si nadie en el santuario es de nivel superior a los demás para formarles pueden
+> contratar a un externo, los externos serán los del mundo abierto, como irosene, Lizmibet, nevaeh, linduarda, etc […] dichos personajes serían
+> neutrales y seguirían también subiendo de nivel pero empezarían en dicho nivel, solo la magnate y Leo empiezan en nivel infinito y pueden formar a
+> todos en el mundo hasta su nivel máximo».
+
+- **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
+  si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
+  espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
+- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
+  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+  (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
+- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
+  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
+  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
+- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -928,7 +951,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
   (a los 7 min) y 5 con abominación (a los 21 min; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
-  de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+  de solo animales no se entrenan. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+- **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
+  ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
+  vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
 - **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
   como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
@@ -970,6 +996,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Los modelos**: `tools/blender/abominaciones.py` (sobre el cuerpo de `quimeras.py`), de 16 000 a 20 000 triángulos y de 345 a
   460 KB, con las cuatro poses de la gente y los pies en y = 0. Para verlos: `node tools/guerra/ver.mjs <carpeta> abominacion-sabana`,
   y de cerca en Catálogos, Guardianes, «Abominaciones».
+
+### 7.8c Los titanes: su aspecto (Berón 2026-12-31)
+
+> «el titán es nivel 10 […] se genera un titán por santuario […] los titanes deben verse como los seres más poderosos del
+> santuario, estaba pensando en que podrían tener aspecto interplanetario».
+
+- **Uno por santuario en guerra** (`data/titanes.ts`, id `titan-<escenario>`): un gigante de cielo estrellado con un mundo del
+  Sistema Solar por cabeza y su corteza rota por coraza. Qué mundo es cada uno, *propuesta nuestra*, por parecido con el
+  elemento de su santuario; sus rasgos son reales, con su fuente en los datos.
+
+  | Santuario | Mundo | De lejos se le conoce por |
+  | --- | --- | --- |
+  | La Sabana | Marte | el Monte Olimpo en cada hombro, el casquete polar, Fobos y Deimos |
+  | El Polo | Encélado | los géiseres de la espalda, las cuatro rayas azules del pecho, el anillo E |
+  | El reino | Saturno | los anillos alrededor de la cabeza, el hexágono, la capa de nubes, los rayos |
+  | El fondo de la fosa | Neptuno | el azul, la Gran Mancha Oscura, la corona de diamantes, los vientos por capa |
+  | El subterráneo (`oasis`) | Ío | el amarillo de azufre, el lago de lava, los penachos como hongos |
+
+- **Tamaño**: `TITAN_ALTO`, 22 m. Es la escala de las personas (§7.3.2), 1,6 m más por nivel desde los 18,8 del 8: algo más que
+  un edificio maestro (19,5).
+- **Que no se confundan**: el Wendigo lleva cráneo y astas; la abominación, animal y planta. El titán no tiene nada vivo, y su
+  cara son dos luces sobre su mundo.
+- **Los modelos**: `tools/blender/titanes.py` (sobre el cuerpo de `abominaciones.py`), de 19 000 a 24 000 triángulos y de 375 a
+  455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
+  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida es del bando neutral.
 
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
@@ -1126,6 +1177,29 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
+
+### 7.15 Guerras entre grupos de santuarios (Berón 2026-12-31)
+
+> «Se debe poder crear guerras entre grupos de santuarios».
+
+En Guerras, «Quién contra quién» elige entre **todos contra todos** (como siempre) y **por grupos de santuarios**: cada
+jugador lleva entonces su grupo (A, B, C…) en su ficha. Al pedirlo se reparten por mitades; quien se añade después va al
+grupo más pequeño. Hacen falta al menos dos grupos. *Lo que hacen los aliados es propuesta nuestra:*
+
+- **En el mapa van juntos**: quien juega, primero; luego sus aliados y después cada grupo seguido (`ordenSala`), así que
+  un aliado es un vecino.
+- **No se quitan energía**: ni golpes, ni daño de área, ni hechizos, ni la catástrofe. Lo que cura o abriga, y la ayuda
+  de médicos y estrategas, sí les llega. Mandar gente a un aliado la lleva a su lado.
+- **Ven lo mismo**: la niebla, lo explorado y lo recordado son uno por grupo (también la trampa de ver el mapa).
+- **Cada uno manda a los suyos**: recursos, edificios, investigaciones y especies vencidas no se comparten.
+- **La IA** no asienta puntos clave donde ya está un aliado y, si atacan la base de uno, manda a la mitad de sus libres de
+  nivel 2 o más (y su héroe), que vuelven a casa al acabar.
+- **Quién gana**: un santuario queda fuera al perder un núcleo (§5.0); la guerra sigue mientras quede uno de su grupo, y
+  gana el grupo que deja fuera a todos los demás, también para sus caídos. Si cae el de quien juega, se queda mirando.
+
+Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo), `Partida.aliados`, `Partida.sigue` y
+`ganador` (el grupo) en `domain/partida.ts`; **toda comparación entre bandos rivales pasa por `aliados`**, no por
+`bando !== bando`. Pruebas: `domain/grupos-guerra.test.ts` y `ui/guerras.test.ts`.
 
 ## 8. Lo que queda
 

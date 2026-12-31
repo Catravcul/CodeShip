@@ -10,7 +10,7 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes";
-import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
+import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, alumnosDe, quienCrece, claveAlumno, type OpcionHeroe } from "./heroe-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
@@ -221,7 +221,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = 0;
     this.hoja = h;
     // With Nevaeh, first whoever she may teach.
-    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel === TOPE_EDIFICIOS))?.clave;
+    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel < TOPE))?.clave;
     this.pinta(true);
   }
 
@@ -410,7 +410,7 @@ export class GuerraHud {
     if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes);
     if (h.tipo === "nevaeh") {
       const quienes = alumnosDe(p, b, this.m.heroe);
-      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando. Enseña el nivel ${TOPE} a quien ya es de nivel ${TOPE_EDIFICIOS}: hacen falta sus dos formaciones. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
+      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando y su nivel no tiene límite: enseña a cualquiera, hasta el nivel ${TOPE}, y mucho más que un edificio. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
     }
     if (h.tipo === "formaciones") return this.htmlHojaFormaciones(h.id);
     if (h.tipo === "mejoras") return this.htmlHojaMejoras(h.id);
@@ -429,11 +429,12 @@ export class GuerraHud {
         <li><b>El marco</b> de quien eliges enseña su cara, su nivel, su energía y sus números: fuerza ⚔, aguante 🛡, alcance 🎯 y paso 👟 (toca uno y te dice qué es). Sin gente elegida, toca a un <b>rival</b> o a un <b>animal</b> para ver el suyo; con gente elegida, mantén el dedo sobre él.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra, en su <b>guarida</b>: un claro cercado de bosque, con un aro morado en el mapa. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
-        <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
+        <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es: los animales también ganan experiencia en cada reto, sobre todo si os vencen.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges qué aprende y en qué edificio (puedes pedir varias formaciones seguidas).</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
-        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
-        <li><b>El nivel ${TOPE}</b> solo lo enseña <b>Nevaeh</b>: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y manda a quien ya sea de nivel ${TOPE_EDIFICIOS}.</li>
+        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. <b>La gente del rival</b> también la da al rendirse. Peleando se llega hasta el nivel ${TOPE - 1}. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
+        <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se <b>contrata a alguien de fuera</b> (Irosene, Lizmibet, Linduarda…), y cuesta la mitad más; a <b>Leo</b>, de nivel infinito, el triple. Quien enseña también aprende.</li>
+        <li><b>Nevaeh</b> tampoco tiene límite y no cobra de más, pero hay que encontrarla: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y elige a quién enseña.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}

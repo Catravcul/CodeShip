@@ -444,7 +444,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       }
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
-      else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
+      else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
@@ -454,6 +454,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         const u = de(s.id);
         // (of those of a trade, the building's sheet tells it)
         if (u && conNombre(u)) hud.aviso(`${nombreDe(u)} · ${actividadDe(s.actividad, mio.tierra)!.nombre}: +${String(s.da).replace(".", ",")} de experiencia`, "bien", s);
+      }
+      else if (s.tipo === "sin-instructor") {
+        const u = de(s.id);
+        if (u) hud.aviso(`${conNombre(u) ? nombreDe(u) : "Uno de los tuyos"} se queda sin instructor: recuperas lo pagado`, "mal", s);
       }
       else if (s.tipo === "sube") {
         const u = de(s.id);

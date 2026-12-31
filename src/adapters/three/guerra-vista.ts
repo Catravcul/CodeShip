@@ -284,7 +284,7 @@ export class GuerraVista {
       const modelo = suyos[0]!.grande === "abominacion" ? abominacionCampo(id) : quimeraCampo(id);
       pedidos.push(modelo.then((g) => POSES_GENTE.forEach((k) => this.grandes.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, suyos.length)))), (err: unknown) => console.warn("guerra:", id, err)));
     }
-    for (const a of p.fauna.animales) if (!a.grande && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, 120)));
+    for (const a of p.fauna.animales) if (!a.grande && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, p.fauna.animales.filter((o) => o.especie === a.especie).length)));
     this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
     this.escena.add(this.minis.root, this.krillClave.root);
     this.escena.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));

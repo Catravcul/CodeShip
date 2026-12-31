@@ -428,7 +428,7 @@ export class GuerraHud {
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
         <li><b>El marco</b> de quien eliges enseña su cara, su nivel, su energía y sus números: fuerza ⚔, aguante 🛡, alcance 🎯 y paso 👟 (toca uno y te dice qué es). Sin gente elegida, toca a un <b>rival</b> o a un <b>animal</b> para ver el suyo; con gente elegida, mantén el dedo sobre él.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
-        <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
+        <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra, en su <b>guarida</b>: un claro cercado de bosque, con un aro morado en el mapa. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges qué aprende y en qué edificio (puedes pedir varias formaciones seguidas).</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
@@ -898,6 +898,15 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
+    // The lair of each land's abomination, ringed in its level's purple from the start (Berón 2026-12-31).
+    g.strokeStyle = COLOR_NIVEL_FAUNA[ABOMINACION.nivel - 1]!;
+    g.lineWidth = 2;
+    for (const h of p.terreno.habitats) if (h.nucleo === "guarida") {
+      g.beginPath();
+      g.arc(X(h.x), X(h.z), 9.5, 0, 7);
+      g.stroke();
+    }
+    g.lineWidth = 1;
     // The groups of animals, one sign each and only here (Berón 2026-12-30): the colour of how hard the whole group is, and
     // the shape of who they are, a triangle where they hunt, a diamond where they go in a herd, a dot for the rest. Seen
     // from the start, at home, so one knows where to look; in sight, where they are.

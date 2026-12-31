@@ -223,6 +223,7 @@ export class Terreno {
       0.5 + giros.reduce((s, [c, d]) => s + ruido((x * c - z * d) / m + o, (x * d + z * c) / m + o) - 0.5, 0) / Math.sqrt(n);
     this.habitats = this.sitios(caminos);
     const sobra = this.traza(caminos);
+    const guaridas = this.habitats.filter((h) => h.nucleo === "guarida");
     for (let j = 0; j < this.lado; j++) for (let i = 0; i < this.lado; i++) {
       const x = this.medio(i);
       const z = this.medio(j);
@@ -241,6 +242,8 @@ export class Terreno {
       const db = Math.min(...bases.map((b) => Math.hypot(x - b.x, z - b.z)));
       if (db < MAPA.claroBaseM + MAPA.muroBaseM + mella) t = MONTANA;
       if (d < COMANDANTE.claroM + MAPA.muroCentroM + mella) t = MONTANA;
+      // An abomination's lair is closed in by woods: one goes in by the roads and paths that cross them.
+      if (t === LIBRE && guaridas.some((h) => Math.hypot(x - h.x, z - h.z) < h.radioM + HABITATS.cercoM + mella)) t = BOSQUE;
       // What is open: bases, key places and roads.
       const dp = Math.min(...puntos.map((p) => Math.hypot(x - p.x, z - p.z)));
       if (db < MAPA.claroBaseM || dp < COMANDANTE.claroM || sobra[k]! > -mella * 0.35) t = LIBRE;

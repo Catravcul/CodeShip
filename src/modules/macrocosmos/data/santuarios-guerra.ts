@@ -54,7 +54,7 @@ export interface SantuarioGuerra {
   readonly insignias: readonly InsigniaDef[];
   /**
    * Its habitats, recreated from its own scene: one per slot of the map (`HABITATS.huecos`, in that order: a pool, a
-   * meadow, another clearing, a rock, another clearing). A rule of every war map (reglas.md §6.5).
+   * meadow, another clearing, a rock, another clearing, and the lair of its abomination, for her and hers alone). A rule of every war map (reglas.md §6.5).
    */
   readonly habitats: readonly HabitatGuerra[];
   /**
@@ -179,7 +179,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "kopje",
         nombre: "El kopje",
         fuente: "sabana-map.md: los leones al pie sur del kopje del centro (FAU-001)",
-        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true, con: "abominacion" }],
+        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true }],
       },
       {
         id: "llano",
@@ -189,6 +189,12 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
           { especie: "avestruz", n: 5, largoM: 2.4, crias: 2 },
           { especie: "guepardo", n: 1, largoM: 1.25, caza: true },
         ],
+      },
+      {
+        id: "baobab-hueco",
+        nombre: "El baobab hueco",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un baobab viejo y hueco en un corro de baobabs, con espinas de acacia a su pie; real: el tronco del baobab se ahueca con los siglos y da cobijo a animales. Los leones duermen a su sombra",
+        fauna: [{ especie: "leon", n: 4, largoM: 1.95, crias: 1, donde: "orilla", caza: true, con: "abominacion" }],
       },
     ],
     guardian: { nombre: "El dragón de la sabana", modelo: "dragon" },
@@ -248,13 +254,19 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "guarida",
         nombre: "El ventisquero de la guarida",
         fuente: "polo.md: la osa con dos oseznos a la puerta de su guarida de parto, en un ventisquero al pie del risco",
-        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla", caza: true, con: "abominacion" }],
+        fauna: [{ especie: "oso-polar", n: 3, largoM: 2.5, crias: 2, donde: "orilla", caza: true }],
       },
       {
         id: "playa",
         nombre: "La playa de grava",
         fuente: "polo.md: las morsas en la playa de grava de Torellneset",
         fauna: [{ especie: "morsa", n: 9, largoM: 3, crias: 2, con: "quimera" }],
+      },
+      {
+        id: "jardin-verano",
+        nombre: "El jardín de verano",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un corro de témpanos en pie con la tundra en flor dentro, aunque alrededor sea invierno; real: los renos de Svalbard pastan donde la tundra está más verde",
+        fauna: [{ especie: "reno", n: 5, largoM: 1.9, crias: 2, donde: "orilla", con: "abominacion" }],
       },
     ],
     guardian: { nombre: "El dragón de hielo", modelo: "dragon-hielo" },
@@ -308,7 +320,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
         fauna: [
           { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla", caza: true },
-          { especie: "buitre", n: 5, largoM: 1.15, con: "abominacion" },
+          { especie: "buitre", n: 5, largoM: 1.15 },
         ],
       },
       {
@@ -319,6 +331,12 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
           { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso", con: "quimera" },
           { especie: "perdiz", n: 5, largoM: 0.65 },
         ],
+      },
+      {
+        id: "nido-gigante",
+        nombre: "El nido gigante",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un nido de ramas de pino azul sobre un pilar de roca, a la medida de quien lo habita; real: el buitre del Himalaya hace su nido de ramas en las repisas de los riscos. Su colonia lo ronda",
+        fauna: [{ especie: "buitre", n: 5, largoM: 1.15, con: "abominacion" }],
       },
     ],
     guardian: { nombre: "El dragón", modelo: "dragon" },
@@ -389,9 +407,15 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "Las lavas del volcán",
         fuente: "santuario2.md (fondo-hadal.ts): los pepinos de mar sobre el sedimento de las lavas almohadilladas, y el pez cusk que las ronda",
         fauna: [
-          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9, con: "abominacion" },
+          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9 },
           { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, visita: "chimeneas" },
         ],
+      },
+      {
+        id: "lirios-gigantes",
+        nombre: "El corro de los lirios gigantes",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un lirio de mar enorme entre otros menores, sobre un campo de xenofióforos; real: hay lirios de mar y ofiuras en el fondo de las fosas, y las ofiuras se suben a otros animales fijos",
+        fauna: [{ especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1, donde: "orilla", con: "abominacion" }],
       },
     ],
     guardian: { nombre: "El Ichthyotitan", modelo: "ichthyotitan" },
@@ -445,7 +469,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         id: "terrazas",
         nombre: "Las terrazas de travertino",
         fuente: "macrocosmos.md §7.9: los anfípodos en la película de agua de las terrazas",
-        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9, con: "abominacion" }],
+        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9 }],
       },
       {
         id: "percha",
@@ -461,6 +485,12 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
           { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9, con: "quimera" },
           { especie: "escarabajo-cueva", n: 4, largoM: 0.007, comoM: 1.1, visita: "bosque-hongos" },
         ],
+      },
+      {
+        id: "hongo-madre",
+        nombre: "El hongo madre",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): el hongo violeta más viejo del oasis, con su micelio encendido y cristales a su pie; real: los escarabajos de cueva comen lo que se pudre, hongos y restos",
+        fauna: [{ especie: "escarabajo-cueva", n: 7, largoM: 0.007, comoM: 1.1, donde: "orilla", con: "abominacion" }],
       },
     ],
     // Berón 2026-12-28: «la criatura es el dragón del santuario subterráneo».

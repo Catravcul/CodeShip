@@ -61,8 +61,10 @@ export const VISION = {
  * same place turned round, so nobody's ground differs. A clearing off the roads with its own path; some have a core one
  * cannot walk on (water, rock). What each one is, and who lives there, its sanctuary says (`habitats` of
  * santuarios-guerra.ts). The numbers are ours.
+ * The last one is the lair of the land's abomination (Berón 2026-12-31: «se crean hábitats especiales para las
+ * abominaciones en los mapas»; macrocosmos.md §7.1b): its core, «guarida», is flat ground its landmark stands on.
  */
-export type Nucleo = "agua" | "roca";
+export type Nucleo = "agua" | "roca" | "guarida";
 export const HABITATS = {
   huecos: [
     { nucleo: "agua", radioM: 42, nucleoM: 15 },
@@ -70,7 +72,10 @@ export const HABITATS = {
     { radioM: 36, nucleoM: 0 },
     { nucleo: "roca", radioM: 38, nucleoM: 12 },
     { radioM: 38, nucleoM: 0 },
+    { nucleo: "guarida", radioM: 34, nucleoM: 8 },
   ] as readonly { readonly nucleo?: Nucleo; readonly radioM: number; readonly nucleoM: number }[],
+  /** How thick the woods round a lair are. */
+  cercoM: 14,
   /** Half the width of the path from the nearest road. */
   sendaM: 6,
   /** Between a habitat's edge and the nearest road's: no less, no more. */

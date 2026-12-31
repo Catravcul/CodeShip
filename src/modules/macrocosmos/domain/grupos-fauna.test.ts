@@ -5,6 +5,7 @@ import { ABOMINACION, energiaManada, haVencido, idAbominacion, nivelGrupo } from
 import { hechizo } from "../data/hechizos";
 import { ENTRENA, HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { FORMACION, HEROE } from "../data/heroes";
+import { HABITATS } from "../data/mapa";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
@@ -14,6 +15,8 @@ import { Rival } from "./rival";
 
 const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false });
 const grupo = (p: Partida, especie: string): Manada => p.fauna.manadas.find((m) => m.especie === especie && m.casa.lado === 0)!;
+/** The group of its land's abomination, in its lair. */
+const terrible = (p: Partida): Manada => p.fauna.manadas.find((m) => m.con === "abominacion" && m.casa.lado === 0)!;
 /** So many of a level, beside a group and sent to the first of it. */
 const retan = (p: Partida, m: Manada, n: 1 | 3 | 5 | 6, cuantos: number): readonly UnidadGuerra[] => {
   const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number, jefe?: number) => UnidadGuerra };
@@ -48,6 +51,10 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     for (const h of s.habitats) for (const f of h.fauna) if (f.con) expect(f.n, f.especie).toBeGreaterThan(1);
     expect(abominacionDe(s.escenario)!.id).toBe(idAbominacion(s.escenario));
   });
+  it.each(SANTUARIOS_GUERRA)("$escenario: la abominación tiene su guarida, solo para ella y los suyos (Berón 2026-12-31)", (s) => {
+    const suya = HABITATS.huecos.findIndex((h) => h.nucleo === "guarida");
+    s.habitats.forEach((h, q) => expect(h.fauna.map((f) => f.con === "abominacion"), h.id).toEqual(q === suya ? [true] : h.fauna.map(() => false)));
+  });
   it.each(SANTUARIOS_GUERRA)("$escenario: quien va con un grupo es de esa tierra, está con los suyos y no pisa a nadie", ({ escenario, habitats }) => {
     const p = guerra(escenario);
     for (const m of p.fauna.manadas) {
@@ -64,11 +71,21 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
       }
     }
   });
+  it.each(SANTUARIOS_GUERRA)("$escenario: en su guarida, la abominación no queda tapada por lo que hay en medio", ({ escenario }) => {
+    const p = guerra(escenario);
+    for (let i = 0; i < 120; i++) {
+      p.fauna.avanza(1);
+      for (const a of p.fauna.animales) if (a.grande === "abominacion") {
+        const { x, z, nucleoM } = a.manada.casa;
+        expect(a.z > z || Math.abs(a.x - x) > nucleoM, `${i}`).toBe(true);
+      }
+    }
+  });
   it("la dificultad es del grupo: 1 y 2, solo animales; 3 y 4, con quimera; 5, con abominación", () => {
     for (const s of SANTUARIOS_GUERRA) for (const h of s.habitats) for (const f of h.fauna)
       expect(f.con === "abominacion" ? [5] : f.con ? [3, 4] : [1, 2], `${s.escenario} ${f.especie}`).toContain(nivelGrupo(f, energiaManada(f)));
     const p = guerra();
-    expect(["guepardo", "cebra", "jirafa", "nu", "leon"].map((e) => grupo(p, e).nivel)).toEqual([1, 2, 3, 4, 5]);
+    expect([...["guepardo", "cebra", "jirafa", "nu"].map((e) => grupo(p, e)), terrible(p)].map((m) => m.nivel)).toEqual([1, 2, 3, 4, 5]);
     expect(ABOMINACION.energia).toBe(nivel(5).energia);
   });
   it("retado uno, responde el grupo entero, quien va con él también; las crías y los demás grupos, no", () => {
@@ -136,14 +153,12 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
   it("cada clase pide más gente: tres recién llegados, los fáciles; una quincena o dos insignias, con quimera; dos jefes finales crecidos, la abominación, que ni las seis insignias solas pueden", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
     expect([vence("jirafa", 1, 5), vence("jirafa", 1, 15), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
-    expect([vence("leon", 1, 18), vence("leon", 3, 3), vence("leon", 3, 6), vence("leon", 5, 2)]).toEqual([false, false, false, true]);
+    expect(([[1, 18], [3, 3], [3, 6], [5, 2]] as const).map(([n, k]) => venceA(terrible, n, k, "sabana", 0))).toEqual([false, false, false, true]);
   }, 30000);
   it.each(SANTUARIOS_GUERRA)("$escenario: ya entrenados del todo, 22 recién llegados pueden con alguna quimera y dos de nivel 6 con la abominación", ({ escenario, habitats }) => {
     const con = (c: string) => [...new Set(habitats.flatMap((h) => h.fauna.filter((f) => f.con === c).map((f) => f.especie)))];
     expect(con("quimera").some((e) => vence(e, 1, 22, escenario, 450))).toBe(true);
-    const p = guerra(escenario);
-    const i = p.fauna.manadas.find((m) => m.casa.lado === 0 && m.con === "abominacion")!.semilla;
-    expect(venceA((q) => q.fauna.manadas.find((m) => m.semilla === i)!, 6, 2, escenario, 1300)).toBe(true);
+    expect(venceA(terrible, 6, 2, escenario, 1300)).toBe(true);
   }, 60000);
   it("a quien se rinde con un hechizo no le llega además el golpe", () => {
     const p = guerra();
@@ -210,14 +225,14 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
   });
   it("en paz, el de mayor nivel entrena a los suyos hasta su nivel: hasta 3 con quimera, hasta 5 con abominación, quimeras incluidas; las crías y los grupos sin nadie, no", () => {
     const p = guerra();
-    const niveles = (e: string) => grupo(p, e).grupo.map((a) => (a.cria ? "cría" : a.nivel));
+    const niveles = (e: string | Manada) => (typeof e === "string" ? grupo(p, e) : e).grupo.map((a) => (a.cria ? "cría" : a.nivel));
     const pasa = (s: number) => { for (let i = 0; i < s; i++) p.duelos.avanza(1); };
-    const de = energiaLlena(grupo(p, "leon").grupo[0]!);
+    const de = energiaLlena(terrible(p).grupo[0]!);
     pasa(HEROE.niveles[1]! / ENTRENA.porS + 1);
     expect([new Set(niveles("cebra")), new Set(niveles("jirafa"))]).toEqual([new Set([1]), new Set([2, 3])]);
-    expect(energiaLlena(grupo(p, "leon").grupo[0]!)).toBeGreaterThan(de);
+    expect(energiaLlena(terrible(p).grupo[0]!)).toBeGreaterThan(de);
     pasa(HEROE.niveles[4]! / ENTRENA.porS + 1);
-    expect([new Set(niveles("jirafa")), new Set(niveles("elefante-africano")), new Set(niveles("leon"))]).toEqual([new Set([3]), new Set([3, "cría"]), new Set([5, "cría"])]);
+    expect([new Set(niveles("jirafa")), new Set(niveles("elefante-africano")), new Set(niveles(terrible(p)))]).toEqual([new Set([3]), new Set([3, "cría"]), new Set([5, "cría"])]);
     pasa(1000);
     expect(Math.max(...p.fauna.animales.map((a) => a.nivel))).toBe(5);
   });

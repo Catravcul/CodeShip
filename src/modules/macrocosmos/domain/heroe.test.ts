@@ -261,6 +261,8 @@ describe("Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)", () => {
         expect(Math.hypot(q.x - b.x, q.z - b.z)).toBeGreaterThanOrEqual(NEVAEH.baseM);
         expect(p.terreno.distancia(q.x, q.z, b)).toBeLessThan(Infinity);
       }
+      // Nor in the lair of an abomination: one goes to her to learn, not to a duel.
+      for (const q of puntos) expect(p.terreno.habitatEn(q.x, q.z)?.nucleo).not.toBe("guarida");
       const sitios = new Set<string>();
       for (let i = 0; i < 40; i++) {
         const antes = `${p.nevaeh.x},${p.nevaeh.z}`;
@@ -318,7 +320,7 @@ describe("Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)", () => {
     h.heroe!.experiencia = HEROE.niveles[6]!;
     h.nivel = 7;
     h.energia = p.lleno(h);
-    while (p.tiempo < 900 && h.nivel < 8) {
+    while (p.tiempo < 900 && h.nivel < 8 && p.ganador === undefined) {
       Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
       p.avanza(0.5);
       r.piensa();

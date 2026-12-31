@@ -486,6 +486,11 @@ export const abominacionCampo = (id: string): Promise<EnPoses<PoseGente>> => enP
 /** How tall one stands on the field: a little over a freed final boss, so one knows it from afar. */
 export const ABOMINACION_ALTO = TALLA_UNIDAD.jefe * 1.15;
 
+/** A titan in each pose (tools/blender/titanes.py), one unit from its feet to the top of what it wears: its height is its scale. */
+export const titanCampo = (id: string): Promise<EnPoses<PoseGente>> => enPoses(id, 1, POSES_GENTE);
+/** How tall one stands on the field: people's scale (guerra-vista.ts `PERSONA_TALLA`), 1.6 m more with each level, on to the tenth; a little over a main building. */
+export const TITAN_ALTO = 22;
+
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */
 async function enPoses<K extends string>(archivo: string, alto: number, poses: readonly K[]): Promise<EnPoses<K>> {

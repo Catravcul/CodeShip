@@ -971,6 +971,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   460 KB, con las cuatro poses de la gente y los pies en y = 0. Para verlos: `node tools/guerra/ver.mjs <carpeta> abominacion-sabana`,
   y de cerca en Catálogos, Guardianes, «Abominaciones».
 
+### 7.8c Los titanes: su aspecto (Berón 2026-12-31)
+
+> «el titán es nivel 10 […] se genera un titán por santuario […] los titanes deben verse como los seres más poderosos del
+> santuario, estaba pensando en que podrían tener aspecto interplanetario».
+
+- **Uno por santuario en guerra** (`data/titanes.ts`, id `titan-<escenario>`): un gigante de cielo estrellado con un mundo del
+  Sistema Solar por cabeza y su corteza rota por coraza. Qué mundo es cada uno, *propuesta nuestra*, por parecido con el
+  elemento de su santuario; sus rasgos son reales, con su fuente en los datos.
+
+  | Santuario | Mundo | De lejos se le conoce por |
+  | --- | --- | --- |
+  | La Sabana | Marte | el Monte Olimpo en cada hombro, el casquete polar, Fobos y Deimos |
+  | El Polo | Encélado | los géiseres de la espalda, las cuatro rayas azules del pecho, el anillo E |
+  | El reino | Saturno | los anillos alrededor de la cabeza, el hexágono, la capa de nubes, los rayos |
+  | El fondo de la fosa | Neptuno | el azul, la Gran Mancha Oscura, la corona de diamantes, los vientos por capa |
+  | El subterráneo (`oasis`) | Ío | el amarillo de azufre, el lago de lava, los penachos como hongos |
+
+- **Tamaño**: `TITAN_ALTO`, 22 m. Es la escala de las personas (§7.3.2), 1,6 m más por nivel desde los 18,8 del 8: algo más que
+  un edificio maestro (19,5).
+- **Que no se confundan**: el Wendigo lleva cráneo y astas; la abominación, animal y planta. El titán no tiene nada vivo, y su
+  cara son dos luces sobre su mundo.
+- **Los modelos**: `tools/blender/titanes.py` (sobre el cuerpo de `abominaciones.py`), de 19 000 a 24 000 triángulos y de 375 a
+  455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
+  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida es del bando neutral.
+
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
 > «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra […] tendría una barrera que cruzar si le

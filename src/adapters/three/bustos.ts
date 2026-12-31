@@ -4,6 +4,7 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { TITANES } from "@modules/macrocosmos/data/titanes";
 import { anclasCara, type Emocion } from "@modules/fauna/domain/expresion";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import type { Animo } from "@modules/macrocosmos/domain/ficha";
@@ -341,7 +342,7 @@ export interface Rostro {
   readonly r?: readonly [number, number, number];
 }
 const bola = (r: number) => [r, r, r] as const;
-/** From the scripts that make them: tools/blender/quimeras.py and abominaciones.py (`G.ojos`), gigantes_catastrofe.py (`cuerpo`, `agua`; the giants that are not here have the savannah's head). */
+/** From the scripts that make them: tools/blender/quimeras.py and abominaciones.py (`G.ojos`), titanes.py (`CABEZA`: their eyes are lights, they do not blink), gigantes_catastrofe.py (`cuerpo`, `agua`; the giants that are not here have the savannah's head). */
 export const ROSTROS: Readonly<Record<string, Rostro>> = {
   "quimera-sabana": { pivote: [0, 2.72, 1.52], mira: [0, 2.8, 1.75], alto: 1.5, ojo: [0.155, 2.92, 1.83], r: bola(0.04) },
   "quimera-polo-dragon": { pivote: [0, 1.88, 1.6], mira: [0, 1.95, 1.9], alto: 1.35, ojo: [0.2, 2.02, 1.93], r: bola(0.034) },
@@ -353,6 +354,7 @@ export const ROSTROS: Readonly<Record<string, Rostro>> = {
   "abominacion-reino": { pivote: [0, 3.8, 0.2], mira: [0, 4.12, 0.6], alto: 1.6, ojo: [0.165, 4.2, 0.74], r: bola(0.05) },
   "abominacion-fondo": { pivote: [0, 3.55, 0.08], mira: [0, 4.25, 0.1], alto: 2.5 },
   "abominacion-oasis": { pivote: [0, 3.6, 0.15], mira: [0, 3.95, 0.5], alto: 2.1 },
+  ...Object.fromEntries(TITANES.map((t) => [t.id, { pivote: [0, 3.9, 0.15], mira: [0, 4.45, 0.5], alto: t.id === "titan-reino" ? 2.5 : 2 }])),
   "gigante-agua": { pivote: [0, 16.2, 0.4], mira: [0, 17.6, 1.4], alto: 6.6, lado: 0.3, ojo: [0.5, 17.6, 2.12], r: [0.34, 0.22, 0.24] },
   "gigante-sabana": { pivote: [0, 14.6, 1.2], mira: [0, 15.6, 2.8], alto: 8.2, lado: 0.3, ojo: [0.52, 15.72, 3.68], r: [0.46, 0.3, 0.3] },
 };

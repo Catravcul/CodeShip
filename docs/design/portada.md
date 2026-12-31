@@ -56,6 +56,7 @@ solo una de las cinco partes. Lista y cuerpos en `src/guardianes-catalogo.ts`, p
 | Wendigos | los jefes finales, con su altura | normal (la forma humana) o desatada (la liberada) |
 | Quimeras | la de cada santuario en guerra, con lo que le da cada animal ([macrocosmos.md](macrocosmos.md) §7.8) | uno solo; quieta, andando o golpeando |
 | Abominaciones | la de cada santuario en guerra, con lo que le da cada animal y cada planta ([macrocosmos.md](macrocosmos.md) §7.8b) | uno solo; quieta, andando o golpeando |
+| Titanes | el de cada santuario en guerra, con lo que toma de su mundo y lo que hay de real en ello, con su fuente ([macrocosmos.md](macrocosmos.md) §7.8c) | uno solo; quieto, andando o golpeando |
 
 Las catástrofes, las insignias y los Wendigos entran solos desde sus datos; un guardián nuevo es una entrada en
 `GUARDIANES`. Los Wendigos con esqueleto de persona llevan la ropa y las animaciones de Personas (`src/persona-mandos.ts`);

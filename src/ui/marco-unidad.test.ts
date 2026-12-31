@@ -6,6 +6,7 @@ import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { TITANES } from "@modules/macrocosmos/data/titanes";
 import { Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { ROSTROS } from "../adapters/three/bustos";
 import { BESTIAS_GUERRA } from "../adapters/three/guerra-completos";
@@ -44,8 +45,8 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
     for (const a of p.fauna.animales) expect(hayCara(retratadoAnimal(a)), a.especie).toBe(true);
     expect(b.santuario).toBe(s);
   });
-  it("cada quimera y cada abominación con mapa de guerra dice dónde está su cara, y tiene su foto mientras llega", () => {
-    for (const q of [...QUIMERAS, ...ABOMINACIONES]) if (SANTUARIOS_GUERRA.some((s) => s.escenario === q.escenario)) {
+  it("cada quimera, cada abominación y cada titán con mapa de guerra dice dónde está su cara, y tiene su foto mientras llega", () => {
+    for (const q of [...QUIMERAS, ...ABOMINACIONES, ...TITANES]) if (SANTUARIOS_GUERRA.some((s) => s.escenario === q.escenario)) {
       expect(ROSTROS[q.id], q.id).toBeDefined();
       expect(existsSync(`public/portada/guardian-${q.id}.webp`), q.id).toBe(true);
     }

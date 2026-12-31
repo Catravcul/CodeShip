@@ -552,8 +552,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. **«🏠 A casa»** hace volver a los elegidos a su base, donde esperan vivos
-  y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba); **«Despedir»**, aparte y con un segundo toque para confirmar, los
-  saca del ejército para siempre y libera su sitio en la población (`Partida.despide`; al héroe, nunca). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
+  y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
 - **Roles** (`OFICIOS`, §7.11): cada uno ayuda a los de alrededor, o pelea, ve o anda mejor. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
@@ -573,11 +572,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   invencibilidad»): mientras está puesta, nada quita energía a la gente propia ni solidez a sus edificios (golpes,
   hechizos, auras, la respuesta de un animal, la niebla que cansa); sus golpes siguen valiendo. *Lectura nuestra: es un
   interruptor, como las otras tres, y cubre gente y edificios; `Partida.siente` y `Partida.gasta`.*
-- **La hoja de un edificio, por listas** (Berón 2026-12-30 14:51: «en los edificios muestra listas separadas para ver
-  formaciones, mejoras y unidades»): bajo su texto, tres pestañas con su número de cartas, **Unidades** (quién se une
-  ahí), **Mejoras** (subir de grado, sus salas e investigaciones, lo que abre el conocimiento y ampliar el edificio) y
-  **Formaciones** (lo que se entrena ahí). Solo se ve una; salen las que el edificio tiene (con una sola, sin pestañas),
-  y otro edificio se abre por su primera lista (`htmlEdificio`, `ListaEdificio` en `src/ui/guerra-hud.ts`).
+- **La hoja de un edificio** tuvo tres listas (Berón 2026-12-30 14:51); desde el 2026-12-31 se queda con las unidades, y formaciones y
+  mejoras van en su propia hoja (§7.14).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.
 
@@ -695,8 +691,9 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
-- **Pelear no da experiencia, ni construir** (Berón 2026-12-30 17:05: «las unidades ya no ganarán experiencia peleando, la única forma de
-  subir niveles serán las formaciones»). Vencer animales sigue contando para llamar a maestros, insignias y guardianes (§7.2).
+- **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
+  combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
+  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. *Lectura nuestra*: como antes, ni rendir a un rival ni construir la dan.
 - **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
   1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
   1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
@@ -716,7 +713,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 > el héroe principal llega a nivel 6». Y el mismo día, 14:51: «los guardianes y wendigos hasta el 6 y el héroe principal hasta el 7»; «parece
 > que los wendigos no están creciendo lo suficiente, se supone que la escala por niveles es similar en humanos».
 
-Llegan en el nivel 1 y ganan experiencia como el héroe (solo con formaciones; cada uno, la suya), con sus mismas
+Llegan en el nivel 1 y ganan experiencia como el héroe (formaciones y animales; cada uno, la suya), con sus mismas
 marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRENDE.jefe`):
 
 | Nivel | Energía y golpe | Hechizos | Forma liberada | Alto, de persona y liberado |
@@ -760,10 +757,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 | Héroe | 1 | 4 | el de las personas |
 
 - **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una en cada nivel, y al mismo
-  precio. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
+  precio, y aprenden de los animales que vencen. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
 - *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. La
   esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
-- **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
+- **Elegir a quién**: en la hoja «Formaciones» (§7.14), el héroe, los Wendigos, los guardianes y las insignias,
   uno a uno con su nivel; los demás, juntos los residentes y juntos los maestros, con cuántos son. Se les manda de una vez, y van los que no
   estén en otra cosa ni en un encuentro.
 - **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`) y guardando 60 de cada recurso (`RIVAL.guarda`; su héroe y sus Wendigos pasan primero y no guardan nada), cuando no hay visita ni le falta gente para cazar.
@@ -1042,7 +1039,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   `prendaDe`). El héroe y los jefes conservan su ropa, para que se les reconozca.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
-  nivel; las mismas casillas salen al elegir a alguien. En el campo, cada uno lleva la marca de su rol, que late cuando
+  nivel; al elegir a alguien solo se dice su rol (§7.14). En el campo, cada uno lleva la marca de su rol, que late cuando
   trabaja; a quien ayudan se le ve un aro de ese color, y al elegir a uno solo, hasta dónde llega su ayuda.
 - **El rival** da un rol fijo a cada uno (`RIVAL.oficios`) y pone a alguien de explorador si no lo hay.
 - *Nuestro*: todos los números, la duración de la jornada y el reparto. Los trabajos de dentro de los edificios
@@ -1085,10 +1082,26 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   precio (`siguen`), y lo que abre sale detrás. Que falte un recurso se dice en la línea del precio, y ninguna encoge (`sostiene`).
 - **Las formaciones** se ven siempre todas, hechas o no, y «Dejarlo» está siempre en el mismo sitio.
 - **Los avisos** no se empujan: el que se va deja su hueco hasta que otro lo ocupa (`aviso`).
-- **La barra de la tropa** reserva las líneas que cambian (estados, experiencia, lo que da el rol), y los Wendigos van
+- **La barra de la tropa** reserva la línea de los estados, y los Wendigos van
   al lado del héroe en vertical, haya barra o no, sin tocar los avisos.
 - **Se mide** con `node tools/guerra/saltos.mjs` (el servidor de Vite en marcha): repasa las situaciones en vivo y lista qué se mueve.
   Al añadir algo a la interfaz de la guerra, añade ahí su caso.
+
+### 7.14 Menos paneles (Berón 2026-12-31)
+
+> «parece que la ui está muy cargada, imagino que podemos reducir los paneles cuando se selecciona a una unidad, los roles se quedan
+> en la modal propia de roles, se retira el botón de despedir, las formaciones también pasan a su propia modal; […] las mejoras
+> también van a su propia modal».
+
+- **Al elegir a alguien** sale su marco (§7.12) y nada más: el rol junto al nombre, la experiencia en una barra fina bajo la energía, y
+  ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
+- **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
+- **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
+  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
+    con él.
+  - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
+- **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
+- Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
 
 ## 8. Lo que queda
 

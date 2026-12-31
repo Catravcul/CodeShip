@@ -18,7 +18,7 @@ import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { nivelHeroe, nuevoHeroe, puedeFormarse, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
+import { TOPE_EDIFICIOS, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
@@ -1662,6 +1662,15 @@ export class Partida {
     if (n <= u.nivel) return;
     u.nivel = n;
     h.formadas = [];
+    // Nothing left to learn in the buildings (a duel took it there): what it had asked for there comes back.
+    if (n >= TOPE_EDIFICIOS) {
+      const b = this.bandos[u.bando]!;
+      const enEdificio = (f: Formacion) => f.edificio !== this.nevaeh.id;
+      if (h.dentro && enEdificio(h.dentro)) this.devuelve(b, h.dentro), this.sale(u);
+      if (u.orden.tipo === "formarse" && enEdificio(u.orden)) this.devuelve(b, u.orden), (u.orden = { tipo: "quieto" });
+      for (const f of h.cola.filter(enEdificio)) this.devuelve(b, f);
+      h.cola = h.cola.filter((f) => !enEdificio(f));
+    }
     this.repasaHechizos(u);
     if (u.descansa === 0) u.energia = this.lleno(u);
     this.sucesos.push({ tipo: "sube", bando: u.bando, id: u.id, x: u.x, z: u.z, nivel: n });
@@ -1669,8 +1678,17 @@ export class Partida {
 
   /** A spell on an animal: when it gives up, its species counts for the side. */
   private reta(b: BandoGuerra, u: UnidadGuerra, a: Animal, fuerza: number): void {
-    // (nobody learns from it: one grows by training alone, Berón 2026-12-30 17:05)
-    if (!this.duelos.siente(a, u.id, fuerza)) return;
+    const retaron = this.duelos.siente(a, u.id, fuerza);
+    if (!retaron) return;
+    // Everyone who took part learns from it.
+    for (const id of retaron) {
+      const v = this.porId.get(id)?.u;
+      const h = v && vivencia(v);
+      if (!h) continue;
+      const veces = h.duelos.get(a.especie) ?? 0;
+      h.duelos.set(a.especie, veces + 1);
+      this.experimenta(v, h, trasDuelo(h.experiencia, experienciaDuelo(energiaLlena(a), veces), esHeroe(v) ? 1 : HEROE.duelo.otros) - h.experiencia);
+    }
     const primera = !b.vencidos.includes(a.especie);
     if (primera) b.vencidos.push(a.especie);
     this.sucesos.push({ tipo: "vencido", bando: b.id, x: a.x, z: a.z, especie: a.especie, primera });

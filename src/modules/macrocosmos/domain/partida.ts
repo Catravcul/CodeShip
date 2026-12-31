@@ -565,7 +565,7 @@ export class Partida {
     return puedeReclutar(this.comoBando(b), n, profesion);
   }
 
-  /** `jefe`: at levels 3, 4 and 5, which of its insignias, guardians or final bosses is called; none said, the one it has fewest of. A final boss arrives at level 1. `profesion`: the role they stay in; none, residents and masters rotate. */
+  /** `jefe`: at levels 3, 4 and 5, which of its insignias, guardians or final bosses is called; none said, the one it has fewest of. A final boss arrives at level 1. `profesion`: the role they stay in; none, they rotate. */
   reclutar(b: BandoGuerra, n: Nivel, profesion?: Rol, jefe?: number): Permiso<Motivo | "jefe" | "maximo"> {
     const p = this.puedeUnirse(b, n, profesion, jefe);
     if (!p.ok) return p;
@@ -1484,10 +1484,10 @@ export class Partida {
     if (u.rota && u.jornada >= ROL.jornadaS && u.calma > PARTIDA.calmaS && u.rival === undefined && u.orden.tipo !== "atacar") this.toma(u, siguienteRol(this.companeros(u), u.roles, rol));
   }
 
-  /** The others of its side whom the roles are shared out among (the heroes and those with a name of their own go their way). */
+  /** The others of its side whom the roles are shared out among (the insignias, the guardians and the final bosses too: Berón 2026-12-31; the hero goes their way). */
   private companeros(u: { readonly bando: number }): readonly UnidadGuerra[] {
-    // (Whoever works inside a building holds none of the field's posts meanwhile.)
-    return this.unidades.filter((o) => o !== u && o.bando === u.bando && claseDe(o) <= 2 && !o.heroe && o.trabaja === undefined);
+    // (Whoever works inside a building holds none of the field's posts meanwhile, nor does the catastrophe, that never leaves its base.)
+    return this.unidades.filter((o) => o !== u && o.bando === u.bando && !o.heroe && !o.forma && o.trabaja === undefined);
   }
 
   private toma(u: UnidadGuerra, rol: Rol): void {
@@ -1956,10 +1956,9 @@ export class Partida {
     return { x: en.x + Math.cos(a) * r, z: en.z + Math.sin(a) * r };
   }
 
-  private nace(b: BandoGuerra, n: Nivel, para: Rol | undefined, i: number, jefe?: number, heroe?: Heroe, rota = !para && n <= 2): UnidadGuerra {
+  private nace(b: BandoGuerra, n: Nivel, para: Rol | undefined, i: number, jefe?: number, heroe?: Heroe, rota = !para): UnidadGuerra {
     const roles = sabiendo(n === 2 ? ROL.maestro : 1);
-    // Whoever has a name of their own arrives to the fight, and stays in that role until told another.
-    const profesion = para ?? (n <= 2 ? siguienteRol(this.companeros({ bando: b.id }), roles) : "guerrero");
+    const profesion = para ?? siguienteRol(this.companeros({ bando: b.id }), roles);
     const numero = n === 1 && !heroe ? ++b.residentes : undefined;
     const en = this.puerta(b, heroe ? "principal" : this.casa(b, n, profesion, jefe), i);
     const especie = n === 2 && !heroe ? especieDeMaestro(b.vencidos, this.siguiente) : undefined;

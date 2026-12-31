@@ -4,6 +4,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-31
+- **Guerras entre grupos de santuarios** (Berón): al crear la guerra eliges «Por grupos de santuarios» y qué santuarios van juntos; los aliados ven lo mismo, no se quitan energía y se ayudan, y gana el grupo que deja fuera a todos los demás ([macrocosmos §7.15](docs/design/macrocosmos.md)).
+- **Los titanes, uno por santuario en guerra** (Berón): los seres más grandes del campo, de nivel 10 y 22 m, con cuerpo de cielo estrellado y un mundo real por cabeza y coraza: Marte (Sabana), Encélado (Polo), Saturno (nubes), Neptuno (fosa) e Ío (oasis). Se ven en Catálogos, Guardianes, «Titanes»; en las guerras saldrán con el bando neutral ([macrocosmos §7.8c](docs/design/macrocosmos.md)).
 - **Guerras: cada abominación tiene su guarida** (Berón): un claro cercado de bosque en cada tierra, solo para ella, sus quimeras y su grupo, con algo enorme en medio que la distingue: el baobab hueco, el jardín de verano, el nido gigante, los lirios gigantes y el hongo madre. En el mapa redondo lleva un aro morado ([macrocosmos §7.1b](docs/design/macrocosmos.md)).
 - **Guerras: las unidades especiales también rotan de rol** (Berón): insignias, guardianes y Wendigos llegan al puesto que falta y cambian cada jornada, como los demás; el héroe se queda en el que elijas ([macrocosmos §7.11](docs/design/macrocosmos.md)).
 - **Guerras: vencer a los animales vuelve a dar experiencia** (Berón) a todos los que participan, hasta el nivel 7; las formaciones siguen igual y el 8 lo enseña solo Nevaeh ([macrocosmos §7.3](docs/design/macrocosmos.md)).

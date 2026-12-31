@@ -27,6 +27,8 @@ export class Rival {
   private guardia: number[] = [];
   /** Those out for the animals, and the group they go for. */
   private cazan: number[] = [];
+  /** Those helping an ally at its base. */
+  private ayudan: number[] = [];
   private presa: Manada | undefined;
   /** The next hunt (an easy one) is short of people. */
   private faltan = false;
@@ -97,7 +99,7 @@ export class Rival {
       const t = p.trabajo(e);
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
-      if (e.solidez < solidezDe(e) && p.unidades.some((u) => u.bando !== b.id && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      if (e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
@@ -313,7 +315,8 @@ export class Rival {
     const { p, b } = this;
     const cuantos = Math.min(RIVAL.puntos.maximo, Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
     const suyos = new Set(p.puntosDe(b));
-    const ajenos = this.conocidos();
+    // Nor those an ally has: between them they hold more.
+    const ajenos = [...this.conocidos(), ...p.edificios.filter((e) => e.bando !== b.id && p.aliados(e.bando, b.id) && p.enPie(e))];
     const punto = cuantos <= suyos.size ? undefined : this.puntos.find((i) => {
       const q = p.terreno.puntos[i]!;
       return !suyos.has(i) && !ajenos.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < COMANDANTE.claroM);
@@ -430,7 +433,7 @@ export class Rival {
 
   /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.ayudan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
   }
   /** Whether that one is with Nevaeh and has still something to learn of her: between two lessons nobody calls it away. */
   private alumno(u: UnidadGuerra): boolean {
@@ -446,14 +449,35 @@ export class Rival {
     }
   }
 
+  /**
+   * An ally's base under attack (a building of its hit just now, and rivals there in sight): half of its best who are
+   * free go and help, apart from its waves, and come home once it is over. Someone only passing by calls nobody.
+   */
+  private ayuda(): void {
+    const { p, b } = this;
+    this.ayudan = this.ayudan.filter((id) => p.blanco(id));
+    const casas = p.bandos.filter((o) => o !== b && !o.fuera && p.aliados(o.id, b.id) && p.edificios.some((e) => e.bando === o.id && e.calma < PARTIDA.calmaS && e.solidez < solidezDe(e) && Math.hypot(e.x - o.x, e.z - o.z) < PARTIDA.casaM));
+    const alli = casas.length ? p.unidades.find((u) => !p.aliados(u.bando, b.id) && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && casas.some((o) => Math.hypot(u.x - o.x, u.z - o.z) < PARTIDA.casaM)) : undefined;
+    if (alli && !this.ayudan.length) {
+      const libres = this.libres().filter((u) => (claseDe(u) > 1 || u.heroe) && !this.marcha?.ids.includes(u.id) && u.orden.tipo === "quieto" && u.rival === undefined);
+      this.ayudan = libres.sort((x, y) => y.energia - x.energia).slice(0, Math.ceil(libres.length / 2)).map((u) => u.id);
+    }
+    if (!this.ayudan.length) return;
+    const quietos = this.ayudan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined).map((u) => u.id);
+    if (alli) return p.mandar(b, quietos, { x: alli.x, z: alli.z });
+    p.aCasa(b, this.ayudan);
+    this.ayudan = [];
+  }
+
   private tropa(): void {
     const { p, b } = this;
     this.formas();
     if (this.marcha) this.sigue(this.marcha);
+    this.ayuda();
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);
     const titan = p.titanes?.de(b.id);
-    const visita = p.unidades.find((u) => u.bando !== b.id && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
+    const visita = p.unidades.find((u) => !p.aliados(u.bando, b.id) && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       // The hunters too.
       const cazan = this.cazan.splice(0).map((id) => p.blanco(id)?.u).filter((u): u is UnidadGuerra => !!u && enCampo(u));

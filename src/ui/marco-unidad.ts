@@ -4,6 +4,7 @@ import type { Forma } from "@modules/macrocosmos/data/catastrofe";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { titan } from "@modules/macrocosmos/data/titanes";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
@@ -68,7 +69,7 @@ export function deMientras(q: Retratado, cara?: string): string {
 }
 
 /** A species by its name (the morphology library's), or a creature by its own. */
-export const nombreEspecie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
+export const nombreEspecie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? titan(id)?.nombre ?? (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
 
 /** A number for the eye: whole, or with a decimal comma when it is small. */
 const cifra = (n: number): string => (n >= 10 ? String(Math.round(n)) : String(Number(n.toFixed(1))).replace(".", ","));
@@ -129,7 +130,7 @@ export function notaAnimal(a: Animal): string {
 }
 
 /** Someone who is not one's own, looked at: a rival or an animal. */
-export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly a?: Animal }, colores: readonly string[], heroes: Heroes): string {
+export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly a?: Animal }, colores: readonly string[], heroes: Heroes, yo = -1): string {
   const cerrar = `<button class="gu-cierra" data-a="cerrar" aria-label="Cerrar">✕</button>`;
   if (q.a) {
     const a = q.a;
@@ -140,7 +141,7 @@ export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly 
   const b = p.bandos[u.bando]!;
   const o = quienCrece(heroes[u.bando], b, u);
   const nombre = o.nombre + (u.especie ? ` (${nombreEspecie(u.especie).toLowerCase()})` : "");
-  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos) + cerrar;
+  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}${p.aliados(u.bando, yo) ? ", de tu grupo" : ""}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos) + cerrar;
 }
 
 /** The numbers of either. */

@@ -32,7 +32,7 @@ import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
  * army's rules (ejercito.ts): what each side produces, builds, researches and recruits; its people walking, casting spells
  * and giving up (nobody is hurt: they go home to rest and come back); buildings worn down until a black hole takes them.
  * They walk round the mountains and woods of the field (terreno.ts) and each side sees only round its own (niebla.ts).
- * A side is out when its main building goes; the last one standing wins. No drawing, no clock and no chance in here.
+ * A side is out when one of its cores goes; the last group standing wins (each side is its own, unless they are put together). No drawing, no clock and no chance in here.
  */
 export type Orden = { readonly tipo: "quieto" } | { readonly tipo: "ir"; readonly x: number; readonly z: number; /** Where the whole troop goes: one way for all. */ readonly grupo: Punto } | { readonly tipo: "atacar"; readonly a: number } | { /** Beside a building of its side that goes up or is being mended, to work on it (`manosDe`), until it is done. */ readonly tipo: "obrar"; readonly edificio: number } | ({ /** Into a building (or up to Nevaeh) to train. */ readonly tipo: "formarse" } & Formacion) | { /** Into a building that produces, to work there (domain/trabajo.ts). */ readonly tipo: "trabajar"; readonly edificio: number } | { /** To someone of the map lying down after a duel, with something to eat (`ALIMENTA`); beside it, since when (s of the match). */ readonly tipo: "alimentar"; readonly a: number; desde?: number };
 
@@ -154,6 +154,8 @@ export interface BandoGuerra {
   /** The escenario its land is of: its colossals, their minis, its habitats and what it lies under. Its own, unless the war is on a chosen map. */
   readonly tierra: string;
   readonly ia: boolean;
+  /** Its group (the first of its sides' id): they share what they see, do each other no harm, help each other and win together. Its own id when it goes alone. */
+  readonly grupo: number;
   readonly x: number;
   readonly z: number;
   recursos: Record<Recurso, number>;
@@ -233,7 +235,7 @@ const SI = { ok: true } as const;
 const no = <M>(motivo: M): Permiso<M> => ({ ok: false, motivo });
 
 export interface OpcionesPartida {
-  readonly bandos: readonly { readonly nombre: string; readonly santuario: string; /** Whose map it fights on (`BandoGuerra.tierra`); none, its own. */ readonly tierra?: string; readonly ia: boolean; /** Its hero (`HUMANOS_HEROE` id); none, it plays without one. */ readonly heroe?: string }[];
+  readonly bandos: readonly { readonly nombre: string; readonly santuario: string; /** Whose map it fights on (`BandoGuerra.tierra`); none, its own. */ readonly tierra?: string; readonly ia: boolean; /** Its hero (`HUMANOS_HEROE` id); none, it plays without one. */ readonly heroe?: string; /** Those with the same one are allies; none, it goes alone. */ readonly grupo?: number }[];
   /** Whether level 5 plays: only when every sanctuary in the match has its final boss designed. */
   readonly conJefes: boolean;
   /** The match's number: where Nevaeh hides first, and next. */
@@ -337,6 +339,7 @@ export class Partida {
   readonly titanes: Titanes | undefined;
   private readonly solaresPuntos: readonly Punto[];
   sucesos: Suceso[] = [];
+  /** The group left standing (`BandoGuerra.grupo`): a side's own id when it goes alone. */
   ganador: number | undefined;
   readonly conJefes: boolean;
   private siguiente = 1;
@@ -355,12 +358,13 @@ export class Partida {
 
   constructor(o: OpcionesPartida) {
     this.terreno = terrenoDe(o.bandos.map((b) => b.tierra ?? b.santuario));
-    this.niebla = new Niebla(this.terreno, o.bandos.length);
+    const grupos = o.bandos.map((b, i) => (b.grupo === undefined ? i : o.bandos.findIndex((x) => x.grupo === b.grupo)));
+    this.niebla = new Niebla(this.terreno, o.bandos.length, grupos);
     this.solaresPuntos = this.terreno.puntos.flatMap(solaresPunto);
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [], residentes: 0 }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, grupo: grupos[i]!, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [], residentes: 0 }));
     this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.tierra), !!o.nacidos);
     this.duelos = new DuelosFauna(this.fauna, this);
     this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.bandos.map((b) => b.santuario), this.anfitrionTitanes());
@@ -382,6 +386,15 @@ export class Partida {
       if (heroe) this.nace(b, 1, "guerrero", PARTIDA.inicio.gente.length, undefined, nuevoHeroe(heroe));
     }
     for (const b of this.bandos) this.mira(b);
+  }
+
+  /** Whether two sides are of the same group (a side, of its own). Nobody's (an animal's, −1) is of none. */
+  aliados(a: number, b: number): boolean {
+    return a === b || (!!this.bandos[a] && this.bandos[a]!.grupo === this.bandos[b]?.grupo);
+  }
+  /** Whether any of the side's group still plays: while one does, the war is not over for them. */
+  sigue(b: BandoGuerra): boolean {
+    return this.bandos.some((o) => o.grupo === b.grupo && !o.fuera);
   }
 
   /** The side as the army's rules see it: its finished buildings and its people (those in a queue already count). */
@@ -823,6 +836,9 @@ export class Partida {
       const t = this.porId.get(destino.id);
       const sabe = this.niebla.recuerdos[b.id]!.get(destino.id);
       if (t?.u && !this.niebla.ve(b.id, t.u.x, t.u.z)) return this.mandar(b, ids, { x: t.u.x, z: t.u.z });
+      // An ally, or what is an ally's: to its side.
+      const amigo = t?.u ?? (t?.e?.bando === b.id ? undefined : t?.e);
+      if (amigo && this.aliados(amigo.bando, b.id)) return this.mandar(b, ids, { x: amigo.x, z: amigo.z });
       if (t?.a) {
         // A young one, or one lying down: another of its group; none, or out of sight: to where it is.
         const a = this.duelos.siguiente(t.a);
@@ -909,8 +925,8 @@ export class Partida {
     const r = FORMA.catastrofe.radioM;
     const ve = (o: Punto) => this.niebla.ve(u.bando, o.x, o.z);
     const todos = [
-      ...this.cerca(u.x, u.z, r, (o) => o.bando !== u.bando && ve(o)).map((o) => ({ x: o.x, z: o.z, r: 0 })),
-      ...this.edificios.filter((e) => e.bando !== u.bando && this.enPie(e) && ve(e)).map((e) => ({ x: e.x, z: e.z, r: radioDe(e.tipo) })),
+      ...this.cerca(u.x, u.z, r, (o) => !this.aliados(o.bando, u.bando) && ve(o)).map((o) => ({ x: o.x, z: o.z, r: 0 })),
+      ...this.edificios.filter((e) => !this.aliados(e.bando, u.bando) && this.enPie(e) && ve(e)).map((e) => ({ x: e.x, z: e.z, r: radioDe(e.tipo) })),
     ].filter((o) => Math.hypot(o.x - u.x, o.z - u.z) - o.r <= r);
     const pie = this.terreno.pisable(u.x, u.z);
     const lejos = (o: (typeof todos)[number]) => Math.hypot(o.x - pie.x, o.z - pie.z) - o.r;
@@ -972,7 +988,7 @@ export class Partida {
   private surte(bando: number, h: HechizoGuerra, fuerza: number, x: number, z: number, de?: UnidadGuerra): void {
     const ef = h.efecto;
     if (ef.cura || ef.abriga || ef.anima) {
-      const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => o.bando === bando) : [];
+      const suyos = h.radioM ? this.cerca(x, z, h.radioM, (o) => this.aliados(o.bando, bando)) : [];
       if (de && !suyos.includes(de)) suyos.push(de);
       for (const o of suyos) {
         const lleno = this.lleno(o);
@@ -982,7 +998,7 @@ export class Partida {
       }
     }
     if (!h.radioM || !(ef.fuerza || ef.frena || ef.calla)) return;
-    for (const o of this.cerca(x, z, h.radioM, (o) => o.bando !== bando)) {
+    for (const o of this.cerca(x, z, h.radioM, (o) => !this.aliados(o.bando, bando))) {
       embruja(o, ef, this.tiempo);
       if (ef.fuerza) this.siente(o, fuerza * ef.fuerza);
     }
@@ -1019,10 +1035,10 @@ export class Partida {
         if (h.duraS && this.zonas.some((q) => q.hechizo === id && q.bando === b.id && Math.hypot(q.x - en!.x, q.z - en!.z) < h.radioM)) continue;
       } else if (ef.cura) {
         const bajo = (o: UnidadGuerra) => o.energia < this.lleno(o) * CONJURO.curaBajo;
-        if (!bajo(u) && !this.cerca(u.x, u.z, h.radioM, (o) => o.bando === b.id).some(bajo)) continue;
+        if (!bajo(u) && !this.cerca(u.x, u.z, h.radioM, (o) => this.aliados(o.bando, b.id)).some(bajo)) continue;
       } else if (ef.fuerza || ef.frena || ef.calla) {
-        const alguien = this.cerca(u.x, u.z, h.radioM, (o) => o.bando !== b.id).length > 0;
-        const algo = !!ef.fuerza && this.edificios.some((e) => e.bando !== b.id && this.enPie(e) && Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo) <= h.radioM);
+        const alguien = this.cerca(u.x, u.z, h.radioM, (o) => !this.aliados(o.bando, b.id)).length > 0;
+        const algo = !!ef.fuerza && this.edificios.some((e) => !this.aliados(e.bando, b.id) && this.enPie(e) && Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo) <= h.radioM);
         if (!alguien && !algo) continue;
       } else if (!t || (t.a && t.a.grande !== "titan") || (ef.recobra && u.energia >= this.lleno(u) * CONJURO.curaBajo)) continue;
       if (this.lanzar(b, u.id, id, en).ok) return;
@@ -1072,8 +1088,8 @@ export class Partida {
     }
     this.nieblas = this.unidades.filter((u) => u.forma === "catastrofe" && enCampo(u) && !cambiando(u) && extravioDe(this.bandos[u.bando]!.santuario));
     this.pasos++;
-    // Each side looks at its own turn.
-    for (const b of this.bandos) if ((this.pasos + b.id) % VISION.cadaPasos === 0) this.mira(b);
+    // Each group looks at its own turn, all its sides at once: they share their sight.
+    for (const b of this.bandos) if (b.grupo === b.id && (this.pasos + b.id) % VISION.cadaPasos === 0) this.mira(b);
     for (const b of this.bandos) if (!b.fuera) this.economia(b, dt);
     this.fauna.avanza(dt);
     this.neutrales.avanza(this.tiempo, dt);
@@ -1185,18 +1201,18 @@ export class Partida {
     if (quedan.length < this.zonas.length) this.zonas.splice(0, this.zonas.length, ...quedan);
   }
 
-  /** The side looks round through its people and its buildings. */
+  /** The side's group looks round through its people and its buildings. */
   private mira(b: BandoGuerra): void {
     const ojos: Ojo[] = [];
-    for (const u of this.unidades) if (u.bando === b.id && u.descansa === 0) ojos.push({ x: u.x, z: u.z, r: vuela(u) ? VISION.guardianM : VISION.unidadM * vistaPropia(u), vuela: vuela(u) });
-    if (!b.fuera) for (const e of this.edificios) if (e.bando === b.id) ojos.push({ x: e.x, z: e.z, r: e.tipo === "principal" ? VISION.principalM : VISION.edificioM, vuela: false });
-    this.niebla.mira(b.id, ojos, this.edificios.filter((e) => e.bando !== b.id), [...this.unidades.filter((u) => u.bando !== b.id && u.descansa === 0 && vuela(u)), ...(this.titanes?.todos ?? []).flatMap((t) => (t.a.fuera ? [] : [t.a]))]);
+    for (const u of this.unidades) if (this.aliados(u.bando, b.id) && u.descansa === 0) ojos.push({ x: u.x, z: u.z, r: vuela(u) ? VISION.guardianM : VISION.unidadM * vistaPropia(u), vuela: vuela(u) });
+    for (const e of this.edificios) if (this.aliados(e.bando, b.id) && this.enPie(e)) ojos.push({ x: e.x, z: e.z, r: e.tipo === "principal" ? VISION.principalM : VISION.edificioM, vuela: false });
+    this.niebla.mira(b.id, ojos, this.edificios.filter((e) => !this.aliados(e.bando, b.id)), [...this.unidades.filter((u) => !this.aliados(u.bando, b.id) && u.descansa === 0 && vuela(u)), ...(this.titanes?.todos ?? []).flatMap((t) => (t.a.fuera ? [] : [t.a]))]);
   }
 
-  /** A building as this side knows it: as it is (its own, or in sight), else as it remembers it. */
+  /** A building as this side knows it: as it is (its group's, or in sight), else as it remembers it. */
   sabe(b: BandoGuerra, id: number): EdificioGuerra | Recuerdo | undefined {
     const e = this.porId.get(id)?.e;
-    return e && (e.bando === b.id || this.niebla.ve(b.id, e.x, e.z)) ? e : this.niebla.recuerdos[b.id]!.get(id);
+    return e && (this.aliados(e.bando, b.id) || this.niebla.ve(b.id, e.x, e.z)) ? e : this.niebla.recuerdos[b.id]!.get(id);
   }
 
   private economia(b: BandoGuerra, dt: number): void {
@@ -1458,7 +1474,7 @@ export class Partida {
     let mejor: EdificioGuerra | undefined;
     let dm: number = vista;
     for (const e of this.edificios) {
-      if (e.bando === u.bando || !this.enPie(e) || !this.alPaso(u, e.x, e.z) || !this.enSuMano(u, e.x, e.z, radioDe(e.tipo))) continue;
+      if (this.aliados(e.bando, u.bando) || !this.enPie(e) || !this.alPaso(u, e.x, e.z) || !this.enSuMano(u, e.x, e.z, radioDe(e.tipo))) continue;
       const d = Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo);
       if (d < dm && this.alAlcance(u, e.x, e.z)) (dm = d), (mejor = e);
     }
@@ -1489,7 +1505,7 @@ export class Partida {
 
   private vale(t: Blanco, bando: number): boolean {
     if (t.a) return this.duelos.puede(t.a);
-    return t.u ? t.u.bando !== bando && enCampo(t.u) : t.e.bando !== bando && this.enPie(t.e);
+    return t.u ? !this.aliados(t.u.bando, bando) && enCampo(t.u) : !this.aliados(t.e.bando, bando) && this.enPie(t.e);
   }
 
   private pelea(u: UnidadGuerra, b: BandoGuerra, t: Blanco, dt: number): void {
@@ -1536,9 +1552,9 @@ export class Partida {
     else if (t?.e) this.gasta(t.e, g.fuerza * PARTIDA.contraEdificio);
     if (!g.radioM) return;
     // `gente`: false when only the buildings are left to feel it (a spell has already been felt by the people).
-    if (gente) for (const o of this.cerca(g.x, g.z, g.radioM, (o) => o.bando !== bando && o !== t?.u)) this.siente(o, g.fuerza * salpica);
+    if (gente) for (const o of this.cerca(g.x, g.z, g.radioM, (o) => !this.aliados(o.bando, bando) && o !== t?.u)) this.siente(o, g.fuerza * salpica);
     for (const e of [...this.edificios]) {
-      if (e.bando === bando || e === t?.e || !this.enPie(e) || !this.porId.has(e.id) || Math.hypot(e.x - g.x, e.z - g.z) - radioDe(e.tipo) > g.radioM) continue;
+      if (this.aliados(e.bando, bando) || e === t?.e || !this.enPie(e) || !this.porId.has(e.id) || Math.hypot(e.x - g.x, e.z - g.z) - radioDe(e.tipo) > g.radioM) continue;
       this.gasta(e, g.fuerza * PARTIDA.contraEdificio * salpica);
     }
   }
@@ -1549,7 +1565,7 @@ export class Partida {
     if (this.pasos % cada !== u.id % cada) return;
     const a = aura(u.nivel, this.radio);
     if (!a) return;
-    for (const o of this.cerca(u.x, u.z, a.radioM, (o) => o.bando !== u.bando)) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS);
+    for (const o of this.cerca(u.x, u.z, a.radioM, (o) => !this.aliados(o.bando, u.bando))) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS);
   }
 
   /** Its passive special spells: nobody casts them, they are felt round it all the time, each at its turn (`cadaS`). */
@@ -1563,7 +1579,7 @@ export class Partida {
   }
 
   // ── The roles (data/roles.ts) ──────────────────────────────────────────────────────────────────────────────────────
-  /** The help of its side's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. They help others, never themselves. */
+  /** The help of its group's of that role round someone, together (domain/roles.ts `suma`); they learn from giving it. They help others, never themselves. */
   private ayuda(u: UnidadGuerra, rol: "medico" | "estratega"): number {
     const quienes = this.quienesAyudan(u, rol);
     if (!quienes.length) return 0;
@@ -1577,7 +1593,7 @@ export class Partida {
   }
 
   private quienesAyudan(u: UnidadGuerra, rol: "medico" | "estratega"): UnidadGuerra[] {
-    return this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => o.bando === u.bando && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
+    return this.cerca(u.x, u.z, OFICIOS[rol].radioM, (o) => this.aliados(o.bando, u.bando) && o.profesion === rol && o !== u && !(rol === "medico" && o.cansada));
   }
   /** The help it would have now, only looked at: no one learns from it (its frame, domain/ficha.ts). */
   apoyo(u: UnidadGuerra, rol: "medico" | "estratega"): number {
@@ -1913,8 +1929,8 @@ export class Partida {
       this.sucesos.push({ tipo: "absorbido", bando: b.id, x: o.x, z: o.z, edificio: o.tipo });
     }
     this.sucesos.push({ tipo: "fuera", bando: b.id, por: e.tipo });
-    const quedan = this.bandos.filter((x) => !x.fuera);
-    if (quedan.length === 1) this.ganador = quedan[0]!.id;
+    const quedan = new Set(this.bandos.filter((x) => !x.fuera).map((x) => x.grupo));
+    if (quedan.size === 1) [this.ganador] = quedan;
   }
 
   /** «They are upon us», at most every 12 s per side and place (its base, each key place, the open field). */
@@ -1955,7 +1971,7 @@ export class Partida {
 
   /** The rival fog it walks in, if any: what it does to it (data/catastrofe.ts `extravio`). */
   private extravia(u: UnidadGuerra): Extravio | undefined {
-    const n = this.nieblas.find((o) => o.bando !== u.bando && Math.hypot(o.x - u.x, o.z - u.z) <= FORMA.catastrofe.radioM);
+    const n = this.nieblas.find((o) => !this.aliados(o.bando, u.bando) && Math.hypot(o.x - u.x, o.z - u.z) <= FORMA.catastrofe.radioM);
     return n && extravioDe(this.bandos[n.bando]!.santuario);
   }
 
@@ -2042,7 +2058,7 @@ export class Partida {
   private masCerca(x: number, z: number, r: number, bando: number, f: (o: UnidadGuerra) => boolean = () => true): UnidadGuerra | undefined {
     let mejor: UnidadGuerra | undefined;
     let dm = Infinity;
-    for (const u of this.cerca(x, z, r, (o) => o.bando !== bando && f(o))) {
+    for (const u of this.cerca(x, z, r, (o) => !this.aliados(o.bando, bando) && f(o))) {
       const d = (u.x - x) ** 2 + (u.z - z) ** 2;
       if (d < dm) (dm = d), (mejor = u);
     }

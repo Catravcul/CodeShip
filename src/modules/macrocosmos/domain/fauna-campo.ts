@@ -289,15 +289,19 @@ export class FaunaCampo {
   /** On its way to its post; at its group's home, one of them (domain/neutrales.ts tells it to). */
   llega(a: Animal, dt: number): void {
     const { hogar, anchoM, donde } = a.manada;
-    const c = a.camino!;
+    const c = a.camino;
+    // Past the shore, straight in.
+    if (!c) {
+      if (this.pisa(a.manada, a.x, a.z) || Math.hypot(hogar.x - a.x, hogar.z - a.z) < 1) return void (a.fuera = undefined);
+      return this.hacia(a, hogar, NACEN.andaMs * dt);
+    }
     const sig = [3, 2, 1].map((pasos) => this.baja(c, a.x, a.z, pasos)).find((q, i) => !q || i === 2 || this.sigue(c, a.x, a.z, q));
     const d = sig ? Math.hypot(sig.x - a.x, sig.z - a.z) : 0;
-    if (donde === "agua" ? this.pisa(a.manada, a.x, a.z) : !sig || d < 0.5 || Math.hypot(hogar.x - a.x, hogar.z - a.z) < Math.max(12, anchoM)) {
-      a.fuera = a.camino = undefined;
+    if (!sig || d < 0.5 || (donde !== "agua" && Math.hypot(hogar.x - a.x, hogar.z - a.z) < Math.max(12, anchoM))) {
+      a.camino = undefined;
+      if (donde !== "agua") a.fuera = undefined;
       return;
     }
-    // From the shore, straight in.
-    if (!sig || d < 0.5) return this.hacia(a, hogar, NACEN.andaMs * dt);
     this.hacia(a, sig, NACEN.andaMs * dt);
   }
 

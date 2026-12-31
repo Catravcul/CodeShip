@@ -407,7 +407,7 @@ export class GuerraHud {
     }
     if (h.tipo === "edificio") return this.htmlEdificio(p.sabe(b, h.id)!);
     if (h.tipo === "tropa") return this.htmlTropa(us);
-    if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes);
+    if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes, b.id);
     if (h.tipo === "nevaeh") {
       const quienes = alumnosDe(p, b, this.m.heroe);
       return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando. Enseña el nivel ${TOPE} a quien ya es de nivel ${TOPE_EDIFICIOS}: hacen falta sus dos formaciones. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
@@ -416,8 +416,9 @@ export class GuerraHud {
     if (h.tipo === "mejoras") return this.htmlHojaMejoras(h.id);
     if (h.tipo === "roles") return this.cabeza("Roles", "Todos saben hacer de todo") + htmlTablero(p, b, (u) => quienCrece(this.m.heroe, b, u).nombre);
     if (h.tipo === "ayuda" || h.tipo === "pausa") {
+      const solo = new Set(p.bandos.map((x) => x.grupo)).size === p.bandos.length;
       const conLuz = p.bandos.map((x) => ({ clave: traeClave(x.tierra), quienes: santuarioGuerra(x.tierra)?.comandante ? "los Solares" : "las parejas del oasis" })).filter((c) => c.clave.energia);
-      return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}<ol class="gu-ayuda">
+      return `${this.cabeza(h.tipo === "pausa" ? "En pausa" : "Cómo se juega", "Guerra amistosa: nadie se hace daño")}${this.htmlGrupos()}<ol class="gu-ayuda">
         <li><b>Construye</b> en los solares de tu santuario: cada edificio da algo. Nada se levanta ni se repara solo: <b>todos saben hacerlo</b>. Con gente elegida, lo hacen ellos, y cuantos más, menos tarda; sin nadie elegido, empieza el más cercano. Para <b>reparar</b>, elige gente y toca el edificio.</li>
         <li><b>Todo cansa</b>: construir, reparar, curar, golpear y lanzar hechizos gastan la energía de quien lo hace; un golpe, también la del rival. Quien la agota no se rinde: se queda sin aliento y descansa un poco antes de seguir. En calma se recupera.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a quien esté de explorador 🧭 (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
@@ -435,7 +436,7 @@ export class GuerraHud {
         <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
         <li><b>El nivel ${TOPE}</b> solo lo enseña <b>Nevaeh</b>: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y manda a quien ya sea de nivel ${TOPE_EDIFICIOS}.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
-        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.</li></ol>
+        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.${solo ? "" : " Por grupos, gana el que deja fuera a todos los santuarios del otro. Los aliados ven lo mismo que tú, no os quitáis energía y tus médicos y estrategas también los ayudan; cada uno manda a los suyos."}</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
         <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
     }
@@ -462,14 +463,16 @@ export class GuerraHud {
     const { partida: p, mio: b } = this.m;
     const mio = e.bando === b.id;
     const dueno = p.bandos[e.bando]!;
+    const aliado = !mio && p.aliados(e.bando, b.id);
+    const cae = p.bandos.some((x) => x !== dueno && x.grupo === dueno.grupo) ? "queda fuera" : "pierde la partida";
     const d = edificioDe(e.tipo, dueno.tierra)!;
     const jefes = jefesDe(dueno, e.tipo);
     const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el ${TOPE}` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
-    let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)} · `}<span data-p="estado-edificio"></span>`, mio && e.obra >= 1 ? "edificio" : "");
+    let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)}${aliado ? ", de tu grupo" : ""} · `}<span data-p="estado-edificio"></span>`, mio && e.obra >= 1 ? "edificio" : "");
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
-    const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? "si cae, pierdes la partida" : "si cae, su bando pierde la partida"}</p>` : "";
+    const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? (cae === "queda fuera" ? "si cae, quedas fuera y sigue tu grupo" : "si cae, pierdes la partida") : `si cae, su bando ${cae}`}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${mio ? this.htmlObra(e.id) : ""}`;
     // What it is goes under its lists: what one comes to do is at hand, and nothing over it comes and goes.
     const cuenta = `<div class="gu-cuenta">${nucleo}${da}</div>`;
@@ -732,17 +735,33 @@ export class GuerraHud {
     this.el.querySelector(".gu-forma")!.classList.toggle("espera", s > 0);
   }
 
+  /** Out, with its group still playing: only the map, the clock and the pause are left. */
+  mira(): void {
+    this.abre(undefined);
+    this.el.classList.add("mirando");
+  }
+
+  /** The sides by groups, for the help and the pause; none when everyone goes alone. */
+  private htmlGrupos(): string {
+    const { partida: p, mio: b, colores } = this.m;
+    const grupos = [...new Set([b.grupo, ...p.bandos.map((x) => x.grupo)])];
+    if (grupos.length === p.bandos.length) return "";
+    const uno = (x: BandoGuerra) => `<b style="--bando:${colores[x.id]}"${x.fuera ? ` class="fuera"` : ""}>${esc(x.nombre)}${x.fuera ? " (fuera)" : ""}</b>`;
+    return `<div class="gu-grupos">${grupos.map((g) => `<p>${g === b.grupo ? "Tu grupo" : "Rivales"}: ${p.bandos.filter((x) => x.grupo === g).map(uno).join(" ")}</p>`).join("")}</div>`;
+  }
+
   /** The end: who won, and what each side has to rebuild. */
   acaba(gano: boolean): void {
     if (this.final) return;
     this.final = true;
     const { partida: p, mio: b } = this.m;
     this.abre(undefined);
+    const enGrupo = p.bandos.some((x) => x !== b && x.grupo === b.grupo);
     const obras = (x: BandoGuerra) => p.porReconstruir(x);
     const lista = (x: BandoGuerra) =>
       `<li><b style="--bando:${this.m.colores[x.id]}">${esc(x.nombre)}</b> ${obras(x).length ? obras(x).map((o) => esc(edificioDe(o.id, x.tierra)!.nombre)).join(", ") : "nada: todo en pie"}</li>`;
-    this.pon("final", `<div><p class="gu-ceja">GUERRA AMISTOSA · ${reloj(p.tiempo)}</p><h2>${gano ? "Has ganado" : "Esta vez, no"}</h2>
-      <p>${gano ? "El edificio principal rival se lo llevó un agujero negro. Nadie se hizo daño: ahora se reconstruye juntos." : `Un agujero negro se llevó tu edificio principal. ${esc(b.nombre)} vuelve a casa a descansar y a reconstruir.`}</p>
+    this.pon("final", `<div><p class="gu-ceja">GUERRA AMISTOSA · ${reloj(p.tiempo)}</p><h2>${gano ? (enGrupo ? "Ha ganado tu grupo" : "Has ganado") : "Esta vez, no"}</h2>
+      <p>${gano ? (enGrupo ? "Tu grupo ha dejado fuera a todos los rivales. Nadie se hizo daño: ahora se reconstruye juntos." : "Un agujero negro se llevó un núcleo de cada rival. Nadie se hizo daño: ahora se reconstruye juntos.") : enGrupo ? "Todos los santuarios de tu grupo han quedado fuera. Volvéis a casa a descansar y a reconstruir." : `Un agujero negro se llevó un núcleo de tu santuario. ${esc(b.nombre)} vuelve a casa a descansar y a reconstruir.`}</p>
       <h3>Por reconstruir</h3><ul>${p.bandos.map(lista).join("")}</ul>
       <div class="gu-fila"><button class="gu-si" data-a="otra">Otra guerra igual</button><button data-a="salir">Volver a Guerras</button></div></div>`);
     this.el.querySelector(".gu-final")!.classList.remove("hidden");
@@ -930,7 +949,7 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
-    const sabidos = [...p.edificios.filter((e) => e.bando === yo || niebla.ve(yo, e.x, e.z)), ...[...niebla.recuerdos[yo]!.values()].filter((e) => !niebla.ve(yo, e.x, e.z))];
+    const sabidos = [...p.edificios.filter((e) => p.aliados(e.bando, yo) || niebla.ve(yo, e.x, e.z)), ...[...niebla.recuerdos[yo]!.values()].filter((e) => !niebla.ve(yo, e.x, e.z))];
     for (const e of sabidos) {
       g.fillStyle = p.bandos[e.bando]!.fuera ? "#777" : colores[e.bando]!;
       const r = e.tipo === "principal" ? 7 : 3.2;

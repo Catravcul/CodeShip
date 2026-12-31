@@ -274,6 +274,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [ ] M6j. Guerras: el uniforme del rol también en el héroe y los jefes humanos (hoy, su ropa); los modelos ligeros habría que hornearlos por uniforme (`tools/guerra/heroes.mjs`).
 - [x] M6g. Guerras: hechizos de quimeras y abominaciones, y el de mayor nivel entrena a su grupo (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.8).
 - [x] M6l. Guerras: la guarida de cada abominación, su hábitat especial en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.1b).
+- [x] M6m. Guerras: el aspecto de los titanes, uno por santuario, con el cuerpo de un mundo real (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.8c).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [x] M6j. Guerras: construye y repara la gente (elegida, o la más cercana), todas las acciones cansan y la energía de los niveles se dobla (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.3 y §5.4).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).

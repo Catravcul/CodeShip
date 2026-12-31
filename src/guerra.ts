@@ -35,6 +35,8 @@ export interface BandoSala {
   readonly ia: boolean;
   /** Its hero (data/heroes.ts), chosen in the room. */
   readonly heroe?: OpcionHeroe;
+  /** Those with the same one are allies (macrocosmos.md §7.15); none, it goes alone. */
+  readonly grupo?: number;
 }
 
 /** How long a finger rests on someone to look at them without letting go of one's own (ms). */
@@ -52,7 +54,7 @@ export interface OpcionesGuerra {
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}) })), suerte: Math.floor(Math.random() * 1000), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}), ...(b.grupo === undefined ? {} : { grupo: b.grupo }) })), suerte: Math.floor(Math.random() * 1000), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
@@ -84,6 +86,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   let apunta: { readonly u: number; readonly id: string } | undefined;
   let velocidad = 1;
   let acabada = false;
+  /** Its sanctuary is out, but its group plays on: she watches. */
+  let mirando = false;
+  /** The last side that was left out: the end is looked at from there. */
+  let caido: BandoGuerra | undefined;
 
   /** The living face in the frame (retratos-guerra.ts), fetched the first time someone is looked at. */
   let caras: typeof import("./retratos-guerra") | undefined;
@@ -314,7 +320,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (t && t.bando !== mio.id && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
       hud.abre({ tipo: "tropa" });
-      return vista.senala(t.x, t.z, true);
+      // (to an ally, beside them)
+      return vista.senala(t.x, t.z, !partida.aliados(t.bando, mio.id));
     }
     if (t && "nivel" in t && t.bando === mio.id) return elige([t]);
     if (t && "nivel" in t) return mirar(t.id);
@@ -437,7 +444,12 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const de = (id: number) => partida.unidades.find((u) => u.id === id);
     const suben = new Map<string, { us: UnidadGuerra[]; s: Suceso & { tipo: "sube" } }>();
     for (const s of ss) {
-      if (s.tipo === "fuera") hud.aviso(`${partida.bandos[s.bando]!.nombre} pierde su ${edificioDe(s.por, partida.bandos[s.bando]!.tierra)!.nombre.toLowerCase()} y queda fuera`, s.bando === mio.id ? "mal" : "bien");
+      if (s.tipo === "fuera") {
+        caido = partida.bandos[s.bando]!;
+        hud.aviso(`${caido.nombre} pierde su ${edificioDe(s.por, caido.tierra)!.nombre.toLowerCase()} y queda fuera`, partida.aliados(s.bando, mio.id) ? "mal" : "bien");
+      }
+      const aliado = s.bando !== mio.id && partida.aliados(s.bando, mio.id) ? partida.bandos[s.bando] : undefined;
+      if (aliado && s.tipo === "ataque" && Math.hypot(s.x - aliado.x, s.z - aliado.z) < PARTIDA.casaM + 20) hud.aviso(`${aliado.nombre}, de tu grupo, tiene visita`, "mal", s);
       if (s.bando !== mio.id) continue;
       if (s.tipo === "ataque") {
         if (Math.hypot(s.x - mio.x, s.z - mio.z) < PARTIDA.casaM + 20) hud.aviso("Tienes visita", "mal", s);
@@ -501,13 +513,19 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const ss = partida.sucesos.splice(0);
     vista.sucede(ss);
     cuenta(ss);
-    if (!acabada && (mio.fuera || partida.ganador !== undefined)) {
+    if (!mirando && mio.fuera && partida.sigue(mio)) {
+      mirando = true;
+      mando.construir(undefined);
+      elige([]);
+      hud.mira();
+      hud.aviso("Tu santuario queda fuera, pero tu grupo sigue: mira cómo acaba, o deja la guerra en la pausa", "mal");
+    }
+    if (!acabada && (!partida.sigue(mio) || partida.ganador !== undefined)) {
       acabada = true;
       partida.niebla.despeja(mio.id);
       elegidas.clear();
-      const caido = partida.bandos.find((b) => (mio.fuera ? b === mio : b.fuera))!;
-      Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
-      setTimeout(() => vivo && hud.acaba(!mio.fuera), TRAGA_S * 1000 + 400);
+      if (caido) Object.assign(mira, { x: caido.x, z: caido.z, alto: 90 });
+      setTimeout(() => vivo && hud.acaba(partida.sigue(mio)), TRAGA_S * 1000 + 400);
     }
     const z = hud.zoom || eje(["Equal", "NumpadAdd"], ["Minus", "NumpadSubtract"]);
     mira.alto = Math.min(CAMARA.max, Math.max(cerca, mira.alto * CAMARA.zoomS ** (-z * dt * 2)));
@@ -543,6 +561,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   // The phone's «back»: the cover's own pages answer it; the war only leaves.
   addEventListener("popstate", cierra);
   hud.abre({ tipo: "ayuda" });
+  const aliados = partida.bandos.filter((b) => b !== mio && partida.aliados(b.id, mio.id)).map((b) => b.nombre);
+  if (aliados.length) hud.aviso(`Contigo: ${aliados.join(", ")}`, "bien");
   requestAnimationFrame(cuadro);
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window as unknown as Record<string, unknown>, { codeshipGuerra: { partida, mio, vista, renderer, mira, camara, hud, mando, elige, mirar, retrato: () => retrato } });
 }

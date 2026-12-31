@@ -184,7 +184,7 @@ function pintarPanel(): void {
     panel.el.innerHTML =
       `<h3>${e.nombre}</h3><p>${e.clase} de ${santuarioDe(e.escenario)}.</p>` +
       (e.modos.length > 1 ? `<h4>Sus modos</h4><ul>${e.modos.map((m) => `<li><b>${m.nombre}</b>: ${m.que} ${m.datos.map(([k, v]) => `${k}: ${v}.`).join(" ")}</li>`).join("")}</ul>` : "") +
-      (h ? `<h4>Lo que le hemos hecho</h4><p>${h.texto[0]!.toUpperCase()}${h.texto.slice(1)}.</p><ul>${h.fuentes.map((f) => `<li><span class="cm-e real">real</span>${f}</li>`).join("")}</ul>` : "");
+      (h ? `<h4>${h.titulo ?? "Lo que le hemos hecho"}</h4><p>${h.texto[0]!.toUpperCase()}${h.texto.slice(1)}.</p><ul>${h.fuentes.map((f) => `<li><span class="cm-e real">real</span>${f}</li>`).join("")}</ul>` : "");
   }
 }
 

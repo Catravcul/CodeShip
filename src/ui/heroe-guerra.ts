@@ -96,7 +96,7 @@ export const avanceHeroe = (u: UnidadGuerra): string => (siguienteNivel(vivencia
 /** What they have lived and lack for the next level, in a line. */
 export function lineaHeroe(u: UnidadGuerra): string {
   const h = vivencia(u)!;
-  return siguienteNivel(h.experiencia) ? `Nivel ${u.nivel} · experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]}${u.nivel >= TOPE_EDIFICIOS ? ". Busca a Nevaeh por el mapa: solo ella enseña el último nivel" : ""}` : `Nivel ${TOPE}: su máximo`;
+  return siguienteNivel(h.experiencia) ? `Nivel ${u.nivel} · experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]}${u.nivel >= TOPE_EDIFICIOS ? ` · el ${TOPE}, con Nevaeh` : ""}` : `Nivel ${TOPE}: su máximo`;
 }
 
 function porqueNo(m: string, grado: number): string {

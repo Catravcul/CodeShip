@@ -103,7 +103,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-carta .gu-va { color: var(--oro); font-weight: 650; }
 .gu-carta.hecha .gu-va { color: #9fdc8a; }
 /* (Two cards across, there is no room beside it: a line of its own, there or not.) */
-.gu-lista .gu-pie { flex-wrap: wrap; gap: 0 8px; height: 34px; }
+.gu-lista .gu-pie { flex-wrap: wrap; gap: 0 8px; height: 34px; align-content: flex-start; }
 .gu-lista .gu-pie > i { flex: 0 0 100%; margin: 0; }
 .gu-niveles { min-height: 2.7em; }
 /* What they are training at, and the way out. */

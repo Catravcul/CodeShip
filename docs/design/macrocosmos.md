@@ -550,8 +550,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Mandos** (móvil primero): joystick para la cámara (con un dedo se elige gente), +/− o pellizco para el
   zoom y el mapa redondo, tocado o arrastrado, para ir a un sitio. Tocar a alguien o arrastrar un recuadro elige gente; «Tropa», a todos los
   que combaten; luego se toca el suelo o un rival. **«🏠 A casa»** hace volver a los elegidos a su base, donde esperan vivos
-  y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba); **«Despedir»**, aparte y con un segundo toque para confirmar, los
-  saca del ejército para siempre y libera su sitio en la población (`Partida.despide`; al héroe, nunca). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
+  y con su nivel (`Partida.aCasa`; Berón 2026-12-30: antes el botón los borraba). Los edificios se ponen en los 17 solares de alrededor del principal y en los de los puntos clave donde se tiene gente (§7.1).
 - **Roles** (`OFICIOS`, §7.11): cada uno ayuda a los de alrededor, o pelea, ve o anda mejor. Nadie en el campo sube la producción: quien produce trabaja dentro de su edificio.
 - **El panel de un edificio** (tocándolo): su gente («Unidades»), sus salas («Salas e investigaciones», con precio, efecto,
   tiempo y por qué no cuando no se puede; de los paquetes de conocimiento, los dos siguientes) y «Ampliar el edificio».
@@ -571,11 +570,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   invencibilidad»): mientras está puesta, nada quita energía a la gente propia ni solidez a sus edificios (golpes,
   hechizos, auras, la respuesta de un animal, la niebla que cansa); sus golpes siguen valiendo. *Lectura nuestra: es un
   interruptor, como las otras tres, y cubre gente y edificios; `Partida.siente` y `Partida.gasta`.*
-- **La hoja de un edificio, por listas** (Berón 2026-12-30 14:51: «en los edificios muestra listas separadas para ver
-  formaciones, mejoras y unidades»): bajo su texto, tres pestañas con su número de cartas, **Unidades** (quién se une
-  ahí), **Mejoras** (subir de grado, sus salas e investigaciones, lo que abre el conocimiento y ampliar el edificio) y
-  **Formaciones** (lo que se entrena ahí). Solo se ve una; salen las que el edificio tiene (con una sola, sin pestañas),
-  y otro edificio se abre por su primera lista (`htmlEdificio`, `ListaEdificio` en `src/ui/guerra-hud.ts`).
+- **La hoja de un edificio** tuvo tres listas (Berón 2026-12-30 14:51); desde el 2026-12-31 se queda con las unidades, y formaciones y
+  mejoras van en su propia hoja (§7.14).
 - **Cansancio**: cada 8 minutos los descansos duran otro tanto más; sin eso, dos bandos llenos no acababan nunca.
 - SAB-006 (Centro de alimentación) da alimentos y biomasa hasta que SAB-007 (campos) tenga lámina.
 
@@ -761,7 +757,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   precio. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
 - *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. La
   esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.
-- **Elegir a quién**: en la lista «Formaciones» de cada edificio, el héroe, los Wendigos, los guardianes y las insignias,
+- **Elegir a quién**: en la hoja «Formaciones» (§7.14), el héroe, los Wendigos, los guardianes y las insignias,
   uno a uno con su nivel; los demás, juntos los residentes y juntos los maestros, con cuántos son. Se les manda de una vez, y van los que no
   estén en otra cosa ni en un encuentro.
 - **El rival** forma también a los suyos, cuatro a la vez como mucho (`RIVAL.forman`) y guardando 60 de cada recurso (`RIVAL.guarda`; su héroe y sus Wendigos pasan primero y no guardan nada), cuando no hay visita ni le falta gente para cazar.
@@ -1038,7 +1034,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   `prendaDe`). El héroe y los jefes conservan su ropa, para que se les reconozca.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
-  nivel; las mismas casillas salen al elegir a alguien. En el campo, cada uno lleva la marca de su rol, que late cuando
+  nivel; al elegir a alguien solo se dice su rol (§7.14). En el campo, cada uno lleva la marca de su rol, que late cuando
   trabaja; a quien ayudan se le ve un aro de ese color, y al elegir a uno solo, hasta dónde llega su ayuda.
 - **El rival** da un rol fijo a cada uno (`RIVAL.oficios`) y pone a alguien de explorador si no lo hay.
 - *Nuestro*: todos los números, la duración de la jornada y el reparto. Los trabajos de dentro de los edificios

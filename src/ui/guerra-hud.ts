@@ -216,6 +216,7 @@ export class GuerraHud {
   }
 
   abre(h: Hoja | undefined): void {
+    this.vuelve = undefined;
     const fila = this.el.querySelector(".gu-hoja .gu-fila:not(.gu-hechizos)");
     if (fila) fila.scrollLeft = 0;
     this.hoja = h;
@@ -593,10 +594,19 @@ export class GuerraHud {
     const es = this.suyos().map((x) => x.e);
     const tipos = [...new Set(FORMACION.map((a) => a.edificio))];
     const primero = es.find((e) => e.id === id)?.tipo;
-    const hay = tipos.map((t) => es.find((e) => e.id === id && e.tipo === t) ?? es.find((e) => e.tipo === t)).filter((e) => !!e);
+    // Of several of a kind: the one it was opened from, or the nearest to who trains where they may (the catastrophe does not leave its base).
+    const todos = alumnosDe(p, b, this.m.heroe);
+    const u = (todos.find((a) => a.clave === this.alumno) ?? todos[0])?.us[0];
+    const lejos = (e: EdificioGuerra): number => {
+      if (e.id === id) return -1;
+      if (!u) return 0;
+      const q = p.puedeFormarse(b, e.id, formacionDe(e.tipo)[0]!.id, u);
+      return Math.hypot(e.x - u.x, e.z - u.z) + (!q.ok && q.motivo === "edificio" ? 1e6 : 0);
+    };
+    const hay = tipos.map((t) => es.filter((e) => e.tipo === t).map((e) => [e, lejos(e)] as const).sort((x, y) => x[1] - y[1])[0]?.[0]).filter((e) => !!e);
     const sitios = [...hay.filter((e) => e.tipo === primero), ...hay.filter((e) => e.tipo !== primero)].map((e) => ({ id: e.id, tipo: e.tipo, nombre: edificioDe(e.tipo, b.tierra)!.nombre }));
     const faltan = tipos.filter((t) => !hay.some((e) => e.tipo === t)).map((t) => esc(edificioDe(t, b.tierra)!.nombre));
-    return `${this.cabeza("Formaciones", "", "franja")}${htmlFormacion(p, b, alumnosDe(p, b, this.m.heroe), this.alumno, sitios, (c) => precio(c, b.recursos))}${faltan.length ? `<p class="gu-texto gu-cuenta">Construye para aprender más: ${faltan.join(" · ")}</p>` : ""}`;
+    return `${this.cabeza("Formaciones", "", "franja")}${htmlFormacion(p, b, todos, this.alumno, sitios, (c) => precio(c, b.recursos))}${faltan.length ? `<p class="gu-texto gu-cuenta">Construye para aprender más: ${faltan.join(" · ")}</p>` : ""}`;
   }
 
   /**
@@ -806,6 +816,7 @@ export class GuerraHud {
       if (this.hoja?.tipo === "tropa") m.soltar();
       // Neither looking at someone else nor closing what there is to build lets go of one's own.
       const de = this.hoja?.tipo === "formaciones" || this.hoja?.tipo === "mejoras" ? this.vuelve : undefined;
+      this.vuelve = undefined;
       this.hoja = de !== undefined ? { tipo: "edificio", id: de } : (this.hoja?.tipo === "mira" || this.hoja?.tipo === "construir") && m.elegidas().length ? { tipo: "tropa" } : undefined;
     } else if (d.a === "otra") m.otra();
     else if (d.a === "salir") m.salir();

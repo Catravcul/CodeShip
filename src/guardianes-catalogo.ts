@@ -28,6 +28,7 @@ import { energiaAnimal } from "@modules/macrocosmos/data/duelos-fauna";
 import type { Grande } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { ENTRENA, HECHIZOS_DE_FAUNA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { NIVEL_TITAN, TITANES, type Titan } from "@modules/macrocosmos/data/titanes";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { LARGO_DRAGON_OASIS, RONDA_DRAGON_OASIS, TALLA_DRAGON_OASIS } from "@modules/oasis/data/dragon";
@@ -43,7 +44,7 @@ import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-saba
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
-import { TALLA_UNIDAD, abominacionCampo, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
+import { TALLA_UNIDAD, TITAN_ALTO, titanCampo, abominacionCampo, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import type { PoderVista } from "./adapters/three/poder-guardian";
@@ -62,13 +63,14 @@ import { KrakenS2 } from "./s2-kraken";
  * insignias from their list and the Wendigos from the final bosses (guardianes-catalogo.test.ts checks that no one is
  * missing). Shown by src/guardianes-galeria.ts (`?guardianes`), each with the body it has in the game.
  */
-export type Parte = "guardianes" | "insignias" | "wendigos" | "quimeras" | "abominaciones";
+export type Parte = "guardianes" | "insignias" | "wendigos" | "quimeras" | "abominaciones" | "titanes";
 export const PARTES: readonly { readonly id: Parte; readonly nombre: string }[] = [
   { id: "guardianes", nombre: "Guardianes" },
   { id: "insignias", nombre: "Insignias" },
   { id: "wendigos", nombre: "Wendigos" },
   { id: "quimeras", nombre: "Quimeras" },
   { id: "abominaciones", nombre: "Abominaciones" },
+  { id: "titanes", nombre: "Titanes" },
 ];
 
 /** What the stage shows: a body at the catalogue's size, standing on y = 0 or (`vuela`) with its middle there. */
@@ -122,7 +124,7 @@ export interface EntradaCatalogo {
   /** Its page in the animals' catalogue, with its behaviours. */
   readonly animal?: string;
   /** What humans did to it, and where that is from. */
-  readonly historia?: { readonly texto: string; readonly fuentes: readonly string[] };
+  readonly historia?: { /** Its heading, where it is not what we did to it. */ readonly titulo?: string; readonly texto: string; readonly fuentes: readonly string[] };
   crea(modo: string): Sujeto;
 }
 
@@ -583,7 +585,7 @@ const caja = (g: THREE.BufferGeometry): THREE.Box3 => {
   if (!g.boundingBox) g.computeBoundingBox();
   return g.boundingBox!;
 };
-/** A creature of the field with a mesh for each pose (tools/blender/quimeras.py, abominaciones.py): still, walking or striking. */
+/** A creature of the field with a mesh for each pose (tools/blender/quimeras.py, abominaciones.py, titanes.py): still, walking or striking. */
 function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>>, talla: { readonly radio: number; readonly centro: number; readonly mide: (quieto: THREE.BufferGeometry) => number }): Sujeto {
   const root = new THREE.Group();
   const mallas = new Map<PoseGente, THREE.Mesh>();
@@ -677,6 +679,28 @@ function abominacion(a: Abominacion): EntradaCatalogo {
   };
 }
 
+/** A titan, with what is real of its world. */
+function titan(t: Titan): EntradaCatalogo {
+  return {
+    id: t.id,
+    parte: "titanes",
+    nombre: t.nombre,
+    clase: "Titán",
+    escenario: t.escenario,
+    modos: [
+      {
+        id: "campo",
+        nombre: "En el campo",
+        que: `${t.que} Un cuerpo de cielo estrellado con un mundo del Sistema Solar por cabeza y coraza.`,
+        datos: [["Nivel", String(NIVEL_TITAN)], ["Alto", metros(TITAN_ALTO)], ["Mundo", t.astro], ...t.rasgos.map((r) => [r.rasgo, r.da] as const)],
+      },
+    ],
+    historia: { titulo: "Lo real de su mundo", texto: t.rasgos.map((r) => `${r.rasgo}: ${r.real[0]!.toLowerCase()}${r.real.slice(1)}`).join(". "), fuentes: [...new Set(t.rasgos.map((r) => r.fuente))] },
+    mini: { imagen: t.id },
+    crea: () => enPoses(t.id, titanCampo(t.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
+  };
+}
+
 export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   ...GUARDIANES.map(guardian),
   ...CATASTROFES.map(catastrofe),
@@ -685,4 +709,5 @@ export const CATALOGO_GUARDIANES: readonly EntradaCatalogo[] = [
   // (Those of the sanctuaries whose war map there is.)
   ...QUIMERAS.filter((q) => santuarioGuerra(q.escenario)).map(quimera),
   ...ABOMINACIONES.filter((a) => santuarioGuerra(a.escenario)).map(abominacion),
+  ...TITANES.filter((t) => santuarioGuerra(t.escenario)).map(titan),
 ];

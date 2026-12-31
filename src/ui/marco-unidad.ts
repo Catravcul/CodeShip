@@ -4,6 +4,7 @@ import type { Forma } from "@modules/macrocosmos/data/catastrofe";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { titan } from "@modules/macrocosmos/data/titanes";
 import { quimera } from "@modules/macrocosmos/data/quimeras";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
@@ -68,7 +69,7 @@ export function deMientras(q: Retratado, cara?: string): string {
 }
 
 /** A species by its name (the morphology library's), or a creature by its own. */
-export const nombreEspecie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
+export const nombreEspecie = (id: string): string => quimera(id)?.nombre ?? abominacion(id)?.nombre ?? titan(id)?.nombre ?? (figuraDeEspecie(id)?.nombre ?? id).replace(/ \(.*\)$/, "");
 
 /** A number for the eye: whole, or with a decimal comma when it is small. */
 const cifra = (n: number): string => (n >= 10 ? String(Math.round(n)) : String(Number(n.toFixed(1))).replace(".", ","));

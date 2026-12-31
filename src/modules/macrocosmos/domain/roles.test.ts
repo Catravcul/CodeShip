@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EDIFICIOS, OFICIOS_DE_CAMPO, nivel, type Rol } from "../data/ejercito";
 import { OFICIOS, PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL, ROLES } from "../data/roles";
+import { CATASTROFE } from "../data/santuarios-guerra";
 import { Partida, radioDe, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelDe, nivelRol, pasoPropio, pesoRol, queDa, reposoCon, sabiendo, siguienteRol, suma } from "./roles";
@@ -146,6 +147,29 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     expect(m.hechizos).toEqual(["esfera-tierra"]);
     p.ponRol(b, [m.id], "medico");
     expect(m.hechizos).toEqual([]);
+  });
+  it("las unidades especiales también rotan: llegan al puesto que falta y cambian cada jornada; el héroe, no (Berón 2026-12-31)", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const nace = (p as unknown as { nace(b: unknown, n: number, para: Rol | undefined, i: number, jefe?: number): UnidadGuerra }).nace;
+    const us = [3, 4, 5].map((n) => nace.call(p, b, n, undefined, n, 0));
+    expect(us.every((u) => u.rota)).toBe(true);
+    // They count for the share-out: not all of them to the same post.
+    expect(new Set(us.map((u) => u.profesion)).size).toBeGreaterThan(1);
+    const antes = us.map((u) => u.profesion);
+    p.avanza(ROL.jornadaS + 1);
+    us.forEach((u, i) => expect(u.profesion).not.toBe(antes[i]));
+    // The guardian that never leaves its base rotates, but leaves no post of the field uncovered by it.
+    const q = dos();
+    const g = nace.call(q, q.bandos[0]!, 4, undefined, 0, CATASTROFE);
+    for (const u of suya(q)) if (u !== g) u.trabaja = 1;
+    expect(g.rota).toBe(true);
+    g.profesion = "guerrero";
+    expect(nace.call(q, q.bandos[0]!, 1, undefined, 1).profesion).toBe("guerrero");
+    // Given a role by hand, they stay in it.
+    expect(nace.call(p, b, 3, "guerrero", 9, 1).rota).toBe(false);
+    const h = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: "sabana", ia: false, heroe: "lale" })), conJefes: false }).unidades.find((u) => u.heroe)!;
+    expect(h.rota).toBe(false);
   });
   it("trabajando se aprende más que esperando, y el doble con el edificio de ese rol en pie", () => {
     const aprende = (rol: Rol, herido: boolean) => {

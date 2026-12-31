@@ -1011,8 +1011,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Residentes generales**: del Edificio maestro sale «Residente», y del Centro de convivencia, «Maestro»; ya no se elige
   oficio al llamarlos. Llegan al puesto que más falta (`siguienteRol`, `ROL.reparto`) y rotan.
 - **Rotar o fijo**: quien rota cambia de rol cada **jornada** (90 s), nunca en plena pelea ni al mismo; darle un rol a mano
-  lo deja fijo (`Partida.ponRol`, `Partida.rotar`). Insignias, guardianes, Wendigos y héroe también tienen rol: llegan de
-  guerreros y fijos, y se les puede cambiar o poner a rotar.
+  lo deja fijo (`Partida.ponRol`, `Partida.rotar`). Insignias, guardianes y Wendigos rotan igual (Berón 2026-12-31: «las
+  unidades especiales también participan en la rotación») y cuentan en el reparto (menos la
+  catástrofe, que rota pero no sale de la base). El héroe llega de guerrero y fijo (*lectura
+  nuestra*), y se le puede cambiar o poner a rotar.
 - **Nivel de rol**, de 1 a 8, uno por cada rol y persona, aparte del general: no da energía, hace mayor lo que da el rol. Se
   aprende por segundos en él, cuatro veces más trabajando que esperando, y el doble con el edificio de ese rol en pie
   (`PROFESIONES`.edificio). Lo aprendido no se pierde al cambiar. Los maestros llegan con nivel 2 en todos.

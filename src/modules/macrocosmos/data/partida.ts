@@ -172,6 +172,10 @@ export const RIVAL = {
   obreros: 2,
   /** How many of its other people train at a time, those with nothing better to do; and how much of each resource a training leaves for the rest. */
   forman: 4,
+  /** Someone without limit is hired only with this many times the price at hand. */
+  sobraLeo: 2,
+  /** Its heroes go up to Nevaeh from this near (m); those of the last level the duels teach, from anywhere. */
+  nevaehM: 100,
   guarda: 60,
   /** Trades it takes on at level 1, in turn (more warriors than anything). */
   oficios: ["guerrero", "adepto", "guerrero", "guerrero", "adepto", "guerrero", "medico", "guerrero", "estratega"] as readonly Rol[],

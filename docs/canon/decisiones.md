@@ -243,17 +243,19 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   pidiendo el grado 3; donde haya dos colosales (el subterráneo), basta perder uno (lectura del coordinador, que Berón
   puede corregir). Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.0.
 
-## 2026-12-31 14:03 — investigar, llamar gente y dar clases piden a alguien dentro
+## 2026-12-31 14:03 — investigar y llamar gente piden a alguien dentro, que también da las clases
 
 > «llamar gente e investigar requieren a alguien, las guerras son el macrocosmos, por lo cual sería ver desde arriba como funcionan los
 > santuarios, tengo entendido que está establecido que los recién llegados deben pasar por una iniciación para lo cual es necesario un
 > trabajador, de igual manera es necesario tener alguien dando las clases de yoga y en la cocina».
 
-- Responde a la lectura del 2026-12-30 17:05 («cualquier desarrollo» se aplicaba solo a producir): ahora también investigar, llamar gente y
-  las clases piden a alguien trabajando dentro del edificio.
+- Responde a la lectura del 2026-12-30 17:05 («cualquier desarrollo» se aplicaba solo a producir): ahora también investigar y llamar gente
+  piden a alguien trabajando dentro del edificio, y ese alguien es el primero en dar sus clases.
 - *Lecturas nuestras:* cada edificio que no produce tiene un puesto, el de quien lo atiende; la iniciación de quien llega la da quien
-  atiende el edificio del que sale (en el mundo abierto es en el hospital, que en las guerras llega tarde); «yoga y cocina» se extiende a
-  todas las formaciones de un edificio; sin nadie, lo empezado se para y sigue al volver alguien, sin perder nada; ampliado al máximo
+  atiende el edificio del que sale (en el mundo abierto es en el hospital, que en las guerras llega tarde); «alguien dando las clases de yoga y en la cocina» lo
+  cumple la regla del instructor (misma fecha): la da quien atiende el edificio si tiene más nivel y, si no, alguien que va a darla o un
+  externo, así que una clase nunca se queda sin nadie; sin nadie dentro, la investigación y quien venía se paran y siguen al volver
+  alguien, sin perder nada; ampliado al máximo
   funciona solo, y el edificio maestro, en su grado 3; subir de grado, ampliar y endurecer no piden a nadie; el comandante colosal también
   pide a alguien para llamar a sus insignias y guardianes, pero lo que da y su defensa son suyos. Aplicado en
   [../design/macrocosmos.md](../design/macrocosmos.md) §5.2e.
@@ -311,6 +313,16 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   y maestros, no el héroe ni los de más poder; quien trabaja dentro no ocupa población; la partida arranca con los puestos llenos;
   «cualquier desarrollo» se aplica a producir recursos: investigar, llamar gente y formarse no piden a nadie dentro; los comandantes
   colosales, el agua y los puntos clave siguen dando por sí solos. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2c.
+
+## 2026-12-31 14:03 — instructores de nivel superior, externos y experiencia para todos
+
+> «La experiencia también dan la gente del rival […] las formaciones son dadas por un instructor de nivel superior, si nadie en el santuario es de
+> nivel superior a los demás para formarles pueden contratar a un externo […] solo la magnate y Leo empiezan en nivel infinito y pueden formar a todos
+> en el mundo hasta su nivel máximo […] todos los individuos del mapa pueden subir de nivel y ganar xp a menos que estén ya en su nivel máximo».
+
+- Cambia lo del 2026-12-30: pelear vuelve a dar experiencia también con la gente del rival, y Nevaeh deja de ser la única que enseña el nivel 8.
+- *Lecturas nuestras:* el externo se paga con la formación (la mitad más; Leo, el triple); Irosene y Lizmibet empiezan en el 2; los animales y las quimeras
+  llegan al 5 y las abominaciones al 7. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3.4 y §7.8.
 
 ## 2026-12-30 17:05 — subir de nivel solo con formaciones, y Nevaeh
 

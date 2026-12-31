@@ -416,7 +416,7 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **El arranque**: cada bando empieza con sus tres productores llenos (`TRABAJO.inicio`, 2 en cada uno) y con alguien
   atendiendo cada uno de los demás (§5.2e), además de sus cuatro primeros en el campo: hay ingreso desde el primer segundo.
 - **Lo que sigue igual**: lo que un comandante colosal da y los regalos del Solar son suyos, con gente o sin ella, y el
-  agua y lo que traen los puntos clave también. Investigar, llamar gente y dar clases sí piden a alguien dentro desde el
+  agua y lo que traen los puntos clave también. Investigar y llamar gente sí piden a alguien dentro desde el
   2026-12-31 (§5.2e).
 - **El rival** (`Rival.trabajo`) llena los puestos de cada productor con gente suya sin tarea cerca de casa, guardando a
   sus cuatro primeros para pelear; si le falta, une a un residente más. Con rivales a la puerta de un edificio
@@ -425,7 +425,7 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
   de 470 a 656 s, y las partidas siguen acabando (sabana 768 s, polo 942 s).
 - Vigilan: `domain/trabajo.test.ts` (la regla) y `domain/partida-trabajo.test.ts` (la partida y el rival).
 
-### 5.2e Atender un edificio: investigar, llamar gente y dar clases (Berón 2026-12-31 14:03)
+### 5.2e Atender un edificio: investigar, llamar gente y las clases (Berón 2026-12-31 14:03)
 
 > «llamar gente e investigar requieren a alguien, las guerras son el macrocosmos, por lo cual sería ver desde arriba como
 > funcionan los santuarios, tengo entendido que está establecido que los recién llegados deben pasar por una iniciación
@@ -435,16 +435,17 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **Todo edificio tiene su puesto**. Los que producen, los suyos (§5.2c); los demás, **uno**: quien lo atiende
   (`TRABAJO.encargados`, `puestosDe` en `domain/trabajo.ts`). En un edificio que produce, cualquiera de los que trabajan
   dentro lo atiende.
-- **Sin nadie dentro, el edificio** (`Partida.atiende(e)`, la pregunta única; `atencionDe(tipo)` dice cuáles de las tres
-  cosas hace cada uno):
+- **Sin nadie dentro, el edificio** (`Partida.atiende(e)`, la pregunta única; `atencionDe(tipo)` dice qué hace en cada
+  uno quien lo atiende, y `PARA_SIN_NADIE`, qué se para):
   - **no investiga**: no se puede pedir (motivo `nadie`) y lo que estaba en marcha se para donde iba;
   - **no llama gente**: quien llega pasa su iniciación con quien atiende el edificio del que sale (el residente, en el
     edificio maestro; los maestros, en convivencia; insignias y guardianes, en el comandante). No se puede pedir y quien
     venía espera;
-  - **no da clases**: la acogida, el yoga, la cocina y las demás formaciones de ese edificio no se pueden pedir, y la
-    empezada espera con el alumno dentro. Las lecciones de Nevaeh son suyas. Qué nivel debe tener quien da la clase, o
-    contratar a un externo, es otra regla (el instructor), que se apoya en esta.
   Nada se pierde ni se devuelve: al entrar alguien, todo sigue.
+- **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
+  tiene más nivel que el alumno. Sin nadie dentro no se paran: va a darla alguien libre de más nivel o se contrata a un
+  externo (`Partida.instructorDe`, la regla del instructor, §7.3). Siempre hay alguien dando la clase; tener a alguien
+  dentro ahorra sacarlo del campo o pagar al externo.
 - **Funciona solo** ampliado a su último paso, como los que producen; el edificio maestro, que no se amplía, en su grado 3.
 - **Lo que no pide a nadie** (lecturas nuestras): subir de grado, ampliar y endurecer (son obra del edificio), lo que un
   comandante da y su defensa, y el descanso de los rendidos en el hospital.
@@ -452,14 +453,16 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
   un edificio suyo entero con el puesto libre lo mete a atenderlo.
 - **El arranque**: cada edificio de salida empieza atendido (el maestro, las residencias y el comandante, con uno).
   Un edificio nuevo no: hay que meter a alguien.
-- **El rival** (`Rival.trabajo`) atiende primero su edificio maestro, con quien tenga más cerca aunque sea de su guardia
-  (sin él no puede llamar a nadie); después llena los que producen y por último atiende los demás, uniendo a un residente
-  si le falta. Con rivales a la puerta saca a quien trabaja en un productor, no a quien atiende. Medido IA contra IA
-  (2026-12-31, antes → después): sabana, grado 2 a los 651 → 662 s y grado 3 a los 903 → 893 s; polo, grado 2 a los
-  344 → 408 s y grado 3 a los 582 → 548 s; las partidas siguen acabando.
+- **El rival** (`Rival.trabajo`) atiende siempre su edificio maestro, con quien tenga más cerca aunque sea de su guardia
+  (sin él no puede llamar a nadie); después llena los que producen; y los demás solo cuando les pide algo (una
+  investigación, alguien que se una) y no hay nadie dentro (`sinNadie`), uno por tipo: cada persona dentro es una menos
+  en el campo y una más que pagar. Con rivales a la puerta saca a quien trabaja en un productor, no a quien atiende.
+  Medido con cuatro IA en la sabana (2026-12-31, antes → después): el primer grado 2 a los 531 → 585 s y el primer grado
+  3 a los 887 → 876 s; atendiendo todos sus edificios sin pedirlo, ninguno llegaba al grado 3 en 1000 s.
 - **Se ve**: la caja de trabajo de la hoja, la misma y del mismo alto (§7.13), dice «Atendido · investiga, llama gente y da
-  clases» o «Nadie dentro · está parado», con sus dos botones; las cargas paradas dicen «parado: nadie dentro»; las
-  cartas, «Nadie lo atiende: mete a alguien a trabajar dentro». `tools/guerra/saltos.mjs` lo mide (casos «entrenamiento»).
+  clases» o «Nadie dentro · está parado» («Sin nadie no investiga ni llama gente»), con sus dos botones; las cargas
+  paradas dicen «parado: nadie dentro»; las cartas, «Nadie lo atiende: mete a alguien a trabajar dentro»; y al acabar una
+  obra, el aviso recuerda meter a alguien. `tools/guerra/saltos.mjs` lo mide (casos «entrenamiento»).
 - En el mundo abierto la iniciación es el examen de llegada en el hospital con quien esté de turno
   (`sanctuary-one/data/iniciacion.ts`); en las guerras el hospital llega tarde, así que la recibe quien atiende el edificio
   del que sale cada uno. Ver a los residentes cumplir su jornada es de otro trabajo, sobre estos puestos.
@@ -758,13 +761,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
-  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. *Lectura nuestra*: como antes, ni rendir a un rival ni construir la dan.
+  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
+- **La gente del rival también la da** (Berón 2026-12-31 14:03): al rendirse alguien, a todos los que le han quitado energía desde que estuvo en calma,
+  con la misma cuenta, por la energía de su nivel; de los siguientes de ese mismo nivel, un tercio.
 - **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
   1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
   1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
 - **Construye y repara** como todos (§5.3): cuantos más niveles, más rápido.
 - **Los niveles** piden 0, 90, 220, 400, 630, 900, 1250 y 1700 de experiencia (ocho niveles desde el 2026-12-30 15:34). Toda la
-  formación suma 695 y basta para cada nivel hasta el 7; el 8 lo enseña Nevaeh (§7.3.3). Al subir queda con la energía llena. Números nuestros.
+  formación suma 695 y basta para cada nivel; quién la da, en §7.3.4. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
@@ -832,7 +837,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
   `TOPE`, para todos); `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
 
-#### 7.3.3 Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)
+#### 7.3.3 Nevaeh, escondida, enseña a cualquiera (Berón 2026-12-30 17:05 y 2026-12-31 14:03)
 
 > «Para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará teletransportado entre puntos ocultos por el mapa cada cierto
 > tiempo y es la única que puede subir a nivel 8 con sus formaciones como si fuese un edificio, no debe ser jugable como personaje».
@@ -842,10 +847,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Sus escondites** (`domain/nevaeh.ts` `escondites`): cuatro y uno más por bando, a 125 m o más de cualquier base y fuera de los puntos clave,
   entre montañas y bosques, donde todos pueden llegar a pie. Cada **2 minutos** pasa a otro, nunca al mismo; el orden cambia en cada partida.
 - **Encontrarla** es verla: avisa, y sale con una estrella en el mapa mientras esté a la vista. Al irse, también avisa.
-- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida) piden el nivel 7 y juntas dan el 8,
-  a todos igual. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
+- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida en el nivel 7, mucho menos en los primeros) las puede hacer cualquiera desde
+  el 2026-12-31 («pueden formar a todos en el mundo hasta su nivel máximo»); a quien es del 7, juntas le dan el 8, a todos igual. No cobra de más. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
 - **El rival**, con alguien del nivel 7, recorre los escondites hasta verla. Sabe dónde están, pero no en cuál está ella.
 - Los números son *propuesta nuestra* (`NEVAEH`).
+
+#### 7.3.4 Cada formación la da un instructor de nivel superior (Berón 2026-12-31 14:03)
+
+> «Las formaciones son dadas por un instructor de nivel superior, si nadie en el santuario es de nivel superior a los demás para formarles pueden
+> contratar a un externo, los externos serán los del mundo abierto, como irosene, Lizmibet, nevaeh, linduarda, etc […] dichos personajes serían
+> neutrales y seguirían también subiendo de nivel pero empezarían en dicho nivel, solo la magnate y Leo empiezan en nivel infinito y pueden formar a
+> todos en el mundo hasta su nivel máximo».
+
+- **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
+  si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
+  espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
+- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
+  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+  (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
+- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
+  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
+  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
+- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -969,7 +995,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
   (a los 7 min) y 5 con abominación (a los 21 min; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
-  de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+  de solo animales no se entrenan. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+- **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
+  ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
+  vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
 - **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
   como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
@@ -1215,6 +1244,37 @@ grupo más pequeño. Hacen falta al menos dos grupos. *Lo que hacen los aliados 
 Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo), `Partida.aliados`, `Partida.sigue` y
 `ganador` (el grupo) en `domain/partida.ts`; **toda comparación entre bandos rivales pasa por `aliados`**, no por
 `bando !== bando`. Pruebas: `domain/grupos-guerra.test.ts` y `ui/guerras.test.ts`.
+
+### 7.16 Las jornadas de los residentes (Berón 2026-12-31)
+
+> «me parece que ya tenemos planteado en el mundo abierto las jornadas, entonces los residentes tendrían que cumplirlas y se
+> les vería moverse de un lugar a otro como en la construcción que se lleva material y se coloca en su lugar, o en los
+> guardias que deben cuidar a los animales del santuario o los médicos y demás».
+
+- **El día** es el del mundo abierto (`WORKDAY`, [misiones-y-jornada.md](misiones-y-jornada.md)): entrenar, tareas (45 s), comer y tiempo
+  libre, una parte tras otra. Cada uno empieza por una distinta. Entrenan junto al Centro de entrenamiento, comen junto al de
+  alimentación y descansan junto a las Residencias; si falta el edificio, pasan a lo siguiente.
+- **Las tareas van por el rol** (`TAREAS`), con lo que llevan en las manos (`adapters/three/guerra-cargas.ts`):
+
+| Rol | Su tarea | Lleva |
+|---|---|---|
+| Guerrero (los guardias) | hace la ronda entre los edificios; uno de cada tres, dos como mucho a la vez, lleva comida a una de las tres manadas más cercanas de su tierra | la cesta |
+| Médico | prepara el botiquín y va a quien tiene menos energía, o descansa, en la base | el botiquín |
+| Adepto | recoge muestras y las estudia en el Centro de ciencias | las muestras |
+| Estratega | prepara los planes y revisa la defensa delante de la base | el plano |
+| Explorador | vigila por fuera de la base | — |
+
+- **La obra**: quien construye o repara pasa antes por el Taller o el Edificio maestro, si le queda de camino, y llega con material;
+  luego trabaja unos 7 s y va a por más. Esos viajes cuentan como manos; el primero, no.
+- **Las órdenes mandan**: la jornada es lo que hacen los residentes y maestros que no tienen nada que hacer y están en casa. Su orden sigue siendo
+  `quieto`, así que cuentan como libres. A quien mandas a un sitio de la base se queda allí 90 s antes de seguir con su día; lejos de
+  casa, se queda siempre. Con la base atacada, todos la dejan 15 s y quien está fuera vuelve.
+- **Quien trabaja dentro** de un edificio (§5.2c) no hace esta jornada: no lo saca de su puesto. El héroe, las insignias, los
+  guardianes y los Wendigos tampoco la hacen (*lectura nuestra*: Berón dice «residentes»).
+- **No da ni quita nada**: ni recursos, ni experiencia, ni energía. Solo el médico cura a quien visita, como siempre. El rival
+  hace lo mismo. En el marco de cada uno, una línea fija dice qué hace.
+- *Nuestro*: los tiempos, el reparto de tareas y cuántos guardias salen.
+- Código: `data/jornada-guerra.ts`, `domain/jornada-guerra.ts` (pruebas, `jornada-guerra.test.ts`), `suJornada`, `lugar` y `obra` en `domain/partida.ts`.
 
 ## 8. Lo que queda
 

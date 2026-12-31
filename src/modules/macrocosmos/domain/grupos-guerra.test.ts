@@ -103,11 +103,11 @@ describe("guerras entre grupos de santuarios (Berón 2026-12-31)", () => {
     const maestros = suya(p, 1);
     for (const u of maestros) Object.assign(u, { clase: 2, nivel: 2, profesion: "guerrero" });
     const q = p.terreno.pisable(casa.x * (1 - 22 / Math.hypot(casa.x, casa.z)), casa.z * (1 - 22 / Math.hypot(casa.x, casa.z)));
-    Object.assign(visita, { x: q.x, z: q.z, energia: 1e6 });
+    // (only passing by: it strikes nobody, nor a building while the people are about their day)
+    Object.assign(visita, { x: q.x, z: q.z, energia: 1e6, proximo: Infinity, conjura: Infinity });
     p.avanza(1);
     const van = (b: { x: number; z: number }) => maestros.filter((u) => u.orden.tipo === "ir" && Math.hypot(u.orden.grupo.x - b.x, u.orden.grupo.z - b.z) < PARTIDA.casaM + 5);
     const piensa = () => (p.avanza(3), r.piensa());
-    visita.proximo = visita.conjura = Infinity;
     r.piensa();
     expect(van(casa)).toHaveLength(0);
     Object.assign(principal(p, 0), { solidez: 100, calma: 0 });

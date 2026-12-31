@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EDIFICIOS, rinde } from "../data/ejercito";
-import { ATENCION, PASO_MAXIMO, TRABAJO, conPuestos } from "../data/trabajo";
+import { ATENCION, PARA_SIN_NADIE, PASO_MAXIMO, TRABAJO, conPuestos } from "../data/trabajo";
 import { ingreso, type Bando } from "./ejercito";
 import { atencionDe, atendido, automatico, pesoTrabajo, puestosDe, rendimiento } from "./trabajo";
 
@@ -37,7 +37,8 @@ describe("el trabajo dentro de los edificios (Berón 2026-12-30 17:05)", () => {
     expect(atendido(1, 1)).toBe(true);
     expect(atendido(2, 0)).toBe(false);
     expect(atendido(PASO_MAXIMO, 0)).toBe(true);
-    // What each one stops doing with nobody inside: every building has something to attend.
+    // What whoever attends each one does: every building has something to attend. Its classes do not stop with nobody.
+    expect(PARA_SIN_NADIE).toEqual(["investiga", "llama gente"]);
     for (const e of EDIFICIOS) expect(atencionDe(e.id).length, e.id).toBeGreaterThan(0);
     expect(atencionDe("principal")).toEqual(ATENCION);
     expect(atencionDe("gimnasio")).toEqual(["investiga", "da clases"]);

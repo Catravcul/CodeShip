@@ -10,15 +10,16 @@ import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes";
-import { TOPE, TOPE_EDIFICIOS } from "@modules/macrocosmos/domain/heroe";
+import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, alumnosDe, quienCrece, claveAlumno, type OpcionHeroe } from "./heroe-guerra";
+import { diceQuehacer } from "@modules/macrocosmos/domain/jornada-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
-import { conPuestos } from "@modules/macrocosmos/data/trabajo";
+import { PARA_SIN_NADIE, conPuestos } from "@modules/macrocosmos/data/trabajo";
 import { atencionDe, automatico, puestosDe } from "@modules/macrocosmos/domain/trabajo";
 import { esAnimal, claseDe, enCampo, esNucleo, seLibera, solidezDe, type BandoGuerra, type EdificioGuerra, type Partida, type Trampa, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { SUMERGIDO } from "@modules/macrocosmos/domain/terreno";
@@ -222,7 +223,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = 0;
     this.hoja = h;
     // With Nevaeh, first whoever she may teach.
-    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel === TOPE_EDIFICIOS))?.clave;
+    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel < TOPE))?.clave;
     this.pinta(true);
   }
 
@@ -301,7 +302,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
     if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "estados", "se-va"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "quehacer", "estados", "se-va"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {
@@ -381,6 +382,7 @@ export class GuerraHud {
     this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía${agotados ? ` · ${agotados} sin aliento` : ""}`);
     if (g && us.length > 1) return;
     this.pon("stats", htmlStats(f));
+    if (g) this.pon("quehacer", esc(diceQuehacer(g.cara)));
     this.pon("estados", htmlEstados(f));
   }
 
@@ -411,7 +413,7 @@ export class GuerraHud {
     if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes, b.id);
     if (h.tipo === "nevaeh") {
       const quienes = alumnosDe(p, b, this.m.heroe);
-      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando. Enseña el nivel ${TOPE} a quien ya es de nivel ${TOPE_EDIFICIOS}: hacen falta sus dos formaciones. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
+      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando y su nivel no tiene límite: enseña a cualquiera, hasta el nivel ${TOPE}, y mucho más que un edificio. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
     }
     if (h.tipo === "formaciones") return this.htmlHojaFormaciones(h.id);
     if (h.tipo === "mejoras") return this.htmlHojaMejoras(h.id);
@@ -431,11 +433,12 @@ export class GuerraHud {
         <li><b>El marco</b> de quien eliges enseña su cara, su nivel, su energía y sus números: fuerza ⚔, aguante 🛡, alcance 🎯 y paso 👟 (toca uno y te dice qué es). Sin gente elegida, toca a un <b>rival</b> o a un <b>animal</b> para ver el suyo; con gente elegida, mantén el dedo sobre él.</li>
         <li><b>Los animales</b> viven en grupos y no molestan a nadie; con gente elegida, toca a uno para retarlo a un duelo amistoso, y <b>su grupo entero os responde</b>. En el mapa, cada grupo lleva una señal: un triángulo ▲ si caza, un rombo ◆ si va en manada, un punto ● los demás.</li>
         <li><b>El color de esa señal</b> dice lo difícil que es el grupo: verde y amarillo, solo animales; naranja y rojo, con una <b>quimera</b> (nivel ${QUIMERA.nivel}, como una insignia); morado, con una <b>abominación</b> (nivel ${ABOMINACION.nivel}, como un jefe final) y sus quimeras. Hay una por tierra, en su <b>guarida</b>: un claro cercado de bosque, con un aro morado en el mapa. Vencer a una quimera te abre las <b>insignias</b>; a una abominación, los <b>guardianes</b>.</li>
-        <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es.</li>
+        <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es: los animales también ganan experiencia en cada reto, sobre todo si os vencen.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges qué aprende y en qué edificio (puedes pedir varias formaciones seguidas).</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
-        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
-        <li><b>El nivel ${TOPE}</b> solo lo enseña <b>Nevaeh</b>: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y manda a quien ya sea de nivel ${TOPE_EDIFICIOS}.</li>
+        <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. <b>La gente del rival</b> también la da al rendirse. Peleando se llega hasta el nivel ${TOPE - 1}. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
+        <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se <b>contrata a alguien de fuera</b> (Irosene, Lizmibet, Linduarda…), y cuesta la mitad más; a <b>Leo</b>, de nivel infinito, el triple. Quien enseña también aprende.</li>
+        <li><b>Nevaeh</b> tampoco tiene límite y no cobra de más, pero hay que encontrarla: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y elige a quién enseña.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.${solo ? "" : " Por grupos, gana el que deja fuera a todos los santuarios del otro. Los aliados ven lo mismo que tú, no os quitáis energía y tus médicos y estrategas también los ayudan; cada uno manda a los suyos."}</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
@@ -627,10 +630,11 @@ export class GuerraHud {
       const dentro = t.dentro.length;
       const sobra = t.automatico || dentro + t.vienen >= t.puestos;
       const hace = atencionDe(e.tipo);
-      const dice = t.automatico ? `<b>⚙ Funciona solo</b> · ya no pide a nadie dentro` : dentro ? `<b>👷 Atendido</b> · ${hace.join(", ").replace(/, ([^,]*)$/, " y $1")}` : `<b>👷 Nadie dentro</b> · está parado${t.vienen ? " · viene 1" : ""}`;
+      const para = hace.filter((x) => PARA_SIN_NADIE.includes(x));
+      const dice = t.automatico ? `<b>⚙ Funciona solo</b> · ya no pide a nadie dentro` : dentro ? `<b>👷 Atendido</b> · ${hace.join(", ").replace(/, ([^,]*)$/, " y $1")}` : `<b>👷 Nadie dentro</b>${para.length ? " · está parado" : ""}${t.vienen ? " · viene 1" : ""}`;
       const pie = t.automatico
         ? edificio(e.tipo)?.papel === "principal" ? "En su último grado ya no necesita gente dentro." : "Ampliado al máximo: ya no necesita gente dentro."
-        : dentro ? "O elige a alguien y tócalo. Un puesto: quien lo atiende." : `Sin nadie no ${hace.join(", no ").replace(/, no ([^,]*)$/, " ni $1")}.`;
+        : dentro ? "O elige a alguien y tócalo. Un puesto: quien lo atiende." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
       return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${dice}</p>
       <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${dentro ? "" : " disabled"}>Sale uno</button></div>
       <p class="gu-texto">${pie}</p></div>`;
@@ -643,7 +647,7 @@ export class GuerraHud {
       : `<b>👷 Trabajan ${t.dentro.length} de ${t.puestos}</b>${niveles} · ${t.dentro.length ? `rinde al ${Math.round(t.rinde * 100)} %` : "sin nadie no produce"}${viene}`;
     return `<div class="gu-trabajo${t.automatico ? " auto" : t.dentro.length ? "" : " vacio"}"><p class="gu-texto">${estado}</p>
       <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
-      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : t.dentro.length ? "O elige gente y tócalo. A más nivel, más rinde." : `Sin nadie tampoco ${atencionDe(e.tipo).join(", ").replace(/, ([^,]*)$/, " ni $1")}.`}</p></div>`;
+      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : t.dentro.length ? "O elige gente y tócalo. A más nivel, más rinde." : atencionDe(e.tipo).some((x) => PARA_SIN_NADIE.includes(x)) ? `Sin nadie tampoco ${atencionDe(e.tipo).filter((x) => PARA_SIN_NADIE.includes(x)).join(" ni ")}.` : "O elige gente y tócalo. A más nivel, más rinde."}</p></div>`;
   }
 
   /** To send one more to put it up. */
@@ -673,9 +677,9 @@ export class GuerraHud {
     if (e.bando !== b.id || e.obra < 1) return;
     this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
     const cargas: string[] = [];
-    // Nobody inside: what it researches, whoever it calls in and its classes wait (Berón 2026-12-31 14:03).
+    // Nobody inside: what it researches and whoever it calls in wait (Berón 2026-12-31 14:03).
     const para = mio && !p.atiende(mio) ? " · parado: nadie dentro" : "";
-    if (this.hoja?.tipo === "edificio") for (const f of formandose(this.m.partida, b, this.m.heroe, e.id)) cargas.push(carga(f.texto, f.falta, f.k, para));
+    if (this.hoja?.tipo === "edificio") for (const f of formandose(this.m.partida, b, this.m.heroe, e.id)) cargas.push(carga(f.texto, f.falta, f.k));
     const m = b.mejora;
     if (m && e.tipo === "principal") cargas.push(carga("Subiendo de grado", m.falta, 1 - m.falta / m.total));
     const { investiga, amplia, endurece, enCola } = e as EdificioGuerra;
@@ -702,7 +706,7 @@ export class GuerraHud {
     const u = uno ?? juntos(p, us)!.cara;
     const o = quienCrece(this.m.heroe, b, u);
     const nombre = uno ? `${o.nombre}${uno.especie ? ` (${nombreEspecie(uno.especie).toLowerCase()})` : ""}` : `${us.length} elegidos`;
-    const marco = htmlMarco({ nombre, sub: uno ? nombreRol(uno.profesion) : "Toca adónde van", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { crece: true } : { varios: true }), mandos: `<button data-a="cerrar" aria-label="Soltar">✕</button><button data-a="casa" aria-label="A casa" title="Vuelven a tu base y esperan allí">🏠<small>A casa</small></button>` });
+    const marco = htmlMarco({ nombre, sub: uno ? nombreRol(uno.profesion) : "Toca adónde van", nivel: u.nivel, color: colores[b.id]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}), ...(uno ? { crece: true } : { varios: true }), mandos: `<button data-a="cerrar" aria-label="Soltar">✕</button><button data-a="casa" aria-label="A casa" title="Vuelven a tu base; pasado un rato siguen con su jornada">🏠<small>A casa</small></button>` });
     const fila = `${this.htmlForma(us)}${por.length > 1 ? por.map(([n, l]) => `<button data-nivel="${n.nivel}">${esc(n.nombre)} <b>${l.length}</b></button>`).join("") : ""}`;
     return `${marco}${this.htmlHechizos(uno)}${fila ? `<div class="gu-fila">${fila}</div>` : ""}`;
   }

@@ -1,7 +1,7 @@
 import { HEROE, NEVAEH, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
-import { TOPE, TOPE_EDIFICIOS, siguienteNivel, trasFormarse } from "@modules/macrocosmos/domain/heroe";
+import { TOPE, siguienteNivel, trasFormarse } from "@modules/macrocosmos/domain/heroe";
 import { GASTABLES, type Precio } from "@modules/macrocosmos/data/ejercito";
 import { claseDe, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 
@@ -75,7 +75,7 @@ export function alumnosDe(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undef
 export const quienesVan = (p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[], edificio: number, actividad: string): readonly UnidadGuerra[] => {
   const quedan = { ...b.recursos };
   const gasta = (c: Precio) => GASTABLES.every((k) => quedan[k] >= (c[k] ?? 0)) && (GASTABLES.forEach((k) => (quedan[k] -= c[k] ?? 0)), true);
-  return us.filter((u) => (us.length === 1 || (u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse") && p.puedeFormarse(b, edificio, actividad, u).ok && gasta(p.precioFormarse(u, actividad)));
+  return us.filter((u) => (us.length === 1 || (u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse") && p.puedeFormarse(b, edificio, actividad, u).ok && gasta(p.precioFormarse(u, actividad, edificio)));
 };
 
 /** What the hero is at when not on the field: the seconds left inside a building, or resting. */
@@ -96,22 +96,45 @@ export const avanceHeroe = (u: UnidadGuerra): string => (siguienteNivel(vivencia
 /** What they have lived and lack for the next level, in a line. */
 export function lineaHeroe(u: UnidadGuerra): string {
   const h = vivencia(u)!;
-  return siguienteNivel(h.experiencia) ? `Nivel ${u.nivel} · experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]}${u.nivel >= TOPE_EDIFICIOS ? ` · el ${TOPE}, con Nevaeh` : ""}` : `Nivel ${TOPE}: su máximo`;
+  return siguienteNivel(h.experiencia) ? `Nivel ${u.nivel} · experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]}` : `Nivel ${TOPE}: su máximo`;
 }
 
 function porqueNo(m: string, grado: number): string {
   if ((GASTABLES as readonly string[]).includes(m)) return `Falta ${{ energia: "energía", biomasa: "biomasa", materiaTecnica: "materia técnica", alimentos: "comida" }[m]}`;
-  return { nevaeh: "Los edificios enseñan hasta el nivel 7: el 8, solo Nevaeh", temprano: "Nevaeh enseña a quien ya es de nivel 7", escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa", nadie: "Nadie da la clase: mete a alguien a trabajar dentro" }[m] ?? m;
+  return { escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa" }[m] ?? m;
+}
+
+/** Who that one of the side is, in a sentence: by their name, or one of their trade. */
+const unoDe = (todos: readonly Alumnos[], u: UnidadGuerra): string => {
+  const a = todos.find((x) => x.us.includes(u));
+  return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : "un residente";
+};
+/** Whoever gives a training under way. */
+const maestroDe = (p: Partida, b: BandoGuerra, todos: readonly Alumnos[], m: number | string): string => {
+  if (typeof m === "string") return m === NEVAEH.id ? NEVAEH.nombre : (p.externos.find((e) => e.id === m)?.nombre ?? "");
+  const u = p.unidades.find((x) => x.id === m && x.bando === b.id);
+  return u ? unoDe(todos, u) : "";
+};
+
+/** Who would teach in that building the one of them of least level who can still learn: one of the side's own of more level, or whom to hire, with what it does to the price. */
+function quienEnsena(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], us: readonly UnidadGuerra[], id: number): string {
+  const [u] = us.filter((x) => x.nivel < TOPE).sort((x, y) => x.nivel - y.nivel);
+  const i = u && p.instructorDe(b, id, u.nivel, u);
+  if (!i || i.nevaeh) return "";
+  const texto = i.suyo
+    ? `Da la clase ${esc(unoDe(todos, i.suyo))}, de nivel ${i.suyo.nivel}`
+    : `Nadie libre aquí tiene más nivel: se contrata a <b>${esc(i.externo.nombre)}</b> (${i.externo.nivel === Infinity ? "nivel infinito" : `nivel ${i.externo.nivel}`}), ya incluido en el precio`;
+  return `<p class="gu-texto">🎓 ${texto}</p>`;
 }
 
 /** What they are at and the training that comes after, in order, and the way out of it all: always there, so what is under it does not move. */
-function htmlCola(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[]): string {
+function htmlCola(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], us: readonly UnidadGuerra[]): string {
   const hs = us.map((u) => vivencia(u)!);
   const nombre = (id: string) => esc(actividadDe(id, b.tierra)!.nombre);
   const yendo = us.filter((u, i) => hs[i]!.dentro || hs[i]!.cola.length || u.orden.tipo === "formarse");
   const cola = us.length > 1 ? [] : hs[0]!.cola.map((c, i) => `${i + 1}. ${nombre(c.actividad)} (${esc(c.edificio === p.nevaeh.id ? NEVAEH.nombre : edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
   const { orden } = us[0]!;
-  const ahora = us.length > 1 ? `${yendo.length} de ${us.length} ${yendo.length > 1 ? "se están formando" : "se está formando"}` : hs[0]!.dentro ? `Dentro: ${nombre(hs[0]!.dentro.actividad)}` : orden.tipo === "formarse" ? `De camino: ${nombre(orden.actividad)}` : "";
+  const ahora = us.length > 1 ? `${yendo.length} de ${us.length} ${yendo.length > 1 ? "se están formando" : "se está formando"}` : hs[0]!.dentro ? `Dentro: ${nombre(hs[0]!.dentro.actividad)}, con ${esc(maestroDe(p, b, todos, hs[0]!.dentro.maestro))}` : orden.tipo === "formarse" ? `De camino: ${nombre(orden.actividad)}` : "";
   const texto = yendo.length ? [ahora, cola.length ? `En cola: ${cola.join(" · ")}` : ""].filter(Boolean).join(" · ") : "Ahora no se forma nadie: elige una formación";
   return `<div class="gu-cola"><p>${texto}</p><button data-a="sacar"${yendo.length ? "" : " disabled"}>Dejarlo</button></div>`;
 }
@@ -135,8 +158,8 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
   const ocupada = uno && (!!hs[0]!.dentro || hs[0]!.cola.length > 0 || us[0]!.orden.tipo === "formarse" || us[0]!.descansa > 0);
   const da = (que: string) => trasFormarse(0, que, hs[0]!.ritmo);
   // What it asks of each: of several of different levels, from the least to the most.
-  const precios = (que: string) => {
-    const cs = us.filter((u) => u.nivel < TOPE).map((u) => p.precioFormarse(u, que)).sort((x, y) => x.energia! - y.energia!);
+  const precios = (que: string, id: number) => {
+    const cs = us.filter((u) => u.nivel < TOPE).map((u) => p.precioFormarse(u, que, id)).sort((x, y) => x.energia! - y.energia!);
     const [menos, mas] = [cs[0], cs.at(-1)];
     return menos && mas ? `${precio(menos)}${mas.energia! > menos.energia! ? ` a ${precio(mas)}` : ""}` : "";
   };
@@ -150,10 +173,10 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
     // How it stands goes beside its price, on a line that is always there; only what takes long to change, under it.
     const va = hecha(x) ? "✓ Hecha en este nivel" : hs.every((h) => h.dentro?.actividad === x.id) ? "Dentro" : van ? (uno ? (ocupada ? "Irá a la cola" : "") : `${van === 1 ? "Va 1" : `Van ${van}`} de ${us.length}`) : "";
     const corto = !va && no && ((GASTABLES as readonly string[]).includes(motivo) || ["libres", "ocupado", "hecha"].includes(motivo));
-    return `<button class="gu-carta${hecha(x) ? " hecha" : ""}" data-forma="${x.id}" data-en="${id}"${van && !hecha(x) ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro</small><span class="gu-pie">${precios(x.id)}${uno ? "" : " cada uno"}${va ? `<i class="gu-va">${va}</i>` : corto ? `<i>⊘ ${esc(no)}</i>` : ""}</span>${no && !corto && !va ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
+    return `<button class="gu-carta${hecha(x) ? " hecha" : ""}" data-forma="${x.id}" data-en="${id}"${van && !hecha(x) ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro</small><span class="gu-pie">${precios(x.id, id)}${uno ? "" : " cada uno"}${va ? `<i class="gu-va">${va}</i>` : corto ? `<i>⊘ ${esc(no)}</i>` : ""}</span>${no && !corto && !va ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
   };
-  const niveles = uno ? `<p class="gu-texto">${lineaHeroe(us[0]!)}</p>` : `<p class="gu-texto gu-niveles">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}. Los edificios enseñan hasta el ${TOPE_EDIFICIOS}; el ${TOPE}, Nevaeh</p>`;
-  return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, us)}${lista.map((s) => `${s.nombre ? `<h3 class="gu-titulo">${esc(s.nombre)}</h3>` : ""}${s.dan.map(carta(s.id)).join("")}`).join("")}`;
+  const niveles = uno ? `<p class="gu-texto">${lineaHeroe(us[0]!)}</p>` : `<p class="gu-texto gu-niveles">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}</p>`;
+  return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, todos, us)}${lista.map((s) => `${s.nombre ? `<h3 class="gu-titulo">${esc(s.nombre)}</h3>` : ""}${quienEnsena(p, b, todos, us, s.id)}${s.dan.map(carta(s.id)).join("")}`).join("")}`;
 }
 
 /** The bars of those who train now, inside this building (none said: anywhere), if any: those of a trade at the same thing, in one. */

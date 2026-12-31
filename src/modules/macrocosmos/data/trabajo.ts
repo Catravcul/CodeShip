@@ -18,7 +18,8 @@ export const TRABAJO = {
    * The post of a building that makes no resource (Berón 2026-12-31 14:03: «llamar gente e investigar requieren a alguien…
    * los recién llegados deben pasar por una iniciación para lo cual es necesario un trabajador, de igual manera es
    * necesario tener alguien dando las clases de yoga y en la cocina»): whoever attends it. With nobody inside a building
-   * researches nothing, calls nobody in and gives no class; in one that produces, any of its workers attends it.
+   * researches nothing and calls nobody in; whoever attends it is also the first to give its classes, if of more level
+   * than the pupil (else someone comes to give them: `Partida.instructorDe`). In one that produces, any of its workers attends it.
    */
   encargados: 1,
   /** What each level of whoever works above the first adds to their share. */
@@ -27,8 +28,12 @@ export const TRABAJO = {
   inicio: 2,
 } as const;
 
-/** What a building does only with someone inside (or grown to run by itself), in the words the game says it with. */
+/**
+ * What whoever attends a building does there, in the words the game says it with. The first two stop with nobody inside
+ * (`PARA_SIN_NADIE`); a class is then given by someone who comes for it.
+ */
 export const ATENCION = ["investiga", "llama gente", "da clases"] as const;
+export const PARA_SIN_NADIE: readonly (typeof ATENCION)[number][] = ["investiga", "llama gente"];
 
 /** The last step a building grows to: automated. */
 export const PASO_MAXIMO = EVOLUCION.niveles.length + 1;

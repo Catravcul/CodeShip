@@ -21,7 +21,7 @@ const mete = (p: Partida, e: EdificioGuerra): UnidadGuerra => {
   return u;
 };
 
-describe("investigar, llamar gente y dar clases piden a alguien dentro (Berón 2026-12-31 14:03)", () => {
+describe("investigar y llamar gente piden a alguien dentro, que es también quien da las clases (Berón 2026-12-31 14:03)", () => {
   it("todo edificio tiene su puesto, y la partida arranca con los suyos atendidos: el maestro, el comandante y los demás", () => {
     const p = dos();
     for (const b of p.bandos) {
@@ -90,35 +90,24 @@ describe("investigar, llamar gente y dar clases piden a alguien dentro (Berón 2
     expect(b.investigadas).toContain("fuerza");
   });
 
-  it("las clases (la acogida, el yoga, la cocina y las demás) las da quien trabaja dentro: sin nadie no hay clase, y la empezada se para", () => {
+  it("las clases (la acogida, el yoga, la cocina) las da primero quien atiende el edificio, si tiene más nivel; sin nadie no se paran: va a darlas otro (`instructorDe`)", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rico(p);
     const gimnasio = alza(p, "gimnasio", 6);
     const alumno = libres(p).filter((u) => vivencia(u)).at(-1)!;
-    for (const [tipo, clase] of [["principal", "acogida"], ["campos", "cocina"]] as const) {
-      const e = el(p, tipo);
-      expect(FORMACION.find((f) => f.id === clase)!.edificio).toBe(tipo);
-      expect(p.puedeFormarse(b, e.id, clase, alumno), clase).toEqual({ ok: true });
-      p.sacar(b, e.id, 9);
-      expect(p.puedeFormarse(b, e.id, clase, alumno), clase).toEqual({ ok: false, motivo: "nadie" });
-    }
-    expect(p.puedeFormarse(b, gimnasio.id, "yoga", alumno)).toEqual({ ok: false, motivo: "nadie" });
-    mete(p, gimnasio);
-    Object.assign(alumno, { x: gimnasio.x + radioDe("gimnasio") + 2, z: gimnasio.z });
-    expect(p.formar(b, gimnasio.id, "yoga", alumno)).toEqual({ ok: true });
-    p.avanza(1);
-    const h = vivencia(alumno)!;
-    expect(h.dentro?.actividad).toBe("yoga");
-    const falta = h.dentro!.falta;
-    // Whoever gives the class leaves: the pupil waits inside, and the class goes on when someone is back.
-    p.sacar(b, gimnasio.id);
-    p.avanza(40);
-    expect(h.dentro?.falta).toBe(falta);
-    expect(h.formadas).not.toContain("yoga");
-    mete(p, gimnasio);
-    p.avanza(falta + 1);
-    expect(h.formadas).toContain("yoga");
+    for (const [tipo, clase] of [["principal", "acogida"], ["campos", "cocina"], ["gimnasio", "yoga"]] as const) expect(FORMACION.find((f) => f.id === clase)!.edificio).toBe(tipo);
+    // Nobody inside: the class is still to be had, from someone who comes for it.
+    expect(p.atiende(gimnasio)).toBe(false);
+    expect(p.puedeFormarse(b, gimnasio.id, "yoga", alumno)).toEqual({ ok: true });
+    expect(p.instructorDe(b, gimnasio.id, alumno.nivel, alumno)?.suyo?.trabaja).toBeUndefined();
+    // Whoever attends it, of more level than the pupil, is the one who gives it.
+    const dentro = mete(p, gimnasio);
+    dentro.nivel = 3;
+    expect(p.instructorDe(b, gimnasio.id, alumno.nivel, alumno)?.suyo).toBe(dentro);
+    // Of the pupil's level, not: someone else has to.
+    dentro.nivel = alumno.nivel;
+    expect(p.instructorDe(b, gimnasio.id, alumno.nivel, alumno)?.suyo).not.toBe(dentro);
   });
 
   it("ampliado al máximo funciona solo: ya no pide a nadie; y el edificio maestro, en su grado 3", () => {
@@ -153,16 +142,24 @@ describe("investigar, llamar gente y dar clases piden a alguien dentro (Berón 2
     expect(p.gana(b)).toEqual(antes);
   });
 
-  it("el rival también: atiende primero su edificio maestro y luego los demás, y con ello sigue llamando gente e investigando", () => {
+  it("el rival también: atiende siempre su edificio maestro y llena los que producen; los demás, cuando les pide algo y no hay nadie", () => {
     const p = dos([false, true]);
     const r = new Rival(p, p.bandos[1]!);
     const b = p.bandos[1]!;
-    rico(p, 1);
     const gimnasio = alza(p, "gimnasio", 6, 1);
-    for (const e of p.edificios.filter((x) => x.bando === 1)) p.sacar(b, e.id, 9);
+    const suyos = () => p.edificios.filter((x) => x.bando === 1);
+    for (const e of suyos()) p.sacar(b, e.id, 9);
     expect(p.atiende(el(p, "principal", 1))).toBe(false);
-    for (let i = 0; i < 400 && !p.edificios.filter((x) => x.bando === 1).every((e) => p.atiende(e)); i++) (p.avanza(0.5), r.piensa());
-    for (const e of p.edificios.filter((x) => x.bando === 1)) expect(p.atiende(e), e.tipo).toBe(true);
+    const piensa = (hasta: () => boolean) => { for (let i = 0; i < 400 && !hasta(); i++) (p.avanza(0.5), r.piensa()); };
+    piensa(() => suyos().every((e) => !(conPuestos(e.tipo) || e.tipo === "principal") || p.trabajo(e).dentro.length >= p.trabajo(e).puestos));
+    expect(p.atiende(el(p, "principal", 1))).toBe(true);
+    for (const e of suyos().filter((x) => conPuestos(x.tipo))) expect(p.trabajo(e).dentro.length, e.tipo).toBe(p.trabajo(e).puestos);
+    // Nothing asked of its training centre yet: nobody is spent on it. A research it cannot ask for there, and someone goes in.
+    expect(p.atiende(gimnasio)).toBe(false);
+    rico(p, 1);
+    (r as unknown as { sinNadie: Set<string> }).sinNadie.add("gimnasio");
+    piensa(() => p.atiende(gimnasio));
     expect(p.atiende(gimnasio)).toBe(true);
+    expect(p.investigar(b, "fuerza")).toEqual({ ok: true });
   });
 });

@@ -19,11 +19,11 @@ export const puestosDe = (tipo: string, paso = 1): number => (!edificio(tipo) ||
 
 /**
  * Whether that building is attended (Berón 2026-12-31 14:03): someone works inside, or it runs by itself. Without it, it
- * researches nothing, calls nobody in and gives no class.
+ * researches nothing and calls nobody in.
  */
 export const atendido = (paso: number | undefined, dentro: number): boolean => automatico(paso) || dentro > 0;
 
-/** Which of those things (`ATENCION`) that building does, and so stops doing with nobody inside: its researches, who is called from it, its classes. */
+/** Which of those things (`ATENCION`) whoever attends that building does: its researches, receiving who is called from it, its classes. */
 export function atencionDe(tipo: string): readonly (typeof ATENCION)[number][] {
   const hace = [INVESTIGACIONES.some((i) => i.edificio === tipo), NIVELES.some((n) => n.edificio === tipo) || !!edificio(tipo)?.nucleo, formacionDe(tipo).length > 0];
   return ATENCION.filter((_, i) => hace[i]);

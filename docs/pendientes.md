@@ -102,6 +102,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS39. Guerras: solo se sube de nivel con formaciones, que cuestan recursos por persona y nivel; al 8, solo con Nevaeh, escondida en el mapa (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §7.3 y §7.3.3).
 - [x] LS41. Guerras: la dureza de los edificios, aparte de ampliar: hasta la 7 (la 7, Berón 2026-12-31 10:15), cada una a la altura de la gente de ese nivel; también el rival y los núcleos (Berón 2026-12-30 17:41, [design/macrocosmos.md](design/macrocosmos.md) §5.2d).
 - [x] LS40. Guerras: el marco de cada unidad, propia, rival o animal, con sus stats y su cara en 3D animada (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §7.12).
+- [x] LS40. Guerras: vuelve la experiencia por vencer animales, junto a las formaciones y hasta el nivel 7 (Berón 2026-12-31 10:15, [design/macrocosmos.md](design/macrocosmos.md) §7.3).
 - [x] LS15. Los hechizos que el héroe desbloquea por nivel (sobre `data/hechizos.ts`).
 - [x] LS16. Guerras: daño según el nivel y nivel 6 (§4.1), hechizos de los Wendigos y de los maestros hechiceros con su panel (§4.2) y cola de investigaciones (§5.1) ([design/macrocosmos.md](design/macrocosmos.md)).
 - [x] LS17. Guerras: los maestros (nivel 2) piden ciencia, combate y animales vencidos, y se ven más grandes, el guerrero y el hechicero distintos; insignias y Wendigos, más grandes (§4.3).

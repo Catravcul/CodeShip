@@ -775,10 +775,10 @@ describe("una partida de la guerra amistosa", () => {
     const bandos = [santuario === "sabana" ? "polo-dragon" : "sabana", santuario];
     const p = new Partida({ bandos: bandos.map((x) => ({ nombre: x, santuario: x, ia: true })), conJefes: conJefes(bandos) });
     const r = new Rival(p, p.bandos[1]!, 3);
-    // The other side only holds out.
+    // The other side only holds out. (Stronger from its duels, it beats the abomination sooner and its guardians come among them.)
     p.trampa(p.bandos[0]!, "invencible", true);
     const salen: number[] = [];
-    while (p.tiempo < 1500 && p.ganador === undefined && new Set(salen).size < 6) {
+    while (p.tiempo < 1900 && p.ganador === undefined && new Set(salen).size < 6) {
       p.avanza(0.5);
       r.piensa();
       for (const s of p.sucesos.splice(0)) if (s.tipo === "llega" && s.nivel === 3 && s.bando === 1) salen.push(s.jefe!);

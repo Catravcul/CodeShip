@@ -1152,7 +1152,30 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
 
-### 7.15 Las jornadas de los residentes (Berón 2026-12-31)
+### 7.15 Guerras entre grupos de santuarios (Berón 2026-12-31)
+
+> «Se debe poder crear guerras entre grupos de santuarios».
+
+En Guerras, «Quién contra quién» elige entre **todos contra todos** (como siempre) y **por grupos de santuarios**: cada
+jugador lleva entonces su grupo (A, B, C…) en su ficha. Al pedirlo se reparten por mitades; quien se añade después va al
+grupo más pequeño. Hacen falta al menos dos grupos. *Lo que hacen los aliados es propuesta nuestra:*
+
+- **En el mapa van juntos**: quien juega, primero; luego sus aliados y después cada grupo seguido (`ordenSala`), así que
+  un aliado es un vecino.
+- **No se quitan energía**: ni golpes, ni daño de área, ni hechizos, ni la catástrofe. Lo que cura o abriga, y la ayuda
+  de médicos y estrategas, sí les llega. Mandar gente a un aliado la lleva a su lado.
+- **Ven lo mismo**: la niebla, lo explorado y lo recordado son uno por grupo (también la trampa de ver el mapa).
+- **Cada uno manda a los suyos**: recursos, edificios, investigaciones y especies vencidas no se comparten.
+- **La IA** no asienta puntos clave donde ya está un aliado y, si atacan la base de uno, manda a la mitad de sus libres de
+  nivel 2 o más (y su héroe), que vuelven a casa al acabar.
+- **Quién gana**: un santuario queda fuera al perder un núcleo (§5.0); la guerra sigue mientras quede uno de su grupo, y
+  gana el grupo que deja fuera a todos los demás, también para sus caídos. Si cae el de quien juega, se queda mirando.
+
+Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo), `Partida.aliados`, `Partida.sigue` y
+`ganador` (el grupo) en `domain/partida.ts`; **toda comparación entre bandos rivales pasa por `aliados`**, no por
+`bando !== bando`. Pruebas: `domain/grupos-guerra.test.ts` y `ui/guerras.test.ts`.
+
+### 7.16 Las jornadas de los residentes (Berón 2026-12-31)
 
 > «me parece que ya tenemos planteado en el mundo abierto las jornadas, entonces los residentes tendrían que cumplirlas y se
 > les vería moverse de un lugar a otro como en la construcción que se lleva material y se coloca en su lugar, o en los
@@ -1160,7 +1183,7 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
 
 - **El día** es el del mundo abierto (`WORKDAY`, [misiones-y-jornada.md](misiones-y-jornada.md)): entrenar, tareas (45 s), comer y tiempo
   libre, una parte tras otra. Cada uno empieza por una distinta. Entrenan junto al Centro de entrenamiento, comen junto al de
-  alimentación y descansan junto a las Residencias; si falta el edificio, siguen con sus tareas.
+  alimentación y descansan junto a las Residencias; si falta el edificio, pasan a lo siguiente.
 - **Las tareas van por el rol** (`TAREAS`), con lo que llevan en las manos (`adapters/three/guerra-cargas.ts`):
 
 | Rol | Su tarea | Lleva |

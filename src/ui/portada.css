@@ -127,6 +127,7 @@
 .gr-santuario { grid-column: 2 / 4; }
 .gr-tipo, .gr-santuario { padding-inline: 8px; gap: 5px; font-size: 16px; }
 .gr-tipo svg { display: none; }
+.gr-grupo { grid-column: 1 / -1; padding-inline: 8px; gap: 5px; font-size: 16px; }
 .gr-cara { grid-column: 4; grid-row: 1 / 4; align-self: stretch; display: grid; place-items: center; overflow: hidden; background: radial-gradient(circle at 50% 35%, #2a5570, #0a1a22); border: 1px solid #b98f4a99; border-radius: 8px; }
 .gr-cara img { width: 100%; height: 100%; min-height: 0; object-fit: cover; position: absolute; }
 .gr-cara { position: relative; }
@@ -156,6 +157,9 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
 .gr-resumen ul { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 6px; padding: 0; list-style: none; }
 .gr-resumen li { display: flex; align-items: center; gap: 9px; font-size: 18px; }
 .gr-resumen li svg { width: 24px; height: 24px; color: var(--mc-oro-claro); }
+.gr-contra { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 6px; font-size: 16px; }
+.gr-contra b { color: var(--mc-oro-claro); }
+.gr-contra i { opacity: 0.75; }
 .gr-crear { display: flex; flex-direction: column; gap: 8px; text-align: center; }
 .gr-crear .mc-oro { width: 100%; min-height: 60px; font-size: 22px; }
 
@@ -233,7 +237,7 @@ button.gr-cara { padding: 0; color: #fff3d6; cursor: pointer; }
   .gr-bando { grid-template-columns: minmax(0, 1fr) 44px; align-content: start; padding: 12px; border: 1px solid var(--mc-linea); border-top: 3px solid var(--bando); }
   .gr-bando h3 { grid-column: 1 / -1; font-size: 20px; }
   .gr-nombre { grid-column: 1; }
-  .gr-tipo, .gr-santuario { grid-column: 1 / -1; gap: 9px; font-size: 17px; }
+  .gr-tipo, .gr-santuario, .gr-grupo { grid-column: 1 / -1; gap: 9px; font-size: 17px; }
   .gr-tipo svg { display: block; }
   .gr-cara { grid-column: 1 / -1; grid-row: auto; height: 118px; margin: 4px -4px -4px; }
   .gr-cara img { object-position: 50% 25%; }

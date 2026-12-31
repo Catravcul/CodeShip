@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
 
 /**
- * WHAT THE PEOPLE CARRY in a war while they go about their day (docs/design/macrocosmos.md §7.15): beams for the works, a
+ * WHAT THE PEOPLE CARRY in a war while they go about their day (docs/design/macrocosmos.md §7.16): beams for the works, a
  * basket of food for the animals, the medic's box, samples for the laboratory and the strategist's roll. For someone of
  * the first level (5.6 m drawn), held before them at y 0; big enough to be told from the war's camera.
  */

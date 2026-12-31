@@ -4,7 +4,7 @@ import { ROL } from "./roles";
 /**
  * LA JORNADA EN LA GUERRA (Berón 2026-12-31: «los residentes tendrían que cumplirlas y se les vería moverse de un lugar a
  * otro como en la construcción que se lleva material y se coloca en su lugar, o en los guardias que deben cuidar a los
- * animales del santuario o los médicos y demás»; docs/design/macrocosmos.md §7.15). The open world's working day
+ * animales del santuario o los médicos y demás»; docs/design/macrocosmos.md §7.16). The open world's working day
  * (sanctuary-one/domain/motion.ts `WORKDAY`: training, tasks, the meal, free time) one after another.
  * Whoever has nothing to do at home goes about it (domain/jornada-guerra.ts). Our numbers.
  */

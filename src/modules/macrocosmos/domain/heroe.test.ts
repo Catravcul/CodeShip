@@ -181,6 +181,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     const antes = { ...b.recursos };
     for (const [tipo, que] of [["taller", "componentes"], ["principal", "acogida"]] as const) expect(p.formar(b, casa(p, tipo).id, que).ok).toBe(true);
     const a = p.fauna.animales.find((x) => x.grande === "abominacion")!;
+    a.fuera = undefined;
     p.duelos.siente(a, h.id, 1);
     (p as unknown as { reta(...x: unknown[]): void }).reta(b, p.unidades.find((u) => u.bando === 0 && !u.heroe)!, a, 1e6);
     expect([h.nivel, h.heroe!.cola, h.orden.tipo]).toEqual([7, [], "quieto"]);

@@ -13,7 +13,7 @@ import type { Manada } from "./fauna-campo";
 import { Partida, type UnidadGuerra } from "./partida";
 import { Rival } from "./rival";
 
-const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false });
+const guerra = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false, nacidos: true });
 const grupo = (p: Partida, especie: string): Manada => p.fauna.manadas.find((m) => m.especie === especie && m.casa.lado === 0)!;
 /** The group of its land's abomination, in its lair. */
 const terrible = (p: Partida): Manada => p.fauna.manadas.find((m) => m.con === "abominacion" && m.casa.lado === 0)!;
@@ -140,7 +140,7 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(m.rivales.size).toBe(0);
   });
   it.each(SANTUARIOS_GUERRA)("$escenario: el héroe del rival también encuentra a quién retar", ({ escenario }) => {
-    const p = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: escenario, ia: true, heroe: "fausto" })), conJefes: false });
+    const p = new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario: escenario, ia: true, heroe: "fausto" })), conJefes: false, nacidos: true });
     const b = p.bandos[1]!;
     const r = new Rival(p, b);
     const h = p.heroeDe(b)!;

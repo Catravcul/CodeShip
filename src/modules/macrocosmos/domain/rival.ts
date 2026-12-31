@@ -452,6 +452,7 @@ export class Rival {
     if (this.marcha) this.sigue(this.marcha);
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);
+    const titan = p.titanes?.de(b.id);
     const visita = p.unidades.find((u) => u.bando !== b.id && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       // The hunters too.
@@ -459,6 +460,11 @@ export class Rival {
       p.mandar(b, cazan.map((u) => u.id), { x: visita.x, z: visita.z });
       const cerca = [...tropa, ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
+    }
+    // Its titan: everyone near home, together, once it is upon them.
+    if (titan && Math.hypot(titan.x - b.x, titan.z - b.z) < PARTIDA.casaM + 14) {
+      const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
+      return p.mandar(b, van.map((u) => u.id), { id: titan.id });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
     const espera = p.tiempo - this.ultima;

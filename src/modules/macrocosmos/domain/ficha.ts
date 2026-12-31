@@ -5,6 +5,7 @@ import { PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL } from "../data/roles";
 import { energiaLlena } from "./duelos-fauna";
 import { ataque, impacto, inclinacion } from "./ejercito";
+import type { NivelNeutral } from "../data/neutrales";
 import type { Animal } from "./fauna-campo";
 import { callada, furiaDe, pasoDe, sienteDe, type Hechizado } from "./hechizos";
 import type { Partida, UnidadGuerra } from "./partida";
@@ -24,7 +25,7 @@ export interface Estado {
 }
 
 export interface Ficha {
-  readonly nivel: Nivel;
+  readonly nivel: NivelNeutral;
   readonly energia: number;
   readonly lleno: number;
   /** What a blow of its spends on its target. */

@@ -17,6 +17,8 @@ export function escondites(t: Terreno): readonly Punto[] {
       const k = j * t.lado + i;
       const [x, z] = [t.medio(i), t.medio(j)];
       if (t.celdas[k] !== LIBRE || Math.hypot(x, z) > t.radio - NEVAEH.bordeM || caminos.some((c) => c[k]! < 0)) continue;
+      // Never in an abomination's lair: whoever looks for her goes to learn, not to a duel.
+      if (t.habitatEn(x, z)?.nucleo === "guarida") continue;
       if (!lejos(t.bases, x, z, NEVAEH.baseM) || !lejos(t.puntos, x, z, NEVAEH.claveM)) continue;
       // (room round her for her and her pupils)
       if (![0, 1, 2, 3, 4, 5, 6, 7].every((a) => t.libre(x + Math.cos((a * Math.PI) / 4) * NEVAEH.claroM, z + Math.sin((a * Math.PI) / 4) * NEVAEH.claroM))) continue;

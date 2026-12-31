@@ -680,6 +680,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | El oasis | El hongo madre: el hongo violeta más viejo, con cristales a su pie | Escarabajos de cueva |
 
 - **En el mapa redondo**, un aro morado la señala desde el principio.
+- **Nevaeh no se esconde en ninguna** (`escondites`): a ella se va a aprender. Y el rival no llama a cazar a su alumno entre una lección y otra.
 - Lo vigilan `terreno.test.ts` (cabe con 2 a 8 bandos, cercada y con entrada), `grupos-fauna.test.ts` (nadie más vive en ella, no queda
   tapada) y `guerra-guaridas.test.ts` (cada santuario tiene la suya).
 

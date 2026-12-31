@@ -430,7 +430,12 @@ export class Rival {
 
   /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && (pelea(u.profesion) || claseDe(u) >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
+  }
+  /** Whether that one is with Nevaeh and has still something to learn of her: between two lessons nobody calls it away. */
+  private alumno(u: UnidadGuerra): boolean {
+    const { nevaeh } = this.p;
+    return u.nivel === TOPE_EDIFICIOS && esHeroe(u) && Math.hypot(u.x - nevaeh.x, u.z - nevaeh.z) < NEVAEH.cercaM * 2 && this.p.niebla.ve(this.b.id, nevaeh.x, nevaeh.z);
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */

@@ -28,5 +28,5 @@ const HAZ: Readonly<Record<Carga, () => readonly THREE.BufferGeometry[]>> = {
 };
 
 export const formaCarga = (c: Carga): THREE.BufferGeometry => mergeGeometries([...HAZ[c]()])!.scale(1.45, 1.45, 1.45);
-/** Where it is held, for someone of the first level: how high and how far before them (m). */
-export const EN_MANOS = { alto: 3, delante: 2 } as const;
+/** Where it is held, for someone of the first level: how high (and swimming, lying down) and how far before them (m). */
+export const EN_MANOS = { alto: 3, nadando: 0.8, delante: 2 } as const;

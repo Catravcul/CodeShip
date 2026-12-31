@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { abominacionCampo, aparte, ligero, quimeraCampo, type PoseGente, materialGuerra, materialVidrio } from "../../src/adapters/three/guerra-modelos";
+import { abominacionCampo, aparte, ligero, quimeraCampo, titanCampo, type PoseGente, materialGuerra, materialVidrio } from "../../src/adapters/three/guerra-modelos";
 import { MINI_PROPIO, MinisGuerra } from "../../src/adapters/three/solar-guerra";
 
-/** One look at a model (`pose`: a chimera's or an abomination's, from the first look): the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
+/** One look at a model (`pose`: a chimera's, an abomination's or a titan's, from the first look): the camera's turn round it (0: in front, +z), its height in degrees, and the picture's size. */
 export interface Vista { readonly giro: number; readonly grados: number; readonly w: number; readonly h: number; readonly fondo?: number; readonly pose?: PoseGente }
 
 /** Run in the page by ver.mjs: one light model with the war's light and material, fitted in each picture (orthographic). */
@@ -12,7 +12,7 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   s.add(new THREE.HemisphereLight(0xf4f8ff, 0x9a7f58, 2.1));
   const sol = new THREE.DirectionalLight(0xfff0d2, 2.4);
   sol.position.set(-60, 120, 50);
-  const criatura = id.startsWith("quimera-") ? quimeraCampo : id.startsWith("abominacion-") ? abominacionCampo : undefined;
+  const criatura = id.startsWith("quimera-") ? quimeraCampo : id.startsWith("abominacion-") ? abominacionCampo : id.startsWith("titan-") ? titanCampo : undefined;
   const g = criatura ? (await criatura(id))[vistas[0]?.pose ?? "quieto"] : await ligero(id);
   g.computeBoundingBox();
   const caja = g.boundingBox!;

@@ -919,7 +919,7 @@ export class GuerraVista {
     const carga = cargaDe(u);
     if (carga) {
       const k = crece * (claseDe(u) === 2 ? TALLA_UNIDAD.maestro / TALLA_UNIDAD.gente : 1);
-      this.cargas.get(carga)!.pon(u.x + Math.sin(u.yaw) * EN_MANOS.delante * k, n.y + n.alza + y * k + EN_MANOS.alto * k, u.z + Math.cos(u.yaw) * EN_MANOS.delante * k, u.yaw, k);
+      this.cargas.get(carga)!.pon(u.x + Math.sin(u.yaw) * EN_MANOS.delante * k, n.y + y * k + (n.nada && u.andando ? EN_MANOS.nadando : EN_MANOS.alto) * k, u.z + Math.cos(u.yaw) * EN_MANOS.delante * k, u.yaw, k);
     }
     const lleno = this.p.lleno(u);
     if (u.energia < lleno * 0.995 || elegida) this.barra(u.x, alto, u.z, 2.4 + u.nivel * 0.9, u.energia / lleno, u.cansada ? CANSADO : undefined);

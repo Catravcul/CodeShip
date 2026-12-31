@@ -21,7 +21,7 @@ import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, 
 import { TOPE_EDIFICIOS, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
-import { JORNADA_GUERRA, type Bloque, type Lugar, type Paso } from "../data/jornada-guerra";
+import { CUIDA_ANIMALES, DIA, JORNADA_GUERRA, type Bloque, type Lugar, type Paso } from "../data/jornada-guerra";
 import { bloqueTras, guardiasFuera, pasosDe, type Quehacer } from "./jornada-guerra";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
@@ -830,6 +830,8 @@ export class Partida {
           u.rival = undefined;
           u.via = undefined;
           u.orden = { tipo: "obrar", edificio: e.id };
+          // (A trip for other works is none of these's.)
+          u.acarreo = u.tanda = undefined;
         }
         if (manos.length) e.espera = false;
         return;
@@ -1843,6 +1845,7 @@ export class Partida {
     const e = this.porId.get(o.edificio)?.e;
     if (!e || !this.pideManos(e)) {
       u.orden = { tipo: "quieto" };
+      u.acarreo = u.tanda = undefined;
       // It goes on to the nearest one going up (nothing is mended but when told).
       const lejos = (x: EdificioGuerra) => Math.hypot(x.x - u.x, x.z - u.z);
       const [otro] = this.edificios.filter((x) => x.obra < 1 && this.puedeObrar(u, x) && lejos(x) < HEROE.obraSigueM).sort((x, y) => lejos(x) - lejos(y));
@@ -1898,6 +1901,12 @@ export class Partida {
       if (!q) return;
     }
     q.lleva += dt;
+    // To where the patient is now, who goes on with their day.
+    const h = q.paciente === undefined ? undefined : this.porId.get(q.paciente)?.u;
+    if (h && h.trabaja === undefined && !vivencia(h)?.dentro && Math.hypot(h.x - b.x, h.z - b.z) <= PARTIDA.casaM + 8) {
+      q.destino = { x: h.x, z: h.z };
+      if (q.ahi && Math.hypot(h.x - u.x, h.z - u.z) > OFICIOS.medico.radioM * 0.7) return this.anda(u, h.x, h.z, dt), void ((q.queda -= dt) <= 0 && (u.quehacer = this.siguienteQuehacer(u, b)));
+    }
     if (!q.ahi) {
       const lejos = Math.hypot(q.destino.x - u.x, q.destino.z - u.z);
       const m = q.manada === undefined ? undefined : this.fauna.manadas[q.manada];
@@ -1918,7 +1927,11 @@ export class Partida {
     const antes = u.quehacer;
     const toca = antes?.sigue.length ? antes.bloque : bloqueTras(antes, this.tiempo, u.id);
     const planes: (readonly [Bloque, readonly Paso[]])[] = antes?.sigue.length ? [[toca, antes.sigue]] : [];
-    planes.push([toca, pasosDe(toca, u.profesion, toca === "tareas" && this.tocaAnimales(u))], ["tareas", pasosDe("tareas", u.profesion, false)]);
+    // With nowhere to do that, on to the next part of the day.
+    DIA.forEach((_, i) => {
+      const que = DIA[(DIA.indexOf(toca) + i) % DIA.length]!;
+      planes.push([que, pasosDe(que, u.profesion, que === "tareas" && this.tocaAnimales(u))]);
+    });
     for (const [bloque, [paso, ...sigue]] of planes) {
       const d = paso && this.lugar(u, b, paso.en);
       if (paso && d) return { bloque, tareasDesde: bloque === "tareas" && antes?.bloque === "tareas" ? antes.tareasDesde : this.tiempo, paso, sigue, ...d, queda: paso.s, lleva: 0, ahi: false };
@@ -1928,14 +1941,14 @@ export class Partida {
 
   /** Whether that warrior goes to the animals now: a few of them at a time, and not twice running. */
   private tocaAnimales(u: UnidadGuerra): boolean {
-    if (u.profesion !== "guerrero" || u.energia < this.lleno(u) * 0.8 || u.quehacer?.paso.en === "manada") return false;
+    if (u.profesion !== "guerrero" || u.energia < this.lleno(u) * 0.8 || CUIDA_ANIMALES.some((p) => p === u.quehacer?.paso)) return false;
     const guerreros = this.unidades.filter((o) => o.bando === u.bando && o.profesion === "guerrero" && enCampo(o) && puedeTrabajar(o));
     const fuera = guerreros.filter((o) => o !== u && o.quehacer && [o.quehacer.paso, ...o.quehacer.sigue].some((p: Paso) => p.en === "manada"));
     return fuera.length < guardiasFuera(guerreros.length);
   }
 
   /** Where that is for that one now; none, there is no such place. */
-  private lugar(u: UnidadGuerra, b: BandoGuerra, en: Lugar): Pick<Quehacer, "destino" | "cercaM" | "manada"> | undefined {
+  private lugar(u: UnidadGuerra, b: BandoGuerra, en: Lugar): Pick<Quehacer, "destino" | "cercaM" | "manada" | "paciente"> | undefined {
     const J = JORNADA_GUERRA;
     const vuelta = Math.floor(this.tiempo / 7);
     const junto = (e: { readonly x: number; readonly z: number; readonly tipo: string }) => {
@@ -1955,7 +1968,7 @@ export class Partida {
       const [h] = this.unidades
         .filter((o) => o !== u && o.bando === b.id && !vivencia(o)?.dentro && o.trabaja === undefined && (o.descansa > 0 || o.energia < this.lleno(o) * 0.9) && Math.hypot(o.x - b.x, o.z - b.z) <= PARTIDA.casaM)
         .sort((x, y) => x.energia / this.lleno(x) - y.energia / this.lleno(y) || x.id - y.id);
-      return h ? { destino: this.fueraDe(this.terreno.pisable(h.x, h.z)), cercaM: 5 } : this.lugar(u, b, { edificio: ["residencias", "principal"] });
+      return h ? { destino: this.fueraDe(this.terreno.pisable(h.x, h.z)), cercaM: 5, paciente: h.id } : this.lugar(u, b, { edificio: ["residencias", "principal"] });
     }
     if (en === "manada") {
       // One of the three nearest herds of its land, those at home and not at a duel; never a lair.

@@ -84,6 +84,8 @@ a.cm-b { display: inline-flex; align-items: center; text-decoration: none; }
 .cm-hoja li { margin: 5px 0; }
 .cm-hoja ul { padding-left: 18px; }
 .cm-hoja hr { border-color: #b98f4a55; }
+/* A source with its whole address breaks where the panel ends. */
+li:has(> .cm-e) { overflow-wrap: anywhere; }
 .cm-e { margin-right: 5px; padding: 0 7px; font-size: 13.5px; border-radius: 8px; background: #226039; }
 .cm-e.supuesto { background: #75521f; }
 .cm-amplia :is(.cm-lado, .cm-ficha, .cm-tira) { display: none; }

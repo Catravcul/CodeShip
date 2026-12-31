@@ -301,7 +301,7 @@ export class GuerraHud {
     if (fila) fila.scrollLeft = x;
     // Its own parts (what runs by the second) are new.
     if (p === "heroe") for (const k of [...this.partes.keys()]) if (k.startsWith("haciendo-")) this.partes.delete(k);
-    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "estados", "se-va"]) this.partes.delete(k);
+    if (p === "hoja") for (const k of ["estado-edificio", "marcha", "energia", "recarga", "stats", "quehacer", "estados", "se-va"]) this.partes.delete(k);
   }
 
   private pinta(yaEsta = false): void {

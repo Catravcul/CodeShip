@@ -19,6 +19,8 @@ export interface Quehacer {
   readonly cercaM: number;
   /** The herd it goes to (its place in `FaunaCampo.manadas`), until it has seen where it grazes now. */
   manada?: number;
+  /** Whom a medic goes to see (its id). */
+  paciente?: number;
   /** Seconds left there, and since it set out. */
   queda: number;
   lleva: number;

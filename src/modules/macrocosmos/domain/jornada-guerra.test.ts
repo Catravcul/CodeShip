@@ -91,6 +91,52 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
     p.avanza(0.2);
     expect(u!.acarreo).toBeUndefined();
   });
+  it("el médico sigue a su paciente, que no para", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const [medico, otro] = mios(p);
+    p.ponRol(b, [medico!.id], "medico");
+    let junto = 0;
+    mira(p, 180, () => {
+      otro!.energia = Math.min(otro!.energia, 100);
+      const q = medico!.quehacer;
+      if (q?.paciente === otro!.id && q.ahi && lejos(medico!, otro!) < 14) junto++;
+    });
+    expect(junto).toBeGreaterThan(5);
+  });
+  it("sin Centro de alimentación siguen descansando, y sin manadas en casa nadie se queda recogiendo comida", () => {
+    const p = dos();
+    p.edificios.splice(p.edificios.findIndex((e) => e.bando === 0 && e.tipo === "campos"), 1);
+    for (const m of p.fauna.manadas) m.rivales.add(-999);
+    const us = mios(p);
+    const visto = new Set<string>();
+    let seguidas = 0;
+    let mas = 0;
+    mira(p, 250, () => {
+      us.forEach((u) => u.quehacer && visto.add(u.quehacer.bloque));
+      seguidas = us.some((u) => u.quehacer?.paso.dice.startsWith("recoge comida")) ? seguidas + 0.5 : 0;
+      mas = Math.max(mas, seguidas);
+    });
+    expect(visto).toEqual(new Set(["tareas", "libre"]));
+    expect(mas).toBeLessThan(30);
+  });
+  it("pasar a otra obra en mitad de un viaje no cuenta como manos allí hasta llegar", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) b.recursos[k] = 9999;
+    const [u, otro] = mios(p);
+    p.construir(b, "biblioteca", undefined, [u!.id]);
+    const una = p.edificios.at(-1)!;
+    una.dureza = 7;
+    for (let i = 0; i < 600 && !(u!.acarreo && u!.tanda !== -1); i++) p.avanza(0.1);
+    expect(u!.acarreo).toBeDefined();
+    p.construir(b, "residencias", p.libres(b).at(-1), [otro!.id]);
+    const otra = p.edificios.at(-1)!;
+    p.mandar(b, [otro!.id], { x: b.x, z: b.z + 20 });
+    p.mandar(b, [u!.id], { id: otra.id });
+    p.avanza(0.1);
+    expect(p.manos(otra)).toBe(0);
+  });
   it("mandado a un sitio de la base se queda allí una jornada entera, y luego vuelve a la suya", () => {
     const p = dos();
     const b = p.bandos[0]!;

@@ -8,7 +8,7 @@ import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
-import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, esHeroe, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import type { Animo } from "@modules/macrocosmos/domain/ficha";
 import { especialesDe } from "@modules/macrocosmos/domain/hechizos";
 import { Rival } from "@modules/macrocosmos/domain/rival";
@@ -207,7 +207,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       mando.irA((dentro ?? u).x, (dentro ?? u).z);
       if (enCampo(u)) return elige([u]);
       elegidas.clear();
-      hud.abre(dentro ? { tipo: "edificio", id: dentro.id } : conNevaeh ? { tipo: "nevaeh" } : undefined);
+      hud.abre(dentro ? { tipo: "formaciones", id: dentro.id } : conNevaeh ? { tipo: "nevaeh" } : undefined);
       if (!dentro && !conNevaeh) hud.aviso(`${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
     formar(id, que, quienes) {
@@ -223,7 +223,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const a = alumnos(quienes);
       if (!a) return;
       for (const u of a.us) if (vivencia(u)!.dentro || vivencia(u)!.cola.length || u.orden.tipo === "formarse") partida.dejaFormarse(mio, u);
-      if (a.us.length === 1 && esHeroe(a.us[0]!)) mando.alHeroe(a.us[0]!.id);
     },
     llamar(id) {
       const u = partida.llama(mio, id);
@@ -236,10 +235,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!us.length) return;
       partida.aCasa(mio, us.map((u) => u.id));
       hud.aviso(us.length === 1 ? "Vuelve a tu base y espera allí" : `${us.length} vuelven a tu base y esperan allí`);
-    },
-    despedir() {
-      for (const u of mando.elegidas()) partida.despide(mio, u.id);
-      elige([]);
     },
     forma() {
       const u = mando.elegidas().find((x) => x.forma);
@@ -521,7 +516,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (d > partida.radio) (mira.x *= partida.radio / d), (mira.z *= partida.radio / d);
     camara.position.set(mira.x, mira.alto, mira.z + mira.alto * CAMARA.fuga);
     camara.lookAt(mira.x, 0, mira.z);
-    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" ? hud.hoja.id : undefined, camara, hud.hoja?.tipo === "mira" ? hud.hoja.id : undefined);
+    vista.frame(quieta ? 0 : dt, elegidas, hud.hoja?.tipo === "edificio" || hud.hoja?.tipo === "mejoras" ? hud.hoja.id : undefined, camara, hud.hoja?.tipo === "mira" ? hud.hoja.id : undefined);
     renderer.render(vista.escena, camara);
     const antesR = nitidez.pixelRatio;
     nitidez.frame(ahora);

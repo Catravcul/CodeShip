@@ -98,12 +98,12 @@ button.gu-aviso { min-height: 44px; }
 .gu-trabajo .gu-fila { margin: 0 0 8px; }
 .gu-trabajo .gu-fila button:disabled { opacity: 0.45; }
 /* The foot of a card, always one line: its price and, beside it, what it lacks or how it stands. */
-.gu-carta .gu-pie { flex-wrap: nowrap; align-items: baseline; min-height: 17px; line-height: 17px; white-space: nowrap; }
+.gu-carta .gu-pie { flex-wrap: nowrap; align-items: center; height: 17px; line-height: 17px; white-space: nowrap; }
 .gu-carta .gu-pie > i { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gu-carta .gu-va { color: var(--oro); font-weight: 650; }
 .gu-carta.hecha .gu-va { color: #9fdc8a; }
 /* (Two cards across, there is no room beside it: a line of its own, there or not.) */
-.gu-lista .gu-pie { flex-wrap: wrap; gap: 0 8px; min-height: 34px; }
+.gu-lista .gu-pie { flex-wrap: wrap; gap: 0 8px; height: 34px; align-content: flex-start; }
 .gu-lista .gu-pie > i { flex: 0 0 100%; margin: 0; }
 .gu-niveles { min-height: 2.7em; }
 /* What they are training at, and the way out. */
@@ -112,16 +112,10 @@ button.gu-aviso { min-height: 44px; }
 .gu-cola button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-cola button:disabled { opacity: 0.4; }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
-.gu-listas { display: flex; gap: 6px; margin: 4px 0 10px; padding: 4px; background: #101a14; border: 1px solid var(--linea); border-radius: 24px; }
-.gu-listas button { flex: 1; min-height: 44px; padding: 0 6px; font-weight: 600; color: var(--gris); background: none; border: 0; border-radius: 20px; }
-.gu-listas button em { font-style: normal; font-weight: 400; opacity: .8; }
-.gu-listas button[aria-selected="true"] { color: #192016; background: var(--oro); }
 .gu-oficios button, .gu-fila button { flex: none; min-width: 44px; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
 .gu-fila .gu-forma { border-color: var(--oro); font-weight: 700; }
-.gu-fila .gu-despide { min-width: 96px; }
 .gu-forma [data-p] { display: inline-block; min-width: 2.6em; }
-.gu-fila .gu-despide { border-color: #ff9a8888; color: #ffb3a5; }
 .gu-fila .gu-forma.espera { opacity: 0.6; }
 /* The spells of the one chosen: up to four across, each with its sign over its name; what it still cools, on its corner. */
 .gu-hoja.barra .gu-hechizos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 6px; overflow: visible; }
@@ -198,16 +192,12 @@ button.gu-aviso { min-height: 44px; }
   .con-hoja :is(.gu-palanca, .gu-zoom) { visibility: visible; }
 }
 
-/* The roles (roles-guerra.ts): the cells of those chosen, and the board with a row for each one. */
-.gu-roles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0 0 6px; }
-.gu-roles button, .gu-tabla-fila button { min-height: 44px; padding: 0; background: #ffffff10; border: 1px solid var(--linea); border-radius: 9px; font-variant-numeric: tabular-nums; }
-.gu-roles button { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.gu-roles i, .gu-tabla-cabeza i { font-style: normal; font-size: 17px; }
-.gu-roles b { font-size: 13px; }
-.gu-roles button[aria-pressed="true"], .gu-tabla-fila button[aria-pressed="true"] { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
-.gu-roles .gu-rota[aria-pressed="true"], .gu-tabla-fila .gu-rota[aria-pressed="true"] { color: inherit; background: #2d5a46; border-color: #7fd06a; }
+/* The roles (roles-guerra.ts): the board with a row for each one. */
+.gu-tabla-fila button { min-height: 44px; padding: 0; background: #ffffff10; border: 1px solid var(--linea); border-radius: 9px; font-variant-numeric: tabular-nums; }
+.gu-tabla-cabeza i { font-style: normal; font-size: 17px; }
+.gu-tabla-fila button[aria-pressed="true"] { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
+.gu-tabla-fila .gu-rota[aria-pressed="true"] { color: inherit; background: #2d5a46; border-color: #7fd06a; }
 .gu-rota[aria-pressed="false"] { filter: grayscale(1); opacity: 0.55; }
-.gu-hoja.barra .gu-que b { display: block; }
 .gu-tabla { font-size: 13px; }
 .gu-tabla-fila { display: grid; grid-template-columns: minmax(0, 1fr) repeat(6, 38px); gap: 3px; align-items: stretch; margin-bottom: 3px; }
 .gu-tabla-cabeza { position: sticky; top: 60px; z-index: 1; padding: 4px 0; background: #101a16; font-size: 11.5px; color: var(--gris); }
@@ -218,14 +208,11 @@ button.gu-aviso { min-height: 44px; }
 .gu-tabla .gu-titulo { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .gu-todos { margin-left: auto; min-width: 124px; min-height: 44px; padding: 0 12px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; font: 600 12px system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
 .gu-hoja.alta { max-height: 72%; }
-.gu-estado [data-a="roles"] { padding: 0 10px; }
 @media (orientation: landscape) and (max-height: 520px) { .gu-hoja.alta { max-height: 100%; } }
 /* What a role gives is told over its board. */
 .gu-avisos { z-index: 2; }
 .gu-estado > div { display: contents; }
 /* (Their numbers grow: each keeps its width.) */
-.gu-estado [data-a="roles"] { min-width: 116px; }
-.gu-estado span:nth-child(2) { min-width: 58px; }
 
 /* A unit's frame (marco-unidad.ts): its living face over its side's colour, and its numbers beside it. */
 .gu-marco { display: flex; gap: 10px; margin: 0 0 6px; }
@@ -251,9 +238,6 @@ button.gu-aviso { min-height: 44px; }
 .gu-stats i { font-style: normal; font-size: 13px; }
 .gu-estados { display: flex; gap: 8px; height: 16px; line-height: 16px; white-space: nowrap; overflow: auto hidden; scrollbar-width: none; font-size: 11.5px; color: #ffe0a0; }
 .gu-hoja.barra .gu-nota { font-size: 11.5px; line-height: 1.25; }
-/* (What one has lived, and what a role gives, change of length: their lines are there all the same.) */
-.gu-hoja.barra .gu-nota[data-p] { min-height: 2.5em; }
-.gu-hoja.barra .gu-que { min-height: 5.4em; }
 .gu-hoja.barra .gu-cierra { position: absolute; right: 0; top: 0; width: 44px; height: 44px; background: none; border: 0; font-size: 16px; }
 .gu-hoja.barra:has(.gu-cierra) .gu-nombre { padding-right: 34px; }
 /* The frame is taller than a line: the hero and the Wendigos make room for it, the Wendigos beside the hero, with it there or not; clear of the notices. */
@@ -267,7 +251,27 @@ button.gu-aviso { min-height: 44px; }
   .gu-hoja.barra { max-height: calc(100% - 24px); overflow-y: auto; }
   .gu-cara { width: 76px; height: 76px; }
   .gu-cara > :is(img, i, canvas) { width: 72px; height: 72px; }
-  .gu-hoja.barra .gu-que { display: none; }
   .gu-fila .gu-hechizo { min-height: 44px; }
   .gu-fila .gu-hechizo i { font-size: 16px; }
 }
+.gu-estado { gap: 6px; }
+.gu-estado button { width: 58px; padding: 0; line-height: 1.15; white-space: nowrap; }
+.gu-estado button small { display: block; font-size: 10.5px; font-weight: 600; color: var(--gris); }
+.gu-estado span { width: 58px; text-align: center; line-height: 1.3; white-space: nowrap; }
+.gu-estado [data-a="velocidad"] { width: 44px; }
+@media (orientation: landscape) and (max-height: 520px) { .gu-estado { gap: 4px; } .gu-estado button { width: 52px; } }
+/* From a building to its two sheets, and the building whose upgrades one sees (one with something under way, underlined). */
+.gu-accesos { display: flex; gap: 8px; margin: 4px 0 10px; }
+.gu-accesos button { flex: 1; min-height: 48px; font-weight: 650; background: #ffffff10; border: 1px solid var(--oro); border-radius: 12px; }
+.gu-accesos em { font-style: normal; font-weight: 400; opacity: 0.75; }
+.gu-oficios [data-va] { box-shadow: inset 0 -4px 0 -1px #7fd06a; }
+.gu-hoja.fija.alta { height: 72%; }
+/* One's own, chosen: how far their next level is, and what one may do with them, at the side of the frame. */
+.gu-crece { height: 5px; background: linear-gradient(90deg, var(--oro) calc(var(--k, 0) * 100%), #ffffff1c 0); border-radius: 3px; }
+.gu-mandos { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.gu-mandos button { width: 46px; min-height: 44px; padding: 0; line-height: 1.1; background: #ffffff10; border: 1px solid var(--linea); border-radius: 10px; }
+.gu-mandos small { display: block; font-size: 10px; }
+.gu-hoja.barra .gu-marco:last-child { margin: 0; }
+@media (orientation: landscape) and (max-height: 520px) { .gu-hoja.fija.alta { height: 100%; } }
+/* (As bold chosen as not: the ones after it stay put.) */
+.gu-oficios button, .gu-oficios button[aria-pressed="true"] { font-weight: 600; }

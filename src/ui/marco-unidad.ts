@@ -98,12 +98,16 @@ export interface Marco {
   readonly varios?: boolean;
   /** Under its numbers: what it has lived, or what to do with it. */
   readonly pie?: string;
+  /** One's own: a thin bar of how far their next level is (`--k`, guerra-hud.ts `vivos`). */
+  readonly crece?: boolean;
+  /** The buttons at its side. */
+  readonly mandos?: string;
 }
 export function htmlMarco(m: Marco): string {
   return `<div class="gu-marco" style="--bando:${m.color}"><div class="gu-cara" data-cara>${deMientras(m.retratado, m.cara)}<b aria-label="Nivel ${m.nivel}">${m.nivel}</b></div>
     <div class="gu-ficha"><p class="gu-nombre"><b>${esc(m.nombre)}</b> ${esc(m.sub)}</p>
-    <div class="gu-vida" data-vida><span data-p="energia"></span></div>
-    ${m.varios ? "" : `<div class="gu-stats" data-p="stats"></div><div class="gu-estados" data-p="estados"></div>`}${m.pie ?? ""}</div></div>`;
+    <div class="gu-vida" data-vida><span data-p="energia"></span></div>${m.crece ? `<div class="gu-crece" data-crece title="Experiencia hasta el próximo nivel"></div>` : ""}
+    ${m.varios ? "" : `<div class="gu-stats" data-p="stats"></div><div class="gu-estados" data-p="estados"></div>`}${m.pie ?? ""}</div>${m.mandos ? `<div class="gu-mandos">${m.mandos}</div>` : ""}</div>`;
 }
 
 /** The spells of someone who is not one's own, to read: a tap tells each. */

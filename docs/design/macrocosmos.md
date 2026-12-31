@@ -623,7 +623,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Hábitats** (Berón 2026-12-27: «muchos animales estaban acumulados en un pasillo, se supone que se deben mover
   libremente por el mapa sin que les importe los humanos, pero sería ideal que tuvieran sus hábitats recreados… como si
   fuesen la sabana original o polo original y sería regla para creación de futuros mapas»; regla §6.5 de
-  [reglas.md](reglas.md)). En la tierra de cada bando hay cinco hábitats, en el mismo sitio girado para todos
+  [reglas.md](reglas.md)). En la tierra de cada bando hay cinco hábitats y la guarida de su abominación (§7.1b), en el mismo sitio girado para todos
   (`HABITATS` de `data/mapa.ts`; `Terreno.habitats`): un claro de unos 40 m de radio fuera de los caminos, con su senda
   desde el más cercano; el primero tiene agua en el centro y el cuarto, una roca (no se pisan; por encima del agua se
   ve). Para que quepan, el campo creció 28 m por detrás de las bases (`detrasM` 150); las bases y los caminos siguen
@@ -661,6 +661,29 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   tamaños de los grupos, los radios y los tiempos son nuestros; cada hábitat se pinta como en su escena (`PAISAJES` de
   `guerra-campo.ts`: barro y carrizos, acacias sueltas, bloques de granito, termiteros; hielo, saxífraga, piedras,
   nieve, grava).
+
+### 7.1b Las guaridas de las abominaciones (Berón 2026-12-31)
+
+> «se crean hábitats especiales para las abominaciones en los mapas».
+
+- **Una por tierra**, el sexto hueco de `HABITATS` (`nucleo: "guarida"`): solo para la abominación, sus dos quimeras y su
+  grupo. Los animales que antes la llevaban siguen en su hábitat, ahora solos (nivel 1 o 2). *Todo lo demás es propuesta nuestra.*
+- **Un claro cercado de bosque** (34 m de radio, `cercoM` 14): se entra por su senda. Con dos bandos queda en la otra
+  punta de la base (365 m); con cuatro a seis, más pequeño (24 m) y más cerca, porque no hay más sitio.
+- **Lo que hay en medio la distingue de lejos** (`GUARIDAS` de `guerra-guaridas.ts`), de las plantas de su abominación; no
+  se pisa, y el grupo se queda siempre por delante, donde la cámara lo ve.
+
+  | Tierra | Guarida | Quién vive en ella |
+  | --- | --- | --- |
+  | La Sabana | El baobab hueco: raíces como garras y una puerta con luz morada | Leones |
+  | El Polo | El jardín de verano: témpanos en pie y, dentro, la tundra en flor | Renos |
+  | El reino | El nido gigante: ramas de pino azul sobre un pilar de roca, con tres huevos | Buitres |
+  | El fondo | Los lirios gigantes: un lirio de mar de 21 m entre otros menores | Ofiuras |
+  | El oasis | El hongo madre: el hongo violeta más viejo, con cristales a su pie | Escarabajos de cueva |
+
+- **En el mapa redondo**, un aro morado la señala desde el principio.
+- Lo vigilan `terreno.test.ts` (cabe con 2 a 8 bandos, cercada y con entrada), `grupos-fauna.test.ts` (nadie más vive en ella, no queda
+  tapada) y `guerra-guaridas.test.ts` (cada santuario tiene la suya).
 
 ### 7.2 Los duelos con los animales del santuario (Berón 2026-12-27)
 

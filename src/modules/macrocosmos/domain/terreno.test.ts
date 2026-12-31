@@ -228,8 +228,8 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
     expect(new Set(COLOR_NIVEL_FAUNA).size).toBe(NIVELES_FAUNA);
     const clases = (escenario: string) => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario)!.habitats.flatMap((h) => h.fauna.map((f) => [f.especie, claseFauna(f)]));
     // The Pole (Berón: «los osos polares o las morsas»): bears and foxes hunt; seals, reindeer and walruses go in a herd.
-    expect(clases("polo-dragon")).toEqual([["foca-anillada", "manada"], ["oso-polar", "caza"], ["reno", "manada"], ["zorro-artico", "caza"], ["oso-polar", "caza"], ["morsa", "manada"]]);
-    expect(clases("sabana").filter(([, c]) => c === "caza").map(([e]) => e)).toEqual(["leon", "guepardo"]);
+    expect(clases("polo-dragon")).toEqual([["foca-anillada", "manada"], ["oso-polar", "caza"], ["reno", "manada"], ["zorro-artico", "caza"], ["oso-polar", "caza"], ["morsa", "manada"], ["reno", "manada"]]);
+    expect(clases("sabana").filter(([, c]) => c === "caza").map(([e]) => e)).toEqual(["leon", "guepardo", "leon"]);
     // The young do not make a herd: a mother warthog with her piglets is neither.
     expect(clases("sabana").find(([e]) => e === "facoquero")![1]).toBeUndefined();
     // On the field, each group says its own.
@@ -264,12 +264,22 @@ describe("los hábitats de cada mapa (Berón 2026-12-27; reglas.md §6.5)", () =
         });
         expect(suyas * MAPA.celdaM ** 2, `${n}`).toBeGreaterThan(Math.PI * h.radioM ** 2 * 0.7);
         expect(abiertas / suyas, `${n}`).toBeGreaterThan(0.75);
-        expect(t.tipo(h.x, h.z), `${n}`).toBe(h.nucleo === "agua" ? AGUA : h.nucleo === "roca" ? MONTANA : LIBRE);
+        expect(t.tipo(h.x, h.z), `${n}`).toBe(h.nucleo === "agua" ? AGUA : h.nucleo ? MONTANA : LIBRE);
       });
       // The same for every side.
       for (let q = 0; q < HABITATS.huecos.length; q++) {
         const lejos = t.habitats.filter((h) => h.hueco === q).map((h) => d(h, t.bases[h.lado]!));
         expect(Math.max(...lejos) - Math.min(...lejos), `${n}`).toBeLessThan(0.01);
+      }
+    });
+  });
+  it("la guarida de la abominación está cercada: a su alrededor casi todo es bosque o monte, y se entra por su senda (Berón 2026-12-31)", () => {
+    cada((t, n) => {
+      for (const h of t.habitats.filter((o) => o.nucleo === "guarida")) {
+        const borde = Array.from({ length: 72 }, (_, i) => t.tipo(h.x + Math.sin(i / 11.46) * (h.radioM + 8), h.z + Math.cos(i / 11.46) * (h.radioM + 8)));
+        const abierto = borde.filter((v) => v === LIBRE).length / borde.length;
+        expect(abierto, `${n}`).toBeGreaterThan(0);
+        expect(abierto, `${n}`).toBeLessThan(0.45);
       }
     });
   });

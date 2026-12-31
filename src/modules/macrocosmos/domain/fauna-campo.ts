@@ -108,7 +108,8 @@ export class FaunaCampo {
       const habitats = santuarioGuerra(santuarios[casa.lado]!)?.habitats ?? [];
       const grupos = habitats[casa.hueco]?.fauna ?? [];
       grupos.forEach((f, g) => {
-        const semilla = q * 7 + g;
+        // (The lairs' after all the others', whose herds so stay where they were before there were any.)
+        const semilla = (casa.nucleo === "guarida" ? t.habitats.length + casa.lado : q - casa.lado) * 7 + g;
         const hogar = this.sitio(casa, f.donde, semilla, g / grupos.length);
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
@@ -163,6 +164,8 @@ export class FaunaCampo {
   /** Whether a group's ground is at a point: its habitat's clearing, the shore of its core, or its water. */
   private suyo(h: HabitatCampo, donde: FaunaHabitat["donde"], x: number, z: number): boolean {
     if (this.t.habitatEn(x, z) !== h) return false;
+    // In a lair, before its landmark (+z, where the camera looks from), or it would hide them.
+    if (h.nucleo === "guarida" && z < h.z + h.nucleoM * 0.5) return false;
     const d = Math.hypot(x - h.x, z - h.z);
     if (donde === "agua") return this.t.tipo(x, z) === AGUA && d < h.nucleoM - 8;
     return this.t.libre(x, z) && d < h.radioM - 5 && (donde !== "orilla" || !h.nucleo || d < h.nucleoM + 13);

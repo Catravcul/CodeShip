@@ -1,9 +1,10 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { MAPA } from "@modules/macrocosmos/data/mapa";
+import { HABITATS, MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, SECO, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
+import { abanico, aguja, cristales, junta, mata, pino, pintada, seta, tronco } from "./guerra-formas";
+import { GUARIDAS, baobab, lirio } from "./guerra-guaridas";
 import type { NieblaVista } from "./guerra-niebla";
 
 /**
@@ -34,72 +35,47 @@ const BIOMAS: Readonly<Record<string, Bioma>> = {
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
 
-const pintada = (g: THREE.BufferGeometry, c: number): THREE.BufferGeometry => {
-  const s = g.index ? g.toNonIndexed() : g;
-  for (const k of Object.keys(s.attributes)) if (k !== "position") s.deleteAttribute(k);
-  const col = new THREE.Color(c);
-  const n = s.attributes.position!.count;
-  s.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3).map((_, i) => [col.r, col.g, col.b][i % 3]!), 3));
-  return s;
-};
-const junta = (ps: THREE.BufferGeometry[]): THREE.BufferGeometry => {
-  const g = mergeGeometries(ps)!;
-  g.computeVertexNormals();
-  return g;
-};
-const tronco = (r1: number, r2: number, alto: number, c: number, lados = 4) => pintada(new THREE.CylinderGeometry(r1, r2, alto, lados, 1, true).translate(0, alto / 2, 0), c);
-const mata = (r: number, y: number, x: number, z: number, alto: number, c: number) => pintada(new THREE.IcosahedronGeometry(r, 0).rotateY(x + z).scale(1, alto, 1).translate(x, y, z), c);
-const aguja = (r: number, alto: number, x: number, z: number, giro: number, c: number) => pintada(new THREE.ConeGeometry(r, alto, 5, 1, true).translate(0, alto / 2, 0).rotateZ(giro).translate(x, -0.3, z), c);
-/** A conifer: its trunk and three skirts of needles. */
-const pino = (c1: number, c2: number) =>
-  junta([tronco(0.22, 0.42, 3, 0x5a4030), ...[0, 1, 2].map((i) => pintada(new THREE.ConeGeometry(2.1 - i * 0.5, 3.4, 6, 1, true).rotateY(i).translate(0, 3 + i * 1.8, 0), i % 2 ? c2 : c1))]);
-
-/** A fan of coral, flat to the current: its foot and its branches. */
-const abanico = (c1: number, c2: number) =>
-  junta([tronco(0.18, 0.4, 1.6, c2), ...[-0.9, -0.45, 0, 0.45, 0.9].map((a, i) => pintada(new THREE.ConeGeometry(0.34, 4.6 - Math.abs(a) * 1.4, 4, 1, true).translate(0, 2.4, 0).rotateZ(a).translate(0, 1, 0), i % 2 ? c1 : c2))]);
-
-/** A giant mushroom: its pale foot, its cap, and the light of its gills under it. */
-const seta = (alto: number, r: number, c: number, luz: number) =>
-  junta([tronco(r * 0.13, r * 0.24, alto, 0xe6d3c0, 6), pintada(new THREE.SphereGeometry(r, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(0, alto, 0), c), pintada(new THREE.ConeGeometry(r * 0.94, r * 0.3, 9, 1, true).rotateX(Math.PI).translate(0, alto - r * 0.12, 0), luz)]);
-/** A cluster of crystals. */
-const cristales = (c1: number, c2: number) => junta([aguja(0.7, 4, 0, 0, 0.05, c1), aguja(0.55, 3, 0.7, 0.3, -0.4, c2), aguja(0.5, 2.6, -0.6, 0.4, 0.45, c1), aguja(0.45, 2.2, 0.1, -0.7, 0.2, c2)]);
-
 /**
  * How each habitat looks (`id` of santuarios-guerra.ts `habitats`), as in its sanctuary's own scene: its ground, the
  * shore of its core, its water, and whether nothing grows on it (ice, gravel, scree, snow). Colours, ours.
  */
 interface Paisaje { readonly suelo: number; readonly orilla?: number; readonly agua?: number; readonly pelado?: boolean }
-const PAISAJES: Readonly<Record<string, Paisaje>> = {
+export const PAISAJES: Readonly<Record<string, Paisaje>> = {
   // The savanna (sabana-map.md): the pool with its ring of mud, the short green grass, the dry open plain.
   charca: { suelo: 0x8f9a4c, orilla: 0x6b5a3e, agua: 0x4c8a96 },
   pradera: { suelo: 0x9fae4f },
   acacias: { suelo: 0xb09a55 },
   kopje: { suelo: 0xb39263, orilla: 0x9a8062 },
   llano: { suelo: 0xd2b76c },
+  "baobab-hueco": { suelo: 0x8a5a3c, orilla: 0x5c3f33 },
   // The pole (polo.md): the pack ice with its breathing hole, the moss tundra, the scree, the snowdrift, the gravel beach.
   respiradero: { suelo: 0xd3e4ee, orilla: 0xb3d6e6, agua: 0x17394b, pelado: true },
   tundra: { suelo: 0x87975a },
   pedrera: { suelo: 0x8b8d90, pelado: true },
   guarida: { suelo: 0xd9e6ee, orilla: 0xc6d8e3, pelado: true },
   playa: { suelo: 0x8d8576, pelado: true },
+  "jardin-verano": { suelo: 0x5f8f4a, orilla: 0x4b7a3f },
   // The gorge (bioma-s3.md, its first scene): the river's milky pool, the alpine meadow, the pine wood, the cliff, the scree.
   remanso: { suelo: 0x8f9c5e, orilla: 0xa9a08c, agua: 0x4fa3a5 },
   "pradera-alpina": { suelo: 0x7f9f4e },
   pinar: { suelo: 0x8a8354 },
   farallon: { suelo: 0xa89478, orilla: 0x8a7a68 },
   canchal: { suelo: 0x96908a, pelado: true },
+  "nido-gigante": { suelo: 0x6d6a48, orilla: 0x57503f },
   // The trench's floor (santuario2.md, fondo-hadal.ts): the open hatch and its light, the field of xenophyophores, the fall of carrion, the vents, the pillow lava.
   compuerta: { suelo: 0xa9a88f, orilla: 0x8f9aa0, agua: 0x7fe6f2, pelado: true },
   xenofioforos: { suelo: 0xb5ab8c },
   carrona: { suelo: 0x8f8878 },
   chimeneas: { suelo: 0x6b5c50, orilla: 0xc07a3c },
   volcan: { suelo: 0x3f434a, pelado: true },
+  "lirios-gigantes": { suelo: 0x5d4f78, orilla: 0x7c5f96 },
   // The oasis (Berón's plates, macrocosmos.md §7.9): the hot spring's turquoise pool in its basin of travertine, the wood of mushrooms on its mycelium, the terraces, the roost, the garden of crystal.
   "lago-termal": { suelo: 0xd8b26c, orilla: 0xf0d79a, agua: 0x2fc4cc },
   "bosque-hongos": { suelo: 0x8a6a9e },
   terrazas: { suelo: 0xe6c27c, pelado: true },
   percha: { suelo: 0x7a6474, orilla: 0x5a4a60 },
   "jardin-cristal": { suelo: 0x6a5a92 },
+  "hongo-madre": { suelo: 0x4f2f7a, orilla: 0x7d49b8 },
 };
 
 /**
@@ -128,6 +104,9 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "kopje", cerca: 7, por: 0.3, min: 0.9, max: 2.4, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.2, 0.9, 1), 0xa08a70) },
     // Termite mounds on the open plain.
     { en: LIBRE, habitat: "llano", por: 0.012, min: 0.8, max: 1.5, forma: () => junta([pintada(new THREE.ConeGeometry(0.9, 2.8, 5, 1, true).translate(0, 1.4, 0), 0xa8683f), pintada(new THREE.ConeGeometry(0.5, 1.5, 4, 1, true).translate(0.7, 0.75, 0.3), 0x9a5c38)]) },
+    // The lair of the abomination: smaller baobabs round the great one, and acacia thorns.
+    { en: LIBRE, habitat: "baobab-hueco", por: 0.022, min: 0.7, max: 1.1, forma: () => baobab(7) },
+    { en: LIBRE, habitat: "baobab-hueco", por: 0.12, min: 0.7, max: 1.4, forma: () => junta([0, 1, 2, 3].map((i) => aguja(0.16, 2.4, Math.sin(i * 1.7) * 0.4, Math.cos(i * 1.7) * 0.4, 0.7 * Math.sin(i * 2.3), i % 2 ? 0xe6dcc0 : 0x8a6a4a))) },
   ],
   "polo-dragon": [
     // No tree grows at Hinlopen: what closes the way there is a wood of seracs, the needles of a broken glacier.
@@ -151,6 +130,9 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     // Pebbles and driftwood on the beach.
     { en: LIBRE, habitat: "playa", por: 0.3, min: 0.5, max: 1.2, forma: () => pintada(new THREE.IcosahedronGeometry(0.5, 0).scale(1.2, 0.6, 1), 0x6f6a60) },
     { en: LIBRE, habitat: "playa", por: 0.02, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.3, 4.5, 0xb9ab96).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },
+    // The lair of the abomination: the summer garden, all moss, saxifrage and poppies.
+    { en: LIBRE, habitat: "jardin-verano", por: 0.3, min: 0.8, max: 1.6, forma: () => junta([mata(0.9, 0.12, 0, 0, 0.3, 0x6fa04a), mata(0.5, 0.32, 0.3, 0.2, 0.5, 0xb84fb0), mata(0.4, 0.3, -0.5, -0.2, 0.5, 0xd07ac8)]) },
+    { en: LIBRE, habitat: "jardin-verano", por: 0.25, min: 0.9, max: 1.6, forma: () => junta([mata(0.6, 0.1, 0, 0, 0.3, 0x5f8f45), ...[0, 1, 2].map((i) => mata(0.3, 0.9 + i * 0.12, Math.sin(i * 2.1) * 0.5, Math.cos(i * 2.1) * 0.5, 0.6, 0xffdf4a))]) },
   ],
   fondo: [
     // Its woods: bamboo and black coral (Keratoisis, Bathypathes), sea fans and glass sponges on their stalks (Hyalonema).
@@ -176,6 +158,10 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     // Pillow lava, glowing in its cracks here and there.
     { en: LIBRE, habitat: "volcan", por: 0.34, min: 0.6, max: 1.6, forma: () => junta([mata(1, 0.2, 0, 0, 0.55, 0x2c3036), mata(0.8, 0.2, 1.1, 0.5, 0.55, 0x3a3f46)]) },
     { en: LIBRE, habitat: "volcan", por: 0.03, min: 0.7, max: 1.3, forma: () => junta([mata(1, 0.2, 0, 0, 0.5, 0x2c3036), mata(0.5, 0.45, 0.2, 0.3, 0.6, 0xff6a2a)]) },
+    // The lair of the abomination: lesser lilies, sea pens and xenophyophores round the giant one.
+    { en: LIBRE, habitat: "lirios-gigantes", por: 0.05, min: 0.8, max: 1.5, forma: () => lirio(5.5, 0xf0d9a0, 0xe08ab0) },
+    { en: LIBRE, habitat: "lirios-gigantes", por: 0.08, min: 1, max: 1.8, forma: () => junta([tronco(0.08, 0.16, 3, 0xcfd6e6), mata(0.65, 3.1, 0, 0, 0.8, 0xc77af0)]) },
+    { en: LIBRE, habitat: "lirios-gigantes", por: 0.14, min: 0.7, max: 1.4, forma: () => junta([0, 1, 2].map((i) => mata(0.8, 0.5, Math.sin(i * 2.1) * 0.6, Math.cos(i * 2.1) * 0.6, 0.9, i ? 0xd2c49a : 0xe2d6b0))) },
   ],
   oasis: [
     // Its woods: giant mushrooms, violet and amber, as in the plates.
@@ -201,6 +187,9 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "percha", cerca: 8, por: 0.22, min: 0.9, max: 1.9, forma: () => junta([aguja(0.8, 4.6, 0, 0, 0.05, 0xb98a58), aguja(0.5, 2.6, 1, 0.5, -0.1, 0xd9ad66)]) },
     { en: LIBRE, habitat: "jardin-cristal", por: 0.07, min: 0.6, max: 1.3, forma: () => cristales(0x9a5fe0, 0xd3b0ff) },
     { en: LIBRE, habitat: "jardin-cristal", por: 0.12, min: 0.5, max: 1, forma: () => abanico(0xc77af0, 0x7a4fb0) },
+    // The lair of the abomination: the mother mushroom's young, and crystals.
+    { en: LIBRE, habitat: "hongo-madre", por: 0.07, min: 0.8, max: 1.5, forma: () => junta([seta(2.6, 1.5, 0x9a4fe0, 0xe6b8ff), seta(1.6, 0.9, 0x7a3fc0, 0xe6b8ff).translate(1.6, 0, 0.6)]) },
+    { en: LIBRE, habitat: "hongo-madre", por: 0.05, min: 0.6, max: 1.2, forma: () => cristales(0xb06af0, 0xe6c8ff) },
   ],
   reino: [
     // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
@@ -220,6 +209,10 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "pinar", por: 0.09, min: 1, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
     { en: LIBRE, habitat: "farallon", cerca: 8, por: 0.3, min: 0.9, max: 2.4, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.1, 1.1, 1), 0x9a8674) },
     { en: LIBRE, habitat: "canchal", por: 0.4, min: 0.5, max: 1.5, forma: () => pintada(new THREE.IcosahedronGeometry(0.8, 0).scale(1.2, 0.7, 1), 0x8a847e) },
+    // The lair of the abomination: pine boughs fallen from the nest, young pines and bones of carrion.
+    { en: LIBRE, habitat: "nido-gigante", por: 0.16, min: 0.7, max: 1.4, forma: () => junta([tronco(0.12, 0.2, 4.2, 0x6b4a34).rotateZ(1.45).translate(1.6, 0.25, 0), mata(0.7, 0.4, -1.8, 0.2, 0.5, 0x5f8a68)]) },
+    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.2, forma: () => pino(0x3f6a5a, 0x5a8a74) },
+    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.3, forma: () => junta([0, 1, 2, 3].map((i) => pintada(new THREE.TorusGeometry(1.1 - i * 0.12, 0.1, 4, 7, Math.PI).translate(0, 0, i * 0.7 - 1), 0xe9e2cc))) },
   ],
 };
 
@@ -250,6 +243,7 @@ export class CampoGuerra {
     this.alturas = this.levanta();
     this.suelo();
     this.cosas();
+    this.guaridas();
     this.root.add((this.muro = this.pared()));
   }
 
@@ -271,7 +265,10 @@ export class CampoGuerra {
   }
   private tipo(i: number, j: number): number {
     const [a, b] = [i - FUERA, j - FUERA];
-    return a < 0 || b < 0 || a >= this.t.lado || b >= this.t.lado ? MONTANA : this.t.celdas[b * this.t.lado + a]!;
+    if (a < 0 || b < 0 || a >= this.t.lado || b >= this.t.lado) return MONTANA;
+    const k = b * this.t.lado + a;
+    // (A lair's core is no mountain: flat ground, under its landmark.)
+    return this.t.habitats[this.t.deHabitat[k]! - 1]?.nucleo === "guarida" ? LIBRE : this.t.celdas[k]!;
   }
 
   /** The mountains: higher the farther in from where one walks. */
@@ -388,6 +385,7 @@ export class CampoGuerra {
       const id = h ? this.idDe(h) : "";
       (COSAS[s] ?? COSAS.sabana!).forEach((cosa, k) => {
         if (cosa.en !== t || azar(i * n + j, k + 20) >= cosa.por || (t === LIBRE && base < 26)) return;
+        if (h?.nucleo === "guarida" && Math.hypot(x0 - h.x, z0 - h.z) < h.nucleoM + 3) return;
         if (cosa.habitat ? cosa.habitat !== id || (cosa.cerca !== undefined && Math.hypot(x0 - h!.x, z0 - h!.z) > h!.nucleoM + cosa.cerca) : PAISAJES[id]?.pelado) return;
         const x = x0 + (azar(i, j * 3 + k) - 0.5) * MAPA.celdaM;
         const z = z0 + (azar(j, i * 3 + k) - 0.5) * MAPA.celdaM;
@@ -408,6 +406,21 @@ export class CampoGuerra {
       ms.forEach((x, i) => m.setMatrixAt(i, x));
       m.computeBoundingSphere();
       m.name = `cosas-${f}`;
+      this.root.add(m);
+    }
+  }
+
+  /** What stands in the middle of each abomination's lair, and tells it from afar. */
+  private guaridas(): void {
+    const mat = this.niebla.viste(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+    const formas = new Map<string, THREE.BufferGeometry>();
+    for (const h of this.t.habitats) if (h.nucleo === "guarida") {
+      const id = this.idDe(h);
+      if (!formas.has(id)) formas.set(id, GUARIDAS[id]!());
+      const m = new THREE.Mesh(formas.get(id)!, mat);
+      m.name = `guarida-${id}`;
+      m.position.set(h.x, -0.2, h.z);
+      m.scale.setScalar(h.nucleoM / HABITATS.huecos[h.hueco]!.nucleoM);
       this.root.add(m);
     }
   }

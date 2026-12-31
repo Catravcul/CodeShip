@@ -134,7 +134,7 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    arbolado, el kopje y el llano de la Sabana; el respiradero de la banquisa, la tundra, la pedrera, la guarida y la playa
    del Polo), cada uno con las especies que viven en él allí, en grupos de tamaño real. Los animales **se mueven
    libremente por el mapa y no hacen caso a la gente** (en una guerra no vale §6.4): cada grupo pasea por su hábitat y
-   algunos van a otro y vuelven, por bosques y caminos. Un santuario nuevo no entra en las guerras sin sus hábitats
+   algunos van a otro y vuelven, por bosques y caminos. Además, cada tierra tiene la guarida de su abominación (§7.1b de macrocosmos). Un santuario nuevo no entra en las guerras sin sus hábitats
    (`habitats` de `macrocosmos/data/santuarios-guerra.ts`, uno por hueco de `HABITATS` en `data/mapa.ts`); lo vigila
    `macrocosmos/domain/terreno.test.ts` («los hábitats de cada mapa»). Detalle: [macrocosmos.md](macrocosmos.md) §7.1.
 

@@ -297,6 +297,16 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   «cualquier desarrollo» se aplica a producir recursos: investigar, llamar gente y formarse no piden a nadie dentro; los comandantes
   colosales, el agua y los puntos clave siguen dando por sí solos. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §5.2c.
 
+## 2026-12-31 14:03 — instructores de nivel superior, externos y experiencia para todos
+
+> «La experiencia también dan la gente del rival […] las formaciones son dadas por un instructor de nivel superior, si nadie en el santuario es de
+> nivel superior a los demás para formarles pueden contratar a un externo […] solo la magnate y Leo empiezan en nivel infinito y pueden formar a todos
+> en el mundo hasta su nivel máximo […] todos los individuos del mapa pueden subir de nivel y ganar xp a menos que estén ya en su nivel máximo».
+
+- Cambia lo del 2026-12-30: pelear vuelve a dar experiencia también con la gente del rival, y Nevaeh deja de ser la única que enseña el nivel 8.
+- *Lecturas nuestras:* el externo se paga con la formación (la mitad más; Leo, el triple); Irosene y Lizmibet empiezan en el 2; los animales y las quimeras
+  llegan al 5 y las abominaciones al 7. Aplicado en [../design/macrocosmos.md](../design/macrocosmos.md) §7.3.4 y §7.8.
+
 ## 2026-12-30 17:05 — subir de nivel solo con formaciones, y Nevaeh
 
 > «las unidades ya no ganarán experiencia peleando, la única forma de subir niveles serán las formaciones, pero tendrán un coste de recursos

@@ -1,5 +1,5 @@
 import { CUADRILLA, NACEN, type Ser } from "../data/neutrales";
-import type { Nivel, Rol } from "../data/ejercito";
+import type { Rol } from "../data/ejercito";
 import { mide } from "./duelos-fauna";
 import type { Animal, FaunaCampo } from "./fauna-campo";
 import { siguienteRol } from "./roles";
@@ -13,6 +13,10 @@ export interface Nacimiento {
   readonly quienes: readonly Animal[];
 }
 
+export interface PersonaMapa {
+  readonly id: string;
+  readonly nivel: number;
+}
 /** One of the open world whom nobody plays, on the field with their crew. */
 export interface PersonaNeutral extends Punto {
   readonly id: string;
@@ -20,7 +24,8 @@ export interface PersonaNeutral extends Punto {
   z: number;
   yaw: number;
   andando: boolean;
-  nivel: Nivel;
+  /** Who they are in the match, with the level they have now (domain/externos.ts). */
+  readonly quien: PersonaMapa;
   rol: Rol;
 }
 /** Some of them together, going round the habitats. */
@@ -33,18 +38,20 @@ interface Cuadrilla {
 }
 
 /**
- * NEVAEH'S SIDE (data/neutrales.ts; docs/design/macrocosmos.md §7.16): when each of those she makes is born and comes to
+ * NEVAEH'S SIDE (data/neutrales.ts; docs/design/macrocosmos.md §7.17): when each of those she makes is born and comes to
  * its post, and the people of the open world nobody plays, who go round the habitats in crews, each with a role that
  * changes with the working day. They take no side and nobody can challenge the people. The titans: domain/titanes.ts.
  */
 export class Neutrales {
   /** Yet to be born, in order. */
   readonly nacen: Nacimiento[] = [];
+  /** Born, waiting for their turn to come in. */
+  private salen: { readonly a: Animal; readonly enS: number }[] = [];
   private readonly cuadrillas: readonly Cuadrilla[];
   readonly gente: readonly PersonaNeutral[];
   private readonly puestos: readonly Punto[];
 
-  constructor(private readonly fauna: FaunaCampo, private readonly t: Terreno, personas: readonly string[], private readonly nace: (n: Nacimiento) => void) {
+  constructor(private readonly fauna: FaunaCampo, private readonly t: Terreno, personas: readonly PersonaMapa[], private readonly nace: (n: Nacimiento) => void) {
     for (const cual of ["quimera", "abominacion"] as const) {
       const cuantos = new Map<number, number>();
       // The easiest groups first: they are beaten first too.
@@ -53,7 +60,7 @@ export class Neutrales {
         if (!quienes.length) continue;
         const i = cuantos.get(m.casa.lado) ?? 0;
         cuantos.set(m.casa.lado, i + 1);
-        this.nacen.push({ lado: m.casa.lado, cual, enS: NACEN[cual].primeraS + i * NACEN[cual].cadaS, quienes });
+        this.nacen.push({ lado: m.casa.lado, cual, enS: NACEN[cual].primeraS + i * NACEN[cual].cadaS + m.casa.lado * NACEN.porTierraS, quienes });
       }
     }
     this.nacen.sort((a, b) => a.enS - b.enS || a.lado - b.lado);
@@ -65,7 +72,7 @@ export class Neutrales {
       const puesto = Math.floor((i * this.puestos.length) / n);
       const { x, z } = this.puestos[puesto]!;
       const gente: PersonaNeutral[] = [];
-      for (const id of personas.filter((_p, j) => j % n === i)) gente.push({ id, x, z, yaw: 0, andando: false, nivel: 1, rol: siguienteRol(gente.map((p) => ({ profesion: p.rol })), {}) });
+      for (const quien of personas.filter((_p, j) => j % n === i)) gente.push({ id: quien.id, quien, x, z, yaw: 0, andando: false, rol: siguienteRol(gente.map((p) => ({ profesion: p.rol })), {}) });
       gente.forEach((p, j) => Object.assign(p, this.sitio({ x, z }, j)));
       return { gente, x, z, puesto, queda: CUADRILLA.quedaS * (0.5 + i / n) };
     });
@@ -75,9 +82,10 @@ export class Neutrales {
   avanza(tiempo: number, dt: number): void {
     while (this.nacen[0] && this.nacen[0].enS <= tiempo) {
       const n = this.nacen.shift()!;
-      for (const a of n.quienes) this.fauna.entra(a);
+      n.quienes.forEach((a, i) => (i ? this.salen.push({ a, enS: tiempo + i * NACEN.trasS }) : this.fauna.entra(a)));
       this.nace(n);
     }
+    if (this.salen.length) this.salen = this.salen.filter(({ a, enS }) => enS > tiempo || void this.fauna.entra(a));
     for (const a of this.fauna.animales) if (a.fuera === "camino" && a.grande !== "titan") {
       this.fauna.llega(a, dt);
       // One more of its group: it is a harder one now.

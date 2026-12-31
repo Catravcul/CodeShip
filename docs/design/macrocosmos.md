@@ -679,7 +679,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | El fondo | Los lirios gigantes: un lirio de mar de 21 m entre otros menores | Ofiuras |
   | El oasis | El hongo madre: el hongo violeta más viejo, con cristales a su pie | Escarabajos de cueva |
 
-- **En el mapa redondo**, un aro morado la señala desde el principio, a trazos mientras la abominación no ha nacido (§7.16).
+- **En el mapa redondo**, un aro morado la señala desde el principio, a trazos mientras la abominación no ha nacido (§7.17).
 - **Nevaeh no se esconde en ninguna** (`escondites`): a ella se va a aprender. Y el rival no llama a cazar a su alumno entre una lección y otra.
 - Lo vigilan `terreno.test.ts` (cabe con 2 a 8 bandos, cercada y con entrada), `grupos-fauna.test.ts` (nadie más vive en ella, no queda
   tapada) y `guerra-guaridas.test.ts` (cada santuario tiene la suya).
@@ -691,7 +691,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 
 - Con gente elegida se toca a un animal adulto (llevan un aro claro) y se le reta a un **duelo amistoso**: responde
   **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
-  y, cuando su grupo queda en paz, descansa 150 s y se levanta entero; si le dan de comer, 15 s (§7.16). Las crías no juegan.
+  y, cuando su grupo queda en paz, descansa 150 s y se levanta entero; si le dan de comer, 15 s (§7.17). Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
 - Su energía va por su talla real (de unos 100 el zorro ártico a 480 el elefante) y su golpe es la veinteava parte: un león vale
   por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
@@ -717,13 +717,15 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
-  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. *Lectura nuestra*: como antes, ni rendir a un rival ni construir la dan.
+  (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
+- **La gente del rival también la da** (Berón 2026-12-31 14:03): al rendirse alguien, a todos los que le han quitado energía desde que estuvo en calma,
+  con la misma cuenta, por la energía de su nivel; de los siguientes de ese mismo nivel, un tercio.
 - **Cada formación cuesta recursos por persona**, «más elevado conforme al nivel»: por cada punto de experiencia, 0,4, 0,6, 0,9, 1,3,
   1,8, 2,4 y 3,2 de energía del nivel 1 al 7, y la mitad de comida (`PRECIO_FORMACION`, *nuestro*). Llegar al 7 le cuesta al héroe unos
   1900 de energía. Se paga al pedirla, al precio del nivel que tendrá para entonces, y se devuelve si no se acaba.
 - **Construye y repara** como todos (§5.3): cuantos más niveles, más rápido.
 - **Los niveles** piden 0, 90, 220, 400, 630, 900, 1250 y 1700 de experiencia (ocho niveles desde el 2026-12-30 15:34). Toda la
-  formación suma 695 y basta para cada nivel hasta el 7; el 8 lo enseña Nevaeh (§7.3.3). Al subir queda con la energía llena. Números nuestros.
+  formación suma 695 y basta para cada nivel; quién la da, en §7.3.4. Al subir queda con la energía llena. Números nuestros.
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
@@ -791,7 +793,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **En el código**: `UnidadGuerra.clase` es la fila de `NIVELES` con la que llegó y no cambia; `nivel`, el de ahora (el último es
   `TOPE`, para todos); `vivencia(u)`, lo vivido por cualquiera. En la vista, `talla`.
 
-#### 7.3.3 Nevaeh enseña el nivel 8 (Berón 2026-12-30 17:05)
+#### 7.3.3 Nevaeh, escondida, enseña a cualquiera (Berón 2026-12-30 17:05 y 2026-12-31 14:03)
 
 > «Para subir al nivel 8 se debe encontrar a nevaeh, nevaeh se pasará teletransportado entre puntos ocultos por el mapa cada cierto
 > tiempo y es la única que puede subir a nivel 8 con sus formaciones como si fuese un edificio, no debe ser jugable como personaje».
@@ -801,10 +803,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Sus escondites** (`domain/nevaeh.ts` `escondites`): cuatro y uno más por bando, a 125 m o más de cualquier base y fuera de los puntos clave,
   entre montañas y bosques, donde todos pueden llegar a pie. Cada **2 minutos** pasa a otro, nunca al mismo; el orden cambia en cada partida.
 - **Encontrarla** es verla: avisa, y sale con una estrella en el mapa mientras esté a la vista. Al irse, también avisa.
-- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida) piden el nivel 7 y juntas dan el 8,
-  a todos igual. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
+- **Sus dos formaciones** (`LECCIONES`, 20 s y 225 de experiencia cada una, 720 de energía y 360 de comida en el nivel 7, mucho menos en los primeros) las puede hacer cualquiera desde
+  el 2026-12-31 («pueden formar a todos en el mundo hasta su nivel máximo»); a quien es del 7, juntas le dan el 8, a todos igual. No cobra de más. Quien no ha acabado cuando se va se queda allí y recupera lo pagado. La catástrofe, que no sale de su base, aprende desde ella.
 - **El rival**, con alguien del nivel 7, recorre los escondites hasta verla. Sabe dónde están, pero no en cuál está ella.
 - Los números son *propuesta nuestra* (`NEVAEH`).
+
+#### 7.3.4 Cada formación la da un instructor de nivel superior (Berón 2026-12-31 14:03)
+
+> «Las formaciones son dadas por un instructor de nivel superior, si nadie en el santuario es de nivel superior a los demás para formarles pueden
+> contratar a un externo, los externos serán los del mundo abierto, como irosene, Lizmibet, nevaeh, linduarda, etc […] dichos personajes serían
+> neutrales y seguirían también subiendo de nivel pero empezarían en dicho nivel, solo la magnate y Leo empiezan en nivel infinito y pueden formar a
+> todos en el mundo hasta su nivel máximo».
+
+- **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
+  si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
+  espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
+- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
+  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+  (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
+- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
+  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
+  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
+- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -928,7 +951,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
   (a los 7 min de tenerla) y 5 con abominación (a los 21; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
-  de solo animales, todos de nivel 1, no suben. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+  de solo animales no se entrenan. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+- **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
+  ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
+  vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
 - **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
   como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
@@ -994,7 +1020,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   cara son dos luces sobre su mundo.
 - **Los modelos**: `tools/blender/titanes.py` (sobre el cuerpo de `abominaciones.py`), de 19 000 a 24 000 triángulos y de 375 a
   455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
-  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida: §7.16.
+  cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida: §7.17.
 
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
@@ -1175,7 +1201,38 @@ Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo),
 `ganador` (el grupo) en `domain/partida.ts`; **toda comparación entre bandos rivales pasa por `aliados`**, no por
 `bando !== bando`. Pruebas: `domain/grupos-guerra.test.ts` y `ui/guerras.test.ts`.
 
-### 7.16 El bando neutral de Nevaeh (Berón 2026-12-31)
+### 7.16 Las jornadas de los residentes (Berón 2026-12-31)
+
+> «me parece que ya tenemos planteado en el mundo abierto las jornadas, entonces los residentes tendrían que cumplirlas y se
+> les vería moverse de un lugar a otro como en la construcción que se lleva material y se coloca en su lugar, o en los
+> guardias que deben cuidar a los animales del santuario o los médicos y demás».
+
+- **El día** es el del mundo abierto (`WORKDAY`, [misiones-y-jornada.md](misiones-y-jornada.md)): entrenar, tareas (45 s), comer y tiempo
+  libre, una parte tras otra. Cada uno empieza por una distinta. Entrenan junto al Centro de entrenamiento, comen junto al de
+  alimentación y descansan junto a las Residencias; si falta el edificio, pasan a lo siguiente.
+- **Las tareas van por el rol** (`TAREAS`), con lo que llevan en las manos (`adapters/three/guerra-cargas.ts`):
+
+| Rol | Su tarea | Lleva |
+|---|---|---|
+| Guerrero (los guardias) | hace la ronda entre los edificios; uno de cada tres, dos como mucho a la vez, lleva comida a una de las tres manadas más cercanas de su tierra | la cesta |
+| Médico | prepara el botiquín y va a quien tiene menos energía, o descansa, en la base | el botiquín |
+| Adepto | recoge muestras y las estudia en el Centro de ciencias | las muestras |
+| Estratega | prepara los planes y revisa la defensa delante de la base | el plano |
+| Explorador | vigila por fuera de la base | — |
+
+- **La obra**: quien construye o repara pasa antes por el Taller o el Edificio maestro, si le queda de camino, y llega con material;
+  luego trabaja unos 7 s y va a por más. Esos viajes cuentan como manos; el primero, no.
+- **Las órdenes mandan**: la jornada es lo que hacen los residentes y maestros que no tienen nada que hacer y están en casa. Su orden sigue siendo
+  `quieto`, así que cuentan como libres. A quien mandas a un sitio de la base se queda allí 90 s antes de seguir con su día; lejos de
+  casa, se queda siempre. Con la base atacada, todos la dejan 15 s y quien está fuera vuelve.
+- **Quien trabaja dentro** de un edificio (§5.2c) no hace esta jornada: no lo saca de su puesto. El héroe, las insignias, los
+  guardianes y los Wendigos tampoco la hacen (*lectura nuestra*: Berón dice «residentes»).
+- **No da ni quita nada**: ni recursos, ni experiencia, ni energía. Solo el médico cura a quien visita, como siempre. El rival
+  hace lo mismo. En el marco de cada uno, una línea fija dice qué hace.
+- *Nuestro*: los tiempos, el reparto de tareas y cuántos guardias salen.
+- Código: `data/jornada-guerra.ts`, `domain/jornada-guerra.ts` (pruebas, `jornada-guerra.test.ts`), `suJornada`, `lugar` y `obra` en `domain/partida.ts`.
+
+### 7.17 El bando neutral de Nevaeh (Berón 2026-12-31)
 
 > «Lo que vamos a implementar es un jugador neutral que sería nevaeh y en su grupo tiene a los demás personajes del mundo
 > abierto que no se están jugando, ella crea sus unidades quimera, abdominales y titanes, y cuando nacen van a sus puestos del
@@ -1184,23 +1241,24 @@ Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo),
 
 Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando máquina contra máquina.
 
-- **Nacen con la partida** (`NACEN`, `domain/neutrales.ts`): en cada tierra, la primera quimera en el minuto 2 y otra cada 50 s, la
-  del grupo más fácil primero; la abominación, con sus quimeras, en el 7. Entran andando desde lejos (como si hubiera un
+- **Nacen con la partida** (`NACEN`, `domain/neutrales.ts`): en cada tierra, la primera quimera en el minuto 2 y otra cada 50 s (cada tierra, unos segundos después de la anterior), la
+  del grupo más fácil primero; la abominación, con sus quimeras, en el 5. Entran andando desde lejos (como si hubiera un
   santuario que no sale en el mapa) y no se les puede retar hasta que llegan. Su grupo es más fácil mientras no están: el color
   de su señal en el mapa cambia al llegar.
 - **Retar y dar de comer** (`ALIMENTA`): ganado el duelo, quienes lo ganaron van de uno en uno a los que descansan y les dan
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 7 cada uno baja del cielo a 150 m del
   suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
   minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
-  guerra por un titán. Si lo vencen, todos los que lo retaron ganan experiencia; no abre ninguna unidad.
+  guerra por un titán. Si entre todos le quitan un tercio de su
+  energía o más (`merito`), queda vencido y todos los que lo retaron ganan experiencia; no abre ninguna unidad.
   La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
 - **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
-  hábitat, cada uno con su rol sobre la cabeza y un aro lila. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
+  hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
 - **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
   dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.

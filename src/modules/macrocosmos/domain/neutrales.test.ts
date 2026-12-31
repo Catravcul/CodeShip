@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { nivel } from "../data/ejercito";
 import { HUMANOS_HEROE } from "../data/heroes";
+import { HECHIZOS } from "../data/hechizos";
 import { ALIMENTA, NACEN, ROL_NEUTRAL, TITAN, comidaDe } from "../data/neutrales";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
@@ -82,12 +83,47 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     while (p.tiempo < 60 && !t.a.manada.rivales.has(u.id)) p.avanza(0.5);
     expect(t.a.manada.rivales.has(u.id)).toBe(true);
     t.a.duelo!.energia = 1;
+    t.quitado = TITAN.energia * TITAN.merito;
     p.sucesos = [];
     p.avanza(1);
     expect(p.sucesos).toContainEqual(expect.objectContaining({ tipo: "titan", fase: "vencido", bando: 0 }));
     expect([t.a.fuera, u.nivel]).toEqual(["lejos", 2]);
     // No species of the map: it opens nothing.
     expect(p.bandos[0]!.vencidos).toEqual([]);
+  });
+  it("si casi nadie le hizo frente, el titán se va cansado, no vencido; un hechizo de un aliado también lo cansa", () => {
+    const p = new Partida({ bandos: [0, 1, 2].map((i) => ({ nombre: `B${i}`, santuario: "sabana", ia: false, heroe: ["neo", "lale", "karen"][i], grupo: i === 2 ? 1 : 0 })), conJefes: false });
+    p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
+    p.avanza(TITAN.bajaS + 1);
+    const t = p.titanes!.todos[0]!;
+    const u = p.unidades.find((x) => x.bando === 1 && x.heroe)!;
+    Object.assign(u, { x: t.a.x + 3, z: t.a.z });
+    const cual = HECHIZOS.find((h) => h.donde === "propio" && h.efecto.fuerza && h.radioM)!;
+    u.hechizos = [cual.id];
+    p.trampa(p.bandos[1]!, "recursos", true);
+    expect(p.lanzar(p.bandos[1]!, u.id, cual.id).ok).toBe(true);
+    expect(t.quitado).toBeGreaterThan(0);
+    expect(hasta(p, TITAN.duraS + 20, "titan").filter((s) => s.bando === 0).map((s) => s.fase)).toEqual(["llega", "seVa"]);
+  });
+  it("con más gente que animales por alimentar, uno da de comer y los demás van con él", () => {
+    const p = guerra();
+    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u));
+    const [a] = p.fauna.manadas.find((m) => m.especie === "guepardo" && m.casa.lado === 0)!.grupo as [Animal];
+    a.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 100, proximo: 0 };
+    Object.assign(us[0]!, p.terreno.pisable(a.x + 6, a.z + 3));
+    p.avanza(0.6);
+    p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: a.id });
+    expect(us.map((u) => u.orden.tipo).sort()).toEqual(["alimentar", ...us.slice(1).map(() => "ir")]);
+  });
+  it("los que nacen a la vez no van uno dentro de otro, ni todas las tierras en el mismo paso", () => {
+    const p = guerra("sabana", 3);
+    expect(new Set(p.neutrales.nacen.map((n) => n.enS)).size).toBe(p.neutrales.nacen.length);
+    salta(p, NACEN.abominacion.primeraS - 0.1);
+    const { quienes } = p.neutrales.nacen.find((n) => n.cual === "abominacion" && n.lado === 0)!;
+    for (let s = 0; s < 12; s++) p.avanza(1);
+    const van = quienes.filter((a) => a.fuera === "camino");
+    expect(van.length).toBeGreaterThan(1);
+    for (const x of van) for (const y of van) if (x !== y) expect(Math.hypot(x.x - y.x, x.z - y.z)).toBeGreaterThan(8);
   });
   it("vencido el grupo, los que lo retaron le dan de comer y se recupera antes; sin comida, tarda", () => {
     const con = (alimentos: number) => {

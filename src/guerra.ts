@@ -195,8 +195,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     tropa() {
       mando.construir(undefined);
-      // Whoever is on the way to train, or at work on a building, goes on; the catastrophe stays in its base.
-      const libres = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && !vivencia(u)?.cola.length);
+      // Whoever is on the way to train, or teaching, or at work on a building, goes on; the catastrophe stays in its base.
+      const libres = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "ensenar" && !vivencia(u)?.cola.length);
       const ociosas = libres.filter((u) => u.orden.tipo !== "obrar");
       // (All of them at work: those, then.)
       const us = ociosas.length ? ociosas : libres;
@@ -240,7 +240,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       const us = mando.elegidas();
       if (!us.length) return;
       partida.aCasa(mio, us.map((u) => u.id));
-      hud.aviso(us.length === 1 ? "Vuelve a tu base y espera allí" : `${us.length} vuelven a tu base y esperan allí`);
+      hud.aviso(us.length === 1 ? "Vuelve a tu base; si no la llamas, seguirá con su jornada" : `${us.length} vuelven a tu base; si no los llamas, seguirán con su jornada`);
     },
     forma() {
       const u = mando.elegidas().find((x) => x.forma);
@@ -458,7 +458,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "titan") hud.aviso({ llega: `¡${especie(s.especie)} viene a retar a tu santuario!`, vencido: `${especie(s.especie)}, vencido: se va a descansar`, seVa: `${especie(s.especie)} se queda sin energía y se va a descansar` }[s.fase], s.fase === "llega" ? "mal" : "bien", s);
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
-      else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
+      else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
@@ -468,6 +468,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         const u = de(s.id);
         // (of those of a trade, the building's sheet tells it)
         if (u && conNombre(u)) hud.aviso(`${nombreDe(u)} · ${actividadDe(s.actividad, mio.tierra)!.nombre}: +${String(s.da).replace(".", ",")} de experiencia`, "bien", s);
+      }
+      else if (s.tipo === "sin-instructor") {
+        const u = de(s.id);
+        if (u) hud.aviso(`${conNombre(u) ? nombreDe(u) : "Uno de los tuyos"} se queda sin instructor: recuperas lo pagado`, "mal", s);
       }
       else if (s.tipo === "sube") {
         const u = de(s.id);

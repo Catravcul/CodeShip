@@ -27,10 +27,12 @@ export interface TitanCampo {
   baja: number;
   /** How many times it has come. */
   asaltos: number;
+  /** What blows and spells have taken from it in this one. */
+  quitado: number;
 }
 
 /**
- * The titans (data/neutrales.ts `TITAN`; docs/design/macrocosmos.md §7.16): one for each sanctuary, which it comes to
+ * The titans (data/neutrales.ts `TITAN`; docs/design/macrocosmos.md §7.17): one for each sanctuary, which it comes to
  * challenge again and again. It comes down from the sky, walks to it over whatever there is, strikes its people and its
  * buildings, and is spent by being here as well as by their blows; at zero it goes, and is back once rested.
  */
@@ -46,7 +48,7 @@ export class Titanes {
       const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, nace: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, largoM: TITAN.largoM, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
       m.grupo.push(a);
       fauna.animales.push(a);
-      return { lado, a, falta: TITAN.primeroS, baja: 0, asaltos: 0 };
+      return { lado, a, falta: TITAN.primeroS, baja: 0, asaltos: 0, quitado: 0 };
     });
   }
 
@@ -65,7 +67,7 @@ export class Titanes {
     const casa = this.p.casa(lado);
     if (!casa) {
       // Nobody left to challenge.
-      if (!a.fuera) this.seVa(t, "seVa");
+      if (!a.fuera) this.seVa(t);
       return;
     }
     if (a.fuera) {
@@ -74,7 +76,7 @@ export class Titanes {
     }
     if (t.baja > 0) return void (t.baja -= dt);
     const d = a.duelo!;
-    if ((d.energia -= (TITAN.energia / TITAN.duraS) * dt) <= 0) return this.seVa(t, a.manada.rivales.size ? "vencido" : "seVa");
+    if ((d.energia -= (TITAN.energia / TITAN.duraS) * dt) <= 0) return this.seVa(t);
     a.andando = false;
     // Whoever is at its feet first; then, their buildings.
     const u = this.p.persona(lado, a.x, a.z, TITAN.vistaM);
@@ -105,6 +107,7 @@ export class Titanes {
     a.duelo = { energia: TITAN.energia, reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: 0 };
     t.baja = TITAN.bajaS;
     t.asaltos++;
+    t.quitado = 0;
     this.p.titan(a, t.lado, "llega");
   }
 
@@ -114,12 +117,15 @@ export class Titanes {
     const d = a.duelo;
     if (!t || !d || a.fuera) return;
     if (quien !== undefined) a.manada.rivales.add(quien);
-    d.energia -= Math.max(0, fuerza) * sienteDe(d, this.p.tiempo);
-    if (d.energia <= 0) this.seVa(t, "vencido");
+    const quita = Math.max(0, fuerza) * sienteDe(d, this.p.tiempo);
+    d.energia -= quita;
+    t.quitado += quita;
+    if (d.energia <= 0) this.seVa(t);
   }
 
-  private seVa(t: TitanCampo, fase: "vencido" | "seVa"): void {
-    this.p.titan(t.a, t.lado, fase);
+  /** Out of energy: beaten, if a good part of it was taken from it (`TITAN.merito`). */
+  private seVa(t: TitanCampo): void {
+    this.p.titan(t.a, t.lado, t.quitado >= TITAN.energia * TITAN.merito ? "vencido" : "seVa");
     Object.assign(t.a, { fuera: "lejos", duelo: undefined, andando: false });
     t.falta = TITAN.descansaS;
   }

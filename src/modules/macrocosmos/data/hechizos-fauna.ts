@@ -1,4 +1,4 @@
-import type { Grande } from "./ejercito";
+import type { Grande, Nivel } from "./ejercito";
 
 /**
  * THE SPELLS OF THE MAP'S BEINGS (Berón 2026-12-30 15:34: «los seres del mapa que ya empiezan con nivel alto es porque son
@@ -26,7 +26,12 @@ export const ENTRENA = {
   /** An animal's energy with each level, in times the one before (a chimera's and an abomination's are the army's, `NIVELES`), and how much bigger it is drawn. */
   energia: 1.3,
   talla: 0.08,
+  /** Beaten in a duel, it learns this share of what it gives whoever beat it. */
+  pierde: 0.25,
 } as const;
+
+/** The last level of each kind of the map's beings (Berón 2026-12-31 14:03: «todos los individuos del mapa pueden subir de nivel y ganar xp a menos que estén ya en su nivel máximo»). Which, ours: two above the one a chimera and an abomination are born with, and the abomination's birth level for an animal. */
+export const TOPE_FAUNA: Readonly<Record<Grande | "animal", Nivel>> = { animal: 5, quimera: 5, abominacion: 7 };
 
 /** Their spells spend this share of what the same one would in a person's hands of as strong a blow: it is a friendly duel, and they fall on the whole troop at once. */
 export const FUERZA_HECHIZO_FAUNA = 0.5;

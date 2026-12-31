@@ -7,7 +7,7 @@ import { COMANDANTE } from "../data/mapa";
 import { PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { conPuestos } from "../data/trabajo";
 import { PRIMER_SOLAR_PUNTO, solidezDe, claseDe, enCampo, esHeroe, esNucleo, vivencia, type BandoGuerra, type Partida, type UnidadGuerra } from "./partida";
-import { TOPE_EDIFICIOS } from "./heroe";
+import { TOPE_DUELOS } from "./heroe";
 import { haVencido } from "../data/grupos-fauna";
 import type { Animal, Manada } from "./fauna-campo";
 import type { Punto } from "./terreno";
@@ -151,10 +151,14 @@ export class Rival {
     // At it already: with that group until one of the two gives up, whatever species has fallen; whoever is worn out, home.
     const enElla = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.orden.tipo === "atacar");
     if (this.presa?.grupo.some((a) => a.duelo && !a.duelo.descansa) && enElla.length) return this.aCasa(enElla.filter((u) => !entero(u, 0.3)));
+    // Beaten, they feed them before anything else.
+    if (this.cazan.some((id) => suyo(id)!.orden.tipo === "alimentar")) return;
     if (p.tiempo < RIVAL.caza.desdeS || this.marcha) return this.dejaCaza();
     const grande = this.grandeQueToca();
     // (An easy hunt under way goes on first.)
     if (grande && (!this.cazan.length || this.presa === grande.manada) && this.reune(grande, (m) => this.pide(m))) return;
+    // Too few at home for it, those of the last wave left with nothing to do out there come back.
+    if (grande && p.tiempo - this.ultima > RIVAL.cadaS) this.aCasa(this.libres().filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) >= RIVAL.caza.cercaM));
     const presa = b.vencidos.length >= RIVAL.caza.especies ? undefined : p.fauna.animales
       .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
@@ -246,7 +250,7 @@ export class Rival {
     const toca = this.grandeQueToca()?.manada;
     const veces = (a: Animal) => vivencia(u)!.duelos.get(a.especie) ?? 0;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_EDIFICIOS || a.manada === toca || !b.vencidos.includes(a.especie)))
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
       // First, whom its side needs to beat for its next level; then, the species it has beaten the least, which teach it more.
       .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || veces(x) - veces(y) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.
@@ -274,18 +278,26 @@ export class Rival {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
-    const sobra = (que: string) => Object.entries(p.precioFormarse(u, que)).every(([k, v]) => b.recursos[k as "energia"] >= v + guarda);
+    // (Whoever has no limit costs three times as much: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
+    const sobra = (que: string, id: number) => {
+      const sinTope = p.instructorDe(b, id, u.nivel, u)?.externo?.nivel === Infinity;
+      if (sinTope && esHeroe(u) && u.nivel >= TOPE_DUELOS) return false;
+      const caro = sinTope ? RIVAL.sobraLeo : 1;
+      return Object.entries(p.precioFormarse(u, que, id)).every(([k, v]) => b.recursos[k as "energia"] >= v * caro + guarda);
+    };
     const [clase] = [p.nevaeh, ...p.edificios.filter((e) => e.bando === b.id)]
       .flatMap((e) => ("tipo" in e ? FORMACION.filter((a) => a.edificio === e.tipo) : LECCIONES).map((a) => ({ a, e })))
-      .filter(({ a, e }) => p.puedeFormarse(b, e.id, a.id, u).ok && sobra(a.id))
+      // (Nevaeh does not wait for those who come from afar, unless they have been looking for her.)
+      .filter(({ e }) => e !== p.nevaeh || (esHeroe(u) && (u.nivel >= TOPE_DUELOS || lejos(e) < RIVAL.nevaehM)))
+      .filter(({ a, e }) => p.puedeFormarse(b, e.id, a.id, u).ok && sobra(a.id, e.id))
       .sort((x, y) => x.a.s - y.a.s || lejos(x.e) - lejos(y.e));
     return !!clase && p.formar(b, clase.e.id, clase.a.id, u).ok;
   }
 
-  /** At the last level the buildings teach, it goes round Nevaeh's hiding places until its side sees her: the nearest it has not looked at for the longest. */
+  /** At the last level the duels teach, with nobody it can pay to teach it, it goes round Nevaeh's hiding places until its side sees her: the nearest it has not looked at for the longest. */
   private buscaNevaeh(u: UnidadGuerra): boolean {
     const { p, b } = this;
-    if (u.nivel !== TOPE_EDIFICIOS || u.energia < p.lleno(u) * 0.8) return false;
+    if (u.nivel !== TOPE_DUELOS || u.energia < p.lleno(u) * 0.8) return false;
     const { puntos } = p.nevaeh;
     puntos.forEach((q, i) => p.niebla.ve(b.id, q.x, q.z) && this.mirados.set(i, p.tiempo));
     // (in sight, but it cannot pay yet: it waits)
@@ -301,6 +313,9 @@ export class Rival {
     const { p, b } = this;
     // (Nobody new goes in while the hunt is short of people.)
     if (this.marcha || this.faltan) return;
+    // (Nor while an insignia is only a price away: a training after another, it would never have it.)
+    const insignia = p.puedeUnirse(b, 3, "guerrero");
+    if (!insignia.ok && (GASTABLES as readonly string[]).includes(insignia.motivo)) return;
     const dentro = p.unidades.filter((u) => u.bando === b.id && !esHeroe(u) && (vivencia(u)!.dentro || u.orden.tipo === "formarse")).length;
     const libres = this.libres().filter((u) => !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) < PARTIDA.casaM * 1.5);
     let quedan = RIVAL.forman - dentro;
@@ -397,7 +412,8 @@ export class Rival {
     const r = espera ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
     // People: the highest level it can; saving, only while it is short of them.
-    const pocos = this.libres().length + this.cazan.length < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
+    const ensenan = p.unidades.filter((u) => u.bando === b.id && u.orden.tipo === "ensenar").length;
+    const pocos = this.libres().length + this.cazan.length + ensenan < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
     if (ahorra && !pocos) return;
     // Its first insignia comes after its first one of more power (a final boss, or a guardian): a short match would end without any.
     const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && claseDe(u) === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
@@ -431,14 +447,14 @@ export class Rival {
     return !esHeroe(u) || (u.nivel >= RIVAL.heroe.sale && u.orden.tipo !== "formarse" && !vivencia(u)!.cola.length);
   }
 
-  /** Its fighters on the field (scouts stay at their work, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
+  /** Its fighters on the field (scouts stay at their work, whoever teaches, at their lesson, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.ayudan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && u.orden.tipo !== "ensenar" && u.orden.tipo !== "alimentar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.ayudan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
   }
   /** Whether that one is with Nevaeh and has still something to learn of her: between two lessons nobody calls it away. */
   private alumno(u: UnidadGuerra): boolean {
     const { nevaeh } = this.p;
-    return u.nivel === TOPE_EDIFICIOS && esHeroe(u) && Math.hypot(u.x - nevaeh.x, u.z - nevaeh.z) < NEVAEH.cercaM * 2 && this.p.niebla.ve(this.b.id, nevaeh.x, nevaeh.z);
+    return u.nivel === TOPE_DUELOS && esHeroe(u) && Math.hypot(u.x - nevaeh.x, u.z - nevaeh.z) < NEVAEH.cercaM * 2 && this.p.niebla.ve(this.b.id, nevaeh.x, nevaeh.z);
   }
 
   /** Its catastrophe takes the shape that takes most from who is near; with nobody, the storm, which is faster (`formaQueConviene`). */

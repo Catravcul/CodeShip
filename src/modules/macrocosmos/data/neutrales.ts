@@ -5,14 +5,17 @@ import { ROL } from "./roles";
 /**
  * NEVAEH'S SIDE, NOBODY'S (Berón 2026-12-31: «un jugador neutral que sería nevaeh y en su grupo tiene a los demás personajes
  * del mundo abierto que no se están jugando, ella crea sus unidades quimera, abominaciones y titanes, y cuando nacen van a
- * sus puestos del mapa, de modo que el mismo mapa debe ir cambiando»; docs/design/macrocosmos.md §7.16). As if there were a
+ * sus puestos del mapa, de modo que el mismo mapa debe ir cambiando»; docs/design/macrocosmos.md §7.17). As if there were a
  * sanctuary that is not on the map: whoever is born there comes in by the edge of the field. The numbers are ours.
  */
 export const NACEN = {
   /** Each land's chimeras, one after another, the easiest group's first: the first one, and between two (s of the match). */
   quimera: { primeraS: 120, cadaS: 50 },
   /** Its abomination, with the chimeras that serve it. */
-  abominacion: { primeraS: 420, cadaS: 0 },
+  abominacion: { primeraS: 300, cadaS: 0 },
+  /** Each land's, so long after the one before it; and those born together, one behind another (s). */
+  porTierraS: 2,
+  trasS: 3,
   /** How fast they walk to their post (m/s), and how far along their way from it they come in at least, at most (m). */
   andaMs: 6,
   desdeM: [70, 190],
@@ -29,10 +32,12 @@ export const TITAN = {
   /** Level 8 has 60 000, and each level from the sixth on about twice the one before; ours holds back to twice that. */
   energia: 120_000,
   /** The first assault (s of the match), and how long it rests far away before the next. */
-  primeroS: 600,
+  primeroS: 420,
   descansaS: 240,
   /** Alone, just by being here, it is spent in so long (s): no assault lasts for ever. */
   duraS: 170,
+  /** Beaten, and not only spent, once they have taken from it this share of its energy. */
+  merito: 1 / 3,
   /** It comes down from the sky this far from the main building, towards the middle of the field (m), in so long (s), and walks. */
   lejosM: 150,
   bajaS: 4,

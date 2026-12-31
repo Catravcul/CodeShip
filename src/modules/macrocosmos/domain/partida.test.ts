@@ -544,8 +544,8 @@ describe("una partida de la guerra amistosa", () => {
     const lleno = [mio.energia, suyo.energia, casa.solidez] as const;
     p.trampa(b, "invencible", true);
     // Blows of every kind: an animal's reply on each of them, and the rival's people on one's main building.
-    p.responde(mio.id, 30);
-    p.responde(suyo.id, 30);
+    p.responde(mio.id, 30, p.fauna.animales[0]!);
+    p.responde(suyo.id, 30, p.fauna.animales[0]!);
     expect(mio.energia).toBe(lleno[0]);
     expect(suyo.energia).toBeLessThan(lleno[1]);
     for (const u of suya(p, 1)) Object.assign(u, { x: casa.x + radioDe("principal") + 2, z: casa.z });
@@ -557,7 +557,7 @@ describe("una partida de la guerra amistosa", () => {
     expect(suya(p, 1).some((u) => u.energia < p.lleno(u) || u.descansa > 0)).toBe(true);
     // Taken off, it is as ever.
     p.trampa(b, "invencible", false);
-    p.responde(mio.id, 30);
+    p.responde(mio.id, 30, p.fauna.animales[0]!);
     expect(mio.energia).toBeLessThan(p.lleno(mio));
     for (const u of suya(p, 1)) Object.assign(u, { descansa: 0, energia: p.lleno(u), x: casa.x + radioDe("principal") + 2, z: casa.z });
     for (const u of suya(p)) u.descansa = 9999;

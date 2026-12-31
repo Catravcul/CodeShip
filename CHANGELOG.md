@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-31
+- **Guerras: la dureza de los edificios llega al 7** (Berón): un nivel más de dureza, que aguanta 180 veces la de salida, a la altura de la gente de nivel 7; el nivel 8 sigue por encima ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).
+
 ## 2026-12-30
 - **Guerras: la dureza de los edificios** (Berón): además de ampliarlo, cada edificio se endurece hasta la dureza 6, y cada dureza lo deja a la altura de la gente de ese nivel (aguanta 2,6 · 6 · 15 · 30 · 90 veces más). Vale para todos, también el edificio maestro y el comandante colosal; reparar va al mismo ritmo y el rival endurece con lo que le sobra ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2d).
 - **Guerras: los edificios ya no producen solos** (Berón): un edificio que produce rinde según la gente que trabaja dentro, con 2 puestos (3 una vez mejorado), y más cuanto mayor es su nivel; ampliado al máximo queda automatizado y produce al completo sin nadie. Se entra tocando el edificio con gente elegida o con «Entra el más cercano» en su hoja. La partida arranca con los puestos llenos y el rival también llena los suyos ([macrocosmos §5.2c](docs/design/macrocosmos.md)).

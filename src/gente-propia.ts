@@ -209,13 +209,17 @@ export class GentePropia {
       }
       if (!cerca && p.poseLejos !== pose) {
         f.root.visible = true;
-        if (p.lejos) {
-          p.lejos.geometry.dispose();
-          p.lejos.removeFromParent();
+        // (Nothing to draw yet, while their model comes: tried again at the next frame.)
+        const g = bakeFigure(f.root, p.g);
+        if (g) {
+          if (p.lejos) {
+            p.lejos.geometry.dispose();
+            p.lejos.removeFromParent();
+          }
+          p.lejos = new THREE.Mesh(deLejos(g), figureFarMaterial());
+          p.g.add(p.lejos);
+          p.poseLejos = pose;
         }
-        p.lejos = new THREE.Mesh(deLejos(bakeFigure(f.root, p.g)!), figureFarMaterial());
-        p.g.add(p.lejos);
-        p.poseLejos = pose;
       }
       f.root.visible = cerca;
       if (p.lejos) p.lejos.visible = !cerca;

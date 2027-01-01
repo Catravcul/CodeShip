@@ -107,7 +107,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
   });
   it("con más gente que animales por alimentar, uno da de comer y los demás van con él", () => {
     const p = guerra();
-    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u));
+    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u) && u.plantilla === undefined);
     const [a] = p.fauna.manadas.find((m) => m.especie === "guepardo" && m.casa.lado === 0)!.grupo as [Animal];
     a.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 100, proximo: 0 };
     Object.assign(us[0]!, p.terreno.pisable(a.x + 6, a.z + 3));

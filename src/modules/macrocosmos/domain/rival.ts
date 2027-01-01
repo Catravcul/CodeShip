@@ -1,3 +1,4 @@
+import { HORARIO } from "../data/horario";
 import { endurecimiento } from "./ejercito";
 import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
@@ -95,8 +96,9 @@ export class Rival {
   private trabajo(): void {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z);
-    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u));
-    const sobran = () => suyos.filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u) && u.plantilla === undefined);
+    // (Whoever is in their free time takes on no post: `Partida.trabajar`.)
+    const sobran = () => suyos.filter((u) => p.turno(u) !== "libre" && u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
     let quedan = suyos.length - PARTIDA.inicio.gente.length;
     // Its main building first: with nobody there to receive them, nobody else can join (Berón 2026-12-31 14:03). Then what
     // gives it an income, and last whoever attends the rest.
@@ -117,10 +119,12 @@ export class Rival {
       // are gone (someone only passing by, a scout, empties nothing).
       // Not whoever attends one that makes nothing: one more fighter is little, and with nobody there it could call nobody in.
       if (conPuestos(e.tipo) && e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
-        p.sacar(b, e.id, t.dentro.length);
+        p.defiende(b, e.id);
         continue;
       }
-      const faltan = t.puestos - t.dentro.length - t.vienen;
+      // Its posts taken, by turns: of its own people, those off duty come back by themselves.
+      const plantilla = p.unidades.filter((u) => u.plantilla === e.id).length;
+      const faltan = Math.min(t.puestos - t.dentro.length - t.vienen, t.puestos * HORARIO.turnos - plantilla - t.vienen);
       if (faltan <= 0) continue;
       // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it. All
       // of them are offered: `trabajar` takes the nearest who can, as many as it has posts free.)
@@ -151,7 +155,7 @@ export class Rival {
   /** Whoever scouts goes to the nearest thing not seen; all seen, round the key places again. */
   private explora(): void {
     const { p, b } = this;
-    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined);
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && u.plantilla === undefined);
     // Nobody at it: one of its people with nothing else to do takes the role.
     if (!suyos.some((u) => u.profesion === "explorador")) {
       const libre = suyos.find((u) => u.profesion === "guerrero" && enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
@@ -286,7 +290,7 @@ export class Rival {
     const { p, b } = this;
     if (this.marcha) return;
     const cerca = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z) < PARTIDA.casaM * 1.5;
-    const libres = p.unidades.filter((u) => u.bando === b.id && enCampo(u) && !u.forma && !u.cansada && !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && cerca(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
+    const libres = p.unidades.filter((u) => u.bando === b.id && enCampo(u) && u.plantilla === undefined && !u.forma && !u.cansada && !esHeroe(u) && u.orden.tipo === "quieto" && u.rival === undefined && cerca(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
     for (const e of p.edificios.filter((x) => x.bando === b.id && p.adelanta(x)).sort((x, y) => Number(x.obra >= 1) - Number(y.obra >= 1))) {
       const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
       const van = libres.sort((x, y) => lejos(x) - lejos(y)).splice(0, Math.max(0, (cerca(e) ? RIVAL.obreros : 1) - p.obreros(e).length));
@@ -451,7 +455,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.plantilla === undefined).length >= RIVAL.iniciados) return false;
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
@@ -474,7 +478,7 @@ export class Rival {
 
   /** Its fighters on the field (scouts stay at their work, whoever teaches, at their lesson, those who hold a key place, there, the catastrophe, in its base, and whoever is on the way to a post goes on to it). */
   private libres(): UnidadGuerra[] {
-    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && !u.forma && u.orden.tipo !== "trabajar" && u.orden.tipo !== "ensenar" && u.orden.tipo !== "alimentar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.ayudan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
+    return this.p.unidades.filter((u) => u.bando === this.b.id && enCampo(u) && u.plantilla === undefined && !u.forma && u.orden.tipo !== "trabajar" && u.orden.tipo !== "ensenar" && u.orden.tipo !== "alimentar" && this.sale(u) && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.ayudan.includes(u.id) && !this.alumno(u) && (pelea(u.profesion) || claseDe(u) >= 3));
   }
   /** Whether that one is with Nevaeh and has still something to learn of her: between two lessons nobody calls it away. */
   private alumno(u: UnidadGuerra): boolean {
@@ -528,7 +532,7 @@ export class Rival {
     }
     // Its titan: everyone near home, together, once it is upon them.
     if (titan && Math.hypot(titan.x - b.x, titan.z - b.z) < PARTIDA.casaM + 14) {
-      const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
+      const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && (u.forma || u.plantilla !== undefined) && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
       return p.mandar(b, van.map((u) => u.id), { id: titan.id });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
@@ -538,7 +542,7 @@ export class Rival {
     const toca = espera < RIVAL.cadaS * RIVAL.caza.aguarda ? this.grandeQueToca() : undefined;
     if (toca && this.deCasa().reduce((n, u) => n + u.energia, 0) >= RIVAL.caza.casi * this.pide(toca.manada)) return;
     // It comes when it has gathered enough, more each time; at most, when most of those it has are rested.
-    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && u.trabaja === undefined && this.sale(u) && (pelea(u.profesion) || claseDe(u) >= 3) ? nivel(u.nivel).energia : 0), 0);
+    const todos = p.unidades.reduce((n, u) => n + (u.bando === b.id && !u.forma && u.plantilla === undefined && this.sale(u) && (pelea(u.profesion) || claseDe(u) >= 3) ? nivel(u.nivel).energia : 0), 0);
     const pide = Math.min(RIVAL.tropa * RIVAL.crece ** this.oleada, Math.max(RIVAL.tropa, todos * 0.75));
     if (fuerza < pide && (espera < RIVAL.cadaS * 3 || fuerza < todos * 0.7)) return;
     this.oleada++;

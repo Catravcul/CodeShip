@@ -12,7 +12,7 @@ const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
 /** Someone inside each of that side's buildings that has nobody: whoever attends it (Berón 2026-12-31 14:03), come for that. */
 const atendidos = (p: Partida, b = 0) => {
   for (const e of p.edificios.filter((x) => x.bando === b && x.obra >= 1 && !p.atiende(x)))
-    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z });
+    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, plantilla: e.id, x: e.x, z: e.z, horas: { trabajo: -1e6, libre: 0, despierto: 0 } });
 };
 /** Only these on the field, out of reach of any building, in a row. */
 function solos(p: Partida, us: readonly (readonly [UnidadGuerra, Rol, number?])[]): void {

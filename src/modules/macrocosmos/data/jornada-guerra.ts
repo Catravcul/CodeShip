@@ -1,15 +1,15 @@
 import type { Rol } from "./ejercito";
+import { HORARIO } from "./horario";
 import { ROL } from "./roles";
 
 /**
  * LA JORNADA EN LA GUERRA (Berón 2026-12-31: «los residentes tendrían que cumplirlas y se les vería moverse de un lugar a
  * otro como en la construcción que se lleva material y se coloca en su lugar, o en los guardias que deben cuidar a los
- * animales del santuario o los médicos y demás»; docs/design/macrocosmos.md §7.16). The open world's working day
- * (sanctuary-one/domain/motion.ts `WORKDAY`: training, tasks, the meal, free time) one after another.
+ * animales del santuario o los médicos y demás»; docs/design/macrocosmos.md §7.16). What fills each of the
+ * hours of the working day (data/horario.ts): tasks, study, and in the free time the meal, a good time with one's own and home.
  * Whoever has nothing to do at home goes about it (domain/jornada-guerra.ts). Our numbers.
  */
-export type Bloque = "entrenamiento" | "tareas" | "comida" | "libre";
-export const DIA: readonly Bloque[] = ["entrenamiento", "tareas", "comida", "libre"];
+export type Bloque = "tareas" | "estudio" | "comida" | "libre" | "casa";
 
 /** What one carries from one place to the next. */
 export type Carga = "material" | "comida" | "botiquin" | "muestras" | "plano";
@@ -28,9 +28,17 @@ export interface Paso {
 const en = (...edificio: string[]): Lugar => ({ edificio });
 
 export const PASOS: Readonly<Record<Exclude<Bloque, "tareas">, readonly Paso[]>> = {
-  entrenamiento: [{ en: en("gimnasio"), s: 8, dice: "entrena" }],
+  estudio: [{ en: en("biblioteca", "gimnasio", "principal"), s: 7, dice: "estudia" }, { en: en("gimnasio", "biblioteca", "principal"), s: 7, dice: "entrena" }],
   comida: [{ en: en("campos"), s: 7, dice: "va a comer" }],
-  libre: [{ en: en("residencias", "principal"), s: 8, dice: "tiempo libre" }],
+  // (Berón 2027-01-01: «se valora mucho tener una buena vida… siguen pasando en familia y amigos en sus horas libres»)
+  libre: [
+    { en: en("residencias", "principal"), s: 9, dice: "está con su familia" },
+    { en: "ronda", s: 4, dice: "pasea por el santuario" },
+    { en: en("convivencia", "campos", "principal"), s: 9, dice: "queda con sus amistades" },
+    { en: en("gimnasio", "campos", "principal"), s: 8, dice: "juega con sus amistades" },
+    { en: en("biblioteca", "residencias", "principal"), s: 8, dice: "lee por gusto" },
+  ],
+  casa: [{ en: en("residencias", "principal"), s: 12, dice: "descansa en casa" }],
 };
 export const TAREAS: Readonly<Record<Rol, readonly Paso[]>> = {
   guerrero: [{ en: "ronda", s: 2, dice: "hace guardia" }, { en: "ronda", s: 2, dice: "hace guardia" }],
@@ -43,8 +51,9 @@ export const TAREAS: Readonly<Record<Rol, readonly Paso[]>> = {
 export const CUIDA_ANIMALES: readonly Paso[] = [{ en: en("campos", "principal"), s: 3, dice: "recoge comida para los animales" }, { en: "manada", s: 7, lleva: "comida", dice: "cuida a los animales" }];
 
 export const JORNADA_GUERRA = {
-  /** One goes on with the tasks until they have taken this long (s); of the rest of the day, once each. */
-  tareasS: 45,
+  /** Of the free time: the meal until this hour of it, and home from this one on. */
+  comeH: 1.5,
+  casaH: HORARIO.libreH * 0.6,
   /** Idle this long, one goes about the day; told to be somewhere, one first stays there a whole working day. */
   ocioS: 3,
   firmeS: ROL.jornadaS,

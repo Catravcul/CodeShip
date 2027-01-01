@@ -27,7 +27,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
         for (const u of t.dentro) expect(enCampo(u)).toBe(false);
       }
       // Its first people are still on the field: those inside came besides them.
-      expect(suya(p, b.id).filter((u) => enCampo(u) && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length);
+      expect(suya(p, b.id).filter((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length);
       const gana = p.gana(b);
       expect(gana.energia).toBeCloseTo(lleno(el(p, "invernadero", b.id), "energia") * (TRABAJO.inicio / TRABAJO.puestos[0]));
       expect(gana.alimentos).toBeGreaterThan(0);
@@ -41,7 +41,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     p.avanza(30);
     expect(b.recursos.energia).toBe(antes.energia);
     // Those who came out are on the field again, beside their building.
-    expect(suya(p).filter((u) => enCampo(u) && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length + dentro);
+    expect(suya(p).filter((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)).toHaveLength(PARTIDA.inicio.gente.length + dentro);
     // (those of its three producers, and whoever attended each of the others)
     expect(dentro).toBeGreaterThan(3 * TRABAJO.inicio);
   });
@@ -51,7 +51,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     const b = p.bandos[0]!;
     const huerto = el(p, "invernadero");
     // One of its two comes out: half of what it gave.
-    const gente = suya(p).filter((u) => enCampo(u) && !u.heroe).slice(0, 3);
+    const gente = suya(p).filter((u) => enCampo(u) && u.plantilla === undefined && !u.heroe).slice(0, 3);
     const llena = p.gana(b).energia;
     expect(p.sacar(b, huerto.id)).toBe(1);
     const antes = p.gana(b).energia;
@@ -100,7 +100,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     expect(p.sacar(b, huerto.id)).toBe(0);
     expect(p.trabajo(huerto).dentro).toHaveLength(TRABAJO.inicio);
     // With room for one, one.
-    p.despide(b, suya(p).find((u) => enCampo(u) && !u.heroe)!.id);
+    p.despide(b, suya(p).find((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)!.id);
     expect(p.sacar(b, huerto.id, 9)).toBe(1);
     expect(p.gente(b).usado).toBe(p.gente(b).tope);
   });
@@ -110,7 +110,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     const b = p.bandos[0]!;
     const taller = el(p, "taller");
     const heroe = suya(p).find((u) => u.heroe)!;
-    const uno = suya(p).find((u) => enCampo(u) && !u.heroe)!;
+    const uno = suya(p).find((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)!;
     for (const u of [heroe, uno]) junto(u, taller);
     // Full, a tap on it is the walk it always was; with a post free, whoever can goes in.
     p.mandar(b, [uno.id], { id: taller.id });
@@ -125,7 +125,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     expect(heroe.trabaja).toBeUndefined();
     expect(p.trabajar(b, [heroe.id], taller.id)).toEqual([]);
     // Where nobody works (the residences), a tap is the walk it always was.
-    const otro = suya(p).find((u) => enCampo(u) && !u.heroe)!;
+    const otro = suya(p).find((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)!;
     p.mandar(b, [otro.id], { id: el(p, "residencias").id });
     expect(otro.orden.tipo).toBe("ir");
   });
@@ -189,7 +189,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     while (p.tiempo < 120) (p.avanza(0.5), r.piensa());
     for (const t of puestos()) expect(t.dentro.length, "a los dos minutos").toBe(t.puestos);
     // And it still has people on the field to fight with.
-    expect(suya(p, 1).filter((u) => enCampo(u) && !u.heroe).length).toBeGreaterThanOrEqual(PARTIDA.inicio.gente.length);
+    expect(suya(p, 1).filter((u) => enCampo(u) && u.plantilla === undefined && !u.heroe).length).toBeGreaterThanOrEqual(PARTIDA.inicio.gente.length);
     expect(p.gana(b).energia).toBeGreaterThan(0);
   });
 
@@ -198,7 +198,7 @@ describe("los edificios producen con gente dentro (Berón 2026-12-30 17:05)", ()
     const r = new Rival(p, p.bandos[1]!);
     const taller = el(p, "taller", 1);
     const piensa = (s: number) => { for (let t = 0; t < s; t += 0.5) (p.avanza(0.5), r.piensa()); };
-    const intruso = suya(p).find((u) => enCampo(u) && !u.heroe)!;
+    const intruso = suya(p).find((u) => enCampo(u) && u.plantilla === undefined && !u.heroe)!;
     Object.assign(junto(intruso, taller), { energia: 1e6 });
     piensa(3);
     expect(p.trabajo(taller).dentro).toHaveLength(0);

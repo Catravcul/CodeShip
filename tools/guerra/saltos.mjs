@@ -34,7 +34,7 @@ await p.evaluate(() => {
       const m = {};
       for (const e of document.querySelectorAll(".gu-hud button, .gu-hud h3:not(.gu-fin), .gu-hoja, .gu-hud .gu-aviso")) {
         const r = e.getBoundingClientRect();
-        if (r.width && getComputedStyle(e).visibility !== "hidden") m[e.tagName === "BUTTON" ? clave(e) : e.tagName === "H3" ? e.textContent.replace(/\d+/g, "#") : e.dataset.texto ?? "HOJA"] = [r.x, r.y, r.width, r.height].map(Math.round);
+        if (r.width && getComputedStyle(e).visibility !== "hidden") m[e.tagName === "BUTTON" ? clave(e) : e.tagName === "H3" ? e.firstChild.textContent.replace(/\d+/g, "#") : e.dataset.texto ?? "HOJA"] = [r.x, r.y, r.width, r.height].map(Math.round);
       }
       return m;
     },
@@ -46,6 +46,8 @@ await p.evaluate(() => {
     atiende(e) { if (!g.partida.atiende(e)) Object.assign(g.partida.nace(g.mio, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z }); },
   });
   g.partida.fauna.manadas.length; void S;
+  // Nadie le quita edificios ni gente mientras se mide: los casos pasan minutos de partida.
+  g.partida.trampa(g.mio, "invencible", true);
 });
 let total = 0;
 /** (`cambia`: se pide otra lista, y lo que había se va.) Prepara, mira, hace y vuelve a mirar: lo que sigue ahí tiene que estar donde estaba. */
@@ -78,6 +80,7 @@ await caso("maestro: acaban las mejoras", () => {}, () => S.pasa(200));
 await caso("maestro: llamar a los dos Wendigos", () => { S.rico(); S.abre("principal"); }, `() => { for (const j of [0, 1]) document.querySelector('[data-recluta="5"][data-jefe="' + j + '"]').click(); S.pasa(60); }`);
 await caso("maestro: cambiar a formaciones", () => { S.rico(); }, () => S.hojaDe("formaciones", "principal"), true);
 await caso("maestro: formar al héroe", () => {}, toca("[data-forma]"));
+await caso("maestro: otra a la cola, y dejarlas", () => S.rico(), `() => { (${toca("[data-forma]")})(); (${toca("[data-deja]")})(); (${toca("[data-forma]")})(); }`);
 await caso("maestro: el héroe se forma", () => {}, () => { for (let i = 0; i < 300 && document.querySelector(".gu-marcha").textContent.includes("Nada"); i++) S.pasa(0.3); });
 await caso("maestro: el héroe entra y acaba", () => {}, () => S.pasa(120));
 await caso("ciencias: comprar un paquete", () => { S.levanta("biblioteca"); S.rico(); S.hojaDe("mejoras", "biblioteca"); }, toca("[data-investiga]"));

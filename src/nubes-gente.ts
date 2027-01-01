@@ -4,7 +4,7 @@ import { SALAS_SUBE_M, enElLago, type IslaVista, type IslasVista } from "./adapt
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { ABRE_H, CAMPO, CIERRA_H, grupoDe, type CampoId, type HaceNubes } from "@modules/nubes-abierto/data/gente";
 import { INTERIORES_NUBES, PUESTOS_NUBES, caminoSalas, type PuestoSala } from "@modules/nubes-abierto/domain/interiores";
-import { MAR_DE_NUBES_Y, giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
+import { MAR_DE_NUBES_Y, PARADA_ISLA, giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 
 /**
  * THE PEOPLE OF THE CLOUDS (docs/design/nubes-abierto.md «Su gente»): those of every sanctuary (gente-propia.ts), at the
@@ -62,7 +62,9 @@ export class GenteNubes extends GentePropia {
           const [x, z] = [Math.cos(k * ESPIRAL) * r, w.tierra.rz * 0.55 + Math.sin(k * ESPIRAL) * r];
           if (Math.hypot(x / w.tierra.rx, z / w.tierra.rz) > 0.9) continue;
           const y = llano(x, z);
-          if (y === undefined || [0, 1, 2, 3, 4, 5, 6, 7].some((a) => Math.abs((llano(x + 1.3 * Math.cos(a * 0.785), z + 1.3 * Math.sin(a * 0.785)) ?? 99) - y) > 0.35)) continue;
+          // (Not where the carpets land.)
+          const a = PARADA_ISLA[w.nodo.id]!;
+          if (y === undefined || Math.hypot(x - a.x, z - a.z) < 5 || [0, 1, 2, 3, 4, 5, 6, 7].some((a) => Math.abs((llano(x + 1.3 * Math.cos(a * 0.785), z + 1.3 * Math.sin(a * 0.785)) ?? 99) - y) > 0.35)) continue;
           const q = w.fuera(x, z);
           if (out.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < 2.6)) continue;
           out.push({ x: q.x, y: w.nodo.y + y, z: q.z });

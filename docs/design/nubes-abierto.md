@@ -153,6 +153,14 @@ Los diez edificios se recorren por dentro (Berón 2027-01-01: «completa el sant
   `nubes-modelos/data/salas.json`; `nubes-abierto/domain/interiores.ts`, `src/nubes-interior.ts`, `IslaVista.abre`/`cierra`.
   Su prueba anda cada plano desde la entrada hasta todas las salas y puestos.
 
+## Las alfombras
+
+Una estación en cada isla, ante su edificio, y otra en la pradera donde se llega (`PARADA_ISLA`, `PARADA_PRADERA`). Son las de
+los demás santuarios ([reglas §2.8](reglas.md)): en su rellano, «Volar» abre la ventana con las otras diez, y cada una guarda su «viaje o
+teletransporte». La alfombra vuela sola, en un arco que sale por el borde de la isla: de 48 m/s de crucero (nuestro), ninguna
+pasa de 75 s. Ningún vuelo toca un edificio, el terreno ni un árbol, y de cada estación se llega andando a la puerta: lo
+prueba `domain/alfombras.test.ts` con los modelos. El Mapa lleva a cada estación («Alfombras»). Escena: `src/nubes-alfombras.ts`.
+
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: las alfombras entre islas para ella.
+Nada de lo pedido para el santuario; los jefes finales esperan su lámina ([pendientes.md](../pendientes.md) LS1).

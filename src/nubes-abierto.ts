@@ -19,6 +19,7 @@ import { nombreHumano } from "./gente-propia";
 import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
 import { GenteNubes } from "./nubes-gente";
 import { InterioresNubes } from "./nubes-interior";
+import { AlfombrasNubes } from "./nubes-alfombras";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { MAESTROS_NUBES } from "@modules/maestros/data/nubes";
 import { FaunaNubes } from "./nubes-fauna";
@@ -67,7 +68,7 @@ class PaseoNubes extends Paseo {
   }
 }
 
-export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros }): EscenaPropia & { readonly prueba: unknown } {
+export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros; readonly root: HTMLElement }): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
   const niebla = new THREE.FogExp2(AIRE.getHex(), DENSIDAD);
   scene.fog = niebla;
@@ -222,6 +223,21 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   });
   scene.add(interiores.root);
 
+  // --- Its carpets, from island to island and to the prairie (nubes-alfombras.ts). ---
+  const alfombras = new AlfombrasNubes({
+    root: o.root,
+    suelo: (x, z) => malla.suelo(x, z),
+    say: o.say,
+    /** (Its ground is its rooms' garden while a building is open.) */
+    hay: (id) => interiores.abierto?.nodo.id !== id,
+    sale: () => {
+      siguiendo.parar();
+      interiores.cierra();
+    },
+    llega: (p) => poner(p.x, p.z, p.y + 0.3, Math.atan2(p.sale.x, p.sale.z)),
+  });
+  scene.add(alfombras.root);
+
   // An island that puts its model on while she is there: if a wall has come up round her, onto what is over it.
   islas.alVestir = (w) => {
     if (islas.en(paseo.x, paseo.z) !== w || paseo.y < w.nodo.y - 5) return;
@@ -298,6 +314,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     if (!e || !p) return;
     siguiendo.parar();
     interiores.cancela();
+    alfombras.baja();
     fauna.tranquilo = id.startsWith("hogar:") ? `${e.id}:0:0` : id;
     // (Near, but not so near that it has to warn her.)
     const d = Math.max(Math.min(6, 1.5 + e.verM * 0.022), TRATOS_NUBES[e.id]!.avisoM * 2 + 0.8);
@@ -353,7 +370,9 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         paseo.z = sigo.en.z;
         if (paseo.volando) paseo.y = Math.max(sigo.en.y, (malla.suelo(paseo.x, paseo.z) ?? -Infinity) + 1);
       }
-      paseo.frame(dt, m);
+      alfombras.lleva(dt, paseo);
+      paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
+      alfombras.frame(dt, t, paseo);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
       jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, false);
       const cabeza = cabezaVuelo(t, MEDIDAS.mantas.dragon.hastaX);
@@ -365,7 +384,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         paseo.despegar();
         paseo.prestada = true;
       }
-      barrera(dt);
+      if (!alfombras.viaja) barrera(dt);
       interiores.frame(t, paseo);
       const c = o.camera.position;
       const w = aguaEn(c.x, c.z);
@@ -382,16 +401,18 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     linea() {
       const isla = islas.en(paseo.x, paseo.z);
       const donde = interiores.linea(paseo) ?? (isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre);
-      return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
+      return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, ...interiores.sitios(), { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
+    sitios: () => [...SITIOS, ...interiores.sitios(), ...alfombras.sitios(), { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
       ...gente.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }))],
     ir(id: string) {
       siguiendo.parar();
+      alfombras.baja();
       if (interiores.ir(id)) return;
       const dentro = id.startsWith("persona:") ? interiores.abierto : undefined;
       if (dentro) interiores.cancela();
       else interiores.cierra();
+      if (alfombras.ir(id)) return;
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;
@@ -441,11 +462,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         seguir(id);
       },
     }),
-    aqui: () => interiores.aqui(paseo) ?? (paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora)),
-    ocupada: () => false,
+    aqui: () => (alfombras.viaja ? undefined : interiores.aqui(paseo) ?? (paseo.volando ? undefined : alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora))),
+    ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, interiores, gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, alfombras, gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

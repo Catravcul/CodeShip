@@ -22,7 +22,21 @@ export interface RindeColosal {
   readonly hasta: number;
   readonly alimentos?: number;
 }
+/**
+ * HOW HARD A MAP IS (Berón 2027-01-01: «el de acantilados es el nivel fácil, el del prehistórico es nivel medio… a todas las
+ * unidades neutras y al titán se les incrementa el nivel inicial en 1, y el nivel difícil lo aumentan en 2, se debe aplicar
+ * la lógica de los hechizos pasivos de área de ataque y tal conforme a los nuevos niveles»): how many levels over the usual
+ * ones everyone of nobody's side is BORN with in that land. Where a war joins several lands, each by its own.
+ */
+export type Dificultad = "facil" | "medio" | "dificil";
+export const DIFICULTADES: Readonly<Record<Dificultad, { readonly nombre: string; readonly niveles: 0 | 1 | 2 }>> = {
+  facil: { nombre: "Fácil", niveles: 0 },
+  medio: { nombre: "Medio", niveles: 1 },
+  dificil: { nombre: "Difícil", niveles: 2 },
+};
 export interface SantuarioGuerra {
+  /** How hard its land is (`DIFICULTADES`); none: easy. */
+  readonly dificultad?: Dificultad;
   readonly escenario: string;
   readonly nombre: string;
   /** The elemental sphere its master sorcerers throw (data/hechizos.ts `esfera-…`; the grimorio's four). */
@@ -286,6 +300,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     // guerras… pero mantén la existencia de los anteriores»: cast-love/air/clouds. Its land before, the gorge of the
     // Karakoram, is still a map to choose (`TIERRAS_ANTERIORES`), and its buildings before, in `?edificios`.
     escenario: "reino",
+    dificultad: "medio",
     nombre: "El reino de las nubes",
     esfera: "aire",
     flotaM: 4.5,
@@ -527,6 +542,7 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
     escenario: "karakorum",
     nombre: "La garganta del Karakórum",
     antes: "reino",
+    dificultad: "facil",
     canones: true,
     flotaIslaM: undefined,
     colosal: undefined,
@@ -586,6 +602,8 @@ export const CATASTROFE = 1;
 
 const POR_ESCENARIO: ReadonlyMap<string, SantuarioGuerra> = new Map([...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => [s.escenario, s]));
 export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => POR_ESCENARIO.get(escenario);
+/** How hard that land is, and how many levels over the usual its beings are born with. */
+export const dificultadDe = (escenario: string): (typeof DIFICULTADES)[Dificultad] => DIFICULTADES[santuarioGuerra(escenario)?.dificultad ?? "facil"];
 /** Whose creatures (chimera, abomination) and buildings drawn by code a land has: its own sanctuary's. */
 export const criaturasDe = (escenario: string): string => santuarioGuerra(escenario)?.antes ?? escenario;
 /**

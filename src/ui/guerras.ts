@@ -1,6 +1,6 @@
 import { ESCENARIOS, nombreEscenario } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
-import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES, colosalesDe, edificioDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES, DIFICULTADES, colosalesDe, dificultadDe, edificioDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { PLAZAS_MAXIMO, asientosDe, limiteDe, tierrasDe } from "@modules/macrocosmos/domain/plazas";
 import { HUMANOS_HEROE } from "@modules/macrocosmos/data/heroes";
 import { PROPIO } from "@modules/personajes/domain/guardados";
@@ -75,6 +75,12 @@ export function ordenSala<T extends { readonly tipo: "humano" | "ia"; readonly g
   return [...bandos].sort((x, y) => turno(x) - turno(y));
 }
 
+/** How hard the map is, by its lands (Berón 2027-01-01): one word if all are alike; if not, which are harder. */
+export function cuentaDificultad(tierras: readonly string[]): string {
+  const [a, ...otras] = Object.values(DIFICULTADES).map((d) => ({ d, de: [...new Set(tierras)].filter((t) => dificultadDe(t) === d) })).filter((x) => x.de.length);
+  const dice = ({ d }: { readonly d: ReturnType<typeof dificultadDe> }) => `${d.nombre.toLowerCase()}${d.niveles ? ` (animales, quimeras, abominaciones y titán nacen ${d.niveles} ${d.niveles === 1 ? "nivel" : "niveles"} por encima)` : ""}`;
+  return otras.length ? `según la tierra. ${[a!, ...otras].map((x) => `${x.de.map(nombreMapa).join(", ")}: ${dice(x)}`).join("; ")}` : dice(a!);
+}
 /** What a map for so many means for each of those who play (macrocosmos.md §7.10b). */
 export const cuentaPlazas = (plazas: number, n: number): string =>
   `Cada santuario puede tener hasta ${limiteDe(plazas, n)} de población: las ${limiteDe(plazas, 1)} del mapa, repartidas entre ${n}.${plazas > n ? ` ${plazas - n === 1 ? "Queda una tierra libre" : `Quedan ${plazas - n} tierras libres`}, con sus puntos clave y sus animales.` : ""}`;
@@ -266,10 +272,10 @@ export class Guerras {
         <div class="gr-ajustes">
           <label class="gr-campo gr-c-nombre"><span>Nombre de la partida</span><input class="gr-caja" data-campo="sala" value="${esc(this.sala)}" maxlength="40" /></label>
           <label class="gr-campo"><span>Jugadores</span><span class="gr-caja">${GLIFO.grupo}<select data-campo="cuantos" aria-label="Número de jugadores">${Array.from({ length: MAXIMO - 1 }, (_, i) => `<option${i + 2 === n ? " selected" : ""}>${i + 2}</option>`).join("")}</select></span></label>
-          <label class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<select data-campo="mapa"><option value="">Según los santuarios</option>${[...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => `<option value="${s.escenario}"${s.escenario === this.mapa ? " selected" : ""}>${esc(nombreMapa(s.escenario))}</option>`).join("")}</select></span></label>
+          <label class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<select data-campo="mapa"><option value="">Según los santuarios</option>${[...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => `<option value="${s.escenario}"${s.escenario === this.mapa ? " selected" : ""}>${esc(nombreMapa(s.escenario))} · ${dificultadDe(s.escenario).nombre}</option>`).join("")}</select></span></label>
           <label class="gr-campo"><span>Mapa para</span><span class="gr-caja"><select data-campo="plazas" aria-label="Para cuántos jugadores es el mapa">${Array.from({ length: PLAZAS_MAXIMO - n + 1 }, (_, i) => `<option${i + n === plazas ? " selected" : ""}>${i + n}</option>`).join("")}</select></span></label>
         </div>
-        <p class="pg-ayuda gr-ayuda-mapa">${cuentaPlazas(plazas, n)}</p>
+        <p class="pg-ayuda gr-ayuda-mapa">Dificultad: ${esc(cuentaDificultad(tierras))}. ${cuentaPlazas(plazas, n)}</p>
         <label class="gr-campo gr-modelos"><span>Quién contra quién</span><span class="gr-caja">${GLIFO.espadas}<select data-campo="grupos"><option value="">Todos contra todos</option><option value="si"${this.porGrupos ? " selected" : ""}>Por grupos de santuarios</option></select></span></label>
         ${this.porGrupos ? `<p class="pg-ayuda">Los santuarios de un grupo son aliados: ven lo mismo, no se quitan energía y se ayudan. Elige el grupo de cada uno en su ficha.${n === 2 ? " Con dos jugadores hay uno por grupo: añade más." : ""}</p>` : ""}
         ${this.mapa ? `<p class="pg-ayuda gr-ayuda-mapa">${esc(cuentaMapa(this.mapa))}</p>` : ""}
@@ -286,7 +292,7 @@ export class Guerras {
       </section>
       <section class="gr-resumen mc-panel" aria-labelledby="gr-resumen-t">
         <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
-        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${santuarios}</li><li>${GLIFO.mapa}Mapa: ${this.mapa ? esc(nombreMapa(this.mapa)) : "según los santuarios"}, para ${plazas}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
+        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${santuarios}</li><li>${GLIFO.mapa}Mapa: ${this.mapa ? esc(nombreMapa(this.mapa)) : "según los santuarios"}, para ${plazas}</li><li>${GLIFO.espadas}Dificultad: ${esc(cuentaDificultad(tierras))}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
         ${this.porGrupos ? `<p class="gr-contra">${grupos.map(({ g, de }) => `<span><b>Grupo ${g}</b> ${de.map((b) => esc(b.nombre.trim() || `Jugador ${this.bandos.indexOf(b) + 1}`)).join(", ")}</span>`).join("<i>contra</i>")}</p>` : ""}
         <p class="pg-ayuda">${this.porGrupos ? "Un santuario queda fuera al perder su edificio maestro o un comandante colosal. Gana el grupo que deja fuera a todos los demás." : "Gana quien derribe el edificio maestro rival o un comandante colosal, todos contra todos."}</p>
       </section>

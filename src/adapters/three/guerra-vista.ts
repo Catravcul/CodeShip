@@ -31,7 +31,7 @@ import { marcaRol } from "./guerra-roles";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
-import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, TITAN_ALTO, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -84,7 +84,6 @@ const crecida = (n: number): number => altoDe(n) / altoDe(1);
 const CRECE_GUARDIAN = 0.08;
 /** One of Nevaeh's that is still a person: as tall as anyone of its level. Freed, a titan grows as a final boss does, and the others are the creatures they were (§7.8d). */
 const personaM = (a: Animal): number => altoDe(a.nivel);
-const TITAN_LIBRE = TITAN_ALTO * LIBERADA;
 /** How many times its kind's own size (`TALLA_UNIDAD`) someone has at their level. */
 const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number => {
   const c = claseDe(u);
@@ -874,7 +873,7 @@ export class GuerraVista {
     if (cae && !a.duelo.liberado) this.libres.delete(a.id);
     const libre = this.liberandose(a.id, !!a.duelo.liberado, dt);
     const comoPersona = libre < 0.5 && this.humana(a, 0, libre, { golpea: golpea && !cae, tumbado: false, suelo: y });
-    const alto = libre < 0.5 ? TITAN_ALTO : TITAN_ALTO + (TITAN_LIBRE - TITAN_ALTO) * suave(libre * 2 - 1);
+    const alto = personaM(a) * (libre < 0.5 ? 1 : 1 + (LIBERADA - 1) * suave(libre * 2 - 1));
     const pose = cae ? "quieto" : golpea ? "hechizo" : a.andando ? (Math.sin(this.t * 3) > 0 ? "paso1" : "paso2") : "quieto";
     const r = TITAN.cuerpoM * (1 - 0.6 * cae);
     this.sombras.pon(a.x, 0.09, a.z, a.yaw, r * 1.2, 1, r);
@@ -1231,7 +1230,7 @@ export class GuerraVista {
 
   /** The animal it sees under a point of the ground, if any; a chimera or an abomination, far harder than its herd, only when none of the others is there. */
   animalBajo(x: number, z: number): Animal | undefined {
-    const alto = (a: Animal) => (a.grande && !a.duelo?.liberado ? personaM(a) : a.grande === "titan" ? TITAN_LIBRE : a.grande === "abominacion" ? altoAbominacion(a) : a.campoM * 0.5);
+    const alto = (a: Animal) => (a.grande && !a.duelo?.liberado ? personaM(a) : a.grande === "titan" ? personaM(a) * LIBERADA : a.grande === "abominacion" ? altoAbominacion(a) : a.campoM * 0.5);
     const d = (a: Animal) => this.hasta(a, alto(a), x, z) - a.campoM / 2;
     return this.p.fauna.animales.filter((a) => a.fuera !== "lejos" && d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => Number(!!a.grande) - Number(!!b.grande) || d(a) - d(b))[0];
   }

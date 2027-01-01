@@ -30,5 +30,8 @@ export const ENTRENA = {
 /** The last level of each kind of the map's beings (Berón 2026-12-31 14:03: «todos los individuos del mapa pueden subir de nivel y ganar xp a menos que estén ya en su nivel máximo»). Which, ours: two above the one a chimera and an abomination are born with, and the abomination's birth level for an animal. */
 export const TOPE_FAUNA: Readonly<Record<Grande | "animal", Nivel>> = { animal: 5, quimera: 5, abominacion: 7 };
 
+/** The same on a map where they are born so many levels higher; never over the people's last. */
+export const topeFauna = (que: Grande | "animal", mas: number): Nivel => Math.min(8, TOPE_FAUNA[que] + mas) as Nivel;
+
 /** Their spells spend this share of what the same one would in a person's hands of as strong a blow: it is a friendly duel, and they fall on the whole troop at once. */
 export const FUERZA_HECHIZO_FAUNA = 0.5;

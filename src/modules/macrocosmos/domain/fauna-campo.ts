@@ -1,4 +1,4 @@
-import { claseFauna, criaturasDe, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
+import { claseFauna, criaturasDe, dificultadDe, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { ABOMINACION, energiaManada, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { HEROE } from "../data/heroes";
@@ -39,6 +39,8 @@ export interface Animal {
   rol?: Rol;
   /** Its level, which its energy, its blows and its size go by (Berón 2027-01-01): whoever has the highest of its group trains it (duelos-fauna.ts `entrena`). */
   nivel: NivelNeutral;
+  /** How many levels over its kind's usual it was born with, by how hard its land is (data/santuarios-guerra.ts `DIFICULTADES`). */
+  readonly mas: number;
   experiencia: number;
   /** A chimera's or an abomination's spells (data/hechizos-fauna.ts), and the second of the match each is ready again. */
   readonly hechizos: readonly string[];
@@ -142,6 +144,8 @@ export class FaunaCampo {
     t.habitats.forEach((casa, q) => {
       const habitats = santuarioGuerra(santuarios[casa.lado]!)?.habitats ?? [];
       const grupos = habitats[casa.hueco]?.fauna ?? [];
+      const mas = dificultadDe(santuarios[casa.lado]!).niveles;
+      const nace = (1 + mas) as Nivel;
       grupos.forEach((f, g) => {
         // (The lairs' after all the others', whose herds so stay where they were before there were any.)
         const semilla = (casa.nucleo === "guarida" ? t.habitats.length + casa.lado : q - casa.lado) * 7 + g;
@@ -150,7 +154,7 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(nacidos ? f : {}, energiaManada(f)), jornada: azar(semilla, 77) * 60, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(nacidos ? f : {}, energiaManada(f, nace)), jornada: azar(semilla, 77) * 60, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
         const paso = f.donde === "agua" ? 0.9 + largoDe(1) * 0.5 : 2 + largoDe(1) * 0.9;
         for (let j = 0; j < f.n; j++) {
@@ -161,17 +165,17 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, ...vida(1), especie: f.especie, manada: m, campoM: campoDe({ cria, nivel: 1, manada: m }), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, mas, ...vida(nace), especie: f.especie, manada: m, campoM: campoDe({ cria, nivel: nace, manada: m }), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const de = criaturasDe(santuarios[casa.lado]!);
         const pone = (grande: Grande, especie: string | undefined, en: { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number }): void => {
-          const nivel = grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel;
-          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, campoM: campoDe({ cria: false, grande, nivel, manada: m }), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
+          const nivel = ((grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel) + mas) as Nivel;
+          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, mas, ...vida(nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, campoM: campoDe({ cria: false, grande, nivel, manada: m }), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
         };
         if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(de) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
         // An abomination, with its chimeras beside it.
         const suya = this.animales.at(-1)!;
-        if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoDe(QUIMERA.nivel), suya));
+        if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoDe(QUIMERA.nivel + mas), suya));
         m.grupo.push(...this.animales.filter((a) => a.manada === m));
         const adultos = m.grupo.filter((a) => !a.cria);
         if (adultos.length > 1) for (const a of adultos) a.rol = siguienteRol(adultos.flatMap((o) => (o.rol ? [{ profesion: o.rol }] : [])), {});

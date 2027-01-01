@@ -186,6 +186,23 @@ Sustituye a la tabla por nivel del 2026-12-27. Cuenta el nivel con que se **nace
 - `data/natales.ts` y `domain/natales.ts`; en la partida, `golpe`, `estalla` y `rodea`, y para los seres del mapa `responde` y
   `rodeanAnimales`. Lo vigila `domain/natales.test.ts`.
 
+**La dificultad del mapa** (Berón 2027-01-01: «el de acantilados es el nivel facil, el del prehistórico es nivel medio… la fauna empieza en
+nivel2 porque a todas las unidades neutras y al titán se les incrementa el nivel inicial en 1, y el nivel difícil lo aumentan en 2, se debe
+aplicar la lógica de los hechizos pasivos de área de ataque y tal conforme a los nuevos niveles»). `SantuarioGuerra.dificultad` (sin poner, fácil):
+
+| Mapa | Animales | Quimera | Abominación | Titán |
+|---|---|---|---|---|
+| Fácil | 1 | 3 · onda 2 | 5 · onda 8, protección 8 | 10 · 16 y 16 |
+| Medio (+1) | 2 | 4 · onda 4 | 6 · 16 y 16 | 11 · 16 y 16 |
+| Difícil (+2) | 3 · onda 2 | 5 · 8 y 8 | 7 · 16 y 16 | 12 · 16 y 16 |
+
+- Su energía, su golpe, su tamaño y sus hechizos pasivos son los de ese nivel de nacimiento. El titán, que va aparte de `NIVELES`, tiene un cuarto más
+  de energía y de golpe por cada nivel sobre el 10 (`TITAN_CRECE`, *nuestro*), y su altura sigue la de todos.
+- *Lecturas nuestras*: en una guerra de varias tierras, cada una aplica la suya a sus animales y a su titán; y su último nivel (`TOPE_FAUNA`) sube
+  otro tanto, sin pasar del 8. El tamaño doble de la fauna prehistórica es el de su figura en el mundo abierto, no se suma al del nivel.
+- El rival manda de caza la energía que pide el grupo, no un número fijo de personas, y mientras está lejos de tenerla se entrena (§7.2).
+- Lo vigila `domain/dificultad.test.ts`. Se lee al crear la partida y en la ayuda.
+
 **Un nivel vale lo mismo para todos** (Berón 2027-01-01: «los animales subían de nivel pero eso no cambiaba sus stats y eso es
 erróneo… los puntos de vida y demás son iguales entre niveles y por eso también lo son los tamaños, la única excepción en tamaño
 vigente es de los dragones y catástrofes que son gigantes»). *Lectura nuestra*: a igual nivel, la misma energía, el mismo golpe y
@@ -876,7 +893,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
 - Su energía es la de su nivel, como la de la gente (§4.1), y su golpe, la veinteava parte: un animal de nivel 1 vale por un iniciado. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
-- El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
+- El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y con la energía que pide, los más fuertes primero (`RIVAL.caza`; si está lejos de tenerla, siguen entrenándose);
   donde hay quimera o abominación, solo si le falta vencerla para su siguiente nivel, con gente de sobra (`grandeQueToca`), y sus oleadas la esperan un rato. Su héroe, solo a los grupos con menos energía que él.
 
 ### 7.3 El héroe de cada bando (Berón 2026-12-27)
@@ -1153,7 +1170,7 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
   de solo animales no se entrenan. Cada nivel les da la energía, el golpe y el tamaño de ese nivel (§4.1); por eso entrenan más despacio que antes (0,5).
 - **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
   ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
-  vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
+  vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones; más en los mapas medio y difícil (§4.1).
 - **La quimera**, de nivel 3: la energía de una insignia (1200). **La abominación**, de nivel 5: la de un jefe final (6000). El golpe,
   como el de los animales, la veinteava parte. Vencida, su especie cuenta como una más (`vencidos`). Están en el borde de su grupo y
   viajan con él. Quien vence en un duelo sube un nivel como mucho de una vez (`deUnaVez`).
@@ -1534,7 +1551,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10 (11 y 12 en los mapas medio y difícil, §4.1). En el minuto 10 bajan todos del cielo, cada uno a
   150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo; su golpe alcanza a la gente y los edificios de alrededor, y su protección desgasta a quien le rodee (§4.1). Tiene 120 000 de energía y la gasta solo
   con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
   de haber llegado (el que se liberó aguanta más y descansa menos). **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que

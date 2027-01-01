@@ -32,6 +32,8 @@ export interface EfectoHechizo {
   readonly furia?: { readonly s: number; readonly fuerza: number };
   /** The caster itself gets back this share of its whole energy. */
   readonly recobra?: number;
+  /** The caster itself looks like its animal, or like a person again: nothing else of it changes. */
+  readonly transforma?: boolean;
 }
 
 export interface HechizoGuerra {
@@ -64,7 +66,14 @@ export interface HechizoGuerra {
 
 export type Esfera = "fuego" | "agua" | "aire" | "tierra";
 
+/**
+ * The masters' spell (Berón 2027-01-01: «los maestros no participan en esta liberación, ellos simplemente tienen el hechizo
+ * de transformación para verse como animal o persona»): of all of them, from the first day, and free, for it gives nothing.
+ */
+export const TRANSFORMACION = "transformacion";
+
 export const HECHIZOS: readonly HechizoGuerra[] = [
+  { id: TRANSFORMACION, nombre: "Transformación", icono: "🐾", da: "Toma la forma de su animal o vuelve a la de persona. Solo cambia su aspecto: ni su energía ni su fuerza", donde: "propio", radioM: 0, enfriaS: 2, coste: {}, efecto: { transforma: true }, color: 0xb8e08a, forma: "onda" },
   // The grimorio's four elementals, as projectiles: each opens where it lands.
   { id: "esfera-fuego", nombre: "Esfera de fuego", icono: "🔥", da: "Una bola que se abre en llamarada: la que más gasta", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.5 }, color: 0xff7a2e, forma: "esfera" },
   { id: "esfera-agua", nombre: "Esfera de agua", icono: "💧", da: "Se deshace en lluvia helada: gasta y deja lentos a quienes moja", donde: "lugar", alcanceM: 30, radioM: 6, enfriaS: 8, coste: {}, efecto: { fuerza: 1.1, frena: { s: 4, paso: 0.55 } }, color: 0x6fc4ff, forma: "esfera" },

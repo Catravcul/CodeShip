@@ -69,8 +69,9 @@ números: todo lo de abajo es nuestro.
   recursos que se gastan.
 - **Nada se produce solo** (Berón 2026-12-30 17:05): un edificio que produce rinde según quién trabaja dentro (§5.2c).
   Sin nadie, nada.
-- **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
-  61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
+- **Límite y manutención**: el límite es del mapa y se reparte entre los santuarios (§7.10b); con 100 cada uno en el caso
+  normal. Manutención (nuestros números): hasta la mitad del límite usada se cobra el 100 % de lo que se produce; hasta tres cuartos, el
+  70 %; por encima, el 45 %. `POBLACION` en `data/ejercito.ts`.
 
 ### 3.1 El dinero: las visitas, los externos y las cuadrillas (Berón 2027-01-01)
 
@@ -225,6 +226,7 @@ especiales (pueden ser activos o pasivos)». El reparto, los niveles en que se a
 | Insignias, 1 | al nacer (3) | Sabana: pangolín, piel dura (P); elefante, pisotón; rinoceronte, cornada; león, rugido (P); licaón, paso de manada (P); guepardo, carrera. Polo: morsa, piel dura (P); oso, frío polar (P); ballena, su canto (P); beluga, ultrasonido; reno, paso de manada (P); zorro, carrera. Nubes: abeja, aguijón; paloma, bandada (P); abejorro, zumbido (P); mariposa, polen; buitre, limpieza (P); langosta, enjambre. Fondo: pez borrón, peso del abismo; coral bambú, bandada (P); coral negro, se regenera (P); anfípodo, enjambre; gamba, vapor; tiburón duende, dentellada. Oasis: proteo, árbol de agua; ajolote, se regenera (P); murciélago, ultrasonido; salangana, bandada (P); perrito de la pradera, alarma (P); conejo, carrera |
 | Guardianes, 2 | 4 y 6 | Dragones: llamarada (el de hielo, ventisca) y presencia (P) (el del oasis, árbol de agua); Ichthyotitan, corriente y presencia (P). Catástrofes: Sabana, rayo y piel dura (P); Polo, frío (P) y piel dura (P); Nubes, rayo y se regenera (P); Fondo, peso del abismo y piel dura (P); Oasis, temblor y piel dura (P) |
 | Wendigos, 3 | 2, 3 y 5 | el de su tierra, su forma liberada (P) y uno propio (`HECHIZOS_DE_JEFE`) |
+| Maestros (aparte) | al nacer | Transformación: su aspecto, de persona a animal y al revés; no da nada más (§7.8d) |
 | Héroe, 4 | 2, 4, 6 y 8 | su esfera, uno para los suyos, el de su tierra y los cuatro elementos (`HECHIZOS_DE_HEROE`) |
 
 (P) es **pasivo** (`donde: "pasivo"`): no se lanza ni cuesta, y se siente a su alrededor cada segundo mientras está en el campo; un aro fino en el
@@ -492,7 +494,7 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
   tiene más nivel que el alumno. Sin nadie dentro no se paran: va a darla alguien libre de más nivel o se contrata a un
   externo (`Partida.instructorDe`, la regla del instructor, §7.3). Siempre hay alguien dando la clase; tener a alguien
-  dentro ahorra sacarlo del campo o pagar al externo.
+  dentro ahorra sacarlo del campo o pagar a Leo.
 - **Funciona solo** ampliado a su último paso, como los que producen; el edificio maestro, que no se amplía, en su grado 3.
 - **Lo que no pide a nadie** (lecturas nuestras): subir de grado, ampliar y endurecer (son obra del edificio), lo que un
   comandante da y su defensa, y el descanso de los rendidos en el hospital.
@@ -909,16 +911,14 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
   si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
   espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
-- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
-  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+- **Si no hay nadie, se contrata a Leo** al pedir la formación. Es el único externo desde el 2027-01-01 (`data/externos.ts` `EXTERNO`): los demás
+  personajes son ahora residentes (§7.18). No tiene límite de nivel, así que enseña a cualquiera, y cuesta la mitad más; para pasar del 7 al 8, el
+  triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea (aún no tiene figura), y puede enseñar a varios bandos a la vez
   (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
-- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
-  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
-  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
-- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
-- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, hasta el 7 (*nuestro*).
 - **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
-- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de
+  pagar a Leo. A los suyos de nivel 3 o más solo les paga a Leo cuando le sobra (`RIVAL.leoDesde`, `sobraLeo`): si no, crece tarde.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -1025,7 +1025,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
   | --- | --- | --- |
   | Solo animales | 1 verde; 2 amarillo desde 700 de energía entre todos | 3 recién llegados; de 5 a 8 |
-  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
+  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 13 a 17 recién llegados o 2 o 3 insignias (desde que la quimera se libera, §7.8d); ya entrenado, unos 22 o 3 |
   | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado, 1 o 2 de nivel 6. Las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
@@ -1113,6 +1113,33 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
   cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida: §7.17.
 
+### 7.8d Persona y liberada: quimeras, abominaciones y titanes; y los maestros (Berón 2027-01-01)
+
+> «los quimera, maestros, abominaciones y titanes son como los wendigos, tienen su forma humana en la que parecen humanos en
+> forma, con sus propios distintivos y luego tienen la forma liberada que aun no está diseñada así que seguiríamos con los
+> monstruos actuales, los maestros no participan en esta liberación, ellos simplemente tienen el hechizo de transformación
+> para verse como animal o persona mientras las liberaciones otorgan más poder a sus usuarios»
+
+- **La regla es la de los Wendigos** (`jefes/domain/liberacion.ts`, aplicada en `domain/liberacion-fauna.ts`): andan como
+  personas hasta que un golpe o un hechizo las deja **por debajo de la mitad de su energía**, aunque ese golpe fuera a vencerlas.
+  Entonces se liberan: la energía entera otra vez y golpes y hechizos **al doble** (`FORMA_LIBERADA.poder`). Al acabar el reto, o
+  vencidas, vuelven a ser personas. Lo que se cansa un titán por estar aquí no lo libera; un golpe, sí.
+- **Cuesta más vencerlas**: con quimera hacen falta unos pocos más que antes (§7.8). `energiaPorVencer` lo cuenta, y el rival
+  automático con ello. Un titán liberado se queda más tiempo, porque recupera su energía.
+- **La persona** (`data/formas-humanas.ts`, *propuesta nuestra*): una receta del creador de personajes, la ropa de entrenamiento
+  teñida con sus colores y **un distintivo por cada animal, planta o rasgo de su mundo** del que está hecha (la melena y los
+  osiconos de la quimera de la Sabana, la acacia a la espalda de su abominación, los anillos de Saturno por corona de su
+  titán). Los construye `adapters/three/criatura-humana.ts`.
+- **Tamaño**: el de cualquiera de su nivel (10,2 m en el 3, 14 en el 5); un titán, los 22 m de siempre, y 27,5 liberado. Las liberadas
+  son **los monstruos que ya había**, hasta que Berón diseñe las definitivas.
+- **Se ve**: el cambio tarda lo que el del Wendigo, con una onda del color de Nevaeh y un aviso. El marco (§7.12) enseña la cara
+  de la forma que tiene y el catálogo, las dos («Normal» y «Liberada»). Vencida, la persona se tumba; en la fosa, nada.
+- **Los modelos**: `node tools/guerra/heroes.mjs criaturas` saca el ligero (`<id>-humano.glb.gz`; los de la fosa, también
+  `-agua`) y la cara (`portada/cara-<id>.webp`). Los distintivos no se simplifican: se perderían.
+- **Los maestros** no se liberan. Todos saben **Transformación** 🐾 (`TRANSFORMACION` de `data/hechizos.ts`) desde que nacen: gratis,
+  no cansa, no la lanzan solos y solo cambia su aspecto. Como animal miden lo que miden como persona. Su forma humana
+  sigue siendo la de siempre: cuerpo de persona con la cabeza y la cola de su animal por distintivos (§4.3).
+
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
 > «con la ayuda de los colosales agua y fuego crearon un oasis artificial bajo tierra […] tendría una barrera que cruzar si le
@@ -1166,6 +1193,30 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.
 - Pruebas: `domain/tierra.test.ts`, `src/adapters/three/guerra-adornos.test.ts`, `src/ui/guerras.test.ts`.
+
+### 7.10b Para cuántos es el mapa, y el límite de población (Berón 2027-01-01)
+
+> «el limite de comida debe ser 100 en partidas de 8 con mapa de 8, el limite de unidades es por mapa y se distribuye en los
+> sanctuarys, de modo que ahora en los mapas se puede seleccionar el número de jugadores pero es independiente del número de
+> jugadores real, así que dos jugadores lo pueden seleccionar y tendrían límite de 400 cada uno».
+
+- **«Mapa para»**, en Guerras: de los que juegan a 8. Sin tocarlo, para los que juegan. `OpcionesPartida.plazas`, `domain/plazas.ts`.
+- **El límite**: 100 por plaza del mapa (`POBLACION.porPlaza`), repartido a partes iguales entre los que juegan y redondeado hacia abajo
+  (`limiteDe`). Que los mapas de menos de 8 lleven también 100 por plaza es *propuesta nuestra*; antes eran 120 por bando.
+  Quien queda fuera no cede su parte (*nuestro*).
+- **Llegar al límite sigue pidiendo Residencias**: con 400 hacen falta más de las que caben en la base, así que hay que levantarlas
+  junto a los puntos clave. Ampliadas del todo y con su investigación dan 32 cada una.
+- **Los packs de los titanes** (§7.17) salen de la tierra de su santuario; los animales de las tierras libres se quedan en casa.
+- **El rival también crece**: acabado su plan, amplía y levanta Residencias mientras su límite lo permita, y toma más puntos clave y más
+  recién iniciados en la misma proporción (`Rival.aloja`). Probado contra un santuario que no ataca: solo, en el mapa de 8, llega a 400 hacia el minuto 30.
+- **Las tierras libres** (`BandoGuerra.lado` dice cuál es la de cada uno): los que juegan se reparten alrededor (`asientosDe`) y cada
+  tierra libre es del mismo tipo que la del vecino más cercano (`tierrasDe`). Tienen su claro vacío, sus puntos clave, sus animales, su
+  quimera y su abominación; titán no, porque cada titán reta a un santuario.
+- **800 a la vez**: medido en Chromium con el procesador frenado 4 veces, con 905 personas juntas en el centro y los ocho santuarios.
+  El trabajo de cada cuadro baja de 52 a 44 ms, y a 34 ms con la cámara más cerca; con 2 santuarios de 400, 25 ms. Es una prueba de
+  procesador: la tarjeta gráfica de un móvil de verdad no se ha medido. Lo que lo aligera: solo se dibuja a quien está en el cuadro, solo sube a la tarjeta lo que hay en
+  cada tanda, y las personas y los muros se buscan por su bando y por su celda.
+- Pruebas: `domain/plazas.test.ts`, `src/ui/guerras.test.ts`.
 
 ### 7.11 Los roles (Berón 2026-12-30 15:34)
 
@@ -1377,7 +1428,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
 - **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
   150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo. Tiene 120 000 de energía y la gasta solo
   con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
-  de haber llegado. **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
+  de haber llegado (el que se liberó aguanta más y descansa menos). **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
   pueden hacer perder al jugador»). Si entre todos le quitan un tercio de su energía o más (`merito`), queda vencido y todos los que
   lo retaron ganan experiencia; no abre ninguna unidad. La gente y las defensas le responden solas; el rival junta a todos los de casa.
 - **Los packs** (`PACK`, `domain/packs.ts`; Berón 2027-01-01: «luego vuelven junto a animales, se reparten los del santuario entre los
@@ -1389,12 +1440,30 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   como ganar un duelo. Cuando el titán se va, quien sigue en pie vuelve a su hábitat por donde vino; los vencidos, al levantarse.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
-- **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
-  hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
+- **Del mundo abierto solo está ella** en el mapa (Berón 2027-01-01), escondida (§7.3.3): los demás personajes son residentes (§7.18).
 - **En pantalla**: aviso al nacer una en tu tierra, al salir el pack y al llegar o irse tu titán; quien va con él lleva un aro lila y sale como un punto lila en el mapa; tu titán sale siempre en el mapa (morado con borde
-  dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
+  dorado); la ayuda dice cuánto falta para la próxima y para tu titán.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.
+
+### 7.18 Quiénes son los residentes (Berón 2027-01-01)
+
+> «Vamos a retirar a los personajes del mundo abierto del mapa para volver a dejar solo a nevaeh, y pasarán a ser los residentes de los santuarios,
+> nacen random y no se generan más de una vez de modo que cuando se acaben se vuelven a generar residentes random pero también con nombres random,
+> se deben buscar nombres típicos por país, se toma uno de cada uno […] se puede también sacar más de un nombre por país para tener suficientes y no
+> se acaben en partidas de 8 personas».
+
+- **Los personajes** (`HUMANOS_HEROE`) que nadie juega nacen de residentes, en orden al azar y **una sola vez por partida**, sea cual sea el
+  santuario (*lectura nuestra*). Los del principio se reparten por turnos, para que ninguno se los quede todos. Se les ve con su figura y su cara,
+  sin el uniforme del rol, como al héroe: su puesto lo dice la señal de encima.
+- **Empiezan en el nivel 1**, como todos y como el héroe (*lectura nuestra*: Linduarda no llega en el 4 ni Irosene en el 2).
+- **Cuando se acaban**, nacen los de siempre (las caras y uniformes de su santuario) con un nombre al azar, acorde con su cuerpo: uno de cada país
+  por vuelta, sin repetir ninguno en toda la partida.
+- **Los nombres** (`data/nombres.ts`): más de 1100 de 135 países y territorios, de las listas de nombres más usados de cada uno (`FUENTES_NOMBRES`). Sobran para
+  los 800 de tope de un mapa de 8 y quienes trabajan dentro. El que comparten varios países lo tiene uno solo. Sin lista fiable no se ha puesto el país
+  (Birmania, Brunéi, Kenia, Laos, Samoa…). Si se acabaran, se repiten con un número detrás.
+- El nombre sale en su marco, en Roles, en las formaciones y al subir de nivel. Los maestros siguen sin nombre propio.
+- Reglas: `domain/residentes.ts` (`Censo`, por la suerte de la partida). Pruebas: `domain/residentes.test.ts`.
 
 ## 8. Lo que queda
 

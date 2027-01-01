@@ -75,7 +75,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       sitio: "No quedan solares",
       grado: `Pide subir de grado el edificio principal (ahora, ${b.grado})`,
       edificio: "Falta su edificio",
-      poblacion: "Falta población: construye Residencias",
+      poblacion: p.gente(b).tope >= p.limite ? `Tu santuario está lleno: en este mapa, ${p.limite} de población cada uno` : "Falta población: construye Residencias",
       tope: "Ya está contigo o en camino: solo puede haber uno de cada uno",
       maximo: "Al máximo",
       ocupado: "Ya hay algo en marcha aquí",
@@ -379,7 +379,7 @@ export class GuerraHud {
   /** Who is still to come to one's own land, and when. */
   private htmlFaltan(): string {
     const { partida: p, mio } = this.m;
-    const n = p.neutrales.nacen.find((x) => x.lado === mio.id);
+    const n = p.neutrales.nacen.find((x) => x.lado === mio.lado);
     const t = p.titanes?.todos[mio.id];
     return [n && `En tus tierras, la próxima ${n.cual === "quimera" ? "quimera" : "abominación"} nace en ${reloj(Math.max(0, n.enS - p.tiempo))}.`, t && (t.a.fuera ? `Tu titán llega en ${reloj(Math.max(0, t.falta))}.` : "Tu titán ya está aquí.")].filter(Boolean).join(" ");
   }
@@ -456,7 +456,7 @@ export class GuerraHud {
         <li><b>Todo cansa</b>: construir, reparar, curar, golpear y lanzar hechizos gastan la energía de quien lo hace; un golpe, también la del rival. Quien la agota no se rinde: se queda sin aliento y descansa un poco antes de seguir. En calma se recupera.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a quien esté de explorador 🧭 (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
         <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
-        <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> y de otros, los maestros y las insignias; en «Mejoras» ⬆ están sus salas, ampliarlo y su dureza.</li>
+        <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> (los personajes del mundo abierto, cada uno una sola vez, y gente con nombres de todo el mundo) y de otros, los maestros y las insignias; en «Mejoras» ⬆ están sus salas, ampliarlo y su dureza.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Jornadas por horas</b>: tus residentes y maestros trabajan ${HORARIO.trabajoH} horas, estudian ${HORARIO.estudioH} y tienen ${HORARIO.libreH} libres (un día dura ${(HORARIO.horaS * HORARIO.diaH) / 60} minutos). Cada uno empieza a su hora, así que siempre hay alguien en su puesto: cada puesto tiene su relevo. En su tiempo libre no aceptan trabajo, pero puedes llevarlos a pelear. Trabajar dentro cansa poco a poco. Si <b>atacan tus edificios</b>, las jornadas se pausan y todos están disponibles; pasada la calma, descansa un día la mitad que más lo necesita, al siguiente la otra, y todo sigue donde estaba.</li>
         <li><b>El dinero</b> ${DINERO} lo deja la gente de fuera que se aloja, come, entrena o investiga en tu santuario, si alguien atiende esos edificios. Paga los recursos que te falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto por horas. Si os atacan, las visitas se ponen a salvo.</li>
@@ -470,10 +470,11 @@ export class GuerraHud {
         <li><b>Un titán</b> (nivel ${TITAN.nivel}) viene a retar a cada santuario desde el minuto ${TITAN.primeroS / 60}; el tuyo sale siempre en el mapa, en morado con borde dorado. Golpea a tu gente y todos tus edificios, también los núcleos: puede dejarte fuera. Se va cuando se queda sin energía, descansa ${TITAN.descansaS / 60} minutos y vuelve con más compañía: primero con los <b>animales</b> de tus tierras, luego también con las <b>quimeras</b> y después con las <b>abominaciones</b>. Los de un santuario que ya ha perdido se reparten entre los demás titanes. Junta a tu gente en casa: si entre todos le quitáis un tercio de su energía, queda vencido y quienes lo retaron ganan experiencia.</li>
         <li><b>Dar de comer</b>: al ganar un duelo, tu gente alimenta sola a los vencidos si tienes comida, y así se levantan en ${ALIMENTA.descansaS} segundos en vez de ${DUELO_FAUNA.descansaS}. También puedes mandarla tú: elige gente y toca a quien descansa.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es: los animales también ganan experiencia en cada reto, sobre todo si os vencen.</li>
+        <li><b>Las quimeras, las abominaciones y los titanes</b> tienen dos formas, como los Wendigos: andan como <b>personas</b>, cada una con sus distintivos, y por debajo de la mitad de su energía <b>se liberan</b>: la recuperan entera y golpean el doble hasta que acaba el reto. Los <b>maestros</b> no: con su Transformación 🐾 solo cambian de aspecto, de persona a su animal y al revés.</li>
         ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges el edificio y compras su siguiente formación, tantas seguidas como quieras.</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
         <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. <b>La gente del rival</b> también la da al rendirse. Peleando se llega hasta el nivel ${TOPE - 1}. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
-        <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se <b>contrata a alguien de fuera</b> (Irosene, Lizmibet, Linduarda…), y cuesta la mitad más; a <b>Leo</b>, de nivel infinito, el triple. Quien enseña también aprende.</li>
+        <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se contrata a <b>Leo</b>, que viene de fuera y es de nivel infinito: cuesta la mitad más, y el triple para llegar al nivel ${TOPE}. Quien enseña también aprende.</li>
         <li><b>Nevaeh</b> tampoco tiene límite y no cobra de más, pero hay que encontrarla: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y elige a quién enseña.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
         <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.${solo ? "" : " Por grupos, gana el que deja fuera a todos los santuarios del otro. Los aliados ven lo mismo que tú, no os quitáis energía y tus médicos y estrategas también los ayudan; cada uno manda a los suyos."}</li></ol>
@@ -494,8 +495,9 @@ export class GuerraHud {
   /** The foot of a card with its price and why not yet, if so. */
   private pide(coste: string, r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string): string {
     if (r.ok) return pie(coste);
-    const corto = CORTO[r.motivo!];
-    const texto = corto ?? porque(r.motivo!, this.m.partida, this.m.mio, saber, antes);
+    const { partida: p, mio } = this.m;
+    const corto = r.motivo === "poblacion" && p.gente(mio).tope >= p.limite ? "Santuario lleno" : CORTO[r.motivo!];
+    const texto = corto ?? porque(r.motivo!, p, mio, saber, antes);
     return corto || esGastable(r.motivo!) ? pie(coste, texto) : `${pie(coste)}<i>⊘ ${esc(texto)}</i>`;
   }
 
@@ -1030,9 +1032,8 @@ export class GuerraHud {
       g.fill();
       g.stroke();
     }
-    // Nevaeh's group, in sight; and the titans, one's own from wherever it comes.
+    // The titans in sight, one's own from wherever it comes.
     g.fillStyle = "#e6a8ff";
-    for (const q of p.neutrales.gente) if (niebla.ve(yo, q.x, q.z)) g.fillRect(X(q.x) - 1.5, X(q.z) - 1.5, 3, 3);
     g.lineWidth = 2;
     g.fillStyle = "#c77dff";
     for (const b of p.bandos) for (const a of p.titanes?.packs.de(b.id) ?? []) if (b.id === yo || niebla.ve(yo, a.x, a.z)) g.fillRect(X(a.x) - 2, X(a.z) - 2, 4, 4);

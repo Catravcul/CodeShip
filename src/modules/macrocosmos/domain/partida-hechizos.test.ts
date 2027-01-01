@@ -240,7 +240,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     expect(p.reclutar(b, 2, "adepto")).toEqual({ ok: true });
     p.avanza(PARTIDA.reclutaS[2]! + 1);
     const m = suya(p).find((u) => u.nivel === 2)!;
-    expect(m.hechizos).toEqual(["esfera-tierra"]);
+    expect(m.hechizos).toEqual(["esfera-tierra", "transformacion"]);
     for (const o of p.unidades) if (o !== m) o.descansa = 9999;
     Object.assign(m, { x: 0, z: 32, calma: 0 });
     const o = rival(p, 0, 12, 32);

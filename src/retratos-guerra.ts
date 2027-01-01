@@ -5,6 +5,7 @@ import type { Receta } from "@modules/personajes/domain/receta";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { ROSTROS, bustoAnimal, bustoCriatura, bustoMaestro, bustoPersona, cuelloVivo, parpadosDe, type Busto } from "./adapters/three/bustos";
 import { CatastrofeVista, piezasGigante } from "./adapters/three/catastrofe-guerra";
+import { partesHumanas } from "./adapters/three/criatura-humana";
 import { BESTIAS_GUERRA } from "./adapters/three/guerra-completos";
 import { materialGuerra } from "./adapters/three/guerra-modelos";
 import { CubeFigure } from "./adapters/three/interior/figure";
@@ -24,7 +25,7 @@ export { RetratoGuerra };
 
 const ropa = (r: Receta, agua: boolean): Receta => (agua ? { ...r, ropa: "buceo" as UniformeId } : r);
 
-export async function bustoDe(q: Retratado): Promise<Busto> {
+export async function bustoDe(q: Exclude<Retratado, { tipo: "foto" }>): Promise<Busto> {
   switch (q.tipo) {
     case "receta":
       return bustoPersona(await partesDe(ropa(q.receta, q.agua)));
@@ -38,7 +39,7 @@ export async function bustoDe(q: Retratado): Promise<Busto> {
     case "animal":
       return bustoAnimal(q.especie);
     case "criatura":
-      return bustoCriatura(q.id);
+      return q.humana ? bustoPersona(await partesHumanas(q.id)) : bustoCriatura(q.id);
     case "guardian":
       return guardian(q.escenario);
     case "catastrofe":

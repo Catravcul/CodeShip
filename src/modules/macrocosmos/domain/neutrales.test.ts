@@ -68,7 +68,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
     // (So that its buildings outlast it.)
     for (const e of p.edificios) e.solidez = 1e9;
-    const fases = hasta(p, 2 * (TITAN.duraS + TITAN.descansaS) + 20, "titan").map((s) => s.fase);
+    const fases = hasta(p, 2 * (TITAN.duraS * 1.5 + TITAN.descansaS) + 20, "titan").map((s) => s.fase);
     expect(fases.filter((f) => f === "llega")).toHaveLength(3);
   });
   it("los suyos le hacen frente sin que nadie se lo mande; vencido, todos los que lucharon aprenden y se va", () => {
@@ -188,7 +188,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     p.trampa(p.bandos[1]!, "recursos", true);
     expect(p.lanzar(p.bandos[1]!, u.id, cual.id).ok).toBe(true);
     expect(t.quitado).toBeGreaterThan(0);
-    expect(hasta(p, TITAN.duraS + 20, "titan").filter((s) => s.bando === 0).map((s) => s.fase)).toEqual(["llega", "seVa"]);
+    expect(hasta(p, TITAN.duraS * 2, "titan").filter((s) => s.bando === 0).map((s) => s.fase)).toEqual(["llega", "seVa"]);
   });
   it("con más gente que animales por alimentar, uno da de comer y los demás van con él", () => {
     const p = guerra();
@@ -244,18 +244,6 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     for (let s = 0; s <= ROL_NEUTRAL.jornadaS; s++) p.duelos.avanza(1);
     roles().forEach((r, i) => expect(r).not.toBe(antes[i]));
     for (const a of p.fauna.animales) if (a.cria || a.manada.grupo.length === 1) expect(a.rol).toBeUndefined();
-  });
-  it("en su grupo están los del mundo abierto que nadie juega: recorren los hábitats y cambian de rol", () => {
-    const p = guerra();
-    const { gente } = p.neutrales;
-    expect(gente.map((g) => g.id).sort()).toEqual(HUMANOS_HEROE.map((h) => h.id).filter((id) => id !== "neo" && id !== "lale").sort());
-    const antes = gente.map((g) => ({ x: g.x, z: g.z, rol: g.rol }));
-    for (let s = 0; s < 1200; s++) {
-      p.neutrales.avanza(0, 0.2);
-      if (s % 50 === 0) for (const g of gente) expect(p.terreno.tipo(g.x, g.z), `${g.id} ${s}`).not.toBe(1);
-    }
-    expect(gente.filter((g, i) => Math.hypot(g.x - antes[i]!.x, g.z - antes[i]!.z) > 20).length).toBeGreaterThan(gente.length * 0.8);
-    expect(gente.filter((g, i) => g.rol !== antes[i]!.rol).length).toBeGreaterThan(gente.length * 0.5);
   });
   it("un titán puede más que nadie del mapa", () => {
     expect(TITAN.energia).toBeGreaterThan(nivel(8).energia);

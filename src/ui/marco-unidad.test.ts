@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
-import { NEVAEH } from "@modules/macrocosmos/data/heroes";
+import { HUMANOS_HEROE, NEVAEH, SOLO_FOTO } from "@modules/macrocosmos/data/heroes";
 import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TITANES } from "@modules/macrocosmos/data/titanes";
@@ -19,6 +19,7 @@ const partida = (s: string) => new Partida({ bandos: [0, 1].map((i) => ({ nombre
 const hayCara = (q: Retratado): boolean => {
   switch (q.tipo) {
     case "persona": return !!modeloDePersona(q.nombre);
+    case "foto": return !modeloDePersona(q.id) && existsSync(`public/portada/cara-${q.id}.webp`);
     case "maestro": case "animal": return !!figuraDeEspecie(q.especie);
     case "criatura": return !!ROSTROS[q.id];
     case "guardian": return CATALOGO_GUARDIANES.some((e) => e.escenario === q.escenario && e.parte === "guardianes" && !e.id.startsWith("catastrofe-"));
@@ -27,6 +28,10 @@ const hayCara = (q: Retratado): boolean => {
     case "receta": return true;
   }
 };
+
+it("quien no tiene modelo entero sale con su foto, y solo ellos", () => {
+  expect(HUMANOS_HEROE.map((h) => h.id).filter((id) => !modeloDePersona(id))).toEqual(SOLO_FOTO);
+});
 
 describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("en %s, cada unidad y cada animal tiene su cara", (s) => {
@@ -51,6 +56,15 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
       expect(existsSync(`public/portada/guardian-${q.id}.webp`), q.id).toBe(true);
     }
     for (const s of SANTUARIOS_GUERRA) expect(existsSync(`public/portada/guardian-catastrofe-${s.escenario}.webp`)).toBe(true);
+  });
+  it("una quimera enseña a la persona hasta que se libera; un maestro transformado, a su animal (Berón 2027-01-01)", () => {
+    const p = partida("sabana");
+    const q = p.fauna.animales.find((a) => a.grande === "quimera")!;
+    expect(retratadoAnimal(q)).toEqual({ tipo: "criatura", id: q.especie, humana: true });
+    expect(retratadoAnimal({ ...q, duelo: { liberado: true } as NonNullable<typeof q.duelo> })).toEqual({ tipo: "criatura", id: q.especie });
+    const m = { ...p.unidades.find((u) => !u.heroe)!, clase: 2, especie: "leon" } as UnidadGuerra;
+    expect(retratadoDe(p, m, []).tipo).toBe("maestro");
+    expect(retratadoDe(p, { ...m, animal: true }, [])).toEqual({ tipo: "animal", especie: "leon" });
   });
   it("de un rival enseña el suyo, sin nada que mandar; los nombres no meten HTML", () => {
     const p = partida("sabana");

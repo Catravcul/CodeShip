@@ -3,6 +3,7 @@ import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import type { Forma } from "@modules/macrocosmos/data/catastrofe";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { SOLO_FOTO } from "@modules/macrocosmos/data/heroes";
 import { ALIMENTA, NOMBRE_SER, TITAN, comidaDe } from "@modules/macrocosmos/data/neutrales";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { titan } from "@modules/macrocosmos/data/titanes";
@@ -31,15 +32,18 @@ const PORTADA = `${import.meta.env.BASE_URL}portada/`;
 export type Retratado =
   | { readonly tipo: "receta"; readonly receta: Receta; readonly agua: boolean }
   | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean }
+  | { /** Someone with no whole model yet: their picture stays (`SOLO_FOTO`). */ readonly tipo: "foto"; readonly id: string }
   | { readonly tipo: "maestro"; readonly especie: string; readonly rol: Rol; readonly esfera: number; readonly agua: boolean }
   | { readonly tipo: "animal"; readonly especie: string }
-  | { readonly tipo: "criatura"; readonly id: string }
+  | { readonly tipo: "criatura"; readonly id: string; /** Not freed yet: the person it is (§7.8d). */ readonly humana?: true }
   | { readonly tipo: "guardian"; readonly escenario: string }
   | { readonly tipo: "catastrofe"; readonly escenario: string; readonly forma: Forma }
   | { readonly tipo: "liberado"; readonly modelo: string };
 
 /** Each side's hero as it was chosen in the room, by the side's place. */
 export type Heroes = readonly (OpcionHeroe | undefined)[];
+
+const personaje = (id: string, agua: boolean): Retratado => (SOLO_FOTO.includes(id) ? { tipo: "foto", id } : { tipo: "persona", nombre: id, agua });
 
 /** Who a unit is to look at: the same face and clothes it has on the field (adapters/three/guerra-completos.ts). */
 export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retratado {
@@ -51,22 +55,26 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   const i = u.jefe ?? 0;
   if (u.heroe) {
     const receta = heroes[u.bando]?.receta;
-    return receta ? { tipo: "receta", receta, agua } : { tipo: "persona", nombre: u.heroe.id, agua };
+    return receta ? { tipo: "receta", receta, agua } : personaje(u.heroe.id, agua);
   }
   if (u.secundario) return u.liberado ? { tipo: "liberado", modelo: s.jefes![i]!.modelo } : { tipo: "persona", nombre: s.jefes![i]!.humano, agua };
   if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
   if (clase === 4) return { tipo: "guardian", escenario: santuario };
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
-  if (clase === 2) return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
+  if (clase === 2 && u.animal) return { tipo: "animal", especie: especieMaestro(u, s.maestros) };
+  if (clase === 2) return { tipo: "maestro", especie: especieMaestro(u, s.maestros), rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
+  if (u.persona) return personaje(u.persona, agua);
   const caras = carasDe(santuario);
   return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
 }
-export const retratadoAnimal = (a: Animal): Retratado => (a.grande ? { tipo: "criatura", id: a.especie } : { tipo: "animal", especie: a.especie });
+/** The animal a master is, as the field draws it (guerra-modelos.ts `especieMaestro`). */
+const especieMaestro = (u: UnidadGuerra, suyos: readonly string[]): string => u.especie ?? suyos[u.id % suyos.length]!;
+export const retratadoAnimal = (a: Animal): Retratado => (a.grande ? { tipo: "criatura", id: a.especie, ...(a.duelo?.liberado ? {} : { humana: true as const }) } : { tipo: "animal", especie: a.especie });
 
-const SIGNO: Readonly<Record<Retratado["tipo"], string>> = { receta: "🧑", persona: "🧑", maestro: "🐾", animal: "🐾", criatura: "👾", guardian: "🐉", catastrofe: "🌪", liberado: "👹" };
+const SIGNO: Readonly<Record<Retratado["tipo"], string>> = { receta: "🧑", persona: "🧑", foto: "🧑", maestro: "🐾", animal: "🐾", criatura: "👾", guardian: "🐉", catastrofe: "🌪", liberado: "👹" };
 /** What is seen until the face comes: a picture there already is, or its sign. */
 export function deMientras(q: Retratado, cara?: string): string {
-  const foto = cara ?? (q.tipo === "criatura" ? `${PORTADA}guardian-${q.id}.webp` : q.tipo === "catastrofe" ? `${PORTADA}guardian-catastrofe-${q.escenario}.webp` : undefined);
+  const foto = cara ?? (q.tipo === "foto" ? `${PORTADA}cara-${q.id}.webp` : q.tipo === "criatura" ? `${PORTADA}${q.humana ? "cara" : "guardian"}-${q.id}.webp` : q.tipo === "catastrofe" ? `${PORTADA}guardian-catastrofe-${q.escenario}.webp` : undefined);
   return foto ? `<img src="${esc(foto)}" alt="">` : `<i>${SIGNO[q.tipo]}</i>`;
 }
 
@@ -126,14 +134,15 @@ function conQuien(a: Animal): string {
   const n = a.manada.grupo.filter((o) => !o.cria && !o.grande).length;
   return [n > 1 ? `Va en un grupo de ${n}` : "Va a su aire", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
+const seLibera = (a: Animal): string => (a.duelo?.liberado ? "Está en su forma liberada: golpea el doble." : "Por debajo de la mitad de su energía se libera: la recupera entera y golpea el doble.");
 export function notaAnimal(a: Animal): string {
-  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve, cada vez con más compañía. Puede derribar tus núcleos.`;
+  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. ${seLibera(a)} Descansa ${TITAN.descansaS / 60} minutos y vuelve, cada vez con más compañía. Puede derribar tus núcleos.`;
   if (a.cria) return "Una cría: no juega.";
   if (a.ataca !== undefined) return "Ataca con el titán. Cuando el titán se vaya, volverá a su hábitat.";
   if (a.fuera && a.rastro) return "Vuelve a su hábitat después del asalto. Podrás retarlo cuando llegue.";
   if (a.fuera) return "Nevaeh acaba de crearla y va de camino a su puesto. Podrás retarla cuando llegue.";
   if (a.duelo?.descansa) return `Descansa del duelo. Con gente elegida, tócalo para darle de comer (${comidaDe(energiaLlena(a))} de comida): se levanta en ${ALIMENTA.descansaS} segundos.`;
-  return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;
+  return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. ${a.grande ? `${seLibera(a)} ` : ""}Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;
 }
 
 /** Someone who is not one's own, looked at: a rival or an animal. */
@@ -141,7 +150,7 @@ export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly 
   const cerrar = `<button class="gu-cierra" data-a="cerrar" aria-label="Cerrar">✕</button>`;
   if (q.a) {
     const a = q.a;
-    const que = `${a.grande ? NOMBRE_SER[a.grande] : "Animal en libertad"}${a.grande ? " de Nevaeh" : ""}${a.rol ? ` · ${nombreRol(a.rol)}` : ""}`;
+    const que = `${a.grande ? NOMBRE_SER[a.grande] : "Animal en libertad"}${a.grande ? ` de Nevaeh${a.duelo?.liberado ? ", liberada" : ""}` : ""}${a.rol ? ` · ${nombreRol(a.rol)}` : ""}`;
     return htmlMarco({ nombre: nombreEspecie(a.especie), sub: que, nivel: a.nivel, color: "#5d7a4a", retratado: retratadoAnimal(a), pie: `<p class="gu-nota">${esc(notaAnimal(a))}</p>` }) + htmlSabe(a.hechizos) + cerrar;
   }
   const u = q.u!;

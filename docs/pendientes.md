@@ -120,6 +120,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
+- [x] LS44. Guerras: para cuántos es el mapa, aparte de cuántos juegan, y la población del mapa repartida entre ellos (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.10b). Queda: medir 800 personas en un móvil de verdad.
 - [x] LS35. Guerras: unidades y animales más grandes, edificios más pequeños y separados (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.2b).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).
@@ -280,6 +281,8 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6m. Guerras: el aspecto de los titanes, uno por santuario, con el cuerpo de un mundo real (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.8c).
 - [x] M6n. Guerras: el bando neutral de Nevaeh: nacen durante la partida, se les da de comer, titanes que asaltan y su gente en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.17).
 - [x] M6o. Guerras: los titanes atacan también los núcleos y vuelven en packs, con animales, quimeras y abominaciones (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.17).
+- [x] M6q. Guerras: quimeras, abominaciones y titanes, con forma humana y liberada; los maestros, con su Transformación (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.8d).
+- [ ] M6r. De Berón: el diseño de las formas liberadas de quimeras, abominaciones y titanes (de momento, los monstruos que ya había).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [x] M6j. Guerras: construye y repara la gente (elegida, o la más cercana), todas las acciones cansan y la energía de los niveles se dobla (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.3 y §5.4).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).

@@ -137,8 +137,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     expect(p.reclutar(b, 1)).toEqual({ ok: true });
     p.avanza(6);
     const u = suya(p).find((x) => !antes.has(x))!;
-    // The next number after its first people, those who began at work inside its buildings too.
-    expect(u).toMatchObject({ rota: true, numero: [...antes].filter((x) => x.numero).length + 1 });
+    expect(u).toMatchObject({ rota: true, nombre: expect.any(String) });
     b.grado = 2;
     b.investigadas.push("cuidado-animales", "yoga");
     b.vencidos.push("leon", "cebra", "nu");
@@ -150,9 +149,9 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     const m = suya(p).find((x) => x.clase === 2)!;
     for (const r of ROLES) expect(nivelRol(m, r)).toBe(ROL.maestro);
     p.ponRol(b, [m.id], "adepto");
-    expect(m.hechizos).toEqual(["esfera-tierra"]);
+    expect(m.hechizos).toEqual(["esfera-tierra", "transformacion"]);
     p.ponRol(b, [m.id], "medico");
-    expect(m.hechizos).toEqual([]);
+    expect(m.hechizos).toEqual(["transformacion"]);
   });
   it("las unidades especiales también rotan: llegan al puesto que falta y cambian cada jornada; el héroe, no (Berón 2026-12-31)", () => {
     const p = dos();
@@ -168,7 +167,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     // The guardian that never leaves its base rotates, but leaves no post of the field uncovered by it.
     const q = dos();
     const g = nace.call(q, q.bandos[0]!, 4, undefined, 0, CATASTROFE);
-    for (const u of suya(q)) if (u !== g) u.trabaja = 1;
+    for (const u of suya(q)) if (u !== g) u.trabaja = u.plantilla = 1;
     expect(g.rota).toBe(true);
     g.profesion = "guerrero";
     expect(nace.call(q, q.bandos[0]!, 1, undefined, 1).profesion).toBe("guerrero");

@@ -17,9 +17,9 @@ import type { VistaFauna } from "./escena-propia";
 import { FaunaOasis } from "./oasis-fauna";
 import { GenteEscena } from "./gente-escena";
 import { JefesEscena } from "./jefes-escena";
-import { CORROS_OASIS, pisaOasis } from "@modules/oasis/application/gente";
+import { CORROS_OASIS, LLEGADA_OASIS, pisaOasis } from "@modules/oasis/application/gente";
 import { HUMANOS } from "@modules/personajes/data/humanos";
-import { ARBOL, MIRADOR, POZAS } from "@modules/oasis/data/oasis";
+import { ARBOL, POZAS } from "@modules/oasis/data/oasis";
 import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { GUARDIAN_OASIS } from "@modules/oasis/application/personajes";
 import { puestoJefe, seco, sitiosOasis } from "@modules/oasis/application/sitios";
@@ -66,7 +66,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   scene.add(avatar.g);
   const paseo = new Paseo(o.camera, { suelo, agua, buceo, techo }, avatar);
   const mirando = (x: number, z: number, a: { readonly x: number; readonly z: number }): number => Math.atan2(-(a.x - x), -(a.z - z));
-  paseo.poner(MIRADOR.x, MIRADOR.z - 34, mirando(MIRADOR.x, MIRADOR.z, ARBOL));
+  paseo.poner(LLEGADA_OASIS.x, LLEGADA_OASIS.z, mirando(LLEGADA_OASIS.x, LLEGADA_OASIS.z, ARBOL));
 
   const bajo = new BajoAgua(420, new THREE.Color(0x1c8a96), new THREE.Color(0x0a3450));
   scene.add(bajo.root);
@@ -125,7 +125,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   scene.add(jefes.root);
 
   // --- Every human we have (reglas.md §6.6), where they gather round the lake. ---
-  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: { x: MIRADOR.x, z: MIRADOR.z - 34 } });
+  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: LLEGADA_OASIS });
   scene.add(gente.root);
 
   const SITIOS: readonly Sitio[] = [
@@ -242,7 +242,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         paseo.poner(s.x, s.z, mirando(s.x, s.z, ARBOL));
         return paseo.sumergir(-6);
       }
-      if (id === "mirador") return paseo.poner(MIRADOR.x, MIRADOR.z - 34, mirando(MIRADOR.x, MIRADOR.z, ARBOL));
+      if (id === "mirador") return paseo.poner(LLEGADA_OASIS.x, LLEGADA_OASIS.z, mirando(LLEGADA_OASIS.x, LLEGADA_OASIS.z, ARBOL));
       if (id === "terrazas") {
         // On the rim of the middle pool, down the steps to the lake.
         const [p, q] = [POZAS[3]!, POZAS[7]!];

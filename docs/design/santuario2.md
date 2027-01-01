@@ -616,3 +616,8 @@ del oasis; la estrella de mar maestra (gigante) en su tiempo libre, en el agua s
   gamba), probado.
 
 ![El censo del santuario 2 con la fauna abisal](../screenshots/t80-s2-censo-abisal.jpg)
+
+## Su gente
+
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos de la nave los que no son entrenadoras, y todos en el fondo, junto a la compuerta, los xenofióforos y las chimeneas. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega. Los sitios: `modules/aerial-sanctuary/application/gente.ts`.

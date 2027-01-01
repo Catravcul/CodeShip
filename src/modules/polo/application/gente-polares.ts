@@ -16,7 +16,7 @@ let corros: readonly Corro[] | undefined;
 /** Where the humans of the Terreno Polar gather in each part of the day (reglas.md §6.6): its six buildings and its ice. */
 export function corrosPolares(): readonly Corro[] {
   return (corros ??= [
-    { id: "banquisa", sitio: "el borde de la banquisa", x: LLEGADA_POLARES.x - 6, z: LLEGADA_POLARES.z + 6, r: 24, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
+    { id: "banquisa", sitio: "el borde de la banquisa", x: LLEGADA_POLARES.x + 8, z: LLEGADA_POLARES.z - 11, r: 24, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
     { id: COLOSAL_POLAR.area, sitio: "el témpano del Comandante Solar", x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z + 50, y: edificiosPolares().estaciones.find((s) => s.area === COLOSAL_POLAR.area)!.y, r: 16, hace: { entrenamiento: "asana", tareas: "mirar", libre: "asana" } },
     cubierta("residencias:cubierta", "la Residencia Polar", { dormir: "dormir", libre: "meditar" }, 24),
     cubierta("residencias:muelle", "el muelle de la Residencia Polar", { dormir: "dormir", libre: "mirar" }, 20),

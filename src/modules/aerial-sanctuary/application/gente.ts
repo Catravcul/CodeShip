@@ -50,6 +50,8 @@ export function corrosS23(L: S3Layout, e: EscenaS23): readonly Corro[] {
     ];
   }
   return [
+    // (Before her eyes where she arrives in the kingdom, looking south.)
+    ...(e === "reino" ? [{ id: "ciencias:cima:llegada", sitio: "el jardín de la cima", x: punto(LLEGADA.reino).x - 3, z: punto(LLEGADA.reino).z + 14, y: punto(LLEGADA.reino).y, r: 12, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" } } satisfies Corro] : []),
     piso(L, "ciencias:cima", "la cima de Ciencias", { dormir: "dormir", desayuno: "asana", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" }, 50),
     piso(L, "entrenamiento:piso-1", "el gimnasio", { dormir: "meditar", desayuno: "comer", entrenamiento: "fuerza", tareas: "mirar", comida: "comer", libre: "asana" }),
     piso(L, "entrenamiento:piso-4", "la sala de yoga", { entrenamiento: "asana", libre: "asana" }),

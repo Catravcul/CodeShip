@@ -3905,6 +3905,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   rigs,
   sims,
   crowd,
+  gente,
   handPad,
   /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
   centro,

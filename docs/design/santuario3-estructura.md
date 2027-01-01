@@ -674,3 +674,8 @@ paso, a 9 m hacia dentro del rellano donde llega Doménica y mirándola (`data/j
 su botón naranja («Liberar», «Calmar») y su fila en «Personajes» (desde la isla, su «Ir» cruza la puerta). Los dibuja
 `src/jefes-escena.ts`, el mismo de la Sabana y el Polo; aquí cuenta también la altura, porque hay pisos unos sobre otros.
 Prueba: `data/jefes-reino.test.ts` (sitio libre, cerca de la llegada, mirándola) y el inventario.
+
+## Su gente
+
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos del reino los que no son entrenadoras, y todos en la isla, en la explanada, la estación, la pradera y el glaciar. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega. Los sitios: `modules/aerial-sanctuary/application/gente.ts`.

@@ -144,7 +144,7 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    mismos de `STAFF`; Doménica aparte), cada uno con su modelo, su sitio en cada parte del día y su fila en el Mapa
    («Personajes»), y algunos a la vista donde se llega. Como cuentan en §6.2, un santuario nuevo necesita al menos
    K × 34 animales. Cómo se ponen: el santuario dice sus **corros** (dónde se reúnen y qué hacen en cada parte del día) y
-   dónde se puede pisar; `personajes/domain/corros.ts` `repartir` da a cada uno su puesto y `src/gente-propia.ts` los
+   dónde se puede pisar; `personajes/domain/corros.ts` `repartir` da a cada uno su puesto y `src/gente-escena.ts` (sobre `gente-propia.ts`) los
    dibuja y los lleva de uno a otro. Adaptaciones: el 6 (Doménica empieza sola, §7.2), la fotosfera del 8 (en el plasma
    nadie tiene cuerpo humano) y la planta nuclear (una instalación de la nave, con su personal). En las guerras no vale:
    allí la gente nace y se recluta. Lo vigilan `personajes/data/humanos.test.ts` (cada escenario tiene su fila: un

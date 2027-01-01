@@ -118,7 +118,7 @@ export class Troncos {
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++)
         for (const p of this.q.get(`${a},${b}`) ?? []) {
-          const alto = p.porte === "roca" ? p.t * 0.62 : p.porte === "cristal" ? p.t : p.t * 0.6;
+          const alto = p.porte === "roca" ? p.t * 0.62 : p.porte === "cristal" || p.porte === "cola" ? p.t : p.t * 0.6;
           if (Math.hypot(x - p.x, z - p.z) < p.t * TRONCO[p.porte]! + 0.3) c = Math.max(c ?? -Infinity, p.y + alto);
         }
     return c;

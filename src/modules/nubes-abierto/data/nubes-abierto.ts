@@ -53,6 +53,8 @@ export const NODOS: readonly Nodo[] = [
 export const ISLA = { r: 80, lago: { x: 34, z: 32, r: 22 }, hondo: 55 } as const;
 /** How far under an island's ground its manta's back is, m (the wars put it there too). */
 export const MANTA_BAJO = 24;
+/** Where an island's rock is not like the others' (`manta_de_gas` in tools/blender/rts_nubes.py): its manta, that much further up and ahead, m. */
+export const MANTA_PROPIA: Readonly<Record<string, { readonly sube: number; readonly delante: number }>> = { residencias: { sube: 12, delante: 9.6 } };
 /** Turned so that its building looks at the territory. */
 export const giroDe = (n: { readonly x: number; readonly z: number }): number => Math.atan2(-n.x, -n.z);
 

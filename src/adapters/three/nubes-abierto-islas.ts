@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
-import { DRAGON_NUBES, ISLA, ISLAS_LEJOS, MANTA_BAJO, NODOS, giroDe, type Nodo } from "@modules/nubes-abierto/data/nubes-abierto";
+import { DRAGON_NUBES, ISLA, ISLAS_LEJOS, MANTA_BAJO, MANTA_PROPIA, NODOS, giroDe, type Nodo } from "@modules/nubes-abierto/data/nubes-abierto";
 import { anguloVuelo } from "@modules/nubes-abierto/domain/dragon";
 import type { Planta } from "@modules/nubes-abierto/domain/plantado";
 import { aligera } from "@modules/nubes-abierto/domain/ligero";
@@ -135,12 +135,13 @@ function materialGas(semiancho: number): THREE.ShaderMaterial {
 }
 
 /** The colossal dragon: its body bent along its way round the islands (domain/dragon.ts), swaying the more the nearer its tail. */
-function materialDragon(): THREE.ShaderMaterial {
+function materialDragon(gasa: boolean): THREE.ShaderMaterial {
   const D = DRAGON_NUBES;
   const f = (v: number): string => v.toFixed(4);
   return new THREE.ShaderMaterial({
     uniforms: { t: RELOJ, calima: { value: new THREE.Color(CALIMA) }, origen: { value: 0 } },
     transparent: true,
+    depthWrite: !gasa,
     side: THREE.DoubleSide,
     vertexColors: true,
     vertexShader: `uniform float t; uniform float origen; varying vec3 vN; varying vec3 vV; varying vec3 vK; varying float vD;
@@ -158,7 +159,7 @@ function materialDragon(): THREE.ShaderMaterial {
         vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
         vec3 k = mix(vK * mix(vec3(0.6, 0.58, 0.8), vec3(1.04, 1.02, 1.0), 0.5 + 0.5 * n.y), vec3(0.97, 0.97, 1.0), 0.4 * f);
         k = mix(k, calima, 0.45 * smoothstep(900.0, 4200.0, vD));
-        gl_FragColor = vec4(k, 0.72 + 0.26 * f);
+        gl_FragColor = vec4(k, ${gasa ? "0.1 + 0.28 * f" : "0.72 + 0.26 * f"});
         #include <colorspace_fragment>
       }`,
   });
@@ -364,15 +365,16 @@ export function islasNubes(): IslasVista {
   const fallos: string[] = [];
   const vista: { -readonly [K in keyof IslasVista]: IslasVista[K] } = { root, islas, en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1), listo: Promise.resolve(), fallos };
   const sin = (que: string) => (e: unknown): void => void (fallos.push(que), console.warn(`nubes: ${que}`, e));
-  /** The dragon, over everything. Its eyes and crystals are the other mesh. */
+  /** The dragon, over everything: its body with its bubbles, and then the gauze round it, clear. */
   async function dragon(): Promise<void> {
-    const mat = materialDragon();
-    for (const g of (await mallas("nubes-dragon")).values()) {
+    for (const [nombre, g] of await mallas("nubes-dragon")) {
+      const gasa = nombre.endsWith("vidrio");
+      const mat = materialDragon(gasa);
       g.computeVertexNormals();
       const m = new THREE.Mesh(g, mat);
       m.frustumCulled = false;
-      m.renderOrder = 7;
-      m.name = "nubes-dragon";
+      m.renderOrder = gasa ? 8 : 7;
+      m.name = nombre;
       m.onBeforeRender = () => void (mat.uniforms.origen!.value = anguloVuelo(RELOJ.value) % TAU);
       root.add(m);
     }
@@ -393,7 +395,10 @@ export function islasNubes(): IslasVista {
   const puesto = (x: number, y: number, z: number, giro: number, k: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(giro).scale(new THREE.Vector3(k, k, k)).setPosition(x, y, z);
   vista.listo = (async () => {
     await Promise.all([
-      mantas("nubes-manta-gas", NODOS.map((n) => puesto(n.x, n.y - MANTA_BAJO, n.z, giroDe(n), 1))).catch(sin("las mantas")),
+      mantas("nubes-manta-gas", NODOS.map((n) => {
+        const [g, p] = [giroDe(n), MANTA_PROPIA[n.id] ?? { sube: 0, delante: 0 }];
+        return puesto(n.x + Math.sin(g) * p.delante, n.y - MANTA_BAJO + p.sube, n.z + Math.cos(g) * p.delante, g, 1);
+      })).catch(sin("las mantas")),
       dragon().catch(sin("el Comandante colosal")),
     ]);
     // One after another: a phone unpacks each in a breath.

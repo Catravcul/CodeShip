@@ -139,7 +139,7 @@ export const ESCENARIOS: readonly Escenario[] = [
     id: "nubes",
     nivel: "aereo",
     nombre: "Las nubes (el santuario de aire nuevo)",
-    desc: "Un territorio natural que flota, con bosque de niebla, pradera, humedal, farallones y meseta, y a su alrededor diez islas, una por edificio, cada una sostenida por su mini Comandante del Gas; bajo el territorio, el colosal. De una a otra se va volando.",
+    desc: "Un territorio natural que flota, con bosque de niebla, pradera, humedal, farallones y meseta, y a su alrededor diez islas, una por edificio, cada una sostenida por su mini Comandante del Gas; sobre ellas vuela el colosal, un dragón de gas. De una a otra se va volando.",
     donde: "Un cielo nuestro, sobre un mar de nubes; el territorio y los edificios, de la carpeta air/clouds (propuesta)",
     lugar: "Sobre el mar de nubes",
     clima: "Templado, con brisa",

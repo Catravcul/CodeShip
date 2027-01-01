@@ -1878,12 +1878,12 @@ def dragon(M, o=(0, 0, 0)):
     V_ = M.vidrio
     V_.malla([[at(junto(i, a, 1.12)) for a in np.linspace(0, TAU, 15)[:-1]] for i in range(0, N + 1, 2)], 0xE8DCFF, 0.0)
     # its neck and its head: sections (along, height, half width, up, down), looking to +x and a little to the camera
-    hx = uni(V(1, -0.16, 0.42))
+    hx = uni(V(1, 0.0, 0.42))
     hz = uni(np.cross(hx, UP))
     hy = np.cross(hz, hx)
     c = E[-1]
     H = lambda a, b, s=0.0: at(c + hx * a + hy * b + hz * s)
-    cab = [(-8, 0, 10, 10, 10), (2, 2, 11.5, 11, 10), (12, 4, 11.5, 11, 8), (20, 4.5, 10, 9, 6.5), (30, 3, 6.6, 6.5, 4.5), (40, 0.5, 4.4, 5, 3.4), (47, -3, 2.6, 3.2, 3.2), (51, -9, 0.5, 0.8, 1.2)]
+    cab = [(-8, 0, 10, 10, 10), (2, 2, 11.5, 11, 10), (12, 4, 11.5, 11, 8), (20, 4.5, 10, 9, 7.5), (30, 3, 8.4, 7.4, 6.5), (40, 1.8, 7.4, 6.8, 6), (47, 1, 6.2, 6, 5.4), (51.5, 0.2, 4.2, 4.2, 4), (53.5, -0.4, 1.6, 1.8, 2)]  # (a straight snout, deep and blunt)
     k = 14
     filas, col = [], []
     for i, (a, b, w, su, ba) in enumerate(cab):
@@ -1897,13 +1897,14 @@ def dragon(M, o=(0, 0, 0)):
         col.append(fc)
     M.malla(filas, np.array(col), 0.15)
     # the lower jaw
-    M.malla([[H(a, b + h, s * w) for s, h in ((-1, 0), (-0.6, -2.4), (0, -3.2), (0.6, -2.4), (1, 0))] for a, b, w in ((8, -6, 8), (20, -7, 6.5), (31, -7.5, 4), (39, -7, 1))], np.array([lin(0xCDB8F4), lin(0xE4D6FF), lin(0xF4ECFF), lin(0xFFFFFF)]), 0.15, False)
+    M.malla([[H(a, b + h, s * w) for s, h in ((-1, 0), (-0.6, -2.4), (0, -3.2), (0.6, -2.4), (1, 0))] for a, b, w in ((8, -6, 9), (20, -5.4, 8.6), (30, -5, 7.4), (40, -4.8, 6.2), (47, -4.6, 4.8), (51, -4, 1.5))], np.array([lin(0xCDB8F4), lin(0xE4D6FF), lin(0xE8DCFF), lin(0xF0E6FF), lin(0xF4ECFF), lin(0xFFFFFF)]), 0.15, False)
     for s in (-1, 1):
         # eye, brow, the long line of its mouth
         M.pon([H(18, 8.2, s * 9.2), H(24, 8.4, s * 8.8), H(28.5, 5.4, s * 7.4), H(22, 5.2, s * 9.7)], [(0, 1, 2), (0, 2, 3)], 0x4A2C7A, 0.0)
         M.pon([H(20.5, 7.6, s * 9.9), H(24, 7.5, s * 9.3), H(25.5, 6.0, s * 8.7), H(22, 5.9, s * 9.9)], [(0, 1, 2), (0, 2, 3)], 0xFFD884, 0.0)
-        M.tubo([H(6, 10, s * 9.5), H(17, 10.6, s * 10.2), H(29, 7.4, s * 7.4), H(41, 4.2, s * 3.8)], [2.2, 1.8, 1.1, 0.4], 0xFFFFFF, 5, 12, 0.1, 0xE8DCFF)
-        M.tubo([H(4, -6, s * 10), H(18, -2.4, s * 9.8), H(32, -2.4, s * 6), H(44, -5.5, s * 3), H(50, -9.5, s * 0.6)], [1.4, 1.1, 0.9, 0.7, 0.3], 0xA890DC, 5, 14, 0.1)
+        M.tubo([H(6, 10, s * 9.5), H(17, 10.6, s * 10.2), H(29, 7.4, s * 7.4), H(40, 7.6, s * 4.4), H(49, 5.6, s * 2.6)], [2.2, 1.8, 1.1, 0.4], 0xFFFFFF, 5, 12, 0.1, 0xE8DCFF)
+        M.tubo([H(4, -6, s * 10), H(18, -1.6, s * 9.9), H(32, -2.0, s * 8.3), H(42, -2.6, s * 6.9), H(49, -2.8, s * 5.0), H(53, -2.6, s * 1.4)], [1.4, 1.1, 0.9, 0.7, 0.3], 0xA890DC, 5, 14, 0.1)
+        M.bola(H(50, 2.2, s * 4.3), 0.9, 0x7A5AB0, None, 5, 3, 0.0)  # nostril
         # its mane: what streams back from brow and cheek
         for j in range(fin(13, 24)):
             u = j / fin(12, 23)

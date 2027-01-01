@@ -137,8 +137,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     expect(p.reclutar(b, 1)).toEqual({ ok: true });
     p.avanza(6);
     const u = suya(p).find((x) => !antes.has(x))!;
-    // The next number after its first people, those who began at work inside its buildings too.
-    expect(u).toMatchObject({ rota: true, numero: [...antes].filter((x) => x.numero).length + 1 });
+    expect(u).toMatchObject({ rota: true, nombre: expect.any(String) });
     b.grado = 2;
     b.investigadas.push("cuidado-animales", "yoga");
     b.vencidos.push("leon", "cebra", "nu");

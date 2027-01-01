@@ -43,7 +43,7 @@ export interface Quien {
   readonly santuario: string;
   /** A final boss not freed yet: the man or the woman they are in peace. */
   readonly humano?: boolean;
-  /** The hero's person, if it is one: a model of public/modelos/personas. */
+  /** The person it is, if it is one (the hero, or a character who is a resident): a model of public/modelos/personas. */
   readonly heroe?: string;
   /** The recipe of the hero the player made, if it is theirs. */
   readonly receta?: Receta;

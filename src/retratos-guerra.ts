@@ -24,7 +24,7 @@ export { RetratoGuerra };
 
 const ropa = (r: Receta, agua: boolean): Receta => (agua ? { ...r, ropa: "buceo" as UniformeId } : r);
 
-export async function bustoDe(q: Retratado): Promise<Busto> {
+export async function bustoDe(q: Exclude<Retratado, { tipo: "foto" }>): Promise<Busto> {
   switch (q.tipo) {
     case "receta":
       return bustoPersona(await partesDe(ropa(q.receta, q.agua)));

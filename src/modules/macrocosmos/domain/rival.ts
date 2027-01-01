@@ -306,11 +306,11 @@ export class Rival {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
-    // (Whoever has no limit costs three times as much: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
+    // (Who comes from outside costs more, above all once one knows something: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
     const sobra = (que: string, id: number) => {
-      const sinTope = p.instructorDe(b, id, u.nivel, u)?.externo?.nivel === Infinity;
-      if (sinTope && esHeroe(u) && u.nivel >= TOPE_DUELOS) return false;
-      const caro = sinTope ? RIVAL.sobraLeo : 1;
+      const deFuera = !!p.instructorDe(b, id, u.nivel, u)?.externo;
+      if (deFuera && esHeroe(u) && u.nivel >= TOPE_DUELOS) return false;
+      const caro = deFuera && u.nivel >= RIVAL.leoDesde ? RIVAL.sobraLeo : 1;
       return Object.entries(p.precioFormarse(u, que, id)).every(([k, v]) => b.recursos[k as "energia"] >= v * caro + guarda);
     };
     const [clase] = [p.nevaeh, ...p.edificios.filter((e) => e.bando === b.id)]

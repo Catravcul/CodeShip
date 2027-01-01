@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
-import { NEVAEH } from "@modules/macrocosmos/data/heroes";
+import { HUMANOS_HEROE, NEVAEH, SOLO_FOTO } from "@modules/macrocosmos/data/heroes";
 import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TITANES } from "@modules/macrocosmos/data/titanes";
@@ -19,6 +19,7 @@ const partida = (s: string) => new Partida({ bandos: [0, 1].map((i) => ({ nombre
 const hayCara = (q: Retratado): boolean => {
   switch (q.tipo) {
     case "persona": return !!modeloDePersona(q.nombre);
+    case "foto": return !modeloDePersona(q.id) && existsSync(`public/portada/cara-${q.id}.webp`);
     case "maestro": case "animal": return !!figuraDeEspecie(q.especie);
     case "criatura": return !!ROSTROS[q.id];
     case "guardian": return CATALOGO_GUARDIANES.some((e) => e.escenario === q.escenario && e.parte === "guardianes" && !e.id.startsWith("catastrofe-"));
@@ -27,6 +28,10 @@ const hayCara = (q: Retratado): boolean => {
     case "receta": return true;
   }
 };
+
+it("quien no tiene modelo entero sale con su foto, y solo ellos", () => {
+  expect(HUMANOS_HEROE.map((h) => h.id).filter((id) => !modeloDePersona(id))).toEqual(SOLO_FOTO);
+});
 
 describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("en %s, cada unidad y cada animal tiene su cara", (s) => {

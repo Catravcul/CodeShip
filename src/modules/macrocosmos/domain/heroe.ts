@@ -8,7 +8,7 @@ export interface Formacion {
   readonly actividad: string;
   /** What it cost, given back if it is not finished. */
   readonly pagado: Precio;
-  /** The outsider hired to give it (domain/externos.ts), paid with it; none, one of the side's own, or Nevaeh. */
+  /** The outsider hired to give it (data/externos.ts), paid with it; none, one of the side's own, or Nevaeh. */
   readonly externo?: string;
 }
 
@@ -26,7 +26,7 @@ export interface Heroe {
   /** The training it goes on with, one after another, whenever it is free (Berón 2026-12-27); told to do anything else, it is forgotten. */
   cola: Formacion[];
   /** Inside a building, training: not on the field. */
-  dentro?: Formacion & { falta: number; readonly total: number; /** Who gives it: one of its side (its id) or an outsider (theirs); while one of its own is on the way, it waits. */ maestro: number | string };
+  dentro?: Formacion & { falta: number; readonly total: number; /** Who gives it: one of its side (its id), Nevaeh or the outsider (theirs); while one of its own is on the way, it waits. */ maestro: number | string };
 }
 
 /** The last level there is, everyone's. */

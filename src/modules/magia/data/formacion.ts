@@ -6,6 +6,7 @@ import { CAMBIO_DE_FORMA, ELEMENTAL, HECHIZOS, TALLA } from "./hechizos";
 import { GRUPOS_FORMA, formasDelGrupo } from "./formas";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
+import { MAESTROS_NUBES } from "@modules/maestros/data/nubes";
 import { MAESTROS_POLO } from "@modules/maestros/data/polo";
 import { MAESTROS_SABANA } from "@modules/maestros/data/sabana";
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
@@ -64,8 +65,8 @@ export function quienEnsena(id: string): string | undefined {
   if (p) return `${p.el}, poderoso del santuario 1, al quedar vinculados en su duelo amistoso`;
   const m1 = MAESTROS_S1.find((x) => x.id === id);
   if (m1) return `${m1.el}, de los maestros del santuario 1: acércate y pídeselo`;
-  const fauna = [...MAESTROS_SABANA.map((m) => ({ m, donde: "de la Sabana" })), ...MAESTROS_POLO.map((m) => ({ m, donde: "del polo" }))].find((x) => x.m.id === id);
-  if (fauna) return `${fauna.m.nombre.replace(/^[EL]/, (c) => c.toLowerCase())}, de los maestros ${fauna.donde}, en el santuario 1: supera su lección junto a los suyos`;
+  const fauna = [...MAESTROS_SABANA.map((m) => ({ m, donde: "de la Sabana, en el santuario 1" })), ...MAESTROS_POLO.map((m) => ({ m, donde: "del polo, en el santuario 1" })), ...MAESTROS_NUBES.map((m) => ({ m, donde: "de las nubes, en el santuario 3" }))].find((x) => x.m.id === id);
+  if (fauna) return `${fauna.m.nombre.replace(/^[EL]/, (c) => c.toLowerCase())}, de los maestros ${fauna.donde}: supera su lección junto a los suyos`;
   const m2 = MAESTROS_S2.find((x) => x.id === id);
   if (m2) return `${m2.nombre}, de los maestros del santuario 2`;
   const m3 = MAESTROS.find((x) => x.id === id);

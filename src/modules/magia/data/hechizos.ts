@@ -138,6 +138,8 @@ const m2 = (id: string, corto: string, nombre: string, ensena: string, efecto: s
  */
 const M4 = "un maestro de la fauna del santuario 1 (modules/maestros/data)";
 const m4 = (id: string, corto: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string): OpcionHechizo => ({ ...m1(id, corto, nombre, ensena, efecto, mundo, duelo, especie), inspiracion: `${CS}; ${M4}: ${especie}` });
+/** Los de las nubes, en el santuario 3 (Berón 2027-01-01). */
+const m5 = (...a: Parameters<typeof m4>): OpcionHechizo => ({ ...m4(...a), santuario: 3, inspiracion: `${CS}; un maestro de la fauna de las nubes (modules/maestros/data/nubes.ts): ${a[7]}` });
 
 /**
  * T56 (Berón 2026-12-11, D53: «parece que algunos hechizos comparten la misma base, como bigotes y eco… ambos son solo
@@ -187,6 +189,8 @@ export const RASTREAR: Hechizo = {
     m4("trino", "Trino", "Trino de canario", "beluga", "habla con los integrantes a través del hielo", revelar("personas", 900), "vinculo", "la beluga silba y trina tanto que los marineros la llamaban canario del mar"),
     m4("huellas", "Huellas", "Tras las huellas del oso", "gaviota-marfil", "encuentra a los animales lejanos sobre el hielo", revelar("animales", 700), "calma", "la gaviota marfil sigue a los osos polares por el hielo y come lo que dejan"),
     m4("ultravioleta", "Invierno", "Ojos de invierno", "reno", "ve a los animales que la nieve esconde", revelar("animales", 350), "presagio", "el reno ve la luz ultravioleta: en la nieve el liquen y el pelo se le ven oscuros (Hogg et al. 2011)"),
+    m5("rastrillo", "Rastrillo", "Rastrillo del barro", "hibbertopterus", "palpa con los brazos y encuentra a los animales escondidos muy cerca", revelar("animales", 90), "presagio", "el Hibbertopterus barría el fondo con sus brazos espinosos para encontrar comida"),
+    m5("ojos-de-dia", "Ojos", "Ojos de día", "pulmonoscorpius", "mira un momento, quieta, y ve a los animales de alrededor", revelar("animales", 300), "presagio", "el Pulmonoscorpius tenía los ojos laterales enormes: cazaba de día y con la vista"),
   ],
 };
 
@@ -224,6 +228,7 @@ export const IMPULSO: Hechizo = {
     m4("zancada", "Zancada", "Zancada larga", "avestruz", "corre muy deprisa durante un buen rato", cuerpo(1.8, 1, 25), "esquiva", "el avestruz corre a unos 70 km/h y sus tendones le devuelven parte de cada zancada (Rubenson et al. 2011)"),
     m4("respiradero", "Grieta", "Respiradero", "foca-anillada", "nada mucho rato bajo el hielo y siempre sabe volver", cuerpo(1, 1.7, 35), "aliento", "la foca anillada abre y mantiene respiraderos en el hielo con las uñas de las aletas"),
     m4("vuelo-hondo", "Hondo", "Vuelo bajo el agua", "arao", "vuela bajo el agua con las alas", cuerpo(1, 1.9), "esquiva", "el arao de Brünnich bucea a más de 200 m batiendo las alas (Croll et al. 1992)"),
+    m5("en-linea", "En línea", "Vuelo en línea", "meganeura", "avanza muy deprisa, todo recto", cuerpo(1.7, 1, 20), "esquiva", "la Meganeura volaba rápido y en línea: sus alas no le dejaban girar en seco"),
   ],
 };
 
@@ -265,6 +270,9 @@ export const CUIDAR: Hechizo = {
     m4("rebano", "Rebaño", "Rebaño que vuelve", "bufalo-cafre", "nadie se queda atrás: baja la soledad", { tipo: "cuidar", que: "compania" }, "escudo", "las búfalas señalan hacia dónde quieren ir y el rebaño sigue a la mayoría (Prins 1996)"),
     m4("madriguera", "Refugio", "De espaldas a la madriguera", "facoquero", "un sitio seguro al que volver: baja el estrés", { tipo: "cuidar", que: "calma" }, "escudo", "el facóquero entra de espaldas en madrigueras ajenas, con los colmillos hacia fuera"),
     m4("amistad", "Amistad", "Amistad larga", "babuino", "una amistad de años: baja la soledad", { tipo: "cuidar", que: "compania" }, "calma", "las crías de las babuinas con más amistades sobreviven más (Silk, Alberts y Altmann 2003)"),
+    m5("savia", "Savia", "Sorbo de savia", "mazothairos", "bebe lo justo y recupera las fuerzas", { tipo: "cuidar", que: "forma" }, "aliento", "el orden del Mazothairos clavaba el pico en las plantas y les sorbía el jugo"),
+    m5("muda", "Muda", "Muda a salvo", "arthropleura", "se esconde y espera hasta que la piel nueva endurece", { tipo: "cuidar", que: "calma" }, "escudo", "la Arthropleura crecía mudando, quizá dentro de un tronco hueco"),
+    m5("nido", "Nido", "Guardia del nido", "myriacantherpestes", "se queda al lado de los suyos sin moverse", { tipo: "cuidar", que: "compania" }, "vinculo", "algunos milpiés de hoy se quedan a guardar el nido de tierra"),
   ],
 };
 

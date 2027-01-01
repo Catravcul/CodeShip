@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-01
+- **Los maestros de las nubes** (Berón): seis, uno por especie de su fauna prehistórica, junto a los suyos. De día, en forma humana, dan su lección y enseñan un hechizo nuevo cada uno; de noche vuelven a su forma de animal ([nubes-abierto.md](docs/design/nubes-abierto.md)).
 - **Las nubes de mundo abierto, habitadas** (Berón): los 33 humanos con su jornada en las islas y en el campo, 175 animales, algunos ya donde llegas, las islas de los edificios por encima de la isla colosal y un mini del gas bajo ella. También las insignias y los jefes finales del reino ([nubes-abierto](docs/design/nubes-abierto.md)).
 - **La fauna prehistórica, en las nubes de mundo abierto** (Berón): libélulas y milpiés gigantes, acorazados de la ciénaga y escorpiones, al doble de su tamaño real, cada uno en su hábitat y en la ventana Fauna. Las plantas siguen la misma regla: licopodios de 80 m, colas de caballo de 40. Todo el mapa es una isla voladora colosal ([nubes-abierto](docs/design/nubes-abierto.md)).
 - **Guerras: dos mapas de las nubes** (Berón): «Los acantilados del Karakórum», el fácil, con los animales de siempre, y «Las nubes prehistóricas», el medio, con libélulas y milpiés gigantes, escorpiones de mar y de tierra, helechos arbóreos y licopodios, y su propia quimera y abominación. El mapa medio entero es una isla voladora colosal: su borde cae a un mar de nubes ([macrocosmos §7.6](docs/design/macrocosmos.md)).

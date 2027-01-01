@@ -18,6 +18,8 @@ import { descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/i
 import { nombreHumano } from "./gente-propia";
 import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
 import { GenteNubes } from "./nubes-gente";
+import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
+import { MAESTROS_NUBES } from "@modules/maestros/data/nubes";
 import { FaunaNubes } from "./nubes-fauna";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
@@ -64,7 +66,7 @@ class PaseoNubes extends Paseo {
   }
 }
 
-export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): EscenaPropia & { readonly prueba: unknown } {
+export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros }): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
   const niebla = new THREE.FogExp2(AIRE.getHex(), DENSIDAD);
   scene.fog = niebla;
@@ -115,7 +117,20 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       return b;
     },
   });
-  scene.add(cortejo.root, jefes.root);
+  // --- Its masters, one per kind, by the home of their own nearest the arrival (maestros-escena.ts). ---
+  const maestros = new MaestrosEscena({
+    maestros: MAESTROS_NUBES,
+    hogar: (id) => {
+      const s = FAUNA_NUBES.find((q) => q.id === id)?.sitios.reduce((a, b) => (Math.hypot(b.x - LLEGADA.x, b.z - LLEGADA.z) < Math.hypot(a.x - LLEGADA.x, a.z - LLEGADA.z) ? b : a));
+      return s && { x: s.x, z: s.z, lejos: Math.min(s.r + 4, 26) };
+    },
+    // (Level ground, as they stand there all day.)
+    libre: (x, z) => llano(x, z) && [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([i, j]) => Math.abs((malla.suelo(x + i!, z + j!) ?? 999) - malla.suelo(x, z)!) < 0.9),
+    suelo: (x, z) => malla.suelo(x, z) ?? 0,
+    say: (tx, s) => o.say(tx, s),
+    ...(o.aula ? { aula: o.aula } : {}),
+  });
+  scene.add(cortejo.root, jefes.root, maestros.root);
 
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
@@ -230,6 +245,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "mini-colosal", label: "El mini que va bajo la isla colosal", desc: "La manta de gas mayor, bajo la roca de todo el territorio", x: MANTA_COLOSAL.x, z: MANTA_COLOSAL.z, r: 120, cat: "Comandantes" },
     ...insigniasDe("reino").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón de gas"), x: 0, z: 0, r: 1, cat: "Personajes" })),
     ...jefes.sitios(),
+    ...maestros.sitios(),
     { id: "mini-gas", label: "Un mini Comandante del Gas", desc: "La manta que sostiene la isla del Huerto solar; cada isla tiene la suya", x: NODOS[3]!.x, z: NODOS[3]!.z, r: 60, cat: "Comandantes" },
   ];
 
@@ -324,6 +340,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const cabeza = cabezaVuelo(t, MEDIDAS.mantas.dragon.hastaX);
       cortejo.update(t, cabezaNivelada(cabeza.en, cabeza.rumbo));
       gente.pasa(dt, o.camera.position);
+      maestros.frame(dt, t, gente.hora, { x: paseo.x, z: paseo.z });
       // (Whatever left her with nothing under her: she flies.)
       if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") {
         paseo.despegar();
@@ -363,6 +380,8 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       if (id === "mini-colosal") return volarA(-560, MANTA_COLOSAL.y - 40, 330, { x: 0, y: MANTA_COLOSAL.y + 60, z: 0 });
       const jefe = jefes.anteEl(id);
       if (jefe) return poner(jefe.x, jefe.z, (malla.suelo(jefe.x, jefe.z) ?? 0) + 1, jefe.yaw);
+      const maestro = maestros.anteEl(id);
+      if (maestro) return poner(maestro.x, maestro.z, (malla.suelo(maestro.x, maestro.z) ?? 0) + 1, maestro.yaw);
       const insignia = insigniaPorId(id);
       const en = insignia && cortejo.en(id);
       if (en) {
@@ -379,7 +398,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const h = HABITATS_NUBES.find((q) => q.id === id);
       if (h) junto(h.x, h.z, h.id === "meseta" ? { x: 130, z: -700 } : { x: 0, z: 0 });
     },
-    seres: () => [...fauna.seres(), ...gente.seres(), ...jefes.seres()],
+    seres: () => [...fauna.seres(), ...gente.seres(), ...maestros.seres(), ...jefes.seres()],
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
       titulo: "Las nubes: los insectos prehistóricos y sus hogares",
@@ -398,11 +417,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         seguir(id);
       },
     }),
-    aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo)),
+    aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora)),
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { gente, jefes, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

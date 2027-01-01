@@ -17,7 +17,8 @@ const CARA_M = 2.6;
 const ESPIRAL = 2.39996;
 
 export class GenteNubes extends GentePropia {
-  private hora = 9.2;
+  /** The hour here (also her masters'). */
+  hora = 9.2;
   private jornada = 0;
   constructor(tierra: { suelo(x: number, z: number): number | undefined; libre(x: number, z: number): boolean }, { islas, listo }: Pick<IslasVista, "islas" | "listo">) {
     // (One whose model never came keeps the ground made for it.)

@@ -755,7 +755,6 @@ export class GuerraVista {
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0);
-    this.neutrales();
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -820,25 +819,11 @@ export class GuerraVista {
     if (conGente && !cae) this.discos.pon(a.x, 0.13, a.z, 0, TITAN.cuerpoM * 1.35, 1, undefined, _c.set(0xffe9a8));
   }
 
-  /** The people of Nevaeh's group on the field, each fetched the first time one sees them. */
-  private neutrales(): void {
-    this.p.neutrales.gente.forEach((q, i) => {
-      if (!this.veo(q.x, q.z)) return;
-      if (!this.pedidos.has(q.id)) {
-        this.pedidos.add(q.id);
-        if (!this.heroes.has(`${q.id}|quieto`)) void Promise.all(this.enPoses(this.heroes, q.id, 1, q.id, heroe, heroeAgua));
-      }
-      const agua = this.p.terreno.bajoAgua(q.x, q.z);
-      const paso = Math.sin(this.t * 9 + i) > 0;
-      const seca = q.andando ? (paso ? "paso1" : "paso2") : "quieto";
-      const pose = agua ? (q.andando ? (paso ? "nado1" : "nado2") : "flota") : seca;
-      const k = PERSONA_TALLA[Math.min(8, q.quien.nivel)]!;
-      const y = agua ? 1.6 + Math.sin(this.t * 1.5 + i) * 0.25 : q.andando ? Math.abs(Math.cos(this.t * 9 + i)) * 0.18 : 0;
-      this.discos.pon(q.x, 0.14, q.z, 0, k * 1.2, 1, undefined, _c.set(NEVAEH_COLOR));
-      (this.heroes.get(`${q.id}|${pose}`) ?? this.heroes.get(`${q.id}|${seca}`))?.pon(q.x, y, q.z, q.yaw, k);
-      const m = 1.05 + 0.13 * Math.min(8, q.quien.nivel);
-      this.marcas.get(q.rol)!.pon(q.x, y + TALLA_UNIDAD.gente * k + 1.5 + m * 0.6, q.z, 0, m, m, m, _c.set(0xffffff));
-    });
+  /** A character's own figure, asked for the first time one sees them: each is once in the match. */
+  private pidePersona(id: string): void {
+    if (this.pedidos.has(id)) return;
+    this.pedidos.add(id);
+    void Promise.all(this.enPoses(this.heroes, id, 1, id, heroe, heroeAgua));
   }
 
   private barra(x: number, y: number, z: number, ancho: number, k: number, color?: number): void {
@@ -879,7 +864,7 @@ export class GuerraVista {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id, receta },
+      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id ?? u.persona, receta },
       { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
@@ -925,7 +910,9 @@ export class GuerraVista {
     // Someone with a face of their own keeps it: until their figure of under water comes (or if it fails), the dry one.
     const suya = (m: ReadonlyMap<string, Tanda>, k: string) => m.get(`${k}|${pose}`) ?? m.get(`${k}|${seca}`);
     const jefe = humano ? suya(this.humanos, `${s}|${u.jefe ?? 0}`) : undefined;
-    const heroe = u.heroe && suya(this.heroes, u.heroe.id);
+    if (u.persona) this.pidePersona(u.persona);
+    const quien = u.heroe?.id ?? u.persona;
+    const heroe = quien && suya(this.heroes, quien);
     const y = u.andando && !n.nada ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {
       this.catastrofe(u, s, dt);
@@ -937,7 +924,7 @@ export class GuerraVista {
     } else if (heroe) {
       heroe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
       // A gold ring round its side's: who the hero is, seen from up here.
-      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (claseDe(u) === 1 || humano) {
       const k = humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : crece;
       this.gente.get(`${u.profesion}|${pose}|cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);

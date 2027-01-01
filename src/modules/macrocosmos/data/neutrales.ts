@@ -93,7 +93,4 @@ export const ROL_NEUTRAL = {
   explorador: { paso: 0.35 },
 } as const;
 
-/** The people of Nevaeh's group, in crews that go from habitat to habitat: how many in each, how long they stay (s), and their pace (m/s). */
-export const CUADRILLA = { van: 5, quedaS: 75, andaMs: 5, separaM: 4.5 } as const;
-
 export const NOMBRE_SER: Readonly<Record<Ser, string>> = { quimera: "Quimera", abominacion: "Abominación", titan: "Titán" };

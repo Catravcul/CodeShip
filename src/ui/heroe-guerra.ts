@@ -1,4 +1,5 @@
 import { HEROE, NEVAEH, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
+import { EXTERNO } from "@modules/macrocosmos/data/externos";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TOPE, siguienteNivel, trasFormarse } from "@modules/macrocosmos/domain/heroe";
@@ -33,15 +34,16 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
   return h && { id, nombre: h.nombre, cara: `${import.meta.env.BASE_URL}portada/cara-${id}.webp` };
 };
 
-/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; a resident, by their number: their role changes. */
+/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; a resident, by their name, with the face of the character they are, if any. */
 export function quienCrece(heroe: OpcionHeroe | undefined, b: BandoGuerra, u: UnidadGuerra): OpcionHeroe {
   if (u.heroe) return heroe ?? { id: u.heroe.id, nombre: "Tu héroe" };
   const s = santuarioGuerra(b.santuario);
   const i = u.jefe ?? 0;
   if (u.secundario) return { id: u.secundario.id, nombre: s?.jefes?.[i]?.nombre ?? "El Wendigo", cara: `${import.meta.env.BASE_URL}portada/cara-${u.secundario.id}.webp` };
+  if (u.persona) return { ...opcionHeroe(u.persona)! };
   const c = claseDe(u);
   const suyo = s && (c === 4 ? guardianesDe(s)[i] : c === 3 ? s.insignias[i] : undefined);
-  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? "Maestro" : `Residente ${u.numero ?? ""}`.trim()) };
+  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? "Maestro" : (u.nombre ?? "Residente")) };
 }
 
 /** Several of a line without a name of their own. */
@@ -107,11 +109,11 @@ function porqueNo(m: string, grado: number): string {
 /** Who that one of the side is, in a sentence: by their name, or one of their trade. */
 const unoDe = (todos: readonly Alumnos[], u: UnidadGuerra): string => {
   const a = todos.find((x) => x.us.includes(u));
-  return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : "un residente";
+  return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : (u.nombre ?? "un residente");
 };
 /** Whoever gives a training under way. */
 const maestroDe = (p: Partida, b: BandoGuerra, todos: readonly Alumnos[], m: number | string): string => {
-  if (typeof m === "string") return m === NEVAEH.id ? NEVAEH.nombre : (p.externos.find((e) => e.id === m)?.nombre ?? "");
+  if (typeof m === "string") return m === NEVAEH.id ? NEVAEH.nombre : EXTERNO.nombre;
   const u = p.unidades.find((x) => x.id === m && x.bando === b.id);
   return u ? unoDe(todos, u) : "";
 };
@@ -123,7 +125,7 @@ function quienEnsena(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], us: 
   if (!i || i.nevaeh) return "";
   const texto = i.suyo
     ? `Da la clase ${esc(unoDe(todos, i.suyo))}, de nivel ${i.suyo.nivel}`
-    : `Nadie libre aquí tiene más nivel: se contrata a <b>${esc(i.externo.nombre)}</b> (${i.externo.nivel === Infinity ? "nivel infinito" : `nivel ${i.externo.nivel}`}), ya incluido en el precio`;
+    : `Nadie libre aquí tiene más nivel: se contrata a <b>${esc(i.externo.nombre)}</b> (nivel infinito), ya incluido en el precio`;
   return `<p class="gu-texto">🎓 ${texto}</p>`;
 }
 
@@ -176,7 +178,7 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumno
     return `<button class="gu-carta${hecha(x) ? " hecha" : ""}" data-forma="${x.id}" data-en="${id}"${van && !hecha(x) ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro</small><span class="gu-pie">${precios(x.id, id)}${uno ? "" : " cada uno"}${va ? `<i class="gu-va">${va}</i>` : corto ? `<i>⊘ ${esc(no)}</i>` : ""}</span>${no && !corto && !va ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
   };
   const niveles = uno ? `<p class="gu-texto">${lineaHeroe(us[0]!)}</p>` : `<p class="gu-texto gu-niveles">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}</p>`;
-  return `<h3 class="gu-titulo">Formación ${esc(uno && conNombre(us[0]!) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, todos, us)}${lista.map((s) => `${s.nombre ? `<h3 class="gu-titulo">${esc(s.nombre)}</h3>` : ""}${quienEnsena(p, b, todos, us, s.id)}${s.dan.map(carta(s.id)).join("")}`).join("")}`;
+  return `<h3 class="gu-titulo">Formación ${esc(uno && (conNombre(us[0]!) || us[0]!.nombre) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, todos, us)}${lista.map((s) => `${s.nombre ? `<h3 class="gu-titulo">${esc(s.nombre)}</h3>` : ""}${quienEnsena(p, b, todos, us, s.id)}${s.dan.map(carta(s.id)).join("")}`).join("")}`;
 }
 
 /** The bars of those who train now, inside this building (none said: anywhere), if any: those of a trade at the same thing, in one. */
@@ -194,5 +196,5 @@ export function formandose(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | unde
 /** «2 residentes suben al nivel 2» for those without a name, all who did at once. */
 export const subenJuntos = (us: readonly UnidadGuerra[], nivel: number): string => {
   const [u] = us;
-  return us.length > 1 ? `${us.length} ${varios(u!).toLowerCase()} suben al nivel ${nivel}` : `Un ${claseDe(u!) === 2 ? "maestro" : "residente"} sube al nivel ${nivel}`;
+  return us.length > 1 ? `${us.length} ${varios(u!).toLowerCase()} suben al nivel ${nivel}` : `${u!.nombre ?? `Un ${claseDe(u!) === 2 ? "maestro" : "residente"}`} sube al nivel ${nivel}`;
 };

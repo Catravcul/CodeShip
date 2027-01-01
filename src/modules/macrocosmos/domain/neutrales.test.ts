@@ -158,18 +158,6 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     roles().forEach((r, i) => expect(r).not.toBe(antes[i]));
     for (const a of p.fauna.animales) if (a.cria || a.manada.grupo.length === 1) expect(a.rol).toBeUndefined();
   });
-  it("en su grupo están los del mundo abierto que nadie juega: recorren los hábitats y cambian de rol", () => {
-    const p = guerra();
-    const { gente } = p.neutrales;
-    expect(gente.map((g) => g.id).sort()).toEqual(HUMANOS_HEROE.map((h) => h.id).filter((id) => id !== "neo" && id !== "lale").sort());
-    const antes = gente.map((g) => ({ x: g.x, z: g.z, rol: g.rol }));
-    for (let s = 0; s < 1200; s++) {
-      p.neutrales.avanza(0, 0.2);
-      if (s % 50 === 0) for (const g of gente) expect(p.terreno.tipo(g.x, g.z), `${g.id} ${s}`).not.toBe(1);
-    }
-    expect(gente.filter((g, i) => Math.hypot(g.x - antes[i]!.x, g.z - antes[i]!.z) > 20).length).toBeGreaterThan(gente.length * 0.8);
-    expect(gente.filter((g, i) => g.rol !== antes[i]!.rol).length).toBeGreaterThan(gente.length * 0.5);
-  });
   it("un titán puede más que nadie del mapa", () => {
     expect(TITAN.energia).toBeGreaterThan(nivel(8).energia);
     expect(TITAN.fuerza).toBeGreaterThan(nivel(5).energia * DUELO_FAUNA.golpe);

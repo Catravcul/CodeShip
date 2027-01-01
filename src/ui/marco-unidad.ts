@@ -58,6 +58,7 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   if (clase === 4) return { tipo: "guardian", escenario: santuario };
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
   if (clase === 2) return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
+  if (u.persona) return { tipo: "persona", nombre: u.persona, agua };
   const caras = carasDe(santuario);
   return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
 }

@@ -4,6 +4,14 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## NU. Las nubes en mundo abierto (Berón 2027-01-01, [design/nubes-abierto.md](design/nubes-abierto.md))
+
+- [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal
+- [ ] NU2 (Berón). Las láminas del Edificio Maestro y de las Residencias: llevan su forma provisional
+- [ ] NU3 (Berón). Las especies de la flora y la fauna: los documentos de air/clouds las dejan pendientes; sin ellas no hay fauna ni cadena alimenticia
+- [ ] NU4. El guardián (el dragón), las insignias y los dos jefes finales del reino, también aquí
+- [ ] NU5. Los interiores de los edificios, su gente y las alfombras entre islas
+
 ## TP. El Terreno Polar, el santuario de hielo nuevo (Berón 2026-12-30, [design/terreno-polar.md](design/terreno-polar.md))
 
 - [x] TP1. El escenario `terreno-polar`, aparte del polo del dragón: los seis edificios de earth/ice en los nodos del plano v04, con pisos, muelles y alfombras

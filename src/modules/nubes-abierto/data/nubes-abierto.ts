@@ -1,0 +1,99 @@
+/**
+ * LAS NUBES EN MUNDO ABIERTO (docs/design/nubes-abierto.md; Berón 2027-01-01: «en air/clouds ya tenemos primer diseño para
+ * edificios y terreno… en el mundo abierto créalo, pero mantén la existencia de los anteriores»). De la carpeta
+ * `cast-love/air/clouds` (todo allí es propuesta): un territorio natural continuo con cinco hábitats y, en su perímetro,
+ * exactamente diez islas, una por edificio (`Terreno/Dossier-Terreno.md` y su lámina v01). Metros: x este, z sur, y 0 el agua
+ * de la laguna.
+ *
+ * Nuestro: las medidas. Los documentos las dejan pendientes; salen de la lámina, donde cada isla mide una novena parte del
+ * territorio, con las islas de los modelos, de 160 × 124 m (`nubes-modelos/data/medidas.json`). Ficción: que floten; las sostiene, a cada una, su mini Comandante del Gas.
+ */
+export const TERRITORIO = {
+  /** Half axes, m, and how deep its rock goes under its middle. */
+  rx: 950,
+  rz: 760,
+  hondo: 290,
+} as const;
+
+export type HabitatId = "bosque" | "pradera" | "humedal" | "farallones" | "meseta";
+/** The five habitats, where the plate draws them (the dossier puts the plateau to the south and east; the plate, to the north). */
+export const HABITATS_NUBES: readonly { readonly id: HabitatId; readonly codigo: string; readonly nombre: string; readonly desc: string; readonly x: number; readonly z: number; readonly r: number }[] = [
+  { id: "bosque", codigo: "H01", nombre: "Bosque de niebla y copas", desc: "Copas enormes con lianas, sotobosque húmedo y niebla entre los troncos", x: -560, z: -90, r: 250 },
+  { id: "pradera", codigo: "H02", nombre: "Pradera de viento y flores", desc: "Claros de hierba alta y manchas de flores, sin nada que corte el viento", x: 10, z: -70, r: 220 },
+  { id: "humedal", codigo: "H03", nombre: "Humedales y lagunas", desc: "La laguna con sus lotos, los carrizos de la orilla y los ríos que llegan a ella", x: 150, z: 400, r: 240 },
+  { id: "farallones", codigo: "H04", nombre: "Farallones y refugios rocosos", desc: "Paredes de roca con cristales violetas, repisas y bocas de cueva", x: 670, z: -90, r: 230 },
+  { id: "meseta", codigo: "H05", nombre: "Meseta de nubes y corrientes altas", desc: "Tres escalones de roca y flor con la niebla a sus pies, donde nace el río", x: 130, z: -520, r: 260 },
+];
+
+export interface Nodo {
+  /** B01–B10, the order of the folder's index. */
+  readonly n: number;
+  readonly id: string;
+  readonly nombre: string;
+  /** Its island's middle; `y`, its ground. */
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  /** It has no plate yet: its island waits with the form the war has today. */
+  readonly sinLamina?: boolean;
+  readonly desc: string;
+}
+/** The ten islands, clockwise from the north-west as the plate numbers them. */
+export const NODOS: readonly Nodo[] = [
+  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: -527, y: 62, z: -985, sinLamina: true, desc: "El primer edificio del santuario. Aún sin lámina: lleva su forma provisional" },
+  { n: 2, id: "residencias", nombre: "Residencias", x: 691, y: 48, z: -930, sinLamina: true, desc: "Donde viven los residentes. Aún sin lámina: llevan su forma provisional" },
+  { n: 3, id: "alimentacion", nombre: "Centro de alimentación", x: 1130, y: 30, z: -512, desc: "Cultivo vertical, hongos y algas, carne cultivada y cosecha" },
+  { n: 4, id: "huerto", nombre: "Huerto solar", x: 1275, y: 44, z: -20, desc: "La torre de alas y pétalos fotovoltaicos" },
+  { n: 5, id: "taller", nombre: "Taller", x: 1120, y: 18, z: 540, desc: "Metales, cerámicas y componentes, con sus hornos" },
+  { n: 6, id: "hidrica", nombre: "Gestión hídrica", x: 585, y: 6, z: 975, desc: "Cuencos de agua de piso en piso: captación, tratamiento y reserva" },
+  { n: 7, id: "entrenamiento", nombre: "Centro de entrenamiento", x: -497, y: 14, z: 1005, desc: "El ring al aire libre, las pesas y las pozas" },
+  { n: 8, id: "ciencias", nombre: "Centro de ciencias", x: -1100, y: 26, z: 570, desc: "Laboratorios, invernadero y el observatorio de la cima" },
+  { n: 9, id: "convivencia", nombre: "Centro de convivencia", x: -1285, y: 40, z: -20, desc: "El anfiteatro y los nidos para seres de toda especie" },
+  { n: 10, id: "hospital", nombre: "Hospital", x: -1110, y: 54, z: -552, desc: "Cinco torres alrededor de su atrio y su laguna" },
+];
+/** An island made here (the two without a plate), as big as the models' (nubes-modelos/data/medidas.json): half its width, its lake (from its middle, and its radius) and how deep its rock goes, m. The building looks to +z, over its lake. */
+export const ISLA = { r: 80, lago: { x: 34, z: 32, r: 22 }, hondo: 55 } as const;
+/** How far under an island's ground its manta's back is, m (the wars put it there too). */
+export const MANTA_BAJO = 24;
+/** Turned so that its building looks at the territory. */
+export const giroDe = (n: { readonly x: number; readonly z: number }): number => Math.atan2(-n.x, -n.z);
+
+/** The colossal Commander of Gas, under the territory (docs/design/nubes-abierto.md «El comandante»): its middle's height and its span. */
+export const COLOSAL_NUBES = { x: 0, y: -455, z: 0, ancho: 1950 } as const;
+
+/** The rivers: points [x, z, height of the water], and half their width, m. Two points with little way and much height between them are a fall. */
+export interface Rio {
+  readonly id: string;
+  readonly medio: number;
+  readonly p: readonly (readonly [number, number, number])[];
+}
+export const RIOS: readonly Rio[] = [
+  {
+    id: "meseta",
+    medio: 8,
+    p: [[250, -660, 117], [300, -610, 116], [335, -585, 115.5], [338, -574, 80], [352, -500, 79], [362, -440, 78], [366, -428, 44], [392, -360, 43], [410, -302, 42], [414, -290, 13], [425, -200, 10], [455, -90, 8], [430, 20, 6.4], [380, 110, 4.8], [330, 170, 3], [300, 240, 1.2], [270, 320, 0]],
+  },
+  { id: "farallon", medio: 6, p: [[640, 40, 74], [590, 62, 72], [560, 72, 71], [552, 75, 24], [500, 92, 16], [440, 104, 8], [385, 112, 4.8]] },
+  { id: "bosque", medio: 6, p: [[-600, -210, 34], [-520, -90, 27], [-430, 10, 20], [-370, 110, 12], [-280, 190, 7], [-170, 250, 3.4], [-80, 320, 1], [0, 370, 0]] },
+  { id: "salida", medio: 9, p: [[40, 440, 0], [-80, 486, -0.3], [-210, 500, -0.7], [-330, 560, -1.2], [-420, 640, -2], [-500, 740, -3]] },
+  { id: "salida-sur", medio: 7, p: [[240, 500, 0], [262, 590, -0.5], [250, 680, -1.2], [268, 800, -2.4]] },
+];
+/** The lagoon: one basin of two ellipses, its depth, and its islets. */
+export const LAGUNA = { partes: [{ x: 200, z: 420, rx: 215, rz: 112 }, { x: 40, z: 412, rx: 130, rz: 74 }], hondo: 7.5, islotes: [{ x: 130, z: 380, r: 30, alto: 2.4 }, { x: 290, z: 452, r: 24, alto: 2 }] } as const;
+
+/** Small islands with nobody on them, far off (the plates). */
+export const ISLAS_LEJOS = [
+  { x: -1500, y: 210, z: -1250, r: 120 },
+  { x: 240, y: 260, z: -1900, r: 170 },
+  { x: 1750, y: 170, z: -1150, r: 150 },
+  { x: 2050, y: -40, z: 420, r: 190 },
+  { x: 1180, y: 120, z: 1650, r: 130 },
+  { x: -130, y: -70, z: 1950, r: 160 },
+  { x: -1560, y: 90, z: 1350, r: 140 },
+  { x: -2150, y: 150, z: 250, r: 200 },
+] as const;
+
+/** Where she arrives: on the meadow's south edge, the lagoon behind and the plateau ahead. */
+export const LLEGADA = { x: -40, z: 130 } as const;
+/** The sea of clouds under everything: the lowest she flies, m. */
+export const MAR_DE_NUBES_Y = -820;

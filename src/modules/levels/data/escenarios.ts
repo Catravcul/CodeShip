@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "s1-terreno-polar" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s4-oasis" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "s1-terreno-polar" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s3-nubes" | "s4-oasis" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -133,6 +133,18 @@ export const ESCENARIOS: readonly Escenario[] = [
     clima: "Cálido",
     geo: { lat: -0.6, lon: -90.5, r: 1 },
     carga: "s3-isla",
+  },
+  {
+    // The sanctuary of cast-love/air/clouds (docs/design/nubes-abierto.md): another escenario of the 3; the kingdom and the island stay.
+    id: "nubes",
+    nivel: "aereo",
+    nombre: "Las nubes (el santuario de aire nuevo)",
+    desc: "Un territorio natural que flota, con bosque de niebla, pradera, humedal, farallones y meseta, y a su alrededor diez islas, una por edificio, cada una sostenida por su mini Comandante del Gas; bajo el territorio, el colosal. De una a otra se va volando.",
+    donde: "Un cielo nuestro, sobre un mar de nubes; el territorio y los edificios, de la carpeta air/clouds (propuesta)",
+    lugar: "Sobre el mar de nubes",
+    clima: "Templado, con brisa",
+    geo: { lat: 6, lon: -84, r: 1.12 },
+    carga: "s3-nubes",
   },
   {
     id: "oasis",

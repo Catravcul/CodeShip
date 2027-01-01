@@ -296,6 +296,44 @@ const ISLA: Proteccion = {
   tormenta: { tipo: "lluvia", vetas: [0.86, 0.91, 0.96], velo: [0.55, 0.62, 0.68], caida: 0.7, rapidez: 2.2, largo: 0.2 },
 };
 
+// ── El santuario 3, las nubes de air/clouds: la misma tormenta eléctrica ──────────────────────────────────────────────
+
+/** Las nubes en mundo abierto (modules/nubes-abierto): las diez islas llegan a ~1 400 m del centro; hacia arriba, lo que sube el vuelo para verlas enteras. */
+export const LIMITE_NUBES: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 1650,
+  bandaAviso: 120,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 260,
+  techoCalma: 1100,
+  bandaTecho: 200,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.5,
+  pasoTorbellino: 120,
+  anchoTorbellino: 24,
+};
+const NUBES_P: Proteccion = {
+  ...REINO,
+  id: "nubes",
+  nombre: "La tormenta eléctrica de las nubes",
+  que: "pasadas las diez islas, la nube de una tormenta eléctrica que gira: primero sacude el aire, luego se cierra con rayos dentro y la corriente la devuelve",
+  porque: "es la catástrofe del santuario de las nubes, la misma que cierra el reino (Berón 2026-12-27: «en el mundo abierto limitan el mapa»)",
+  fenomenos: [
+    fact("la tormenta eléctrica: las corrientes de dentro de un cumulonimbo, que suben y bajan a decenas de m/s", "real", `${W("Thunderstorm")}; ${W("Cumulonimbus_cloud")}`),
+    fact("la turbulencia en aire claro alrededor de las tormentas", "real", W("Clear-air_turbulence")),
+    exagerado("el viento"),
+  ],
+  limite: LIMITE_NUBES,
+  textos: {
+    lado: REINO.textos!.lado,
+    arriba: {
+      1: "Arriba el aire se agita: la protección del santuario; los animales no pasan de aquí.",
+      2: "La tormenta se cierra en lo alto: te baja de vuelta.",
+      3: "Tormenta cerrada: más arriba no se pasa.",
+    },
+  },
+};
+
 // ── El santuario 1, la selva amazónica: el bosque que da vueltas ──────────────────────────────────────────────────────
 
 /**
@@ -542,7 +580,7 @@ const SAB_MAP_P: Proteccion = {
   tormenta: { tipo: "arena", vetas: [0.9, 0.76, 0.54], velo: [0.7, 0.55, 0.36], caida: 0.06, rapidez: 1.4, largo: 0.2 },
 };
 
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, OASIS_P, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, NUBES_P, OASIS_P, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

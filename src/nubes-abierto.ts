@@ -1,0 +1,225 @@
+import * as THREE from "three";
+import { BajoAgua } from "./adapters/three/bajo-agua";
+import { figuraJugadora } from "./adapters/three/jugadora";
+import { cielo } from "./adapters/three/nubes-abierto-cielo";
+import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
+import { islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nubes-abierto-islas";
+import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
+import { territorio } from "./adapters/three/nubes-abierto-terreno";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
+import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { COLOSAL_NUBES, HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
+import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
+import { agua, habitatEn, vientre } from "@modules/nubes-abierto/domain/terreno";
+
+/**
+ * LAS NUBES EN MUNDO ABIERTO (docs/design/nubes-abierto.md; Berón 2027-01-01 y la carpeta air/clouds), un escenario más del
+ * santuario 3, junto al reino y la isla, que siguen como estaban: el territorio natural con sus cinco hábitats, las diez
+ * islas de los edificios, sus minis y el Comandante colosal. Entre una y otra se va volando: aquí el vuelo es el camino.
+ */
+const AIRE = new THREE.Color(CALIMA);
+
+/** Her walk, that does not set her down where there is nothing under her. */
+class PaseoNubes extends Paseo {
+  override aterrizar(): string | undefined {
+    if (this.terreno.suelo(this.x, this.z) === MAR_DE_NUBES_Y) return "Debajo no hay suelo: vuela hasta el territorio o hasta una isla";
+    return super.aterrizar();
+  }
+}
+
+export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void }): EscenaPropia & { readonly prueba: unknown } {
+  const scene = new THREE.Scene();
+  const niebla = new THREE.FogExp2(AIRE.getHex(), DENSIDAD);
+  scene.fog = niebla;
+  const sol = new THREE.DirectionalLight(0xfff0d2, 2.7);
+  sol.position.copy(SOL).multiplyScalar(1000);
+  // (The sea of clouds throws its light up under everything.)
+  scene.add(new THREE.HemisphereLight(0xcfe4ff, 0xc8c4b4, 1.6), sol);
+
+  const plantas = plantado();
+  const tierra = territorio();
+  for (const p of plantas) if (p.porte === "copa" || p.porte === "redonda" || p.porte === "flor") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
+  const { malla } = tierra;
+  const islas = islasNubes();
+  const techo = cielo(malla);
+  const hierba = new Hierba(malla);
+  const troncos = new Troncos(plantas);
+  const arboles = flora([...plantas, ...plantasDeIslas()]);
+  scene.add(tierra.root, arboles.root, hierba.mesh, islas.root, techo.root);
+
+  const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
+  avatar.g.add(avatar.f.root);
+  scene.add(avatar.g);
+
+  /** What she is over: an island, the land, or nothing (also under either of them). */
+  type Bajo = { readonly que: "isla"; readonly isla: IslaVista } | { readonly que: "tierra"; readonly y: number } | { readonly que: "nada"; readonly techo?: number };
+  function bajo(x: number, z: number): Bajo {
+    const isla = islas.en(x, z);
+    if (isla) return { que: "isla", isla };
+    const g = malla.suelo(x, z);
+    if (g === undefined) return { que: "nada" };
+    const v = vientre(x, z);
+    return paseo.y + 1.7 < v ? { que: "nada", techo: v } : { que: "tierra", y: g };
+  }
+  const vacio = (): number | undefined => (paseo.volando ? MAR_DE_NUBES_Y : undefined);
+  function suelo(x: number, z: number): number | undefined {
+    const b = bajo(x, z);
+    if (b.que === "nada") return vacio();
+    if (b.que === "tierra") return troncos.para(x, z, paseo.y) ? undefined : b.y;
+    const n = b.isla.nodo;
+    const p = b.isla.dentro(x, z);
+    const enAgua = enLago(b.isla, p) && paseo.y - n.y > -3;
+    // (Swimming her feet are under the sheet of the lake.)
+    const s = b.isla.solidos.suelo(p.x, p.z, enAgua ? Math.max(paseo.y - n.y, b.isla.lago.y + 0.2) : paseo.y - n.y, paseo.volando ? 0.05 : 0.6);
+    if (s === "pared") return undefined;
+    if (paseo.y - n.y > -3) {
+      // (The model's lake is a sheet: under it, its bed. And its ground is another: never through a seam, to the hollow inside its rock.)
+      if ((s ?? -9) < 0.6 && enAgua) return n.y + b.isla.lago.y - 2.4;
+      if ((s ?? -9) < -3 && Math.hypot(p.x / b.isla.tierra.rx, p.z / b.isla.tierra.rz) < 1) return n.y;
+    }
+    // (On foot no one steps off into the void, nor onto the rock that hangs under the edge.)
+    if (!paseo.volando && s !== undefined && s < -3 && paseo.y - n.y > -3) return undefined;
+    return s === undefined ? vacio() : n.y + s;
+  }
+  const enLago = ({ lago: l }: IslaVista, p: { readonly x: number; readonly z: number }): boolean => Math.hypot((p.x - l.x) / l.rx, (p.z - l.z) / l.rz) < 0.94;
+  function aguaEn(x: number, z: number): number | undefined {
+    const b = bajo(x, z);
+    if (b.que === "tierra") return agua(x, z, b.y);
+    if (b.que === "nada") return undefined;
+    const { nodo: n, lago: l } = b.isla;
+    const p = b.isla.dentro(x, z);
+    return enLago(b.isla, p) && paseo.y > n.y - 5 ? n.y + l.y : undefined;
+  }
+  const paseo: PaseoNubes = new PaseoNubes(
+    o.camera,
+    {
+      suelo,
+      agua: aguaEn,
+      // Only the lagoon is deep enough to go under.
+      buceo: (x, z) => islas.en(x, z) === undefined && aguaEn(x, z) === 0,
+      techo(x, z) {
+        const b = bajo(x, z);
+        if (b.que === "nada") return b.techo;
+        if (b.que === "tierra") return undefined;
+        const p = b.isla.dentro(x, z);
+        const t = b.isla.solidos.techo(p.x, p.z, paseo.y - b.isla.nodo.y);
+        return t === undefined ? undefined : b.isla.nodo.y + t;
+      },
+      // (Behind her there may be a wall or the void: the camera only minds the ground.)
+      sueloCamara(x, z) {
+        const b = bajo(x, z);
+        return b.que === "tierra" ? b.y : undefined;
+      },
+    },
+    avatar,
+  );
+  const mirando = (x: number, z: number, a: { readonly x: number; readonly z: number }): number => Math.atan2(-(a.x - x), -(a.z - z));
+  /** On her feet at a point, from just over `y`. */
+  function poner(x: number, z: number, y: number, yaw: number, pitch = 0): void {
+    paseo.y = y;
+    paseo.volando = false;
+    paseo.poner(x, z, yaw);
+    paseo.pitch = pitch;
+    antes = { x, z };
+  }
+
+  const bajoAgua = new BajoAgua(260, new THREE.Color(0x3fb4b0), new THREE.Color(0x0f5a72), true);
+  scene.add(bajoAgua.root);
+
+  // --- Its limit, the same electric storm that closes the kingdom (protecciones.ts). ---
+  const tormenta = new ProteccionEscena("nubes", scene, (x, z) => suelo(x, z) ?? MAR_DE_NUBES_Y, Math.min(2, window.devicePixelRatio || 1), (tx, s) => o.say(tx, s));
+  let antes = { x: 0, z: 0 };
+  function barrera(dt: number): void {
+    const p = { x: paseo.x, y: paseo.y, z: paseo.z };
+    tormenta.frame(dt, p);
+    const q = tormenta.empujar(p, dt);
+    paseo.x = q.x;
+    paseo.z = q.z;
+    if (paseo.volando && q.y < paseo.y) paseo.y = q.y;
+    tormenta.mecer(o.camera, paseo.yaw);
+  }
+
+  const SITIOS: readonly Sitio[] = [
+    { id: "llegada", label: "La pradera (llegada)", desc: "Entre la meseta y la laguna, en medio del territorio", ...LLEGADA, r: 30, cat: "Hábitats" },
+    ...HABITATS_NUBES.map((h) => ({ id: h.id, label: h.nombre, desc: h.desc, x: h.x, z: h.z, r: h.r * 0.5, cat: "Hábitats" })),
+    ...NODOS.map((n) => ({ id: n.id, label: n.nombre, desc: n.desc, x: n.x, z: n.z, r: 100, cat: "Edificios" })),
+    { id: "comandante", label: "El Comandante colosal del Gas", desc: "La gran manta bajo el territorio; se llega volando", x: COLOSAL_NUBES.x, z: COLOSAL_NUBES.z, r: 200, cat: "Comandantes" },
+    { id: "mini-gas", label: "Un mini Comandante del Gas", desc: "La manta que sostiene la isla del Huerto solar; cada isla tiene la suya", x: NODOS[3]!.x, z: NODOS[3]!.z, r: 60, cat: "Comandantes" },
+  ];
+
+  /** In the air at a point, looking at another. */
+  function volarA(x: number, y: number, z: number, a: { readonly x: number; readonly y: number; readonly z: number }): void {
+    paseo.despegar();
+    [paseo.x, paseo.y, paseo.z] = [x, y, z];
+    paseo.yaw = mirando(x, z, a);
+    paseo.pitch = Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z));
+    antes = { x, z };
+  }
+  /** In the air before an island, as its plate shows it: the whole building over its lake. */
+  function irIsla(w: IslaVista): void {
+    const n = w.nodo;
+    const q = w.fuera(w.lago.x > 0 ? 24 : -24, w.r * 1.55);
+    volarA(q.x, n.y + 24, q.z, { x: n.x, y: n.y + 38, z: n.z });
+  }
+  /** Free ground near a point of the land. */
+  function junto(x: number, z: number, a: { readonly x: number; readonly z: number }): void {
+    for (let k = 0; k < 60; k++) {
+      const [q, r] = [k * 2.4, k * 2.2];
+      const [px, pz] = [x + Math.cos(q) * r, z + Math.sin(q) * r];
+      const g = malla.suelo(px, pz);
+      if (g === undefined || agua(px, pz, g) !== undefined || troncos.para(px, pz, g)) continue;
+      // (Level enough to stand and look about.)
+      if (k < 50 && [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([i, j]) => Math.abs((malla.suelo(px + i!, pz + j!) ?? 999) - g) > 1.4)) continue;
+      return poner(px, pz, g + 1, mirando(px, pz, a));
+    }
+  }
+  junto(LLEGADA.x, LLEGADA.z, { x: 130, z: -520 });
+
+  let t = 0;
+  return {
+    scene,
+    frame(dt: number, m: Mando) {
+      t += dt;
+      RELOJ.value = t;
+      paseo.frame(dt, m);
+      // (Whatever left her with nothing under her: she flies.)
+      if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") paseo.despegar();
+      barrera(dt);
+      const c = o.camera.position;
+      const w = aguaEn(c.x, c.z);
+      const sumergida = bajoAgua.frame(t, c, paseo.bucea && w !== undefined ? w - c.y : 0, 1);
+      niebla.color.copy(sumergida ? bajoAgua.color : AIRE);
+      niebla.density = sumergida ? bajoAgua.densidad * 2 : DENSIDAD;
+      scene.background = sumergida ? bajoAgua.color : null;
+      techo.root.visible = !sumergida;
+      techo.update(c);
+      arboles.update(c);
+      const g = malla.suelo(c.x, c.z);
+      hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 45);
+    },
+    linea() {
+      const isla = islas.en(paseo.x, paseo.z);
+      const donde = isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre;
+      return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}`;
+    },
+    sitios: () => SITIOS,
+    ir(id: string) {
+      const isla = islas.islas.find((w) => w.nodo.id === id);
+      if (isla) return irIsla(isla);
+      if (id === "comandante") return volarA(620, -700, 980, { x: 0, y: COLOSAL_NUBES.y, z: 0 });
+      if (id === "mini-gas") {
+        const n = NODOS[3]!;
+        return volarA(n.x + 190, n.y - 135, n.z + 130, { x: n.x, y: n.y - 80, z: n.z });
+      }
+      if (id === "llegada") return junto(LLEGADA.x, LLEGADA.z, { x: 130, z: -520 });
+      const h = HABITATS_NUBES.find((q) => q.id === id);
+      if (h) junto(h.x, h.z, h.id === "meseta" ? { x: 130, z: -700 } : { x: 0, z: 0 });
+    },
+    aqui: () => undefined,
+    ocupada: () => false,
+    pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
+    paseo,
+    // Live checks (dev / ?prueba).
+    prueba: { islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+  };
+}

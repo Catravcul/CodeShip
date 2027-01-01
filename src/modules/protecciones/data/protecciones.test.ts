@@ -30,7 +30,7 @@ describe("O7b: la protección de cada santuario", () => {
       for (const f of p.fenomenos) expect(["real", "en-desarrollo", "licencia", "ficcion"], p.id).toContain(f.reality);
     }
     const hechas = PROTECCIONES_SANTUARIOS.filter((p) => p.estado === "hecha").map((p) => p.id);
-    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "sab-map", "fondo", "reino", "isla", "oasis"]);
+    expect(hechas).toEqual(["hielo", "sabana", "selva", "polo", "sab-map", "fondo", "reino", "isla", "nubes", "oasis"]);
     // What is made says, in its corner messages, that it is the sanctuary's protection; what is exaggerated, ficción.
     for (const id of hechas) {
       const p = id === "fondo" ? barreraDe(id) : id === "selva" ? PROTECCIONES_SANTUARIOS.find((q) => q.id === id)! : proteccion(id);
@@ -49,7 +49,7 @@ describe("O7b: la protección de cada santuario", () => {
   });
 
   it("en escalada: el aviso empuja menos que su paso más lento (se nota y se sigue) y el tope, más que cualquier marcha", () => {
-    for (const id of ["hielo", "sabana", "polo", "reino", "isla", "oasis"]) {
+    for (const id of ["hielo", "sabana", "polo", "reino", "isla", "nubes", "oasis"]) {
       const L = proteccion(id).limite;
       expect(L.empujeAvisoMs, id).toBeLessThan(1.6);
       expect(L.empujeTopeMs, id).toBeGreaterThan(Math.max(CARRERA.corre, CARRERA.nada, CARRERA.vuela));

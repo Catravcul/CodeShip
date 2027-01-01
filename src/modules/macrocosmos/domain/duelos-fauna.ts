@@ -43,6 +43,8 @@ export interface AnfitrionDuelos {
   conjura(de: Animal, h: HechizoGuerra, fuerza: number, x: number, z: number): void;
   /** A chimera or an abomination has freed itself, by what that person did to it. */
   libera(de: Animal, quien: number | undefined): void;
+  /** How many times sooner those of that side's land get up, if its hospital looks after them. */
+  cuidaAnimales(lado: number): number;
 }
 
 /**
@@ -234,7 +236,7 @@ export class DuelosFauna {
   private paso(a: Animal, d: NonNullable<Animal["duelo"]>, dt: number, siguen: boolean): void {
     if (d.descansa > 0) {
       // While its own are still at it, it does not get up.
-      if (!siguen && (d.descansa -= dt) <= 0) a.duelo = undefined;
+      if (!siguen && (d.descansa -= dt * (a.ataca === undefined ? this.p.cuidaAnimales(a.manada.casa.lado) : 1)) <= 0) a.duelo = undefined;
       return;
     }
     // With a titan, it goes its own way (packs.ts).

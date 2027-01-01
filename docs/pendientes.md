@@ -99,6 +99,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS37. Guerras: todos los miembros suben de nivel (reclutados 4, insignias 5, guardianes y Wendigos 6, héroe 7) y se forman; el Wendigo, tan alto como el héroe de su nivel (Berón 2026-12-30 14:51, [design/macrocosmos.md](design/macrocosmos.md) §7.3.2).
 - [x] LS38. Guerras: todas las unidades llegan al nivel 8 y se distinguen por sus hechizos especiales, activos o pasivos (insignias 1, guardianes 2, Wendigos 3, héroes 4; Berón 2026-12-30 15:34, [design/macrocosmos.md](design/macrocosmos.md) §4.2).
 - [x] LS45. Guerras: el centro de convivencia, nuevo maestro y núcleo en su último paso, y la nueva raza (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §5.0b).
+- [x] LS46. Guerras: el hospital, para turistas y animales: seguro de vida, cuatro áreas y formación médica (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §5.0c).
+- [ ] LS47. Del hospital, queda: que Berón confirme dónde se estudia la medicina, y su lámina, con una o varias torres.
 - [ ] LS46. Guerras: el nombre de la nueva raza y su figura propia (hoy, la de siempre con un aro verde; de Berón).
 - [x] LS44. Guerras: la hoja de formaciones, con selector de edificio y una fila por residente con su siguiente formación y su compra (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.14).
 - [x] LS42. Guerras: cada formación la da un instructor de nivel superior, propio o contratado de fuera (Irosene, Linduarda, Leo…), y ganan experiencia también quienes vencen a gente del rival y los animales en los retos (Berón 2026-12-31 14:03, [design/macrocosmos.md](design/macrocosmos.md) §7.3.4 y §7.8).

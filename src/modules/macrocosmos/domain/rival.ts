@@ -106,14 +106,14 @@ export class Rival {
     const antes = (e: EdificioGuerra) => (edificio(e.tipo)?.papel === "principal" ? 0 : conPuestos(e.tipo) ? 1 : 2);
     for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1).sort((x, y) => antes(x) - antes(y) || lejos(x) - lejos(y))) {
       const t = p.trabajo(e);
-      // One that makes nothing is attended only when it wants something of it (`sinNadie`), and one of each kind is enough:
+      // One that makes nothing is attended only when it wants something of it (`sinNadie`) or, the hospital, when its insurance pays for it; and one of each kind is enough:
       // each one inside is one fewer on the field, and one more to pay for.
       if (antes(e) === 2) {
         if (p.edificios.some((x) => x !== e && x.bando === b.id && x.tipo === e.tipo && (p.atiende(x) || p.trabajo(x).vienen))) {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga) {
+        if (!this.sinNadie.has(e.tipo) && !e.investiga && !p.compensaHospital(b, e)) {
           // (Nothing more to do there: no more hours are paid.)
           while (p.despedirExterno(b, e.id));
           continue;

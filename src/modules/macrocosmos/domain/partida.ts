@@ -12,7 +12,7 @@ import { quimera } from "../data/quimeras";
 import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { COCINA, RESTAURANTES } from "../data/despensa";
-import { ECONOMIA } from "../data/economia";
+import { ECONOMIA, HOSPITAL } from "../data/economia";
 import { animo, cocina, come, cosecha, nuevaDespensa, type Despensa } from "./despensa";
 import { pagan, plazasDe, suple } from "./economia";
 import { ALIMENTA, PACK, TITAN, comidaDe, type Ser } from "../data/neutrales";
@@ -1207,6 +1207,33 @@ export class Partida {
     return true;
   }
 
+  /** The visitors a building takes now: its step's, and those its side's researches bring. */
+  plazasVisita(b: BandoGuerra, e: EdificioGuerra): number {
+    return Math.round(plazasDe(e.tipo, e.paso) * this.factor(b, "visitas"));
+  }
+
+  /** Whether the side has a hospital with someone to attend it (data/economia.ts `HOSPITAL`). */
+  hospitalAbierto(b: BandoGuerra): boolean {
+    return !b.fuera && this.edificios.some((e) => e.bando === b.id && e.tipo === HOSPITAL.edificio && this.atiende(e));
+  }
+
+  /** What each visitor pays of life insurance an hour (0: nobody to give it). */
+  seguro(b: BandoGuerra): number {
+    return this.hospitalAbierto(b) ? HOSPITAL.seguro * this.factor(b, "seguro") : 0;
+  }
+
+  /** Whether what its hospital earns, its patients in, pays an outsider's hour there: it is worth keeping attended. */
+  compensaHospital(b: BandoGuerra, e: EdificioGuerra): boolean {
+    const otras = this.edificios.reduce((s, x) => s + (x.bando === b.id && x !== e ? x.visitas : 0), 0);
+    return e.tipo === HOSPITAL.edificio && (otras + this.plazasVisita(b, e)) * HOSPITAL.seguro * this.factor(b, "seguro") >= ECONOMIA.salarioH;
+  }
+
+  /** How many times sooner the animals of that side's land get up from a duel. */
+  cuidaAnimales(lado: number): number {
+    const b = this.bandos.find((x) => x.lado === lado);
+    return b && this.hospitalAbierto(b) ? HOSPITAL.animales / this.factor(b, "reposo") : 1;
+  }
+
   /** What the side's visitors leave and its outsiders are paid, a minute of the match. */
   cuentas(b: BandoGuerra): { readonly entra: number; readonly sale: number; readonly visitas: number; readonly contratados: number } {
     const r = { entra: 0, sale: 0, visitas: 0, contratados: 0 };
@@ -1217,6 +1244,7 @@ export class Partida {
       r.contratados += n;
       r.visitas += e.visitas;
     }
+    r.entra += (r.visitas * this.seguro(b) * 60) / HORARIO.horaS;
     return r;
   }
 
@@ -1228,9 +1256,10 @@ export class Partida {
 
   private pasoDinero(b: BandoGuerra, dt: number): void {
     const peligro = this.enPeligro(b);
+    const seguro = this.seguro(b);
     for (const e of this.edificios) {
       if (e.bando !== b.id || e.obra < 1) continue;
-      const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : plazasDe(e.tipo, e.paso);
+      const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : this.plazasVisita(b, e);
       if (e.visitas >= plazas) {
         e.visitas = plazas;
         e.llega = 0;
@@ -1238,7 +1267,7 @@ export class Partida {
         e.visitas++;
         e.llega = 0;
       }
-      b.dinero += (pagan(e.tipo, e.visitas) * dt) / HORARIO.horaS;
+      b.dinero += ((pagan(e.tipo, e.visitas) + e.visitas * seguro) * dt) / HORARIO.horaS;
       if (!e.contratados) continue;
       // Grown to run by itself, it needs them no more.
       if (automatico(this.escalon(e))) e.contratados = 0;

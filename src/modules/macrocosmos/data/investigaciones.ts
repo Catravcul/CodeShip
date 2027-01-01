@@ -33,6 +33,9 @@ export interface Efecto {
   readonly produce?: Readonly<Partial<Record<Recurso, number>>>;
   /** Times a research takes. */
   readonly investiga?: number;
+  /** Times the visitors each building takes, and what each pays of insurance (data/economia.ts `HOSPITAL`). */
+  readonly visitas?: number;
+  readonly seguro?: number;
 }
 
 export interface Investigacion {
@@ -89,6 +92,12 @@ export const INVESTIGACIONES: readonly Investigacion[] = [
   { id: "coordinacion", edificio: "convivencia", nombre: "Coordinación colectiva", sala: "Anfiteatro · SAB-005 I02", da: "Todos los golpes gastan un 5 % más", coste: { energia: 150, biomasa: 50 }, s: 16, efecto: { fuerza: 1.05 } },
   { id: "recuperacion-mental", edificio: "convivencia", nombre: "Recuperación mental", sala: "Sala de calma · SAB-005 I03", da: "Los rendidos descansan un 25 % menos", coste: { energia: 180, alimentos: 80 }, s: 18, efecto: { reposo: 0.75 } },
   { id: "reconstruccion", edificio: "convivencia", nombre: "Cooperación en la reconstrucción", sala: "Talleres · SAB-005 I07", da: "Los edificios se levantan y se reparan un 50 % más rápido", coste: { energia: 200, materiaTecnica: 80, biomasa: 60 }, s: 20, grado: 2, efecto: { obra: 1.5 } },
+  // The hospital's areas, and the medical research, that is done in the science centre (Berón 2027-01-01: «parto, diagnóstico, operación, morgue, pediatra, guardería y demás»; macrocosmos.md §5.0c).
+  { id: "medicina", edificio: "biblioteca", nombre: "Investigación médica", sala: "Laboratorio biomédico", da: "Fuera de la pelea tu gente recupera la energía un 25 % más rápido", coste: { energia: 180, alimentos: 80, materiaTecnica: 40 }, s: 20, grado: 2, efecto: { recupera: 1.25 } },
+  { id: "diagnostico", edificio: "hospital", nombre: "Diagnóstico multiespecie", sala: "Consultas, análisis e imagen", da: "El seguro de vida cubre más: cada visita paga la mitad más", coste: { energia: 140, materiaTecnica: 80 }, s: 18, efecto: { seguro: 1.5 } },
+  { id: "quirofanos", edificio: "hospital", nombre: "Quirófanos", sala: "Operaciones y recuperación", da: "Los rendidos, y los animales de tu tierra, descansan un 20 % menos", coste: { energia: 200, materiaTecnica: 120 }, s: 22, requiere: "diagnostico", efecto: { reposo: 0.8 } },
+  { id: "maternidad", edificio: "hospital", nombre: "Partos, pediatría y guardería", sala: "Área de familias", da: "Vienen familias enteras, de toda especie: cada edificio recibe un 25 % más de visitas", coste: { energia: 160, biomasa: 80, alimentos: 60 }, s: 20, efecto: { visitas: 1.25 } },
+  { id: "morgue", edificio: "hospital", nombre: "Morgue y anatomía", sala: "Despedida y estudio", da: "De quien se va de viejo también se aprende: las investigaciones tardan un 10 % menos", coste: { energia: 120, materiaTecnica: 60 }, s: 16, efecto: { investiga: 0.9 } },
   // The main building (SAB-003): the grimoire's hall, where the final bosses rest and come back (it was a building of its own).
   { id: "grimorio", edificio: "principal", nombre: "Salón del grimorio", sala: "Salón del grimorio · SAB-003", da: "Abre el salón del grimorio: los Wendigos (nivel 5) responden a la llamada del santuario", coste: { energia: 180, biomasa: 40, materiaTecnica: 60 }, s: 20, efecto: {} },
   // The residences (SAB-004 R01) and the food centre (SAB-006 I01, I04, I05).

@@ -153,6 +153,7 @@ export const RIVAL = {
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
     "inv:habitaciones-especies", "inv:estudio-especies", "amp:convivencia", "amp:convivencia",
+    "inv:diagnostico", "inv:maternidad", "inv:quirofanos", "inv:medicina", "inv:morgue", "amp:hospital", "amp:hospital",
   ],
   /** It hardens a building (domain/rival.ts `endurece`) only with this many times its price at hand: never instead of what its plan is saving for. */
   duroCon: 3,

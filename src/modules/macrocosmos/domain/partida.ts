@@ -1575,7 +1575,7 @@ export class Partida {
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;
         if (e) p.gasta(e, TITAN.contraEdificio * poder, false);
         // And every other building of the sanctuary round there, as anyone's blow that reaches round.
-        for (const o of [...p.edificios]) if (o !== e && o.bando === lado && p.enPie(o) && p.porId.has(o.id) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, TITAN.contraEdificio * poder * TITAN.salpica, false);
+        for (const o of [...p.edificios]) if (o !== e && o.bando === lado && p.enPie(o) && p.porId.has(o.id) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, TITAN.contraEdificio * poder * TITAN.salpicaEdificio, false);
       },
       responde: (id, fuerza, de) => p.responde(id, fuerza, de),
       muerde: (de, edificio, fuerza) => {

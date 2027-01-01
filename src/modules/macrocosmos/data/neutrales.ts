@@ -51,6 +51,8 @@ export const TITAN = {
   desgasteS: 72,
   /** What a blow takes from a building. */
   contraEdificio: 85,
+  /** The share of that felt by the other buildings round there: less than people, for it reaches half a base at once. */
+  salpicaEdificio: 0.2,
   /** It takes on whoever of its sanctuary is this near before going on to the buildings (m). */
   vistaM: 22,
   /** How far its body reaches, for those who strike it up close (m) */

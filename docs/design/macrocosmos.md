@@ -187,7 +187,8 @@ el mismo tamaño, sea persona, insignia o animal de cualquier especie. Así:
 - **Sus hechizos de nacimiento**, en un duelo, solo los siente la gente de los bandos que retaron a su grupo (la protección, solo quien lo
   retó), y ningún edificio; y los de alrededor sienten solo el 10 % del golpe, no el 60 % (`DUELO_FAUNA.salpica`, *nuestro*): con más, ni 22
   iniciados podían con una quimera. En un asalto con el titán (§7.17), toda la gente de su objetivo, y su onda también los edificios.
-- **El titán** (nivel 10) golpea menos de lo que le tocaría por nivel (600, no 6000): si no, nadie aguantaría uno.
+- **El titán** (nivel 10) golpea menos de lo que le tocaría por nivel (600, no 6000): si no, nadie aguantaría uno. Los edificios de alrededor
+  sienten el 20 % de lo que quita a su blanco (`TITAN.salpicaEdificio`): con el 60 %, un titán solo derribaba un núcleo en su primer asalto.
 - **Tamaño**: `altoDe` y `largoDe` de `data/partida.ts` (§5.2b). Las formas liberadas, un cuarto más (`LIBERADA`).
 - Lo vigila `domain/niveles-seres.test.ts`.
 

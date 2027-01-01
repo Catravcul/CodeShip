@@ -12,7 +12,7 @@ import { quimera } from "../data/quimeras";
 import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { COCINA, RESTAURANTES } from "../data/despensa";
-import { ECONOMIA, HOSPITAL } from "../data/economia";
+import { ECONOMIA, HOSPITAL, PLAZA } from "../data/economia";
 import { animo, cocina, come, cosecha, nuevaDespensa, type Despensa } from "./despensa";
 import { pagan, plazasDe, suple } from "./economia";
 import { ALIMENTA, PACK, TITAN, comidaDe, type Ser } from "../data/neutrales";
@@ -1207,9 +1207,15 @@ export class Partida {
     return true;
   }
 
-  /** The visitors a building takes now: its step's, and those its side's researches bring. */
-  plazasVisita(b: BandoGuerra, e: EdificioGuerra): number {
-    return Math.round(plazasDe(e.tipo, e.paso) * this.factor(b, "visitas"));
+  /** The tourists its attended Residencias bring to each of the other buildings (data/economia.ts `PLAZA`). */
+  turistas(b: BandoGuerra): number {
+    return this.edificios.reduce((s, e) => s + (e.bando === b.id && e.tipo === PLAZA.edificio && this.atiende(e) ? PLAZA.turistas * rinde(e.paso) : 0), 0);
+  }
+
+  /** The visitors a building takes now: its step's, those the squares of the Residencias bring and those its side's researches do. */
+  plazasVisita(b: BandoGuerra, e: EdificioGuerra, turistas = this.turistas(b)): number {
+    const suyas = plazasDe(e.tipo, e.paso);
+    return suyas ? Math.round((suyas + (e.tipo === PLAZA.edificio ? 0 : turistas)) * this.factor(b, "visitas")) : 0;
   }
 
   /** Whether the side has a hospital with someone to attend it (data/economia.ts `HOSPITAL`). */
@@ -1257,9 +1263,10 @@ export class Partida {
   private pasoDinero(b: BandoGuerra, dt: number): void {
     const peligro = this.enPeligro(b);
     const seguro = this.seguro(b);
+    const turistas = this.turistas(b);
     for (const e of this.edificios) {
       if (e.bando !== b.id || e.obra < 1) continue;
-      const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : this.plazasVisita(b, e);
+      const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : this.plazasVisita(b, e, turistas);
       if (e.visitas >= plazas) {
         e.visitas = plazas;
         e.llega = 0;
@@ -1301,10 +1308,10 @@ export class Partida {
     return (b.recursos.alimentos >= COCINA.listos - 1 ? Math.min(salen, comen) : salen) - comen;
   }
 
-  /** Who eats at the sanctuary: its residents and masters, its heroes, and whoever sleeps in its Residencias (those who come to the restaurant pay for theirs, and eat it too). */
+  /** Who eats at the sanctuary: its residents and masters, its heroes, and whoever sleeps in its Residencias (not those at their square for the day; those who come to the restaurant pay for theirs, and eat it too). */
   comensales(b: BandoGuerra): number {
     // (Whoever is off duty from a building eats at home, of their own: each post is one mouth, as ever.)
-    return this.unidades.filter((u) => u.bando === b.id && (claseDe(u) <= 2 || esHeroe(u)) && (u.plantilla === undefined || u.trabaja !== undefined)).length + this.edificios.reduce((s, e) => s + (e.bando === b.id && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo)) ? e.visitas : 0), 0);
+    return this.unidades.filter((u) => u.bando === b.id && (claseDe(u) <= 2 || esHeroe(u)) && (u.plantilla === undefined || u.trabaja !== undefined)).length + this.edificios.reduce((s, e) => s + (e.bando === b.id && (e.tipo === PLAZA.edificio || RESTAURANTES.includes(e.tipo)) ? Math.ceil(e.visitas * (e.tipo === PLAZA.edificio ? PLAZA.duermen : 1)) : 0), 0);
   }
 
   /** Nobody of its side is free for a building it asked for: a crew from outside raises it, an hour paid at a time, while there is money. */

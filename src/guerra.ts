@@ -50,11 +50,13 @@ export interface OpcionesGuerra {
   readonly completos?: boolean;
   /** The escenario whose land all of it is (docs/design/macrocosmos.md §7.10); none: each side's own. */
   readonly mapa?: string;
+  /** How many the map is for, if it is more than play (§7.10b). */
+  readonly plazas?: number;
 }
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}), ...(b.grupo === undefined ? {} : { grupo: b.grupo }) })), suerte: Math.floor(Math.random() * 1000), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}), ...(b.grupo === undefined ? {} : { grupo: b.grupo }) })), suerte: Math.floor(Math.random() * 1000), ...(opciones.plazas ? { plazas: opciones.plazas } : {}), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;

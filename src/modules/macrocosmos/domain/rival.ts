@@ -181,7 +181,7 @@ export class Rival {
     // Too few at home for it, those of the last wave left with nothing to do out there come back.
     if (grande && p.tiempo - this.ultima > RIVAL.cadaS) this.aCasa(this.libres().filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) >= RIVAL.caza.cercaM));
     const presa = b.vencidos.length >= RIVAL.caza.especies ? undefined : p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .filter((a) => a.manada.casa.lado === b.lado && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
     if (!presa) return this.dejaCaza();
     this.reune(presa);
@@ -208,7 +208,7 @@ export class Rival {
     const cual = ([3, 4] as const).map((n) => nivel(n)).find((v) => v.vence && !haVencido(b.vencidos, v.vence));
     if (!cual || b.vencidos.length < nivel(2).animales! || b.grado < cual.grado - 1) return undefined;
     const [m] = p.fauna.manadas
-      .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && p.duelos.puede(a)))
+      .filter((g) => g.casa.lado === b.lado && g.grupo.some((a) => a.grande === cual.vence && p.duelos.puede(a)))
       .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
     return m && p.duelos.siguiente(m.grupo[0]!);
   }
@@ -271,7 +271,7 @@ export class Rival {
     const toca = this.grandeQueToca()?.manada;
     const veces = (a: Animal) => vivencia(u)!.duelos.get(a.especie) ?? 0;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
+      .filter((a) => a.manada.casa.lado === b.lado && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
       // First, whom its side needs to beat for its next level; then, the species it has beaten the least, which teach it more.
       .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || veces(x) - veces(y) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.

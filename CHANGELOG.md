@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2027-01-01
+- **Guerras: se elige para cuántos es el mapa, y el límite de población es suyo** (Berón): un mapa puede ser para más santuarios de los que juegan, hasta 8. Su población, 100 por plaza, se reparte entre los que juegan: 8 en el de 8 tienen 100 cada uno, y 2, 400. Las tierras de más quedan libres, con sus puntos clave y sus animales ([macrocosmos §7.10b](docs/design/macrocosmos.md)).
+
 ## 2026-12-31
 - **Guerras: el bando neutral de Nevaeh** (Berón): las quimeras nacen desde el minuto 2 y las abominaciones en el 5, y van andando a su puesto; desde el minuto 10 un titán de nivel 10 baja del cielo a retar a cada santuario, se va cuando gasta su energía y vuelve tras descansar. Quien gana un duelo da de comer a los vencidos para que se recuperen antes, los grupos de animales rotan de rol y los personajes que nadie juega recorren el mapa ([macrocosmos §7.17](docs/design/macrocosmos.md)).
 - **Guerras: investigar y llamar gente piden a alguien dentro** (Berón): cada edificio tiene su puesto; sin nadie que lo atienda no investiga ni recibe a quien llega (su iniciación), y lo que estaba en marcha se para hasta que alguien entra. Quien lo atiende es también el primero en dar sus clases (la acogida, el yoga, la cocina) si tiene más nivel que el alumno. Ampliado al máximo funciona solo. La partida arranca con los edificios atendidos y el rival atiende los suyos ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2e).

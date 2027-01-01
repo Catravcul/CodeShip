@@ -57,6 +57,19 @@ export const MANTA_COLOSAL = { x: 0, y: -430, z: 0, k: 3.2 } as const;
 export const MANTA_BAJO = 24;
 /** Where an island's rock is not like the others' (`manta_de_gas` in tools/blender/rts_nubes.py): its manta, that much further up and ahead, m. */
 export const MANTA_PROPIA: Readonly<Record<string, { readonly sube: number; readonly delante: number }>> = { residencias: { sube: 12, delante: 9.6 } };
+/** Where one stands before the door of each building, in its island's own metres, read off its model (the building is toward −z). */
+export const PUERTA_ISLA: Readonly<Record<string, { readonly x: number; readonly z: number }>> = {
+  maestro: { x: -5.4, z: 25.3 },
+  residencias: { x: -2.9, z: -25.5 },
+  alimentacion: { x: -8.1, z: 16 },
+  huerto: { x: -10.3, z: 13.5 },
+  taller: { x: -25.8, z: 15 },
+  hidrica: { x: -1.6, z: 4 },
+  entrenamiento: { x: 18.7, z: 25.5 },
+  ciencias: { x: -25.8, z: 6.5 },
+  convivencia: { x: 2.2, z: 10.5 },
+  hospital: { x: -20.2, z: 0.5 },
+};
 /** Turned so that its building looks at the territory. */
 export const giroDe = (n: { readonly x: number; readonly z: number }): number => Math.atan2(-n.x, -n.z);
 

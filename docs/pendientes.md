@@ -13,7 +13,8 @@
 - [x] NU4. El guardián (el dragón de gas), las insignias y los dos jefes finales del reino, también aquí
 - [x] NU6. Las islas por encima de la isla colosal, su propio mini debajo y los 33 humanos con su jornada (Berón 2027-01-01)
 - [x] NU7. Los maestros de las nubes, uno por especie de su fauna
-- [ ] NU5. Los interiores de los edificios y las alfombras entre islas
+- [x] NU5. Los interiores de los diez edificios: 34 salas de las láminas, a las que se entra por la puerta o desde el Mapa
+- [ ] NU8. Las alfombras entre islas, para ella
 
 ## TP. El Terreno Polar, el santuario de hielo nuevo (Berón 2026-12-30, [design/terreno-polar.md](design/terreno-polar.md))
 

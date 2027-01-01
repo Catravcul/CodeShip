@@ -34,7 +34,7 @@ function sueloIsla(x: number, z: number, e: number): number {
 interface HechaAqui {
   readonly cuerpo: THREE.BufferGeometry;
 }
-function isla(semilla: number, conLago: boolean): HechaAqui {
+function isla(semilla: number, conLago: boolean, jardin = false): HechaAqui {
   const [L, R, A] = [72, 16, 16];
   const pos: number[] = [];
   const col: number[] = [];
@@ -48,7 +48,8 @@ function isla(semilla: number, conLago: boolean): HechaAqui {
       if (arriba) {
         const e = k / R;
         const [x, z] = [Math.cos(a) * r0 * e, Math.sin(a) * r0 * e];
-        pos.push(x, conLago ? sueloIsla(x, z, e) : 7 * (1 - e * e) * ruido(x / 24 + semilla, z / 24), z);
+        // (The garden round an open building: flat as far as its rooms reach.)
+        pos.push(x, jardin ? 2.2 * (0.4 + ruido(x / 17 + 9, z / 17)) * suave(0.66, 0.86, e) - 1.4 * suave(0.95, 1, e) : conLago ? sueloIsla(x, z, e) : 7 * (1 - e * e) * ruido(x / 24 + semilla, z / 24), z);
         const d = conLago ? Math.hypot(x - ISLA.lago.x, z - ISLA.lago.z) / ISLA.lago.r : 9;
         c.copy(hierba).lerp(seca, ruido(x / 13, z / 13 + semilla)).lerp(arena, suave(1.14, 0.98, d));
       } else {
@@ -226,7 +227,14 @@ export interface Lago {
   readonly rx: number;
   readonly rz: number;
   readonly y: number;
+  /** Turned, rad (the pool of a room). */
+  readonly a?: number;
 }
+/** A point in a lake's own axes, 1 at its edge. */
+export const enElLago = (l: Lago, p: { readonly x: number; readonly z: number }): number => {
+  const [c, s, x, z] = [Math.cos(l.a ?? 0), Math.sin(l.a ?? 0), p.x - l.x, p.z - l.z];
+  return Math.hypot((x * c - z * s) / l.rx, (x * s + z * c) / l.rz);
+};
 export class IslaVista {
   readonly root = new THREE.Group();
   /** How far anything of it reaches from its middle, m. */
@@ -268,6 +276,33 @@ export class IslaVista {
     [this.r, this.lago, this.lista] = [Math.max(rx, rz) + 12, lago, true];
     this.tierra = { rx: rx - 6, rz: rz - 5 };
   }
+
+  // ── Its building, open (docs/design/nubes-abierto.md «Los interiores») ──
+  private cerrada: { readonly hijos: readonly THREE.Object3D[]; readonly hecho: Solidos; readonly lago: Lago; readonly tierra: IslaVista["tierra"] } | undefined;
+  /** Its rooms are in the place of its building. */
+  get abierta(): boolean {
+    return this.cerrada !== undefined;
+  }
+  /** Its rooms and a garden in the place of its building: everything that asks the island what is walked on gets theirs. */
+  abre(sala: THREE.Object3D, solidos: Solidos, lago: Lago): void {
+    this.cierra();
+    this.cerrada = { hijos: [...this.root.children], hecho: this.solidos, lago: this.lago, tierra: this.tierra };
+    this.root.clear();
+    this.root.add(sala);
+    [this.hecho, this.lago, this.tierra] = [solidos, lago, { rx: ISLA.r * 0.9, rz: ISLA.r * 0.9 }];
+  }
+  cierra(): void {
+    const c = this.cerrada;
+    if (!c) return;
+    this.cerrada = undefined;
+    this.root.clear();
+    this.root.add(...c.hijos);
+    [this.hecho, this.lago, this.tierra] = [c.hecho, c.lago, c.tierra];
+  }
+  /** What is walked on of its building, open or not. */
+  get solidosFuera(): Solidos {
+    return this.cerrada?.hecho ?? this.solidos;
+  }
 }
 export interface IslasVista {
   readonly root: THREE.Group;
@@ -281,15 +316,15 @@ export interface IslasVista {
   readonly fallos: string[];
 }
 
-/** The corners of what is solid in some meshes (not their leaves), three to a triangle. */
-function esquinas(gs: readonly THREE.BufferGeometry[]): Float32Array {
+/** The corners of what is solid in some meshes (not their leaves, unless asked), three to a triangle. */
+function esquinas(gs: readonly THREE.BufferGeometry[], hojas = false): Float32Array {
   const out = new Float32Array(gs.reduce((a, g) => a + (g.index?.count ?? g.attributes.position!.count), 0) * 3);
   let k = 0;
   for (const g of gs) {
     const [p, c, x] = [g.attributes.position!, g.attributes.color!, g.index];
     for (let t = 0, n = x?.count ?? p.count; t < n; t += 3) {
       const a = x ? x.getX(t) : t;
-      if (esHoja(c.getX(a), c.getY(a), c.getZ(a), p.getY(a))) continue;
+      if (!hojas && esHoja(c.getX(a), c.getY(a), c.getZ(a), p.getY(a))) continue;
       for (let j = 0; j < 3; j++) {
         const i = x ? x.getX(t + j) : t + j;
         out[k++] = p.getX(i);
@@ -299,6 +334,43 @@ function esquinas(gs: readonly THREE.BufferGeometry[]): Float32Array {
     }
   }
   return out.subarray(0, k);
+}
+
+/** The rooms' floor over their island's ground, m: one step up. */
+export const SALAS_SUBE_M = 0.35;
+/** The rooms of a building, in the island's own metres, with the garden they stand in; `suelta` frees them. */
+export async function salasDe(id: string, radio: number): Promise<{ readonly root: THREE.Group; readonly solidos: Solidos; suelta(): void }> {
+  const nombre = `sala-${id}`;
+  const ms = await mallas(nombre);
+  const root = new THREE.Group();
+  root.name = nombre;
+  const { cuerpo: jardin } = isla(NODOS.findIndex((n) => n.id === id) * 1.9 + 1, true, true);
+  const mats = {
+    "": new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
+    "-mini": new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
+    "-tela": new THREE.MeshLambertMaterial({ color: ESTANDARTE[id] ?? VERDE_ESTANDARTE, side: THREE.DoubleSide }),
+    "-vidrio": new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false }),
+  };
+  root.add(new THREE.Mesh(jardin, materialSuelo()));
+  const duros: THREE.BufferGeometry[] = [jardin];
+  for (const [cual, m] of Object.entries(mats)) {
+    const g = ms.get(nombre + cual)?.translate(0, SALAS_SUBE_M, 0);
+    if (!g) continue;
+    const o = new THREE.Mesh(g, m);
+    o.renderOrder = cual === "-vidrio" ? 2 : 0;
+    root.add(o);
+    if (cual === "" || cual === "-vidrio") duros.push(g);
+  }
+  return {
+    root,
+    solidos: new Solidos(esquinas(duros, true), undefined, radio, 0.5),
+    suelta: () => root.traverse((o) => {
+      if (o instanceof THREE.Sprite) o.material.map?.dispose();
+      else if (o instanceof THREE.Mesh) o.geometry.dispose();
+      else return;
+      (o.material as THREE.Material).dispose();
+    }),
+  };
 }
 
 export function islasNubes(): IslasVista {

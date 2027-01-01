@@ -1,9 +1,10 @@
 import type * as THREE from "three";
 import { GentePropia, type PuestoGente } from "./gente-propia";
-import type { IslaVista, IslasVista } from "./adapters/three/nubes-abierto-islas";
+import { SALAS_SUBE_M, enElLago, type IslaVista, type IslasVista } from "./adapters/three/nubes-abierto-islas";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
-import { ABRE_H, CAMPO, CIERRA_H, grupoDe, type CampoId } from "@modules/nubes-abierto/data/gente";
-import { MAR_DE_NUBES_Y } from "@modules/nubes-abierto/data/nubes-abierto";
+import { ABRE_H, CAMPO, CIERRA_H, grupoDe, type CampoId, type HaceNubes } from "@modules/nubes-abierto/data/gente";
+import { PUESTOS_NUBES } from "@modules/nubes-abierto/domain/interiores";
+import { MAR_DE_NUBES_Y, giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 
 /**
  * THE PEOPLE OF THE CLOUDS (docs/design/nubes-abierto.md «Su gente»): those of every sanctuary (gente-propia.ts), at the
@@ -84,6 +85,13 @@ export class GenteNubes extends GentePropia {
         }
         const w = islas.find((v) => v.nodo.id === g.en)!;
         const base = { zona: w.nodo.id, sitio: nombreIsla(w), hace };
+        if (w.abierta) {
+          // She is in it: in its rooms, each at what is done there.
+          const ps = PUESTOS_NUBES[w.nodo.id]!;
+          const p = ps[k % ps.length]!;
+          const q = w.fuera(p.x, p.z);
+          return { ...base, x: q.x, y: w.nodo.y + SALAS_SUBE_M + p.y, z: q.z, yaw: giroDe(w.nodo) + (p.a * Math.PI) / 180, hace: hace === "comer" ? hace : (p.hace as HaceNubes) };
+        }
         const ps = cerca.has(w) ? isla(w) : [];
         const q = ps[k % ps.length];
         // (Far, or not there yet: about there, and not drawn.)
@@ -103,7 +111,7 @@ export class GenteNubes extends GentePropia {
         const w = islas.find((v) => cerca.has(v) && Math.hypot(x - v.nodo.x, z - v.nodo.z) < v.r);
         if (!w) return tierra.libre(x, z);
         const p = w.dentro(x, z);
-        return Math.hypot((p.x - w.lago.x) / w.lago.rx, (p.z - w.lago.z) / w.lago.rz) > 1 && y > MAR_DE_NUBES_Y;
+        return enElLago(w.lago, p) > 1 && y > MAR_DE_NUBES_Y;
       },
     });
     this.mira = (cam) => {

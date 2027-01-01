@@ -21,6 +21,9 @@ export function bakeFigure(root: THREE.Object3D, frame: THREE.Object3D = root, t
     if (!mat || (mat.transparent && !translucidas) || !mesh.geometry.attributes.position) return;
     const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
     for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal" && k !== "color") g.deleteAttribute(k);
+    // (Its face's expressions are not: with them the parts could not be merged.)
+    g.morphAttributes = {};
+    g.morphTargetsRelative = false;
     if (!g.attributes.normal) g.computeVertexNormals();
     const n = g.attributes.position!.count;
     const base = mat.color ?? new THREE.Color(1, 1, 1);

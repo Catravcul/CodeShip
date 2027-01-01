@@ -263,6 +263,10 @@ export class GentePropia {
     }
   }
 
+  /** Everyone of a zone (or on their way to it), at their place there at once: it has just changed. */
+  recolocar(zona: string): void {
+    for (const p of this.gente) if (p.en?.zona === zona) p.en = p.camino = undefined;
+  }
   /** Those drawn now (the spells that reveal). */
   seres(): SerEnEscena[] {
     return this.gente.filter((p) => p.g.visible).map((p) => ({ nombre: p.nombre, clase: "persona" as const, x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, objeto: p.g, largoM: 1.7 }));

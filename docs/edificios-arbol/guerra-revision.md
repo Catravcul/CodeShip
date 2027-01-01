@@ -128,20 +128,24 @@ Las funciones están en `tools/blender/rts_oasis.py` (piezas en `rts_oasis_pieza
   (y sus dos filas de `VISTAS`).
 - `oasis-modelos.test.ts` mide su proporción, su peso y que la roca vaya aparte y detrás.
 
-## Nubes: las islas con su manta, el colosal y el mini (carpeta `cast-love/air/clouds` de Berón, 2027-01-01)
+## Nubes: las islas con su mini de gas, el colosal y los minis (carpeta `cast-love/air/clouds` de Berón, 2027-01-01)
 
-Las funciones están en `tools/blender/rts_nubes.py`: una isla por edificio (`ISLAS`), con su manta debajo. Para rehacer uno de la guerra,
+Las funciones están en `tools/blender/rts_nubes.py`: una isla por edificio (`ISLAS`), con su mini de gas debajo (`manta_de_gas`; también quedan `burbujas` y `manta`). Para rehacer uno de la guerra,
 `python3 tools/blender/rts_edificios.py nubes-<id>`; los finos del mundo abierto (`public/modelos/nubes/`), `python3 tools/blender/rts_nubes.py [<id> …]`.
 Para comparar: `python3 tools/guerra/comparar.py <carpeta de clouds> <salida> nubes-<id> …`.
 
 | Modelo | De dónde sale | Aún difiere de su lámina |
 |---|---|---|
 | Los ocho edificios | `Edificios/0N-…/Propuesta-…-Nubes` | Menos plantas y más grandes; los interiores, sin muebles pequeños. |
-| `nubes-mini` | La manta que va debajo del islote en la plantilla | Más simple: se dibuja muchas veces. |
-| `nubes-comandante` | **Propuesta nuestra**: la misma manta, colosal, con un islote a la espalda | La plantilla no dibuja el colosal. |
+| `nubes-maestro` | «Edificio maestro — Matriz fundacional» | El edificio va más alto que en la lámina, para verse como los demás; el signo de la bandera, simplificado. El lago no está en la lámina: lo piden sus documentos. |
+| `nubes-dragon` | «Santuario de las nubes», «Comandantes y recursos» | El gas es opaco, con el color de la luz en la piel; sin las islas de alrededor. |
+| `nubes-residencias` | Lámina de Berón de 2027-01-01 17:24 | Las torres, más esbeltas y cerradas; la piscina, a la izquierda como en la vista de frente (la cenital la pone delante); la isla, menos honda que en la cenital. |
+| `nubes-mini-gas` | La manta con burbujas de la lámina de las Residencias | Su cola y la capa festoneada vienen de Terreno-Nubes_v01. |
+| `nubes-mini` (antes) | La manta que va debajo del islote en la plantilla | Más simple: se dibuja muchas veces. |
+| `nubes-comandante` (antes) | **Propuesta nuestra**: la misma manta, colosal, con un islote a la espalda | La plantilla no dibuja el colosal. |
 
-- **Sin lámina**: el Edificio maestro (solo su dosier) y las Residencias (solo su README). Siguen los de código.
-- La manta va en la malla del edificio, no en la de los minis: sostiene la isla en cualquier mapa. Lo que se cambia con el mapa es el mini de encima.
+- **Sin lámina**: ninguno.
+- El mini de gas va en la malla del edificio, no en la de los minis: sostiene la isla en cualquier mapa. Lo que se cambia con el mapa es el mini de encima.
 
 ## Lo aprendido
 

@@ -290,15 +290,15 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     esfera: "aire",
     flotaM: 4.5,
     flotaIslaM: 1.4,
-    // Eight have their plate (tools/blender/rts_nubes.py), each on its living manta; the Edificio maestro and the Residencias, without one yet, are still drawn by code on their cloud.
-    modelos: { campos: "nubes-alimentacion", invernadero: "nubes-huerto", taller: "nubes-taller", depuradora: "nubes-hidrica", gimnasio: "nubes-entrenamiento", biblioteca: "nubes-ciencias", convivencia: "nubes-convivencia", hospital: "nubes-hospital", comandante: "nubes-comandante" },
-    // The manta of the plates (Terreno-Nubes_v01); that it is also the colossal's look is ours, until its plate: docs/canon/contradicciones.md.
+    // All ten have their plate (tools/blender/rts_nubes.py), each on its small Commander of the gas: the manta with bubbles of light in its wings.
+    modelos: { principal: "nubes-maestro", residencias: "nubes-residencias", campos: "nubes-alimentacion", invernadero: "nubes-huerto", taller: "nubes-taller", depuradora: "nubes-hidrica", gimnasio: "nubes-entrenamiento", biblioteca: "nubes-ciencias", convivencia: "nubes-convivencia", hospital: "nubes-hospital", comandante: "nubes-dragon" },
+    // The dragon of gas of Berón's plate «Santuario de las nubes» (2027-01-01), with the bubbles and veils of its minis in its body; its name is provisional.
     colosal: {
       nombre: "Comandante del Gas",
-      icono: "🪽",
-      mini: "nubes-mini",
-      da: "La manta colosal del aire, con su islote a la espalda: condensa la humedad de las nubes y da agua, se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
-      simbiosis: { nombre: "Simbiosis con el Comandante del Gas", hace: "Sube a su islote y coopera con la manta" },
+      icono: "🐉",
+      mini: "nubes-mini-gas",
+      da: "El dragón colosal de gas, con burbujas de luz en el cuerpo: condensa la humedad de las nubes y da agua, se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante del Gas", hace: "Entra en la niebla de sus velos y coopera con el dragón" },
     },
     maestros: ["aguila", "leopardo", "ibice"],
     insignias: insigniasDe("reino"),
@@ -590,7 +590,7 @@ export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined 
 export const criaturasDe = (escenario: string): string => santuarioGuerra(escenario)?.antes ?? escenario;
 /**
  * How high a building of a sanctuary floats in the open (m): those on a cloud, `flotaM`; those that are an island on its own
- * manta, `flotaIslaM`, and their colossal not at all, for its lake is on the ground.
+ * gas mini, `flotaIslaM`, and their colossal not at all, for its lake is on the ground.
  */
 export const flotaDe = (s: SantuarioGuerra, tipo?: string): number => (s.flotaIslaM === undefined || !tipo || !s.modelos[tipo] ? s.flotaM ?? 0 : edificio(tipo)?.nucleo ? 0 : s.flotaIslaM);
 /** Whether it floats on a cloud of its own: not one that is an island already. */

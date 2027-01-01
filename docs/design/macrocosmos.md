@@ -1374,7 +1374,8 @@ Los números son *nuestros* (`HORARIO` en `data/horario.ts`); la hora es la mism
 - **Trabajar dentro cansa**: una jornada se lleva el 35 % de la energía. Con menos del 15 % se deja el puesto al relevo.
 - **En su tiempo libre no aceptan trabajo** (ni puestos, ni obras, ni clases), salvo una obra sin nadie más. Comen, están con su
   familia, quedan con sus amistades, juegan, leen, pasean y descansan en casa. Sí van a pelear si se les manda, pero eso no les cuenta
-  como descanso. La plantilla fuera de turno no busca pelea: solo responde a quien la golpea.
+  como descanso. La plantilla de un edificio no busca pelea: solo
+  responde a quien la golpea, o va a pelear si se la manda durante un ataque (si todos los relevos salieran a pelear, las partidas de cuatro duraban la mitad más).
 - **Si golpean un edificio**, las jornadas se pausan y todos están disponibles, la plantilla también. Tras 4 horas (30 s) sin golpes
   descansa un día la mitad que más lleva sin descansar (la mitad de cada edificio, para no vaciarlo), al siguiente la otra, y los
   contadores siguen donde estaban. Otro golpe lo vuelve a empezar.

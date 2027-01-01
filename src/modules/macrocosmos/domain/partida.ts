@@ -1024,9 +1024,12 @@ export class Partida {
     return u.plantilla === undefined || this.enAlerta(this.bandos[u.bando]!);
   }
 
-  /** Off duty (under attack, those who were), a building's people take on nobody of themselves: only whoever strikes them, or whom they are told to. */
+  /**
+   * A building's people are no troop: they take on nobody of themselves, only whoever strikes them or whom they are told to.
+   * (With everyone's reliefs looking for a fight at home, the wars of four went half as long again.)
+   */
   private aSalvo(u: UnidadGuerra): boolean {
-    return u.plantilla !== undefined && u.orden.tipo === "quieto" && u.calma > PARTIDA.calmaS && ["libre", "estudio"].includes(this.enAlerta(this.bandos[u.bando]!) ? turnoDe(u.horas) : this.turno(u));
+    return u.plantilla !== undefined && u.orden.tipo === "quieto" && u.calma > PARTIDA.calmaS;
   }
 
   /** Whether that one takes on a post: of the troop, and not in their free time. */

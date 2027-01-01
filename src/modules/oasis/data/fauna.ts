@@ -1,3 +1,4 @@
+import type { EspecieEnEscena } from "@modules/fauna/domain/especie-en-escena";
 import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 
 /**
@@ -9,23 +10,7 @@ const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`
 const VJ = "Diversity 2023, 15(8): 912 (las especies de la cueva de Vjetrenica), https://www.mdpi.com/1424-2818/15/8/912";
 const SLOW = "Slow Food, https://www.fondazioneslowfood.com/en/?p=100709";
 
-/** `fondo`: nada pegado al fondo; `agua`: entre dos aguas; `suelo`: anda por la roca; `aire`: vuela. */
-export type MedioOasis = "fondo" | "agua" | "suelo" | "aire";
-
-export interface EspecieOasis {
-  readonly id: string;
-  readonly nombre: string;
-  readonly medio: MedioOasis;
-  /** A cuántos se ven juntos, y su paso (m/s, a su tamaño en la escena). */
-  readonly grupo: number;
-  readonly paso: number;
-  /** Dónde está cada grupo (m) y en cuánto alrededor se mueve. */
-  readonly sitios: readonly { readonly x: number; readonly z: number; readonly r: number }[];
-  /** Desde cuándo se dibuja, m: un escarabajo a diez metros no se ve. */
-  readonly verM: number;
-  readonly hogar: { readonly nombre: string; readonly desc: string; readonly manada: string; readonly porque: string; readonly seguridad: string };
-  readonly fuente: string;
-}
+export type EspecieOasis = EspecieEnEscena & { readonly medio: "fondo" | "agua" | "suelo" | "aire" };
 
 /** Fuera, el doble de su tamaño real (reglas.md §6.3). */
 export const FUERA_OASIS = 2;
@@ -38,13 +23,13 @@ export const FAUNA_OASIS: readonly EspecieOasis[] = [
     fuente: `${W("Olm")}; ${VJ}`,
   },
   {
-    id: "pez-popovo", nombre: "Gaovica de Popovo", medio: "agua", grupo: 8, paso: 0.7, verM: 40,
+    id: "pez-popovo", nombre: "Gaovica de Popovo", femenino: true, medio: "agua", grupo: 8, paso: 0.7, verM: 40,
     sitios: [{ x: 72, z: 160, r: 12 }, { x: 40, z: 20, r: 18 }],
     hogar: { nombre: "Los sifones del lago", desc: "Dos bancos, entre dos aguas", manada: "Un banco", porque: "van en bancos por los lagos y sifones de bajo tierra", seguridad: "el número: en el banco cuesta elegir a uno" },
     fuente: SLOW,
   },
   {
-    id: "gamba-cueva", nombre: "Gamba de las cuevas", medio: "agua", grupo: 5, paso: 0.12, verM: 9,
+    id: "gamba-cueva", nombre: "Gamba de las cuevas", femenino: true, medio: "agua", grupo: 5, paso: 0.12, verM: 9,
     sitios: [{ x: 58, z: 34, r: 5 }, { x: 84, z: 166, r: 5 }],
     hogar: { nombre: "Las aguas quietas del lago", desc: "Nubes de unas pocas, casi transparentes", manada: "Una nube", porque: "se juntan donde hay película viva que raspar", seguridad: "la punta de la frente, larga: al proteo le cuesta tragársela" },
     fuente: `${W("Troglocaris")}; ${VJ}`,
@@ -62,7 +47,7 @@ export const FAUNA_OASIS: readonly EspecieOasis[] = [
     fuente: `${W("Greater_horseshoe_bat")} (vuela bajo, de 0,3 a 6 m del suelo)`,
   },
   {
-    id: "isopodo-cueva", nombre: "Cochinilla blanca de las cuevas", medio: "suelo", grupo: 4, paso: 0.03, verM: 8,
+    id: "isopodo-cueva", nombre: "Cochinilla blanca de las cuevas", femenino: true, medio: "suelo", grupo: 4, paso: 0.03, verM: 8,
     sitios: [{ x: 74, z: 286, r: 2.5 }, { x: -285, z: -205, r: 3 }],
     hogar: { nombre: "La madera podrida", desc: "En el mirador y en la meseta, entre el musgo", manada: "Un corro", porque: "se buscan por el olor y así pierden menos agua", seguridad: "se mete en el agua y aguanta sumergida" },
     fuente: `${W("Titanethes_albus")}; ${VJ}`,

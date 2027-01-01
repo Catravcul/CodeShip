@@ -53,9 +53,6 @@ export { GUARDADAS_POLO } from "./guardadas-polo";
 export { SOLO_INSIGNIA } from "./aves-insignia";
 /** Las del oasis subterráneo (el 4): todavía no son forma del cambio de forma (magia/data/formas.ts `SIN_FORMA`). */
 export const DEL_OASIS: ReadonlySet<string> = new Set(FAUNA_OASIS_MORF.map((m) => m.id));
-/** Los insectos prehistóricos de las nubes: todavía tampoco. */
-export const PREHISTORICOS: ReadonlySet<string> = new Set(FAUNA_PREHISTORICA_MORF.map((m) => m.id));
-
 const POR_ID = new Map(MORFOLOGIAS.map((m) => [m.id, m]));
 export const morfologia = (id: string): Morfologia | undefined => POR_ID.get(id);
 

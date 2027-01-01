@@ -48,7 +48,7 @@ function visibleUpTo(o: THREE.Object3D, root: THREE.Object3D): boolean {
 
 let farMat: THREE.MeshStandardMaterial | undefined;
 /** The merged figures' material: their parts' colours, both faces (hair and skirts are drawn from both sides). */
-function figureFarMaterial(): THREE.MeshStandardMaterial {
+export function figureFarMaterial(): THREE.MeshStandardMaterial {
   return (farMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
 }
 

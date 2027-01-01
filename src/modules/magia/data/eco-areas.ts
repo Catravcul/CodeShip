@@ -64,6 +64,12 @@ export const ECO_AREAS: Readonly<Record<AreaCatalogo, EcoArea>> = {
     formas: "lo construido de alrededor (`cajasDeEco`)",
     seres: ["el quetzalcoatlus guardián", "la paloma bravía", "los animales de la montaña", "las personas"],
   },
+  "s3-nubes": {
+    escena: "src/escena-suelta.ts",
+    suelo: "el terreno de las nubes, sus islas y el agua de su laguna y sus cauces (`ecoSuelo`)",
+    formas: "— (sus edificios y sus troncos no se tocan)",
+    seres: ["los insectos prehistóricos sobre su cuerpo", "las personas sobre su figura"],
+  },
   s4: {
     escena: "src/escena-suelta.ts",
     suelo: "la roca de la caverna y el agua de su lago y sus pozas (`ecoSuelo`)",

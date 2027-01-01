@@ -236,6 +236,23 @@ const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>>
     });
     return mergeGeometries([...ps, cartas([...roseta(18, 0.8, 0.5, 0.21, 3, 3), ...lianas])])!;
   },
+  // The scale tree: a mast of scarred bark that forks in two, and again, and again, only at the very top.
+  escama: (lejos) => {
+    const corteza = 0x6a6a4c;
+    const ps = [palo([[0, -0.03, 0], [0.004, 0.3, 0.003], [0, 0.72, 0]], 0.024, 0.014, corteza, lejos ? 4 : 8)];
+    const b: [number, number, number, number, number][] = [];
+    const abre = (p: V, a: number, l: number, n: number): void => {
+      for (const k of [-1, 1]) {
+        const g = a + k * (0.75 + 0.3 * azar(n, l * 90 + k));
+        const q: V = [p[0] + Math.cos(g) * l * 0.62, p[1] + l * (n ? 0.72 : 0.5), p[2] + Math.sin(g) * l * 0.62];
+        if (!lejos || n > 1) ps.push(palo([p, [(p[0] + q[0]) / 2 + Math.cos(g) * l * 0.05, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2 + Math.sin(g) * l * 0.05], q], 0.003 + 0.004 * n, 0.002 + 0.0035 * n, corteza, lejos ? 3 : 4));
+        if (n) abre(q, g, l * 0.72, n - 1);
+        else b.push([q[0], q[1] + 0.01, q[2], 0.062, 0.8]);
+      }
+    };
+    abre([0, 0.71, 0], 0.4, 0.115, 2);
+    return mergeGeometries([...ps, cartas(copa(b, lejos ? 3 : 8, lejos ? 2 : 1.25, CUADRO.hoja, 0x2b5222, 0x93b84a, 31))])!;
+  },
   // The giants of the marsh: bare pillars that open at the very top in a few tufts.
   torre: (lejos) => {
     const b: [number, number, number, number, number][] = [[0, 0.93, 0, 0.08, 0.8], [0.07, 0.86, 0.03, 0.07, 0.75], [-0.05, 0.87, 0.06, 0.07, 0.75], [-0.03, 0.84, -0.07, 0.07, 0.75]];
@@ -245,6 +262,24 @@ const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>>
       ...(lejos ? [] : b.slice(1)).map(([x, y, z]) => palo([[0, 0.7, 0], [x * 0.7, 0.78, z * 0.7], [x, y, z]], 0.012, 0.008, tallo, 4)),
       cartas(copa(b, lejos ? 4 : 11, lejos ? 2 : 1.15, CUADRO.hoja, 0x2f5a20, 0x9fbe4c, 7)),
     ])!;
+  },
+  // The giant horsetail: one jointed pillar, a whorl of needled branches at each joint, shorter towards the top.
+  calamites: (lejos) => {
+    const n = lejos ? 5 : 11;
+    const nudo = (i: number): number => 0.3 + 0.66 * (i / (n - 1)) ** 0.9;
+    const [o, c] = [0x3a4a26, 0x6f8a3e];
+    const r = (y: number): number => 0.019 * (1 - 0.72 * y);
+    const perfil: [number, number, number][] = [[-0.03, 0.022, o]];
+    if (!lejos) for (const y of [0.06, 0.12, 0.18, 0.24, ...Array.from({ length: n }, (_, i) => nudo(i))]) perfil.push([y, r(y) * 1.16, 0x2c3a1c], [y + 0.006, r(y) * 0.95, c]);
+    perfil.push([0.97, r(0.97), c], [1, 0, 0xb9a64e]);
+    const [a, b] = [new THREE.Color(0x3c6f2a), new THREE.Color(0x9cc453)];
+    const ramas = Array.from({ length: n }, (_, i) => {
+      const y = nudo(i);
+      const l = 0.17 * (1 - 0.8 * ((y - 0.3) / 0.66) ** 1.4);
+      const k = lejos ? 5 : 7;
+      return Array.from({ length: k }, (_, j) => fronda(((j + 0.5 * (i % 2)) / k) * TAU, r(y), y, l, l * 0.55, l * 0.5, lejos ? 0.1 : 0.055, a.clone().lerp(b, y * 0.8 + 0.2 * azar(i * 9 + j, 61)), lejos ? 1 : 2));
+    }).flat();
+    return mergeGeometries([torneado(perfil, lejos ? 4 : 7), cartas(ramas)])!;
   },
   // The horsetails: a stand of jointed green pillars, each to its point.
   cola: (lejos) => {

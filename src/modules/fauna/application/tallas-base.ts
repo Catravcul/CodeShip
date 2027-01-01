@@ -6,6 +6,9 @@ import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/
 import { ESPECIES_HADAL, FIJOS_HADAL, FLORA_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
 import { FAUNA_OASIS, FUERA_OASIS } from "@modules/oasis/data/fauna";
+import { FLORA_PREHISTORICA, FUERA_PREHISTORICO } from "@modules/aerial-sanctuary/data/prehistorico";
+import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
+import { ES, adulta } from "@modules/nubes-abierto/domain/plantado";
 import { morfologia } from "../data/morfologia";
 import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
 
@@ -89,6 +92,17 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
               ? [{ id: s.id, reino: "planta", factor: FUERA_S3.flora }]
               : [],
         ),
+    },
+    {
+      id: "s3:nubes",
+      nombre: "el 3, las nubes en mundo abierto (nubes-fauna.ts, nubes-abierto-flora.ts)",
+      especies: () => [
+        ...FAUNA_NUBES.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_PREHISTORICO })),
+        ...(Object.entries(ES) as [Parameters<typeof adulta>[0], string][]).map(([porte, id]): TallaBase => {
+          const real = FLORA_PREHISTORICA.find((f) => f.id === id)!.alto.valor;
+          return { id, reino: "planta", realM: real, factor: adulta(porte) / real };
+        }),
+      ],
     },
   ],
   // La nave del 3 solo tiene sus maestros (D7); el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.

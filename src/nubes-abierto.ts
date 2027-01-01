@@ -7,7 +7,12 @@ import { islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nub
 import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { territorio } from "./adapters/three/nubes-abierto-terreno";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { FaunaNubes } from "./nubes-fauna";
+import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import type { Golpe } from "@modules/fauna/application/tratos-humano";
+import { FAUNA_NUBES, TRATOS_NUBES } from "@modules/nubes-abierto/data/fauna";
+import { LIMITE_NUBES } from "@modules/protecciones/data/protecciones";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 import { HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
 import { enVuelo } from "@modules/nubes-abierto/domain/dragon";
@@ -48,7 +53,7 @@ class PaseoNubes extends Paseo {
   }
 }
 
-export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void }): EscenaPropia & { readonly prueba: unknown } {
+export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean }): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
   const niebla = new THREE.FogExp2(AIRE.getHex(), DENSIDAD);
   scene.fog = niebla;
@@ -59,13 +64,17 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
 
   const plantas = plantado();
   const tierra = territorio();
-  for (const p of plantas) if (p.porte === "helecho" || p.porte === "torre") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
+  for (const p of plantas) if (p.porte === "helecho" || p.porte === "torre" || p.porte === "escama") tierra.sombrea(p.x, p.z, p.t * (p.porte === "helecho" ? 0.42 : 0.16), 0.42);
   const { malla } = tierra;
   const islas = islasNubes();
   const techo = cielo(malla);
   const hierba = new Hierba(malla);
   const troncos = new Troncos(plantas);
   const arboles = flora([...plantas, ...plantasDeIslas()]);
+  // --- Its animals, the giant arthropods of the Carboniferous (modules/nubes-abierto/data/fauna.ts). ---
+  const fauna = new FaunaNubes(malla, (x, z) => troncos.cima(x, z) === undefined, { say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  const siguiendo = new Seguimiento();
+  scene.add(fauna.root);
   scene.add(tierra.root, arboles.root, hierba.mesh, islas.root, techo.root);
 
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
@@ -210,13 +219,41 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   }
   junto(LLEGADA.x, LLEGADA.z, { x: 130, z: -520 });
 
+  /** By an animal (its id) or its kind's home (`hogar:<kind>`), on the ground, looking at it. */
+  function irAnimal(id: string): void {
+    const e = FAUNA_NUBES.find((q) => q.id === (id.startsWith("hogar:") ? id.slice(6) : id.split(":")[0]));
+    const p = fauna.posDe(id) ?? fauna.posDe(`${e?.id}:0:0`);
+    if (!e || !p) return;
+    siguiendo.parar();
+    // (Near, but not so near that it has to warn her.)
+    const d = Math.max(Math.min(6, 1.5 + e.verM * 0.022), TRATOS_NUBES[e.id]!.avisoM * 2 + 0.8);
+    // (From a side with nothing in between, and not in the water.)
+    const lado = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6).find((a) => {
+      const [c, s] = [Math.cos(a), Math.sin(a)];
+      const g = malla.suelo(p.x + c * d, p.z + s * d);
+      return g !== undefined && agua(p.x + c * d, p.z + s * d, g) === undefined && [0.25, 0.5, 0.75, 1].every((k) => troncos.cima(p.x + c * d * k, p.z + s * d * k) === undefined);
+    });
+    const [x, z] = [p.x + Math.cos(lado ?? 0) * d, p.z + Math.sin(lado ?? 0) * d];
+    if (e.medio === "aire" && lado === undefined) volarA(x, p.y - 1, z, p);
+    else if (lado === undefined) junto(x, z, p);
+    else poner(x, z, malla.suelo(x, z)! + 1, mirando(x, z, p));
+    paseo.pitch = Math.atan2(p.y + 0.4 - (paseo.y + 1.6), Math.hypot(p.x - paseo.x, p.z - paseo.z));
+  }
+
   let t = 0;
   return {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
       RELOJ.value = t;
+      // Following one from the Fauna window: at the same distance, until she moves.
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      if (sigo?.en) {
+        paseo.x = sigo.en.x;
+        paseo.z = sigo.en.z;
+      }
       paseo.frame(dt, m);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
       // (Whatever left her with nothing under her: she flies.)
       if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") {
         paseo.despegar();
@@ -238,10 +275,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     linea() {
       const isla = islas.en(paseo.x, paseo.z);
       const donde = isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre;
-      return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}`;
+      return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
     sitios: () => [...SITIOS, { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El dragón de gas, que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" }],
     ir(id: string) {
+      siguiendo.parar();
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       if (id === "comandante") {
@@ -257,11 +295,31 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const h = HABITATS_NUBES.find((q) => q.id === id);
       if (h) junto(h.x, h.z, h.id === "meseta" ? { x: 130, z: -700 } : { x: 0, z: 0 });
     },
+    seres: () => fauna.seres(),
+    siguiendo: () => siguiendo.activo,
+    vistaFauna: (): VistaFauna => ({
+      titulo: "Las nubes: los insectos prehistóricos y sus hogares",
+      radio: LIMITE_NUBES.radioCalma,
+      fondo: (x, z) => {
+        const g = malla.suelo(x, z);
+        if (g === undefined) return "#cfe2f4";
+        return agua(x, z, g) !== undefined ? "#3f9cc4" : { bosque: "#3f6b2c", pradera: "#a5b548", humedal: "#6f9a4a", farallones: "#8a8688", meseta: "#9aa06a" }[habitatEn(x, z)];
+      },
+      hogares: () => fauna.hogares(),
+      animales: () => fauna.lista(),
+      ella: () => ({ x: paseo.x, z: paseo.z }),
+      ir: irAnimal,
+      seguir: (id) => {
+        irAnimal(id);
+        const a = fauna.lista().find((q) => q.id === id);
+        if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+      },
+    }),
     aqui: () => undefined,
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

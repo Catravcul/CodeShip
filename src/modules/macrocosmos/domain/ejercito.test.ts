@@ -1,27 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, combateDe, edificio, nivel, type Nivel } from "../data/ejercito";
 import { INVESTIGACIONES, SABER_TOTAL, investigacion, investigacionesDe } from "../data/investigaciones";
-import { MARCAS, agua, ampliacion, ataque, aura, auraEn, energiaDe, impacto, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
+import { MARCAS, agua, ampliacion, ataque, energiaDe, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
 const mucho = { biomasa: 5000, materiaTecnica: 5000, energia: 5000, alimentos: 5000, conocimiento: 5000 };
 const base: Bando = { recursos: mucho, grado: 1, edificios: ["principal", "residencias", "residencias", "gimnasio"], tropas: {} };
 
 describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
-  it("el daño va con el nivel (Berón 2026-12-27): golpe directo hasta el 3, de área desde el 4, y un aura que gasta a quien rodea al 5 y al 6", () => {
-    expect([1, 2, 3].map((n) => impacto(n as Nivel))).toEqual([0, 0, 0]);
-    for (const n of [4, 5, 6] as const) expect(impacto(n)).toBeGreaterThan(0);
-    for (const n of [1, 2, 3, 4] as const) expect(aura(n, 600)).toBeUndefined();
-    const cinco = aura(5, 600)!;
-    const seis = aura(6, 600)!;
-    // Round a final boss, the same for all within its few metres; the hero at 6 reaches a third of the field across.
-    expect(cinco.radioM).toBeLessThan(20);
-    expect(auraEn(cinco, 0)).toBe(auraEn(cinco, cinco.radioM - 0.1));
-    expect(auraEn(cinco, cinco.radioM + 0.1)).toBe(0);
-    expect(seis.radioM).toBeCloseTo(400);
-    expect(auraEn(seis, 10)).toBeGreaterThan(auraEn(seis, 300));
-    expect(auraEn(seis, 400)).toBe(0);
-    expect(auraEn(seis, 0)).toBeGreaterThan(auraEn(cinco, 0));
-  });
   it("ocho niveles por poder (Berón 2026-12-26, 12-27 y 12-30): iniciados, maestros, insignias, guardianes, jefes finales y el héroe pleno; la Magnate, sin nivel", () => {
     expect(NIVELES.map((n) => n.nivel)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     for (const n of NIVELES) expect(n.edificio === undefined || EDIFICIOS.some((e) => e.id === n.edificio), n.nombre).toBe(true);

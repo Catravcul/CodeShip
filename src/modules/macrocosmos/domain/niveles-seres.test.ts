@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { COMBATE, nivel, type Nivel } from "../data/ejercito";
+import { nivel, type Nivel } from "../data/ejercito";
 import { HEROE } from "../data/heroes";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { TITAN } from "../data/neutrales";
@@ -16,14 +16,15 @@ const deBando = (p: Partida, b: number, n: number): UnidadGuerra[] => p.unidades
 const hasta = (p: Partida, a: Animal, n: Nivel) => { while (a.nivel < n) p.duelos.gana(a, HEROE.niveles[Math.min(7, a.nivel) as 1]! - a.experiencia); };
 
 describe("el nivel cambia a los seres del mapa como a la gente (Berón 2027-01-01)", () => {
-  it("a igual nivel, la misma energía, el mismo golpe, la misma área y el mismo tamaño, sea cual sea la especie", () => {
+  it("a igual nivel, la misma energía, el mismo golpe y el mismo tamaño, sea cual sea la especie", () => {
     const p = guerra();
     const [leon, elefante] = [uno(p, "leon"), uno(p, "elefante-africano")];
     for (const n of [1, 2, 3, 4, 5] as const) {
       for (const a of [leon, elefante]) {
         hasta(p, a, n);
         const f = fichaAnimal(p, a);
-        expect([f.nivel, f.lleno, f.golpe, f.areaM]).toEqual([n, nivel(n).energia, nivel(n).energia * DUELO_FAUNA.golpe, COMBATE.porNivel[n].impactoM ?? 0]);
+        // (Born at 1, its blow never reaches round.)
+        expect([f.nivel, f.lleno, f.golpe, f.areaM]).toEqual([n, nivel(n).energia, nivel(n).energia * DUELO_FAUNA.golpe, 0]);
         expect(a.campoM).toBeCloseTo(largoDe(n));
       }
     }
@@ -38,11 +39,11 @@ describe("el nivel cambia a los seres del mapa como a la gente (Berón 2027-01-0
     expect(a.campoM).toBeGreaterThan(antes);
     expect([energiaLlena(a), p.duelos.energia(a)]).toEqual([nivel(6).energia, nivel(6).energia]);
   });
-  it("su golpe cae en área desde el nivel 4, solo sobre los bandos que retaron a su grupo", () => {
-    for (const [n, area] of [[3, false], [4, true]] as const) {
+  it("el golpe de una quimera cae en área, el de un animal no, y solo sobre los bandos que retaron a su grupo", () => {
+    for (const [grande, area] of [[undefined, false], ["quimera", true]] as const) {
       const p = guerra();
-      const a = uno(p, "leon");
-      hasta(p, a, n);
+      const a = grande ? p.fauna.animales.find((x) => x.grande === grande)! : uno(p, "leon");
+      if (!grande) hasta(p, a, 5);
       const [u, otro] = deBando(p, 0, 2) as [UnidadGuerra, UnidadGuerra];
       const [ajeno] = deBando(p, 1, 1) as [UnidadGuerra];
       for (const [i, x] of [u, otro, ajeno].entries()) Object.assign(x, { x: a.x + 3 + i, z: a.z, energia: 1e6 });
@@ -55,23 +56,24 @@ describe("el nivel cambia a los seres del mapa como a la gente (Berón 2027-01-0
       if (area) expect(perdio[1]!).toBeLessThan(perdio[0]!);
     }
   });
-  it("desde el 5 desgasta a su alrededor sin golpear, solo a quien lo retó", () => {
-    for (const [n, gasta] of [[4, false], [5, true]] as const) {
+  it("una abominación desgasta a su alrededor sin golpear, solo a quien la retó; un animal, a nadie, aunque suba", () => {
+    for (const gasta of [false, true]) {
       const p = guerra();
-      const a = uno(p, "guepardo");
-      hasta(p, a, n);
+      const a = gasta ? p.fauna.animales.find((x) => x.grande === "abominacion")! : uno(p, "guepardo");
+      if (!gasta) hasta(p, a, 5);
       const [u, otro] = deBando(p, 0, 2) as [UnidadGuerra, UnidadGuerra];
       Object.assign(u, { x: a.x + 6, z: a.z, nivel: 4, energia: 3000, orden: { tipo: "quieto" } });
       Object.assign(otro, { x: a.x - 6, z: a.z, nivel: 4, energia: 2000, orden: { tipo: "quieto" } });
       p.avanza(0.1);
       p.duelos.siente(a, u.id, 1);
-      // (No blow of its in the meantime.)
-      a.duelo!.proximo = 1e9;
+      // (No blow of its group's, nor spell, in the meantime.)
+      for (const o of a.manada.grupo) if (o.duelo) Object.assign(o.duelo, { proximo: 1e9, callada: 1e9 });
+      (p as unknown as { alcanza: () => void }).alcanza = () => undefined;
       u.proximo = otro.proximo = 1e9;
-      const antes = otro.energia;
+      const antes = [u.energia, otro.energia];
       p.avanza(1);
-      expect(3000 - u.energia > 5).toBe(gasta);
-      expect(otro.energia).toBeGreaterThanOrEqual(antes);
+      expect(antes[0]! - u.energia > 20).toBe(gasta);
+      expect(otro.energia).toBeGreaterThanOrEqual(antes[1]!);
     }
   });
 });
@@ -84,8 +86,7 @@ describe("el titán golpea en área (Berón 2027-01-01)", () => {
     p.avanza(0.2 + TITAN.bajaS);
     return { p, t };
   };
-  it("el área es mayor que la de nadie de menos nivel, y el golpe alcanza a la gente y a los edificios de alrededor", () => {
-    expect(TITAN.radioM).toBeGreaterThan(COMBATE.porNivel[8].impactoM!);
+  it("el golpe alcanza a la gente y a los edificios de alrededor", () => {
     const { p, t } = llegado();
     const [e, ...otros] = p.edificios.filter((x) => x.bando === 0);
     const vecino = otros[0]!;
@@ -102,7 +103,7 @@ describe("el titán golpea en área (Berón 2027-01-01)", () => {
     expect(quita[0]!).toBeGreaterThan(quita[1]!);
     expect(u.energia).toBeLessThan(1e6);
   });
-  it("sin golpear desgasta a la gente de su santuario, más cuanto más cerca, y a nadie más", () => {
+  it("sin golpear desgasta a la gente de su santuario que le rodea, y a nadie más", () => {
     const { p, t } = llegado();
     const [cerca, lejos] = deBando(p, 0, 2) as [UnidadGuerra, UnidadGuerra];
     const [ajeno] = deBando(p, 1, 1) as [UnidadGuerra];
@@ -110,8 +111,7 @@ describe("el titán golpea en área (Berón 2027-01-01)", () => {
     for (const [x, d] of [[cerca, 8], [lejos, 60], [ajeno, 8]] as const) Object.assign(x, { x: t.a.x + d, z: t.a.z, nivel: 4, energia: 3000, descansa: 0, trabaja: undefined, orden: { tipo: "quieto" }, proximo: 1e9 });
     p.avanza(1);
     const [a, b, c] = [cerca, lejos, ajeno].map((x) => 3000 - x.energia) as [number, number, number];
-    expect(a).toBeGreaterThan(b);
-    expect(b).toBeGreaterThan(0);
-    expect(c).toBeLessThan(b);
+    expect(a).toBeGreaterThan(TITAN.desgasteS / 2);
+    expect([b, c]).toEqual([0, 0]);
   });
 });

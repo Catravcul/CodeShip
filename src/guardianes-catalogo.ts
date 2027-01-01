@@ -30,6 +30,7 @@ import { ENTRENA, HECHIZOS_DE_FAUNA } from "@modules/macrocosmos/data/hechizos-f
 import { NIVEL_TITAN, TITANES, type Titan } from "@modules/macrocosmos/data/titanes";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
 import { largoDe } from "@modules/macrocosmos/data/partida";
+import { natalesDe } from "@modules/macrocosmos/domain/natales";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { LARGO_DRAGON_OASIS, RONDA_DRAGON_OASIS, TALLA_DRAGON_OASIS } from "@modules/oasis/data/dragon";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
@@ -628,6 +629,7 @@ function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.Buf
 /** The spells a being of the map carries in the wars, the passive one with which it trains its group the last. */
 const hechizosDeFauna = (escenario: string, grande: Grande): readonly (readonly [string, string])[] => [
   ...(HECHIZOS_DE_FAUNA[escenario]?.[grande] ?? []).map((id) => hechizo(id)!).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const),
+  ...natalesDe({ especie: grande, grande, nivel: (grande === "quimera" ? QUIMERA : ABOMINACION).nivel }).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const),
   [`${ENTRENA.icono} ${ENTRENA.nombre}`, ENTRENA.da],
 ];
 
@@ -692,7 +694,7 @@ function titan(t: Titan): EntradaCatalogo {
         id: "campo",
         nombre: "En el campo",
         que: `${t.que} Un cuerpo de cielo estrellado con un mundo del Sistema Solar por cabeza y coraza.`,
-        datos: [["Nivel", String(NIVEL_TITAN)], ["Alto", metros(TITAN_ALTO)], ["Mundo", t.astro], ...t.rasgos.map((r) => [r.rasgo, r.da] as const)],
+        datos: [["Nivel", String(NIVEL_TITAN)], ["Alto", metros(TITAN_ALTO)], ["Mundo", t.astro], ...natalesDe({ especie: t.id, grande: "titan", nivel: NIVEL_TITAN }).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const), ...t.rasgos.map((r) => [r.rasgo, r.da] as const)],
       },
     ],
     historia: { titulo: "Lo real de su mundo", texto: t.rasgos.map((r) => `${r.rasgo}: ${r.real[0]!.toLowerCase()}${r.real.slice(1)}`).join(". "), fuentes: [...new Set(t.rasgos.map((r) => r.fuente))] },

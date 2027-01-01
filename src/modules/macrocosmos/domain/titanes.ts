@@ -1,7 +1,9 @@
 import { TITAN } from "../data/neutrales";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 import { sienteDe } from "./hechizos";
-import { azar, type Punto } from "./terreno";
+import type { DuelosFauna } from "./duelos-fauna";
+import { Packs, tocaPack, type AnfitrionPacks } from "./packs";
+import { azar, type Punto, type Terreno } from "./terreno";
 
 /** What a titan needs to know of the match, and to tell it (partida.ts). */
 export interface AnfitrionTitanes {
@@ -25,6 +27,10 @@ export interface TitanCampo {
   /** Seconds before it comes, and before its feet are on the ground. */
   falta: number;
   baja: number;
+  /** Seconds since it came down the last time. */
+  lleva: number;
+  /** Whether those who come with it have set out for its next assault. */
+  juntos: boolean;
   /** How many times it has come. */
   asaltos: number;
   /** What blows and spells have taken from it in this one. */
@@ -34,12 +40,14 @@ export interface TitanCampo {
 /**
  * The titans (data/neutrales.ts `TITAN`; docs/design/macrocosmos.md §7.17): one for each sanctuary, which it comes to
  * challenge again and again. It comes down from the sky, walks to it over whatever there is, strikes its people and its
- * buildings, and is spent by being here as well as by their blows; at zero it goes, and is back once rested.
+ * buildings, and is spent by being here as well as by their blows; at zero it goes, and is back once rested, with more company each time (packs.ts).
  */
 export class Titanes {
   readonly todos: readonly TitanCampo[];
+  readonly packs: Packs;
 
-  constructor(fauna: FaunaCampo, lados: readonly string[], private readonly p: AnfitrionTitanes) {
+  constructor(fauna: FaunaCampo, duelos: DuelosFauna, terreno: Terreno, lados: readonly string[], private readonly p: AnfitrionPacks) {
+    this.packs = new Packs(fauna, duelos, terreno, p);
     this.todos = lados.map((santuario, lado) => {
       const especie = `titan-${santuario}`;
       // (A group of one, that is none of the field's: it has no habitat but its land's.)
@@ -48,7 +56,7 @@ export class Titanes {
       const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
       m.grupo.push(a);
       fauna.animales.push(a);
-      return { lado, a, falta: TITAN.primeroS, baja: 0, asaltos: 0, quitado: 0 };
+      return { lado, a, falta: TITAN.primeroS, baja: 0, lleva: 0, juntos: false, asaltos: 0, quitado: 0 };
     });
   }
 
@@ -60,10 +68,13 @@ export class Titanes {
 
   avanza(dt: number): void {
     for (const t of this.todos) this.paso(t, dt);
+    for (const t of this.todos) if (!t.juntos && tocaPack(t)) (t.juntos = true), this.packs.junta(t, this.todos);
+    this.packs.avanza(dt, this.todos);
   }
 
   private paso(t: TitanCampo, dt: number): void {
     const { a, lado } = t;
+    t.lleva += dt;
     const casa = this.p.casa(lado);
     if (!casa) {
       // Nobody left to challenge.
@@ -107,6 +118,8 @@ export class Titanes {
     a.duelo = { energia: TITAN.energia, reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: 0 };
     t.baja = TITAN.bajaS;
     t.asaltos++;
+    t.lleva = 0;
+    t.juntos = false;
     t.quitado = 0;
     this.p.titan(a, t.lado, "llega");
   }
@@ -127,6 +140,7 @@ export class Titanes {
   private seVa(t: TitanCampo): void {
     this.p.titan(t.a, t.lado, t.quitado >= TITAN.energia * TITAN.merito ? "vencido" : "seVa");
     Object.assign(t.a, { fuera: "lejos", duelo: undefined, andando: false });
-    t.falta = TITAN.descansaS;
+    // (So many seconds from when it came: beaten sooner it rests longer, and they all come back at once.)
+    t.falta = Math.max(TITAN.descansaS, TITAN.bajaS + TITAN.duraS + TITAN.descansaS - t.lleva);
   }
 }

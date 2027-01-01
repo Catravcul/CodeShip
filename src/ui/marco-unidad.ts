@@ -1,3 +1,4 @@
+import { natalesDe, type Nacido } from "@modules/macrocosmos/domain/natales";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import type { Forma } from "@modules/macrocosmos/data/catastrofe";
@@ -113,11 +114,15 @@ export function htmlMarco(m: Marco): string {
     ${m.varios ? "" : `<div class="gu-stats" data-p="stats"></div><div class="gu-estados" data-p="estados"></div>`}${m.pie ?? ""}</div>${m.mandos ? `<div class="gu-mandos">${m.mandos}</div>` : ""}</div>`;
 }
 
+/** The passive spells someone was born with, a button each, to be read: a tap tells what it does and how far it reaches now. */
+export const htmlNatales = (q: Nacido): string => natalesDe(q).map((h) => `<button class="gu-hechizo pasivo activo" data-stat="${esc(`${h.icono} ${h.nombre}: ${h.da}`)}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`).join("");
+
 /** The spells of someone who is not one's own, to read: a tap tells each. */
-function htmlSabe(ids: readonly string[]): string {
+function htmlSabe(ids: readonly string[], q: Nacido): string {
   const hs = [...ids.map((id) => hechizo(id)!)];
-  if (!hs.length) return "";
-  return `<div class="gu-fila gu-hechizos" role="group" aria-label="Sus hechizos">${hs.map((h) => `<button class="gu-hechizo pasivo" data-pasivo="${h.id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`).join("")}</div>`;
+  const natales = htmlNatales(q);
+  if (!hs.length && !natales) return "";
+  return `<div class="gu-fila gu-hechizos" role="group" aria-label="Sus hechizos">${hs.map((h) => `<button class="gu-hechizo pasivo" data-pasivo="${h.id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`).join("")}${natales}</div>`;
 }
 
 /** Who answers with an animal when someone challenges it: its grown ones, and whoever goes with them. */
@@ -127,8 +132,10 @@ function conQuien(a: Animal): string {
   return [n > 1 ? `Va en un grupo de ${n}` : "Va a su aire", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
 export function notaAnimal(a: Animal): string {
-  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve.`;
+  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve, cada vez con más compañía. Puede derribar tus núcleos.`;
   if (a.cria) return "Una cría: no juega.";
+  if (a.ataca !== undefined) return "Ataca con el titán. Cuando el titán se vaya, volverá a su hábitat.";
+  if (a.fuera && a.rastro) return "Vuelve a su hábitat después del asalto. Podrás retarlo cuando llegue.";
   if (a.fuera) return "Nevaeh acaba de crearla y va de camino a su puesto. Podrás retarla cuando llegue.";
   if (a.duelo?.descansa) return `Descansa del duelo. Con gente elegida, tócalo para darle de comer (${comidaDe(energiaLlena(a))} de comida): se levanta en ${ALIMENTA.descansaS} segundos.`;
   return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;
@@ -140,13 +147,13 @@ export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly 
   if (q.a) {
     const a = q.a;
     const que = `${a.grande ? NOMBRE_SER[a.grande] : "Animal en libertad"}${a.grande ? " de Nevaeh" : ""}${a.rol ? ` · ${nombreRol(a.rol)}` : ""}`;
-    return htmlMarco({ nombre: nombreEspecie(a.especie), sub: que, nivel: a.nivel, color: "#5d7a4a", retratado: retratadoAnimal(a), pie: `<p class="gu-nota">${esc(notaAnimal(a))}</p>` }) + htmlSabe(a.hechizos) + cerrar;
+    return htmlMarco({ nombre: nombreEspecie(a.especie), sub: que, nivel: a.nivel, color: "#5d7a4a", retratado: retratadoAnimal(a), pie: `<p class="gu-nota">${esc(notaAnimal(a))}</p>` }) + htmlSabe(a.hechizos, a) + cerrar;
   }
   const u = q.u!;
   const b = p.bandos[u.bando]!;
   const o = quienCrece(heroes[u.bando], b, u);
   const nombre = o.nombre + (u.especie ? ` (${nombreEspecie(u.especie).toLowerCase()})` : "");
-  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}${p.aliados(u.bando, yo) ? ", de tu grupo" : ""}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos) + cerrar;
+  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}${p.aliados(u.bando, yo) ? ", de tu grupo" : ""}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos, u) + cerrar;
 }
 
 /** The numbers of either. */

@@ -95,37 +95,50 @@ números: todo lo de abajo es nuestro.
 Es el nivel con que llega cada uno: desde el 2026-12-30 **todos suben** (§7.3.2). «Fila» es la de esta tabla (`UnidadGuerra.clase`); `nivel`, el
 que tiene ahora.
 
-### 4.1 El daño va con el nivel (Berón 2026-12-27 10:01)
+### 4.1 Los hechizos pasivos de nacimiento: la onda de impacto y la protección (Berón 2027-01-01)
 
-> «los de nivel4 hacen daño de área y los de nivel5 pueden hacer daño de área con sus proyectiles o golpes pero también
-> hacen daño pasivo de radio a sus alrededores y en nivel6 el radio sería igual a la 3ra parte del mapa y causaría daño a
-> lo que tengan más cerca, sería daño por proximidad».
+> «actualmente todos pueden subir a nivel 8 de modo que esas facultades se pasarán a ser hechizos pasivos, los que empiezan en
+> nivel3 podrían tener el de daño de área por impacto, los que empiezan en nivel4 tendrían el de área de impacto pero con más radio, los que
+> empiezan en nivel5 tendrían también la protección que daña a los enemigos que le rodeen aunque no les ataque y ese daño se suma
+> al daño de ataque… queda pendiente por terminar, pero queda así de momento… la diferencia entre versiones será del doble, de modo
+> que la versión más débil da área para afectar a 2 humanos del mismo nivel juntos, la siguiente 4, la siguiente 8 y así
+> sucesivamente, de momento pondremos límite en 16, las unidades toman la más poderosa si su nivel de nacimiento es igual o superior
+> a la base o si es un héroe (recuerda que los wendigos son héroes)».
 
-| Nivel | El golpe | Sin golpear |
-|---|---|---|
-| 1 a 3 | Directo: solo lo siente su blanco | — |
-| 4 | De área: cae sobre todos los rivales a 7 m de donde da (la catástrofe natural, según su forma: [catastrofe-guardian.md](catastrofe-guardian.md)) | — |
-| 5 | De área, 6 m | Gasta a cada rival a menos de 11 m: el 0,6 % de su propia energía por segundo (36) |
-| 6 | De área, 9 m | Gasta a cada rival hasta un tercio del ancho del mapa: 108 por segundo a su lado, menos cuanto más lejos y nada en el borde |
-| 7 y 8 | De área, 11 y 13 m | Lo mismo que el 6, con su energía: 216 y 360 por segundo a su lado (*nuestro*) |
+Sustituye a la tabla por nivel del 2026-12-27. Cuenta el nivel con que se **nace**, no el que se tiene:
 
-En un golpe de área el blanco lo siente entero; los demás, gente y edificios rivales, el 60 % (`salpica`). El daño
-pasivo llega cada medio segundo y gasta a la gente, no a los edificios (*lectura nuestra*, como que «la tercera parte del
-mapa» sea un tercio de su ancho). Va por el nivel de la unidad, sea quien sea: `COMBATE.porNivel` en `data/ejercito.ts`,
-`impacto`, `aura` y `auraEn` en `domain/ejercito.ts`; en la partida, `golpe` dice dónde cae, cuánto abarca y con qué
-fuerza, `estalla` lo reparte y `rodea` es el daño pasivo. En la vista, la onda de un golpe de área se abre hasta donde
-alcanza. Los números son nuestros.
+| Nace en | Quién | Onda de impacto | Protección |
+|---|---|---|---|
+| 1 y 2 | iniciados, maestros y animales | — | — |
+| 3 | insignias y quimeras | sitio para 2 humanos | — |
+| 4 | guardianes | 4 | — |
+| 5 | abominaciones | 8 | 8 |
+| 6 o más | titanes (10) | 16 | 16 |
+| héroes | el héroe y los Wendigos, desde el nivel 1 | 16 | 16 |
+
+- **El radio** es el del círculo donde caben esos humanos del nivel que tiene ahora (`radioNatal`): 1,7 m de radio cada uno en el nivel
+  1, y crece con su altura. Una quimera de nivel 3 alcanza 4,4 m; un guardián de 4, 7,2; una abominación de 5, 12; un héroe, 6,8 en el
+  1 y 23 en el 8; un titán, 27.
+- **Onda de impacto**: el blanco siente el golpe entero; los demás, gente y edificios rivales, el 60 % (`salpica`).
+- **Protección**: gasta a cada rival que le rodee el 0,6 % de su propia energía por segundo (36 en el nivel 5; el titán, 72), igual en
+  todo el círculo, y se suma a lo demás que sienta. A la gente y a los seres de Nevaeh, no a los edificios.
+- *Lecturas nuestras*: las dos usan la misma escalera de versiones; los números del radio y de la fuerza. La catástrofe natural
+  sigue alcanzando lo que diga su forma ([catastrofe-guardian.md](catastrofe-guardian.md)).
+- Se ven en el marco de la unidad, junto a sus hechizos, y la protección, como un aro fino en el suelo. No cuentan entre los
+  hechizos especiales de §4.2.
+- `data/natales.ts` y `domain/natales.ts`; en la partida, `golpe`, `estalla` y `rodea`, y para los seres del mapa `responde` y
+  `rodeanAnimales`. Lo vigila `domain/natales.test.ts`.
 
 **Un nivel vale lo mismo para todos** (Berón 2027-01-01: «los animales subían de nivel pero eso no cambiaba sus stats y eso es
 erróneo… los puntos de vida y demás son iguales entre niveles y por eso también lo son los tamaños, la única excepción en tamaño
-vigente es de los dragones y catástrofes que son gigantes»). *Lectura nuestra*: a igual nivel, la misma energía, el mismo golpe, la
-misma área y el mismo tamaño, sea persona, insignia o animal de cualquier especie. Así:
+vigente es de los dragones y catástrofes que son gigantes»). *Lectura nuestra*: a igual nivel, la misma energía, el mismo golpe y
+el mismo tamaño, sea persona, insignia o animal de cualquier especie. Así:
 
 - **Energía y golpe** de los seres del mapa: los de `NIVELES` (`energiaLlena`), no los de su especie.
-- **Área**: su golpe alcanza lo que dice la tabla y desde el 5 desgastan a su alrededor (`responde`, `rodeanAnimales`), pero solo en un
-  duelo: el golpe, a la gente de los bandos que retaron a su grupo; el desgaste, solo a quien lo retó. A ningún edificio.
-- **El titán** (nivel 10): su golpe cae en 17 m, sobre la gente y los edificios de su santuario, y desgasta 72 por segundo a su lado, hasta un
-  tercio del mapa (`TITAN.desgaste`). Su golpe es menor que el que le tocaría por nivel (600, no 6000): si no, nadie aguantaría uno.
+- **Sus hechizos de nacimiento**, en un duelo, solo los siente la gente de los bandos que retaron a su grupo (la protección, solo quien lo
+  retó), y ningún edificio; y los de alrededor sienten solo el 15 % del golpe, no el 60 % (`DUELO_FAUNA.salpica`, *nuestro*): con más, ni 22
+  iniciados podían con una quimera. En un asalto con el titán (§7.17), toda la gente de su objetivo, y su onda también los edificios.
+- **El titán** (nivel 10) golpea menos de lo que le tocaría por nivel (600, no 6000): si no, nadie aguantaría uno.
 - **Tamaño**: `altoDe` y `largoDe` de `data/partida.ts` (§5.2b). Las formas liberadas, un cuarto más (`LIBERADA`).
 - Lo vigila `domain/niveles-seres.test.ts`.
 
@@ -771,7 +784,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
-  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela (✕ en su fila hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
   (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
@@ -805,7 +818,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 | 2 | los de un maestro (520) | **el de su tierra** (ventisca, espinas…) | — | 8,6 m |
 | 3 | los de una insignia (1200) | + su **forma liberada**, pasiva | **sí** | 10,2 y 12,8 m |
 | 4 | los de un guardián (3000), sin volar | los mismos | sí | 11,8 y 14,8 m |
-| 5 | los de siempre (6000), con su aura | + **uno propio** | sí | 14 y 17,5 m |
+| 5 | los de siempre (6000) | + **uno propio** | sí | 14 y 17,5 m |
 | 6 a 8 | los de un héroe de su nivel (18 000, 36 000 y 60 000) | los mismos | sí | 15,6 a 18,8 m, y un cuarto más |
 
 - **Llamarlos** sigue pidiendo el «Salón del grimorio» y ocupa 5 de población en cualquier nivel. El primero no cuesta; el
@@ -1008,7 +1021,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,3 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
   (a los 12 min de tenerla) y 5 con abominación (a los 35; sus quimeras, a los 23). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
-  de solo animales no se entrenan. Cada nivel les da la energía, el golpe, el área y el tamaño de ese nivel (§4.1); por eso entrenan más despacio que antes (0,5).
+  de solo animales no se entrenan. Cada nivel les da la energía, el golpe y el tamaño de ese nivel (§4.1); por eso entrenan más despacio que antes (0,5).
 - **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
   ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
   vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
@@ -1229,8 +1242,13 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
 - **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
 - **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
-  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
-    con él.
+  - **Formar** (Berón 2027-01-01: «un primer selector de edificios y después una lista como la de roles […] mostraría en su fila la siguiente formación
+    disponible y el botón de compra»): arriba, los edificios que enseñan; debajo, una fila por cada uno del santuario (`htmlFormacion`): quién es, lo
+    que hace y su barra de experiencia, su siguiente formación con quién la da, el precio y la salida ✕. Comprada, la fila pasa a la siguiente y se
+    pueden encolar en varios edificios. Lo que no se acaba se devuelve y vuelve a estar disponible en su mismo sitio (`Partida.siguienteFormacion`, en el
+    orden de `FORMACION`). Si con lo pedido sube de nivel, las de ese edificio se pueden pedir otra vez. *Nuestro*: el botón de cada grupo forma a la
+    vez a los que están libres y se pueden pagar; quien trabaja dentro de un edificio solo va desde su fila, sale y al acabar vuelve a su puesto si
+    sigue libre (`UnidadGuerra.puesto`). Con alguien elegido, la hoja se abre en su fila. La de Nevaeh es la misma lista.
   - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
@@ -1306,17 +1324,24 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
-  suyo, va hacia él y golpea en área a su gente y sus edificios, y desgasta a quien tenga cerca (§4.1). Tiene 120 000 de energía y la gasta solo con estar (en unos 3
-  minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
-  guerra por un titán. Si entre todos le quitan un tercio de su
-  energía o más (`merito`), queda vencido y todos los que lo retaron ganan experiencia; no abre ninguna unidad.
-  La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
+  150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo; su golpe alcanza a la gente y los edificios de alrededor, y su protección desgasta a quien le rodee (§4.1). Tiene 120 000 de energía y la gasta solo
+  con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
+  de haber llegado. **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
+  pueden hacer perder al jugador»). Si entre todos le quitan un tercio de su energía o más (`merito`), queda vencido y todos los que
+  lo retaron ganan experiencia; no abre ninguna unidad. La gente y las defensas le responden solas; el rival junta a todos los de casa.
+- **Los packs** (`PACK`, `domain/packs.ts`; Berón 2027-01-01: «luego vuelven junto a animales, se reparten los del santuario entre los
+  titanes y atacan todos juntos sus santuarios objetivo en modo packs»): en su segundo asalto el titán trae a los **animales**; en el
+  tercero, también a las **quimeras**; desde el cuarto, también a las **abominaciones**. Cuenta cada asalto acabado, lo venzan o se agote
+  (*lectura nuestra*). Cada uno trae a los de la tierra que ataca, y los de un santuario que ya está fuera se reparten entre los titanes que
+  quedan (*lectura nuestra*), sin cambiar de medio: ni peces en tierra ni leones bajo el mar. Salen 30 s antes de que baje. Van las adultas que
+  estén en paz; las crías se quedan. Muerden a la gente con su golpe del duelo y a los edificios con una décima parte. Vencer a uno cuenta
+  como ganar un duelo. Cuando el titán se va, quien sigue en pie vuelve a su hábitat por donde vino; los vencidos, al levantarse.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
 - **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
   hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
-- **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
+- **En pantalla**: aviso al nacer una en tu tierra, al salir el pack y al llegar o irse tu titán; quien va con él lleva un aro lila y sale como un punto lila en el mapa; tu titán sale siempre en el mapa (morado con borde
   dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.

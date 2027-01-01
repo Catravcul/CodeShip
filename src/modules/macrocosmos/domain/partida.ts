@@ -3,7 +3,7 @@ import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/he
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
-import { HEROE, humanoHeroe, NEVAEH, actividad, precioFormacion } from "../data/heroes";
+import { HEROE, humanoHeroe, NEVAEH, actividad, precioFormacion, formacionDe, type Actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
@@ -11,15 +11,16 @@ import { abominacion } from "../data/abominaciones";
 import { quimera } from "../data/quimeras";
 import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
-import { ALIMENTA, TITAN, comidaDe, type Ser } from "../data/neutrales";
+import { ALIMENTA, PACK, TITAN, comidaDe, type Ser } from "../data/neutrales";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { atendido, automatico, puestosDe, rendimiento } from "./trabajo";
-import { MARCAS, ampliacion, endurecimiento, ataque, aura, auraEn, coste, desgaste, falta, impacto, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
+import { MARCAS, ampliacion, endurecimiento, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { TOPE, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
+import { TOPE, alAcabar, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
+import { gastaNatal, radioNatal } from "./natales";
 import { Nevaeh } from "./nevaeh";
 import { Neutrales } from "./neutrales";
 import { Titanes, type FaseTitan } from "./titanes";
@@ -68,6 +69,8 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
    * persona allí para cualquier desarrollo»): off the field until it comes out (`Partida.trabajar`, `Partida.sacar`).
    */
   trabaja?: number;
+  /** The building it left to train, to go back to work there afterwards. */
+  puesto?: number;
   /** What it is at of its working day, with no order to follow (domain/jornada-guerra.ts), how long it has had none (s), and whether it was told to be where it is. */
   quehacer?: Quehacer;
   ocio?: number;
@@ -209,6 +212,8 @@ export type Suceso =
   /** Nevaeh's: born, on their way to their post in that side's land; or that side's titan (domain/titanes.ts). */
   | { readonly tipo: "nace"; readonly bando: number; readonly x: number; readonly z: number; readonly grande: Exclude<Ser, "titan">; readonly especie: string }
   | { readonly tipo: "titan"; readonly bando: number; readonly x: number; readonly z: number; readonly especie: string; readonly fase: FaseTitan }
+  /** The animals of a land set out with its titan (domain/packs.ts). */
+  | { readonly tipo: "pack"; readonly bando: number; readonly x: number; readonly z: number; readonly cuantos: number }
   /** Anyone's (`id`): a training done (`da`: the experience), or a level more. */
   | { readonly tipo: "formada"; readonly bando: number; readonly id: number; readonly x: number; readonly z: number; readonly actividad: string; readonly da: number }
   | { readonly tipo: "sube"; readonly bando: number; readonly id: number; readonly x: number; readonly z: number; readonly nivel: Nivel }
@@ -392,7 +397,7 @@ export class Partida {
     this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, ia: b.ia, grupo: grupos[i]!, x: bases[i]!.x, z: bases[i]!.z, recursos: { ...PARTIDA.inicio.recursos }, grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [], residentes: 0 }));
     this.fauna = new FaunaCampo(this.terreno, this.bandos.map((b) => b.tierra), !!o.nacidos);
     this.duelos = new DuelosFauna(this.fauna, this);
-    this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.bandos.map((b) => b.santuario), this.anfitrionTitanes());
+    this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.duelos, this.terreno, this.bandos.map((b) => b.santuario), this.anfitrionTitanes());
     this.externos = externosDe(o.bandos.flatMap((b) => b.heroe ?? []));
     this.neutrales = new Neutrales(this.fauna, this.terreno, this.externos.filter((e) => humanoHeroe(e.id)), (n) => {
       const [a] = n.quienes;
@@ -427,7 +432,7 @@ export class Partida {
     const tropas: Partial<Record<Nivel, number>> = {};
     // The hero takes nobody's place: neither population nor a final boss's.
     // Whoever works inside a building lives at their post: no room taken of the population, nor upkeep.
-    for (const u of this.unidades) if (u.bando === b.id && !u.heroe && u.trabaja === undefined) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
+    for (const u of this.unidades) if (u.bando === b.id && !u.heroe && u.trabaja === undefined && u.puesto === undefined) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
     return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), trabajo: suyos.map((e) => this.trabajo(e).rinde), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, grandes: (["quimera", "abominacion"] as const).filter((g) => haVencido(b.vencidos, g)), solar: rindeColosal(b.tierra) };
@@ -452,35 +457,39 @@ export class Partida {
     return u && enCampo(u) ? u : undefined;
   }
 
-  /** An animal's blow on whoever challenged it: play, and no alarm. As anyone's, it reaches round by its level (`impacto`), but only those of the sides that challenged its group, and no building. */
+  /** An animal's blow on whoever challenged it: play, and no alarm. As anyone's, it reaches round if it was born with that spell (`radioNatal`), but only those of the sides that challenged its group, and no building. */
   responde(id: number, fuerza: number, de: Animal): void {
     const u = this.porId.get(id)?.u;
     if (!u) return;
     const { x, z } = u;
-    const radio = impacto(de.nivel as Nivel);
+    const radio = radioNatal(de, "impacto");
     const otros = radio ? this.queRetan(de, x, z, radio).filter((o) => o !== u) : [];
     if (radio) this.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio });
     this.sienteAnimal(u, fuerza, de);
-    for (const o of otros) this.sienteAnimal(o, fuerza * COMBATE.salpica, de);
+    for (const o of otros) this.sienteAnimal(o, fuerza * (de.ataca === undefined ? DUELO_FAUNA.salpica : COMBATE.salpica), de);
   }
   /** Those of the sides that challenged its group within that of a point. */
   private queRetan(de: Animal, x: number, z: number, radioM: number): readonly UnidadGuerra[] {
     const retan = new Set([...de.manada.rivales].map((id) => this.porId.get(id)?.u?.bando));
     return this.cerca(x, z, radioM, (o) => retan.has(o.bando));
   }
-  /** The map's beings wear out whoever is round them too, without striking: from level 5 on, in a duel, and only those who challenged them (`aura`); a titan, its sanctuary's people. */
+  /**
+   * The protection of the map's beings that were born with it (domain/natales.ts): whoever is round them feels it without
+   * being struck. In a duel, only those who challenged them; of a titan or one of its pack, all its target's people.
+   */
   private rodeanAnimales(): void {
     const cada = Math.round(COMBATE.pasivoS / PARTIDA.pasoS);
     for (const a of this.fauna.animales) {
       const d = a.duelo;
-      if (!d || d.descansa || a.fuera || (this.pasos - a.id) % cada) continue;
+      if (!d || d.descansa || (this.pasos - a.id) % cada) continue;
+      const fuerza = gastaNatal(a) * COMBATE.pasivoS;
+      if (!fuerza) continue;
+      const radio = radioNatal(a, "proteccion");
       const t = a.grande === "titan" ? this.titanes?.todos.find((o) => o.a === a) : undefined;
-      if (t ? t.baja > 0 : d.reta === undefined) continue;
-      const r = t ? { radioM: this.radio * 2 * TITAN.desgaste.mapa, fuerzaS: TITAN.desgaste.fuerzaS, cae: true } : aura(a.nivel as Nivel, this.radio);
-      if (!r) continue;
-      const fuerza = (o: UnidadGuerra) => auraEn(r, Math.hypot(o.x - a.x, o.z - a.z)) * COMBATE.pasivoS;
-      if (t) for (const o of this.cerca(a.x, a.z, r.radioM, (o) => o.bando === t.lado)) this.siente(o, fuerza(o), false);
-      else for (const o of this.cerca(a.x, a.z, r.radioM, (o) => a.manada.rivales.has(o.id))) this.sienteAnimal(o, fuerza(o), a);
+      if (t) {
+        if (!a.fuera && t.baja <= 0) for (const o of this.cerca(a.x, a.z, radio, (o) => o.bando === t.lado)) this.siente(o, fuerza, false);
+      } else if (a.ataca !== undefined) for (const o of this.cerca(a.x, a.z, radio, (o) => o.bando === a.ataca)) this.sienteAnimal(o, fuerza, a);
+      else if (!a.fuera && d.reta !== undefined) for (const o of this.cerca(a.x, a.z, radio, (o) => a.manada.rivales.has(o.id))) this.sienteAnimal(o, fuerza, a);
     }
   }
   /** What an animal's blow or spell spends: if they give up, its group learns from it. */
@@ -841,6 +850,7 @@ export class Partida {
       this.dejaTodo(u);
       u.rival = undefined;
       u.via = undefined;
+      u.puesto = undefined;
       u.orden = { tipo: "trabajar", edificio: e.id };
     }
     return van;
@@ -911,6 +921,15 @@ export class Partida {
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
   mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
     let us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0 && u.trabaja === undefined);
+    // Whoever left their post to train has no room of their own outside: sent elsewhere, they take it, if there is; else they go on, and back to it.
+    const dePuesto = us.filter((u) => u.puesto !== undefined);
+    if (dePuesto.length) {
+      const { tope, usado } = this.gente(b);
+      let cabe = tope - usado;
+      for (const u of dePuesto) if ((cabe -= nivel(claseDe(u)).coste.poblacion) >= 0) u.puesto = undefined;
+      us = us.filter((u) => u.puesto === undefined);
+      ids = us.map((u) => u.id);
+    }
     if ("id" in destino) {
       // What one does not see, one goes to where it was.
       const t = this.porId.get(destino.id);
@@ -1091,6 +1110,10 @@ export class Partida {
     }
     // And any titan there is within it.
     if (ef.fuerza) for (const { a } of this.titanes?.todos ?? []) if (!a.fuera && Math.hypot(a.x - x, a.z - z) - TITAN.cuerpoM <= h.radioM) de ? this.reta(this.bandos[bando]!, de, a, fuerza * ef.fuerza) : this.titanes!.siente(a, quien, fuerza * ef.fuerza);
+    if (ef.fuerza && bando >= 0) for (const a of this.titanes?.packs.todos ?? []) if (Math.hypot(a.x - x, a.z - z) <= h.radioM) {
+      if (ef.frena || ef.calla) embruja(a.duelo!, ef, this.tiempo);
+      this.vencidos(this.bandos[bando]!, a, this.duelos.siente(a, quien, fuerza * ef.fuerza));
+    }
     if (ef.fuerza) this.estalla(bando, { x, z, radioM: h.radioM, fuerza: fuerza * ef.fuerza, de: quien }, undefined, 1, false);
   }
 
@@ -1113,7 +1136,7 @@ export class Partida {
       let en: Punto | undefined;
       if (h.donde === "lugar") {
         // At whom it is fighting: a rival, or the wall of a building if the spell wears it.
-        const o = t?.u ?? (ef.fuerza ? (t?.e ?? (t?.a?.grande === "titan" ? t.a : undefined)) : undefined);
+        const o = t?.u ?? (ef.fuerza ? (t?.e ?? (t?.a && this.asalta(t.a) ? t.a : undefined)) : undefined);
         if (!o) continue;
         const lejos = Math.hypot(o.x - u.x, o.z - u.z);
         const k = t?.e && lejos > 0 ? Math.max(0, lejos - radioDe(t.e.tipo)) / lejos : 1;
@@ -1125,9 +1148,9 @@ export class Partida {
       } else if (ef.fuerza || ef.frena || ef.calla) {
         const alguien = this.cerca(u.x, u.z, h.radioM, (o) => !this.aliados(o.bando, b.id)).length > 0;
         const algo = !!ef.fuerza && this.edificios.some((e) => !this.aliados(e.bando, b.id) && this.enPie(e) && Math.hypot(e.x - u.x, e.z - u.z) - radioDe(e.tipo) <= h.radioM);
-        const titan = !!ef.fuerza && !!this.titanes?.todos.some(({ a }) => !a.fuera && Math.hypot(a.x - u.x, a.z - u.z) - TITAN.cuerpoM <= h.radioM);
+        const titan = !!ef.fuerza && !!this.asaltante(b.id, u.x, u.z, h.radioM);
         if (!alguien && !algo && !titan) continue;
-      } else if (!t || (t.a && t.a.grande !== "titan") || (ef.recobra && u.energia >= this.lleno(u) * CONJURO.curaBajo)) continue;
+      } else if (!t || (t.a && !this.asalta(t.a)) || (ef.recobra && u.energia >= this.lleno(u) * CONJURO.curaBajo)) continue;
       if (this.lanzar(b, u.id, id, en).ok) return;
     }
   }
@@ -1192,10 +1215,8 @@ export class Partida {
 
   // ── Nevaeh's side ──────────────────────────────────────────────────────────────────────────────────────────────────
   /** What the titans see of the match, and what they do to it. */
-  private anfitrionTitanes(): ConstructorParameters<typeof Titanes>[2] {
+  private anfitrionTitanes(): ConstructorParameters<typeof Titanes>[4] {
     const p = this;
-    /** A titan leaves a core standing: nobody loses the war to it. */
-    const queda = (e: EdificioGuerra) => (esNucleo(e.tipo) ? solidezDe(e) * TITAN.respeta : 0);
     return {
       get tiempo() { return p.tiempo; },
       casa: (lado) => (p.bandos[lado]!.fuera ? undefined : p.bandos[lado]),
@@ -1204,22 +1225,36 @@ export class Partida {
         return p.cerca(x, z, r, (u) => u.bando === lado).sort((a, b) => lejos(a) - lejos(b))[0];
       },
       edificio: (lado, x, z) => {
-        const lejos = (e: EdificioGuerra) => Math.hypot(e.x - x, e.z - z) - radioDe(e.tipo) + (esNucleo(e.tipo) ? 1000 : 0);
-        const [e] = p.edificios.filter((o) => o.bando === lado && o.solidez > queda(o) && Math.hypot(o.x - p.bandos[lado]!.x, o.z - p.bandos[lado]!.z) < PARTIDA.casaM + 20).sort((a, b) => lejos(a) - lejos(b));
+        const lejos = (e: EdificioGuerra) => Math.hypot(e.x - x, e.z - z) - radioDe(e.tipo);
+        const [e] = p.edificios.filter((o) => o.bando === lado && Math.hypot(o.x - p.bandos[lado]!.x, o.z - p.bandos[lado]!.z) < PARTIDA.casaM + 20).sort((a, b) => lejos(a) - lejos(b));
         return e && { id: e.id, x: e.x, z: e.z, radioM: radioDe(e.tipo) };
       },
       golpea: (de, lado, x, z, edificio) => {
-        this.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio: TITAN.radioM });
+        const radio = radioNatal(de, "impacto");
+        p.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio });
         const quien = edificio === undefined ? p.masCerca(x, z, 2, -1, (u) => u.bando === lado) : undefined;
-        for (const u of p.cerca(x, z, TITAN.radioM, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * (u === quien ? 1 : TITAN.salpica), false);
+        for (const u of p.cerca(x, z, radio, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * (u === quien ? 1 : TITAN.salpica), false);
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;
-        // And every building of the sanctuary round there, as anyone's blow of its level.
+        // And every building of the sanctuary round there, as anyone's blow that reaches round.
         for (const o of [...p.edificios]) {
-          if (o.bando !== lado || (o !== e && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) > TITAN.radioM)) continue;
-          const quita = Math.min(TITAN.contraEdificio * (o === e ? 1 : TITAN.salpica), o.solidez - queda(o));
-          if (quita > 0) p.gasta(o, quita, false);
+          if (o.bando !== lado || (o !== e && (!p.enPie(o) || Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) > radio))) continue;
+          p.gasta(o, TITAN.contraEdificio * (o === e ? 1 : TITAN.salpica), false);
         }
       },
+      responde: (id, fuerza, de) => p.responde(id, fuerza, de),
+      muerde: (de, edificio, fuerza) => {
+        const e = p.porId.get(edificio)?.e;
+        if (!e) return;
+        const radio = radioNatal(de, "impacto");
+        const [x, z] = [de.x + Math.sin(de.yaw) * de.campoM * 0.6, de.z + Math.cos(de.yaw) * de.campoM * 0.6];
+        p.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: radio > 0, ...(radio ? { radio } : {}) });
+        p.gasta(e, fuerza, false);
+        // And, if its blows reach round, the other buildings and the people near there.
+        if (!radio) return;
+        for (const o of [...p.edificios]) if (o !== e && o.bando === e.bando && p.enPie(o) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, fuerza * COMBATE.salpica, false);
+        for (const u of p.cerca(x, z, radio, (o) => o.bando === e.bando)) p.sienteAnimal(u, (fuerza / PACK.contraEdificio) * COMBATE.salpica, de);
+      },
+      pack: (lado, x, z, cuantos) => p.sucesos.push({ tipo: "pack", bando: lado, x, z, cuantos }),
       titan: (de, lado, fase) => {
         p.sucesos.push({ tipo: "titan", bando: lado, x: de.x, z: de.z, especie: de.especie, fase });
         if (fase === "vencido") p.aprenden([...de.manada.rivales], de);
@@ -1227,11 +1262,37 @@ export class Partida {
     };
   }
 
+  /** Nevaeh's who are upon a side now: its titan, and those who come with it. */
+  asaltan(lado: number): readonly Animal[] {
+    const { titanes } = this;
+    if (!titanes) return [];
+    const titan = titanes.de(lado);
+    return titan ? [titan, ...titanes.packs.de(lado)] : titanes.packs.de(lado);
+  }
+
+  /** Whether it is one of those who come for a sanctuary, and not one in its habitat. */
+  private asalta(a: Animal): boolean {
+    return a.grande === "titan" || a.ataca !== undefined;
+  }
+
+  /** The nearest of them within that of a point, by its skin. */
+  private asaltante(lado: number, x: number, z: number, r: number, vale: (a: Animal) => boolean = () => true): Animal | undefined {
+    const lejos = (a: Animal) => Math.hypot(a.x - x, a.z - z) - cuerpoDe({ a });
+    return this.asaltan(lado).filter((a) => lejos(a) < r && vale(a)).sort((a, b) => lejos(a) - lejos(b))[0];
+  }
+
+  /** A blow of someone's that reaches round falls too on those of Nevaeh's who are upon its side, and on the others of the group it is in a duel with. */
+  private alPack(b: BandoGuerra, u: UnidadGuerra, g: Golpe, salvo?: Animal, k: number = COMBATE.salpica): void {
+    if (!g.radioM) return;
+    const todos = new Set([...this.asaltan(b.id), ...(this.titanes?.packs.todos ?? []), ...(salvo?.manada.grupo ?? [])]);
+    for (const a of todos) if (a !== salvo && Math.hypot(a.x - g.x, a.z - g.z) - (a.grande === "titan" ? TITAN.cuerpoM : 0) <= g.radioM) this.reta(b, u, a, g.fuerza * k);
+  }
+
   /** The nearest of a group that lies resting and nobody has fed or is on the way to. */
   private porAlimentar(u: UnidadGuerra, de: Animal): Animal | undefined {
     const van = new Set(this.unidades.flatMap((o) => (o !== u && o.orden.tipo === "alimentar" ? [o.orden.a] : [])));
     const lejos = (a: Animal) => Math.hypot(a.x - u.x, a.z - u.z);
-    return de.manada.grupo.filter((a) => a.duelo?.descansa && !a.duelo.comio && !van.has(a.id) && this.bandos[u.bando]!.recursos.alimentos >= comidaDe(energiaLlena(a))).sort((x, y) => lejos(x) - lejos(y))[0];
+    return de.manada.grupo.filter((a) => a.duelo?.descansa && a.ataca === de.ataca && !a.duelo.comio && !van.has(a.id) && this.bandos[u.bando]!.recursos.alimentos >= comidaDe(energiaLlena(a))).sort((x, y) => lejos(x) - lejos(y))[0];
   }
 
   /** The duel over, to feed those who gave up (`ALIMENTA`), one after another; none left, or nothing to give them, it stays there. */
@@ -1440,11 +1501,12 @@ export class Partida {
     if (!d || this.tiempo < e.proximo) return;
     const alcance = radioDe(e.tipo) + d.alcanceM;
     const rival = this.masCerca(e.x, e.z, alcance, e.bando, (u) => vuela(u) || this.terreno.recto(e.x, e.z, u.x, u.z, true));
-    const titan = rival ? undefined : this.titanes?.de(e.bando);
-    if (titan && Math.hypot(titan.x - e.x, titan.z - e.z) - TITAN.cuerpoM < alcance) {
+    const titan = rival ? undefined : this.asaltante(e.bando, e.x, e.z, alcance);
+    if (titan) {
       e.proximo = this.tiempo + PARTIDA.golpeS;
       this.sucesos.push({ tipo: "hechizo", bando: e.bando, modo: "invocacion", de: [e.x, e.z], a: [titan.x, titan.z], grande: true });
-      this.titanes!.siente(titan, undefined, d.fuerza);
+      if (titan.grande === "titan") this.titanes!.siente(titan, undefined, d.fuerza);
+      else this.vencidos(b, titan, this.duelos.siente(titan, undefined, d.fuerza));
     }
     if (!rival) return;
     e.proximo = this.tiempo + PARTIDA.golpeS;
@@ -1489,7 +1551,7 @@ export class Partida {
     }
     if (u.cansada && u.energia >= lleno * CANSA.vuelve) u.cansada = false;
     this.practica(u, b, dt);
-    this.rodea(u);
+    this.rodea(u, b);
     this.pasivos(u, b);
     // Worn out, it takes on nobody until it gets its breath back; what it was told, it goes on with then.
     if (u.cansada) u.rival = undefined;
@@ -1508,7 +1570,12 @@ export class Partida {
     else if (u.orden.tipo === "alimentar") this.alimenta(u, u.orden, dt);
     else if (u.orden.tipo === "ensenar") this.ensena(u, u.orden, dt);
     else if (suya?.cola.length) this.sigueFormandose(u, suya);
-    else if (!u.cansada) this.suJornada(u, b, dt);
+    else if (u.puesto !== undefined) {
+      // Done with its training: back to its post, if nobody took it.
+      const { puesto } = u;
+      u.puesto = undefined;
+      this.trabajar(b, [u.id], puesto);
+    } else if (!u.cansada) this.suJornada(u, b, dt);
     this.aparta(u, quien);
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
     // Trying to get out of a fog wears one out (last: it may give up here).
@@ -1575,9 +1642,9 @@ export class Partida {
     const vista = PARTIDA.vistaM * vistaPropia(u);
     const persona = this.masCerca(u.x, u.z, vista, u.bando, (o) => this.alPaso(u, o.x, o.z) && this.alAlcance(u, o.x, o.z, vuela(o)) && this.enSuMano(u, o.x, o.z));
     if (persona) return (u.rival = persona.id), { u: persona };
-    // The titan that has come for its sanctuary.
-    const titan = this.titanes?.de(u.bando);
-    if (titan && Math.hypot(titan.x - u.x, titan.z - u.z) - TITAN.cuerpoM < vista && this.alPaso(u, titan.x, titan.z) && this.enSuMano(u, titan.x, titan.z, TITAN.cuerpoM)) return (u.rival = titan.id), { a: titan };
+    // The titan that has come for its sanctuary, or one of those with it.
+    const titan = this.asaltante(u.bando, u.x, u.z, vista, (a) => this.alPaso(u, a.x, a.z) && this.enSuMano(u, a.x, a.z, cuerpoDe({ a })));
+    if (titan) return (u.rival = titan.id), { a: titan };
     let mejor: EdificioGuerra | undefined;
     let dm: number = vista;
     for (const e of this.edificios) {
@@ -1605,7 +1672,8 @@ export class Partida {
       if (Math.hypot(q.x - u.x, q.z - u.z) > 2 || this.alAlcance(u, a.x, a.z, enAire({ a }))) return { a };
     }
     // None of them left standing: now they are fed. Out of reach or out of sight, it stays there.
-    if (!a) this.daDeComer(u, de);
+    // (Not with others still upon them: on to whoever is nearest.)
+    if (!a && (de.ataca === undefined || !this.asaltan(u.bando).length)) this.daDeComer(u, de);
     else u.orden = { tipo: "quieto" };
     return undefined;
   }
@@ -1637,17 +1705,18 @@ export class Partida {
     this.cansa(u, CANSA.golpe);
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo, de: [u.x, u.z], a: [x, z], grande: u.nivel >= 3, ...(g.radioM ? { radio: g.radioM } : {}) });
     if (t.a) this.reta(b, u, t.a, g.fuerza);
+    this.alPack(b, u, g, t.a);
     this.estalla(u.bando, g, t);
   }
 
   /**
-   * The blow of that unit there: how far round it reaches goes by its level (`impacto`) or its shape (data/catastrofe.ts), and a strategist beside it makes
+   * The blow of that unit there: how far round it reaches goes by the spell it was born with (`radioNatal`) or its shape (data/catastrofe.ts), and a strategist beside it makes
    * it harder. The one place that says where a blow falls, how wide and how hard.
    */
   private golpe(u: UnidadGuerra, fuerza: number, x: number, z: number): Golpe {
     if (u.profesion === "guerrero" || u.profesion === "adepto") u.trabajo = this.tiempo;
     const f = u.forma && FORMA[u.forma];
-    return { x, z, de: u.id, radioM: f ? f.radioM : impacto(u.nivel), fuerza: fuerza * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * golpePropio(u) * fuerzaCon(this.ayuda(u, "estratega")) * furiaDe(u, this.tiempo) };
+    return { x, z, de: u.id, radioM: f ? f.radioM : radioNatal(u, "impacto"), fuerza: fuerza * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * golpePropio(u) * fuerzaCon(this.ayuda(u, "estratega")) * furiaDe(u, this.tiempo) };
   }
 
   /**
@@ -1666,13 +1735,16 @@ export class Partida {
     }
   }
 
-  /** From level 5 on, without striking, it spends the rivals round it (`aura`): felt every `pasivoS`, each at its turn. */
-  private rodea(u: UnidadGuerra): void {
+  /** The protection it was born with, if any (domain/natales.ts): without striking, it spends the rivals round it, every `pasivoS`, each at its turn; also those of Nevaeh's who are upon its side, and the animals it is in a duel with. */
+  private rodea(u: UnidadGuerra, b: BandoGuerra): void {
     const cada = Math.round(COMBATE.pasivoS / PARTIDA.pasoS);
     if (this.pasos % cada !== u.id % cada) return;
-    const a = aura(u.nivel, this.radio);
-    if (!a) return;
-    for (const o of this.cerca(u.x, u.z, a.radioM, (o) => !this.aliados(o.bando, u.bando))) this.siente(o, auraEn(a, Math.hypot(o.x - u.x, o.z - u.z)) * COMBATE.pasivoS, true, true, u.id);
+    const fuerza = gastaNatal(u) * COMBATE.pasivoS;
+    if (!fuerza) return;
+    const radio = radioNatal(u, "proteccion");
+    for (const o of this.cerca(u.x, u.z, radio, (o) => !this.aliados(o.bando, u.bando))) this.siente(o, fuerza, true, true, u.id);
+    const suyos = this.fauna.animales.filter((a) => a.duelo && !a.duelo.descansa && a.ataca === undefined && a.grande !== "titan" && a.duelo.rivales.has(u.id));
+    for (const a of [...this.asaltan(u.bando), ...suyos]) if (Math.hypot(a.x - u.x, a.z - u.z) - (a.grande === "titan" ? TITAN.cuerpoM : 0) <= radio) this.reta(b, u, a, fuerza);
   }
 
   /** Its passive special spells: nobody casts them, they are felt round it all the time, each at its turn (`cadaS`). */
@@ -1779,21 +1851,35 @@ export class Partida {
     return e && e.bando === b.id && e.obra >= 1 ? { tipo: e.tipo, x: e.x, z: e.z, cercaM: radioDe(e.tipo) + 4 } : undefined;
   }
 
-  /** The level it will be of once done with all it has asked for: what it asks for next is priced by it. */
-  private previsto(u: UnidadGuerra): Nivel {
+  /** Its trainings under way and those asked for, in order. */
+  pendientes(u: UnidadGuerra): readonly Formacion[] {
     const h = vivencia(u)!;
-    const pide = [...(h.dentro ? [h.dentro] : []), ...(u.orden.tipo === "formarse" ? [u.orden] : []), ...h.cola];
-    return nivelHeroe(pide.reduce((e, f) => trasFormarse(e, f.actividad, h.ritmo), h.experiencia));
+    return [...(h.dentro ? [h.dentro] : []), ...(u.orden.tipo === "formarse" ? [u.orden] : []), ...h.cola];
+  }
+  /** How it will be once done with all it has asked for: what it asks for next goes by it. */
+  previsto(u: UnidadGuerra): ReturnType<typeof alAcabar> {
+    return alAcabar(vivencia(u)!, this.pendientes(u));
+  }
+
+  /**
+   * The next training one may ask for in that building (Berón 2027-01-01: «mostraría en su fila la siguiente formación
+   * disponible»): the first in order it has neither done nor asked for, those its sanctuary is not ready for the last. What
+   * is left halfway is again one of them, in its place. None: done with them all at its level.
+   */
+  siguienteFormacion(b: BandoGuerra, id: number, u: UnidadGuerra): { readonly actividad: Actividad; readonly permiso: Permiso<MotivoFormacion> } | undefined {
+    const e = this.escuela(b, id);
+    const quedan = formacionDe(e?.tipo ?? "").map((a) => ({ actividad: a, permiso: this.puedeFormarse(b, id, a.id, u) })).filter(({ permiso: p }) => p.ok || (p.motivo !== "hecha" && p.motivo !== "ocupado"));
+    return quedan.find(({ permiso: p }) => p.ok || p.motivo !== "grado") ?? quedan[0];
   }
 
   /** What that training would cost it now in that building (or with Nevaeh): with whom to hire for it, if nobody of its own can give it. */
-  precioFormarse(u: UnidadGuerra, que: string, id: number): Precio {
-    return this.presupuesto(u, que, id).precio;
+  precioFormarse(u: UnidadGuerra, que: string, id: number, idos: readonly UnidadGuerra[] = []): Precio {
+    return this.presupuesto(u, que, id, idos).precio;
   }
-  private presupuesto(u: UnidadGuerra, que: string, id: number): { readonly precio: Precio; readonly externo?: string } {
-    const n = this.previsto(u);
+  private presupuesto(u: UnidadGuerra, que: string, id: number, idos: readonly UnidadGuerra[] = []): { readonly precio: Precio; readonly externo?: string } {
+    const { nivel: n } = this.previsto(u);
     const p = precioFormacion(actividad(que)!, n);
-    const { externo } = this.instructorDe(this.bandos[u.bando]!, id, n, u) ?? {};
+    const { externo } = this.instructorDe(this.bandos[u.bando]!, id, n, u, idos) ?? {};
     if (!externo) return { precio: p };
     const mas = precioExterno(p, externo.nivel);
     return { precio: { energia: p.energia! + mas.energia!, alimentos: p.alimentos! + mas.alimentos! }, externo: externo.id };
@@ -1803,13 +1889,13 @@ export class Partida {
    * Who would teach one of that level in that building: someone of more level (Berón 2026-12-31 14:03: «las formaciones son
    * dadas por un instructor de nivel superior, si nadie en el santuario es de nivel superior… pueden contratar a un externo»).
    * First whoever is there already, working inside or teaching; then, of those free at home, the one of least level, so the
-   * best are left for the others; else, an outsider to hire.
+   * best are left for the others; else, an outsider to hire. `idos`: those who will be at something else by then.
    */
-  instructorDe(b: BandoGuerra, id: number, n: number, alumno?: UnidadGuerra): Instructor | undefined {
+  instructorDe(b: BandoGuerra, id: number, n: number, alumno?: UnidadGuerra, idos: readonly UnidadGuerra[] = []): Instructor | undefined {
     if (id === this.nevaeh.id) return { nevaeh: true };
     const e = this.escuela(b, id);
     if (!e) return undefined;
-    const sabe = this.unidades.filter((u) => u !== alumno && u.bando === b.id && u.nivel > n && !u.forma);
+    const sabe = this.unidades.filter((u) => u !== alumno && !idos.includes(u) && u.bando === b.id && u.nivel > n && !u.forma);
     const [esta] = sabe.filter((u) => u.trabaja === id || (enCampo(u) && u.orden.tipo === "ensenar" && u.orden.edificio === id)).sort((x, y) => y.nivel - x.nivel || x.id - y.id);
     if (esta) return { suyo: esta };
     const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
@@ -1865,7 +1951,6 @@ export class Partida {
     if (u.forma && e.tipo !== NEVAEH.id && Math.hypot(e.x - b.x, e.z - b.z) > BASE_CATASTROFE.radioM) return no("edificio");
     const p = puedeFormarse(h, que, e.tipo, b.grado, this.previsto(u));
     if (!p.ok) return p;
-    if (u.orden.tipo === "formarse" && u.orden.actividad === que) return no("ocupado");
     const k = falta(b.recursos, this.precioFormarse(u, que, id));
     return k ? no(k) : SI;
   }
@@ -1878,6 +1963,12 @@ export class Partida {
     const { precio: pagado, externo } = this.presupuesto(u, que, id);
     this.paga(b, pagado);
     h.cola.push({ edificio: id, actividad: que, pagado, ...(externo ? { externo } : {}) });
+    // Whoever works inside a building comes out for it, and goes back to their post afterwards.
+    if (u.trabaja !== undefined) {
+      const { trabaja } = u;
+      this.dejaPuesto(u, this.porId.get(trabaja)?.e, u.id);
+      u.puesto = trabaja;
+    }
     // Whatever else it was at, it leaves it for this.
     if (enCampo(u) && u.orden.tipo !== "formarse") this.sigueFormandose(u, h);
     return SI;
@@ -2008,7 +2099,11 @@ export class Partida {
   private reta(b: BandoGuerra, u: UnidadGuerra, a: Animal, fuerza: number): void {
     // (A titan is no species of the map: what it teaches is all it leaves, `anfitrionTitanes`.)
     if (a.grande === "titan") return this.titanes?.siente(a, u.id, fuerza);
-    const retaron = this.duelos.siente(a, u.id, fuerza);
+    this.vencidos(b, a, this.duelos.siente(a, u.id, fuerza));
+  }
+
+  /** One of the map's gave up: whoever challenged it learns from it, and its side knows its kind. */
+  private vencidos(b: BandoGuerra, a: Animal, retaron: readonly number[] | undefined): void {
     if (!retaron) return;
     this.aprenden(retaron, a);
     const primera = !b.vencidos.includes(a.especie);
@@ -2047,6 +2142,7 @@ export class Partida {
     this.cansa(u, CANSA.golpe);
     this.sucesos.push({ tipo: "hechizo", bando: u.bando, modo: "cuerpo", de: [u.x, u.z], a: [g.x, g.z], grande: true, radio: g.radioM });
     if (t.a) this.reta(b, u, t.a, g.fuerza);
+    this.alPack(b, u, g, t.a, propio ? 1 : undefined);
     // The fist, whole on whom it strikes and a share on those beside; the storm, the same on everyone.
     if (propio) this.estalla(u.bando, g, undefined, 1);
     else this.estalla(u.bando, g, t);

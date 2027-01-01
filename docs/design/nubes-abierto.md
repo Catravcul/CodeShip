@@ -14,7 +14,7 @@ otro hilo, con los mismos modelos.
 | El territorio | 1,9 × 1,5 km de tierra continua que flota, con la roca colgando debajo | `modules/nubes-abierto/domain/terreno.ts`, `adapters/three/nubes-abierto-terreno.ts` |
 | Cinco hábitats | H01 bosque de niebla, H02 pradera, H03 humedal y laguna, H04 farallones, H05 meseta en tres escalones | `HABITATS_NUBES`, `mezcla` |
 | El agua | cinco ríos que nacen en la meseta, los farallones y el bosque; la laguna, donde se nada y se bucea; los saltos al vacío | `RIOS`, `LAGUNA` |
-| Diez islas | una por edificio, B01–B10, en el orden de la lámina, con el edificio mirando al territorio | `NODOS`, `nubes-abierto-islas.ts` |
+| Diez islas | una por edificio, B01–B10, donde las pone la «Planta · 10 edificios» de la lámina «Santuario de las nubes» (el Maestro al norte, la Gestión hídrica al sur, en el orden del reloj), con el edificio mirando al territorio | `NODOS`, `nubes-abierto-islas.ts` |
 | El cielo | de día y desde dentro («no se muestra corte ni carcasa de nave»), con un mar de nubes 820 m por debajo | `nubes-abierto-cielo.ts` |
 | Las plantas | portes de la lámina (copa ancha con lianas, redondo, en flor, mata, loto), **sin especie**: los documentos las dejan pendientes | `domain/plantado.ts`, `nubes-abierto-flora.ts` |
 

@@ -13,6 +13,12 @@ describe("el territorio de las nubes (air/clouds, lámina de Terreno v01)", () =
     // Berón: which ones have no plate.
     expect(NODOS.filter((n) => n.sinLamina).map((n) => n.id)).toEqual(["maestro", "residencias"]);
   });
+  it("van como en la planta de la lámina: el Maestro al norte, la Gestión hídrica al sur y las demás, en el orden del reloj", () => {
+    const rumbo = (n: { x: number; z: number }): number => (Math.atan2(n.x, -n.z) + 2 * Math.PI + 0.2) % (2 * Math.PI);
+    for (let i = 1; i < NODOS.length; i++) expect(rumbo(NODOS[i]!), NODOS[i]!.id).toBeGreaterThan(rumbo(NODOS[i - 1]!));
+    expect(Math.abs(rumbo(NODOS[0]!) - 0.2)).toBeLessThan(0.15);
+    expect(Math.abs(rumbo(NODOS[5]!) - 0.2 - Math.PI)).toBeLessThan(0.15);
+  });
   it("los cinco hábitats están donde los dibuja la lámina", () => {
     for (const h of HABITATS_NUBES) {
       expect(hacia(h.x, h.z), h.id).toBeLessThan(0.9);

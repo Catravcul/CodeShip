@@ -315,7 +315,7 @@ export class GuerraVista {
     this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
-    this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120, true));
+    this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120 + p.fauna.animales.length, true));
     this.halos = this.nueva(new Tanda(new THREE.RingGeometry(0.975, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.45 }), 160, true));
     this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
@@ -787,7 +787,7 @@ export class GuerraVista {
       // The fish and the shrimps of the trench, over the ground.
       const vuela = VUELAN[a.especie];
       // (On its way to its pool, by land.)
-      const enAgua = a.manada.donde === "agua" && !a.fuera;
+      const enAgua = a.manada.donde === "agua" && !a.fuera && !a.rastro;
       const y = vuela ? vuela + (i % 4) * 0.7 + Math.sin(this.t * 1.6 + i * 2.1) * 0.8 : enAgua ? HONDO - 0.22 * a.campoM : NADAN.has(a.especie) ? 0.5 + (a.grande ? 0 : a.campoM * 0.45) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
       const tumbado = !!a.duelo?.descansa;
       // (Trained by the highest of its group, it is seen bigger.)

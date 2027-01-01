@@ -1068,7 +1068,7 @@ export class Partida {
     }
     // And any titan there is within it.
     if (ef.fuerza) for (const { a } of this.titanes?.todos ?? []) if (!a.fuera && Math.hypot(a.x - x, a.z - z) - TITAN.cuerpoM <= h.radioM) de ? this.reta(this.bandos[bando]!, de, a, fuerza * ef.fuerza) : this.titanes!.siente(a, quien, fuerza * ef.fuerza);
-    if (ef.fuerza && bando >= 0) for (const a of this.titanes?.packs.de(bando) ?? []) if (Math.hypot(a.x - x, a.z - z) <= h.radioM) {
+    if (ef.fuerza && bando >= 0) for (const a of this.titanes?.packs.todos ?? []) if (Math.hypot(a.x - x, a.z - z) <= h.radioM) {
       if (ef.frena || ef.calla) embruja(a.duelo!, ef, this.tiempo);
       this.vencidos(this.bandos[bando]!, a, this.duelos.siente(a, quien, fuerza * ef.fuerza));
     }
@@ -1229,14 +1229,14 @@ export class Partida {
 
   /** A blow of someone's that reaches round falls on the others of the pack near it too. */
   private alPack(b: BandoGuerra, u: UnidadGuerra, g: Golpe, salvo?: Animal, k: number = COMBATE.salpica): void {
-    if (g.radioM) for (const a of this.titanes?.packs.de(b.id) ?? []) if (a !== salvo && Math.hypot(a.x - g.x, a.z - g.z) <= g.radioM) this.reta(b, u, a, g.fuerza * k);
+    if (g.radioM) for (const a of this.titanes?.packs.todos ?? []) if (a !== salvo && Math.hypot(a.x - g.x, a.z - g.z) <= g.radioM) this.reta(b, u, a, g.fuerza * k);
   }
 
   /** The nearest of a group that lies resting and nobody has fed or is on the way to. */
   private porAlimentar(u: UnidadGuerra, de: Animal): Animal | undefined {
     const van = new Set(this.unidades.flatMap((o) => (o !== u && o.orden.tipo === "alimentar" ? [o.orden.a] : [])));
     const lejos = (a: Animal) => Math.hypot(a.x - u.x, a.z - u.z);
-    return de.manada.grupo.filter((a) => a.duelo?.descansa && !a.duelo.comio && !van.has(a.id) && this.bandos[u.bando]!.recursos.alimentos >= comidaDe(energiaLlena(a))).sort((x, y) => lejos(x) - lejos(y))[0];
+    return de.manada.grupo.filter((a) => a.duelo?.descansa && a.ataca === de.ataca && !a.duelo.comio && !van.has(a.id) && this.bandos[u.bando]!.recursos.alimentos >= comidaDe(energiaLlena(a))).sort((x, y) => lejos(x) - lejos(y))[0];
   }
 
   /** The duel over, to feed those who gave up (`ALIMENTA`), one after another; none left, or nothing to give them, it stays there. */
@@ -1611,7 +1611,8 @@ export class Partida {
       if (Math.hypot(q.x - u.x, q.z - u.z) > 2 || this.alAlcance(u, a.x, a.z, enAire({ a }))) return { a };
     }
     // None of them left standing: now they are fed. Out of reach or out of sight, it stays there.
-    if (!a) this.daDeComer(u, de);
+    // (Not with others still upon them: on to whoever is nearest.)
+    if (!a && (de.ataca === undefined || !this.asaltan(u.bando).length)) this.daDeComer(u, de);
     else u.orden = { tipo: "quieto" };
     return undefined;
   }

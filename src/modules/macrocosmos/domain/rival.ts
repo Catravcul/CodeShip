@@ -210,7 +210,7 @@ export class Rival {
     const [m] = p.fauna.manadas
       .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && a.ataca === undefined && p.duelos.puede(a)))
       .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
-    return m && p.duelos.siguiente(m.grupo[0]!);
+    return m && p.duelos.siguiente(m.grupo.find((a) => a.ataca === undefined)!);
   }
 
   /**

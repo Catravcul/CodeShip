@@ -2,6 +2,7 @@ import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { PACK, TITAN } from "../data/neutrales";
 import { energiaLlena, type DuelosFauna } from "./duelos-fauna";
 import type { Animal, FaunaCampo } from "./fauna-campo";
+import { callada, pasoDe } from "./hechizos";
 import type { Campo, Punto, Terreno } from "./terreno";
 import type { AnfitrionTitanes, TitanCampo } from "./titanes";
 
@@ -28,6 +29,11 @@ export class Packs {
   /** Those upon that side now. */
   de(lado: number): Animal[] {
     return this.fauna.animales.filter((a) => a.ataca === lado && !a.duelo?.descansa);
+  }
+
+  /** All of them, whoever they are upon. */
+  get todos(): Animal[] {
+    return this.fauna.animales.filter((a) => a.ataca !== undefined && !a.duelo?.descansa);
   }
 
   /** Whom a titan brings to the assault after so many. */
@@ -58,13 +64,14 @@ export class Packs {
   avanza(dt: number, todos: readonly TitanCampo[]): void {
     for (const a of this.fauna.animales) {
       if (a.ataca !== undefined) {
+        // Its titan gone, or nobody left to challenge: whoever is up goes home. One that gave up, once it is rested.
         const t = todos[a.ataca]!;
-        // Its titan gone, or nobody left to challenge: whoever is up goes home.
-        if (!a.duelo?.descansa && (!this.p.casa(a.ataca) || (t.a.fuera && t.falta > PACK.antesS))) (a.ataca = undefined), (a.duelo = undefined);
-        else if (a.duelo?.descansa) a.ataca = undefined;
-        else this.ataca(a, a.ataca, dt);
+        if (!a.duelo) a.ataca = undefined;
+        else if (!a.duelo.descansa) {
+          if (!this.p.casa(a.ataca) || (t.a.fuera && t.falta > PACK.antesS)) (a.ataca = undefined), (a.duelo = undefined);
+          else this.ataca(a, a.ataca, dt);
+        }
       }
-      // Up again after giving up, too.
       if (a.ataca === undefined && a.rastro && !a.duelo) a.fuera = "camino";
     }
   }
@@ -73,7 +80,10 @@ export class Packs {
     const { p } = this;
     const d = a.duelo!;
     a.andando = false;
-    const u = p.persona(lado, a.x, a.z, PACK.vistaM);
+    const calla = callada(d, p.tiempo);
+    // Someone it can go straight at; with nobody, the buildings.
+    const alguien = p.persona(lado, a.x, a.z, PACK.vistaM);
+    const u = alguien && this.t.recto(a.x, a.z, alguien.x, alguien.z) ? alguien : undefined;
     const e = u ? undefined : p.edificio(lado, a.x, a.z);
     const q = u ?? e;
     const muro = e?.radioM ?? 0;
@@ -81,11 +91,15 @@ export class Packs {
     // (Whoever it goes for, its spells are felt by all their side.)
     if (u) {
       a.manada.rivales.add(u.id);
-      if (a.hechizos.length) this.duelos.hechiza(a, d, u, lejos);
+      if (a.hechizos.length && !calla) {
+        this.duelos.hechiza(a, d, u, lejos);
+        // (Its spell may have been enough.)
+        if (p.persona(lado, a.x, a.z, PACK.vistaM)?.id !== u.id) return;
+      }
     }
     if (q && lejos - muro <= this.duelos.alcance(a)) {
       a.yaw = Math.atan2(q.x - a.x, q.z - a.z);
-      if (p.tiempo < d.proximo) return;
+      if (calla || p.tiempo < d.proximo) return;
       d.proximo = p.tiempo + DUELO_FAUNA.golpeS;
       const fuerza = this.duelos.golpe(a);
       if (u) p.responde(u.id, fuerza, a);
@@ -95,7 +109,7 @@ export class Packs {
     // Near enough, straight at it; from further, by the way the troops go.
     const casa = p.casa(lado)!;
     const recto = q && lejos - muro < PACK.vistaM && this.t.recto(a.x, a.z, q.x + ((a.x - q.x) * muro) / lejos, q.z + ((a.z - q.z) * muro) / lejos);
-    this.fauna.marcha(a, recto ? undefined : this.campo(casa), q ?? casa, PACK.andaMs * dt);
+    this.fauna.marcha(a, recto ? undefined : this.campo(casa), q ?? casa, PACK.andaMs * pasoDe(d, p.tiempo) * dt);
     const ultimo = a.rastro!.at(-1)!;
     if (Math.hypot(ultimo.x - a.x, ultimo.z - a.z) > PACK.rastroM) a.rastro!.push({ x: a.x, z: a.z });
   }

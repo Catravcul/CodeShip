@@ -65,9 +65,9 @@ export class DuelosFauna {
     return m.grupo.reduce((n, a) => n + (this.puede(a) ? this.energia(a) : 0), 0);
   }
 
-  /** Whether any of a group is still up and in a duel. */
-  private enDuelo(m: Manada): boolean {
-    return m.grupo.some((a) => a.duelo && !a.duelo.descansa);
+  /** Whether any of a group is still up and in a duel (`con`: only of those who are where that one is, with a titan or at home). */
+  private enDuelo(m: Manada, con?: Animal): boolean {
+    return m.grupo.some((a) => a.duelo && !a.duelo.descansa && (!con || a.ataca === con.ataca));
   }
 
   /** Someone's spell on it. Those who challenged it, when it gives up; else none. */
@@ -116,7 +116,7 @@ export class DuelosFauna {
       const siguen = this.enDuelo(m);
       // At peace, whoever challenged them is forgotten, even while one of them still lies resting.
       if (!siguen) m.rivales.clear();
-      for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen);
+      for (const a of m.grupo) if (a.duelo) this.paso(a, a.duelo, dt, siguen && this.enDuelo(m, a));
       if (siguen) continue;
       this.entrena(m, dt);
       this.rotan(m, dt);

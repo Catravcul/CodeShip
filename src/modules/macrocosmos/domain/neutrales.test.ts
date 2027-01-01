@@ -143,6 +143,22 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
       expect(Math.hypot(a.x - a.manada.x, a.z - a.manada.z), a.especie).toBeLessThan(a.manada.anchoM + 30);
     }
   });
+  it("un hechizo los frena y los calla; los de casa se levantan aunque los suyos estén fuera con el titán", () => {
+    const p = guerra();
+    const m = p.fauna.manadas.find((x) => x.especie === "leon" && x.casa.lado === 0)!;
+    const [a, casa] = m.grupo.filter((x) => !x.cria && !x.grande) as [Animal, Animal];
+    casa.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 5, proximo: 0 };
+    Object.assign(p.titanes!.todos[0]!, { falta: PACK.antesS, asaltos: 1 });
+    p.avanza(0.1);
+    expect([a.ataca, casa.ataca]).toEqual([0, undefined]);
+    a.duelo!.frenada = { hasta: p.tiempo + 5, paso: 0 };
+    const { x, z } = a;
+    p.avanza(3);
+    expect([a.x, a.z]).toEqual([x, z]);
+    p.avanza(3);
+    expect(Math.hypot(a.x - x, a.z - z)).toBeGreaterThan(1);
+    expect(casa.duelo).toBeUndefined();
+  });
   it("la gente y las defensas les responden solas; vencido, uno del pack descansa, cuenta como vencido y vuelve a casa", () => {
     const p = guerra();
     const b = p.bandos[0]!;
@@ -154,8 +170,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     const u = us[0]!;
     Object.assign(a, p.terreno.pisable(u.x + 5, u.z));
     a.duelo!.energia = 30;
-    for (let s = 0; s < 30 && a.ataca !== undefined; s++) p.avanza(0.5);
-    expect(a.ataca).toBeUndefined();
+    for (let s = 0; s < 30 && !a.duelo!.descansa; s++) p.avanza(0.5);
     expect(a.duelo!.descansa).toBeGreaterThan(0);
     expect(b.vencidos).toContain("leon");
   });

@@ -15,7 +15,10 @@ import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
 import type { VistaFauna } from "./escena-propia";
 import { FaunaOasis } from "./oasis-fauna";
+import { GenteEscena } from "./gente-escena";
 import { JefesEscena } from "./jefes-escena";
+import { CORROS_OASIS, pisaOasis } from "@modules/oasis/application/gente";
+import { HUMANOS } from "@modules/personajes/data/humanos";
 import { ARBOL, MIRADOR, POZAS } from "@modules/oasis/data/oasis";
 import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { GUARDIAN_OASIS } from "@modules/oasis/application/personajes";
@@ -121,6 +124,10 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   });
   scene.add(jefes.root);
 
+  // --- Every human we have (reglas.md §6.6), where they gather round the lake. ---
+  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: { x: MIRADOR.x, z: MIRADOR.z - 34 }, suelo: (x, z) => Math.max(suelo(x, z) ?? -Infinity, agua(x, z) ?? -Infinity) });
+  scene.add(gente.root);
+
   const SITIOS: readonly Sitio[] = [
     ...sitiosOasis(),
     { id: GUARDIAN_OASIS.especie, label: GUARDIAN_OASIS.nombre, desc: "Nada en el aire entre la copa del gran árbol y la bóveda, con las seis insignias junto a su cabeza", x: 0, z: 0, r: 1, cat: "Personajes" },
@@ -210,10 +217,16 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       flora.update(o.camera.position);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
+      gente.frame(dt, o.camera.position);
     },
     linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
-    sitios: () => SITIOS,
+    sitios: () => [...SITIOS, ...gente.sitios()],
     ir(id: string) {
+      const persona = gente.ante(id);
+      if (persona) {
+        posar();
+        return paseo.poner(persona.x, persona.z, persona.yaw);
+      }
       const s = SITIOS.find((q) => q.id === id);
       if (!s) return;
       posar();
@@ -243,7 +256,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
-    seres: () => [...fauna.seres(), ...jefes.seres()],
+    seres: () => [...fauna.seres(), ...jefes.seres(), ...gente.seres()],
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
       titulo: "El oasis: los animales de la cueva y sus hogares",
@@ -260,6 +273,6 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       },
     }),
     // Live checks (dev / ?prueba).
-    prueba: { construido: construido.listo, dragon, cortejo, jefes, fauna, reloj: (s: number) => void (t = s) },
+    prueba: { construido: construido.listo, dragon, cortejo, jefes, fauna, gente, reloj: (s: number) => void (t = s) },
   };
 }

@@ -36,6 +36,9 @@ import { ECOVISION, LUZ } from "@modules/magia/data/hechizos";
 import { ECO } from "@modules/magia/domain/eco";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
+import { GenteEscena } from "./gente-escena";
+import { corrosFondo, pisaFondo } from "@modules/aerial-sanctuary/application/gente";
+import { HUMANOS } from "@modules/personajes/data/humanos";
 import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { bajoElVientre, distanciaAlGuardian, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
@@ -208,6 +211,8 @@ class FondoHadal implements EscenaCompuerta {
   private prev = new THREE.Vector3();
   /** T108 (D138): the place of the ship's Mapa she is going to (until she arrives or takes the stick). */
   private hacia?: SitioFondo;
+  /** Every human we have (reglas.md §6.6), where they gather on the trench floor. */
+  readonly gente = new GenteEscena({ quienes: HUMANOS, corros: corrosFondo(), pisa: pisaFondo, llega: llegadaFondo(), suelo: sueloFondo });
   /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
   readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
   private readonly poder = poderDeHuesos("ichthyotitan", this.guardian.root);
@@ -329,6 +334,8 @@ class FondoHadal implements EscenaCompuerta {
     }
     this.pool = new PoolMorfologico("fauna-hadal", n + 8, alas + 16);
     s.add(this.pool.opacos, this.pool.alas);
+    // Every human we have (reglas.md §6.6), sorcerers at ease under the water, by the gate, the xenophyophores and the vents.
+    s.add(this.gente.root);
     // K10: el bosque fijo, quieto: sus bloques se ponen una vez (dos llamadas de dibujo).
     let nf = 0;
     let af = 0;
@@ -979,6 +986,7 @@ class FondoHadal implements EscenaCompuerta {
     // mira, con la intensidad y el alcance de sus ranges (los focos del submarino por defecto).
     const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
     const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
+    this.gente.frame(dt, this.host.camera.position);
     this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: (luz.intensidad ?? 1) * this.anteJefes(ojos, this.pitch), alcanceM: luz.radioM, verOjos: !this.primera } : {});
     if (!nado) this.sub.atenua(this.anteJefes(ojos, PITCH_FOCOS));
     // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.

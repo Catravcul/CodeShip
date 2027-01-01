@@ -7,6 +7,9 @@ import { STAFF } from "@modules/sanctuary-one/data/site";
  */
 export const HUMANOS: readonly string[] = STAFF;
 
+/** How each is called in the Mapa. */
+export const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);
+
 /** The people of every sanctuary for its «animals per person» (reglas.md §6.2): all of them and Doménica. */
 export const PERSONAS_SANTUARIO = HUMANOS.length + 1;
 

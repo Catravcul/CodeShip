@@ -1,4 +1,4 @@
-import type { Corro } from "@modules/personajes/domain/corros";
+import type { Corro, Pisa } from "@modules/personajes/domain/corros";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import type { S3Layout } from "../data/layout";
 import type { WalkWorld } from "../domain/walk";
@@ -14,7 +14,7 @@ import { sueloFondo } from "../domain/terreno-fosa";
  */
 export const SIN_JORNADA: readonly string[] = HUMANOS.filter((n) => !TRAINERS.some((t) => t.name === n));
 
-export type EscenaS23 = "reino" | "isla" | "nave" | "fondo";
+export type EscenaS23 = "reino" | "isla" | "nave";
 
 /** A floor, as a place to gather: round its middle. */
 function piso(L: S3Layout, area: string, donde: string, hace: Corro["hace"], r = 17): Corro {
@@ -24,16 +24,19 @@ function piso(L: S3Layout, area: string, donde: string, hace: Corro["hace"], r =
   return { id: area, donde, x: a.centre.x, z: a.centre.z, y: p.y, r, hace };
 }
 
-export function corrosS23(L: S3Layout, e: EscenaS23): readonly Corro[] {
-  const punto = (id: string) => L.graph.points.find((p) => p.id === id)!;
-  if (e === "fondo") {
-    const c = FOSA.compuerta;
-    return [
+/** The trench floor's: by the gate one comes out of, among the xenophyophores and before the vents. */
+export function corrosFondo(): readonly Corro[] {
+  const c = FOSA.compuerta;
+  return [
       { id: "compuerta", donde: "junto a la compuerta del fondo", x: c.x, z: c.z + c.r + 14, r: 16, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
       { id: "xenofioforos", donde: "entre los xenofióforos", x: c.x - 30, z: c.z + 22, r: 18, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
       { id: "chimeneas", donde: "ante las chimeneas hidrotermales", x: FOSA.chimeneas[0].x - 46, z: FOSA.chimeneas[0].z - 30, r: 18, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
-    ];
-  }
+  ];
+}
+
+/** The ship's, the kingdom's and the island's: on their floors or their ground. */
+export function corrosS23(L: S3Layout, e: EscenaS23): readonly Corro[] {
+  const punto = (id: string) => L.graph.points.find((p) => p.id === id)!;
   if (e === "isla") {
     const l = punto(LLEGADA.isla);
     const es = punto("bioma:estacion:censo");
@@ -60,15 +63,15 @@ const LIBRE_M = 0.7;
 const plano = (ys: readonly (number | undefined)[], y: number, m: number): boolean => ys.every((h) => h !== undefined && Math.abs(h - y) < m);
 const LADOS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-/** Where one can stand in each scene: on its floor, clear of everything on it, or on near flat ground out of the water. */
-export function pisaS23(w: WalkWorld, e: EscenaS23): (x: number, z: number, c: Corro) => number | undefined {
-  if (e === "fondo")
-    return (x, z) => {
-      const y = sueloFondo(x, z);
-      // (Not in the gate's mouth nor on its leaves.)
-      if (Math.hypot(x - FOSA.compuerta.x, z - FOSA.compuerta.z) < FOSA.compuerta.r + 5) return undefined;
-      return plano(LADOS.map(([a, b]) => sueloFondo(x + a * 1.2, z + b * 1.2)), y, 0.6) ? y : undefined;
-    };
+/** Where one can stand on the trench floor: near flat, and not in the gate's mouth nor on its leaves. */
+export function pisaFondo(x: number, z: number): number | undefined {
+  const y = sueloFondo(x, z);
+  if (Math.hypot(x - FOSA.compuerta.x, z - FOSA.compuerta.z) < FOSA.compuerta.r + 5) return undefined;
+  return plano(LADOS.map(([a, b]) => sueloFondo(x + a * 1.2, z + b * 1.2)), y, 0.6) ? y : undefined;
+}
+
+/** Where one can stand in the other three: on its floor, clear of everything on it, or on near flat ground out of the water. */
+export function pisaS23(w: WalkWorld): Pisa {
   const choca = (x: number, y: number, z: number): boolean => w.solids.some((s) => s.y0 < y + 2 && s.y1 > y + 0.15 && x > s.x0 - LIBRE_M && x < s.x1 + LIBRE_M && z > s.z0 - LIBRE_M && z < s.z1 + LIBRE_M);
   const suelo = (x: number, z: number): number | undefined => {
     for (const g of w.grounds ?? []) {

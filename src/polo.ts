@@ -47,6 +47,9 @@ import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { InsigniaVuelo } from "./adapters/three/insignia-vuelo";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { PersonasPolo } from "./polo-personas";
+import { GenteEscena } from "./gente-escena";
+import { LLEGADA_POLARES, corrosPolares, pisaPolares } from "@modules/polo/application/gente-polares";
+import { HUMANOS, nombreHumano } from "@modules/personajes/data/humanos";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { along, flightSpeed, route, type Route } from "@modules/sanctuary-one/domain/motion";
 import { buildS1Scene } from "./adapters/three/s1-models";
@@ -374,8 +377,8 @@ export function crearPolo(o: {
 
   // --- The sanctuary's humans, on their jornada in the tree-buildings (polo-personas.ts), and its masters, one per
   // species by its family's home, on the ice or the shore nearest it (maestros-escena.ts). ---
-  // (The Terreno Polar has none on a jornada yet: its people are its models' own, in their rooms; docs/design/terreno-polar.md «Lo que falta».)
-  const personas = polares ? ({ root: new THREE.Group(), frame: () => undefined, lista: () => [], seres: () => [] } as unknown as PersonasPolo) : new PersonasPolo(AP.TL, SUBE_M, hora);
+  // (In the Terreno Polar, every one of them too, where they gather: polo/application/gente-polares.ts; reglas.md §6.6.)
+  const personas = polares ? new GenteEscena({ quienes: HUMANOS, corros: corrosPolares(), pisa: pisaPolares, llega: LLEGADA_POLARES, suelo: (x, z) => Math.max(sueloPolo(x, z, opciones()) ?? 0, 0), hora }) : new PersonasPolo(AP.TL, SUBE_M, hora);
   scene.add(personas.root);
   const alt = (x: number, z: number): number => sueloPolo(x, z, opciones()) ?? 0;
   const maestros = new MaestrosEscena({
@@ -623,7 +626,8 @@ export function crearPolo(o: {
         }
       }
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
-      personas.frame(dt, hora, dia, o.camera.position);
+      if (personas instanceof GenteEscena) personas.frame(dt, o.camera.position, hora, dia);
+      else personas.frame(dt, hora, dia, o.camera.position);
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);
       calving.frame(dt);
@@ -961,7 +965,6 @@ export function crearPolo(o: {
   return api;
 }
 
-const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);
 const nombreDe = (especie: string): string => FAUNA_POLO.find((f) => f.id === especie)?.nombre ?? especie;
 const COLOR_MAPA: Readonly<Record<Lugar, string>> = {
   mar: "#1a557a",

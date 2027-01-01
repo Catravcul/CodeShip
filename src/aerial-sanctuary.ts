@@ -60,6 +60,9 @@ import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galacti
 import { FORMAS_ALADAS } from "@modules/magia/data/formas";
 import { rumboDe } from "@modules/magia/domain/impulso";
 import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
+import { GenteEscena } from "./gente-escena";
+import { SIN_JORNADA, corrosS23, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
+import { HUMANOS, nombreHumano } from "@modules/personajes/data/humanos";
 import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, MAR_ISLA_M, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
@@ -181,7 +184,7 @@ import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
-import { CHIP_CRIATURAS, claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
+import { CHIP_CRIATURAS, CHIP_HUMANOS, claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
 import { montarRecepcionVida } from "./s3-recepcion-vida";
@@ -1095,7 +1098,11 @@ function personasDelMapa(): AreaPerson[] {
   // The guardian's escort: with it, wherever it goes now.
   const cortejo = cortejoAqui();
   const insignias = cortejo ? companerasDe(cortejo.escenario).map((i) => ({ id: i.id, name: nombreEnMapa(i), desc: descEnMapa(i, cortejo.escenario === "nave" ? "el kraken" : cortejo.escenario === "isla" ? "la cabeza del Quetzalcoatlus" : "la cabeza del dragón"), at: mapPoint(cortejo.en(i.id)!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "especie" as const, especies: [i.especie], nombre: i.nombre } })) : [];
-  return [...filas, ...jefesDelMapa(), ...insignias, ...visitas];
+  // The rest of our people (application/gente.ts); on the island, in place of the trainers who are up in the kingdom.
+  const otros = gente.lista();
+  const nombres = new Set(otros.map((p) => p.nombre));
+  const gentes = otros.map((p): AreaPerson => ({ id: `persona:${p.nombre}`, name: nombreHumano(p.nombre), desc: `Integrante · ahora ${p.que}`, at: mapPoint(p, ZONA === "isla" ? "bioma" : "entrenamiento"), category: CHIP_HUMANOS, retrato: { tipo: "humano", nombre: p.nombre } }));
+  return [...filas.filter((f) => !nombres.has(f.name)), ...gentes, ...jefesDelMapa(), ...insignias, ...visitas];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 /**
@@ -1180,6 +1187,8 @@ function frameSiguiendo(dt: number): void {
  */
 function movilDe(id: string): { label: string; donde: () => P3s | undefined; lejos: number; mundo?: boolean; guardian?: () => P3s | undefined } | undefined {
   const bee = (n?: number) => () => (n === undefined ? abeja?.dondeAbejas[0] : abeja?.dondeAbejas.find((r) => r.n === n));
+  const persona = id.startsWith("persona:") ? id.slice(8) : undefined;
+  if (persona && gente.en(persona)) return { label: nombreHumano(persona), donde: () => gente.en(persona), lejos: 0 };
   if (id === EMBLEMA_ANIMAL_S3 && abeja?.dondeAbejas.length) return { label: `La abeja n.º ${abeja.dondeAbejas[0]!.n}`, donde: bee(), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
   // (None born yet: by her sphere, where she grows; born, she goes with the dragon.)
   const cuna = abeja?.esferaCuna;
@@ -2830,6 +2839,7 @@ const grimorio = new GrimorioJugadora(
     seres: () => [
       // D8: they live in the turning frame: in her coordinates.
       ...crowd.positions().map((q) => ({ ...marcoAlCuerpo(q), nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...gente.seres().map((q) => ({ ...q, ...marcoAlCuerpo(q) })),
       ...(jefes?.seres() ?? []),
       ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ ...marcoAlCuerpo(h), nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
@@ -3056,6 +3066,19 @@ const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDe
 });
 if (NIVEL === 2) crowd.enAgua = (x, y, z) => !!waterAt(walkIndex.near(x, z, y), x, y, z);
 marcoEscena.add(crowd.root);
+// Every other human we have (reglas.md §6.6): in the ship and the kingdom, those with no workday there; on the island, all
+// of them but the trainers who are on it now (application/gente.ts).
+const escenaGente = NIVEL === 2 ? "nave" : (ZONA ?? "reino");
+const gente = new GenteEscena({
+  quienes: escenaGente === "isla" ? HUMANOS : SIN_JORNADA,
+  corros: corrosS23(L, escenaGente),
+  pisa: pisaS23(L.world),
+  llega: startPoint,
+  hora: hour(),
+  ...(escenaGente === "isla" ? { suelo: (x: number, z: number) => Math.max(SUELO_ISLA(x, z) ?? SEA_Y, SEA_Y) } : {}),
+  ausente: (nombre) => escenaGente === "isla" && crowd.positions().some((q) => trainerById(q.id).name === nombre && zonaDePunto(q, SUELO_ISLA) === "isla"),
+});
+marcoEscena.add(gente.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {
   mar: () => marFuera,
@@ -3655,6 +3678,8 @@ function frame(now: number): void {
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
   crowd.update(dt, hour());
+  gente.frame(dt, GIRA ? camEnMarco() : camera.position, hour(), dia());
+  gente.root.visible = NIVEL === 2 ? place === "dentro" : place === "fuera";
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
   caption.classList.toggle("hidden", !cap);

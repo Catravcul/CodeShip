@@ -1,3 +1,4 @@
+import { nombreHumano } from "@modules/personajes/data/humanos";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
@@ -1124,4 +1125,3 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
 }
 
 /** As the 1 names them (JefeConstruccion is Tote; Nevaeh, the Magnate). */
-const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);

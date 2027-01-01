@@ -7,6 +7,9 @@ import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propi
 import { ARBOLES, FUERA_SELVA as F, SELVA, SOLIMOES, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
 import { SECCIONES, dentro, seccionAhora, seccionDe, ventana, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
+import { GenteEscena } from "./gente-escena";
+import { CORROS_SELVA, LLEGADA_SELVA, pisaSelva } from "@modules/selva/application/gente";
+import { HUMANOS } from "@modules/personajes/data/humanos";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { DayNight } from "./adapters/three/day-night";
@@ -388,6 +391,10 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   };
   const fauna = new FaunaSelva({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}) });
   scene.add(fauna.root);
+  // --- Every human we have (reglas.md §6.6), where they gather in its sections (the mist hides the other ones'). ---
+  let dia = 0;
+  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_SELVA, pisa: pisaSelva, llega: LLEGADA_SELVA, suelo: (x, z) => Math.max(alturaSuelo(x, z), aguaEn(x, z) ?? -Infinity), hora });
+  scene.add(gente.root);
   let seccion: Seccion = seccionDe(paseo.x, paseo.z);
   let arte: THREE.Group | undefined;
   let vent: Ventana = ventana(seccion);
@@ -461,7 +468,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
-      hora = (hora + (24 * dt) / S1_DAY_REAL_S) % 24;
+      hora += (24 * dt) / S1_DAY_REAL_S;
+      if (hora >= 24) [hora, dia] = [hora % 24, dia + 1];
       cielo.update(hora, o.camera);
       anaconda.frame(t, anacondaEn);
       guardiana.frame(dt);
@@ -476,11 +484,14 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         o.say(s.nombre, 3);
       }
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      gente.frame(dt, o.camera.position, hora, dia);
     },
     linea: () => `Selva amazónica · ${seccion.nombre}${paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
-    sitios: () => SITIOS,
+    sitios: () => [...SITIOS, ...gente.sitios()],
     ir(id: string) {
-      if (id === "anaconda") {
+      const persona = gente.ante(id);
+      if (persona) paseo.poner(persona.x, persona.z, persona.yaw);
+      else if (id === "anaconda") {
         const a = anacondaEn(t * 0.05 + 0.3);
         const s = { x: SELVA.lago.x + (a.x - SELVA.lago.x) * 1.9, z: SELVA.lago.z + (a.z - SELVA.lago.z) * 1.9 };
         paseo.poner(s.x, s.z, Math.atan2(-(a.x - s.x), -(a.z - s.z)));
@@ -516,7 +527,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     aqui: () => undefined,
     ocupada: () => false,
     paseo,
-    seres: () => fauna.seres(),
+    seres: () => [...fauna.seres(), ...gente.seres()],
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour.
     prueba: {
@@ -528,6 +539,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       },
       fijarHora: (h: number) => void (hora = h),
       fauna,
+      gente,
     },
   };
 }

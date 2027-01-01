@@ -1,6 +1,6 @@
 import { allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
 import type { AnimalSpec, BiomeDef, BiomeSpec, ClimateSpec, RemainsSpec } from "./bioma";
-import { s3People } from "./bioma";
+import { PERSONAS_SANTUARIO } from "@modules/personajes/data/humanos";
 
 /**
  * THE ISLAND'S REAL FAUNA AND FLORA, OF GALÁPAGOS (T81, D103; D75 gave the Isla de las alturas the look of a Galápagos
@@ -244,7 +244,7 @@ export const REAL_POPULATION: PopulationTable = {
 };
 
 /** How many of each animal live outside for `k` per person: species → individuals (the visitors: their flock). */
-export function realPlan(k: number = ANIMALS_PER_PERSON_S3, people = s3People()): Map<string, number> {
+export function realPlan(k: number = ANIMALS_PER_PERSON_S3, people = PERSONAS_SANTUARIO): Map<string, number> {
   return allocate(Math.max(0, k * people), ANIMALS_REAL.map((s) => s.id), REAL_POPULATION).counts;
 }
 

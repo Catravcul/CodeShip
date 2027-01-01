@@ -570,9 +570,9 @@ caza sube o baja hasta su presa). Siempre dentro del agua y fuera de las burbuja
 sistema solar, `L.hollow.aire`). En una prueba de 4 días de juego cazan el rape, el pulpo dumbo, la Atolla y el pez
 víbora a las gambas, el isópodo a los cerditos y el tiburón a los peces linterna, y todos comen.
 
-**La regla de animales por persona** (`faunaS2Plan`, `allocate` de `fauna/domain/population.ts`, como el 1 y el 3): 12
-residentes (`RESIDENTES_S2`) × K, la K del ajuste **«Animales por persona»** de todos los santuarios (3–6, **5** por
-defecto; T75: antes, 3 fija) = **60 animales** por defecto, 70 / 22 / 8 % por nivel y por el peso de cada especie, dos de
+**La regla de animales por persona** (`faunaS2Plan`, `allocate` de `fauna/domain/population.ts`, como el 1 y el 3): todos
+los humanos y Doménica (34, reglas.md §6.6; hasta el 2027-01-01, los 12 residentes) × K, la K del ajuste **«Animales por persona»** de todos los santuarios (3–6, **5** por
+defecto; T75: antes, 3 fija) = **170 animales** por defecto, 70 / 22 / 8 % por nivel y por el peso de cada especie, dos de
 cada una al menos.
 
 **Al doble (D87, T75; [reglas.md](reglas.md) §6.3)**: la fauna, **×2 sobre su tamaño real, sin tope desde D175** (antes, 20 m), como el 1
@@ -616,3 +616,8 @@ del oasis; la estrella de mar maestra (gigante) en su tiempo libre, en el agua s
   gamba), probado.
 
 ![El censo del santuario 2 con la fauna abisal](../screenshots/t80-s2-censo-abisal.jpg)
+
+## Su gente
+
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos de la nave (las entrenadoras, cuando su jornada no las tiene ya allí), y en el fondo, junto a la compuerta, los xenofióforos y las chimeneas. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega; nadie se pone a menos de 7 m de un jefe final. Los sitios: `modules/aerial-sanctuary/application/gente.ts`.

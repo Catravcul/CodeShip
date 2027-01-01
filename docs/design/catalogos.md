@@ -170,7 +170,7 @@ que aquí se cruza por sus especies.
 | La gran migración | real | Wikipedia, https://en.wikipedia.org/wiki/Serengeti: ~1,3 millones de ñus, con ~200 000 cebras y gacelas, dan la vuelta cada año siguiendo las lluvias (en el sentido de las agujas del reloj) | <https://en.wikipedia.org/wiki/Serengeti> |
 | El guardián: el deinoterio | ficción | Wikipedia, https://en.wikipedia.org/wiki/Olduvai_Gorge; Wikipedia, https://en.wikipedia.org/wiki/Deinotherium; su talla y que guarde, ficción (D134) | <https://en.wikipedia.org/wiki/Olduvai_Gorge> |
 
-## Santuario 2: la nave (`s2-nave`, 57)
+## Santuario 2: la nave (`s2-nave`, 90)
 
 ### Especies (26)
 
@@ -203,10 +203,43 @@ que aquí se cruza por sus especies.
 | Rape abisal (la hembra) (Melanocetus johnsonii) | real | Wikipedia, https://en.wikipedia.org/wiki/Melanocetus_johnsonii | <https://en.wikipedia.org/wiki/Melanocetus_johnsonii> |
 | Tiburón duende (Mitsukurina owstoni) | real | Wikipedia, https://en.wikipedia.org/wiki/Goblin_shark | <https://en.wikipedia.org/wiki/Goblin_shark> |
 
-### Personajes (19)
+### Personajes (52)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
 | El pulpo | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Pulpo común (el gigante del globo) (Octopus vulgaris): Jereb, Roper, Norman y Finn 2016, FAO Cephalopods of the World 3 (Octopus vulgaris): largo del manto has… | [maestros-s2.md](../design/maestros-s2.md) |
 | La hydra | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Hydra (maestra del santuario 2) (Hydra vulgaris): Wikipedia, https://en.wikipedia.org/wiki/Hydra_(genus): «usually 10 mm long when fully extended»; la columna,… | [maestros-s2.md](../design/maestros-s2.md) |
 | La estrella de mar | ficción | CastLove, docs/design/maestros-s2.md (su papel; su especie, Estrella de mar que se divide (maestro del santuario 2) (Coscinasterias tenuispina): Wikipedia, https://en.wikipedia.org/wiki/Coscinasterias_tenuispina: hasta … | [maestros-s2.md](../design/maestros-s2.md) |
@@ -249,7 +282,7 @@ que aquí se cruza por sus especies.
 | Compuerta de arriba: el fondo de la fosa | ficción | CastLove, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
 | Compuerta de la planta nuclear | ficción | CastLove, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
 
-## Santuario 2: el fondo de la fosa (`s2-fondo`, 27)
+## Santuario 2: el fondo de la fosa (`s2-fondo`, 60)
 
 ### Especies (17)
 
@@ -273,10 +306,43 @@ que aquí se cruza por sus especies.
 | Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus) | real | Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: hasta ~30 cm | <https://en.wikipedia.org/wiki/Psychrolutes_marcidus> |
 | Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 m (22–26 m), por sus surangulares comparados con Shonisaurus sikanniensis; Lomax, de la Salle, Perillo, Reynolds, Reynolds y Waldron 2024, «A giant Late Triassi… | <https://en.wikipedia.org/wiki/Ichthyotitan> |
 
-### Personajes (2)
+### Personajes (35)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
 | El pez borrón (emblema del fondo) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus): Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: h… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | El Ichthyotitan (guardián del fondo) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis): Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
@@ -293,7 +359,7 @@ que aquí se cruza por sus especies.
 | El guardián: el Ichthyotitan | ficción | CastLove, D163 (B4): el guardián del fondo; la especie, Lomax et al. 2024 (Ichthyotitan severnensis), Wikipedia | <https://en.wikipedia.org/wiki/Ichthyotitan> |
 | El campo de xenofióforos | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
 
-## Santuario 3: el reino de las nubes (`s3-reino`, 59)
+## Santuario 3: el reino de las nubes (`s3-reino`, 76)
 
 ### Especies (18)
 
@@ -318,10 +384,27 @@ que aquí se cruza por sus especies.
 | Escarabajo enterrador (Nicrophorus nepalensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Nicrophorus_nepalensis: ~20 mm | <https://en.wikipedia.org/wiki/Nicrophorus_nepalensis> |
 | Dragón (protector del santuario 3; el cuerpo, de un azdárquido) (Draco (ficción; cuerpo d… | ficción | nuestro: 5 m de hocico a cadera y 6 m de cola, 11 m en total; Wikipedia, https://en.wikipedia.org/wiki/Quetzalcoatlus: cabeza y cuello de más de 3 m | <https://en.wikipedia.org/wiki/Quetzalcoatlus> |
 
-### Personajes (35)
+### Personajes (52)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
 | Karen | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [karen.md](../cold-sanctuary/personajes/karen.md) |
 | Julian | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [julian.md](../cold-sanctuary/personajes/julian.md) |
 | Linduarda | licencia | Cold Sanctuary, docs/personajes/*.md (aspecto atestiguado por sus fotos; estaturas estimadas allí) y Assets/Scripts/Avatar/CubeHair.cs; Cold Sanctuary, Assets/Scripts/Progression/WorkRoster.cs (jornada desde el 2026-11-… | [linduarda.md](../cold-sanctuary/personajes/linduarda.md) |
@@ -369,7 +452,7 @@ que aquí se cruza por sus especies.
 | Plataforma de tripulación | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
 | Glaciar | ficción | CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube) | [nubes.md](../design/nubes.md) |
 
-## Santuario 3: la Isla de las alturas (`s3-isla`, 26)
+## Santuario 3: la Isla de las alturas (`s3-isla`, 59)
 
 ### Especies (23)
 
@@ -399,10 +482,43 @@ que aquí se cruza por sus especies.
 | Paloma bravía (emblema de la isla del santuario 3) (Columba livia) | real | Wikipedia, https://en.wikipedia.org/wiki/Rock_dove: 29–37 cm, 62–72 cm de alas, 238–380 g | <https://en.wikipedia.org/wiki/Rock_dove> |
 | Quetzalcoatlus (guardián de la isla del santuario 3) (Quetzalcoatlus northropi) | real | nuestro: ~7,7 m del pico a la cola: Paul 2022 da ~3,5 m a Q. lawsoni (4,5–5 m de alas); Q. northropi, con 10–11 m de alas, ~2,2 veces (Wikipedia, https://en.wikipedia.org/wiki/Quetzalcoatlus) | <https://en.wikipedia.org/wiki/Quetzalcoatlus> |
 
-### Personajes (2)
+### Personajes (35)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
 | La paloma bravía (emblema de la isla) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Paloma bravía (emblema de la isla del santuario 3) (Columba livia): Wikipedia, https://en.wikipedia.org/wiki/Rock_dove: 29–37 cm, 62–72 cm de alas, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | El Quetzalcoatlus (guardián de la isla) | ficción | CastLove, docs/design/emblemas-y-protectores.md (su papel; su especie, Quetzalcoatlus (guardián de la isla del santuario 3) (Quetzalcoatlus northropi): nuestro: ~7,7 m del pico a la cola: Paul 2022 da ~3,5 m a Q. lawson… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
@@ -494,7 +610,7 @@ que aquí se cruza por sus especies.
 | Hospital | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
 | El Comandante del Gas, colosal | ficción | CastLove, la lámina «Santuario de las nubes» de Berón (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
 
-## Santuario 4 (subterráneo): el oasis (`s4`, 28)
+## Santuario 4 (subterráneo): el oasis (`s4`, 61)
 
 ### Especies (12)
 
@@ -513,10 +629,43 @@ que aquí se cruza por sus especies.
 | Perrito de la pradera (Cynomys ludovicianus) | real | Wikipedia, https://en.wikipedia.org/wiki/Black-tailed_prairie_dog: 36–43 cm de cuerpo, con 7,6–10 de cola | <https://en.wikipedia.org/wiki/Black-tailed_prairie_dog> |
 | Conejo (Oryctolagus cuniculus) | real | Wikipedia, https://en.wikipedia.org/wiki/European_rabbit: 34–50 cm; 1,2–2,5 kg | <https://en.wikipedia.org/wiki/European_rabbit> |
 
-### Personajes (1)
+### Personajes (34)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [reglas.md](../design/reglas.md) |
 | El dragón del oasis, guardián de la caverna | ficción | CastLove, docs/design/oasis.md (su papel; su especie, dragon-oasis: sin ficha) | [oasis.md](../design/oasis.md) |
 
 ### Sitios (15)

@@ -52,6 +52,8 @@ interface Sitio {
   readonly x: number;
   readonly z: number;
   readonly manada: string;
+  /** More of them here than in the recreated savanna's family: grown females, to make a real herd (fauna/data/grupos-reales.ts). */
+  readonly hembras?: number;
   /**
    * How far from its home the Mapa leaves her, when the recreated savanna's distance falls short here: there no one
    * defends its young from her; here the grown ones with young do, from `avisoM` × `ESCALA_FUERA` (habitats.test.ts).
@@ -71,7 +73,7 @@ function de(especie: string, s: Sitio): Habitat {
     desc: s.desc,
     x: s.x,
     z: s.z,
-    miembros: b.miembros,
+    miembros: [...b.miembros, ...Array.from({ length: s.hembras ?? 0 }, (_, i) => ({ rol: "hembra del rebaño", escala: 0.92 + 0.03 * (i % 3) }))],
     padre: b.padre,
     fuera: b.fuera.map(({ dx, dz, ...f }) => ({ ...f, x: s.padreEn?.x ?? s.x + dx, z: s.padreEn?.z ?? s.z + dz, ...(s.padreEn?.ruta ? { ruta: s.padreEn.ruta } : {}) })),
     areaM: b.areaM,
@@ -124,6 +126,7 @@ export const HABITATS: readonly Habitat[] = [
     x: 500,
     z: 2350,
     manada: "el rebaño del sur",
+    hembras: 9,
   }),
   de("cebra", {
     codigo: "FAU-005",
@@ -216,10 +219,11 @@ export const HABITATS: readonly Habitat[] = [
   de("gacela-thomson", {
     codigo: "FAU-013",
     nombre: "La hierba corta del sur",
-    desc: "El llano de hierba corta al oeste del desagüe: la madre y su cervatillo, siempre con la cabeza arriba",
+    desc: "El llano de hierba corta al oeste del desagüe: el rebaño de hembras con su cervatillo, siempre con la cabeza arriba",
     x: -500,
     z: 2250,
     manada: "las gacelas del sur",
+    hembras: 8,
   }),
   {
     codigo: "FAU-020",

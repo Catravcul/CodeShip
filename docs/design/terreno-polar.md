@@ -289,3 +289,8 @@ el Mapa las lista en «Reservas» y, al aire libre, la línea de arriba dice en 
   fino que las otras (412 m de alto, más del doble que el colosal, de 172 m): es lo que da la regla, y está en
   [contradicciones](../canon/contradicciones.md) (C13) por si Berón la quiere de otra medida.
 - La puerta de servicio de 7 × 7 m y la circulación seca aparte: no están en las láminas v01.
+
+## Su gente
+
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en la banquisa, el témpano del Comandante Solar y las cubiertas de los seis edificios. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega. Los sitios: `modules/polo/application/gente-polares.ts`.

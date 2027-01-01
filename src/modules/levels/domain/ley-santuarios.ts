@@ -9,7 +9,9 @@
  * - its TWO final bosses (level 5), a man and a woman (Berón 2026-12-26: «en cada santuario tendremos 2 jefes finales, un
  *   hombre y una mujer»), like the Wendigo of the ice sanctuary;
  * - its masters (level 2): ONE PER SPECIES of the sanctuary's own fauna, animals that gained human intelligence and a
- *   sorcerer's powers, and so can take human form.
+ *   sorcerer's powers, and so can take human form;
+ * - ALL the humans we have (Berón 2027-01-01: «se colocan a los humanos que tenemos en todos los santuarios existentes o que
+ *   se creen, es regla»; personajes/data/humanos.ts, reglas.md §6.6).
  */
 
 export interface Insignia {
@@ -34,6 +36,8 @@ export interface LeyEscenario {
   readonly especies?: readonly string[];
   /** Its masters, by the species they come from. */
   readonly maestros: readonly { readonly especie: string; readonly id: string }[];
+  /** Whether all our humans are in it. */
+  readonly humanos: boolean;
   /** What is already known to be missing (the law's debt), so the check does not turn red for it. */
   readonly faltaConocida: readonly string[];
   readonly nota?: string;
@@ -47,6 +51,7 @@ export const FALTA = {
   jefeHombre: "jefe final (hombre)",
   jefeMujer: "jefa final (mujer)",
   especies: "lista de especies de su fauna",
+  humanos: "los humanos",
   maestro: (especie: string) => `maestro: ${especie}`,
 } as const;
 
@@ -61,6 +66,7 @@ export function falta(e: LeyEscenario): readonly string[] {
   if (e.insignias.length < INSIGNIAS_DE_LEY) f.push(FALTA.insignias(INSIGNIAS_DE_LEY - e.insignias.length));
   if (!e.jefesFinales.hombre) f.push(FALTA.jefeHombre);
   if (!e.jefesFinales.mujer) f.push(FALTA.jefeMujer);
+  if (!e.humanos) f.push(FALTA.humanos);
   if (!e.especies) f.push(FALTA.especies);
   else for (const s of e.especies) if (!e.maestros.some((m) => m.especie === s)) f.push(FALTA.maestro(s));
   return f;
@@ -91,6 +97,7 @@ export function resumenLey(e: LeyEscenario): readonly string[] {
     e.insignias.length > 0 && (e.insignias.length === 1 ? "1 insignia" : `${e.insignias.length} insignias`),
     e.jefesFinales.hombre && e.jefesFinales.mujer ? "sus dos jefes finales" : e.jefesFinales.hombre ? "jefe final (hombre)" : e.jefesFinales.mujer && "jefa final (mujer)",
     con > 0 && (sin ? `maestros de ${con} ${con === 1 ? "especie" : "especies"}` : "un maestro por especie"),
+    e.humanos && "todos los humanos",
   ].filter((x): x is string => !!x);
   const jefes = (x: string) => x === FALTA.jefeHombre || x === FALTA.jefeMujer;
   const ninguno = f.filter(jefes).length === 2;

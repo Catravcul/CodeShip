@@ -49,6 +49,9 @@ export const SELVA = {
   marcaCrecidaM: 7.5,
 } as const;
 
+/** Outside, all its fauna and flora at twice their real size (reglas.md §6.3). */
+export const FUERA_SELVA = 2;
+
 export type Arbol = "ceiba" | "dosel" | "cecropia" | "acai" | "murumuru";
 
 /** The trees of the várzea, by kind: their real heights and crowns (sources above; per-tree sizes vary ±20 % in the scene). */

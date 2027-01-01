@@ -13,6 +13,7 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { sitiosFondo, XENOFIOFOROS, RECORD_PEZ } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { SIN_JORNADA } from "@modules/aerial-sanctuary/application/gente";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FLORA_PREHISTORICA } from "@modules/aerial-sanctuary/data/prehistorico";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
@@ -119,6 +120,9 @@ const oficioOfan = (id: string) => GRUPOS.flatMap((g) => g.miembros.map((m) => (
 
 const porId = <T extends { id: string }>(xs: readonly T[], id: string): T | undefined => xs.find((x) => x.id === id);
 
+/** Every human we have, in every sanctuary (reglas.md §6.6). */
+const gente = (quienes: readonly string[], doc: string) => quienes.map((n) => entrada("personaje", n, n === "JefeConstruccion" ? "Tote" : n, "ficcion", "Berón (2027-01-01): los humanos que tenemos, en todos los santuarios", doc));
+
 export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]>> = {
   s1: [
     ...especies(S1_ESPECIES),
@@ -142,6 +146,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...AREA2_S1.sitios().map((x) => entrada("sitio", x.id, x.nombre, x.reality, x.source, enlaceDe(x.source) ?? AREA2_DOC)),
   ],
   "s2-nave": [
+    ...gente(STAFF, "docs/design/reglas.md"),
     ...especies([...S2_MAESTROS, "limulus", "kraken", ...S2_FAUNA], ["kraken"]),
     ...S2_MAESTROS.map((id) => criatura(`insecto:${id}`, MAESTROS_S2_DOC)),
     criatura("insecto:limulus", EMBLEMAS_DOC),
@@ -156,6 +161,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     }),
   ],
   "s2-fondo": [
+    ...gente(STAFF, "docs/design/reglas.md"),
     ...especies(FONDO_ESPECIES),
     esp("xenofioforos", "real", { nombre: "Xenofióforos (Xenophyophorea)", fuente: XENOFIOFOROS.tamM.source, enlace: "https://en.wikipedia.org/wiki/Xenophyophorea" }),
     esp("pez-borron"),
@@ -168,6 +174,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     }),
   ],
   "s3-reino": [
+    ...gente(SIN_JORNADA, "docs/design/reglas.md"),
     ...especies([...S3_INSECTOS, "dragon"], ["dragon"]),
     ...S3_ENTRENADORAS.map((id) => humano(id, porId(TRAINERS, id)?.source ?? "")),
     ...S3_INSECTOS.map((id) => criatura(`insecto:${id}`, MAESTROS_S3_DOC)),
@@ -176,6 +183,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     ...S3_ISLAS_REINO.map((id) => entrada("sitio", id, buildLayout(1, "nubes").islands.find((i) => i.id === id)?.name ?? id, "ficcion", "CastLove, D62 (Berón 2026-12-11: el 3 sobre las nubes, a 40 km, cada piso en su nube)", "docs/design/nubes.md")),
   ],
   "s3-isla": [
+    ...gente(STAFF, "docs/design/reglas.md"),
     ...especies(ISLA_ESPECIES),
     criatura("emblema:paloma", EMBLEMAS_DOC),
     criatura("protector:quetzalcoatlus", EMBLEMAS_DOC),
@@ -183,7 +191,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
   ],
   "s3-nubes": [
     ...especies([...NUBES_FAUNA, ...NUBES_INSIGNIAS]),
-    ...STAFF.map((n) => entrada("personaje", n, n === "JefeConstruccion" ? "Tote" : n, "ficcion", "Berón (2027-01-01): los humanos que tenemos, en todos los santuarios", NUBES_DOC)),
+    ...gente(STAFF, NUBES_DOC),
     ...NUBES_FLORA.map((id) => {
       const f = porId(FLORA_PREHISTORICA, id)!;
       return entrada("especie", id, `${f.nombre} (${f.latin})`, "real", f.alto.fuente.texto);
@@ -192,6 +200,7 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     entrada("sitio", "comandante", "El Comandante del Gas, colosal", "ficcion", "CastLove, la lámina «Santuario de las nubes» de Berón (2027-01-01)", NUBES_DOC),
   ],
   s4: [
+    ...gente(STAFF, "docs/design/reglas.md"),
     ...especies([...S4_ESPECIES, ...S4_INSIGNIAS]),
     criatura("protector:dragon-oasis", S4_DOC),
     ...S4_SITIOS.map((id) => entrada("sitio", id, porId(sitiosOasis(), id)?.label ?? id, "ficcion", "CastLove, las láminas y las palabras de Berón (2026-12-28): el oasis que hicieron juntos un colosal de agua y uno de fuego", S4_DOC)),

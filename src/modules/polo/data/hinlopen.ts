@@ -173,6 +173,9 @@ export const ICEBERGS: readonly Iceberg[] = [
   { id: "tabular-2", forma: "tabular", x: 200, z: 160, ancho: 44, alto: 10, giro: -0.3 },
 ];
 
+/** Fuera, toda la fauna y la flora del polo al doble de su tamaño real (reglas.md §6.3). */
+export const FUERA_POLO = 2;
+
 /** Las plantas de la tundra del estrecho (FUENTES_POLO.flora): dónde crecen y cómo se ven (al ×2 de fuera, §6.3). */
 export interface PlantaPolo {
   readonly id: string;

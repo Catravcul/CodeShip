@@ -81,6 +81,18 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   "rinoceronte-negro": g("solitario", 1, 13, `Animal Diversity Web, https://animaldiversity.org/accounts/Diceros_bicornis/: solitario; la hembra, con su cría; a veces se juntan hembras (el mayor grupo visto, de 13, pasajero)`),
   "cocodrilo-nilo": g("agregacion", 1, 100, `${W("Nile_crocodile")}: solitario; decenas se juntan en los vados de la migración (${W("Mara_River")})`),
 
+  // ── El 1, la selva amazónica (Mamirauá) ──
+  anaconda: g("solitario", 1, 13, `${W("Green_anaconda")}: solitaria; en la cría, hasta 12 machos alrededor de una hembra`),
+  boto: g("agregacion", 1, 8, `${W("Amazon_river_dolphin")}: solo o en parejas, rara vez más de 4; algunos grupos mayores donde hay pesca`),
+  "manati-amazonico": g("agregacion", 1, 8, `${W("Amazonian_manatee")}: solitario; a veces, grupos de pocos donde comen`),
+  pirarucu: g("agregacion", 1, 500, "Castello 2004, North American Journal of Fisheries Management 24: 379: se cuentan muchos en un mismo lago de várzea cuando baja el agua; en la cría, en pareja"),
+  "caiman-negro": g("agregacion", 1, 100, `${W("Black_caiman")}: solitario; se juntan en los lagos y playas que quedan en la vaciante; cuántos, nuestro`),
+  charapa: g("agregacion", 1, MUCHOS, `${W("Arrau_turtle")}: las hembras salen por cientos o miles a poner en la misma playa`),
+  capibara: g("manada", 2, 100, `${W("Capybara")}: grupos de 10 a 20 con un macho dominante, hasta 50–100 en la estación seca`),
+  jaguar: g("solitario", 1, 5, `${W("Jaguar")}: solitario; la hembra, con sus cachorros`),
+  "uacari-blanco": g("manada", 5, 100, `${W("Bald_uakari")}: grupos de varios machos y hembras, de 5 a 30 y a veces hasta cien`),
+  hoatzin: g("colonia", 2, 50, `${W("Hoatzin")}: gregario, anida en colonias pequeñas sobre el agua; cuántos, nuestro`),
+
   // ── El 2, la fauna abisal de la nave (los oasis de las fuentes) ──────────────────────────────────────────────────
   "gamba-hidrotermal": g("banco", 10, MUCHOS, `${W("Rimicaris_exoculata")}: enjambres de miles por m² en las chimeneas`),
   "cerdito-de-mar": g("agregacion", 2, 1000, `${W("Scotoplanes")}: rebaños de cientos en el fango, juntos donde cae comida`),

@@ -1,7 +1,7 @@
 import { HINLOPEN } from "@modules/polo/data/hinlopen";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { FLORA_POLO, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
+import { FLORA_POLO, FUERA_POLO, type Iceberg, type PlantaPolo } from "@modules/polo/data/hinlopen";
 import { centroFamilia, hogarDe, tempanoMorsas } from "@modules/polo/domain/hogares";
 import { alturaNunatak, alturaVentisquero, CONO_M, guaridaOso, guaridasFoca, HUECO_M, LAIR, madriguerasZorro, nidosGaviota, NUNATAK, respiraderos, ventisquero } from "@modules/polo/domain/habitats";
 import {
@@ -926,7 +926,7 @@ export function floraArte(flora: "temprana" | "flor" | "otono"): THREE.Group {
     const hoja = new THREE.Color(pl.hoja);
     if (flora === "otono") hoja.lerp(otono, 0.65);
     if (flora === "temprana") hoja.lerp(new THREE.Color(0x6a6a52), 0.5);
-    const alto = pl.altoM * 2;
+    const alto = pl.altoM * FUERA_POLO;
     // A cushion (saxifrage, dryas, moss, willow) or a tuft with a stalk (poppy, sorrel, scurvy grass).
     const cojin = pl.id === "saxifraga-purpura" || pl.id === "dryas" || pl.id === "musgo" || pl.id === "sauce-polar";
     const geo = cojin ? new THREE.SphereGeometry(1, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.ConeGeometry(0.6, 1, 6).translate(0, 0.5, 0);

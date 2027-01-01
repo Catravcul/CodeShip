@@ -33,15 +33,16 @@ export const opcionHeroe = (id: string): OpcionHeroe | undefined => {
   return h && { id, nombre: h.nombre, cara: `${import.meta.env.BASE_URL}portada/cara-${id}.webp` };
 };
 
-/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; a resident, by their number: their role changes. */
+/** Who that one of the side is: its hero, as chosen; one of its Wendigos, as the man or the woman they are in peace; a guardian or an insignia, by its name; a resident, by their name, with the face of the character they are, if any. */
 export function quienCrece(heroe: OpcionHeroe | undefined, b: BandoGuerra, u: UnidadGuerra): OpcionHeroe {
   if (u.heroe) return heroe ?? { id: u.heroe.id, nombre: "Tu héroe" };
   const s = santuarioGuerra(b.santuario);
   const i = u.jefe ?? 0;
   if (u.secundario) return { id: u.secundario.id, nombre: s?.jefes?.[i]?.nombre ?? "El Wendigo", cara: `${import.meta.env.BASE_URL}portada/cara-${u.secundario.id}.webp` };
+  if (u.persona) return { ...opcionHeroe(u.persona)! };
   const c = claseDe(u);
   const suyo = s && (c === 4 ? guardianesDe(s)[i] : c === 3 ? s.insignias[i] : undefined);
-  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? "Maestro" : `Residente ${u.numero ?? ""}`.trim()) };
+  return { id: "", nombre: suyo?.nombre ?? (c === 2 ? "Maestro" : (u.nombre ?? "Residente")) };
 }
 
 /** Several of a line without a name of their own. */
@@ -118,7 +119,7 @@ export function lineaHeroe(u: UnidadGuerra): string {
 /** Who that one of the side is, in a sentence: by their name, or one of their trade. */
 const unoDe = (todos: readonly Alumnos[], u: UnidadGuerra): string => {
   const a = todos.find((x) => x.us.includes(u));
-  return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : "un residente";
+  return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : (u.nombre ?? "un residente");
 };
 
 /** Each group of the list, in order: who stands out first. */
@@ -181,5 +182,5 @@ export function formandose(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | unde
 /** «2 residentes suben al nivel 2» for those without a name, all who did at once. */
 export const subenJuntos = (us: readonly UnidadGuerra[], nivel: number): string => {
   const [u] = us;
-  return us.length > 1 ? `${us.length} ${varios(u!).toLowerCase()} suben al nivel ${nivel}` : `Un ${claseDe(u!) === 2 ? "maestro" : "residente"} sube al nivel ${nivel}`;
+  return us.length > 1 ? `${us.length} ${varios(u!).toLowerCase()} suben al nivel ${nivel}` : `${u!.nombre ?? `Un ${claseDe(u!) === 2 ? "maestro" : "residente"}`} sube al nivel ${nivel}`;
 };

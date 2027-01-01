@@ -42,14 +42,16 @@ export class Packs {
     return asaltos >= PACK.desde[a.grande ?? "animal"];
   }
 
-  /** They set out: the land's own, and its share of those of the lands left without a sanctuary. */
+  /** They set out: the land's own, and its share of those of the lands left without a sanctuary (those that never had one, on a map for more than play, stay at home). */
   junta(t: TitanCampo, todos: readonly TitanCampo[]): void {
     const casa = this.p.casa(t.lado);
     if (!casa) return;
     // (Nobody crosses into another medium: no fish on land, no lion under the sea.)
     const medio = (q: Punto) => this.t.bajo(q.x, q.z);
     const van = this.fauna.manadas.filter((m, i) => {
-      if (this.p.casa(m.casa.lado)) return m.casa.lado === t.lado;
+      const dueno = todos.find((o) => o.a.manada.casa.lado === m.casa.lado);
+      if (!dueno) return false;
+      if (this.p.casa(dueno.lado)) return dueno === t;
       const quedan = todos.filter((o) => { const c = this.p.casa(o.lado); return c && medio(c) === medio(m.casa); });
       return quedan[i % quedan.length] === t;
     }).flatMap((m) => m.grupo.filter((a) => this.viene(a, t.asaltos)));

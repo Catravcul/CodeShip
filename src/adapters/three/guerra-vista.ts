@@ -53,10 +53,17 @@ export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
 /** The picture of a building, as its sanctuary has it. */
 const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandante" ? (santuarioGuerra(santuario)?.comandante ?? santuarioGuerra(santuario)?.colosal)?.icono : undefined) ?? ICONO_EDIFICIO[tipo] ?? "•";
 
-/** How many of one kind are drawn at most (a side has 120 people at most, and there may be eight). */
-const CAP_GENTE = 480;
+/** How many people there may be on the biggest map: its population (8 places × `POBLACION.porPlaza`) and the heroes, whom nobody counts. */
+const CAP_GENTE = 880;
+/** And how many buildings, of one model and in all: with 400 people to house, a side raises dozens of Residencias. */
+const CAP_MODELO = 128;
+const CAP_EDIFICIOS = 480;
 const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
+/** How far from someone what is drawn of them may reach (m): the ring of a spell, or a guardian up in the air. */
+const ANCHO_UNIDAD_M = 42;
+const _vista = new THREE.Frustum();
+const _bola = new THREE.Sphere();
 /** How far behind its middle the camera stands, in times its height (it never turns). */
 export const CAMARA_FUGA = 0.78;
 const GUARDIAN_ALTO = 16;
@@ -151,8 +158,12 @@ class Tanda {
   acaba(): void {
     this.mesh.count = this.n;
     this.mesh.visible = this.n > 0;
-    this.mesh.instanceMatrix.needsUpdate = true;
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    // Only what there is goes up to the card: most of these are nearly empty, and there are a hundred.
+    if (this.n) for (const a of [this.mesh.instanceMatrix, this.mesh.instanceColor]) if (a) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(0, this.n * a.itemSize);
+      a.needsUpdate = true;
+    }
     this.n = 0;
   }
 }
@@ -207,6 +218,8 @@ export class GuerraVista {
   /** The plots to choose from while one builds (side's plots; empty: none shown). */
   solares: readonly number[] = [];
   private readonly mat = materialGuerra();
+  /** The same for what wears its side's colour: one material for both would have its shader looked for again at each change, every frame. */
+  private readonly matTela = materialGuerra();
   private readonly geo = new Map<string, THREE.BufferGeometry>();
   private readonly edificios = new Map<string, Tanda>();
   private readonly obras = new Map<string, Tanda>();
@@ -268,10 +281,11 @@ export class GuerraVista {
     private readonly modelos: { readonly todos?: boolean; readonly propios?: ReadonlyMap<string, Receta> } = {},
   ) {
     this.colores = colores.map((c) => new THREE.Color(c));
-    const tierras = p.bandos.map((b) => b.tierra);
+    const { tierras } = p;
     if (p.terreno.mar.some((v) => v)) this.mar = new MarGuerra(p.terreno);
     this.niebla = new NieblaVista(p.niebla, yo, this.mar?.mascara);
     this.niebla.viste(this.mat);
+    this.niebla.viste(this.matTela);
     this.niebla.viste(this.matObra);
     this.niebla.viste(this.matVidrio);
     this.niebla.viste(this.matFuego, true);
@@ -299,9 +313,9 @@ export class GuerraVista {
 
     const plano = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o });
     const disco = new THREE.RingGeometry(0.62, 1, 22).rotateX(-Math.PI / 2);
-    this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), 1400, true));
-    this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), 300));
-    this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
+    this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), CAP_GENTE * 2 + CAP_EDIFICIOS, true));
+    this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), CAP_GENTE));
+    this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), CAP_GENTE * 2 + CAP_EDIFICIOS * 2, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
     this.ayudas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_GENTE * 3, true));
@@ -310,7 +324,7 @@ export class GuerraVista {
     this.impulsos = this.nueva(new Tanda(new THREE.CylinderGeometry(1, 0.8, 0.28, 32, 1, true), plano({ opacity: 0.55, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), 60, true));
     // The spells that stay: their ground, and thin rings (their edge, the reach of the one being aimed).
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
-    this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120 + p.fauna.animales.length, true));
+    this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120 + CAP_GENTE + p.fauna.animales.length, true));
     this.halos = this.nueva(new Tanda(new THREE.RingGeometry(0.975, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.45 }), 160, true));
     this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
@@ -321,7 +335,7 @@ export class GuerraVista {
     // Where the sea meets other land, or somebody's own base lies in what is not its medium (the war is on another's map).
     if ((this.mar?.agua && this.mar.cortinas.length) || p.edificios.some((e) => p.burbuja(e))) {
       const de = (b: Burbuja) => {
-        const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), 240));
+        const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), CAP_EDIFICIOS));
         // Over what it holds, and over the curtain behind it.
         t.mesh.renderOrder = 4;
         return t;
@@ -332,9 +346,9 @@ export class GuerraVista {
       this.pompas = this.nueva(new Tanda(formaBurbuja("aire", CAMARA_FUGA), this.niebla.viste(materialBurbuja("aire")), CAP_GENTE));
       this.pompas.mesh.renderOrder = 3;
     }
-    this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
-    this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, 240));
-    this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), 240));
+    this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, CAP_EDIFICIOS));
+    this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, CAP_EDIFICIOS));
+    this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), CAP_EDIFICIOS));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
@@ -342,7 +356,7 @@ export class GuerraVista {
     // In each role's uniform; under water only the warriors swim, in the wetsuit.
     for (const [k, g] of [...ROLES.flatMap((r) => POSES_GENTE.map((q) => [`${r}|${q}`, gente(q, r)] as const)), ...(this.mar?.agua ? POSES_AGUA.map((q) => [`guerrero|${q}`, genteAgua(q)] as const) : [])]) {
       this.gente.set(`${k}|cuerpo`, this.nueva(new Tanda(g.cuerpo, this.mat, CAP_GENTE)));
-      this.gente.set(`${k}|ropa`, this.nueva(new Tanda(g.ropa, this.mat, CAP_GENTE, true)));
+      this.gente.set(`${k}|ropa`, this.nueva(new Tanda(g.ropa, this.matTela, CAP_GENTE, true)));
     }
     const parejas = new Set(tierras.flatMap((s) => santuarioGuerra(s)?.colosal?.pareja?.minis ?? []));
     const matMini = (id: string) => (!id || id === COMANDANTE.modelo ? this.mat : parejas.has(id) ? this.matPareja : this.matFuego);
@@ -363,7 +377,7 @@ export class GuerraVista {
       // (until their model arrives)
       this.geo.set(k, edificioPuesto(tipo, s));
       const cristal = id ? undefined : cristalPuesto(tipo, s);
-      if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, 48)));
+      if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, CAP_MODELO)));
       if (id) pedidos.push(this.viste(k, id, tallaEdificio(tipo, s)).catch((err: unknown) => console.warn("guerra:", id, err)));
     }
     // The small Commanders of the land, where they take the place of those the buildings came with.
@@ -443,10 +457,10 @@ export class GuerraVista {
     const [g, lienzo, vidrio, roca, adorno, sitios] = await Promise.all([ligero(id), aparte(id, "tela"), aparte(id, "vidrio"), aparte(id, "roca"), aparte(id, "mini"), sitiosDe(id)]);
     const puesto = encaja(g, talla);
     this.cambia(k, puesto);
-    if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.mat, 48, true)));
-    if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, 48)));
-    if (roca) this.rocas.set(k, this.nueva(new Tanda(encaja(roca, talla, true, g), this.mat, 48)));
-    if (adorno) this.adornos.set(k, this.nueva(new Tanda(encaja(adorno, talla, true, g), this.mat, 48)));
+    if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.matTela, CAP_MODELO, true)));
+    if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, CAP_MODELO)));
+    if (roca) this.rocas.set(k, this.nueva(new Tanda(encaja(roca, talla, true, g), this.mat, CAP_MODELO)));
+    if (adorno) this.adornos.set(k, this.nueva(new Tanda(encaja(adorno, talla, true, g), this.mat, CAP_MODELO)));
     puesto.computeBoundingBox();
     const escala = puesto.boundingBox!.max.y / (g.boundingBox!.max.y - g.boundingBox!.min.y);
     const m = MINI_PROPIO[id];
@@ -524,7 +538,7 @@ export class GuerraVista {
 
   private tanda(m: Map<string, Tanda>, k: string, mat: THREE.Material): Tanda {
     let t = m.get(k);
-    if (!t) m.set(k, (t = this.nueva(new Tanda(this.geo.get(k)!, mat, 48))));
+    if (!t) m.set(k, (t = this.nueva(new Tanda(this.geo.get(k)!, mat, CAP_MODELO))));
     return t;
   }
 
@@ -719,7 +733,11 @@ export class GuerraVista {
     for (const c of this.catastrofes.values()) c.root.visible = false;
     for (const q of this.poderes.values()) q.caja.visible = false;
     for (const s of this.retratos.values()) s.visible = false;
-    for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
+    // Whoever is out of the picture, with the widest ring one may wear, is not drawn: a map may hold 800.
+    camara?.updateMatrixWorld();
+    if (camara) _vista.setFromProjectionMatrix(_m.multiplyMatrices(camara.projectionMatrix, camara.matrixWorldInverse));
+    for (const u of p.unidades) if (enCampo(u) && (u.bando === this.yo || this.veo(u.x, u.z))) if (camara && !_vista.intersectsSphere(_bola.set(_v.set(u.x, 0, u.z), ANCHO_UNIDAD_M))) this.bajoAgua.delete(u.id);
+    else this.alguien(u, elegidas.has(u.id), dt, elegidas.size === 1);
     // Who is looked at (a rival, an animal): a gold ring that beats.
     const m = mirado === undefined ? undefined : (p.blanco(mirado)?.u ?? p.blanco(mirado)?.a);
     if (m && this.veo(m.x, m.z)) {
@@ -750,7 +768,6 @@ export class GuerraVista {
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0);
-    this.neutrales();
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -823,28 +840,15 @@ export class GuerraVista {
     this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, TITAN_ALTO);
     this.aros.pon(a.x, 0.24, a.z, 0, TITAN.cuerpoM * 1.5, 1, undefined, _c.set(NEVAEH_COLOR));
     if (!cae) this.barra(a.x, TITAN_ALTO + 2.5, a.z, 12, this.p.duelos.energia(a) / energiaLlena(a));
+    if (!cae) this.proteccion(a);
     if (conGente && !cae) this.discos.pon(a.x, 0.13, a.z, 0, TITAN.cuerpoM * 1.35, 1, undefined, _c.set(0xffe9a8));
   }
 
-  /** The people of Nevaeh's group on the field, each fetched the first time one sees them. */
-  private neutrales(): void {
-    this.p.neutrales.gente.forEach((q, i) => {
-      if (!this.veo(q.x, q.z)) return;
-      if (!this.pedidos.has(q.id)) {
-        this.pedidos.add(q.id);
-        if (!this.heroes.has(`${q.id}|quieto`)) void Promise.all(this.enPoses(this.heroes, q.id, 1, q.id, heroe, heroeAgua));
-      }
-      const agua = this.p.terreno.bajoAgua(q.x, q.z);
-      const paso = Math.sin(this.t * 9 + i) > 0;
-      const seca = q.andando ? (paso ? "paso1" : "paso2") : "quieto";
-      const pose = agua ? (q.andando ? (paso ? "nado1" : "nado2") : "flota") : seca;
-      const k = crecida(Math.min(8, q.quien.nivel));
-      const y = agua ? 1.6 + Math.sin(this.t * 1.5 + i) * 0.25 : q.andando ? Math.abs(Math.cos(this.t * 9 + i)) * 0.18 : 0;
-      this.discos.pon(q.x, 0.14, q.z, 0, k * 1.2, 1, undefined, _c.set(NEVAEH_COLOR));
-      (this.heroes.get(`${q.id}|${pose}`) ?? this.heroes.get(`${q.id}|${seca}`))?.pon(q.x, y, q.z, q.yaw, k);
-      const m = 1.05 + 0.13 * Math.min(8, q.quien.nivel);
-      this.marcas.get(q.rol)!.pon(q.x, y + TALLA_UNIDAD.gente * k + 1.5 + m * 0.6, q.z, 0, m, m, m, _c.set(0xffffff));
-    });
+  /** A character's own figure, asked for the first time one sees them: each is once in the match. */
+  private pidePersona(id: string): void {
+    if (this.pedidos.has(id)) return;
+    this.pedidos.add(id);
+    void Promise.all(this.enPoses(this.heroes, id, 1, id, heroe, heroeAgua));
   }
 
   private barra(x: number, y: number, z: number, ancho: number, k: number, color?: number): void {
@@ -885,7 +889,7 @@ export class GuerraVista {
     const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id, receta },
+      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id ?? u.persona, receta },
       { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
@@ -939,7 +943,9 @@ export class GuerraVista {
     // Someone with a face of their own keeps it: until their figure of under water comes (or if it fails), the dry one.
     const suya = (m: ReadonlyMap<string, Tanda>, k: string) => m.get(`${k}|${pose}`) ?? m.get(`${k}|${seca}`);
     const jefe = humano ? suya(this.humanos, `${s}|${u.jefe ?? 0}`) : undefined;
-    const heroe = u.heroe && suya(this.heroes, u.heroe.id);
+    if (u.persona) this.pidePersona(u.persona);
+    const quien = u.heroe?.id ?? u.persona;
+    const heroe = quien && suya(this.heroes, quien);
     const y = u.andando && !n.nada ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {
       this.catastrofe(u, s, dt);
@@ -951,7 +957,7 @@ export class GuerraVista {
     } else if (heroe) {
       heroe.pon(u.x, n.y + y * crece, u.z, u.yaw, crece);
       // A gold ring round its side's: who the hero is, seen from up here.
-      this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
+      if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (claseDe(u) === 1 || humano) {
       const k = humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : crece;
       this.gente.get(`${u.profesion}|${pose}|cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);

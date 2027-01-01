@@ -400,3 +400,11 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
   plano v04 para caber, y cuatro icebergs se apartan solo en este escenario
   ([../design/terreno-polar.md](../design/terreno-polar.md)). Los modelos de guerra no crecen.
 - (La primera lectura, ensanchar el tronco y alejar lo demás sin escalarlo, se hizo y se deshizo el mismo día.)
+
+## 2027-01-01 10:19 — los personajes, residentes de los santuarios en guerra
+
+> «Vamos a retirar a los personajes del mundo abierto del mapa para volver a dejar solo a nevaeh, y pasarán a ser los residentes de los santuarios,
+> nacen random y no se generan más de una vez […] nombres típicos por país».
+
+- Cambia lo del 2026-12-31 14:03: ya no son externos neutrales. Queda Leo para cuando nadie del santuario pueda enseñar
+  ([../design/macrocosmos.md](../design/macrocosmos.md) §7.3.4 y §7.18).

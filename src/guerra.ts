@@ -50,11 +50,13 @@ export interface OpcionesGuerra {
   readonly completos?: boolean;
   /** The escenario whose land all of it is (docs/design/macrocosmos.md §7.10); none: each side's own. */
   readonly mapa?: string;
+  /** How many the map is for, if it is more than play (§7.10b). */
+  readonly plazas?: number;
 }
 
 export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, opciones: OpcionesGuerra = {}): void {
   document.body.classList.remove("in-start");
-  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}), ...(b.grupo === undefined ? {} : { grupo: b.grupo }) })), suerte: Math.floor(Math.random() * 1000), conJefes: conJefes(bandos.map((b) => b.escenario)) });
+  const partida = new Partida({ bandos: bandos.map((b) => ({ nombre: b.nombre, santuario: b.escenario, ...(opciones.mapa ? { tierra: opciones.mapa } : {}), ia: b.ia, ...(b.heroe ? { heroe: b.heroe.id } : {}), ...(b.grupo === undefined ? {} : { grupo: b.grupo }) })), suerte: Math.floor(Math.random() * 1000), ...(opciones.plazas ? { plazas: opciones.plazas } : {}), conJefes: conJefes(bandos.map((b) => b.escenario)) });
   const mio = partida.bandos[0]!;
   // With whole models one may come down to look at them.
   const cerca = opciones.completos ? CAMARA.minCompletos : CAMARA.min;
@@ -122,7 +124,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     ...(bandos[0]!.heroe ? { heroe: bandos[0]!.heroe } : {}),
     heroes: bandos.map((b) => b.heroe),
     retrata(sitio, q, animo) {
-      if (!sitio || !q) return void (retratado = undefined);
+      if (!sitio || !q || q.tipo === "foto") return void (retratado = undefined);
       retratado = { sitio, animo: animo ?? "paz" };
       if (retrato) {
         if (retrato.canvas.parentElement !== sitio) sitio.append(retrato.canvas);
@@ -184,6 +186,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     sacar(id) {
       if (!partida.sacar(mio, id)) hud.aviso("No cabe fuera: la población está al tope", "mal");
+    },
+    contratar(id) {
+      const r = partida.contratar(mio, id);
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", dinero: "No hay dinero para su primera hora: lo dejan las visitas" }[r.motivo], "mal");
+    },
+    despedirExterno(id) {
+      partida.despedirExterno(mio, id);
     },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);
@@ -461,6 +470,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "cuadrilla") hud.aviso(`Nadie libre: una cuadrilla de fuera levanta tu ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "", s);
+      else if (s.tipo === "externos-se-van") hud.aviso(`Sin dinero, ${s.cuantos === 1 ? "se va quien trabajaba" : `se van ${s.cuantos} que trabajaban`} en: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
         hud.aviso(`${especie(s.especie)}, vencida: ya cuenta para llamar a ${quimera(s.especie) ? "las insignias" : "los guardianes"}`, "bien", s);
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);

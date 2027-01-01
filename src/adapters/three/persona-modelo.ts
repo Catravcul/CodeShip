@@ -30,8 +30,10 @@ export type PersonaModelada = (typeof PERSONAS_MODELADAS)[number];
 /** Who in looks.ts has a Blender model (Tote's GameObject in Cold Sanctuary is «JefeConstruccion»). */
 const ALIAS: Readonly<Record<string, PersonaModelada>> = { jefeconstruccion: "tote" };
 
-/** The model of someone by their name, if they have one. */
+/** The model of someone by their name (or its own id), if they have one. */
 export function modeloDePersona(nombre: string): PersonaModelada | undefined {
+  const deId = PERSONAS_MODELADAS.find((id) => id === nombre);
+  if (deId) return deId;
   const k = lookKey(nombre);
   if (!k) return undefined;
   if (k in ALIAS) return ALIAS[k];

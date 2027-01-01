@@ -6,7 +6,7 @@ import { especialesDe } from "./hechizos";
 import { FORMACION, HEROE, LECCIONES, NEVAEH, actividad, precioFormacion } from "../data/heroes";
 import { PARTIDA, RIVAL } from "../data/partida";
 import { ataque } from "./ejercito";
-import { INSTRUCTOR, externos, precioExterno } from "../data/externos";
+import { INSTRUCTOR, precioExterno } from "../data/externos";
 import { TOPE_FAUNA } from "../data/hechizos-fauna";
 import { experienciaDuelo, nivelHeroe, siguienteNivel, trasDuelo } from "./heroe";
 import { energiaLlena } from "./duelos-fauna";
@@ -201,7 +201,7 @@ describe("el héroe (Berón 2026-12-27)", () => {
     // (Nobody of its own has more level yet: whoever comes from outside is in the price.)
     const con = (que: string, n: Nivel) => {
       const p = precioFormacion(actividad(que)!, n);
-      const mas = precioExterno(p, 2);
+      const mas = precioExterno(p, n);
       return { energia: p.energia! + mas.energia!, alimentos: p.alimentos! + mas.alimentos! };
     };
     const c = con("acogida", 1);
@@ -397,7 +397,8 @@ describe("los Wendigos, héroes secundarios (Berón 2026-12-30)", () => {
   it("los del rival también llegan en el nivel 1 y suben", { timeout: 30000 }, () => {
     const p = guerra(["kushal", "lale"], true);
     const rs = p.bandos.map((b) => new Rival(p, b));
-    for (let t = 0; t < 420; t += 0.5) {
+    // (Before the match is over: whoever loses it leaves the field.)
+    for (let t = 0; t < 300; t += 0.5) {
       p.avanza(0.5);
       for (const r of rs) r.piensa();
     }
@@ -485,23 +486,16 @@ describe("cada formación la da un instructor de nivel superior (Berón 2026-12-
     };
     return { p, b, h, otro, sube, e: casa(p, "principal") };
   };
-  it("los externos son los del mundo abierto que nadie juega, con el nivel de su historia; solo Nevaeh y Leo, infinito", () => {
-    const de = Object.fromEntries(guerra(["linduarda", "lale"]).externos.map((e) => [e.id, e.nivel]));
-    expect(de).toMatchObject({ irosene: 2, lizmibet: 2, leo: Infinity, nevaeh: Infinity, kushal: 1 });
-    expect([de.linduarda, de.lale]).toEqual([undefined, undefined]);
-    expect(externos([]).find((e) => e.id === "linduarda")!.nivel).toBe(4);
-    expect(externos([]).filter((e) => e.nivel === Infinity).map((e) => e.id)).toEqual(["leo", "nevaeh"]);
-  });
-  it("sin nadie de más nivel se contrata al externo que menos sabe de los que bastan; al 7 solo le enseña Leo", () => {
+  it("sin nadie de más nivel se contrata a Leo: la mitad más, y el triple para el último nivel", () => {
     const { p, b, h, sube, e } = rica();
-    const quien = () => p.instructorDe(b, e.id, h.nivel, h)?.externo?.id;
-    expect(quien()).toBe("irosene");
-    sube(h, 2);
-    expect(quien()).toBe("linduarda");
+    const c = (n: Nivel) => precioFormacion(actividad("acogida")!, n).energia!;
+    for (const n of [1, 6] as const) {
+      sube(h, n);
+      expect(p.instructorDe(b, e.id, h.nivel, h)?.externo?.id).toBe("leo");
+      expect(p.precioFormarse(h, "acogida", e.id).energia).toBe(c(n) + Math.ceil(c(n) * INSTRUCTOR.externo));
+    }
     sube(h, 7);
-    expect(quien()).toBe("leo");
-    const c = precioFormacion(actividad("acogida")!, 7);
-    expect(p.precioFormarse(h, "acogida", e.id).energia).toBe(c.energia! * (1 + INSTRUCTOR.infinito));
+    expect(p.precioFormarse(h, "acogida", e.id).energia).toBe(c(7) * (1 + INSTRUCTOR.ultimo));
     h.heroe!.experiencia = HEROE.niveles[7]! - 1;
     p.formar(b, e.id, "acogida");
     p.avanza(20);
@@ -531,7 +525,7 @@ describe("cada formación la da un instructor de nivel superior (Berón 2026-12-
     expect(otro.miembro!.dentro!.falta).toBe(falta);
     p.mandar(b, [h.id], { x: h.x, z: h.z });
     p.avanza(0.2);
-    expect(otro.miembro!.dentro!.maestro).toBe("irosene");
+    expect(otro.miembro!.dentro!.maestro).toBe("leo");
     const q = rica();
     q.sube(q.h, 3);
     q.p.formar(q.b, q.e.id, "acogida", q.otro);
@@ -542,16 +536,6 @@ describe("cada formación la da un instructor de nivel superior (Berón 2026-12-
     expect(q.otro.miembro!.dentro).toBeUndefined();
     expect(q.b.recursos.energia).toBeGreaterThanOrEqual(precioFormacion(actividad("acogida")!, 1).energia!);
     expect(q.p.sucesos.some((s) => s.tipo === "sin-instructor")).toBe(true);
-  });
-  it("los externos también suben, enseñando y con el tiempo, hasta el 7", () => {
-    const { p, b, h, e } = rica();
-    const iro = p.externos.find((x) => x.id === "irosene")!;
-    p.formar(b, e.id, "acogida");
-    p.avanza(20);
-    expect(h.heroe!.formadas).toEqual(["acogida"]);
-    expect(iro.experiencia).toBeCloseTo(HEROE.niveles[1] + 20 * INSTRUCTOR.aprende + 20 * INSTRUCTOR.porS, 3);
-    for (let i = 0; i < 9; i++) iro.gana(9999);
-    expect(iro.nivel).toBe(7);
   });
 });
 

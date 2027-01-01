@@ -1,5 +1,6 @@
+import { ECONOMIA } from "../data/economia";
 import { endurecimiento } from "./ejercito";
-import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
+import { POBLACION, GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
@@ -110,8 +111,12 @@ export class Rival {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga) continue;
-        if (t.dentro.length + t.vienen > 0) this.sinNadie.delete(e.tipo);
+        if (!this.sinNadie.has(e.tipo) && !e.investiga) {
+          // (Nothing more to do there: no more hours are paid.)
+          while (p.despedirExterno(b, e.id));
+          continue;
+        }
+        if (t.dentro.length + t.vienen + t.contratados > 0) this.sinNadie.delete(e.tipo);
       }
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
@@ -120,7 +125,7 @@ export class Rival {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
-      const faltan = t.puestos - t.dentro.length - t.vienen;
+      const faltan = t.puestos - t.dentro.length - t.vienen - t.contratados;
       if (faltan <= 0) continue;
       // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it. All
       // of them are offered: `trabajar` takes the nearest who can, as many as it has posts free.)
@@ -130,6 +135,8 @@ export class Rival {
       quedan -= van.length;
       // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.
+      // (Or an outsider, with money to spare for some hours.)
+      if (van.length < faltan && b.dinero >= ECONOMIA.salarioH * RIVAL.horasExternos && p.contratar(b, e.id).ok) continue;
       if (van.length < faltan && !b.colas.some((c) => c.nivel === 1)) p.reclutar(b, 1, "guerrero");
       if (van.length < faltan) return;
     }
@@ -181,7 +188,7 @@ export class Rival {
     // Too few at home for it, those of the last wave left with nothing to do out there come back.
     if (grande && p.tiempo - this.ultima > RIVAL.cadaS) this.aCasa(this.libres().filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) >= RIVAL.caza.cercaM));
     const presa = b.vencidos.length >= RIVAL.caza.especies ? undefined : p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && a.ataca === undefined && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .filter((a) => a.manada.casa.lado === b.lado && a.manada.nivel < QUIMERA.nivel && a.ataca === undefined && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
     if (!presa) return this.dejaCaza();
     this.reune(presa);
@@ -208,7 +215,7 @@ export class Rival {
     const cual = ([3, 4] as const).map((n) => nivel(n)).find((v) => v.vence && !haVencido(b.vencidos, v.vence));
     if (!cual || b.vencidos.length < nivel(2).animales! || b.grado < cual.grado - 1) return undefined;
     const [m] = p.fauna.manadas
-      .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && a.ataca === undefined && p.duelos.puede(a)))
+      .filter((g) => g.casa.lado === b.lado && g.grupo.some((a) => a.grande === cual.vence && a.ataca === undefined && p.duelos.puede(a)))
       .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
     return m && p.duelos.siguiente(m.grupo.find((a) => a.ataca === undefined)!);
   }
@@ -271,7 +278,7 @@ export class Rival {
     const toca = this.grandeQueToca()?.manada;
     const veces = (a: Animal) => vivencia(u)!.duelos.get(a.especie) ?? 0;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && a.ataca === undefined && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
+      .filter((a) => a.manada.casa.lado === b.lado && a.manada.viaje === "casa" && a.ataca === undefined && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
       // First, whom its side needs to beat for its next level; then, the species it has beaten the least, which teach it more.
       .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || veces(x) - veces(y) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.
@@ -299,11 +306,11 @@ export class Rival {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
-    // (Whoever has no limit costs three times as much: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
+    // (Who comes from outside costs more, above all once one knows something: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
     const sobra = (que: string, id: number) => {
-      const sinTope = p.instructorDe(b, id, u.nivel, u)?.externo?.nivel === Infinity;
-      if (sinTope && esHeroe(u) && u.nivel >= TOPE_DUELOS) return false;
-      const caro = sinTope ? RIVAL.sobraLeo : 1;
+      const deFuera = !!p.instructorDe(b, id, u.nivel, u)?.externo;
+      if (deFuera && esHeroe(u) && u.nivel >= TOPE_DUELOS) return false;
+      const caro = deFuera && u.nivel >= RIVAL.leoDesde ? RIVAL.sobraLeo : 1;
       return Object.entries(p.precioFormarse(u, que, id)).every(([k, v]) => b.recursos[k as "energia"] >= v * caro + guarda);
     };
     const [clase] = [p.nevaeh, ...p.edificios.filter((e) => e.bando === b.id)]
@@ -349,7 +356,7 @@ export class Rival {
   /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
   private asienta(): number | undefined {
     const { p, b } = this;
-    const cuantos = Math.min(RIVAL.puntos.maximo, Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
+    const cuantos = Math.min(Math.round(RIVAL.puntos.maximo * this.holgura), Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
     const suyos = new Set(p.puntosDe(b));
     // Nor those an ally has: between them they hold more.
     const ajenos = [...this.conocidos(), ...p.edificios.filter((e) => e.bando !== b.id && p.aliados(e.bando, b.id) && p.enPie(e))];
@@ -380,6 +387,23 @@ export class Rival {
     return this.p.libres(this.b).find((i) => i >= de && i < de + COMANDANTE.solares);
   }
 
+  /** How many times the people of a map with a place for each side it may have here (plazas.ts `limiteDe`). */
+  private get holgura(): number {
+    return Math.max(1, this.p.limite / POBLACION.porPlaza);
+  }
+
+  /** Its plan done, and nearly full: room for more people, while the map allows it (on one for more than play, it allows much more). */
+  private aloja(punto: number | undefined): void {
+    const { p, b } = this;
+    const { usado, tope } = p.gente(b);
+    if (tope >= p.limite || usado < tope * RIVAL.lleno) return;
+    const suyas = p.edificios.filter((e) => e.bando === b.id && e.tipo === "residencias");
+    if (suyas.some((e) => e.obra < 1 || e.amplia)) return;
+    if (suyas.some((e) => p.ampliar(b, e.id).ok)) return;
+    const solar = this.solarEn(punto);
+    p.construir(b, "residencias", solar, solar === undefined ? [] : this.guardia);
+  }
+
   /** The next thing it saves for: what its plan still lacks (a building, a research or a step more), or the tier that asks for. */
   private casa(punto: number | undefined): void {
     const { p, b } = this;
@@ -390,6 +414,7 @@ export class Rival {
     const crecidos = new Map<string, number>();
     let ahorra = false;
     let espera = false;
+    let queda = false;
     for (const t of RIVAL.plan) {
       let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
       if (t.startsWith("grado:")) {
@@ -425,12 +450,17 @@ export class Rival {
         }
       }
       // Done, or under way, or not its turn yet: on to the next. A tier or a price it lacks: it waits for it.
-      if (r.ok && !t.includes(":")) break;
+      if (r.ok && !t.includes(":")) {
+        queda = true;
+        break;
+      }
       if (r.ok || !ESPERA.has(r.motivo)) continue;
       espera = r.motivo === "grado";
       ahorra = !espera;
+      queda = true;
       break;
     }
+    if (!queda) this.aloja(punto);
     // A tier up when its plan asks for it; what it wants next, it saves for.
     const r = espera ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
@@ -451,7 +481,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados * this.holgura) return false;
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);

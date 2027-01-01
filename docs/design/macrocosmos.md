@@ -63,13 +63,61 @@ números: todo lo de abajo es nuestro.
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
   `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
   25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
+- **El dinero** no es uno de los cinco: lo dejan las visitas (§3.1). **Los alimentos** son raciones ya cocinadas (§3.2).
 - **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
   **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
   recursos que se gastan.
 - **Nada se produce solo** (Berón 2026-12-30 17:05): un edificio que produce rinde según quién trabaja dentro (§5.2c).
   Sin nadie, nada.
-- **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
-  61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
+- **Límite y manutención**: el límite es del mapa y se reparte entre los santuarios (§7.10b); con 100 cada uno en el caso
+  normal. Manutención (nuestros números): hasta la mitad del límite usada se cobra el 100 % de lo que se produce; hasta tres cuartos, el
+  70 %; por encima, el 45 %. `POBLACION` en `data/ejercito.ts`.
+
+### 3.1 El dinero: las visitas, los externos y las cuadrillas (Berón 2027-01-01)
+
+> «el santuario para poder crecer tiene un plan de visitas, ofrecen alojamiento, comida y mas, son visitadas por la gente
+> del exterior y con eso ganan dinero, con el dinero pueden pagar mano de obra exterior… los edificios correspondientes
+> deben generar dinero y se gasta cuando se piden construcciones sin que haya trabajadores o recursos… incluso se pueden
+> pagar los puestos de trabajo, de modo que una edificación sin residentes se puede llenar con trabajadores externos».
+
+- **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, de vacaciones (6 plazas, 1 por hora); a comer, al
+  Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
+  científicos, al Centro de ciencias (4 y 2). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
+  solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
+- **Si golpean un edificio del santuario**, las visitas se ponen a salvo y vuelven cuando pasan 15 s en calma (*nuestro*).
+- **Paga lo que falta** para construir, ampliar, endurecer y subir de grado: 1,5 por cada unidad de recurso (`suple`). No
+  paga gente, formaciones, investigaciones ni reparaciones (*lectura nuestra*: Berón dice «construcciones»).
+- **Cuadrilla**: si se pide una construcción y no hay nadie libre, la levantan 3 personas de fuera, pagadas por hora,
+  hasta que alguien de casa va o se acaba el dinero.
+- **Externos en los puestos** (`contratar`): 5 por hora, por adelantado. Cuentan como alguien de nivel 1: el edificio
+  produce y está atendido. No son unidades: ni jornada, ni cansancio, ni población. Si no hay dinero para otra hora, se van.
+  Alguien de casa enviado a ese puesto sustituye a uno.
+- **La hora** son 7,5 s de partida (`HORA_S`), la misma de las jornadas.
+- **El rival** usa lo mismo; contrata a alguien para un puesto vacío solo si le queda para 20 horas.
+- Medido IA contra IA, antes → después: sabana 451 → 386 s; polo 565 → 804 s, con el primer grado 2 a los 419 → 240 s;
+  nubes 583 → 881 s. Se construye antes y las partidas siguen acabando.
+
+### 3.2 La despensa y el restaurante (Berón 2027-01-01)
+
+> «debemos asegurarnos que producimos los ingredientes suficientes para todos los residentes, para que tengan todos los
+> nutrientes y para todos los platillos que figuren en el restaurante, de modo que cada ingrediente debe tener su contador
+> y en el restaurante se producen automáticamente los platillos disponibles en base a los stock de sus ingredientes».
+
+- **17 ingredientes con su contador** (`INGREDIENTES`, `data/despensa.ts`), con fruta: fresas, plátanos y mangos. La carne es
+  cultivada (canon de la Sabana §07). El Centro de alimentación los cosecha en la proporción de la carta (`CESTA`, calculada):
+  un platillo o un ingrediente nuevo se cultiva solo, sin tocar más.
+- **La carta** (`CARTA`): 8 platillos, más las fresas del Solar, que se sirven cuando no se puede hacer otro.
+- **El restaurante** está en el Edificio maestro y en el Centro de convivencia. Con alguien dentro cocina solo: de lo que
+  permite la despensa, el platillo que menos se ha hecho. Con 500 raciones listas deja de cocinar y los ingredientes se guardan.
+  **Alimentos** 🍎 son las raciones listas; todo lo que costaba alimentos sigue costando lo mismo.
+- **Todos comen** tres raciones al día: residentes, maestros, héroes, y las visitas alojadas o del restaurante. Sin comida
+  llega el hambre en un día; con hambre se recupera la energía a la mitad (*nuestro*).
+- **Nutrición**: comiendo de toda la carta, un día cubre la energía, las proteínas, los hidratos, las grasas, la fibra y la
+  vitamina C de un adulto, y 400 g de fruta y verdura. Nutrientes, de USDA FoodData Central; necesidades, de la UE, EFSA y la OMS.
+  *Por hacer*: el hierro, el calcio y las demás vitaminas, y comprobar en la ficha de USDA la vitamina C de los ingredientes que no
+  son plátano, mango, espinaca y zanahoria.
+- **Se ve** tocando los recursos, arriba, o con «Restaurante» en la hoja de esos dos edificios (`ui/economia-guerra.ts`).
+- Vigilan: `domain/despensa.test.ts` y `domain/partida-economia.test.ts`.
 
 ## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
@@ -471,7 +519,7 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
   tiene más nivel que el alumno. Sin nadie dentro no se paran: va a darla alguien libre de más nivel o se contrata a un
   externo (`Partida.instructorDe`, la regla del instructor, §7.3). Siempre hay alguien dando la clase; tener a alguien
-  dentro ahorra sacarlo del campo o pagar al externo.
+  dentro ahorra sacarlo del campo o pagar a Leo.
 - **Funciona solo** ampliado a su último paso, como los que producen; el edificio maestro, que no se amplía, en su grado 3.
 - **Lo que no pide a nadie** (lecturas nuestras): subir de grado, ampliar y endurecer (son obra del edificio), lo que un
   comandante da y su defensa, y el descanso de los rendidos en el hospital.
@@ -888,16 +936,14 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
   si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
   espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
-- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
-  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+- **Si no hay nadie, se contrata a Leo** al pedir la formación. Es el único externo desde el 2027-01-01 (`data/externos.ts` `EXTERNO`): los demás
+  personajes son ahora residentes (§7.18). No tiene límite de nivel, así que enseña a cualquiera, y cuesta la mitad más; para pasar del 7 al 8, el
+  triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea (aún no tiene figura), y puede enseñar a varios bandos a la vez
   (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
-- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
-  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
-  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
-- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
-- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, hasta el 7 (*nuestro*).
 - **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
-- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de
+  pagar a Leo. A los suyos de nivel 3 o más solo les paga a Leo cuando le sobra (`RIVAL.leoDesde`, `sobraLeo`): si no, crece tarde.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -1146,6 +1192,30 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.
 - Pruebas: `domain/tierra.test.ts`, `src/adapters/three/guerra-adornos.test.ts`, `src/ui/guerras.test.ts`.
 
+### 7.10b Para cuántos es el mapa, y el límite de población (Berón 2027-01-01)
+
+> «el limite de comida debe ser 100 en partidas de 8 con mapa de 8, el limite de unidades es por mapa y se distribuye en los
+> sanctuarys, de modo que ahora en los mapas se puede seleccionar el número de jugadores pero es independiente del número de
+> jugadores real, así que dos jugadores lo pueden seleccionar y tendrían límite de 400 cada uno».
+
+- **«Mapa para»**, en Guerras: de los que juegan a 8. Sin tocarlo, para los que juegan. `OpcionesPartida.plazas`, `domain/plazas.ts`.
+- **El límite**: 100 por plaza del mapa (`POBLACION.porPlaza`), repartido a partes iguales entre los que juegan y redondeado hacia abajo
+  (`limiteDe`). Que los mapas de menos de 8 lleven también 100 por plaza es *propuesta nuestra*; antes eran 120 por bando.
+  Quien queda fuera no cede su parte (*nuestro*).
+- **Llegar al límite sigue pidiendo Residencias**: con 400 hacen falta más de las que caben en la base, así que hay que levantarlas
+  junto a los puntos clave. Ampliadas del todo y con su investigación dan 32 cada una.
+- **Los packs de los titanes** (§7.17) salen de la tierra de su santuario; los animales de las tierras libres se quedan en casa.
+- **El rival también crece**: acabado su plan, amplía y levanta Residencias mientras su límite lo permita, y toma más puntos clave y más
+  recién iniciados en la misma proporción (`Rival.aloja`). Probado contra un santuario que no ataca: solo, en el mapa de 8, llega a 400 hacia el minuto 30.
+- **Las tierras libres** (`BandoGuerra.lado` dice cuál es la de cada uno): los que juegan se reparten alrededor (`asientosDe`) y cada
+  tierra libre es del mismo tipo que la del vecino más cercano (`tierrasDe`). Tienen su claro vacío, sus puntos clave, sus animales, su
+  quimera y su abominación; titán no, porque cada titán reta a un santuario.
+- **800 a la vez**: medido en Chromium con el procesador frenado 4 veces, con 905 personas juntas en el centro y los ocho santuarios.
+  El trabajo de cada cuadro baja de 52 a 44 ms, y a 34 ms con la cámara más cerca; con 2 santuarios de 400, 25 ms. Es una prueba de
+  procesador: la tarjeta gráfica de un móvil de verdad no se ha medido. Lo que lo aligera: solo se dibuja a quien está en el cuadro, solo sube a la tarjeta lo que hay en
+  cada tanda, y las personas y los muros se buscan por su bando y por su celda.
+- Pruebas: `domain/plazas.test.ts`, `src/ui/guerras.test.ts`.
+
 ### 7.11 Los roles (Berón 2026-12-30 15:34)
 
 > «El RTS debe ser un reflejo del mundo abierto, en el mundo abierto todos saben hacer de todo y se rotan trabajos por
@@ -1339,12 +1409,30 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   como ganar un duelo. Cuando el titán se va, quien sigue en pie vuelve a su hábitat por donde vino; los vencidos, al levantarse.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
-- **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
-  hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
+- **Del mundo abierto solo está ella** en el mapa (Berón 2027-01-01), escondida (§7.3.3): los demás personajes son residentes (§7.18).
 - **En pantalla**: aviso al nacer una en tu tierra, al salir el pack y al llegar o irse tu titán; quien va con él lleva un aro lila y sale como un punto lila en el mapa; tu titán sale siempre en el mapa (morado con borde
-  dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
+  dorado); la ayuda dice cuánto falta para la próxima y para tu titán.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.
+
+### 7.18 Quiénes son los residentes (Berón 2027-01-01)
+
+> «Vamos a retirar a los personajes del mundo abierto del mapa para volver a dejar solo a nevaeh, y pasarán a ser los residentes de los santuarios,
+> nacen random y no se generan más de una vez de modo que cuando se acaben se vuelven a generar residentes random pero también con nombres random,
+> se deben buscar nombres típicos por país, se toma uno de cada uno […] se puede también sacar más de un nombre por país para tener suficientes y no
+> se acaben en partidas de 8 personas».
+
+- **Los personajes** (`HUMANOS_HEROE`) que nadie juega nacen de residentes, en orden al azar y **una sola vez por partida**, sea cual sea el
+  santuario (*lectura nuestra*). Los del principio se reparten por turnos, para que ninguno se los quede todos. Se les ve con su figura y su cara,
+  sin el uniforme del rol, como al héroe: su puesto lo dice la señal de encima.
+- **Empiezan en el nivel 1**, como todos y como el héroe (*lectura nuestra*: Linduarda no llega en el 4 ni Irosene en el 2).
+- **Cuando se acaban**, nacen los de siempre (las caras y uniformes de su santuario) con un nombre al azar, acorde con su cuerpo: uno de cada país
+  por vuelta, sin repetir ninguno en toda la partida.
+- **Los nombres** (`data/nombres.ts`): más de 1100 de 135 países y territorios, de las listas de nombres más usados de cada uno (`FUENTES_NOMBRES`). Sobran para
+  los 800 de tope de un mapa de 8 y quienes trabajan dentro. El que comparten varios países lo tiene uno solo. Sin lista fiable no se ha puesto el país
+  (Birmania, Brunéi, Kenia, Laos, Samoa…). Si se acabaran, se repiten con un número detrás.
+- El nombre sale en su marco, en Roles, en las formaciones y al subir de nivel. Los maestros siguen sin nombre propio.
+- Reglas: `domain/residentes.ts` (`Censo`, por la suerte de la partida). Pruebas: `domain/residentes.test.ts`.
 
 ## 8. Lo que queda
 

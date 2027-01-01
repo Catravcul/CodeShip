@@ -29,6 +29,8 @@ export interface Bando {
   readonly grandes?: readonly Grande[];
   /** What its colossal commander gives, if it is the Solar one (data/santuarios-guerra.ts); missing: BIO-001's water. */
   readonly solar?: RindeSolar;
+  /** Its share of the map's population (plazas.ts `limiteDe`); missing: that of a map with a place for each side. */
+  readonly limite?: number;
 }
 /** A Solar Commander's gifts per minute: its water, its food, and the energy each building gets from its mini. */
 export interface RindeSolar {
@@ -57,14 +59,14 @@ function mejoraProduce(b: Bando, r: Recurso): number {
 /** Population the side has (its cap, by its buildings — the Residencias raise it — never past the hard cap) and what its army uses. */
 export function poblacion(b: Bando): { readonly tope: number; readonly usado: number } {
   const porResidencia = (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto.poblacionResidencia ?? 0), 0);
-  const tope = Math.min(POBLACION.tope, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (id === "residencias" ? porResidencia : 0)) * rinde(b.pasos?.[i])), 0));
+  const tope = Math.min(b.limite ?? POBLACION.porPlaza, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (id === "residencias" ? porResidencia : 0)) * rinde(b.pasos?.[i])), 0));
   const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.poblacion, 0);
   return { tope, usado };
 }
 
-/** The share of resource income it keeps at this population used (upkeep). */
-export function manutencion(usado: number): number {
-  for (const t of POBLACION.tramos) if (usado <= t.hasta) return t.ingreso;
+/** The share of resource income it keeps at this population used, out of the most it may have (upkeep). */
+export function manutencion(usado: number, limite: number = POBLACION.porPlaza): number {
+  for (const t of POBLACION.tramos) if (usado <= t.hasta * limite) return t.ingreso;
   return POBLACION.tramos[POBLACION.tramos.length - 1]!.ingreso;
 }
 
@@ -87,7 +89,7 @@ export function agua(edificios: readonly string[], traida = 0, pasos?: readonly 
  * `luz`: the water and the energy that come from outside its buildings (its key places).
  */
 export function ingreso(b: Bando, traida = 0, luz = 0): Recursos {
-  const mantiene = manutencion(poblacion(b).usado);
+  const mantiene = manutencion(poblacion(b).usado, b.limite);
   const factor = agua(b.edificios, traida, b.pasos, b.solar).cubre * mantiene;
   const r: Record<Recurso, number> = { biomasa: 0, materiaTecnica: 0, energia: 0, alimentos: 0, conocimiento: 0 };
   b.edificios.forEach((id, i) => {

@@ -1,4 +1,4 @@
-import { ARBOLES, SELVA, type Arbol } from "../data/mamiraua";
+import { ARBOLES, FUERA_SELVA, SELVA, type Arbol } from "../data/mamiraua";
 
 /**
  * The várzea's ground, pure: the channel's line, how high the land is over the water now (natural levees by the channel,
@@ -46,16 +46,16 @@ export interface ArbolEn {
   readonly tipo: Arbol;
   readonly x: number;
   readonly z: number;
-  /** Its height (m) and crown width (m). */
+  /** Its height (m) and crown width (m) in the scene: twice the real ones (reglas.md §6.3). */
   readonly alto: number;
   readonly copa: number;
 }
 
 /**
- * The forest: a grid every 7 m, jittered; nothing in the water; on the new banks near the channel the pioneers
+ * The forest: a grid every 10 m, jittered (7 m until its trees were doubled: the crowns still close over her); nothing in the water; on the new banks near the channel the pioneers
  * (Cecropia), açaí in the wettest ground, the canopy trees on the levees, a few emergent ceibas, murumuru below.
  */
-export function bosque(medio = SELVA.medio, paso = 7): ArbolEn[] {
+export function bosque(medio = SELVA.medio, paso = 10): ArbolEn[] {
   const out: ArbolEn[] = [];
   for (let gx = -medio + paso; gx < medio; gx += paso)
     for (let gz = -medio + paso; gz < medio; gz += paso) {
@@ -76,7 +76,7 @@ export function bosque(medio = SELVA.medio, paso = 7): ArbolEn[] {
       else tipo = "dosel";
       const a = ARBOLES[tipo];
       const k = 0.8 + 0.4 * ((ruido(z, x * 5) + 1) / 2);
-      out.push({ tipo, x, z, alto: a.altoM * k, copa: a.copaM * k });
+      out.push({ tipo, x, z, alto: a.altoM * k * FUERA_SELVA, copa: a.copaM * k * FUERA_SELVA });
     }
   return out;
 }

@@ -3,7 +3,7 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
-import { FAUNA_POLO, type MedioPolo } from "@modules/polo/data/hinlopen";
+import { FAUNA_POLO, FUERA_POLO, type MedioPolo } from "@modules/polo/data/hinlopen";
 import { TRATOS_POLO } from "@modules/polo/data/tratos-polo";
 import { bordeAlkefjellet, h01, lugar, suelo as sueloPolo, agua as aguaPolo, type Opciones } from "@modules/polo/domain/hielo";
 import { dentro, type Ventana } from "@modules/compartimentos/domain/compartimentos";
@@ -17,7 +17,7 @@ import { apartar, centroFamilia, dondeFuera, hogaresPolo, marAbierto, type Fuera
  * (fauna/data/morfologia) al ×2 de fuera (reglas.md §6.3) y a su tamaño de cría. Cómo la tratan: fauna/application/
  * tratos-humano.ts con polo/data/tratos-polo.ts (la osa con oseznos acecha y ataca de verdad).
  */
-export const FUERA = 2;
+export const FUERA = FUERA_POLO;
 
 /** One animal in the Fauna window. */
 export interface FichaAnimal {

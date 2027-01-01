@@ -3,9 +3,10 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
-import { FAUNA_SELVA, type MedioSelva } from "@modules/selva/data/mamiraua";
+import { FAUNA_SELVA, FUERA_SELVA, type MedioSelva } from "@modules/selva/data/mamiraua";
 import { TRATOS_SELVA } from "@modules/selva/data/tratos-selva";
 import { alturaSuelo, aguaEn, bosque } from "@modules/selva/domain/varzea";
+import { CUANTOS_SELVA } from "@modules/selva/data/cuantos";
 import { dentro, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
 
 /**
@@ -15,9 +16,7 @@ import { dentro, type Seccion, type Ventana } from "@modules/selva/domain/seccio
  * in the crowns, the caiman, the turtle and the capybara on the shore), wandering with its library gestures; and how it
  * treats her (fauna/application/tratos-humano.ts with selva/data/tratos-selva.ts: warnings, charges, blows, play).
  */
-export const FUERA = 2;
-/** How many of each, by its kind (a family, a small group; ours). */
-const CUANTOS: Readonly<Record<string, number>> = { boto: 3, "manati-amazonico": 2, "caiman-negro": 3, jaguar: 1, "uacari-blanco": 6, capibara: 5, hoatzin: 6, pirarucu: 3, charapa: 6 };
+export const FUERA = FUERA_SELVA;
 const TRATOS_S = 0.25;
 
 /**
@@ -27,7 +26,7 @@ const TRATOS_S = 0.25;
  * flood). Scaled ×2 like the animals (the outdoor rule) but kept under the crown so she sees them.
  */
 function alturaPercha(sp: string, alto: number, r: number): number {
-  const real = sp === "hoatzin" ? 2 + 3 * r : sp === "jaguar" ? 3 + 3 * r : alto * (0.3 + 0.15 * r) / FUERA;
+  const real = sp === "hoatzin" ? 2 + 3 * r : sp === "jaguar" ? 3 + 3 * r : ((alto / FUERA) * (0.3 + 0.15 * r)) / FUERA;
   return Math.min(real * FUERA, alto * 0.55);
 }
 
@@ -92,7 +91,7 @@ export class FaunaSelva {
       const m = morfologia(sp);
       if (!m) continue;
       const medio = this.medioDe(sp);
-      const n = CUANTOS[sp] ?? 2;
+      const n = CUANTOS_SELVA[sp] ?? 2;
       // The group's centre: a point of its habitat in the window, near the section's point.
       let cx = s.x;
       let cz = s.z;

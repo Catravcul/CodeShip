@@ -12,7 +12,7 @@ const suya = (p: Partida, b = 0) => p.unidades.filter((u) => u.bando === b);
 /** Someone inside each of that side's buildings that has nobody: whoever attends it (Berón 2026-12-31 14:03), come for that. */
 const atendidos = (p: Partida, b = 0) => {
   for (const e of p.edificios.filter((x) => x.bando === b && x.obra >= 1 && !p.atiende(x)))
-    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z });
+    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, plantilla: e.id, x: e.x, z: e.z, horas: { trabajo: -1e6, libre: 0, despierto: 0 } });
 };
 /** Only these on the field, out of reach of any building, in a row. */
 function solos(p: Partida, us: readonly (readonly [UnidadGuerra, Rol, number?])[]): void {
@@ -167,7 +167,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     // The guardian that never leaves its base rotates, but leaves no post of the field uncovered by it.
     const q = dos();
     const g = nace.call(q, q.bandos[0]!, 4, undefined, 0, CATASTROFE);
-    for (const u of suya(q)) if (u !== g) u.trabaja = 1;
+    for (const u of suya(q)) if (u !== g) u.trabaja = u.plantilla = 1;
     expect(g.rota).toBe(true);
     g.profesion = "guerrero";
     expect(nace.call(q, q.bandos[0]!, 1, undefined, 1).profesion).toBe("guerrero");

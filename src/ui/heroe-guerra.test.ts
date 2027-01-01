@@ -52,13 +52,13 @@ describe("la lista de formaciones (Berón 2027-01-01: «como la de roles… en s
     const { p, b, e } = nueva();
     const us = p.unidades.filter((u) => u.bando === 0 && !u.heroe);
     const { van, precio } = vanJuntos(p, b, us, e.id);
-    expect(van).toEqual(us.filter((u) => u.trabaja === undefined));
+    expect(van).toEqual(us.filter((u) => u.plantilla === undefined));
     b.recursos.energia = precio.energia! - 1;
     expect(vanJuntos(p, b, us, e.id).van).toHaveLength(van.length - 1);
   });
   it("el precio de un grupo es lo que de verdad cuesta, aunque quien enseñaba vaya también", () => {
     const { p, b, e } = nueva();
-    const us = p.unidades.filter((u) => u.bando === 0 && !u.heroe && u.trabaja === undefined);
+    const us = p.unidades.filter((u) => u.bando === 0 && !u.heroe && u.plantilla === undefined);
     vivencia(us[0]!)!.experiencia = 220;
     us[0]!.nivel = 3;
     const { van, precio } = vanJuntos(p, b, us, e.id);

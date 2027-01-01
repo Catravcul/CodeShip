@@ -10,7 +10,7 @@ const dos = (ia: readonly [boolean, boolean] = [false, false]) => new Partida({ 
 const rico = (p: Partida, b = 0) => Object.assign(p.bandos[b]!.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
 const el = (p: Partida, tipo: string, b = 0): EdificioGuerra => p.edificios.find((e) => e.bando === b && e.tipo === tipo)!;
 const alza = (p: Partida, tipo: string, solar: number, b = 0): EdificioGuerra => (p as unknown as { levantar: (b: BandoGuerra, tipo: string, solar: number, obra: number) => EdificioGuerra }).levantar(p.bandos[b]!, tipo, solar, 1);
-const libres = (p: Partida, b = 0): UnidadGuerra[] => p.unidades.filter((u) => u.bando === b && enCampo(u) && !u.heroe);
+const libres = (p: Partida, b = 0): UnidadGuerra[] => p.unidades.filter((u) => u.bando === b && enCampo(u) && u.plantilla === undefined && !u.heroe);
 /** One of its free people goes into that building, at once. */
 const mete = (p: Partida, e: EdificioGuerra): UnidadGuerra => {
   const u = libres(p, e.bando).find((x) => x.orden.tipo === "quieto")!;

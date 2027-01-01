@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { JORNADA_GUERRA, type Bloque } from "../data/jornada-guerra";
+import { JORNADA_GUERRA } from "../data/jornada-guerra";
 import { PARTIDA } from "../data/partida";
-import { bloqueTras, cargaDe, guardiasFuera } from "./jornada-guerra";
+import { bloqueDe, cargaDe, guardiasFuera } from "./jornada-guerra";
 import { enCampo, Partida, radioDe, type UnidadGuerra } from "./partida";
 
 const dos = (): Partida => new Partida({ conJefes: true, bandos: [{ nombre: "Sabana", santuario: "sabana", ia: false }, { nombre: "Polo", santuario: "polo-dragon", ia: false }] });
-const mios = (p: Partida): UnidadGuerra[] => p.unidades.filter((u) => u.bando === 0 && enCampo(u));
+const mios = (p: Partida): UnidadGuerra[] => p.unidades.filter((u) => u.bando === 0 && enCampo(u) && u.plantilla === undefined);
 const lejos = (u: { x: number; z: number }, q: { x: number; z: number }): number => Math.hypot(u.x - q.x, u.z - q.z);
 /** Runs that long, looking twice a second. */
 const mira = (p: Partida, s: number, f: () => void): void => {
@@ -13,10 +13,8 @@ const mira = (p: Partida, s: number, f: () => void): void => {
 };
 
 describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => {
-  it("cada uno pasa por entrenar, sus tareas, comer y descansar, y no todos a la vez", () => {
-    const tras = (bloque: Bloque, hace = 99) => bloqueTras({ bloque, tareasDesde: 0 }, hace, 1);
-    expect([tras("entrenamiento"), tras("tareas", 10), tras("tareas"), tras("comida"), tras("libre")]).toEqual(["tareas", "tareas", "comida", "libre", "entrenamiento"]);
-    expect(new Set([4, 5, 6, 7].map((id) => bloqueTras(undefined, 0, id))).size).toBe(4);
+  it("la hora dice qué toca: tareas, estudio y, en el tiempo libre, comer, pasarla bien y casa", () => {
+    expect([bloqueDe("trabajo", 0), bloqueDe("alerta", 5), bloqueDe("estudio", 0), bloqueDe("libre", 0), bloqueDe("libre", 3), bloqueDe("libre", 9)]).toEqual(["tareas", "tareas", "estudio", "comida", "libre", "casa"]);
     expect([0, 2, 3, 6, 30].map(guardiasFuera)).toEqual([0, 0, 1, 2, 2]);
   });
   it("sin órdenes van de un sitio a otro de su base, y comen en el Centro de alimentación", () => {
@@ -117,7 +115,7 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
       seguidas = us.some((u) => u.quehacer?.paso.dice.startsWith("recoge comida")) ? seguidas + 0.5 : 0;
       mas = Math.max(mas, seguidas);
     });
-    expect(visto).toEqual(new Set(["tareas", "libre"]));
+    expect(visto).toEqual(new Set(["tareas", "estudio", "libre", "casa"]));
     expect(mas).toBeLessThan(30);
   });
   it("pasar a otra obra en mitad de un viaje no cuenta como manos allí hasta llegar", () => {
@@ -170,6 +168,7 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
     const casa = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
     const [r] = p.unidades.filter((o) => o.bando === 1 && enCampo(o));
     Object.assign(r!, { x: b.x, z: b.z - 13, energia: 1e9, orden: { tipo: "atacar", a: casa.id } });
+    Object.assign(us[0]!, { x: b.x + 6, z: b.z - 16 });
     p.avanza(3);
     for (const u of us) expect(u.rival !== undefined || !u.quehacer).toBe(true);
     expect(us.some((u) => u.rival !== undefined)).toBe(true);

@@ -95,6 +95,8 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     const p = guerra();
     p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
     for (const e of p.edificios) if (e.bando === 0) e.solidez = 1;
+    // (With nobody about to keep it busy: it goes for whoever is at its feet first.)
+    for (const u of p.unidades) if (u.bando === 0 && enCampo(u)) u.descansa = 9999;
     hasta(p, TITAN.duraS, "titan");
     expect([p.bandos[0]!.fuera, p.ganador]).toEqual([true, 1]);
   });
@@ -190,7 +192,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
   });
   it("con más gente que animales por alimentar, uno da de comer y los demás van con él", () => {
     const p = guerra();
-    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u));
+    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u) && u.plantilla === undefined);
     const [a] = p.fauna.manadas.find((m) => m.especie === "guepardo" && m.casa.lado === 0)!.grupo as [Animal];
     a.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 100, proximo: 0 };
     Object.assign(us[0]!, p.terreno.pisable(a.x + 6, a.z + 3));

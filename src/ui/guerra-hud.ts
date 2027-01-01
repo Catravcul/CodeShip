@@ -15,6 +15,7 @@ import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
+import { HORARIO } from "@modules/macrocosmos/data/horario";
 import { diceQuehacer } from "@modules/macrocosmos/domain/jornada-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlNatales, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
@@ -411,7 +412,7 @@ export class GuerraHud {
     this.pon("energia", `${Math.ceil(energia)} de ${Math.round(lleno)} de energía${agotados ? ` · ${agotados} sin aliento` : ""}`);
     if (g && us.length > 1) return;
     this.pon("stats", htmlStats(f));
-    if (g) this.pon("quehacer", esc(diceQuehacer(g.cara)));
+    if (g) this.pon("quehacer", esc([p.diceHoras(g.cara), g.cara.trabaja === undefined ? diceQuehacer(g.cara) : "Trabaja dentro"].filter(Boolean).join(" · ")));
     this.pon("estados", htmlEstados(f));
   }
 
@@ -457,6 +458,7 @@ export class GuerraHud {
         <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
         <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> (los personajes del mundo abierto, cada uno una sola vez, y gente con nombres de todo el mundo) y de otros, los maestros y las insignias; en «Mejoras» ⬆ están sus salas, ampliarlo y su dureza.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
+        <li><b>Jornadas por horas</b>: tus residentes y maestros trabajan ${HORARIO.trabajoH} horas, estudian ${HORARIO.estudioH} y tienen ${HORARIO.libreH} libres (un día dura ${(HORARIO.horaS * HORARIO.diaH) / 60} minutos). Cada uno empieza a su hora, así que siempre hay alguien en su puesto: cada puesto tiene su relevo. En su tiempo libre no aceptan trabajo, pero puedes llevarlos a pelear. Trabajar dentro cansa poco a poco. Si <b>atacan tus edificios</b>, las jornadas se pausan y todos están disponibles; pasada la calma, descansa un día la mitad que más lo necesita, al siguiente la otra, y todo sigue donde estaba.</li>
         <li><b>El dinero</b> ${DINERO} lo deja la gente de fuera que se aloja, come, entrena o investiga en tu santuario, si alguien atiende esos edificios. Paga los recursos que te falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto por horas. Si os atacan, las visitas se ponen a salvo.</li>
         <li><b>La comida</b>: el Centro de alimentación cosecha cada ingrediente, y el restaurante (en el Edificio maestro y en el Centro de convivencia) cocina solo los platillos que permite la despensa. Todos comen tres veces al día; con hambre, se recuperan más despacio. Toca los recursos, arriba, para verlo.</li>
         <li><b>Roles</b> (arriba, junto a la población 👥): cualquiera puede cubrir cualquier puesto. Tus residentes rotan solos cada jornada; en su tablero decides quién se queda fijo, por ejemplo siempre de médico. El nivel de rol va aparte del general: cuanto más trabaja en algo, más ayuda.</li>
@@ -651,6 +653,9 @@ export class GuerraHud {
     const suyo = p.blanco(e.id)?.e;
     if (!suyo) return "";
     const t = p.trabajo(suyo);
+    // Its people off duty, who take over from those inside (Berón 2027-01-01): the same line as ever.
+    const relevo = p.unidades.filter((u) => u.plantilla === suyo.id && u.trabaja === undefined).length;
+    const releva = relevo ? `${relevo === 1 ? "Su relevo descansa" : `Sus ${relevo} relevos descansan`} fuera.` : "";
     // A building that makes no resource has one post: whoever attends it (Berón 2026-12-31 14:03). The same box, the same height.
     if (!conPuestos(e.tipo)) {
       const dentro = t.dentro.length + t.contratados;
@@ -660,9 +665,9 @@ export class GuerraHud {
       const dice = t.automatico ? `<b>⚙ Funciona solo</b> · ya no pide a nadie dentro` : dentro ? `<b>👷 Atendido</b> · ${hace.join(", ").replace(/, ([^,]*)$/, " y $1")}` : `<b>👷 Nadie dentro</b>${para.length ? " · está parado" : ""}${t.vienen ? " · viene 1" : ""}`;
       const pie = t.automatico
         ? edificio(e.tipo)?.papel === "principal" ? "En su último grado ya no necesita gente dentro." : "Ampliado al máximo: ya no necesita gente dentro."
-        : dentro ? "O elige a alguien y tócalo. Un puesto: quien lo atiende." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
+        : dentro ? releva || "Un puesto: quien lo atiende. Sin relevo." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
       return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${dice}</p>
-      <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
+      <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length || relevo ? "" : " disabled"}>Sale uno</button></div>
       <p class="gu-texto">${pie}</p>${htmlExternos(p, suyo)}${SERVICIOS[e.tipo] ? `<p class="gu-texto" data-p="visitas"></p>` : ""}</div>`;
     }
     const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
@@ -674,8 +679,8 @@ export class GuerraHud {
       ? `<b>⚙ Automatizado</b> · produce al completo sin nadie dentro`
       : `<b>👷 Trabajan ${dentro} de ${t.puestos}</b>${niveles}${fuera} · ${dentro ? `rinde al ${Math.round(t.rinde * 100)} %` : "sin nadie no produce"}${viene}`;
     return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${estado}</p>
-      <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length ? "" : " disabled"}>Sale uno</button></div>
-      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : dentro ? "O elige gente y tócalo. A más nivel, más rinde." : atencionDe(e.tipo).some((x) => PARA_SIN_NADIE.includes(x)) ? `Sin nadie tampoco ${atencionDe(e.tipo).filter((x) => PARA_SIN_NADIE.includes(x)).join(" ni ")}.` : "O elige gente y tócalo. A más nivel, más rinde."}</p>${htmlExternos(p, suyo)}</div>`;
+      <div class="gu-fila"><button data-entra="${e.id}"${lleno ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length || relevo ? "" : " disabled"}>Sale uno</button></div>
+      <p class="gu-texto">${t.automatico ? "Ampliado al máximo: ya no necesita gente dentro." : dentro ? `${releva || "O elige gente y tócalo."} A más nivel, más rinde.` : atencionDe(e.tipo).some((x) => PARA_SIN_NADIE.includes(x)) ? `Sin nadie tampoco ${atencionDe(e.tipo).filter((x) => PARA_SIN_NADIE.includes(x)).join(" ni ")}.` : "O elige gente y tócalo. A más nivel, más rinde."}</p>${htmlExternos(p, suyo)}</div>`;
   }
 
   /** To send one more to put it up. */

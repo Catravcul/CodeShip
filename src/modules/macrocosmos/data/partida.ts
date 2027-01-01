@@ -139,8 +139,6 @@ export const GRADO_EDIFICIO: Readonly<Record<string, Grado>> = { hospital: 2 };
 /** How the rival thinks (domain/rival.ts): what it raises, in order, and when it comes. */
 export const RIVAL = {
   piensaS: 1.5,
-  /** With a rival this near one of its producers (m), whoever works inside comes out to defend it. */
-  defiendeM: 40,
   /**
    * What it does, in order: a building's id (as many as times it is named), `inv:` a research (data/investigaciones.ts),
    * `amp:` one more step for a building of that kind and `grado:` that tier of its main building (its colossal commander

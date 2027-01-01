@@ -81,7 +81,8 @@ export function vanJuntos(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[
   const total: { energia: number; alimentos: number } = { energia: 0, alimentos: 0 };
   const van: UnidadGuerra[] = [];
   for (const u of us) {
-    if (u.trabaja !== undefined || !((u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse")) continue;
+    // (A building's people, from their own row: their posts go by turns.)
+    if (u.plantilla !== undefined || !((u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse")) continue;
     const s = p.siguienteFormacion(b, edificio, u);
     if (!s?.permiso.ok) continue;
     // (Whoever of them goes first teaches nobody meanwhile.)
@@ -144,7 +145,7 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | u
     const quien = quienCrece(heroe, b, u).nombre;
     const pide = p.pendientes(u);
     const s = p.siguienteFormacion(b, sitio, u);
-    const taller = p.edificios.find((e) => e.id === (u.trabaja ?? u.puesto));
+    const taller = p.edificios.find((e) => e.id === (u.trabaja ?? u.plantilla));
     const ahora = pide.length
       ? `<i>▶ ${nombre(pide[0]!.actividad)}${pide.length > 1 ? ` +${pide.length - 1}` : ""}</i>`
       : taller ? `👷 ${esc(edificioDe(taller.tipo, b.tierra)!.nombre)}` : u.descansa > 0 ? "💤 descansa" : "libre";

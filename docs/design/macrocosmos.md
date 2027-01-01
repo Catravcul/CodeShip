@@ -63,6 +63,7 @@ números: todo lo de abajo es nuestro.
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
   `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
   25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
+- **El dinero** no es uno de los cinco: lo dejan las visitas (§3.1). **Los alimentos** son raciones ya cocinadas (§3.2).
 - **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
   **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
   recursos que se gastan.
@@ -70,6 +71,52 @@ números: todo lo de abajo es nuestro.
   Sin nadie, nada.
 - **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
   61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
+
+### 3.1 El dinero: las visitas, los externos y las cuadrillas (Berón 2027-01-01)
+
+> «el santuario para poder crecer tiene un plan de visitas, ofrecen alojamiento, comida y mas, son visitadas por la gente
+> del exterior y con eso ganan dinero, con el dinero pueden pagar mano de obra exterior… los edificios correspondientes
+> deben generar dinero y se gasta cuando se piden construcciones sin que haya trabajadores o recursos… incluso se pueden
+> pagar los puestos de trabajo, de modo que una edificación sin residentes se puede llenar con trabajadores externos».
+
+- **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, de vacaciones (6 plazas, 1 por hora); a comer, al
+  Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
+  científicos, al Centro de ciencias (4 y 2). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
+  solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
+- **Si golpean un edificio del santuario**, las visitas se ponen a salvo y vuelven cuando pasan 15 s en calma (*nuestro*).
+- **Paga lo que falta** para construir, ampliar, endurecer y subir de grado: 1,5 por cada unidad de recurso (`suple`). No
+  paga gente, formaciones, investigaciones ni reparaciones (*lectura nuestra*: Berón dice «construcciones»).
+- **Cuadrilla**: si se pide una construcción y no hay nadie libre, la levantan 3 personas de fuera, pagadas por hora,
+  hasta que alguien de casa va o se acaba el dinero.
+- **Externos en los puestos** (`contratar`): 5 por hora, por adelantado. Cuentan como alguien de nivel 1: el edificio
+  produce y está atendido. No son unidades: ni jornada, ni cansancio, ni población. Si no hay dinero para otra hora, se van.
+  Alguien de casa enviado a ese puesto sustituye a uno.
+- **La hora** son 7,5 s de partida (`HORA_S`), la misma de las jornadas.
+- **El rival** usa lo mismo; contrata a alguien para un puesto vacío solo si le queda para 20 horas.
+- Medido IA contra IA, antes → después: sabana 451 → 386 s; polo 565 → 804 s, con el primer grado 2 a los 419 → 240 s;
+  nubes 583 → 881 s. Se construye antes y las partidas siguen acabando.
+
+### 3.2 La despensa y el restaurante (Berón 2027-01-01)
+
+> «debemos asegurarnos que producimos los ingredientes suficientes para todos los residentes, para que tengan todos los
+> nutrientes y para todos los platillos que figuren en el restaurante, de modo que cada ingrediente debe tener su contador
+> y en el restaurante se producen automáticamente los platillos disponibles en base a los stock de sus ingredientes».
+
+- **17 ingredientes con su contador** (`INGREDIENTES`, `data/despensa.ts`), con fruta: fresas, plátanos y mangos. La carne es
+  cultivada (canon de la Sabana §07). El Centro de alimentación los cosecha en la proporción de la carta (`CESTA`, calculada):
+  un platillo o un ingrediente nuevo se cultiva solo, sin tocar más.
+- **La carta** (`CARTA`): 8 platillos, más las fresas del Solar, que se sirven cuando no se puede hacer otro.
+- **El restaurante** está en el Edificio maestro y en el Centro de convivencia. Con alguien dentro cocina solo: de lo que
+  permite la despensa, el platillo que menos se ha hecho. Con 500 raciones listas deja de cocinar y los ingredientes se guardan.
+  **Alimentos** 🍎 son las raciones listas; todo lo que costaba alimentos sigue costando lo mismo.
+- **Todos comen** tres raciones al día: residentes, maestros, héroes, y las visitas alojadas o del restaurante. Sin comida
+  llega el hambre en un día; con hambre se recupera la energía a la mitad (*nuestro*).
+- **Nutrición**: comiendo de toda la carta, un día cubre la energía, las proteínas, los hidratos, las grasas, la fibra y la
+  vitamina C de un adulto, y 400 g de fruta y verdura. Nutrientes, de USDA FoodData Central; necesidades, de la UE, EFSA y la OMS.
+  *Por hacer*: el hierro, el calcio y las demás vitaminas, y comprobar en la ficha de USDA la vitamina C de los ingredientes que no
+  son plátano, mango, espinaca y zanahoria.
+- **Se ve** tocando los recursos, arriba, o con «Restaurante» en la hoja de esos dos edificios (`ui/economia-guerra.ts`).
+- Vigilan: `domain/despensa.test.ts` y `domain/partida-economia.test.ts`.
 
 ## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 

@@ -2404,7 +2404,7 @@ export class Partida {
     // (who is farther than the one already found is not even asked: `f` may look for a wall between)
     this.cerca(x, z, r, (u) => {
       const d = (u.x - x) ** 2 + (u.z - z) ** 2;
-      if (d < dm && !this.aliados(u.bando, bando) && f(u)) (dm = d), (mejor = u);
+      if (d < dm && !this.aliados(u.bando, bando) && f(u) && this.porId.has(u.id)) (dm = d), (mejor = u);
       return false;
     });
     return mejor;

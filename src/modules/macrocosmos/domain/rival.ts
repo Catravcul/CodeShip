@@ -1,5 +1,5 @@
 import { endurecimiento } from "./ejercito";
-import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
+import { POBLACION, GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
@@ -349,7 +349,7 @@ export class Rival {
   /** The key place it wants next (with time, more of them); some of its people hold it until something stands there. */
   private asienta(): number | undefined {
     const { p, b } = this;
-    const cuantos = Math.min(RIVAL.puntos.maximo, Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
+    const cuantos = Math.min(Math.round(RIVAL.puntos.maximo * this.holgura), Math.floor((p.tiempo - RIVAL.puntos.primeroS) / RIVAL.puntos.cadaS) + 1);
     const suyos = new Set(p.puntosDe(b));
     // Nor those an ally has: between them they hold more.
     const ajenos = [...this.conocidos(), ...p.edificios.filter((e) => e.bando !== b.id && p.aliados(e.bando, b.id) && p.enPie(e))];
@@ -380,6 +380,23 @@ export class Rival {
     return this.p.libres(this.b).find((i) => i >= de && i < de + COMANDANTE.solares);
   }
 
+  /** How many times the people of a map with a place for each side it may have here (plazas.ts `limiteDe`). */
+  private get holgura(): number {
+    return Math.max(1, this.p.limite / POBLACION.porPlaza);
+  }
+
+  /** Its plan done, and nearly full: room for more people, while the map allows it (on one for more than play, it allows much more). */
+  private aloja(punto: number | undefined): void {
+    const { p, b } = this;
+    const { usado, tope } = p.gente(b);
+    if (tope >= p.limite || usado < tope * RIVAL.lleno) return;
+    const suyas = p.edificios.filter((e) => e.bando === b.id && e.tipo === "residencias");
+    if (suyas.some((e) => e.obra < 1 || e.amplia)) return;
+    if (suyas.some((e) => p.ampliar(b, e.id).ok)) return;
+    const solar = this.solarEn(punto);
+    p.construir(b, "residencias", solar, solar === undefined ? [] : this.guardia);
+  }
+
   /** The next thing it saves for: what its plan still lacks (a building, a research or a step more), or the tier that asks for. */
   private casa(punto: number | undefined): void {
     const { p, b } = this;
@@ -390,6 +407,7 @@ export class Rival {
     const crecidos = new Map<string, number>();
     let ahorra = false;
     let espera = false;
+    let queda = false;
     for (const t of RIVAL.plan) {
       let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
       if (t.startsWith("grado:")) {
@@ -425,12 +443,17 @@ export class Rival {
         }
       }
       // Done, or under way, or not its turn yet: on to the next. A tier or a price it lacks: it waits for it.
-      if (r.ok && !t.includes(":")) break;
+      if (r.ok && !t.includes(":")) {
+        queda = true;
+        break;
+      }
       if (r.ok || !ESPERA.has(r.motivo)) continue;
       espera = r.motivo === "grado";
       ahorra = !espera;
+      queda = true;
       break;
     }
+    if (!queda) this.aloja(punto);
     // A tier up when its plan asks for it; what it wants next, it saves for.
     const r = espera ? p.mejorar(b) : undefined;
     if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
@@ -451,7 +474,7 @@ export class Rival {
 
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
-    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados) return false;
+    if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.trabaja === undefined).length >= RIVAL.iniciados * this.holgura) return false;
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);

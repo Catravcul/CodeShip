@@ -51,4 +51,12 @@ describe("para cuántos es el mapa, aparte de cuántos juegan", () => {
     for (let t = 0; t < 150; t += 0.5) (p.avanza(0.5), rivales.forEach((r) => r.piensa()));
     expect(p.edificios.length).toBeGreaterThan(antes);
   });
+  it("y aprovecha su límite: acabado su plan, hace sitio para más gente", () => {
+    const p = new Partida({ plazas: 8, bandos: [{ nombre: "a", santuario: "sabana", ia: false }, { nombre: "b", santuario: "polo-dragon", ia: true }], conJefes: true });
+    p.trampa(p.bandos[0]!, "invencible", true);
+    const [, b] = p.bandos;
+    const r = new Rival(p, b!, 0);
+    while (p.tiempo < 1200) (p.avanza(0.5), r.piensa());
+    expect(p.gente(b!).tope).toBeGreaterThan(150);
+  }, 120_000);
 });

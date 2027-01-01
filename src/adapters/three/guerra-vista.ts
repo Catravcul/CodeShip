@@ -54,6 +54,9 @@ const iconoDe = (tipo: string, santuario: string): string => (tipo === "comandan
 
 /** How many people there may be on the biggest map: its population (8 places × `POBLACION.porPlaza`) and the heroes, whom nobody counts. */
 const CAP_GENTE = 880;
+/** And how many buildings, of one model and in all: with 400 people to house, a side raises dozens of Residencias. */
+const CAP_MODELO = 128;
+const CAP_EDIFICIOS = 480;
 const CAP_DESTELLOS = 320;
 const VUELO_S = 0.32;
 /** How far from someone what is drawn of them may reach (m): the ring of a spell, or a guardian up in the air. */
@@ -315,9 +318,9 @@ export class GuerraVista {
 
     const plano = (o: THREE.MeshBasicMaterialParameters) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, ...o });
     const disco = new THREE.RingGeometry(0.62, 1, 22).rotateX(-Math.PI / 2);
-    this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), 1400, true));
-    this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), 300));
-    this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), 1400, true));
+    this.discos = this.nueva(new Tanda(disco, plano({ opacity: 0.85 }), CAP_GENTE * 2 + CAP_EDIFICIOS, true));
+    this.elegidos = this.nueva(new Tanda(new THREE.RingGeometry(1.05, 1.32, 26).rotateX(-Math.PI / 2), plano({ color: 0xffffff }), CAP_GENTE));
+    this.barras = this.nueva(new Tanda(new THREE.BoxGeometry(1, 0.42, 0.42), new THREE.MeshBasicMaterial({ fog: false }), CAP_GENTE * 2 + CAP_EDIFICIOS * 2, true));
     this.bolas = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92 }), CAP_DESTELLOS, true));
     this.ondas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_DESTELLOS, true));
     this.ayudas = this.nueva(new Tanda(new THREE.RingGeometry(0.7, 1, 20).rotateX(-Math.PI / 2), plano({ opacity: 0.8 }), CAP_GENTE * 3, true));
@@ -337,7 +340,7 @@ export class GuerraVista {
     // Where the sea meets other land, or somebody's own base lies in what is not its medium (the war is on another's map).
     if ((this.mar?.agua && this.mar.cortinas.length) || p.edificios.some((e) => p.burbuja(e))) {
       const de = (b: Burbuja) => {
-        const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), 240));
+        const t = this.nueva(new Tanda(formaBurbuja(b, CAMARA_FUGA), this.niebla.viste(materialBurbuja(b)), CAP_EDIFICIOS));
         // Over what it holds, and over the curtain behind it.
         t.mesh.renderOrder = 4;
         return t;
@@ -348,9 +351,9 @@ export class GuerraVista {
       this.pompas = this.nueva(new Tanda(formaBurbuja("aire", CAMARA_FUGA), this.niebla.viste(materialBurbuja("aire")), CAP_GENTE));
       this.pompas.mesh.renderOrder = 3;
     }
-    this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, 240));
-    this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, 240));
-    this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), 240));
+    this.nubes = this.nueva(new Tanda(nubeSuelo(), this.mat, CAP_EDIFICIOS));
+    this.pozas = this.nueva(new Tanda(pozaHielo(), this.mat, CAP_EDIFICIOS));
+    this.sombrasNube = this.nueva(new Tanda(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2), plano({ color: 0x10141c, opacity: 0.34 }), CAP_EDIFICIOS));
     this.marcaMesh = new THREE.Mesh(new THREE.RingGeometry(1.6, 2.3, 28).rotateX(-Math.PI / 2), plano({ color: 0xffffff }));
     this.marcaMesh.visible = false;
     this.escena.add(this.marcaMesh, this.agujeros.root);
@@ -379,7 +382,7 @@ export class GuerraVista {
       // (until their model arrives)
       this.geo.set(k, edificioPuesto(tipo, s));
       const cristal = id ? undefined : cristalPuesto(tipo, s);
-      if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, 48)));
+      if (cristal) this.vidrios.set(k, this.nueva(new Tanda(cristal, this.matVidrio, CAP_MODELO)));
       if (id) pedidos.push(this.viste(k, id, tallaEdificio(tipo, s)).catch((err: unknown) => console.warn("guerra:", id, err)));
     }
     // The small Commanders of the land, where they take the place of those the buildings came with.
@@ -459,10 +462,10 @@ export class GuerraVista {
     const [g, lienzo, vidrio, roca, adorno, sitios] = await Promise.all([ligero(id), aparte(id, "tela"), aparte(id, "vidrio"), aparte(id, "roca"), aparte(id, "mini"), sitiosDe(id)]);
     const puesto = encaja(g, talla);
     this.cambia(k, puesto);
-    if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.matTela, 48, true)));
-    if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, 48)));
-    if (roca) this.rocas.set(k, this.nueva(new Tanda(encaja(roca, talla, true, g), this.mat, 48)));
-    if (adorno) this.adornos.set(k, this.nueva(new Tanda(encaja(adorno, talla, true, g), this.mat, 48)));
+    if (lienzo) this.telas.set(k, this.nueva(new Tanda(encaja(lienzo, talla, true, g), this.matTela, CAP_MODELO, true)));
+    if (vidrio) this.vidrios.set(k, this.nueva(new Tanda(encaja(vidrio, talla, true, g), this.matVidrio, CAP_MODELO)));
+    if (roca) this.rocas.set(k, this.nueva(new Tanda(encaja(roca, talla, true, g), this.mat, CAP_MODELO)));
+    if (adorno) this.adornos.set(k, this.nueva(new Tanda(encaja(adorno, talla, true, g), this.mat, CAP_MODELO)));
     puesto.computeBoundingBox();
     const escala = puesto.boundingBox!.max.y / (g.boundingBox!.max.y - g.boundingBox!.min.y);
     const m = MINI_PROPIO[id];
@@ -540,7 +543,7 @@ export class GuerraVista {
 
   private tanda(m: Map<string, Tanda>, k: string, mat: THREE.Material): Tanda {
     let t = m.get(k);
-    if (!t) m.set(k, (t = this.nueva(new Tanda(this.geo.get(k)!, mat, 48))));
+    if (!t) m.set(k, (t = this.nueva(new Tanda(this.geo.get(k)!, mat, CAP_MODELO))));
     return t;
   }
 

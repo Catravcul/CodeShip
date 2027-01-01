@@ -1133,6 +1133,8 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   Quien queda fuera no cede su parte (*nuestro*).
 - **Llegar al límite sigue pidiendo Residencias**: con 400 hacen falta más de las que caben en la base, así que hay que levantarlas
   junto a los puntos clave. Ampliadas del todo y con su investigación dan 32 cada una.
+- **El rival también crece**: acabado su plan, amplía y levanta Residencias mientras su límite lo permita, y toma más puntos clave y más
+  recién iniciados en la misma proporción (`Rival.aloja`). Probado contra un santuario que no ataca: solo, en el mapa de 8, llega a 400 hacia el minuto 30.
 - **Las tierras libres** (`BandoGuerra.lado` dice cuál es la de cada uno): los que juegan se reparten alrededor (`asientosDe`) y cada
   tierra libre es del mismo tipo que la del vecino más cercano (`tierrasDe`). Tienen su claro vacío, sus puntos clave, sus animales, su
   quimera y su abominación; titán no, porque cada titán reta a un santuario.

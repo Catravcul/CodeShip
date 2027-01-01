@@ -9,10 +9,10 @@ export const LLEGADA_SELVA = { x: canalX(-150) - 70, z: -150 } as const;
 
 /** Where the humans of the selva gather in each part of the day (reglas.md §6.6), each in one of its sections. */
 export const CORROS_SELVA: readonly Corro[] = [
-  { id: "restinga", donde: "en la restinga, junto a la casa flotante", x: LLEGADA_SELVA.x + 12, z: LLEGADA_SELVA.z, r: 26, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" } },
-  { id: "sumauma", donde: "en el bosque alto de la sumaúma", x: S("sumauma").x, z: S("sumauma").z, r: 30, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "fuerza", tareas: "mirar", comida: "comer", libre: "meditar" } },
-  { id: "playa", donde: "en la playa de la charapa", x: S("praia").x, z: S("praia").z, r: 30, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "lucha", tareas: "mirar", comida: "comer", libre: "asana" } },
-  { id: "lago", donde: "en la orilla del lago", x: SELVA.lago.x, z: SELVA.lago.z - SELVA.lago.r - 16, r: 24, hace: { entrenamiento: "asana", tareas: "estudiar", libre: "mirar" } },
+  { id: "restinga", sitio: "la restinga, junto a la casa flotante", x: LLEGADA_SELVA.x + 12, z: LLEGADA_SELVA.z, r: 26, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" } },
+  { id: "sumauma", sitio: "el bosque alto de la sumaúma", x: S("sumauma").x, z: S("sumauma").z, r: 30, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "fuerza", tareas: "mirar", comida: "comer", libre: "meditar" } },
+  { id: "playa", sitio: "la playa de la charapa", x: S("praia").x, z: S("praia").z, r: 30, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "lucha", tareas: "mirar", comida: "comer", libre: "asana" } },
+  { id: "lago", sitio: "la orilla del lago", x: SELVA.lago.x, z: SELVA.lago.z - SELVA.lago.r - 16, r: 24, hace: { entrenamiento: "asana", tareas: "estudiar", libre: "mirar" } },
 ];
 
 let arboles: readonly { readonly x: number; readonly z: number; readonly alto: number }[] | undefined;

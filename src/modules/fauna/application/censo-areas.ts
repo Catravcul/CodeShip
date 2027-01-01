@@ -46,8 +46,8 @@ export const CENSO_AREAS: Readonly<Record<string, (() => CensoArea) | { readonly
   // El fondo: los que se mueven (la cadena) y el bosque fijo (esponjas, lirios, plumas de mar y corales).
   "s2:fondo-fosa": () => ({ personas: PERSONAS_SANTUARIO, k: ABISALES_POR_PERSONA.value, animales: sum(faunaHadalPlan()) + FIJOS_HADAL.reduce((a, f) => a + nFijoHadal(f), 0) }),
   "s3:isla": () => ({ personas: PERSONAS_SANTUARIO, k: ANIMALS_PER_PERSON_S3, animales: sum(realPlan()) }),
-  // The clouds in the open world: only Doménica so far.
-  "s3:nubes": () => ({ personas: 1, k: K_MAX, animales: FAUNA_NUBES.reduce((a, e) => a + e.grupo * e.sitios.length, 0) }),
+  // The clouds in the open world: everyone (gente-propia.ts) and Doménica.
+  "s3:nubes": () => ({ personas: PERSONAS_SANTUARIO, k: 5, animales: FAUNA_NUBES.reduce((a, e) => a + e.grupo * e.sitios.length, 0) }),
   // The oasis: every human, Doménica and its two final bosses.
   "s4:oasis": () => ({ personas: PERSONAS_SANTUARIO + jefesDe("oasis").length, k: ANIMALS_PER_PERSON_S1, animales: FAUNA_OASIS.reduce((a, e) => a + e.grupo * e.sitios.length, 0) }),
 };

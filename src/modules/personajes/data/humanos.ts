@@ -7,9 +7,6 @@ import { STAFF } from "@modules/sanctuary-one/data/site";
  */
 export const HUMANOS: readonly string[] = STAFF;
 
-/** How each is called in the Mapa. */
-export const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);
-
 /** The people of every sanctuary for its «animals per person» (reglas.md §6.2): all of them and Doménica. */
 export const PERSONAS_SANTUARIO = HUMANOS.length + 1;
 
@@ -28,7 +25,7 @@ export const HUMANOS_EN: Readonly<Record<string, { readonly estan: string } | { 
   isla: { estan: "aerial-sanctuary/application/gente.ts: en la explanada, la estación, la pradera y el glaciar" },
   oasis: { estan: "oasis/application/gente.ts: en el mirador, las repisas, el gran árbol, la meseta y la isla" },
   ring: { estan: "src/edificio-combate.ts: el público de la jaula" },
-  nubes: { falta: "las coloca su propio hilo (src/nubes-abierto.ts)" },
+  nubes: { estan: "nubes-abierto/data/gente.ts y src/nubes-gente.ts: en las plazas de las islas y el campo" },
   planta: { adaptacion: "una instalación por dentro, tras la compuerta de la nave: su personal (PERSONAL_PN), no un santuario" },
   espacio: { adaptacion: "Doménica empieza sola (reglas.md §7.2)" },
   fotosfera: { adaptacion: "en el plasma nadie tiene cuerpo humano: allí todos son ofanim" },

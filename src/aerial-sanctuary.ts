@@ -62,7 +62,8 @@ import { rumboDe } from "@modules/magia/domain/impulso";
 import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { GenteEscena } from "./gente-escena";
 import { SIN_JORNADA, corrosS23, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
-import { HUMANOS, nombreHumano } from "@modules/personajes/data/humanos";
+import { nombreHumano } from "./gente-propia";
+import { HUMANOS } from "@modules/personajes/data/humanos";
 import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, MAR_ISLA_M, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
@@ -3074,8 +3075,6 @@ const gente = new GenteEscena({
   corros: corrosS23(L, escenaGente),
   pisa: pisaS23(L.world),
   llega: startPoint,
-  hora: hour(),
-  ...(escenaGente === "isla" ? { suelo: (x: number, z: number) => Math.max(SUELO_ISLA(x, z) ?? SEA_Y, SEA_Y) } : {}),
   ausente: (nombre) => escenaGente === "isla" && crowd.positions().some((q) => trainerById(q.id).name === nombre && zonaDePunto(q, SUELO_ISLA) === "isla"),
 });
 marcoEscena.add(gente.root);
@@ -3678,7 +3677,7 @@ function frame(now: number): void {
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
   crowd.update(dt, hour());
-  gente.frame(dt, GIRA ? camEnMarco() : camera.position, hour(), dia());
+  gente.frame(dt, hour(), dia(), GIRA ? camEnMarco() : camera.position);
   gente.root.visible = NIVEL === 2 ? place === "dentro" : place === "fuera";
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";

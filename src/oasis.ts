@@ -125,7 +125,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   scene.add(jefes.root);
 
   // --- Every human we have (reglas.md §6.6), where they gather round the lake. ---
-  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: { x: MIRADOR.x, z: MIRADOR.z - 34 }, suelo: (x, z) => Math.max(suelo(x, z) ?? -Infinity, agua(x, z) ?? -Infinity) });
+  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: { x: MIRADOR.x, z: MIRADOR.z - 34 } });
   scene.add(gente.root);
 
   const SITIOS: readonly Sitio[] = [
@@ -217,7 +217,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       flora.update(o.camera.position);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
-      gente.frame(dt, o.camera.position);
+      gente.pasa(dt, o.camera.position);
     },
     linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [...SITIOS, ...gente.sitios()],

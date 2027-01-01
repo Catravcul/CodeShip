@@ -9,8 +9,8 @@ import { hash01, type Activity } from "@modules/sanctuary-one/domain/motion";
  */
 export interface Corro {
   readonly id: string;
-  /** «en la playa», «bajo el gran árbol»: read after «Ahora». */
-  readonly donde: string;
+  /** With its article, for the Mapa: «la playa de la charapa». */
+  readonly sitio: string;
   readonly x: number;
   readonly z: number;
   /** Its own height, where there is more than one floor at a point. */

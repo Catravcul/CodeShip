@@ -1,6 +1,7 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
+import { nombreHumano } from "./gente-propia";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
@@ -49,7 +50,7 @@ import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { PersonasPolo } from "./polo-personas";
 import { GenteEscena } from "./gente-escena";
 import { LLEGADA_POLARES, corrosPolares, pisaPolares } from "@modules/polo/application/gente-polares";
-import { HUMANOS, nombreHumano } from "@modules/personajes/data/humanos";
+import { HUMANOS } from "@modules/personajes/data/humanos";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { along, flightSpeed, route, type Route } from "@modules/sanctuary-one/domain/motion";
 import { buildS1Scene } from "./adapters/three/s1-models";
@@ -378,7 +379,7 @@ export function crearPolo(o: {
   // --- The sanctuary's humans, on their jornada in the tree-buildings (polo-personas.ts), and its masters, one per
   // species by its family's home, on the ice or the shore nearest it (maestros-escena.ts). ---
   // (In the Terreno Polar, every one of them too, where they gather: polo/application/gente-polares.ts; reglas.md §6.6.)
-  const personas = polares ? new GenteEscena({ quienes: HUMANOS, corros: corrosPolares(), pisa: pisaPolares, llega: LLEGADA_POLARES, suelo: (x, z) => Math.max(sueloPolo(x, z, opciones()) ?? 0, 0), hora }) : new PersonasPolo(AP.TL, SUBE_M, hora);
+  const personas = polares ? (new GenteEscena({ quienes: HUMANOS, corros: corrosPolares(), pisa: pisaPolares, llega: LLEGADA_POLARES }) as unknown as PersonasPolo) : new PersonasPolo(AP.TL, SUBE_M, hora);
   scene.add(personas.root);
   const alt = (x: number, z: number): number => sueloPolo(x, z, opciones()) ?? 0;
   const maestros = new MaestrosEscena({
@@ -626,8 +627,7 @@ export function crearPolo(o: {
         }
       }
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
-      if (personas instanceof GenteEscena) personas.frame(dt, o.camera.position, hora, dia);
-      else personas.frame(dt, hora, dia, o.camera.position);
+      personas.frame(dt, hora, dia, o.camera.position);
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);
       calving.frame(dt);

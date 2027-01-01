@@ -212,7 +212,7 @@ class FondoHadal implements EscenaCompuerta {
   /** T108 (D138): the place of the ship's Mapa she is going to (until she arrives or takes the stick). */
   private hacia?: SitioFondo;
   /** Every human we have (reglas.md §6.6), where they gather on the trench floor. */
-  readonly gente = new GenteEscena({ quienes: HUMANOS, corros: corrosFondo(), pisa: pisaFondo, llega: llegadaFondo(), suelo: sueloFondo });
+  readonly gente = new GenteEscena({ quienes: HUMANOS, corros: corrosFondo(), pisa: pisaFondo, llega: llegadaFondo() });
   /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
   readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
   private readonly poder = poderDeHuesos("ichthyotitan", this.guardian.root);
@@ -986,7 +986,7 @@ class FondoHadal implements EscenaCompuerta {
     // mira, con la intensidad y el alcance de sus ranges (los focos del submarino por defecto).
     const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
     const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
-    this.gente.frame(dt, this.host.camera.position);
+    this.gente.pasa(dt, this.host.camera.position);
     this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: (luz.intensidad ?? 1) * this.anteJefes(ojos, this.pitch), alcanceM: luz.radioM, verOjos: !this.primera } : {});
     if (!nado) this.sub.atenua(this.anteJefes(ojos, PITCH_FOCOS));
     // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.

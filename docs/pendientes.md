@@ -10,8 +10,10 @@
 - [x] NU2. El Edificio Maestro, las Residencias, el dragón de gas y las plantas de las láminas del 2027-01-01, y las islas donde las pone la planta
 - [x] NU3. La fauna y la flora prehistóricas, al doble de su tamaño real (Berón 2027-01-01), las mismas especies que en la guerra
   ([nubes-abierto](design/nubes-abierto.md) «Su fauna y su flora»).
-- [ ] NU4. El guardián (el dragón), las insignias y los dos jefes finales del reino, también aquí
-- [ ] NU5. Los interiores de los edificios, su gente y las alfombras entre islas
+- [x] NU4. El guardián (el dragón de gas), las insignias y los dos jefes finales del reino, también aquí
+- [x] NU6. Las islas por encima de la isla colosal, su propio mini debajo y los 33 humanos con su jornada (Berón 2027-01-01)
+- [ ] NU7. Los maestros de las nubes, uno por especie de su fauna
+- [ ] NU5. Los interiores de los edificios y las alfombras entre islas
 
 ## TP. El Terreno Polar, el santuario de hielo nuevo (Berón 2026-12-30, [design/terreno-polar.md](design/terreno-polar.md))
 

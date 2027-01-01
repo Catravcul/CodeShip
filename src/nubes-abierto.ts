@@ -7,15 +7,26 @@ import { islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nub
 import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { territorio } from "./adapters/three/nubes-abierto-terreno";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
+import { JefesEscena } from "./jefes-escena";
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo } from "./adapters/three/wendigo";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { cabezaNivelada } from "@modules/insignias/domain/cortejo";
+import { descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
+import { nombreHumano } from "./gente-propia";
+import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
+import { GenteNubes } from "./nubes-gente";
 import { FaunaNubes } from "./nubes-fauna";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_NUBES, TRATOS_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { LIMITE_NUBES } from "@modules/protecciones/data/protecciones";
 import { Seguimiento } from "@modules/tasks/application/seguir";
-import { HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
+import { HABITATS_NUBES, JEFES_NUBES, LLEGADA, MANTA_COLOSAL, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
-import { enVuelo } from "@modules/nubes-abierto/domain/dragon";
+import { CORTEJO_NUBES, cabezaVuelo, enVuelo } from "@modules/nubes-abierto/domain/dragon";
 import { agua, habitatEn, orilla, vientre } from "@modules/nubes-abierto/domain/terreno";
 
 /**
@@ -81,8 +92,30 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     },
   });
   const siguiendo = new Seguimiento();
+  const gente = new GenteNubes({ suelo: (x, z) => malla.suelo(x, z), libre: llano }, islas.islas);
+  scene.add(gente.root);
   scene.add(fauna.root);
   scene.add(tierra.root, arboles.root, hierba.mesh, islas.root, techo.root);
+
+  // --- The kingdom's six insignias, round the gas dragon's head, and its two final bosses (jefes-escena.ts). ---
+  const cortejo = new CortejoVista("reino", 0.18, CORTEJO_NUBES);
+  const JEFES = jefesDe("reino");
+  function llano(x: number, z: number): boolean {
+    return malla.suelo(x, z) !== undefined && agua(x, z) === undefined && troncos.cima(x, z) === undefined;
+  }
+  const jefes = new JefesEscena({
+    jefes: JEFES,
+    sitio: (i) => ({ x: JEFES_NUBES.x + i * JEFES_NUBES.aparte, z: JEFES_NUBES.z, yaw: Math.atan2(LLEGADA.x - JEFES_NUBES.x, LLEGADA.z - JEFES_NUBES.z) }),
+    libre: llano,
+    suelo: (x, z) => malla.suelo(x, z) ?? 0,
+    say: (tx, s) => o.say(tx, s),
+    bestia: (j) => {
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, j.sexo === "mujer" ? CUERPO_NUBES_ELLA : CUERPO_NUBES_EL);
+      b.quieta = b.enTierra = true;
+      return b;
+    },
+  });
+  scene.add(cortejo.root, jefes.root);
 
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
@@ -194,6 +227,9 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "llegada", label: "La pradera (llegada)", desc: "Entre la meseta y la laguna, en medio del territorio", ...LLEGADA, r: 30, cat: "Hábitats" },
     ...HABITATS_NUBES.map((h) => ({ id: h.id, label: h.nombre, desc: h.desc, x: h.x, z: h.z, r: h.r * 0.5, cat: "Hábitats" })),
     ...NODOS.map((n) => ({ id: n.id, label: n.nombre, desc: n.desc, x: n.x, z: n.z, r: 100, cat: "Edificios" })),
+    { id: "mini-colosal", label: "El mini que va bajo la isla colosal", desc: "La manta de gas mayor, bajo la roca de todo el territorio", x: MANTA_COLOSAL.x, z: MANTA_COLOSAL.z, r: 120, cat: "Comandantes" },
+    ...insigniasDe("reino").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza del dragón de gas"), x: 0, z: 0, r: 1, cat: "Personajes" })),
+    ...jefes.sitios(),
     { id: "mini-gas", label: "Un mini Comandante del Gas", desc: "La manta que sostiene la isla del Huerto solar; cada isla tiene la suya", x: NODOS[3]!.x, z: NODOS[3]!.z, r: 60, cat: "Comandantes" },
   ];
 
@@ -256,6 +292,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     paseo.pitch = Math.atan2(p.y + 0.4 - (paseo.y + 1.6), Math.hypot(p.x - paseo.x, p.z - paseo.z));
   }
 
+  /** Before someone, in the field; on an island, in the air over its plaza (who is where there is known on coming near). */
+  function irPersona(p: { readonly x: number; readonly y: number; readonly z: number }): void {
+    const w = islas.en(p.x, p.z);
+    if (!w) return junto(p.x + 2.6, p.z + 1, p);
+    const q = w.fuera(0, w.tierra.rz * 1.15);
+    volarA(q.x, w.nodo.y + 9, q.z, { x: w.nodo.x, y: w.nodo.y, z: w.nodo.z });
+  }
+
   let t = 0;
   return {
     scene,
@@ -274,6 +318,10 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       }
       paseo.frame(dt, m);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, false);
+      const cabeza = cabezaVuelo(t, MEDIDAS.mantas.dragon.hastaX);
+      cortejo.update(t, cabezaNivelada(cabeza.en, cabeza.rumbo));
+      gente.pasa(dt, o.camera.position);
       // (Whatever left her with nothing under her: she flies.)
       if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") {
         paseo.despegar();
@@ -297,15 +345,29 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const donde = isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre;
       return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El dragón de gas, que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" }],
+    sitios: () => [...SITIOS, { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
+      ...gente.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }))],
     ir(id: string) {
       siguiendo.parar();
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
+      const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;
+      if (persona) return irPersona(persona);
       if (id === "comandante") {
         // From the inside of its turn, a little ahead: its whole length, from its head to its veils.
         const [c, v] = [enVuelo(t, -25), enVuelo(t, 60)];
         return volarA(v.x * 0.12, c.y - 60, v.z * 0.12, { x: c.x, y: c.y + 20, z: c.z });
+      }
+      if (id === "mini-colosal") return volarA(-560, MANTA_COLOSAL.y - 40, 330, { x: 0, y: MANTA_COLOSAL.y + 60, z: 0 });
+      const jefe = jefes.anteEl(id);
+      if (jefe) return poner(jefe.x, jefe.z, (malla.suelo(jefe.x, jefe.z) ?? 0) + 1, jefe.yaw);
+      const insignia = insigniaPorId(id);
+      const en = insignia && cortejo.en(id);
+      if (en) {
+        // From before it and a little under, at twice its size.
+        const r = Math.max(30, cortejo.largoDe(id) * 1.6);
+        o.say(`${insignia.nombre}, insignia del reino, junto a la cabeza del dragón de gas`, 4);
+        return volarA(en.x * (1 - r / Math.hypot(en.x, en.z)), en.y - r * 0.25, en.z * (1 - r / Math.hypot(en.x, en.z)), en);
       }
       if (id === "mini-gas") {
         const n = NODOS[3]!;
@@ -315,7 +377,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const h = HABITATS_NUBES.find((q) => q.id === id);
       if (h) junto(h.x, h.z, h.id === "meseta" ? { x: 130, z: -700 } : { x: 0, z: 0 });
     },
-    seres: () => fauna.seres(),
+    seres: () => [...fauna.seres(), ...gente.seres(), ...jefes.seres()],
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
       titulo: "Las nubes: los insectos prehistóricos y sus hogares",
@@ -334,11 +396,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         seguir(id);
       },
     }),
-    aqui: () => undefined,
+    aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo)),
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { gente, jefes, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

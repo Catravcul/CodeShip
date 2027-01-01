@@ -8,6 +8,6 @@ describe("todos los humanos en todo santuario (reglas.md §6.6, Berón 2027-01-0
     expect(new Set(HUMANOS).size).toBe(HUMANOS.length);
   });
   it("lo que falta no crece", () => {
-    expect(Object.entries(HUMANOS_EN).filter(([, e]) => "falta" in e).map(([id]) => id)).toEqual(["nubes"]);
+    expect(Object.entries(HUMANOS_EN).filter(([, e]) => "falta" in e).map(([id]) => id)).toEqual([]);
   });
 });

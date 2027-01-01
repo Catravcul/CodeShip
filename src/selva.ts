@@ -393,7 +393,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   scene.add(fauna.root);
   // --- Every human we have (reglas.md §6.6), where they gather in its sections (the mist hides the other ones'). ---
   let dia = 0;
-  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_SELVA, pisa: pisaSelva, llega: LLEGADA_SELVA, suelo: (x, z) => Math.max(alturaSuelo(x, z), aguaEn(x, z) ?? -Infinity), hora });
+  const gente = new GenteEscena({ quienes: HUMANOS, corros: CORROS_SELVA, pisa: pisaSelva, llega: LLEGADA_SELVA });
   scene.add(gente.root);
   let seccion: Seccion = seccionDe(paseo.x, paseo.z);
   let arte: THREE.Group | undefined;
@@ -484,7 +484,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
         o.say(s.nombre, 3);
       }
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
-      gente.frame(dt, o.camera.position, hora, dia);
+      gente.frame(dt, hora, dia, o.camera.position);
     },
     linea: () => `Selva amazónica · ${seccion.nombre}${paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [...SITIOS, ...gente.sitios()],

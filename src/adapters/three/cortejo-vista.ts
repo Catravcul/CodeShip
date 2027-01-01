@@ -3,7 +3,7 @@ import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import type { GestoId, Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import type { Bola } from "@modules/fauna/domain/guardia";
 import { cabezaDe, cortejoDe, cortejoEn, largoEnCortejo, type Cortejo } from "@modules/insignias/application/cortejos";
-import { companerasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
+import { companerasDe, insigniasDe, type InsigniaDef } from "@modules/insignias/data/insignias";
 import { RADIO_CORTEJO, type Cabeza } from "@modules/insignias/domain/cortejo";
 import { bakeFigure } from "./figura-lejana";
 import { FiguraMorfologica } from "./morfologia";
@@ -102,10 +102,11 @@ export class CortejoVista {
   private readonly giro = new THREE.Quaternion();
   private static readonly Z = new THREE.Vector3(0, 0, 1);
 
-  constructor(readonly escenario: string, brillo = 0.18) {
+  /** `propio`: round another guardian, the whole six with its own places and top size (the clouds of the open world). */
+  constructor(readonly escenario: string, brillo = 0.18, propio?: Pick<Cortejo, "puestos" | "tope">) {
     this.root.name = `cortejo-${escenario}`;
-    this.c = cortejoDe(escenario);
-    this.defs = companerasDe(escenario);
+    this.c = { ...cortejoDe(escenario), ...propio };
+    this.defs = propio ? insigniasDe(escenario) : companerasDe(escenario);
     this.mat = material(brillo);
     this.sitios = this.defs.map(() => new THREE.Vector3());
   }
@@ -144,7 +145,7 @@ export class CortejoVista {
     y.set(u.x, u.y, u.z);
     x.crossVectors(y, z).normalize();
     this.giro.setFromRotationMatrix(this.base.makeBasis(x, y, z));
-    cortejoEn(this.c, cabeza, t, cuerpo).forEach((p, i) => {
+    cortejoEn(this.c, cabeza, t, cuerpo, this.defs).forEach((p, i) => {
       this.sitios[i]!.set(p.x, p.y, p.z);
       const una = this.unas[i];
       if (!una) return;

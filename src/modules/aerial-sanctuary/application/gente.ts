@@ -17,20 +17,20 @@ export const SIN_JORNADA: readonly string[] = HUMANOS.filter((n) => !TRAINERS.so
 export type EscenaS23 = "reino" | "isla" | "nave";
 
 /** A floor, as a place to gather: round its middle. */
-function piso(L: S3Layout, area: string, donde: string, hace: Corro["hace"], r = 17): Corro {
+function piso(L: S3Layout, area: string, sitio: string, hace: Corro["hace"], r = 17): Corro {
   const a = L.areas.find((q) => q.id === area);
   if (!a) throw new Error(`sin área ${area}`);
   const p = L.graph.points.find((q) => q.id === a.point) ?? a.centre;
-  return { id: area, donde, x: a.centre.x, z: a.centre.z, y: p.y, r, hace };
+  return { id: area, sitio, x: a.centre.x, z: a.centre.z, y: p.y, r, hace };
 }
 
 /** The trench floor's: by the gate one comes out of, among the xenophyophores and before the vents. */
 export function corrosFondo(): readonly Corro[] {
   const c = FOSA.compuerta;
   return [
-      { id: "compuerta", donde: "junto a la compuerta del fondo", x: c.x, z: c.z + c.r + 14, r: 16, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
-      { id: "xenofioforos", donde: "entre los xenofióforos", x: c.x - 30, z: c.z + 22, r: 18, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
-      { id: "chimeneas", donde: "ante las chimeneas hidrotermales", x: FOSA.chimeneas[0].x - 46, z: FOSA.chimeneas[0].z - 30, r: 18, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
+      { id: "compuerta", sitio: "el llano de la compuerta del fondo", x: c.x, z: c.z + c.r + 14, r: 16, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
+      { id: "xenofioforos", sitio: "el campo de los xenofióforos", x: c.x - 30, z: c.z + 22, r: 18, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
+      { id: "chimeneas", sitio: "el mirador de las chimeneas hidrotermales", x: FOSA.chimeneas[0].x - 46, z: FOSA.chimeneas[0].z - 30, r: 18, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
   ];
 }
 
@@ -43,19 +43,19 @@ export function corrosS23(L: S3Layout, e: EscenaS23): readonly Corro[] {
     const pr = punto("bioma:sendero-0-7");
     const gl = punto("glaciar:campamento");
     return [
-      { id: "despegue", donde: "en la explanada de la cara sur", x: l.x, z: l.z, r: 40, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
-      { id: "estacion", donde: "en la estación de la estepa", x: es.x, z: es.z, r: 34, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
-      { id: "pradera", donde: "en la pradera", x: pr.x, z: pr.z, r: 34, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
-      { id: "glaciar", donde: "en el campamento del glaciar", x: gl.x, z: gl.z, y: gl.y, r: 24, hace: { tareas: "estudiar", libre: "mirar" } },
+      { id: "despegue", sitio: "la explanada de la cara sur", x: l.x, z: l.z, r: 40, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
+      { id: "estacion", sitio: "la estación de la estepa", x: es.x, z: es.z, r: 34, hace: { dormir: "dormir", desayuno: "comer", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
+      { id: "pradera", sitio: "la pradera", x: pr.x, z: pr.z, r: 34, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
+      { id: "glaciar", sitio: "el campamento del glaciar", x: gl.x, z: gl.z, y: gl.y, r: 24, hace: { tareas: "estudiar", libre: "mirar" } },
     ];
   }
   return [
-    piso(L, "ciencias:cima", "en la cima de Ciencias", { dormir: "dormir", desayuno: "asana", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" }, 50),
-    piso(L, "entrenamiento:piso-1", "en el gimnasio", { dormir: "meditar", desayuno: "comer", entrenamiento: "fuerza", tareas: "mirar", comida: "comer", libre: "asana" }),
-    piso(L, "entrenamiento:piso-4", "en la sala de yoga", { entrenamiento: "asana", libre: "asana" }),
-    piso(L, "servicios:piso-1", "en el Restaurante", { desayuno: "comer", comida: "comer" }),
-    piso(L, "campos:piso-1", "en los campos", { tareas: "mirar", libre: "mirar" }),
-    piso(L, "produccion:piso-1", "en Producción", { tareas: "estudiar" }),
+    piso(L, "ciencias:cima", "la cima de Ciencias", { dormir: "dormir", desayuno: "asana", entrenamiento: "asana", tareas: "estudiar", comida: "comer", libre: "meditar" }, 50),
+    piso(L, "entrenamiento:piso-1", "el gimnasio", { dormir: "meditar", desayuno: "comer", entrenamiento: "fuerza", tareas: "mirar", comida: "comer", libre: "asana" }),
+    piso(L, "entrenamiento:piso-4", "la sala de yoga", { entrenamiento: "asana", libre: "asana" }),
+    piso(L, "servicios:piso-1", "el Restaurante", { desayuno: "comer", comida: "comer" }),
+    piso(L, "campos:piso-1", "los campos", { tareas: "mirar", libre: "mirar" }),
+    piso(L, "produccion:piso-1", "el piso de Producción", { tareas: "estudiar" }),
   ];
 }
 

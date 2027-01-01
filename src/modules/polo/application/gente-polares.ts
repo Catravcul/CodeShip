@@ -6,27 +6,27 @@ import { enCharca, icebergEn, lugar, suelo } from "../domain/hielo";
 export const LLEGADA_POLARES = { x: -170, z: 210 } as const;
 
 /** A named deck of a polar building, as a place to gather: round its carpet station. */
-function cubierta(area: string, donde: string, hace: Corro["hace"], r = 16): Corro {
+function cubierta(area: string, sitio: string, hace: Corro["hace"], r = 16): Corro {
   const e = edificiosPolares().estaciones.find((s) => s.area === area);
   if (!e) throw new Error(`sin cubierta ${area}`);
-  return { id: area, donde, x: e.x - e.out.x * r * 0.6, z: e.z - e.out.z * r * 0.6, y: e.y, r, hace };
+  return { id: area, sitio, x: e.x - e.out.x * r * 0.6, z: e.z - e.out.z * r * 0.6, y: e.y, r, hace };
 }
 
 let corros: readonly Corro[] | undefined;
 /** Where the humans of the Terreno Polar gather in each part of the day (reglas.md §6.6): its six buildings and its ice. */
 export function corrosPolares(): readonly Corro[] {
   return (corros ??= [
-    { id: "banquisa", donde: "en el borde de la banquisa", x: LLEGADA_POLARES.x - 6, z: LLEGADA_POLARES.z + 6, r: 24, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
-    { id: COLOSAL_POLAR.area, donde: "en el témpano del Comandante Solar", x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z + 50, y: edificiosPolares().estaciones.find((s) => s.area === COLOSAL_POLAR.area)!.y, r: 16, hace: { entrenamiento: "asana", tareas: "mirar", libre: "asana" } },
-    cubierta("residencias:cubierta", "en la Residencia Polar", { dormir: "dormir", libre: "meditar" }, 24),
-    cubierta("residencias:muelle", "en el muelle de la Residencia Polar", { dormir: "dormir", libre: "mirar" }, 20),
-    cubierta("convivencia:cubierta", "en el Centro de Convivencia Polar", { dormir: "dormir", desayuno: "comer", comida: "comer", libre: "mirar" }, 24),
-    cubierta("convivencia:muelle", "en el muelle del Centro de Convivencia", { desayuno: "comer", comida: "comer" }, 20),
-    cubierta("entrenamiento:dojo-ring", "en el dojo del Centro de Entrenamiento Polar", { entrenamiento: "lucha" }),
-    cubierta("entrenamiento:fuerza-calistenia-vestuarios", "en la sala de fuerza del Centro de Entrenamiento Polar", { entrenamiento: "fuerza" }),
-    cubierta("ciencias:cubierta", "en el Centro de Ciencias Polar", { tareas: "estudiar" }, 24),
-    cubierta("cultivo:cubierta", "en el Centro de Cultivo Polar", { tareas: "estudiar" }, 24),
-    cubierta("maestro:cubierta", "en el Edificio Maestro Polar", { tareas: "meditar", libre: "estudiar" }, 24),
+    { id: "banquisa", sitio: "el borde de la banquisa", x: LLEGADA_POLARES.x - 6, z: LLEGADA_POLARES.z + 6, r: 24, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
+    { id: COLOSAL_POLAR.area, sitio: "el témpano del Comandante Solar", x: COLOSAL_POLAR.x, z: COLOSAL_POLAR.z + 50, y: edificiosPolares().estaciones.find((s) => s.area === COLOSAL_POLAR.area)!.y, r: 16, hace: { entrenamiento: "asana", tareas: "mirar", libre: "asana" } },
+    cubierta("residencias:cubierta", "la Residencia Polar", { dormir: "dormir", libre: "meditar" }, 24),
+    cubierta("residencias:muelle", "el muelle de la Residencia Polar", { dormir: "dormir", libre: "mirar" }, 20),
+    cubierta("convivencia:cubierta", "el Centro de Convivencia Polar", { dormir: "dormir", desayuno: "comer", comida: "comer", libre: "mirar" }, 24),
+    cubierta("convivencia:muelle", "el muelle del Centro de Convivencia", { desayuno: "comer", comida: "comer" }, 20),
+    cubierta("entrenamiento:dojo-ring", "el dojo del Centro de Entrenamiento Polar", { entrenamiento: "lucha" }),
+    cubierta("entrenamiento:fuerza-calistenia-vestuarios", "la sala de fuerza del Centro de Entrenamiento Polar", { entrenamiento: "fuerza" }),
+    cubierta("ciencias:cubierta", "el Centro de Ciencias Polar", { tareas: "estudiar" }, 24),
+    cubierta("cultivo:cubierta", "el Centro de Cultivo Polar", { tareas: "estudiar" }, 24),
+    cubierta("maestro:cubierta", "el Edificio Maestro Polar", { tareas: "meditar", libre: "estudiar" }, 24),
   ]);
 }
 

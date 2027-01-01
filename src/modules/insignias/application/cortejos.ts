@@ -95,8 +95,8 @@ export const cabezaDelKraken = (k: KrakenEnNave): Cabeza => cabezaLibre(bolasKra
  * The whole escort at time `t`, its guardian's head there: one place per companion, in `companerasDe`'s order. `cuerpo`:
  * what they give way to (the kraken, whose arms now and then sweep where they go).
  */
-export function cortejoEn(c: Cortejo, cabeza: Cabeza, t: number, cuerpo?: readonly Bola[]): readonly ReturnType<typeof enCortejo>[] {
-  return companerasDe(c.escenario).map((q, i) => {
+export function cortejoEn(c: Cortejo, cabeza: Cabeza, t: number, cuerpo?: readonly Bola[], quienes = companerasDe(c.escenario)): readonly ReturnType<typeof enCortejo>[] {
+  return quienes.map((q, i) => {
     const largo = largoEnCortejo(q, c);
     const p = enCortejo(cabeza, c.puestos[i]!, largo, i, t);
     return cuerpo ? cedeElPaso(p, radioCortejo(largo), cuerpo) : p;

@@ -1,4 +1,4 @@
-import { CARTA, COCINA, GRUPOS, INGREDIENTES, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
+import { CARTA, COCINA, GRUPOS, INGREDIENTES, MICROS, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
 import { ECONOMIA, HORA_S, SERVICIOS } from "@modules/macrocosmos/data/economia";
 import type { Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
@@ -54,7 +54,7 @@ export function htmlEconomia(p: Partida, b: BandoGuerra): string {
   const cocinan = suyos.some((e) => RESTAURANTES.includes(e.tipo) && p.atiende(e));
   const estado = !cocinan ? "parado: nadie atiende el Edificio maestro ni el Centro de convivencia" : b.recursos.alimentos >= COCINA.listos ? "hay comida de sobra: los ingredientes se guardan" : "cocina solo lo que permite la despensa";
   const nutre = dieta(d);
-  const N: readonly (readonly [keyof typeof nutre, string])[] = [["kcal", "Energía"], ["proteinG", "Proteínas"], ["carbsG", "Hidratos"], ["fatG", "Grasas"], ["fiberG", "Fibra"], ["vitaminaCMg", "Vitamina C"]];
+  const N: readonly (readonly [keyof typeof nutre, string])[] = [["kcal", "Energía"], ["proteinG", "Proteínas"], ["carbsG", "Hidratos"], ["fatG", "Grasas"], ["fiberG", "Fibra"]];
   return `<h3 class="gu-titulo">${DINERO} ${Math.floor(b.dinero)} <em>+${Math.round(c.entra)}/min de visitas · −${Math.round(c.sale)}/min de sueldos</em></h3>
     <ul class="gu-economia">${que.map((s) => `<li${s.hay ? "" : ` class="no"`}><span>${s.icono} ${s.que[0]!.toUpperCase()}${s.que.slice(1)}</span><small>${s.hay ? `${s.n} de ${s.plazas}, ${s.vienen}` : `falta ${s.que === "ciencias" ? "el Centro de ciencias" : "el Centro de entrenamiento"}`}</small><b>+${alMin(s.da)}/min</b></li>`).join("")}</ul>
     <p class="gu-texto">El dinero paga los recursos que falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto.</p>
@@ -67,5 +67,6 @@ export function htmlEconomia(p: Partida, b: BandoGuerra): string {
     ${(Object.keys(GRUPOS) as Grupo[]).map((g) => `<p class="gu-texto gu-despensa"><b>${GRUPOS[g].nombre}</b>${INGREDIENTES.filter((i) => i.grupo === g).map((i) => `<span>${i.icono} ${i.nombre} <b>${kilos(d.hay[i.id]!)}</b></span>`).join("")}</p>`).join("")}
     <h3 class="gu-titulo">💚 Nutrición <em>${d.nutridos >= 1 ? `${p.comensales(b)} personas comen bien` : d.nutridos > 0.5 ? "empieza a faltar comida" : "hay hambre: se recuperan más despacio"}</em></h3>
     <ul class="gu-economia gu-nutre">${N.map(([k, n]) => barra(n, nutre[k] * d.nutridos, `${Math.round(nutre[k] * d.nutridos * 100)} %`)).join("")}</ul>
+    ${([["vitamina", "Vitaminas"], ["mineral", "Minerales"]] as const).map(([q, n]) => `<p class="gu-texto gu-despensa"><b>${n}</b>${MICROS.filter((m) => m.que === q).map((m) => `<span>${m.nombre} <b>${Math.round(nutre[m.id] * d.nutridos * 100)} %</b></span>`).join("")}</p>`).join("")}
     <p class="gu-texto">De lo que necesita un adulto al día.</p>`;
 }

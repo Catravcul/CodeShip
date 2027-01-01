@@ -73,7 +73,7 @@ export const PUERTA_ISLA: Readonly<Record<string, { readonly x: number; readonly
 /** The carpets' stop of each island, in its own metres, on level ground before its building; and the prairie's. */
 export const PARADA_ISLA: Readonly<Record<string, { readonly x: number; readonly y: number; readonly z: number }>> = {
   maestro: { x: -6, y: 1.20, z: 52.5 },
-  residencias: { x: -1.5, y: 0.68, z: 0 },
+  residencias: { x: -2.1, y: 0.68, z: 1.5 },
   alimentacion: { x: -9, y: -0.05, z: 24 },
   huerto: { x: -1.5, y: -0.05, z: 15 },
   taller: { x: -18, y: 0.30, z: 12 },

@@ -25,6 +25,8 @@ export class AlfombrasNubes {
       say(t: string, s?: number): void;
       /** Whether the stop is there now. */
       hay(id: string): boolean;
+      /** Whether its island has its model on: its ground, until then, is another. */
+      lista(id: string): boolean;
       /** She leaves on one. */
       sale(): void;
       /** She is set down at a stop. */
@@ -35,24 +37,32 @@ export class AlfombrasNubes {
     this.paradas = paradas(o.suelo);
     const stations = this.paradas.map((p): CarpetStation => ({ id: `nubes:${p.id}:alfombras`, area: p.id, tower: p.id, building: p.nombre, kind: "pie", label: p.nombre, x: p.x, y: p.y, z: p.z, out: p.sale, reach: "santuario", lane: { x: p.x, z: p.z, lo: p.y, hi: p.y } }));
     const de = (s: CarpetStation): Parada => this.paradas.find((p) => p.id === s.tower)!;
-    this.vista = new CarpetStationsView(this.root, stations, { pads: true });
+    this.vista = new CarpetStationsView(this.root, stations, { pads: true, hay: (q) => o.hay(q.tower) });
     this.estaciones = new CarpetStations(o.root, {
       vehicle: "entrenamiento",
       stations,
       whole: "Las nubes",
       node: (s) => ({ label: s.building, desc: de(s).desc, category: s.tower === "llegada" ? "Territorio" : "Islas" }),
       fly: (a, b) => {
+        if (!this.llegable(de(b))) return;
         o.sale();
         this.viaje = { way: route(rutaAlfombra(de(a), de(b))), s: 0, a: de(b) };
         o.say(`En alfombra hacia ${b.building}`, 3);
       },
       teleport: (b) => {
+        if (!this.llegable(de(b))) return;
         o.sale();
         o.llega(de(b));
       },
     });
     this.alfombra.visible = false;
     this.root.add(this.alfombra);
+  }
+
+  private llegable(p: Parada): boolean {
+    if (this.o.lista(p.id)) return true;
+    this.o.say(`${p.nombre}: su isla todavía está llegando`);
+    return false;
   }
 
   get viaja(): boolean {
@@ -112,7 +122,10 @@ export class AlfombrasNubes {
   /** To a stop of the Mapa: whether it was one. */
   ir(id: string): boolean {
     const p = id.startsWith("alfombras:") ? this.paradas.find((q) => q.id === id.slice(10)) : undefined;
-    if (p) this.o.llega(p);
+    if (p && this.llegable(p)) {
+      this.baja();
+      this.o.llega(p);
+    }
     return !!p;
   }
 }

@@ -218,18 +218,23 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   // --- Its buildings from inside (nubes-interior.ts). ---
   const interiores = new InterioresNubes(islas, {
     say: o.say,
-    poner: (x, z, y, a) => poner(x, z, y, mirando(x, z, a)),
+    poner: (x, z, y, a) => {
+      alfombras.baja();
+      poner(x, z, y, mirando(x, z, a));
+    },
     recolocar: (zona) => gente.recolocar(zona),
   });
   scene.add(interiores.root);
 
   // --- Its carpets, from island to island and to the prairie (nubes-alfombras.ts). ---
-  const alfombras = new AlfombrasNubes({
+  const lista = (id: string): boolean => islas.islas.find((w) => w.nodo.id === id)?.lista ?? true;
+  const alfombras: AlfombrasNubes = new AlfombrasNubes({
     root: o.root,
     suelo: (x, z) => malla.suelo(x, z),
     say: o.say,
     /** (Its ground is its rooms' garden while a building is open.) */
-    hay: (id) => interiores.abierto?.nodo.id !== id,
+    hay: (id) => interiores.abierto?.nodo.id !== id && lista(id),
+    lista,
     sale: () => {
       siguiendo.parar();
       interiores.cierra();
@@ -407,12 +412,12 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       ...gente.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }))],
     ir(id: string) {
       siguiendo.parar();
-      alfombras.baja();
       if (interiores.ir(id)) return;
       const dentro = id.startsWith("persona:") ? interiores.abierto : undefined;
       if (dentro) interiores.cancela();
       else interiores.cierra();
       if (alfombras.ir(id)) return;
+      alfombras.baja();
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;

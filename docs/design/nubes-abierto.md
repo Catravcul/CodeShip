@@ -16,7 +16,7 @@ otro hilo, con los mismos modelos.
 | El agua | cinco ríos que nacen en la meseta, los farallones y el bosque; la laguna, donde se nada y se bucea; los saltos al vacío | `RIOS`, `LAGUNA` |
 | Diez islas | una por edificio, B01–B10, donde las pone la «Planta · 10 edificios» de la lámina «Santuario de las nubes» (el Maestro al norte, la Gestión hídrica al sur, en el orden del reloj), con el edificio mirando al territorio | `NODOS`, `nubes-abierto-islas.ts` |
 | El cielo | de día y desde dentro («no se muestra corte ni carcasa de nave»), con un mar de nubes 820 m por debajo | `nubes-abierto-cielo.ts` |
-| Las plantas | portes de la lámina (copa ancha con lianas, redondo, en flor, mata, loto), **sin especie**: los documentos las dejan pendientes | `domain/plantado.ts`, `nubes-abierto-flora.ts` |
+| Las plantas | las de la lámina «Santuario de las nubes» (2027-01-01): helechos arbóreos en el bosque con helechos bajos y brotes enrollados, colas de caballo y torres en el agua y la ciénaga, piñas y espigas violetas en la pradera, hojas de loto grandes; el árbol en flor queda en las islas. **Sin especie**: los documentos las dejan pendientes | `domain/plantado.ts`, `nubes-abierto-flora.ts` |
 
 Las medidas son nuestras: los documentos no dan ninguna. Las islas miden 160 × 124 m y los edificios entre 103 y 116 m.
 
@@ -53,8 +53,8 @@ Las mantas aletean, más despacio cuanto mayores, y son de gas: se pueden atrave
 
 ## Rendimiento
 
-Cerca de un millón de triángulos en toda la escena al llegar (antes, 1,6). Los árboles tienen una forma ligera a partir de 130 m de
-su zona. Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
+Algo más de un millón de triángulos en toda la escena al llegar y cerca de 1,4 en medio del bosque. Los árboles tienen una forma
+ligera a partir de 130 m de su zona; lo bajo, a partir de 80, y desde 450 no se dibuja. Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
 de triángulos. Los modelos llegan uno tras otro, 8 MB en total, y la escena se abre sin esperarlos.
 
 ## Diferencias entre la lámina y los documentos

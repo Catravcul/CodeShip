@@ -86,7 +86,7 @@ export function plantasDeIslas(): readonly Planta[] {
     const r = borde(a, semilla) * lado * e;
     const p = en(Math.cos(a) * r, Math.sin(a) * r, e);
     const q = azar(k, i + 80);
-    const porte = q < 0.3 ? "redonda" : q < 0.5 ? "flor" : "mata";
+    const porte = q < 0.3 ? "helecho" : q < 0.5 ? "flor" : "mata";
     if (p) out.push({ porte, ...p, t: (porte === "mata" ? 2.2 : 9) * (0.8 + 0.6 * azar(k, i + 90)) * (lado / ISLA.r), k: azar(k, i) });
   };
   NODOS.forEach((n, i) => {

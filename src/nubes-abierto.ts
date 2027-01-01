@@ -58,7 +58,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
 
   const plantas = plantado();
   const tierra = territorio();
-  for (const p of plantas) if (p.porte === "copa" || p.porte === "redonda" || p.porte === "flor") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
+  for (const p of plantas) if (p.porte === "helecho" || p.porte === "torre") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
   const { malla } = tierra;
   const islas = islasNubes();
   const techo = cielo(malla);

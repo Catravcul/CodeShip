@@ -150,9 +150,10 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     while (p.tiempo < 600 && p.ganador === undefined && !reta) (p.avanza(0.5), r.piensa(), (reta = h.orden.tipo === "atacar" && !!p.blanco(h.orden.a)?.a));
     expect(reta).toBe(true);
   }, 30000);
-  it("cada clase pide más gente: tres recién llegados, los fáciles; una quincena o dos insignias, con quimera; dos jefes finales crecidos, la abominación, que ni las seis insignias solas pueden", () => {
+  it("cada clase pide más gente: tres recién llegados, los fáciles; una veintena o dos insignias, con quimera; dos jefes finales crecidos, la abominación, que ni las seis insignias solas pueden", () => {
     expect([vence("facoquero", 1, 3), vence("cebra", 1, 3), vence("cebra", 1, 8)]).toEqual([true, false, true]);
-    expect([vence("jirafa", 1, 5), vence("jirafa", 1, 15), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
+    // (Fifteen were enough before the chimeras freed themselves and struck all round.)
+    expect([vence("jirafa", 1, 5), vence("jirafa", 1, 19), vence("jirafa", 3, 2)]).toEqual([false, true, true]);
     expect(([[1, 18], [3, 3], [3, 6], [5, 2]] as const).map(([n, k]) => venceA(terrible, n, k, "sabana", 0))).toEqual([false, false, false, true]);
   }, 30000);
   it.each(SANTUARIOS_GUERRA)("$escenario: ya entrenados del todo, dos de nivel 5 pueden con alguna quimera y dos de nivel 7 con la abominación", ({ escenario, habitats }) => {

@@ -7,6 +7,7 @@ import { ALIMENTA, ROL_NEUTRAL, TITAN } from "../data/neutrales";
 import { campoDe, ensancha, type Animal, type FaunaCampo, type Manada } from "./fauna-campo";
 import { abriga, furiaDe, sienteDe } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, trasDuelo } from "./heroe";
+import { energiaPorVencer, seLiberaAlSentir } from "./liberacion-fauna";
 import { siguienteRol } from "./roles";
 
 /** The energy of one of the map's beings when whole: its level's, the same as anyone's of that level (Berón 2027-01-01: «los puntos de vida y demás son iguales entre niveles»). */
@@ -40,6 +41,8 @@ export interface AnfitrionDuelos {
   responde(id: number, fuerza: number, de: Animal): void;
   /** The animal's spell, cast there: on those who challenged its group (what it does to its own is done here). */
   conjura(de: Animal, h: HechizoGuerra, fuerza: number, x: number, z: number): void;
+  /** A chimera or an abomination has freed itself, by what that person did to it. */
+  libera(de: Animal, quien: number | undefined): void;
 }
 
 /**
@@ -69,9 +72,9 @@ export class DuelosFauna {
     return a.manada.grupo.filter((o) => this.puede(o) && o.ataca === a.ataca).sort((x, y) => PESO[x.grande ?? "animal"] - PESO[y.grande ?? "animal"] || d(x) - d(y))[0];
   }
 
-  /** The energy of a whole group, as it is now: what someone who challenges one of it has before them. */
+  /** The energy of a whole group, as it is now: what someone who challenges one of it has before them, with what freeing themselves will give those who can. */
   energiaGrupo(m: Manada): number {
-    return m.grupo.reduce((n, a) => n + (this.puede(a) ? this.energia(a) : 0), 0);
+    return m.grupo.reduce((n, a) => n + (!this.puede(a) ? 0 : a.grande ? energiaPorVencer(a.duelo, energiaLlena(a)) : this.energia(a)), 0);
   }
 
   /** Whether any of a group is still up and in a duel (`con`: only of those who are where that one is, with a titan or at home). */
@@ -93,7 +96,10 @@ export class DuelosFauna {
     const d = a.duelo!;
     d.energia = Math.max(0, d.energia - Math.max(0, fuerza) * sienteDe(d, this.p.tiempo) * (a.rol === "guerrero" ? 1 - ROL_NEUTRAL.guerrero.aguanta : 1));
     if (quien !== undefined) d.rivales.add(quien);
+    // A chimera and an abomination, people until now, free themselves (liberacion-fauna.ts).
+    if (a.grande && seLiberaAlSentir(d, energiaLlena(a))) return void this.p.libera(a, quien);
     if (d.energia > 0) return undefined;
+    d.liberado = undefined;
     d.descansa = DUELO_FAUNA.descansaS;
     d.reta = undefined;
     a.andando = false;

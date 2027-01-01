@@ -149,9 +149,9 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     const m = suya(p).find((x) => x.clase === 2)!;
     for (const r of ROLES) expect(nivelRol(m, r)).toBe(ROL.maestro);
     p.ponRol(b, [m.id], "adepto");
-    expect(m.hechizos).toEqual(["esfera-tierra"]);
+    expect(m.hechizos).toEqual(["esfera-tierra", "transformacion"]);
     p.ponRol(b, [m.id], "medico");
-    expect(m.hechizos).toEqual([]);
+    expect(m.hechizos).toEqual(["transformacion"]);
   });
   it("las unidades especiales también rotan: llegan al puesto que falta y cambian cada jornada; el héroe, no (Berón 2026-12-31)", () => {
     const p = dos();

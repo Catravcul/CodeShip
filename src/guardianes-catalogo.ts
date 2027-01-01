@@ -27,6 +27,7 @@ import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type Catastrofe
 import type { Grande } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { ENTRENA, HECHIZOS_DE_FAUNA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { formaHumana } from "@modules/macrocosmos/data/formas-humanas";
 import { NIVEL_TITAN, TITANES, type Titan } from "@modules/macrocosmos/data/titanes";
 import { QUIMERA, QUIMERAS, type Quimera } from "@modules/macrocosmos/data/quimeras";
 import { largoDe } from "@modules/macrocosmos/data/partida";
@@ -45,7 +46,7 @@ import { DragonSabana, MODELO_DRAGON_SABANA } from "./adapters/three/dragon-saba
 import { EspiritusJefe } from "./adapters/three/espiritus";
 import { MANIFIESTO } from "./adapters/three/jefe-final";
 import { CuerpoEsculpido, animarEspecie } from "./adapters/three/esculpido";
-import { TALLA_UNIDAD, TITAN_ALTO, titanCampo, abominacionCampo, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
+import { TALLA_UNIDAD, CRECE_LIBRE, TITAN_ALTO, titanCampo, POSES_GENTE, abominacionCampo, criaturaHumana, encaja, ligero, materialGuerra, quimeraCampo, urlLigero, type PoseGente } from "./adapters/three/guerra-modelos";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import type { PoderVista } from "./adapters/three/poder-guardian";
@@ -587,7 +588,7 @@ const caja = (g: THREE.BufferGeometry): THREE.Box3 => {
   return g.boundingBox!;
 };
 /** A creature of the field with a mesh for each pose (tools/blender/quimeras.py, abominaciones.py, titanes.py): still, walking or striking. */
-function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>>, talla: { readonly radio: number; readonly centro: number; readonly mide: (quieto: THREE.BufferGeometry) => number }): Sujeto {
+function enPoses(archivo: string, poses: Promise<Readonly<Record<PoseGente, THREE.BufferGeometry>>>, talla: { readonly radio: number; readonly centro: number; readonly mide: (quieto: THREE.BufferGeometry) => number }): Sujeto {
   const root = new THREE.Group();
   const mallas = new Map<PoseGente, THREE.Mesh>();
   const mat = materialGuerra();
@@ -601,14 +602,14 @@ function enPoses(id: string, poses: Promise<Readonly<Record<PoseGente, THREE.Buf
       mallas.set(p, m);
       root.add(m);
     }
-  }, (err: unknown) => console.warn("catálogo:", id, err));
+  }, (err: unknown) => console.warn("catálogo:", archivo, err));
   let accion = "quieta";
   let t = 0;
   return {
     root,
     radio: talla.radio,
     centro: talla.centro,
-    archivos: [urlLigero(id)],
+    archivos: [urlLigero(archivo)],
     get esperando() {
       return !mallas.size;
     },
@@ -633,6 +634,17 @@ const hechizosDeFauna = (escenario: string, grande: Grande): readonly (readonly 
   [`${ENTRENA.icono} ${ENTRENA.nombre}`, ENTRENA.da],
 ];
 
+/** The person it is until it frees itself (docs/design/macrocosmos.md §7.8d), with each thing of its own and whom it comes from. */
+const modoHumano = (id: string, nombreDe: (de: string) => string): ModoCatalogo => ({
+  id: "humana",
+  nombre: "Normal",
+  que: "Su forma humana: así anda por el campo hasta que un reto la deja por debajo de la mitad de su energía.",
+  datos: formaHumana(id)!.distintivos.map((d) => [nombreDe(d.de), `${d.que[0]!.toUpperCase()}${d.que.slice(1)}`] as const),
+});
+const LIBERADA = { id: "liberada", nombre: "Liberada" } as const;
+const SE_LIBERA = ["🔥 Forma liberada", "Recupera toda su energía y sus golpes y hechizos valen el doble, hasta que acaba el reto"] as const;
+const comoPersona = (id: string): Sujeto => enPoses(`${id}-humano`, criaturaHumana(id, POSES_GENTE), { radio: TALLA * 0.66, centro: TALLA * 0.56, mide: () => 1 });
+
 /** Each as the war draws it, in its poses. */
 function quimera(q: Quimera): EntradaCatalogo {
   return {
@@ -642,21 +654,22 @@ function quimera(q: Quimera): EntradaCatalogo {
     clase: "Quimera",
     escenario: q.escenario,
     modos: [
+      modoHumano(q.id, (x) => figuraDeEspecie(x)?.nombre ?? x),
       {
-        id: "campo",
-        nombre: "En el campo",
+        ...LIBERADA,
         que: `${q.que} En las guerras va una con cada manada.`,
         datos: [
           ["Nivel", String(QUIMERA.nivel)],
           ["Largo", metros(largoDe(QUIMERA.nivel))],
           ["Energía", `${QUIMERA.energia}, como una insignia`],
+          SE_LIBERA,
           ...hechizosDeFauna(q.escenario, "quimera"),
           ...q.mezcla.map((m) => [figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const),
         ],
       },
     ],
     mini: { imagen: q.id },
-    crea: () => enPoses(q.id, quimeraCampo(q.id), { radio: TALLA * 0.55, centro: TALLA * 0.27, mide: (g) => caja(g).max.z - caja(g).min.z }),
+    crea: (modo) => modo === "humana" ? comoPersona(q.id) : enPoses(q.id, quimeraCampo(q.id), { radio: TALLA * 0.55, centro: TALLA * 0.27, mide: (g) => caja(g).max.z - caja(g).min.z }),
   };
 }
 
@@ -669,15 +682,15 @@ function abominacion(a: Abominacion): EntradaCatalogo {
     clase: "Abominación",
     escenario: a.escenario,
     modos: [
+      modoHumano(a.id, (x) => a.mezcla.find((m) => m.especie === x)?.nombre ?? figuraDeEspecie(x)?.nombre ?? x),
       {
-        id: "campo",
-        nombre: "En el campo",
+        ...LIBERADA,
         que: `${a.que} Mezcla de la fauna y la flora de su tierra, con forma humanoide.`,
-        datos: [["Nivel", String(ABOMINACION.nivel)], ["Energía", String(ABOMINACION.energia)], ...hechizosDeFauna(a.escenario, "abominacion"), ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
+        datos: [["Nivel", String(ABOMINACION.nivel)], ["Energía", String(ABOMINACION.energia)], SE_LIBERA, ...hechizosDeFauna(a.escenario, "abominacion"), ...a.mezcla.map((m) => [m.nombre ?? figuraDeEspecie(m.especie)?.nombre ?? m.especie, m.da] as const)],
       },
     ],
     mini: { imagen: a.id },
-    crea: () => enPoses(a.id, abominacionCampo(a.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
+    crea: (modo) => modo === "humana" ? comoPersona(a.id) : enPoses(a.id, abominacionCampo(a.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
   };
 }
 
@@ -690,16 +703,16 @@ function titan(t: Titan): EntradaCatalogo {
     clase: "Titán",
     escenario: t.escenario,
     modos: [
+      modoHumano(t.id, (x) => x),
       {
-        id: "campo",
-        nombre: "En el campo",
+        ...LIBERADA,
         que: `${t.que} Un cuerpo de cielo estrellado con un mundo del Sistema Solar por cabeza y coraza.`,
-        datos: [["Nivel", String(NIVEL_TITAN)], ["Alto", metros(TITAN_ALTO)], ["Mundo", t.astro], ...natalesDe({ especie: t.id, grande: "titan", nivel: NIVEL_TITAN }).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const), ...t.rasgos.map((r) => [r.rasgo, r.da] as const)],
+        datos: [["Nivel", String(NIVEL_TITAN)], SE_LIBERA, ["Alto", metros(TITAN_ALTO * CRECE_LIBRE)], ["Mundo", t.astro], ...natalesDe({ especie: t.id, grande: "titan", nivel: NIVEL_TITAN }).map((h) => [`${h.icono} ${h.nombre}`, h.da] as const), ...t.rasgos.map((r) => [r.rasgo, r.da] as const)],
       },
     ],
     historia: { titulo: "Lo real de su mundo", texto: t.rasgos.map((r) => `${r.rasgo}: ${r.real[0]!.toLowerCase()}${r.real.slice(1)}`).join(". "), fuentes: [...new Set(t.rasgos.map((r) => r.fuente))] },
     mini: { imagen: t.id },
-    crea: () => enPoses(t.id, titanCampo(t.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
+    crea: (modo) => modo === "humana" ? comoPersona(t.id) : enPoses(t.id, titanCampo(t.id), { radio: TALLA * 0.62, centro: TALLA * 0.5, mide: (g) => caja(g).max.y }),
   };
 }
 

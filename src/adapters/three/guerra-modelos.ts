@@ -11,7 +11,7 @@ import { CubeFigure, P } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 import { vestirAnimal } from "./s1-maestros";
 import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
-import { LARGO_POR_ALTO, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
+import { LARGO_POR_ALTO, LIBERADA, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { NIVEL_TITAN } from "@modules/macrocosmos/data/titanes";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
@@ -24,7 +24,7 @@ import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 type P3 = readonly [number, number, number];
 
 /** A shape painted one colour, moved, turned and scaled, ready to merge. */
-function pieza(g: THREE.BufferGeometry, color: number, en: P3 = [0, 0, 0], giro: P3 = [0, 0, 0], escala: P3 | number = 1): THREE.BufferGeometry {
+export function pieza(g: THREE.BufferGeometry, color: number, en: P3 = [0, 0, 0], giro: P3 = [0, 0, 0], escala: P3 | number = 1): THREE.BufferGeometry {
   const s = g.index ? g.toNonIndexed() : g;
   if (s !== g) g.dispose();
   for (const k of Object.keys(s.attributes)) if (k !== "position") s.deleteAttribute(k);
@@ -41,17 +41,17 @@ function pinta(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry {
   return g;
 }
 
-function une(ps: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+export function une(ps: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
   const g = mergeGeometries([...ps])!;
   for (const p of ps) p.dispose();
   g.computeVertexNormals();
   return g;
 }
 
-const caja = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
-const tubo = (r1: number, r2: number, h: number, n = 9) => new THREE.CylinderGeometry(r1, r2, h, n);
-const bola = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
-const aro = (r: number, t: number, arco = Math.PI * 2) => new THREE.TorusGeometry(r, t, 6, 22, arco);
+export const caja = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+export const tubo = (r1: number, r2: number, h: number, n = 9) => new THREE.CylinderGeometry(r1, r2, h, n);
+export const bola = (r: number, d = 1) => new THREE.IcosahedronGeometry(r, d);
+export const aro = (r: number, t: number, arco = Math.PI * 2) => new THREE.TorusGeometry(r, t, 6, 22, arco);
 /** The same thing `n` times round, `r` from the middle: `f(angle, x, z)`. */
 const ronda = (n: number, r: number, f: (a: number, x: number, z: number) => THREE.BufferGeometry[]): THREE.BufferGeometry[] =>
   Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2).flatMap((a) => f(a, Math.sin(a) * r, Math.cos(a) * r));
@@ -489,6 +489,8 @@ export const abominacionCampo = (id: string): Promise<EnPoses<PoseGente>> => enP
 export const titanCampo = (id: string): Promise<EnPoses<PoseGente>> => enPoses(id, 1, POSES_GENTE);
 /** How tall one stands on the field: as anyone of its level would. */
 export const TITAN_ALTO = altoDe(NIVEL_TITAN);
+/** How much taller whoever frees itself is than as a person: a Wendigo, a titan. */
+export const CRECE_LIBRE = LIBERADA;
 
 type EnPoses<K extends string> = Readonly<Record<K, THREE.BufferGeometry>>;
 /** `alto`: how tall they are standing (the pose «quieto», that every file has). */
@@ -499,6 +501,18 @@ async function enPoses<K extends string>(archivo: string, alto: number, poses: r
   const k = alto / quieto.boundingBox!.max.y;
   return Object.fromEntries(poses.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as EnPoses<K>;
 }
+
+/**
+ * A chimera, an abomination or a titan as the person it is until it frees itself (criatura-humana.ts), its body one unit
+ * tall: what it wears stands over that. `agua`: swimming, for the trench's.
+ */
+export async function criaturaHumana<K extends PoseGente | PoseAgua>(id: string, poses: readonly K[], agua = false): Promise<EnPoses<K>> {
+  const ms = await mallas(`${id}-humano${agua ? "-agua" : ""}`);
+  const k = 1 / PERSONA_M;
+  return Object.fromEntries(poses.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as EnPoses<K>;
+}
+/** The game's figure, as it was modelled. */
+const PERSONA_M = 1.78;
 
 /** The masters who carry something of their trade; the others are told by their uniform. */
 export type OficioMaestro = "guerrero" | "adepto";

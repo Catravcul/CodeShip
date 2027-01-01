@@ -87,6 +87,7 @@ export function fichaDe(p: Partida, u: UnidadGuerra): Ficha {
     estados: [
       ...(u.cansada ? [{ icono: "😮‍💨", texto: "Sin aliento: no pelea, ni lanza, ni trabaja hasta recuperarse" }] : []),
       ...hechizada(u, t),
+      ...(u.animal ? [{ icono: "🐾", texto: "Con forma de animal" }] : []),
       ...(Object.keys(AYUDA) as Rol[]).filter((r) => t - ((u.ayudada as Partial<Record<Rol, number>> | undefined)?.[r] ?? -99) < ROL.sigueS && u.profesion !== r).map((r) => ({ icono: ICONO_ROL[r], texto: AYUDA[r]! })),
     ],
     animo: u.cansada ? "cansada" : animoCon(u.energia / lleno, u.calma < PELEA_S || t < u.proximo),
@@ -100,7 +101,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
   const energia = d?.descansa ? 0 : p.duelos.energia(a);
   if (a.grande === "titan") {
     const estados = d ? hechizada(d, t) : [];
-    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza, alcanceM: TITAN.alcanceM, areaM: radioNatal(a, "impacto"), siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
+    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza * (d ? furiaDe(d, t) : 1), alcanceM: TITAN.alcanceM, areaM: radioNatal(a, "impacto"), siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
   }
   return {
     nivel: a.nivel,

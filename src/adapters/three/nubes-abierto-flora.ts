@@ -6,17 +6,18 @@ import { RELOJ, azar, materialSuelo, pintada } from "./nubes-abierto-luz";
 import { manchaDeFlor } from "./nubes-abierto-terreno";
 
 /**
- * LO QUE CRECE EN LAS NUBES (docs/design/nubes-abierto.md; los hábitats de la lámina de Terreno v01): árboles de copa ancha con
- * lianas, redondos y en flor, matas, rocas, cristales violetas, lotos y, alrededor de quien camina, la hierba con sus
+ * LO QUE CRECE EN LAS NUBES (docs/design/nubes-abierto.md; los hábitats de la lámina de Terreno v01): las plantas de la lámina «Santuario de las nubes»
+ * (Berón 2027-01-01): helechos arbóreos y bajos, sus brotes enrollados, colas de caballo, torres de la ciénaga y piñas de la
+ * pradera; y los árboles en flor de las islas, rocas, cristales violetas, lotos y, alrededor de quien camina, la hierba con sus
  * flores. Cada porte, una malla instanciada: tronco y hojas juntos, las hojas recortadas de una textura pintada aquí.
  */
 const TAU = Math.PI * 2;
 type V = readonly [number, number, number];
 
-/** The leaves' sheet, four pictures of 256: leaves, blossoms, hanging vines and plain bark (its colour comes from the corners). */
+/** The leaves' sheet, five pictures of 256: leaves, blossoms, hanging vines, a frond and plain bark (its colour comes from the corners). */
 let hojas: THREE.CanvasTexture | undefined;
 const texHojas = (): THREE.CanvasTexture =>
-  (hojas ??= pintada(1024, 256, (g) => {
+  (hojas ??= pintada(1280, 256, (g) => {
     const hoja = (x: number, y: number, a: number, l: number, w: number, c: string): void => {
       g.save();
       g.translate(x, y);
@@ -55,9 +56,31 @@ const texHojas = (): THREE.CanvasTexture =>
       }
     }
     g.fillStyle = "#fff";
-    g.fillRect(768, 0, 256, 256);
+    g.fillRect(1024, 0, 256, 256);
+    // The frond, its foot below: pinnae in pairs, shorter at both ends.
+    for (let i = 0; i < 24; i++) {
+      const s = i / 23;
+      const l = 122 * Math.min(1, 0.4 + s * 3) * (1 - s ** 2.2) + 5;
+      const v = Math.floor(170 + 70 * azar(i, 31));
+      for (const k of [-1, 1]) {
+        const a = -Math.PI / 2 + k * (1.3 - 0.5 * s);
+        const c = `rgb(${v},${v},${v})`;
+        hoja(896, 250 - s * 244, a, l, 4, c);
+        // (Each pinna, a little frond itself.)
+        for (let j = 1; j < l / 9; j++) {
+          const [x, y] = [896 + Math.cos(a) * j * 9, 250 - s * 244 + Math.sin(a) * j * 9];
+          const h = 10.5 * (1 - (j * 9) / l) + 3.5;
+          for (const o of [-1, 1]) hoja(x, y, a + o * 0.95, h, 5, c);
+        }
+      }
+    }
+    g.fillStyle = "#8f8f78";
+    g.fillRect(893, 8, 6, 248);
   }));
-const CUADRO = { hoja: 0, flor: 1, liana: 2, liso: 3 } as const;
+const CUADRO = { hoja: 0, flor: 1, liana: 2, fronda: 3 } as const;
+/** How many pictures the sheet has, and where its plain one is. */
+const CUADROS = 5;
+const LISO_U = 0.9;
 
 /** Leaves: cut out of their sheet, lit as the round crown they make, swaying at the tips. */
 function materialHojas(): THREE.MeshLambertMaterial {
@@ -67,7 +90,7 @@ function materialHojas(): THREE.MeshLambertMaterial {
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float t;").replace(
       "#include <begin_vertex>",
       `#include <begin_vertex>
-      { float f = (1.0 - step(0.75, uv.x)) * 0.012; vec4 o = instanceMatrix[3]; float w = t * 1.3 + o.x * 0.07 + o.z * 0.05 + position.y * 3.0;
+      { float f = (1.0 - step(0.8, uv.x)) * 0.012; vec4 o = instanceMatrix[3]; float w = t * 1.3 + o.x * 0.07 + o.z * 0.05 + position.y * 3.0;
         transformed.x += sin(w) * f; transformed.z += cos(w * 0.8 + position.x * 5.0) * f; }`,
     );
     // Both faces of a leaf take the light of the side of the crown they are on.
@@ -95,7 +118,7 @@ function palo(ps: readonly V[], r0: number, r1: number, color: number, lados = 6
   }
   const g = g0.toNonIndexed();
   const k = g.attributes.position!.count;
-  g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: k * 2 }, (_, i) => (i % 2 ? 0.5 : 0.875)), 2));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: k * 2 }, (_, i) => (i % 2 ? 0.5 : LISO_U)), 2));
   const q3 = new THREE.Color(color);
   g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: k }, () => [q3.r, q3.g, q3.b]).flat(), 3));
   return g;
@@ -113,7 +136,7 @@ function carta(en: V, n: V, w: number, h: number, cuadro: number, color: THREE.C
   return {
     p: q.flatMap(e),
     n: q.flatMap(() => [n[0], n[1], n[2]]),
-    u: q.flatMap(([x, y]) => [(cuadro + 0.5 + x * 0.98) / 4, 0.5 + y * 0.98]),
+    u: q.flatMap(([x, y]) => [(cuadro + 0.5 + x * 0.98) / CUADROS, 0.5 + y * 0.98]),
     c: q.flatMap(() => [color.r, color.g, color.b]),
   };
 }
@@ -142,39 +165,125 @@ function copa(bultos: readonly (readonly [number, number, number, number, number
   );
 }
 
-/** The kinds of tree, 1 m high (each is drawn as high as it is). */
-const FORMAS: Readonly<Record<"copa" | "redonda" | "flor" | "mata", (lejos?: boolean) => THREE.BufferGeometry>> = {
-  // The giant of the plates: a buttressed trunk, boughs that open and a wide crown in flat storeys, vines hanging from it.
-  copa: (lejos) => {
-    const corteza = 0x6b5238;
-    const ps = [palo([[0, -0.03, 0], [0.008, 0.2, 0.006], [-0.006, 0.44, 0], [0, 0.66, 0]], 0.042, 0.02, corteza, 8)];
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * TAU + 0.3;
-      ps.push(palo([[Math.cos(a) * 0.075, -0.03, Math.sin(a) * 0.075], [Math.cos(a) * 0.03, 0.05, Math.sin(a) * 0.03], [0, 0.17, 0]], 0.016, 0.012, corteza, 4));
+/** A frond: it leaves its stem at `y0`, `r0` from its axis, rises `sube` and bends down to its tip, `largo` away and `cae` lower than it would. Folded along its rib. */
+function fronda(a: number, r0: number, y0: number, largo: number, sube: number, cae: number, ancho: number, color: THREE.Color, tramos: number): ReturnType<typeof carta> {
+  const o: ReturnType<typeof carta> = { p: [], n: [], u: [], c: [] };
+  const [ca, sa] = [Math.cos(a), Math.sin(a)];
+  const fila = (s: number): readonly [V, V, V] => {
+    const d = r0 + largo * s * (1 - 0.14 * s);
+    const y = y0 + sube * s - cae * s * s;
+    const w = ancho * 0.5;
+    const e = (k: number): V => [ca * d - sa * k * w, y - Math.abs(k) * w * 0.34, sa * d + ca * k * w];
+    return [e(-1), e(0), e(1)];
+  };
+  const q = new THREE.Color();
+  for (let i = 0; i < tramos; i++) {
+    const [s0, s1] = [i / tramos, (i + 1) / tramos];
+    const [A, B] = [fila(s0), fila(s1)];
+    // (Far off, in two lengths, it is flat.)
+    for (const [k, l] of tramos > 2 ? [[0, 1], [1, 2]] : [[0, 2]])
+      for (const [f, c] of [[0, k!], [0, l!], [1, l!], [0, k!], [1, l!], [1, k!]] as const) {
+        const s = f ? s1 : s0;
+        o.p.push(...(f ? B : A)[c]!);
+        o.n.push(ca * 0.55 * s, 1 - 0.5 * s, sa * 0.55 * s);
+        o.u.push((CUADRO.fronda + 0.5 + (c - 1) * 0.49) / CUADROS, 0.01 + s * 0.98);
+        q.copy(color).multiplyScalar(0.62 + 0.5 * s);
+        o.c.push(q.r, q.g, q.b);
+      }
+  }
+  return o;
+}
+/** A crown of fronds: the upper ones stand, the lower ones hang. */
+function roseta(n: number, y: number, largo: number, ancho: number, tramos: number, semilla: number, r0 = 0.02): ReturnType<typeof carta>[] {
+  const [a, b] = [new THREE.Color(0x3f7d28), new THREE.Color(0xa3d150)];
+  return Array.from({ length: n }, (_, i) => {
+    const k = (i + 0.5) / n;
+    const l = largo * (0.78 + 0.3 * azar(i, semilla)) * (1 - 0.3 * (1 - k) ** 2);
+    return fronda(i * 2.39996, r0, y + 0.02 * (1 - k), l, l * (1.25 - 0.95 * k), l * (0.95 + 0.25 * k), ancho, a.clone().lerp(b, 1 - k * 0.75 + 0.2 * (azar(i, semilla + 1) - 0.5)), tramos);
+  });
+}
+/** A turned stem: [height, radius, colour] up it. */
+function torneado(ps: readonly (readonly [number, number, number])[], lados: number, x = 0, z = 0, k = 1): THREE.BufferGeometry {
+  const g0 = new THREE.LatheGeometry(ps.map(([y, r]) => new THREE.Vector2(r * k, y * k)), lados);
+  const n = ps.length;
+  const q = new THREE.Color();
+  const col = Array.from({ length: g0.attributes.position!.count }, (_, i) => q.set(ps[i % n]![2]).toArray()).flat();
+  g0.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const g = g0.toNonIndexed();
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(Array.from({ length: g.attributes.position!.count * 2 }, (_, i) => (i % 2 ? 0.5 : LISO_U)), 2));
+  return g.translate(x, 0, z);
+}
+
+/** The kinds of plant, 1 m high (each is drawn as high as it is), as the plate «Santuario de las nubes» draws them. */
+type Crece = Exclude<Porte, "roca" | "cristal" | "loto">;
+const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>> = {
+  // The tree fern: a thick stem in a coat of roots and creepers, and a parasol of fronds.
+  helecho: (lejos) => {
+    const corteza = 0x7d6142;
+    if (lejos) return mergeGeometries([palo([[0, -0.03, 0], [0.01, 0.35, 0], [0, 0.8, 0]], 0.066, 0.034, corteza, 4), cartas(roseta(11, 0.8, 0.52, 0.27, 2, 3))])!;
+    const ps = [palo([[0, -0.03, 0], [0.012, 0.25, 0.006], [-0.006, 0.55, 0], [0, 0.81, 0]], 0.062, 0.034, corteza, 8)];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + 0.4 * azar(i, 41);
+      const g = (azar(i, 42) - 0.5) * 2.4;
+      const fin = 0.3 + 0.48 * azar(i, 43);
+      const r = (y: number): number => 0.064 - 0.032 * (y / 0.8) ** 0.6;
+      ps.push(palo([[Math.cos(a) * 0.1, -0.03, Math.sin(a) * 0.1], ...[0.08, 0.5, 1].map((s): V => [Math.cos(a + g * s) * r(fin * s), fin * s, Math.sin(a + g * s) * r(fin * s)])], 0.012, 0.007, i % 3 ? 0x957650 : 0x6c8a38, 3));
     }
-    const b: [number, number, number, number, number][] = [[0, 0.93, 0, 0.17, 0.5]];
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * TAU + 0.5 * azar(i, 3);
-      const r = i % 2 ? 0.34 : 0.22;
-      const y = (i % 2 ? 0.76 : 0.87) + 0.05 * (azar(i, 4) - 0.5);
-      ps.push(palo([[0, 0.5 + 0.02 * i * 0.5, 0], [Math.cos(a) * r * 0.45, y - 0.14, Math.sin(a) * r * 0.45], [Math.cos(a) * r, y - 0.02, Math.sin(a) * r]], 0.013, 0.005, corteza, 3));
-      b.push([Math.cos(a) * r, y, Math.sin(a) * r, 0.16 + 0.04 * azar(i, 5), 0.48]);
-    }
-    const verde = new THREE.Color(0x4d7a2c);
-    const lianas = Array.from({ length: 12 }, (_, i) => {
-      const a = (i / 12) * TAU + azar(i, 6);
-      const r = 0.2 + 0.2 * azar(i, 7);
-      return carta([Math.cos(a) * r, 0.62, Math.sin(a) * r], [Math.cos(a), 0, Math.sin(a)], 0.13, 0.24, CUADRO.liana, verde, 0);
+    const verde = new THREE.Color(0x56802e);
+    const lianas = Array.from({ length: 5 }, (_, i) => {
+      const a = i * 1.257 + azar(i, 6);
+      return carta([Math.cos(a) * 0.06, 0.66, Math.sin(a) * 0.06], [Math.cos(a), 0, Math.sin(a)], 0.12, 0.24, CUADRO.liana, verde, 0);
     });
-    if (lejos) return mergeGeometries([palo([[0, -0.03, 0], [0, 0.3, 0.004], [0, 0.72, 0]], 0.045, 0.02, corteza, 4), cartas(copa(b, 5, 1.7, CUADRO.hoja, 0x1f4a1c, 0x9cc24a, 1))])!;
-    return mergeGeometries([...ps, cartas([...copa(b, 15, 0.95, CUADRO.hoja, 0x1f4a1c, 0x9cc24a, 1), ...lianas])])!;
+    return mergeGeometries([...ps, cartas([...roseta(18, 0.8, 0.5, 0.21, 3, 3), ...lianas])])!;
   },
-  redonda: (lejos) => {
-    const b: [number, number, number, number, number][] = [[0, 0.78, 0, 0.24, 0.85], [0.19, 0.64, 0.05, 0.18, 0.8], [-0.14, 0.66, 0.14, 0.19, 0.8], [-0.06, 0.6, -0.2, 0.18, 0.8]];
+  // The giants of the marsh: bare pillars that open at the very top in a few tufts.
+  torre: (lejos) => {
+    const b: [number, number, number, number, number][] = [[0, 0.93, 0, 0.08, 0.8], [0.07, 0.86, 0.03, 0.07, 0.75], [-0.05, 0.87, 0.06, 0.07, 0.75], [-0.03, 0.84, -0.07, 0.07, 0.75]];
+    const tallo = 0x6b7046;
     return mergeGeometries([
-      palo([[0, -0.03, 0], [0.02, 0.25, 0.01], [0, 0.6, 0]], 0.032, 0.014, 0x5f4a34),
-      ...(lejos ? [] : b.slice(1)).map(([x, y, z]) => palo([[0.01, 0.3, 0], [x * 0.6, y - 0.12, z * 0.6], [x, y, z]], 0.014, 0.006, 0x5f4a34, 3)),
-      cartas(copa(b, lejos ? 5 : 15, lejos ? 1.8 : 1, CUADRO.hoja, 0x27521f, 0x93ba48, 7)),
+      palo([[0, -0.03, 0], [0.006, 0.3, 0], [0, 0.78, 0]], 0.03, 0.019, tallo, lejos ? 4 : 7),
+      ...(lejos ? [] : b.slice(1)).map(([x, y, z]) => palo([[0, 0.7, 0], [x * 0.7, 0.78, z * 0.7], [x, y, z]], 0.012, 0.008, tallo, 4)),
+      cartas(copa(b, lejos ? 4 : 11, lejos ? 2 : 1.15, CUADRO.hoja, 0x2f5a20, 0x9fbe4c, 7)),
+    ])!;
+  },
+  // The horsetails: a stand of jointed green pillars, each to its point.
+  cola: (lejos) => {
+    const [o, c] = [0x24481f, 0x5f8f35];
+    const perfil = (r: number): (readonly [number, number, number])[] =>
+      lejos ? [[-0.03, r, o], [0.8, r, c], [1, 0, 0xa3b84e]] : [[-0.03, r, o], ...[0.2, 0.42, 0.62, 0.8].flatMap((y): (readonly [number, number, number])[] => [[y, r * 1.1, 0x1b3517], [y + 0.025, r * 0.94, c]]), [0.91, r * 0.62, c], [1, 0, 0xb9a64e]];
+    return mergeGeometries(
+      Array.from({ length: lejos ? 5 : 7 }, (_, i) => {
+        const a = i * 2.39996;
+        const d = i ? 0.055 + 0.062 * Math.sqrt(i) : 0;
+        return torneado(perfil(0.03 + 0.008 * azar(i, 51)), lejos ? 3 : 5, Math.cos(a) * d, Math.sin(a) * d, i ? 0.45 + 0.5 * azar(i, 52) : 1);
+      }),
+    )!;
+  },
+  // The meadow's cones on their stalks, broad leaves at the foot.
+  pina: (lejos) => {
+    const [t, c0, c1] = [0x86a03a, 0x8a4e22, 0xd08a4a];
+    const perfil = (r: number): (readonly [number, number, number])[] => [[-0.03, 0.014, t], [0.66, 0.011, t], ...(lejos ? ([[0.78, r, c0]] as const) : Array.from({ length: 7 }, (_, i): readonly [number, number, number] => [0.66 + i * 0.045, r * (0.55 + 0.45 * Math.sin(((i + 1) / 8) * Math.PI)) * (i % 2 ? 1.08 : 0.9), i % 2 ? c1 : c0])), [1, 0, c1]];
+    const hoja = new THREE.Color(0x8fb544);
+    return mergeGeometries([
+      ...Array.from({ length: lejos ? 4 : 5 }, (_, i) => torneado(perfil(0.062), lejos ? 3 : 5, i ? Math.cos(i * 1.7) * (0.12 + 0.1 * azar(i, 61)) : 0, i ? Math.sin(i * 1.7) * (0.12 + 0.1 * azar(i, 62)) : 0, i ? 0.55 + 0.35 * azar(i, 63) : 1)),
+      cartas(Array.from({ length: lejos ? 2 : 6 }, (_, i) => fronda(i * 2.4, 0.02, 0, 0.36, 0.36, 0.34, 0.16, hoja, lejos ? 2 : 3))),
+    ])!;
+  },
+  // Young fronds still rolled up.
+  brote: (lejos) => {
+    const verde = 0xa5c244;
+    return mergeGeometries([
+      ...[[0, 0, 1], [0.16, 0.07, 0.7], [-0.1, 0.14, 0.5]].slice(0, lejos ? 2 : 3).map(([x, z, k], j) => {
+        const g = j * 2.1;
+        const ps: V[] = [[0, -0.03, 0], [-0.03, 0.3, 0], [-0.03, 0.62, 0]];
+        for (let i = 0; i <= (lejos ? 4 : 11); i++) {
+          const a = Math.PI - (i / (lejos ? 4 : 11)) * 9.2;
+          const r = 0.15 * (1 - (i / (lejos ? 4 : 11)) * 0.78);
+          ps.push([0.12 + Math.cos(a) * r, 0.83 + Math.sin(a) * r, 0.012 * i]);
+        }
+        return palo(ps, 0.034, 0.02, verde, lejos ? 3 : 5).scale(k!, k!, k!).rotateY(g).translate(x!, 0, z!);
+      }),
+      cartas(Array.from({ length: lejos ? 2 : 6 }, (_, i) => fronda(i * 2.4 + 1, 0.02, 0, 0.42, 0.5, 0.42, 0.18, new THREE.Color(0x86b03c), lejos ? 2 : 3))),
     ])!;
   },
   // The violet one of every plate: blossom over its leaves.
@@ -186,8 +295,18 @@ const FORMAS: Readonly<Record<"copa" | "redonda" | "flor" | "mata", (lejos?: boo
       cartas(lejos ? copa(b, 5, 1.7, CUADRO.flor, 0x8a4fb4, 0xf0bdf2, 11) : [...copa(b, 13, 1, CUADRO.flor, 0x8a4fb4, 0xf0bdf2, 11), ...copa(b, 4, 0.8, CUADRO.hoja, 0x3a5f2a, 0x86a84c, 17)]),
     ])!;
   },
-  mata: (lejos) =>
-    cartas(lejos ? copa([[0, 0.42, 0, 0.62, 0.7]], 6, 1.5, CUADRO.hoja, 0x2c5522, 0x9dbd4f, 23) : [...copa([[0, 0.45, 0, 0.5, 0.8], [0.45, 0.34, 0.12, 0.38, 0.8], [-0.3, 0.34, 0.34, 0.4, 0.8]], 9, 1, CUADRO.hoja, 0x2c5522, 0x9dbd4f, 23), ...copa([[0, 0.5, 0, 0.5, 0.8], [0.45, 0.4, 0.12, 0.36, 0.8]], 3, 0.6, CUADRO.flor, 0xb678d8, 0xf2c8f4, 29)]),
+  // The undergrowth: a fern of arching fronds.
+  mata: (lejos) => {
+    const [o, c] = [new THREE.Color(0x4b8a2c), new THREE.Color(0xa9d452)];
+    const n = lejos ? 6 : 14;
+    return cartas(
+      Array.from({ length: n }, (_, i) => {
+        const k = (i + 0.5) / n;
+        const l = 0.75 + 0.35 * azar(i, 23);
+        return fronda(i * 2.39996, 0.03, 0, l * (0.55 + 0.5 * k), 1.75 - 0.75 * k, 0.9 - 0.15 * k, lejos ? 0.5 : 0.38, o.clone().lerp(c, 1 - k * 0.7), lejos ? 2 : 4);
+      }),
+    );
+  },
 };
 
 function roca(): THREE.BufferGeometry {
@@ -234,8 +353,8 @@ function loto(): THREE.BufferGeometry {
     const q = new THREE.Color(k);
     for (let i = 0; i < 3; i++) col.push(q.r, q.g, q.b);
   };
-  for (const [cx, cz, r, h] of [[0, 0, 0.5, 0], [0.8, 0.3, 0.36, 0.01], [-0.3, 0.8, 0.42, 0.015]] as const)
-    for (let i = 0; i < 11; i++) tri([cx, h, cz], [cx + Math.cos(((i + 1) / 12) * TAU) * r, h, cz + Math.sin(((i + 1) / 12) * TAU) * r], [cx + Math.cos((i / 12) * TAU) * r, h, cz + Math.sin((i / 12) * TAU) * r], i % 2 ? 0x3f8a3a : 0x4f9c44);
+  for (const [cx, cz, r, h] of [[0, 0, 0.62, 0], [1, 0.35, 0.4, 0.01], [-0.4, 0.95, 0.48, 0.015]] as const)
+    for (let i = 0; i < 11; i++) tri([cx, h, cz], [cx + Math.cos(((i + 1) / 12) * TAU) * r, h, cz + Math.sin(((i + 1) / 12) * TAU) * r], [cx + Math.cos((i / 12) * TAU) * r, h, cz + Math.sin((i / 12) * TAU) * r], i % 2 ? 0x6f9a34 : 0x86b040);
   for (const [n, r, y, c] of [[8, 0.24, 0.1, 0xe88ad0], [6, 0.15, 0.2, 0xffd4f0]] as const)
     for (let i = 0; i < n; i++) {
       const a = (i / n) * TAU;
@@ -252,8 +371,8 @@ function loto(): THREE.BufferGeometry {
 let hechas: { readonly g: Map<Porte, THREE.BufferGeometry>; readonly lejos: Map<Porte, THREE.BufferGeometry>; readonly hoja: THREE.Material; readonly roca: THREE.Material; readonly vivo: THREE.Material } | undefined;
 const formas = (): NonNullable<typeof hechas> =>
   (hechas ??= {
-    g: new Map<Porte, THREE.BufferGeometry>([["copa", FORMAS.copa()], ["redonda", FORMAS.redonda()], ["flor", FORMAS.flor()], ["mata", FORMAS.mata()], ["roca", roca()], ["cristal", cristal()], ["loto", loto()]]),
-    lejos: new Map<Porte, THREE.BufferGeometry>((Object.keys(FORMAS) as (keyof typeof FORMAS)[]).map((k) => [k, FORMAS[k](true)])),
+    g: new Map<Porte, THREE.BufferGeometry>([...(Object.keys(FORMAS) as Crece[]).map((k) => [k, FORMAS[k]()] as const), ["roca", roca()], ["cristal", cristal()], ["loto", loto()]]),
+    lejos: new Map<Porte, THREE.BufferGeometry>((Object.keys(FORMAS) as Crece[]).map((k) => [k, FORMAS[k](true)])),
     hoja: materialHojas(),
     roca: materialSuelo({ fuerza: 0.8 }),
     vivo: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a1a44 }),
@@ -262,6 +381,9 @@ const formas = (): NonNullable<typeof hechas> =>
 /** From how far off its edge a zone is drawn light, m. */
 const LEJOS_M = 130;
 const ZONA = 250;
+/** What is low is not drawn from this far: a dot by then. */
+const BAJAS_M = 450;
+const BAJAS: ReadonlySet<string> = new Set<Porte>(["cola", "pina", "brote", "mata"]);
 /** What is planted, drawn: one call to each kind and zone, so that what is behind her is not drawn and what is far is light. */
 export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; update(c: THREE.Vector3): void } {
   const root = new THREE.Group();
@@ -287,7 +409,7 @@ export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; upda
       const v = azar(p.x, p.z);
       e.set(hoja ? 0 : 0.3 * (v - 0.5), p.k * 40, hoja ? 0 : 0.3 * (azar(p.z, p.x) - 0.5));
       if (porte === "loto") e.x = e.z = 0;
-      const ancho = p.t * (porte === "copa" ? 1.05 + 0.35 * v : 0.9 + 0.25 * v);
+      const ancho = p.t * (porte === "helecho" ? 1 + 0.35 * v : 0.9 + 0.25 * v);
       m.setMatrixAt(i, m4.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e), new THREE.Vector3(ancho, p.t, ancho)));
       m.setColorAt(i, hoja ? c.setRGB(0.82 + 0.36 * v, 0.86 + 0.2 * azar(p.z, 2), 0.78 + 0.3 * azar(p.x, 3)) : c.setScalar(0.85 + 0.3 * v));
     });
@@ -308,9 +430,9 @@ export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; upda
       for (const { cerca, lejos } of dobles) {
         const b = cerca.boundingSphere!;
         // (A little further out than in: at the line it does not flicker.)
-        const f = p.distanceTo(b.center) - b.radius > LEJOS_M + (cerca.visible ? 15 : -15);
+        const f = p.distanceTo(b.center) - b.radius > (BAJAS.has(cerca.name) ? LEJOS_M * 0.6 : LEJOS_M) + (cerca.visible ? 15 : -15);
         cerca.visible = !f;
-        lejos.visible = f;
+        lejos.visible = f && p.distanceTo(b.center) - b.radius < (BAJAS.has(cerca.name) ? BAJAS_M : Infinity);
       }
     },
   };
@@ -360,16 +482,30 @@ const texHierba = (): THREE.CanvasTexture =>
         g.fill();
       }
     };
-    flor(384, "#b57be0", "#ffe27a", 6, 15);
+    // (Spikes of violet blossom.)
+    for (let i = 0; i < 9; i++) brizna(384 + 20 + azar(i, 13) * 88, 34 + 30 * azar(i, 14), (azar(i, 15) - 0.5) * 30, 3, verde(azar(i, 16)));
+    for (let i = 0; i < 6; i++) {
+      const [x, h] = [384 + 16 + i * 19, 78 + 44 * azar(i, 17)];
+      brizna(x, h, 0, 1.8, verde(0.3));
+      for (let k = 0; k < 26; k++) {
+        const s = k / 25;
+        g.fillStyle = ["#b46fd6", "#d79aee", "#9a55c4"][k % 3]!;
+        g.beginPath();
+        g.arc(x + (k % 2 ? 1 : -1) * 7 * (1 - s), 128 - h * (0.42 + 0.58 * s), 4.6 - 2.4 * s, 0, TAU);
+        g.fill();
+      }
+    }
     flor(512, "#ffd84a", "#d98a1e", 6, 12);
     flor(640, "#fbf7ff", "#f0c94a", 7, 11);
-    for (let i = 0; i < 12; i++) {
-      const x = 768 + 14 + i * 9;
-      brizna(x, 88 + 36 * azar(i, 19), (azar(i, 20) - 0.5) * 16, 2.6, verde(0.3 + 0.4 * azar(i, 21)));
-      if (i % 3 === 1) {
-        g.fillStyle = "#9a6ad0";
-        g.fillRect(x - 3, 6 + 20 * azar(i, 22), 6, 36);
-      }
+    for (let i = 0; i < 9; i++) {
+      const [x, h] = [768 + 14 + i * 12, 60 + 62 * azar(i, 19)];
+      g.fillStyle = verde(0.05 + 0.3 * azar(i, 21));
+      g.fillRect(x - 3.5, 128 - h + 8, 7, h);
+      g.beginPath();
+      g.ellipse(x, 128 - h + 8, 3.5, 9, 0, 0, TAU);
+      g.fill();
+      g.fillStyle = "#1f3b18";
+      for (let y = 14; y < h; y += 15) g.fillRect(x - 4, 128 - y, 8, 2.5);
     }
     for (let i = 0; i < 9; i++) {
       const a = -Math.PI * (0.1 + (i / 8) * 0.8);
@@ -472,7 +608,7 @@ export class Hierba {
         const llano = Math.abs((this.malla.suelo(x + 1.5, z) ?? y) - y) < 1.1;
         t = 0.45 + 0.4 * azar(s, 4);
         if (w !== undefined) {
-          t = e < 1.02 && w - y < 1 && w - y > 0.05 && azar(Math.floor(x / 9), Math.floor(z / 9)) > 0.35 ? 1.7 + 0.8 * azar(s, 4) : 0;
+          t = e < 1.02 && w - y < 1 && w - y > 0.05 && azar(Math.floor(x / 9), Math.floor(z / 9)) > 0.5 && r < 0.4 ? 1.5 + 0.8 * azar(s, 4) : 0;
           cual = HIERBAS.carrizo;
         } else if (!llano) t = 0;
         else if (m.bosque > 0.5) {

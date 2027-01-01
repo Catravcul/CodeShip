@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
 import { HABITATS_NUBES, ISLA, LAGUNA, LLEGADA, NODOS, RIOS, TERRITORIO } from "../data/nubes-abierto";
 import { Malla, aCuadro, aDisco, agua, altura, dentro, habitatEn, hacia, radioBorde, vientre } from "./terreno";
 
@@ -10,8 +11,14 @@ describe("el territorio de las nubes (air/clouds, lámina de Terreno v01)", () =
       expect(d - ISLA.r - radioBorde(Math.atan2(a.z, a.x)), a.id).toBeGreaterThan(60);
       for (const b of NODOS) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} ${b.id}`).toBeGreaterThan(ISLA.r * 4);
     }
-    // Berón: which ones have no plate.
-    expect(NODOS.filter((n) => n.sinLamina).map((n) => n.id)).toEqual(["maestro", "residencias"]);
+    // All with their plate and their model.
+    expect(NODOS.map((n) => n.id).sort()).toEqual(Object.keys(MEDIDAS.islas).sort());
+  });
+  it("van como en la planta de la lámina: el Maestro al norte, la Gestión hídrica al sur y las demás, en el orden del reloj", () => {
+    const rumbo = (n: { x: number; z: number }): number => (Math.atan2(n.x, -n.z) + 2 * Math.PI + 0.2) % (2 * Math.PI);
+    for (let i = 1; i < NODOS.length; i++) expect(rumbo(NODOS[i]!), NODOS[i]!.id).toBeGreaterThan(rumbo(NODOS[i - 1]!));
+    expect(Math.abs(rumbo(NODOS[0]!) - 0.2)).toBeLessThan(0.15);
+    expect(Math.abs(rumbo(NODOS[5]!) - 0.2 - Math.PI)).toBeLessThan(0.15);
   });
   it("los cinco hábitats están donde los dibuja la lámina", () => {
     for (const h of HABITATS_NUBES) {

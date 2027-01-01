@@ -8,14 +8,15 @@ import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz
 import { territorio } from "./adapters/three/nubes-abierto-terreno";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
-import { COLOSAL_NUBES, HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
+import { HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
+import { enVuelo } from "@modules/nubes-abierto/domain/dragon";
 import { agua, habitatEn, orilla, vientre } from "@modules/nubes-abierto/domain/terreno";
 
 /**
  * LAS NUBES EN MUNDO ABIERTO (docs/design/nubes-abierto.md; Berón 2027-01-01 y la carpeta air/clouds), un escenario más del
  * santuario 3, junto al reino y la isla, que siguen como estaban: el territorio natural con sus cinco hábitats, las diez
- * islas de los edificios, sus minis y el Comandante colosal. Entre una y otra se va volando: aquí el vuelo es el camino.
+ * islas de los edificios, sus minis y el Comandante colosal, el dragón de gas. Entre una y otra se va volando: aquí el vuelo es el camino.
  */
 const AIRE = new THREE.Color(CALIMA);
 
@@ -58,7 +59,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
 
   const plantas = plantado();
   const tierra = territorio();
-  for (const p of plantas) if (p.porte === "copa" || p.porte === "redonda" || p.porte === "flor") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
+  for (const p of plantas) if (p.porte === "helecho" || p.porte === "torre") tierra.sombrea(p.x, p.z, p.t * 0.42, 0.42);
   const { malla } = tierra;
   const islas = islasNubes();
   const techo = cielo(malla);
@@ -177,7 +178,6 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "llegada", label: "La pradera (llegada)", desc: "Entre la meseta y la laguna, en medio del territorio", ...LLEGADA, r: 30, cat: "Hábitats" },
     ...HABITATS_NUBES.map((h) => ({ id: h.id, label: h.nombre, desc: h.desc, x: h.x, z: h.z, r: h.r * 0.5, cat: "Hábitats" })),
     ...NODOS.map((n) => ({ id: n.id, label: n.nombre, desc: n.desc, x: n.x, z: n.z, r: 100, cat: "Edificios" })),
-    { id: "comandante", label: "El Comandante del Gas, colosal", desc: "La gran manta bajo el territorio; se llega volando", x: COLOSAL_NUBES.x, z: COLOSAL_NUBES.z, r: 200, cat: "Comandantes" },
     { id: "mini-gas", label: "Un mini Comandante del Gas", desc: "La manta que sostiene la isla del Huerto solar; cada isla tiene la suya", x: NODOS[3]!.x, z: NODOS[3]!.z, r: 60, cat: "Comandantes" },
   ];
 
@@ -240,14 +240,18 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const donde = isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre;
       return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}`;
     },
-    sitios: () => SITIOS,
+    sitios: () => [...SITIOS, { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El dragón de gas, que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" }],
     ir(id: string) {
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
-      if (id === "comandante") return volarA(620, -700, 980, { x: 0, y: COLOSAL_NUBES.y, z: 0 });
+      if (id === "comandante") {
+        // From the inside of its turn, a little ahead: its whole length, from its head to its veils.
+        const [c, v] = [enVuelo(t, -25), enVuelo(t, 60)];
+        return volarA(v.x * 0.12, c.y - 60, v.z * 0.12, { x: c.x, y: c.y + 20, z: c.z });
+      }
       if (id === "mini-gas") {
         const n = NODOS[3]!;
-        return volarA(n.x + 190, n.y - 135, n.z + 130, { x: n.x, y: n.y - 80, z: n.z });
+        return volarA(n.x - 215, n.y - 62, n.z - 110, { x: n.x, y: n.y - 15, z: n.z });
       }
       if (id === "llegada") return junto(LLEGADA.x, LLEGADA.z, { x: 130, z: -520 });
       const h = HABITATS_NUBES.find((q) => q.id === id);

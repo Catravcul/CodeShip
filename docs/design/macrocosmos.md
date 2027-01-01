@@ -80,10 +80,18 @@ números: todo lo de abajo es nuestro.
 > deben generar dinero y se gasta cuando se piden construcciones sin que haya trabajadores o recursos… incluso se pueden
 > pagar los puestos de trabajo, de modo que una edificación sin residentes se puede llenar con trabajadores externos».
 
-- **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, de vacaciones (6 plazas, 1 por hora); a comer, al
+- **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, a dormir y a pasar el día en su plaza (6 y 4 plazas, 1 por hora); a comer, al
   Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
   científicos, al Centro de ciencias (4 y 2); a curarse, al Hospital (6, y solo pagan el seguro, §5.0c). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
   solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
+- **La plaza de las Residencias** (`PLAZA`; Berón 2027-01-01: «reúnen a residentes y turistas por igual, tienen las
+  habitaciones y una plaza para fiestas, juegos, tiendas, parque, piscina, ferias y demás, por ello no solo incrementan la
+  posibilidad de tener personas si no también la de recibir turistas»), en todos los santuarios. Además de subir la población,
+  cada Residencias atendida da 1 plaza más de visita (1,5 mejorada, 2 avanzada; *nuestro*) a cada uno de los otros
+  edificios que las reciben (`turistas`, `plazasVisita`). Se suma antes del 25 % de Partos, pediatría y guardería (§5.0c).
+  De las suyas, las 6 que duermen comen de la despensa y las 4 del día, en los puestos de la feria (con todas a la mesa, el
+  rival se quedaba sin comida para crecer). Los residentes juegan allí en su tiempo libre (`PASOS.libre`). Medido IA contra
+  IA: sabana 596 → 878 s, polo 755 → 685 s, sin hambre y siempre con ganador.
 - **Si golpean un edificio del santuario**, las visitas se ponen a salvo y vuelven cuando pasan 15 s en calma (*nuestro*).
 - **Paga lo que falta** para construir, ampliar, endurecer y subir de grado: 1,5 por cada unidad de recurso (`suple`). No
   paga gente, formaciones, investigaciones ni reparaciones (*lectura nuestra*: Berón dice «construcciones»).

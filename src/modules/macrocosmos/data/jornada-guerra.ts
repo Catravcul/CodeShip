@@ -35,7 +35,8 @@ export const PASOS: Readonly<Record<Exclude<Bloque, "tareas">, readonly Paso[]>>
     { en: en("residencias", "principal"), s: 9, dice: "está con su familia" },
     { en: "ronda", s: 4, dice: "pasea por el santuario" },
     { en: en("convivencia", "campos", "principal"), s: 9, dice: "queda con sus amistades" },
-    { en: en("gimnasio", "campos", "principal"), s: 8, dice: "juega con sus amistades" },
+    // (The square of the Residencias, with the tourists: data/economia.ts `PLAZA`.)
+    { en: en("residencias", "gimnasio", "principal"), s: 8, dice: "juega con sus amistades" },
     { en: en("biblioteca", "residencias", "principal"), s: 8, dice: "lee por gusto" },
   ],
   casa: [{ en: en("residencias", "principal"), s: 12, dice: "descansa en casa" }],

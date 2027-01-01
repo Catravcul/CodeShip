@@ -16,7 +16,8 @@ export interface Servicio {
 }
 /** What each building offers those from outside. */
 export const SERVICIOS: Readonly<Record<string, Servicio>> = {
-  residencias: { que: "alojamiento", icono: "🛏️", vienen: "de vacaciones", plazas: 6, tarifa: 1 },
+  // (Six in its rooms and four who come for the day, to its square.)
+  residencias: { que: "alojamiento", icono: "🛏️", vienen: "a dormir y a la plaza", plazas: 10, tarifa: 1 },
   principal: { que: "comida", icono: "🍽️", vienen: "a comer al restaurante", plazas: 6, tarifa: 0.6 },
   convivencia: { que: "comida", icono: "🍽️", vienen: "de todas las especies, a comer y a los campeonatos", plazas: 6, tarifa: 0.6 },
   gimnasio: { que: "entrenamiento", icono: "🧘", vienen: "a entrenar", plazas: 4, tarifa: 1.5 },
@@ -32,6 +33,16 @@ export const SERVICIOS: Readonly<Record<string, Servicio>> = {
  * sanctuary's own land that lie resting from a duel get up so many times sooner. The numbers, ours.
  */
 export const HOSPITAL = { edificio: "hospital", seguro: 0.3, animales: 2 } as const;
+
+/**
+ * THE RESIDENCIAS' SQUARE (Berón 2027-01-01: «las residencias reúnen a residentes y turistas por igual, tienen las
+ * habitaciones y una plaza para fiestas, juegos, tiendas, parque, piscina, ferias y demás, por ello no solo incrementan la
+ * posibilidad de tener personas si no también la de recibir turistas»; macrocosmos.md §3.1): each one attended, besides its
+ * own visitors, brings so many more to every other building that takes them (its tourists go about the sanctuary), more as
+ * it is enlarged. Of its own, the share that sleeps there eats of the larder; the rest, here for the day, at the stalls of its
+ * fairs. The numbers, ours.
+ */
+export const PLAZA = { edificio: "residencias", turistas: 1, duermen: 0.6 } as const;
 
 export const ECONOMIA = {
   inicio: 100,

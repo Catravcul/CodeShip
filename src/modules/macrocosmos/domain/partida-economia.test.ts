@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CARTA, COCINA } from "../data/despensa";
-import { ECONOMIA, SERVICIOS } from "../data/economia";
+import { ECONOMIA, PLAZA, SERVICIOS } from "../data/economia";
 import { HORARIO } from "../data/horario";
 import { edificio } from "../data/ejercito";
 import { suple } from "./economia";
@@ -23,7 +23,7 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     expect(el(p, "invernadero").visitas).toBe(0);
     p.avanza(HORARIO.horaS * 10);
     expect(el(p, "residencias").visitas).toBe(SERVICIOS.residencias!.plazas);
-    expect(el(p, "principal").visitas).toBe(SERVICIOS.principal!.plazas);
+    expect(el(p, "principal").visitas).toBe(SERVICIOS.principal!.plazas + PLAZA.turistas);
     const antes = b.dinero;
     p.avanza(60);
     expect(b.dinero - antes).toBeCloseTo(p.cuentas(b).entra, 0);
@@ -31,6 +31,38 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     p.sacar(b, el(p, "residencias").id, 9);
     p.avanza(1);
     expect(el(p, "residencias").visitas).toBe(0);
+  });
+
+  it("las Residencias suben la población y los turistas que recibe cada edificio, más cuantas más haya y más ampliadas", () => {
+    const p = una();
+    const b = p.bandos[0]!;
+    const [casa, maestro] = [el(p, "residencias"), el(p, "principal")];
+    const con = () => p.plazasVisita(b, maestro);
+    expect(con()).toBe(SERVICIOS.principal!.plazas + PLAZA.turistas);
+    // Those who sleep there eat of the larder; those who come to the square for the day, at its stalls.
+    const comen = p.comensales(b);
+    casa.visitas = 10;
+    expect(p.comensales(b) - comen).toBe(6);
+    // What takes no visitors still takes none, and her own square does not count twice.
+    expect(p.plazasVisita(b, el(p, "invernadero"))).toBe(0);
+    expect(p.plazasVisita(b, casa)).toBe(SERVICIOS.residencias!.plazas);
+    const tope = p.gente(b).tope;
+    b.recursos.energia = b.recursos.biomasa = 1e4;
+    expect(p.construir(b, "residencias").ok).toBe(true);
+    const otra = p.edificios.filter((e) => e.bando === 0 && e.tipo === "residencias").at(-1)!;
+    // Not until it stands and someone attends it.
+    expect(con()).toBe(SERVICIOS.principal!.plazas + PLAZA.turistas);
+    otra.obra = 1;
+    otra.contratados = 1;
+    expect(con()).toBe(SERVICIOS.principal!.plazas + 2 * PLAZA.turistas);
+    expect(p.gente(b).tope).toBeGreaterThan(tope);
+    casa.paso = otra.paso = 3;
+    expect(con()).toBeGreaterThan(SERVICIOS.principal!.plazas + 2 * PLAZA.turistas);
+    // With nobody inside, no more than what is its own.
+    casa.paso = otra.paso = 1;
+    p.sacar(b, casa.id, 9);
+    otra.contratados = 0;
+    expect(con()).toBe(SERVICIOS.principal!.plazas);
   });
 
   it("si atacan el santuario, las visitas se ponen a salvo y no pagan hasta que pasa", () => {

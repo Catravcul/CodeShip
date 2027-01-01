@@ -1,7 +1,7 @@
 import { CARTA, COCINA, GRUPOS, INGREDIENTES, MICROS, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
-import { ECONOMIA, HOSPITAL, SERVICIOS } from "@modules/macrocosmos/data/economia";
+import { ECONOMIA, HOSPITAL, PLAZA, SERVICIOS } from "@modules/macrocosmos/data/economia";
 import { HORARIO } from "@modules/macrocosmos/data/horario";
-import type { Precio } from "@modules/macrocosmos/data/ejercito";
+import { rinde, type Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
 import { pagan, suple } from "@modules/macrocosmos/domain/economia";
 import type { BandoGuerra, EdificioGuerra, Partida } from "@modules/macrocosmos/domain/partida";
@@ -30,7 +30,8 @@ export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): stri
   // (The hospital's patients pay no more than their insurance, which all the visitors pay: that is what it earns.)
   const c = e.tipo === HOSPITAL.edificio ? p.cuentas(b).visitas : 0;
   const por = c && p.atiende(e) ? `seguro de ${c}: +${DINERO}${alMin(c * p.seguro(b))}/min` : e.visitas ? `+${DINERO}${alMin(pagan(e.tipo, e.visitas))}/min` : p.enPeligro(b) ? "a salvo mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no hay quien las reciba" : "van llegando";
-  return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}`;
+  const plaza = e.tipo === PLAZA.edificio ? `<br>🎡 <b>Su plaza</b> · +${(PLAZA.turistas * rinde(e.paso)).toLocaleString("es")} a cada edificio con visitas` : "";
+  return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}${plaza}`;
 }
 
 /** The two buttons of the outsiders at a building's posts. */

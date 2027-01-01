@@ -1,3 +1,4 @@
+import { ECONOMIA } from "../data/economia";
 import { endurecimiento } from "./ejercito";
 import { GASTABLES, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
@@ -110,8 +111,12 @@ export class Rival {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga) continue;
-        if (t.dentro.length + t.vienen > 0) this.sinNadie.delete(e.tipo);
+        if (!this.sinNadie.has(e.tipo) && !e.investiga) {
+          // (Nothing more to do there: no more hours are paid.)
+          while (p.despedirExterno(b, e.id));
+          continue;
+        }
+        if (t.dentro.length + t.vienen + t.contratados > 0) this.sinNadie.delete(e.tipo);
       }
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
@@ -120,7 +125,7 @@ export class Rival {
         p.sacar(b, e.id, t.dentro.length);
         continue;
       }
-      const faltan = t.puestos - t.dentro.length - t.vienen;
+      const faltan = t.puestos - t.dentro.length - t.vienen - t.contratados;
       if (faltan <= 0) continue;
       // (Its main building takes whoever is nearest, even one of its first or of its guard: nobody joins without it. All
       // of them are offered: `trabajar` takes the nearest who can, as many as it has posts free.)
@@ -130,6 +135,8 @@ export class Rival {
       quedan -= van.length;
       // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.
+      // (Or an outsider, with money to spare for some hours.)
+      if (van.length < faltan && b.dinero >= ECONOMIA.salarioH * RIVAL.horasExternos && p.contratar(b, e.id).ok) continue;
       if (van.length < faltan && !b.colas.some((c) => c.nivel === 1)) p.reclutar(b, 1, "guerrero");
       if (van.length < faltan) return;
     }

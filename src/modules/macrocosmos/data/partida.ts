@@ -168,6 +168,8 @@ export const RIVAL = {
   caza: { desdeS: 60, van: 3, porCada: 180, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
+  /** It pays an outsider for a post it has nobody for only with this many hours' wages at hand. */
+  horasExternos: 20,
   /** How many of its people with nothing better to do it wants at each building going up or worn. */
   obreros: 2,
   /** How many of its other people train at a time, those with nothing better to do; and how much of each resource a training leaves for the rest. */

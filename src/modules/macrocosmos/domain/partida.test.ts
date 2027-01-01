@@ -212,6 +212,8 @@ describe("una partida de la guerra amistosa", () => {
   it("sin nadie libre, la obra espera y la empieza el primero que pueda", () => {
     const p = dos();
     const b = p.bandos[0]!;
+    // (Nor money for a crew from outside: partida-economia.test.ts.)
+    b.dinero = 0;
     for (const u of suya(p)) u.descansa = 3;
     expect(p.construir(b, "biblioteca").ok).toBe(true);
     const obra = p.edificios.at(-1)!;
@@ -316,7 +318,8 @@ describe("una partida de la guerra amistosa", () => {
     // What it paid: half of what the workshop cost, and not a thing more.
     const precio = reparacion("taller", 0.5);
     expect(Object.keys(precio).length).toBeGreaterThan(0);
-    for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"] as const) {
+    // (Not the food: a sanctuary just struck has no visitors to feed.)
+    for (const k of ["energia", "biomasa", "materiaTecnica"] as const) {
       expect(entera.bandos[0]!.recursos[k] - rota.bandos[0]!.recursos[k]).toBeCloseTo(precio[k] ?? 0, 3);
       expect(entera.bandos[0]!.recursos[k] - ayudada.bandos[0]!.recursos[k]).toBeCloseTo(precio[k] ?? 0, 3);
       expect(precio[k] ?? 0).toBeCloseTo((edificio("taller")!.coste[k] ?? 0) / 2);

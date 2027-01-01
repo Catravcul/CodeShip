@@ -1,6 +1,7 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
+import { nombreHumano } from "./gente-propia";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
@@ -961,7 +962,6 @@ export function crearPolo(o: {
   return api;
 }
 
-const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);
 const nombreDe = (especie: string): string => FAUNA_POLO.find((f) => f.id === especie)?.nombre ?? especie;
 const COLOR_MAPA: Readonly<Record<Lugar, string>> = {
   mar: "#1a557a",

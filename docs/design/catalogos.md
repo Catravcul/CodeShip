@@ -412,9 +412,9 @@ que aquí se cruza por sus especies.
 | --- | --- | --- | --- |
 | La Isla de las alturas (Santa Cruz, Galápagos) | real | https://en.wikipedia.org/wiki/Galápagos_Islands (la corriente de Cromwell aflora al oeste del archipiélago y trae nutrientes: el mar de Galápagos es muy productivo); Jackson 1993, «Galápagos: A Natural History» (Univers… | <https://en.wikipedia.org/wiki/Galápagos_Islands> |
 
-## Santuario 3: las nubes en mundo abierto (`s3-nubes`, 26)
+## Santuario 3: las nubes en mundo abierto (`s3-nubes`, 65)
 
-### Especies (10)
+### Especies (16)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -424,10 +424,54 @@ que aquí se cruza por sus especies.
 | Milpiés de espinas (Myriacantherpestes sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Myriacantherpestes: los mayores, unos 30 cm | <https://en.wikipedia.org/wiki/Myriacantherpestes> |
 | Acorazado de las ciénagas (Hibbertopterus scouleri) | real | Wikipedia, https://en.wikipedia.org/wiki/Hibbertopterus: unos 1,6 m el que dejó el rastro de St Andrews; los mayores, 1,8–2 m | <https://en.wikipedia.org/wiki/Hibbertopterus> |
 | Escorpión gigante (Pulmonoscorpius kirktonensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Pulmonoscorpius: el mayor, unos 70 cm; los completos, hasta 28 cm | <https://en.wikipedia.org/wiki/Pulmonoscorpius> |
+| Abeja melífera asiática (Apis cerana) | real | https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf | <https://ntrs.nasa.gov/api/citations/19850027266/downloads/19850027266.pdf> |
+| Paloma migratoria (Ectopistes migratorius) | real | Wikipedia, https://en.wikipedia.org/wiki/Passenger_pigeon: el macho, 39–41 cm | <https://en.wikipedia.org/wiki/Passenger_pigeon> |
+| Abejorro de Gilgit (Bombus tunicatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Bumblebee: las reinas, de unos 2 cm | <https://en.wikipedia.org/wiki/Bumblebee> |
+| Apolo del Himalaya (Parnassius epaphus) | real | Wikipedia, https://en.wikipedia.org/wiki/Parnassius: envergadura de ~5,5 cm; el cuerpo, ~40 % de ella (nuestro, como INSECT_LENGTH) | <https://en.wikipedia.org/wiki/Parnassius> |
+| Buitre dorsiblanco bengalí (Gyps bengalensis) | real | Wikipedia, https://en.wikipedia.org/wiki/White-rumped_vulture: 75–93 cm | <https://en.wikipedia.org/wiki/White-rumped_vulture> |
+| Langosta migratoria (Locusta migratoria) | real | https://en.wikipedia.org/wiki/Schistocerca_melanocera (el gran saltamontes pintado, endémico de Galápagos; come hojas); https://en.wikipedia.org/wiki/Galápagos_hawk (el gavilán come saltamontes grandes) | <https://en.wikipedia.org/wiki/Schistocerca_melanocera> |
 | Helecho arbóreo (Psaronius) | real | Wikipedia, https://en.wikipedia.org/wiki/Psaronius | <https://en.wikipedia.org/wiki/Psaronius> |
 | Árbol de escamas (Lepidodendron) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
 | Árbol de sellos (Sigillaria) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html: 20–30 m | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
 | Cola de caballo gigante (Calamites) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
+
+### Personajes (33)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [nubes-abierto.md](../design/nubes-abierto.md) |
 
 ### Sitios (16)
 

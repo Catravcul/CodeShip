@@ -36,17 +36,39 @@ La lámina «Santuario de las nubes» (Berón 2027-01-01: «veo como un dragón 
 colosal: un dragón de gas translúcido, con velos largos y las burbujas de luz de sus minis dentro del cuerpo, volando entre y
 sobre las islas.
 
-- **El colosal**: el dragón, de 1,4 km, da vueltas sobre el anillo de las diez islas a 14 m/s (`DRAGON_NUBES`,
+- **El colosal**: el dragón, de 1,4 km, es el guardián de las nubes y da vueltas sobre el anillo de las diez islas a 14 m/s (`DRAGON_NUBES`,
   `domain/dragon.ts`). Su cuerpo se dobla siguiendo el camino y ondea, más hacia la cola. Tamaño, altura y paso son *nuestros*.
 - **Los diez minis de Gas**: bajo cada isla, la manta con burbujas dentro de la lámina de las Residencias, con el lomo 24 m por
   debajo de su suelo (`MANTA_BAJO`). Las láminas no coinciden (C14 en [contradicciones.md](../canon/contradicciones.md)).
+- **El mini de la isla colosal** (Berón 2027-01-01: «un mini comandante de aire debe estar también bajo la isla colosal»): la misma
+  manta, 3,2 veces mayor (594 m), bajo lo más hondo de su roca (`MANTA_COLOSAL`). El tamaño es nuestro.
 - **Los minis de Agua**: uno en el lago de cada isla.
 
 Todos son de gas o de agua: se pueden atravesar.
 
 **Todo el mapa es una isla voladora colosal** (Berón 2027-01-01: «en realidad todo ese mapa es de una isla voladora colosal, se
-dice en casos de emergencia el colosal de gas podría sostener toda la isla en los aires»). Flota sola; los minis sostienen las
-diez islas de los edificios. La emergencia es canon y aún no se ve en el juego.
+dice en casos de emergencia el colosal de gas podría sostener toda la isla en los aires»). La lleva su propio mini; los otros diez sostienen las
+islas de los edificios. La emergencia es canon y aún no se ve en el juego.
+
+## Las islas, por encima
+
+Berón 2027-01-01: «las islas con edificios deben mostrarse sobre la altura de la isla colosal». Su suelo está entre 236 y 281 m,
+y hasta lo más bajo de su manta queda por encima de la cima más alta del territorio (169 m); lo vigila `terreno.test.ts`.
+
+## Su gente
+
+Berón 2027-01-01: «de momento en el mundo abierto no tenemos definido personajes concretos para ningún santuario, de modo que se
+colocan a los humanos que tenemos en todos los santuarios existentes o que se creen, es regla». Son los 33 de `STAFF`, con su modelo y
+la misma jornada de los demás santuarios (`src/gente-propia.ts`, común a los mundos abiertos). Dónde está cada grupo a cada parte
+del día es nuestro: `modules/nubes-abierto/data/gente.ts`. Trabajan en las diez islas y en los hábitats, entrenan en el
+Centro de entrenamiento, comen en el de alimentación y descansan en la plaza de las Residencias; siempre hay alguien en la pradera de la
+llegada, que es un claro de hierba corta. Entre islas van en alfombra. Aquí siempre es de día: la jornada va de las 7 a las 22 y vuelve a
+empezar. Salen en el Mapa, en «Personajes».
+
+## Las insignias y los jefes finales
+
+Las seis insignias del reino vuelan delante de la cabeza del dragón de gas (`CORTEJO_NUBES`), y sus dos jefes finales están en la pradera
+(`JEFES_NUBES`). Los sitios son nuestros. Faltan los maestros, uno por especie.
 
 ## Su fauna y su flora
 
@@ -57,8 +79,8 @@ santuarios la fauna está fortalecida de primeras, y lo mismo para la flora». L
 | Animal | Dónde |
 |---|---|
 | Libélula gigante (*Meganeura*) | cuatro grupos, sobre la laguna y los ríos |
-| Insecto de seis alas (*Mazothairos*) | la pradera |
-| Milpiés gigante (*Arthropleura*) | el suelo del bosque de niebla |
+| Insecto de seis alas (*Mazothairos*) | la pradera, desde la llegada, y la meseta |
+| Milpiés gigante (*Arthropleura*) | el bosque de niebla y la llegada |
 | Milpiés de espinas (*Myriacantherpestes*) | el bosque y la meseta |
 | Acorazado de las ciénagas (*Hibbertopterus*) | el barro de la orilla |
 | Escorpión gigante (*Pulmonoscorpius*) | los farallones; el único que se defiende, y avisa antes |
@@ -72,7 +94,7 @@ santuarios la fauna está fortalecida de primeras, y lo mismo para la flora». L
 
 Están en la ventana Fauna, donde se puede ir a cada uno o seguirlo (a los que vuelan, volando a su lado); el que se va a ver así no
 huye ni avisa hasta que ella se mueve. Los niveles de las unidades neutras son de las guerras: aquí no
-hay niveles.
+hay niveles. Son 175 animales, 5 por persona (reglas.md §6.2).
 
 ## Caminarlo
 
@@ -96,10 +118,4 @@ La meseta (H05): la lámina la pone al norte; el dossier, al sur y al este. Se s
 
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: el guardián, las
-insignias y los jefes finales del reino en este escenario, los interiores, y las alfombras entre islas.
-
-## Pruebas
-
-`modules/nubes-abierto/**/*.test.ts` (el terreno, las diez islas fuera de él y sin tocarse, lo que se pisa, lo plantado, la versión
-ligera), `protecciones.test.ts`, `barreras-escenarios.test.ts` y `tormentas-de-borde.test.ts`.
+Ver [pendientes.md](../pendientes.md) «NU»: los maestros, los interiores y las alfombras entre islas para ella.

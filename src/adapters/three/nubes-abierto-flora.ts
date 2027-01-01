@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { Planta, Porte } from "@modules/nubes-abierto/domain/plantado";
+import { CALVERO } from "@modules/nubes-abierto/data/nubes-abierto";
 import { agua, mezcla, orilla, type Malla } from "@modules/nubes-abierto/domain/terreno";
 import { RELOJ, azar, materialSuelo, pintada } from "./nubes-abierto-luz";
 import { manchaDeFlor } from "./nubes-abierto-terreno";
@@ -653,6 +654,8 @@ export class Hierba {
         } else if (r < flor.k * 0.75) [cual, t] = [[HIERBAS.violeta, HIERBAS.violeta, HIERBAS.amarilla, HIERBAS.blanca][flor.cual]!, 0.7 + 0.35 * azar(s, 4)];
         else if (m.pradera > 0.5) [cual, t] = [r > 0.8 ? HIERBAS.espiga : HIERBAS.larga, 0.75 + 0.5 * azar(s, 4)];
         else if (r > 0.93) cual = HIERBAS.blanca;
+        // (The edge of the clearing, uneven.)
+        if (Math.hypot(x - CALVERO.x, z - CALVERO.z) < CALVERO.r * (0.85 + 0.15 * azar(s, 8))) [cual, t] = r < flor.k * 0.3 ? [cual, t * 0.7] : [HIERBAS.corta, r > 0.8 ? 0 : 0.24 + 0.14 * azar(s, 4)];
         if (m.farallones > 0.6) t *= r > 0.5 ? 0 : 0.8;
       }
       const k = desde + i;

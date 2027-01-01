@@ -11,39 +11,39 @@ const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`
 
 export const FAUNA_NUBES: readonly EspecieEnEscena[] = [
   {
-    id: "meganeura", nombre: "Libélula gigante", femenino: true, medio: "aire", grupo: 3, paso: 6, verM: 170,
-    sitios: [{ x: 190, z: 420, r: 70 }, { x: -60, z: 330, r: 50 }, { x: -380, z: 60, r: 45 }, { x: 440, z: 40, r: 50 }],
+    id: "meganeura", nombre: "Libélula gigante", femenino: true, medio: "aire", grupo: 5, paso: 6, verM: 170,
+    sitios: [{ x: 190, z: 420, r: 70 }, { x: -60, z: 330, r: 50 }, { x: -380, z: 60, r: 45 }, { x: 440, z: 40, r: 50 }, { x: -20, z: 150, r: 45 }],
     hogar: { nombre: "Los claros sobre el agua", desc: "Sobre la laguna, en la boca de los ríos y al pie de los farallones", manada: "Varias, cada una en su trozo", porque: "las libélulas de hoy defienden su trozo de orilla; de ella no se sabe", seguridad: "el aire: nada más volaba tan grande" },
     fuente: W("Meganeura"),
   },
   {
-    id: "mazothairos", nombre: "Insecto de seis alas", medio: "aire", grupo: 5, paso: 3.5, verM: 130,
-    sitios: [{ x: 10, z: -60, r: 50 }, { x: 110, z: -570, r: 45 }],
+    id: "mazothairos", nombre: "Insecto de seis alas", medio: "aire", grupo: 11, paso: 3.5, verM: 130,
+    sitios: [{ x: -28, z: 84, r: 22 }, { x: 10, z: -60, r: 50 }, { x: 110, z: -570, r: 45 }, { x: -180, z: 180, r: 45 }, { x: 250, z: 160, r: 40 }],
     hogar: { nombre: "La hierba alta y la meseta en flor", desc: "Uno en la pradera y otro en lo alto de la meseta", manada: "Un grupo suelto", porque: "se reúnen donde hay plantas que sorber, como los pulgones de hoy", seguridad: "las seis alas abiertas: parece más grande" },
     fuente: `${W("Mazothairos")}; ${W("Palaeodictyoptera")}`,
   },
   {
-    id: "arthropleura", nombre: "Milpiés gigante", medio: "suelo", grupo: 5, paso: 0.6, verM: 200,
-    sitios: [{ x: -560, z: -60, r: 60 }, { x: -430, z: 130, r: 55 }],
-    hogar: { nombre: "La hojarasca del bosque de niebla", desc: "Entre los helechos arbóreos, a los dos lados del río", manada: "Un grupo suelto", porque: "sus rastros y restos salen juntos en los mismos claros", seguridad: "el lomo de placas: no se conoce a nadie que la cazara de adulta" },
+    id: "arthropleura", nombre: "Milpiés gigante", medio: "suelo", grupo: 6, paso: 0.6, verM: 200,
+    sitios: [{ x: -17, z: 99, r: 17 }, { x: -560, z: -60, r: 60 }, { x: -430, z: 130, r: 55 }, { x: -650, z: -330, r: 55 }, { x: -470, z: -430, r: 50 }],
+    hogar: { nombre: "La hojarasca del bosque de niebla", desc: "Entre los helechos arbóreos, a los dos lados del río, y un grupo en la pradera", manada: "Un grupo suelto", porque: "sus rastros y restos salen juntos en los mismos claros", seguridad: "el lomo de placas: no se conoce a nadie que la cazara de adulta" },
     fuente: W("Arthropleura"),
   },
   {
-    id: "myriacantherpestes", nombre: "Milpiés de espinas", medio: "suelo", grupo: 5, paso: 0.15, verM: 50,
-    sitios: [{ x: -480, z: -190, r: 14 }, { x: 60, z: -610, r: 14 }],
+    id: "myriacantherpestes", nombre: "Milpiés de espinas", medio: "suelo", grupo: 9, paso: 0.15, verM: 50,
+    sitios: [{ x: -480, z: -190, r: 14 }, { x: 60, z: -610, r: 14 }, { x: -600, z: 140, r: 18 }, { x: -380, z: 0, r: 16 }, { x: 130, z: -570, r: 18 }],
     hogar: { nombre: "Lo húmedo, entre la hojarasca", desc: "En el bosque de niebla y en la meseta", manada: "Un grupo suelto", porque: "los milpiés de hoy se juntan donde hay humedad y hojas caídas", seguridad: "las espinas de los lados y, seguramente, una defensa química" },
     fuente: W("Myriacantherpestes"),
   },
   {
-    id: "hibbertopterus", nombre: "Acorazado de las ciénagas", medio: "orilla", grupo: 4, paso: 0.3, verM: 160,
-    sitios: [{ x: 20, z: 345, r: 26 }, { x: 360, z: 470, r: 34 }],
-    hogar: { nombre: "El barro de la orilla", desc: "Dos grupos, en los bajíos del norte y del este de la laguna", manada: "Un grupo suelto", porque: "pudieron juntarse en aguas bajas para mudar y criar, como los cangrejos herradura", seguridad: "la coraza, de la cabeza a la cola" },
+    id: "hibbertopterus", nombre: "Acorazado de las ciénagas", medio: "orilla", grupo: 5, paso: 0.3, verM: 160,
+    sitios: [{ x: 20, z: 345, r: 26 }, { x: 360, z: 470, r: 34 }, { x: 220, z: 540, r: 26 }, { x: -95, z: 430, r: 26 }],
+    hogar: { nombre: "El barro de la orilla", desc: "Cuatro grupos, en los bajíos que rodean la laguna", manada: "Un grupo suelto", porque: "pudieron juntarse en aguas bajas para mudar y criar, como los cangrejos herradura", seguridad: "la coraza, de la cabeza a la cola" },
     fuente: W("Hibbertopterus"),
   },
   {
     id: "pulmonoscorpius", nombre: "Escorpión gigante", medio: "suelo", grupo: 1, paso: 0.5, verM: 90,
-    sitios: [{ x: 520, z: 130, r: 22 }, { x: 700, z: 210, r: 22 }, { x: 560, z: -60, r: 30 }],
-    hogar: { nombre: "Las grietas de los farallones", desc: "Dos al pie de la roca y uno arriba, cada uno con su trozo", manada: "Cada uno solo", porque: "los escorpiones de hoy viven y cazan solos", seguridad: "las pinzas, el aguijón y sus ojos, que de día ven bien" },
+    sitios: [{ x: 520, z: 130, r: 22 }, { x: 700, z: 210, r: 22 }, { x: 560, z: -60, r: 30 }, { x: 610, z: -45, r: 22 }, { x: 730, z: -120, r: 18 }, { x: 700, z: 0, r: 18 }, { x: 520, z: -30, r: 20 }],
+    hogar: { nombre: "Las grietas de los farallones", desc: "Dos al pie de la roca y los demás arriba, cada uno con su trozo", manada: "Cada uno solo", porque: "los escorpiones de hoy viven y cazan solos", seguridad: "las pinzas, el aguijón y sus ojos, que de día ven bien" },
     fuente: W("Pulmonoscorpius"),
   },
 ];

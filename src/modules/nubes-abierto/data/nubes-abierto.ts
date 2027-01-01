@@ -36,21 +36,23 @@ export interface Nodo {
   readonly z: number;
   readonly desc: string;
 }
-/** The ten islands, clockwise from the north, where the plate «Santuario de las nubes» draws them («Planta · 10 edificios», Berón 2027-01-01). */
+/** The ten islands, all of them over the highest of the colossal one, their rock and their manta too (Berón 2027-01-01: «deben mostrarse sobre la altura de la isla colosal»), clockwise from the north, where the plate «Santuario de las nubes» draws them («Planta · 10 edificios», Berón 2027-01-01). */
 export const NODOS: readonly Nodo[] = [
-  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: -65, y: 62, z: -985, desc: "El primer edificio del santuario: su núcleo de piedra y las ampliaciones blancas con velas; conserva las diez funciones" },
-  { n: 2, id: "residencias", nombre: "Residencias", x: 835, y: 48, z: -725, desc: "Residentes y turistas por igual: las habitaciones y, delante, la plaza de fiestas, juegos, tiendas y ferias, el parque y la piscina" },
-  { n: 3, id: "alimentacion", nombre: "Centro de alimentación", x: 1175, y: 30, z: -195, desc: "Cultivo vertical, hongos y algas, carne cultivada y cosecha" },
-  { n: 4, id: "huerto", nombre: "Huerto solar", x: 1135, y: 44, z: 355, desc: "La torre de alas y pétalos fotovoltaicos" },
-  { n: 5, id: "taller", nombre: "Taller", x: 720, y: 18, z: 740, desc: "Metales, cerámicas y componentes, con sus hornos" },
-  { n: 6, id: "hidrica", nombre: "Gestión hídrica", x: 75, y: 6, z: 1025, desc: "Cuencos de agua de piso en piso: captación, tratamiento y reserva" },
-  { n: 7, id: "entrenamiento", nombre: "Centro de entrenamiento", x: -640, y: 14, z: 850, desc: "El ring al aire libre, las pesas y las pozas" },
-  { n: 8, id: "ciencias", nombre: "Centro de ciencias", x: -1080, y: 26, z: 490, desc: "Laboratorios, invernadero y el observatorio de la cima" },
-  { n: 9, id: "convivencia", nombre: "Centro de convivencia", x: -1145, y: 40, z: -65, desc: "El anfiteatro y los nidos para seres de toda especie" },
-  { n: 10, id: "hospital", nombre: "Hospital", x: -925, y: 54, z: -615, desc: "Cinco torres alrededor de su atrio y su laguna" },
+  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: -65, y: 281, z: -985, desc: "El primer edificio del santuario: su núcleo de piedra y las ampliaciones blancas con velas; conserva las diez funciones" },
+  { n: 2, id: "residencias", nombre: "Residencias", x: 835, y: 270, z: -725, desc: "Residentes y turistas por igual: las habitaciones y, delante, la plaza de fiestas, juegos, tiendas y ferias, el parque y la piscina" },
+  { n: 3, id: "alimentacion", nombre: "Centro de alimentación", x: 1175, y: 256, z: -195, desc: "Cultivo vertical, hongos y algas, carne cultivada y cosecha" },
+  { n: 4, id: "huerto", nombre: "Huerto solar", x: 1135, y: 267, z: 355, desc: "La torre de alas y pétalos fotovoltaicos" },
+  { n: 5, id: "taller", nombre: "Taller", x: 720, y: 246, z: 740, desc: "Metales, cerámicas y componentes, con sus hornos" },
+  { n: 6, id: "hidrica", nombre: "Gestión hídrica", x: 75, y: 236, z: 1025, desc: "Cuencos de agua de piso en piso: captación, tratamiento y reserva" },
+  { n: 7, id: "entrenamiento", nombre: "Centro de entrenamiento", x: -640, y: 243, z: 850, desc: "El ring al aire libre, las pesas y las pozas" },
+  { n: 8, id: "ciencias", nombre: "Centro de ciencias", x: -1080, y: 252, z: 490, desc: "Laboratorios, invernadero y el observatorio de la cima" },
+  { n: 9, id: "convivencia", nombre: "Centro de convivencia", x: -1145, y: 264, z: -65, desc: "El anfiteatro y los nidos para seres de toda especie" },
+  { n: 10, id: "hospital", nombre: "Hospital", x: -925, y: 275, z: -615, desc: "Cinco torres alrededor de su atrio y su laguna" },
 ];
 /** An island made here (it waits for its model, and those far off), as big as the models' (nubes-modelos/data/medidas.json): half its width, its lake (from its middle, and its radius) and how deep its rock goes, m. The building looks to +z, over its lake. */
 export const ISLA = { r: 80, lago: { x: 34, z: 32, r: 22 }, hondo: 55 } as const;
+/** The mini under the colossal island: where (its back, under the lowest of the rock) and how many times those of the islands it is. */
+export const MANTA_COLOSAL = { x: 0, y: -430, z: 0, k: 3.2 } as const;
 /** How far under an island's ground its manta's back is, m (the wars put it there too). */
 export const MANTA_BAJO = 24;
 /** Where an island's rock is not like the others' (`manta_de_gas` in tools/blender/rts_nubes.py): its manta, that much further up and ahead, m. */
@@ -59,7 +61,7 @@ export const MANTA_PROPIA: Readonly<Record<string, { readonly sube: number; read
 export const giroDe = (n: { readonly x: number; readonly z: number }): number => Math.atan2(-n.x, -n.z);
 
 /** The colossal Commander of Gas, a dragon that flies round over the islands (docs/design/nubes-abierto.md «El comandante»): its way's radius, its height and how much it rises and falls, how many times a turn; its speed, m/s; how many times its model it is; where it starts. */
-export const DRAGON_NUBES = { r: 1180, y: 590, sube: 45, ondas: 2, ms: 14, k: 5, desde: -2.35 } as const;
+export const DRAGON_NUBES = { r: 1180, y: 805, sube: 45, ondas: 2, ms: 14, k: 5, desde: -2.35 } as const;
 
 /** The rivers: points [x, z, height of the water], and half their width, m. Two points with little way and much height between them are a fall. */
 export interface Rio {
@@ -95,5 +97,9 @@ export const ISLAS_LEJOS = [
 
 /** Where she arrives: on the meadow's south edge, the lagoon behind and the plateau ahead. */
 export const LLEGADA = { x: -40, z: 130 } as const;
+/** The clearing before her, of short grass: what is there is seen (who is about, and the animals that come to it). */
+export const CALVERO = { x: -30, z: 98, r: 46 } as const;
+/** Where the kingdom's two final bosses stand, in the meadow not far from where she arrives (ours). */
+export const JEFES_NUBES = { x: 62, z: -48, aparte: 6 } as const;
 /** The sea of clouds under everything: the lowest she flies, m. */
 export const MAR_DE_NUBES_Y = -820;

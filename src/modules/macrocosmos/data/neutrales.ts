@@ -42,19 +42,21 @@ export const TITAN = {
   lejosM: 150,
   bajaS: 4,
   andaMs: 6,
-  /** Its blow: every so often (s), on whoever it reaches (m, from its middle) and, a share of it, on those round them (m). */
+  /** Its blow: every so often (s), on whoever it reaches (m, from its middle) and, a share of it, on everyone and every building round where it falls (the impact spell it is born with, data/natales.ts). */
   golpeS: 3,
   alcanceM: 11,
-  radioM: 10,
   fuerza: 600,
   salpica: 0.6,
+  /** What its protection spends each second on whoever is round it (data/natales.ts): as much of its own blow as anyone's is of theirs. */
+  desgasteS: 72,
   /** What a blow takes from a building. */
   contraEdificio: 85,
+  /** The share of that felt by the other buildings round there: less than people, for it reaches half a base at once. */
+  salpicaEdificio: 0.2,
   /** It takes on whoever of its sanctuary is this near before going on to the buildings (m). */
   vistaM: 22,
-  /** How far its body reaches, for those who strike it up close (m), and how long it counts as (m, `Animal.largoM`). */
+  /** How far its body reaches, for those who strike it up close (m) */
   cuerpoM: 5,
-  largoM: 9,
 } as const;
 /** Whom Nevaeh makes: who goes with a group of the map's animals, and the titans. */
 export type Ser = Grande | "titan";

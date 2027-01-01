@@ -225,26 +225,7 @@ export const COMBATE = {
   golpe: 0.05,
   /** Reach of each inclination (m). */
   alcanceM: { cuerpo: 3, invocacion: 14 },
-  /**
-   * How far a blow goes, by level (Berón 2026-12-27: «los gigantes y dragones deberían tener ataque por área de impacto
-   * antes que ataque directo y los wendigo causan daño a todo lo que tengan cerca en un radio… los de nivel4 hacen daño
-   * de área y los de nivel5 pueden hacer daño de área con sus proyectiles o golpes pero también hacen daño pasivo de
-   * radio a sus alrededores y en nivel6 el radio sería igual a la 3ra parte del mapa y causaría daño a lo que tengan más
-   * cerca, sería daño por proximidad»). `impactoM`: the blow lands on every rival within that of where it falls (none:
-   * only on its target). `pasivo`: without striking, it spends every rival round it: within `radioM`, or within that
-   * share of the field across (`mapa`); `fuerzaS` is the share of its own whole energy it spends on each per second, and
-   * with `cae` that fades with the distance down to nothing at the edge («daño por proximidad»). The numbers are ours.
-   */
-  porNivel: {
-    1: {},
-    2: {},
-    3: {},
-    4: { impactoM: 7 },
-    5: { impactoM: 6, pasivo: { radioM: 11, fuerzaS: 0.006 } },
-    6: { impactoM: 9, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
-    7: { impactoM: 11, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
-    8: { impactoM: 13, pasivo: { mapa: 1 / 3, fuerzaS: 0.006, cae: true } },
-  } as Readonly<Record<Nivel, { readonly impactoM?: number; readonly pasivo?: { readonly radioM?: number; readonly mapa?: number; readonly fuerzaS: number; readonly cae?: boolean } }>>,
+  /** (How far round a blow lands, and what one spends without striking: the passive spells one is born with, data/natales.ts.) */
   /** The share of an area blow felt by those beside its target, and how often the passive one is felt (s). */
   salpica: 0.6,
   pasivoS: 0.5,

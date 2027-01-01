@@ -18,8 +18,8 @@ export interface Quimera {
   readonly mezcla: readonly { readonly especie: string; readonly da: string }[];
 }
 
-/** An insignia's match: as much energy as one of level 3. `largoM`: with its tail (ours: between a giraffe and an elephant). */
-export const QUIMERA = { nivel: 3, largoM: 5, energia: nivel(3).energia } as const;
+/** An insignia's match: as much energy as one of level 3. */
+export const QUIMERA = { nivel: 3, energia: nivel(3).energia } as const;
 
 export const QUIMERAS: readonly Quimera[] = [
   {

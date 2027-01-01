@@ -17,7 +17,7 @@ import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } fro
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { HORARIO } from "@modules/macrocosmos/data/horario";
 import { diceQuehacer } from "@modules/macrocosmos/domain/jornada-guerra";
-import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
+import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlNatales, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
 import { juntos, type Animo } from "@modules/macrocosmos/domain/ficha";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
@@ -747,7 +747,8 @@ export class GuerraHud {
 
   /** The spells of the one chosen, a button each (Berón 2026-12-27: «a los wendigos se les debe mostrar una UI con hechizos»); how long each still cools goes apart (`vivos`). */
   private htmlHechizos(u: UnidadGuerra | undefined): string {
-    if (!u || !(u.hechizos.length || seLibera(u))) return "";
+    const natales = u ? htmlNatales(u) : "";
+    if (!u || !(u.hechizos.length || natales || seLibera(u))) return "";
     // A final boss's passive spell, last: nobody casts it; lit while it is freed.
     const pasivo = seLibera(u) ? `<button class="gu-hechizo pasivo" data-a="pasivo" title="${esc(FORMA_LIBERADA.da)}" style="--tono:#ff8a5c"><i>${FORMA_LIBERADA.icono}</i><span>${esc(FORMA_LIBERADA.nombre)}</span><b data-p="pasivo"></b></button>` : "";
     return `<div class="gu-fila gu-hechizos" role="group" aria-label="Hechizos">${u.hechizos.map((id) => {
@@ -755,7 +756,7 @@ export class GuerraHud {
       // A passive one is there to be read: a tap tells what it does.
       if (h.donde === "pasivo") return `<button class="gu-hechizo pasivo activo" data-pasivo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span></button>`;
       return `<button class="gu-hechizo" data-hechizo="${id}" title="${esc(h.da)}" style="--tono:#${h.color.toString(16).padStart(6, "0")}"><i>${h.icono}</i><span>${esc(h.nombre)}</span><b data-p="listo-${id}"></b></button>`;
-    }).join("")}${pasivo}</div>`;
+    }).join("")}${natales}${pasivo}</div>`;
   }
 
   /** The change of shape of the catastrophe, when it is among those chosen: which one it takes, or how long until it may. */

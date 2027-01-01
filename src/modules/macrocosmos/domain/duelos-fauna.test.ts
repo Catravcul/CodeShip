@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
+import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { nivel } from "../data/ejercito";
 import { RIVAL } from "../data/partida";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
@@ -47,14 +47,15 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
     for (const u of us) Object.assign(u, { x: b.x, z: b.z, orden: { tipo: "quieto" } });
     p.avanza(DUELO_FAUNA.olvidaS + DUELO_FAUNA.descansaS + 2);
     expect(p.duelos.puede(caido)).toBe(true);
-    expect(p.duelos.energia(caido)).toBe(energiaAnimal(caido.largoM));
+    expect(p.duelos.energia(caido)).toBe(nivel(1).energia);
     expect(p.bandos[1]!.vencidos).toEqual([]);
   });
   it("las crías no juegan: mandados a una, van a un adulto de su grupo", () => {
     const p = guerra();
     const us = guerreros(p);
     const cria = p.fauna.animales.find((a) => a.especie === "leon" && a.cria && a.manada.casa.lado === 0)!;
-    junto(p, us, cria);
+    // (Beside the grown one they will go to: from behind the kopje nobody sees it.)
+    junto(p, us, p.duelos.siguiente(cria)!);
     p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: cria.id });
     const o = us[0]!.orden;
     expect(o.tipo).toBe("atacar");
@@ -95,7 +96,7 @@ describe("el duelo amistoso con los animales del santuario (Berón 2026-12-27)",
     junto(p, us, elefante);
     p.mandar(p.bandos[0]!, us.map((u) => u.id), { id: elefante.id });
     p.avanza(4);
-    expect(p.duelos.energia(elefante)).toBeLessThan(energiaAnimal(elefante.largoM));
+    expect(p.duelos.energia(elefante)).toBeLessThan(nivel(1).energia);
     p.mandar(p.bandos[0]!, us.map((u) => u.id), p.bandos[0]!);
     p.avanza(DUELO_FAUNA.olvidaS + 3);
     expect(elefante.duelo).toBeUndefined();

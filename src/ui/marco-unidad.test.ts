@@ -75,6 +75,16 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
     expect(html).not.toMatch(/data-(rol|hechizo)=|data-a="(casa|despedir)"/);
     expect(html).toContain('data-a="cerrar"');
   });
+  it("enseña los hechizos pasivos con que nació cada uno, con lo que alcanzan: los de un héroe y una abominación, y ninguno en un animal (Berón 2027-01-01)", () => {
+    const p = partida("sabana");
+    const de = (q: Parameters<typeof htmlMirado>[1]) => htmlMirado(p, q, ["#111111", "#222222"], []);
+    const abominacion = p.fauna.animales.find((a) => a.grande === "abominacion")!;
+    for (const html of [de({ u: p.unidades.find((x) => x.bando === 1 && x.heroe)! }), de({ a: abominacion })]) {
+      expect(html).toContain("<span>Onda de impacto</span>");
+      expect(html).toContain("<span>Protección</span>");
+    }
+    expect(de({ a: p.fauna.animales.find((a) => !a.grande)! })).not.toContain("Onda de impacto");
+  });
   it("bajo el agua solo el guerrero sale con el traje de nado: los demás llevan su uniforme en la burbuja", () => {
     const p = partida("fondo");
     const u = p.unidades.find((x) => x.clase === 1 && !x.heroe && p.terreno.bajoAgua(x.x, x.z)) ?? p.unidades.find((x) => !x.heroe)!;

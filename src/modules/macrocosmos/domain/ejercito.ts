@@ -211,29 +211,6 @@ export function ataque(b: Bando, u: Unidad, modo: "cuerpo" | "invocacion"): { re
   return { fuerza: nivel(u.nivel).energia * COMBATE.golpe * inclinacion(u)[modo] * k, alcanceM: COMBATE.alcanceM[modo] };
 }
 
-/** How far round where it falls a blow of that level lands (m); 0: only on its target (`COMBATE.porNivel`). */
-export function impacto(n: Nivel): number {
-  return COMBATE.porNivel[n].impactoM ?? 0;
-}
-
-/** What one of that level spends, without striking, on the rivals round it. */
-export interface Aura {
-  readonly radioM: number;
-  /** Energy per second at its side. */
-  readonly fuerzaS: number;
-  /** Whether it fades with the distance, down to nothing at its edge. */
-  readonly cae: boolean;
-}
-/** The passive blow of that level on a field of that radius: none below level 5; at 6 it reaches a third of the field across. */
-export function aura(n: Nivel, radioCampo: number): Aura | undefined {
-  const p = COMBATE.porNivel[n].pasivo;
-  return p && { radioM: p.radioM ?? radioCampo * 2 * (p.mapa ?? 0), fuerzaS: nivel(n).energia * p.fuerzaS, cae: !!p.cae };
-}
-/** What that aura spends per second on a rival that far. */
-export function auraEn(a: Aura, d: number): number {
-  return d >= a.radioM ? 0 : a.fuerzaS * (a.cae ? 1 - d / a.radioM : 1);
-}
-
 /** The energy one of that level has in this side (its researches raise it). */
 export function energiaDe(b: Pick<Bando, "investigadas">, n: Nivel): number {
   return nivel(n).energia * mejora(b, "energia");

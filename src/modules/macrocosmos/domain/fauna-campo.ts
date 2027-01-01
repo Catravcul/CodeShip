@@ -6,7 +6,7 @@ import { MAPA } from "../data/mapa";
 import { QUIMERA, quimeraDe } from "../data/quimeras";
 import type { Grande, Nivel, Rol } from "../data/ejercito";
 import { NACEN, type NivelNeutral, type Ser } from "../data/neutrales";
-import { largoEnCampo } from "../data/partida";
+import { altoDe, largoDe } from "../data/partida";
 import type { Hechizado } from "./hechizos";
 import { siguienteRol } from "./roles";
 import { AGUA, BOSQUE, LIBRE, azar, type Campo, type HabitatCampo, type Punto, type Terreno } from "./terreno";
@@ -37,18 +37,16 @@ export interface Animal {
   camino?: Campo;
   /** What it does in its group now, one working day after another (data/neutrales.ts `ROL_NEUTRAL`); the young and those alone, nothing. */
   rol?: Rol;
-  /** Its level, and the one it began with: whoever has the highest of its group trains it (duelos-fauna.ts `entrena`). */
+  /** Its level, which its energy, its blows and its size go by (Berón 2027-01-01): whoever has the highest of its group trains it (duelos-fauna.ts `entrena`). */
   nivel: NivelNeutral;
-  readonly nace: NivelNeutral;
   experiencia: number;
   /** A chimera's or an abomination's spells (data/hechizos-fauna.ts), and the second of the match each is ready again. */
   readonly hechizos: readonly string[];
   readonly listos: Record<string, number>;
   readonly especie: string;
   readonly manada: Manada;
-  readonly largoM: number;
-  /** How long it is drawn here (m; data/partida.ts `largoEnCampo`). */
-  readonly campoM: number;
+  /** How long it is here (m), by its level (`campoDe`). */
+  campoM: number;
   /** Its place in the group, from the group's middle. */
   readonly dx: number;
   readonly dz: number;
@@ -70,6 +68,8 @@ export interface DueloAnimal extends Hechizado {
   proximo: number;
   /** Someone fed it while it lay resting: it gets up sooner. */
   comio?: boolean;
+  /** How much energy it had when whole at the level it gave up with: what beating it teaches goes by it, though it goes up by losing. */
+  valia?: number;
 }
 export interface Manada {
   readonly especie: string;
@@ -77,6 +77,8 @@ export interface Manada {
   readonly grupo: Animal[];
   /** From its middle to the furthest of it (m). */
   anchoM: number;
+  /** How many times further apart its own keep than when they came: the bigger they have grown, the more (`ensancha`). */
+  separa: number;
   /** Who has challenged any of it since it was last at peace: they answer them together. */
   readonly rivales: Set<number>;
   readonly casa: HabitatCampo;
@@ -114,7 +116,20 @@ const ALLI_S = [50, 50] as const;
 const CRIA = 0.5;
 
 /** What an animal has lived when it comes to the field. */
-const vida = (nivel: Nivel, hechizos: readonly string[] = []) => ({ nivel, nace: nivel, experiencia: HEROE.niveles[nivel - 1]!, hechizos, listos: {} });
+const vida = (nivel: Nivel, hechizos: readonly string[] = []) => ({ nivel, experiencia: HEROE.niveles[nivel - 1]!, hechizos, listos: {} });
+
+/** How long one of the map's beings is on the field, by its level (m). A titan's is its own (domain/titanes.ts). */
+export function campoDe(a: Pick<Animal, "cria" | "grande" | "nivel"> & { readonly manada: Pick<Manada, "donde"> }): number {
+  if (a.grande === "abominacion") return altoDe(a.nivel) * ABOMINACION.ancho;
+  // Those of a pool, a little less, or they would not fit in it.
+  return largoDe(a.nivel) * (a.cria ? CRIA : 1) * (a.manada.donde === "agua" && !a.grande ? 0.85 : 1);
+}
+/** Its animals grown, a group takes more room. */
+export function ensancha(m: Manada): void {
+  const mayor = Math.max(1, ...m.grupo.filter((a) => !a.cria && !a.grande).map((a) => a.nivel));
+  m.separa = Math.sqrt(largoDe(mayor) / largoDe(1));
+  m.anchoM = m.separa * Math.max(0, ...m.grupo.map((a) => Math.hypot(a.dx, a.dz)));
+}
 
 export class FaunaCampo {
   readonly animales: Animal[] = [];
@@ -135,12 +150,9 @@ export class FaunaCampo {
         if (!hogar) return;
         const hueco = f.visita ? habitats.findIndex((h) => h.id === f.visita) : -1;
         const visita = t.habitats.find((h) => h.lado === casa.lado && h.hueco === hueco);
-        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(nacidos ? f : {}, energiaManada(f)), jornada: azar(semilla, 77) * 60, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
+        const m: Manada = { especie: f.especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: f.donde, hogar, con: f.con, nivel: nivelGrupo(nacidos ? f : {}, energiaManada(f)), jornada: azar(semilla, 77) * 60, clase: claseFauna(f), semilla, ...hogar, meta: hogar, reposo: azar(semilla, 73) * 20, vuelta: 0, viaje: "casa", falta: 60 + azar(semilla, 74) * EN_CASA_S[1], ...(visita ? { visita } : {}) };
         this.manadas.push(m);
-        const largo = f.comoM ?? f.largoM;
-        // Those of a pool, a little less, or they would not fit in it.
-        const campo = (l: number): number => largoEnCampo(l) * (f.donde === "agua" ? 0.85 : 1);
-        const paso = f.donde === "agua" ? 0.9 + largo * 1.1 : 2 + largoEnCampo(largo) * 0.9;
+        const paso = f.donde === "agua" ? 0.9 + largoDe(1) * 0.5 : 2 + largoDe(1) * 0.9;
         for (let j = 0; j < f.n; j++) {
           const r = Math.sqrt(j) * paso;
           const a = j * 2.39996 + semilla;
@@ -149,21 +161,21 @@ export class FaunaCampo {
             .map(([c, s]) => ({ dx: (Math.cos(a) * c! - Math.sin(a) * s!) * r, dz: (Math.sin(a) * c! + Math.cos(a) * s!) * r }))
             .find((e) => this.pisa(m, hogar.x + e.dx, hogar.z + e.dz) && t.habitatEn(hogar.x + e.dx, hogar.z + e.dz) === casa)!;
           const cria = j >= f.n - (f.crias ?? 0);
-          this.animales.push({ id: -1 - this.animales.length, cria, ...vida(1), especie: f.especie, manada: m, largoM: largo * (cria ? CRIA : 1), campoM: campo(largo * (cria ? CRIA : 1)), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
+          this.animales.push({ id: -1 - this.animales.length, cria, ...vida(1), especie: f.especie, manada: m, campoM: campoDe({ cria, nivel: 1, manada: m }), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
         const de = santuarios[casa.lado]!;
         const pone = (grande: Grande, especie: string | undefined, en: { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number }): void => {
-          const largoM = grande === "abominacion" ? ABOMINACION.largoM : QUIMERA.largoM;
-          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, largoM, campoM: largoEnCampo(largoM), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
+          const nivel = grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel;
+          if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, campoM: campoDe({ cria: false, grande, nivel, manada: m }), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
         };
         if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(de) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
         // An abomination, with its chimeras beside it.
         const suya = this.animales.at(-1)!;
-        if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoEnCampo(QUIMERA.largoM), suya));
+        if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoDe(QUIMERA.nivel), suya));
         m.grupo.push(...this.animales.filter((a) => a.manada === m));
         const adultos = m.grupo.filter((a) => !a.cria);
         if (adultos.length > 1) for (const a of adultos) a.rol = siguienteRol(adultos.flatMap((o) => (o.rol ? [{ profesion: o.rol }] : [])), {});
-        m.anchoM = Math.max(...m.grupo.map((a) => Math.hypot(a.dx, a.dz)));
+        ensancha(m);
       });
     });
   }
@@ -177,7 +189,8 @@ export class FaunaCampo {
       const a = ((i + azar(m.semilla, 76)) / 16) * 6.28;
       const [dx, dz] = [de.dx + Math.cos(a) * radio * k, de.dz + Math.sin(a) * radio * k];
       const [x, z] = [m.hogar.x + dx, m.hogar.z + dz];
-      if (!this.pisa(m, x, z) || this.t.habitatEn(x, z) !== m.casa) continue;
+      // (In a lair, never behind its landmark, wherever the group strolls: it stays before it, `suyo`.)
+      if (!this.pisa(m, x, z) || this.t.habitatEn(x, z) !== m.casa || (m.casa.nucleo === "guarida" && dz < -m.casa.nucleoM * 0.5)) continue;
       const hueco = Math.min(...otros.map((o) => Math.hypot(o.x - x, o.z - z) - o.campoM / 2));
       if (hueco > sitio + 0.5) (sitio = hueco), (mejor = { dx, dz, x, z });
     }
@@ -402,7 +415,7 @@ export class FaunaCampo {
     const junto = viaja ? 0.55 : 1;
     // Its own spot in the group; with no room there, or outside the habitat the group is in, nearer its middle.
     const en = viaja ? undefined : m.viaje === "alli" ? m.visita : m.casa;
-    const meta = [junto, junto / 2, 0].map((k) => ({ x: m.x + a.dx * k, z: m.z + a.dz * k })).find((q) => this.pisa(m, q.x, q.z) && (!en || this.t.habitatEn(q.x, q.z) === en)) ?? { x: m.x, z: m.z };
+    const meta = [junto * m.separa, junto, junto / 2, 0].map((k) => ({ x: m.x + a.dx * k, z: m.z + a.dz * k })).find((q) => this.pisa(m, q.x, q.z) && (!en || this.t.habitatEn(q.x, q.z) === en)) ?? { x: m.x, z: m.z };
     let dx = meta.x - a.x;
     let dz = meta.z - a.z;
     let d = Math.hypot(dx, dz);

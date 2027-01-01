@@ -1,4 +1,3 @@
-import { energiaAnimal } from "./duelos-fauna";
 import { abominacion } from "./abominaciones";
 import { nivel, type Grande } from "./ejercito";
 import { QUIMERA, quimera } from "./quimeras";
@@ -10,15 +9,15 @@ import type { FaunaHabitat } from "./santuarios-guerra";
  * only animals, with a chimera, and one per land with an abomination. The numbers are ours.
  */
 
-/** An abomination, of level 5: as much energy as a final boss. `largoM`: how wide it stands, for its reach and its room (it goes upright). `quimeras`: those of its land that serve it, by its side (Berón 2026-12-30: «deberían tener sus subordinados quimera»; how many, ours). Who each one is: data/abominaciones.ts. */
-export const ABOMINACION = { nivel: 5, energia: nivel(5).energia, largoM: 4, quimeras: 2 } as const;
+/** An abomination, of level 5: as much energy as a final boss. `ancho`: how wide it stands, for its reach and its room, in times how tall one of its level is (it goes upright). `quimeras`: those of its land that serve it, by its side (Berón 2026-12-30: «deberían tener sus subordinados quimera»; how many, ours). Who each one is: data/abominaciones.ts. */
+export const ABOMINACION = { nivel: 5, energia: nivel(5).energia, ancho: 0.8, quimeras: 2 } as const;
 export const idAbominacion = (escenario: string): string => `abominacion-${escenario}`;
 
 /** From this much energy between all its grown animals, a group is a level harder than the easiest of its kind: those alone, and those with a chimera. */
-export const GRUPO_FUERTE = { solos: 700, quimera: 1400 } as const;
+export const GRUPO_FUERTE = { solos: 1000, quimera: 1400 } as const;
 
-/** The energy of a group's grown animals together, without who goes with them. */
-export const energiaManada = (f: FaunaHabitat): number => (f.n - (f.crias ?? 0)) * energiaAnimal(f.comoM ?? f.largoM);
+/** The energy of a group's grown animals together when they come to the field, all at the first level, without who goes with them. */
+export const energiaManada = (f: FaunaHabitat): number => (f.n - (f.crias ?? 0)) * nivel(1).energia;
 
 /** How hard a group is, 1 to `NIVELES_FAUNA`: only animals, 1 or 2; with a chimera, 3 or 4; with an abomination, 5. `energia`: its grown animals' together, which grows as they are trained. */
 export function nivelGrupo(f: Pick<FaunaHabitat, "con">, energia: number): number {

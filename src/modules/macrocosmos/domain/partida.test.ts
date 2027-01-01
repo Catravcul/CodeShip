@@ -6,7 +6,9 @@ import { ANILLOS, CANSA, PARTIDA, REPETIBLES, RIVAL } from "../data/partida";
 import { abominacionDe } from "../data/abominaciones";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, colosalesDe, conJefes, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
-import { MARCAS, agua, ampliacion, aura, impacto, ingreso, manutencion, reparacion } from "./ejercito";
+import { MARCAS, agua, ampliacion, ingreso, manutencion, reparacion } from "./ejercito";
+import { PROTECCION_S } from "../data/natales";
+import { radioNatal } from "./natales";
 import { OBRAS, PRIMER_SOLAR_PUNTO, Partida, enCampo, esNucleo, manosDe, radioDe, solaresColosales, solaresDe, solidezDe, type BandoGuerra, type UnidadGuerra } from "./partida";
 import { basesDe } from "./terreno";
 import { Rival, planValido } from "./rival";
@@ -849,17 +851,17 @@ describe("una partida de la guerra amistosa", () => {
     expect(c.energia).toBe(nivel(1).energia);
     expect(p.unidades).toContain(c);
   });
-  it("desde el nivel 4 el golpe cae en un área: lo siente también quien está junto al blanco; por debajo, solo el blanco (Berón 2026-12-27)", () => {
-    const junto = (n: Nivel) => {
+  it("quien nace en el 3 o más golpea en área: lo siente también quien está junto al blanco; quien nace por debajo, solo el blanco, aunque suba al 8 (Berón 2026-12-27 y 2027-01-01)", () => {
+    const junto = (clase: Nivel, n: Nivel) => {
       const p = dos();
       const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
       const [c, d, lejos] = suya(p, 1);
       for (const u of p.unidades) if (![a, c, d, lejos].includes(u)) u.descansa = 9999;
-      Object.assign(a, { nivel: n, energia: 1e5, calma: 0, x: 0, z: 32 });
+      Object.assign(a, { clase, nivel: n, energia: 1e5, calma: 0, x: 0, z: 32 });
       // They only stand there.
       Object.assign(c!, { energia: 1e4, calma: 0, x: 1.5, z: 32, callada: 1e9 });
       Object.assign(d!, { energia: 1e4, calma: 0, x: 4, z: 34, callada: 1e9 });
-      Object.assign(lejos!, { energia: 1e4, calma: 0, x: 1.5 + impacto(6) + 6, z: 32, callada: 1e9 });
+      Object.assign(lejos!, { energia: 1e4, calma: 0, x: 30, z: 32, callada: 1e9 });
       p.mandar(p.bandos[0]!, [a.id], { id: c!.id });
       // Until its first blow, and not one more.
       const suyo = () => p.sucesos.find((x) => x.tipo === "hechizo" && x.bando === 0);
@@ -869,15 +871,17 @@ describe("una partida de la guerra amistosa", () => {
       const [vecino, blanco] = [1e4 - c!.energia, 1e4 - d!.energia].sort((x, y) => x - y);
       return { blanco: blanco!, vecino: vecino!, lejos: 1e4 - lejos!.energia, radio: s?.tipo === "hechizo" ? s.radio : undefined };
     };
-    expect(junto(3)).toMatchObject({ vecino: 0, lejos: 0, radio: undefined });
-    expect(junto(3).blanco).toBeGreaterThan(0);
-    for (const n of [4, 5, 6] as const) {
-      const r = junto(n);
-      expect(r.radio, `${n}`).toBe(impacto(n));
-      // The one beside feels a share of it; the one beyond its reach, nothing of the blow.
+    for (const [clase, n] of [[1, 3], [2, 8]] as const) {
+      expect(junto(clase, n), `${clase}`).toMatchObject({ vecino: 0, lejos: 0, radio: undefined });
+      expect(junto(clase, n).blanco).toBeGreaterThan(0);
+    }
+    for (const n of [3, 4, 5] as const) {
+      const r = junto(n, n);
+      expect(r.radio, `${n}`).toBe(radioNatal({ clase: n, nivel: n }, "impacto"));
+      // The one beside feels a share of it; the one beyond its reach, nothing.
       expect(r.vecino, `${n}`).toBeGreaterThan(0);
       expect(r.vecino, `${n}`).toBeLessThan(r.blanco);
-      if (n === 4) expect(r.lejos).toBe(0);
+      expect(r.lejos).toBe(0);
     }
   });
   it("en el medio ajeno se construye dentro de una burbuja: de aire bajo el agua, de agua en la superficie; en el propio, sin ella, y cuesta lo mismo (Berón 2026-12-27)", () => {
@@ -945,34 +949,27 @@ describe("una partida de la guerra amistosa", () => {
     quedaSolo(p, c);
     const e = p.edificios.find((x) => x.bando === 1 && x.tipo === "residencias")!;
     const fuera = radioDe(e.tipo) + 3;
-    Object.assign(a, { nivel: 4, profesion: "guerrero", energia: 1e6, calma: 0, x: e.x + fuera + 2, z: e.z });
+    Object.assign(a, { clase: 4, nivel: 4, profesion: "guerrero", energia: 1e6, calma: 0, x: e.x + fuera + 2, z: e.z });
     Object.assign(c, { energia: 1e5, calma: 0, x: e.x + fuera, z: e.z });
     p.mandar(p.bandos[0]!, [a.id], { id: c.id });
     p.avanza(2);
     expect(e.solidez).toBeLessThan(solidezDe(e));
   });
-  it("un jefe final gasta sin golpear a los rivales que le rodean; el nivel 6, hasta un tercio del mapa y más cuanto más cerca", () => {
-    const aura5 = aura(5, 600)!;
-    const p = dos();
-    const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
-    const [c, d] = suya(p, 1);
-    for (const u of p.unidades) if (![a, c, d].includes(u)) u.descansa = 9999;
-    Object.assign(a, { nivel: 5, energia: 1e5, calma: 0, x: 0, z: 32 });
-    Object.assign(c!, { energia: 1e4, calma: 0, x: aura5.radioM - 2, z: 32, orden: { tipo: "quieto" } });
-    Object.assign(d!, { energia: 1e4, calma: 0, x: -aura5.radioM - 15, z: 32 });
-    for (const u of [a, c!, d!]) expect(p.terreno.libre(u.x, u.z)).toBe(true);
-    a.proximo = 1e9;
-    p.avanza(2);
-    expect(1e4 - c!.energia).toBeGreaterThan(aura5.fuerzaS);
-    expect(d!.energia).toBe(1e4);
-    // At level 6 it reaches a third of the field across, and the nearer one feels more.
-    a.nivel = 6;
-    const antes = [c!.energia, d!.energia];
-    p.avanza(2);
-    const [cerca, lejos] = [antes[0]! - c!.energia, antes[1]! - d!.energia];
-    expect(aura(6, p.radio)!.radioM).toBeCloseTo((p.radio * 2) / 3);
-    expect(lejos).toBeGreaterThan(0);
-    expect(cerca).toBeGreaterThan(lejos);
+  it("quien nace con la protección gasta sin golpear a los rivales que le rodean, y a nadie más lejos; quien sube al 8 sin ella, no (Berón 2027-01-01)", () => {
+    for (const [clase, n, gasta] of [[1, 8, false], [4, 8, false], [5, 5, true]] as const) {
+      const p = dos();
+      const a = suya(p, 0).find((u) => u.profesion === "guerrero")!;
+      const [c, d] = suya(p, 1);
+      for (const u of p.unidades) if (![a, c, d].includes(u)) u.descansa = 9999;
+      const radio = radioNatal({ clase: 5, nivel: 5 }, "proteccion");
+      Object.assign(a, { clase, nivel: n, energia: 1e5, calma: 0, x: 0, z: 32, proximo: 1e9 });
+      Object.assign(c!, { energia: 1e4, calma: 0, x: radio - 2, z: 32, orden: { tipo: "quieto" }, callada: 1e9 });
+      Object.assign(d!, { energia: 1e4, calma: 0, x: -radio - 20, z: 32, callada: 1e9 });
+      for (const u of [a, c!, d!]) expect(p.terreno.libre(u.x, u.z)).toBe(true);
+      p.avanza(1.5);
+      expect(1e4 - c!.energia > nivel(5).energia * PROTECCION_S, `${clase}`).toBe(gasta);
+      expect(d!.energia).toBe(1e4);
+    }
   });
   it("andan a donde se les manda rodeando los edificios, y ninguno acaba dentro de uno", () => {
     const p = dos();
@@ -1239,8 +1236,8 @@ describe("el rival", () => {
     expect(primero).toBeLessThan(420);
     expect(p.puntosDe(p.bandos[1]!).length).toBeGreaterThan(0);
   });
-  const guerra = (n: number, ia: (i: number) => boolean, conJefes: boolean, hastaS: number) => {
-    const p = new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: `${i}`, santuario: "sabana", ia: ia(i) })), conJefes });
+  const guerra = (n: number, ia: (i: number) => boolean, conJefes: boolean, hastaS: number, santuario = "sabana") => {
+    const p = new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: `${i}`, santuario, ia: ia(i) })), conJefes });
     const rs = p.bandos.filter((b) => b.ia).map((b) => new Rival(p, b));
     while (p.ganador === undefined && p.tiempo < hastaS) {
       p.avanza(0.5);
@@ -1280,7 +1277,8 @@ describe("el rival", () => {
     expect(p.ganador).toBe(1);
     // (Four of them: between two or three it may be over before anyone gets that far, now that each producer asks for
     // people inside and the third tier comes later.)
-    const q = guerra(4, () => true, true, 1000);
+    // (In the Pole, whose easy groups are few: there it comes soonest.)
+    const q = guerra(4, () => true, true, 1000, "polo-dragon");
     expect(Math.max(...q.bandos.map((b) => b.grado))).toBe(3);
   }, 120_000); // ~18 s here, over 30 s on the CI runner
 });

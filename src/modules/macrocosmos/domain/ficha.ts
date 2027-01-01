@@ -5,7 +5,8 @@ import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { PARTIDA } from "../data/partida";
 import { ICONO_ROL, ROL } from "../data/roles";
 import { energiaLlena } from "./duelos-fauna";
-import { ataque, impacto, inclinacion } from "./ejercito";
+import { ataque, inclinacion } from "./ejercito";
+import { radioNatal } from "./natales";
 import type { NivelNeutral } from "../data/neutrales";
 import type { Animal } from "./fauna-campo";
 import { callada, furiaDe, pasoDe, sienteDe, type Hechizado } from "./hechizos";
@@ -80,7 +81,7 @@ export function fichaDe(p: Partida, u: UnidadGuerra): Ficha {
     lleno,
     golpe: Math.max(cuerpo.fuerza, invocacion.fuerza) * (f ? f.fuerza * DEFENSA_CATASTROFE.fuerza : 1) * golpePropio(u) * fuerzaCon(guia) * furiaDe(u, t),
     alcanceM: f ? f.alcanceM : cerca ? cuerpo.alcanceM : invocacion.alcanceM,
-    areaM: f ? f.radioM : impacto(u.nivel),
+    areaM: f ? f.radioM : radioNatal(u, "impacto"),
     siente: sienteDe(u, t) * aguantePropio(u) * defensaCon(guia),
     pasoMs: PARTIDA.andaMs * pasoDe(u, t) * (f ? f.paso : 1) * (u.nivel >= 3 ? 1.15 : 1) * pasoPropio(u) * p.factor(b, "paso"),
     estados: [
@@ -100,7 +101,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
   const energia = d?.descansa ? 0 : p.duelos.energia(a);
   if (a.grande === "titan") {
     const estados = d ? hechizada(d, t) : [];
-    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza * (d ? furiaDe(d, t) : 1), alcanceM: TITAN.alcanceM, areaM: TITAN.radioM, siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
+    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza * (d ? furiaDe(d, t) : 1), alcanceM: TITAN.alcanceM, areaM: radioNatal(a, "impacto"), siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
   }
   return {
     nivel: a.nivel,
@@ -108,7 +109,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
     lleno,
     golpe: a.cria ? 0 : lleno * DUELO_FAUNA.golpe * (d ? furiaDe(d, t) : 1),
     alcanceM: DUELO_FAUNA.alcanceM + a.campoM / 2,
-    areaM: 0,
+    areaM: radioNatal(a, "impacto"),
     siente: d ? sienteDe(d, t) : 1,
     pasoMs: DUELO_FAUNA.correMs,
     estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(a.ataca !== undefined ? [{ icono: "⚔", texto: "Ataca con el titán" }] : a.fuera ? [a.rastro ? { icono: "🏠", texto: "Vuelve a su hábitat" } : { icono: "✨", texto: "Recién creada: va a su puesto" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],

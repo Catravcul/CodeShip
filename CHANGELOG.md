@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2027-01-01
 - **Guerras: los personajes viven en los santuarios y cada residente tiene su nombre** (Berón): del mundo abierto solo queda Nevaeh en el mapa; los demás nacen al azar como residentes, una sola vez por partida, con su figura y su cara. Cuando se acaban, llega gente con nombres típicos de 135 países y territorios, sin repetirse. Si falta quien enseñe, se contrata a Leo ([macrocosmos §7.18](docs/design/macrocosmos.md)).
+- **Guerras: los titanes atacan todo y vuelven acompañados** (Berón): también golpean los núcleos, así que pueden dejarte fuera. Atacan todos a la vez, y tras cada asalto vuelven con más: primero con los animales de la tierra, luego con las quimeras y después con las abominaciones ([macrocosmos §7.17](docs/design/macrocosmos.md)).
 - **Guerras: la hoja de formaciones, por edificio y con una fila por residente** (Berón): eliges el edificio y cada uno de tu santuario muestra su siguiente formación y su botón de compra; al comprar pasa a la siguiente, para encolar varias, y lo que no se acaba vuelve a su sitio. Quien trabaja en un edificio sale a formarse y vuelve a su puesto ([macrocosmos §7.14](docs/design/macrocosmos.md)).
 
 ## 2026-12-31

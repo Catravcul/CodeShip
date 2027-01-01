@@ -3,7 +3,7 @@ import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { nivel } from "../data/ejercito";
 import { HUMANOS_HEROE } from "../data/heroes";
 import { HECHIZOS } from "../data/hechizos";
-import { ALIMENTA, NACEN, ROL_NEUTRAL, TITAN, comidaDe } from "../data/neutrales";
+import { ALIMENTA, NACEN, PACK, ROL_NEUTRAL, TITAN, comidaDe } from "../data/neutrales";
 import { SANTUARIOS_GUERRA } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
 import type { Animal } from "./fauna-campo";
@@ -14,7 +14,7 @@ const de = (p: Partida, lado: number, grande: Animal["grande"]) => p.fauna.anima
 /** Runs the match until then, and tells what happened of that kind. */
 const hasta = <T extends Suceso["tipo"]>(p: Partida, s: number, tipo: T): Extract<Suceso, { tipo: T }>[] => {
   const out: Extract<Suceso, { tipo: T }>[] = [];
-  while (p.tiempo < s) (p.avanza(0.5), out.push(...p.sucesos.splice(0).filter((x): x is Extract<Suceso, { tipo: T }> => x.tipo === tipo)));
+  while (p.tiempo < s && p.ganador === undefined) (p.avanza(0.5), out.push(...p.sucesos.splice(0).filter((x): x is Extract<Suceso, { tipo: T }> => x.tipo === tipo)));
   return out;
 };
 /** On to right before a moment of the match, with nothing done meanwhile. */
@@ -63,13 +63,13 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     expect(total(0)).toBeLessThan(antes[0]!);
     expect([total(1), total(2)]).toEqual(antes.slice(1));
   });
-  it("gasta su energía él solo, desaparece y vuelve cuando ha descansado; nadie pierde la guerra por él", () => {
+  it("gasta su energía él solo, desaparece y vuelve cuando ha descansado, todos a la vez aunque a uno lo venzan antes", () => {
     const p = guerra();
     p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
+    // (So that its buildings outlast it.)
+    for (const e of p.edificios) e.solidez = 1e9;
     const fases = hasta(p, 2 * (TITAN.duraS + TITAN.descansaS) + 20, "titan").map((s) => s.fase);
     expect(fases.filter((f) => f === "llega")).toHaveLength(3);
-    expect(p.bandos[0]!.fuera).toBe(false);
-    for (const e of p.edificios) if (esNucleo(e.tipo)) expect(e.solidez).toBeGreaterThanOrEqual(solidezDe(e) * TITAN.respeta - 1e-6);
   });
   it("los suyos le hacen frente sin que nadie se lo mande; vencido, todos los que lucharon aprenden y se va", () => {
     const p = guerra();
@@ -90,6 +90,89 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     expect([t.a.fuera, u.nivel]).toEqual(["lejos", 2]);
     // No species of the map: it opens nothing.
     expect(p.bandos[0]!.vencidos).toEqual([]);
+  });
+  it("los titanes atacan también los núcleos: pueden dejar fuera a un santuario", () => {
+    const p = guerra();
+    p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
+    for (const e of p.edificios) if (e.bando === 0) e.solidez = 1;
+    hasta(p, TITAN.duraS, "titan");
+    expect([p.bandos[0]!.fuera, p.ganador]).toEqual([true, 1]);
+  });
+  it("tras cada derrota vuelven con más: animales, luego quimeras, luego abominaciones, cada pack a por su santuario", () => {
+    const p = guerra("sabana", 3);
+    for (const n of [...p.neutrales.nacen]) for (const a of n.quienes) a.fuera = undefined;
+    p.neutrales.nacen.length = 0;
+    const t = p.titanes!.todos[0]!;
+    for (const [asaltos, vienen] of [[0, []], [1, ["animal"]], [2, ["animal", "quimera"]], [3, ["abominacion", "animal", "quimera"]]] as const) {
+      for (const o of p.titanes!.todos) Object.assign(o, { asaltos, juntos: false, falta: o.lado ? Infinity : PACK.antesS });
+      for (const a of p.fauna.animales) Object.assign(a, { ataca: undefined, rastro: undefined, duelo: undefined });
+      p.avanza(0.1);
+      const van = p.fauna.animales.filter((a) => a.ataca !== undefined);
+      expect([...new Set(van.map((a) => a.grande ?? "animal"))].sort()).toEqual(vienen);
+      expect(van.every((a) => a.ataca === 0 && a.manada.casa.lado === 0 && !a.cria)).toBe(true);
+    }
+    // One sanctuary out: those of its land are shared among the titans left.
+    p.bandos[2]!.fuera = true;
+    for (const a of p.fauna.animales) Object.assign(a, { ataca: undefined, rastro: undefined, duelo: undefined });
+    for (const o of p.titanes!.todos) Object.assign(o, { asaltos: 1, juntos: false, falta: PACK.antesS });
+    p.avanza(0.1);
+    expect(t.juntos).toBe(true);
+    const suyos = p.fauna.animales.filter((a) => a.manada.casa.lado === 2 && a.ataca !== undefined);
+    expect(new Set(suyos.map((a) => a.ataca))).toEqual(new Set([0, 1]));
+  });
+  it.each(SANTUARIOS_GUERRA.map((s) => s.escenario))("%s: el pack llega a la base, golpea, y al irse el titán vuelve a su hábitat", (santuario) => {
+    const p = guerra(santuario);
+    const t = p.titanes!.todos[0]!;
+    p.titanes!.todos[1]!.falta = Infinity;
+    Object.assign(t, { asaltos: 1, falta: PACK.antesS });
+    p.trampa(p.bandos[0]!, "invencible", true);
+    p.avanza(0.1);
+    const van = p.fauna.animales.filter((a) => a.ataca === 0);
+    expect(van.length).toBeGreaterThan(5);
+    const llegan = new Set<number>();
+    for (let s = 0; s < 150; s++) {
+      p.avanza(1);
+      for (const a of van) if (a.duelo && a.duelo.proximo > p.tiempo - 2) llegan.add(a.id);
+    }
+    expect(llegan.size / van.length).toBeGreaterThan(0.9);
+    t.a.duelo!.energia = 1;
+    for (let s = 0; s < 330; s++) { t.falta = Math.max(t.falta, 200); p.avanza(1); }
+    for (const a of van) {
+      expect([a.ataca, a.fuera, a.rastro], a.especie).toEqual([undefined, undefined, undefined]);
+      // With its group, wherever that is now (it may be on its way to the pool).
+      expect(Math.hypot(a.x - a.manada.x, a.z - a.manada.z), a.especie).toBeLessThan(a.manada.anchoM + 30);
+    }
+  });
+  it("un hechizo los frena y los calla; los de casa se levantan aunque los suyos estén fuera con el titán", () => {
+    const p = guerra();
+    const m = p.fauna.manadas.find((x) => x.especie === "leon" && x.casa.lado === 0)!;
+    const [a, casa] = m.grupo.filter((x) => !x.cria && !x.grande) as [Animal, Animal];
+    casa.duelo = { energia: 0, reta: undefined, rivales: new Set(), calma: 0, descansa: 5, proximo: 0 };
+    Object.assign(p.titanes!.todos[0]!, { falta: PACK.antesS, asaltos: 1 });
+    p.avanza(0.1);
+    expect([a.ataca, casa.ataca]).toEqual([0, undefined]);
+    a.duelo!.frenada = { hasta: p.tiempo + 5, paso: 0 };
+    const { x, z } = a;
+    p.avanza(3);
+    expect([a.x, a.z]).toEqual([x, z]);
+    p.avanza(3);
+    expect(Math.hypot(a.x - x, a.z - z)).toBeGreaterThan(1);
+    expect(casa.duelo).toBeUndefined();
+  });
+  it("la gente y las defensas les responden solas; vencido, uno del pack descansa, cuenta como vencido y vuelve a casa", () => {
+    const p = guerra();
+    const b = p.bandos[0]!;
+    const a = p.fauna.animales.find((x) => x.especie === "leon" && !x.cria && x.manada.casa.lado === 0)!;
+    Object.assign(p.titanes!.todos[0]!, { falta: 1, asaltos: 1 });
+    p.avanza(0.1);
+    expect(a.ataca).toBe(0);
+    const us = p.unidades.filter((u) => u.bando === 0 && enCampo(u));
+    const u = us[0]!;
+    Object.assign(a, p.terreno.pisable(u.x + 5, u.z));
+    a.duelo!.energia = 30;
+    for (let s = 0; s < 30 && !a.duelo!.descansa; s++) p.avanza(0.5);
+    expect(a.duelo!.descansa).toBeGreaterThan(0);
+    expect(b.vencidos).toContain("leon");
   });
   it("si casi nadie le hizo frente, el titán se va cansado, no vencido; un hechizo de un aliado también lo cansa", () => {
     const p = new Partida({ bandos: [0, 1, 2].map((i) => ({ nombre: `B${i}`, santuario: "sabana", ia: false, heroe: ["neo", "lale", "karen"][i], grupo: i === 2 ? 1 : 0 })), conJefes: false });

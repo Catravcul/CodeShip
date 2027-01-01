@@ -279,6 +279,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6l. Guerras: la guarida de cada abominación, su hábitat especial en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.1b).
 - [x] M6m. Guerras: el aspecto de los titanes, uno por santuario, con el cuerpo de un mundo real (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.8c).
 - [x] M6n. Guerras: el bando neutral de Nevaeh: nacen durante la partida, se les da de comer, titanes que asaltan y su gente en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.17).
+- [x] M6o. Guerras: los titanes atacan también los núcleos y vuelven en packs, con animales, quimeras y abominaciones (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.17).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [x] M6j. Guerras: construye y repara la gente (elegida, o la más cercana), todas las acciones cansan y la energía de los niveles se dobla (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.3 y §5.4).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).

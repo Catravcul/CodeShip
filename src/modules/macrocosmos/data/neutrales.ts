@@ -24,14 +24,14 @@ export const NACEN = {
 /**
  * THE TITANS (Berón 2026-12-31: «el titán es nivel 10 y cuando aparece es un retador de los santuarios existentes, se genera un
  * titán por santuario y cada titán debe ir a retar a su santuario asignado, igualmente gastan energía y pueden ser derrotados y
- * luego reaparecen al descansar»). What they look like, and their names: data/titanes.ts. Nobody loses a war to one (ours): it
- * leaves a sanctuary's cores standing.
+ * luego reaparecen al descansar»). What they look like, and their names: data/titanes.ts. They strike everything, the cores too
+ * (Berón 2027-01-01: «los titanes atacan a todo de modo que pueden hacer perder al jugador»).
  */
 export const TITAN = {
   nivel: 10,
   /** Level 8 has 60 000, and each level from the sixth on about twice the one before; ours holds back to twice that. */
   energia: 120_000,
-  /** The first assault (s of the match), and how long it rests far away before the next. */
+  /** The first assault (s of the match), and how long it rests far away before the next, if it was here as long as it can: all come back together. */
   primeroS: 600,
   descansaS: 240,
   /** Alone, just by being here, it is spent in so long (s): no assault lasts for ever. */
@@ -48,9 +48,8 @@ export const TITAN = {
   radioM: 10,
   fuerza: 600,
   salpica: 0.6,
-  /** What a blow takes from a building; and the share of a core it never goes under. */
+  /** What a blow takes from a building. */
   contraEdificio: 85,
-  respeta: 0.3,
   /** It takes on whoever of its sanctuary is this near before going on to the buildings (m). */
   vistaM: 22,
   /** How far its body reaches, for those who strike it up close (m), and how long it counts as (m, `Animal.largoM`). */
@@ -60,6 +59,19 @@ export const TITAN = {
 /** Whom Nevaeh makes: who goes with a group of the map's animals, and the titans. */
 export type Ser = Grande | "titan";
 export type NivelNeutral = Nivel | typeof TITAN.nivel;
+
+/** Those who come with the titans, in packs (domain/packs.ts). Who, and after how many of its assaults, Berón's; the numbers, ours. */
+export const PACK = {
+  desde: { animal: 1, quimera: 2, abominacion: 3 },
+  /** They set out so long before their titan comes down (s), at this pace (m/s). */
+  antesS: 30,
+  andaMs: 6,
+  /** Whom they see to go for (m), and what a building feels of their blows. */
+  vistaM: 16,
+  contraEdificio: 0.1,
+  /** How often they mark the way they came, to go home by (m). */
+  rastroM: 6,
+} as const;
 
 /**
  * FEEDING WHOEVER WAS BEATEN (Berón 2026-12-31: «los residentes de los santuarios van hacia ellas las retan y luego las

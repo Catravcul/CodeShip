@@ -7,7 +7,7 @@ import { ENTRENA, HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { FORMACION, HEROE } from "../data/heroes";
 import { HABITATS } from "../data/mapa";
 import { quimeraDe } from "../data/quimeras";
-import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES, criaturasDe } from "../data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
 import type { Manada } from "./fauna-campo";
 import { Partida, type UnidadGuerra } from "./partida";
@@ -52,7 +52,7 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(faciles.size).toBeGreaterThanOrEqual(nivel(2).animales!);
     // One alone is no group: nobody goes with it.
     for (const h of s.habitats) for (const f of h.fauna) if (f.con) expect(f.n, f.especie).toBeGreaterThan(1);
-    expect(abominacionDe(criaturasDe(s.escenario))!.id).toBe(idAbominacion(criaturasDe(s.escenario)));
+    expect(abominacionDe(s.escenario)!.id).toBe(idAbominacion(s.escenario));
   });
   it.each(TIERRAS)("$escenario: la abominación tiene su guarida, solo para ella y los suyos (Berón 2026-12-31)", (s) => {
     const suya = HABITATS.huecos.findIndex((h) => h.nucleo === "guarida");
@@ -64,7 +64,7 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
       const f = habitats[m.casa.hueco]!.fauna.find((x) => x.especie === m.especie)!;
       const grandes = m.grupo.filter((a) => a.grande);
       expect(m.grupo).toHaveLength(f.n + (f.con === "abominacion" ? 1 + ABOMINACION.quimeras : f.con ? 1 : 0));
-      expect(grandes.map((a) => a.especie)).toEqual(f.con === "quimera" ? [quimeraDe(escenario)!.id] : f.con ? [idAbominacion(criaturasDe(escenario)), ...Array.from({ length: ABOMINACION.quimeras }, () => quimeraDe(escenario)!.id)] : []);
+      expect(grandes.map((a) => a.especie)).toEqual(f.con === "quimera" ? [quimeraDe(escenario)!.id] : f.con ? [idAbominacion(escenario), ...Array.from({ length: ABOMINACION.quimeras }, () => quimeraDe(escenario)!.id)] : []);
       // The chimeras of an abomination, by its side: one sees them together.
       if (f.con === "abominacion") for (const q of grandes.slice(1)) expect(Math.hypot(q.x - grandes[0]!.x, q.z - grandes[0]!.z), escenario).toBeLessThan(20);
       for (const q of grandes) {
@@ -188,7 +188,7 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     expect(a.duelo!.energia).toBeGreaterThan(antes);
   });
   it.each(TIERRAS)("$escenario: la quimera lleva un hechizo, como una insignia, y la abominación tres, como un Wendigo; los animales, ninguno", ({ escenario }) => {
-    const { quimera, abominacion } = HECHIZOS_DE_FAUNA[criaturasDe(escenario)]!;
+    const { quimera, abominacion } = HECHIZOS_DE_FAUNA[escenario]!;
     expect([new Set(quimera).size, new Set(abominacion).size]).toEqual([1, 3]);
     for (const id of [...quimera, ...abominacion]) expect(hechizo(id), id).toBeDefined();
     for (const a of guerra(escenario).fauna.animales) expect(a.hechizos.length, a.especie).toBe(a.grande === "abominacion" ? 3 : a.grande ? 1 : 0);

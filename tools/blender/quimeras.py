@@ -458,7 +458,7 @@ def polo():
     return G, andares(0.36, 0.45, golpe=alzada(0.4, cuello=0.2))
 
 
-def reino():
+def karakorum():
     """A snow leopard with a vulture's wings and ruff, an ibex's horns, a markhor's beard and hind legs and a bar-headed goose's bars."""
     HUMO, CLARO, ROSA = 0xC9C3B6, 0xF5F2EA, 0x2E2B2C
     G = Cuerpo(7)
@@ -552,6 +552,140 @@ def reino():
         G.torno(s * 0.26, -0.79, [(0.08, 0.14, 0x2A241E), (0.115, 0.0, 0x15110E)], 0x15110E, 8, ovalo=1.2)
         G.fijo = None
     return G, andares(golpe=alzada(0.42, ala=0.5))
+
+
+def reino():
+    """A giant scorpion under a sea scorpion's shield, with a griffinfly's wings and eyes, an Arthropleura's red plates and a spiny millipede's spines."""
+    GRIS, OLIVA, ROJO, NARANJA, HUESO, AZUL = 0x59606A, 0x66704F, 0x8E2F26, 0xD0703A, 0xE8D8A0, 0x2F74C8
+    G = Cuerpo(41)
+    G.hueso("cabeza", "raiz", (0, 1.35, 1.0))
+    G.hueso("cola", "raiz", (0, 1.35, -1.15))
+    G.hueso("cola2", "cola", (0, 1.75, -1.95))
+    G.hueso("cola3", "cola2", (0, 2.75, -2.25))
+    G.cadena("raiz", [(0, 1.3, 1.0), (0, 1.34, 0.3), (0, 1.34, -0.5), (0, 1.35, -1.15)], [0.5, 0.52, 0.48, 0.3], GRIS, "torso", chato=1.18)
+    G.cadena("cabeza", [(0, 1.32, 1.0), (0, 1.24, 1.5)], [0.46, 0.3], GRIS, "cabeza", chato=1.25)
+    T = [(0, 1.35, -1.1), (0, 1.48, -1.6), (0, 1.85, -2.05), (0, 2.45, -2.28), (0, 3.05, -2.15), (0, 3.45, -1.7)]
+    G.cadena(["cola", "cola", "cola2", "cola2", "cola3", "cola3"], T, [0.27, 0.22, 0.2, 0.185, 0.17, 0.15], GRIS, "cola", 15)
+    G.cadena("cola3", [(0, 3.5, -1.6), (0, 3.48, -1.28)], [0.2, 0.16], ROJO, "aguijon")
+
+    for s, l in ((1, "d"), (-1, "i")):
+        # The claws: arm, forearm and a broad hand.
+        G.hueso("pinza-" + l, "raiz", (s * 0.42, 1.15, 1.2))
+        G.hueso("pinza-" + l + "2", "pinza-" + l, (s * 1.05, 1.2, 1.65))
+        G.cadena("pinza-" + l, [(s * 0.35, 1.12, 1.15), (s * 0.75, 1.15, 1.35), (s * 1.05, 1.2, 1.65)], [0.16, 0.15, 0.15], GRIS, "pinza")
+        G.cadena("pinza-" + l + "2", [(s * 1.05, 1.2, 1.65), (s * 1.0, 1.2, 1.95), (s * 0.85, 1.18, 2.3)], [0.16, 0.25, 0.2], GRIS, "mano", chato=1.2)
+        # Four pairs of legs, each up to its knee and down to the ground.
+        for k in range(4):
+            a = [0.75, 0.3, -0.25, -0.75][k]
+            z = 0.75 - 0.42 * k
+            r = 1.55 + 0.1 * (k in (0, 3))
+            b, rod, pie = V(s * 0.45, 1.15, z), V(s * r * 0.72, 1.62, z + a * 0.55), V(s * r, 0.05, z + a)
+            G.hueso(f"p{k}{l}", "raiz", b)
+            G.cadena(f"p{k}{l}", [b, b * 0.45 + rod * 0.55 + V(0, 0.08, 0), rod], [0.13, 0.11, 0.095], 0x8A6A3A, "pata")
+            G.cadena(f"p{k}{l}", [rod, rod * 0.45 + pie * 0.55 + V(s * 0.08, 0, 0), pie], [0.09, 0.07, 0.035], 0x8A6A3A, "pata")
+
+    def pinta(p, n, c, z):
+        # Rings on its tail and its legs; a pale belly.
+        c = tinta(c, 0x2F343C, z["cola"] * suave(0.2, 0.55, np.sin((p[:, 1] * 1.0 - p[:, 2]) * 11)))
+        c = tinta(c, 0x4A3620, z["pata"] * suave(0.3, 0.7, np.sin(np.abs(p[:, 0]) * 17)) * 0.8)
+        c = tinta(c, 0x9AA29A, z["torso"] * suave(-0.3, -0.8, n[:, 1]) * 0.7)
+        c = tinta(c, NARANJA, z["mano"] * suave(0.2, 0.8, n[:, 1]) * 0.65)
+        return c
+
+    G.piel(pinta, 7600)
+
+    # The red plates, nape to tail, each in three lobes with its pale edge.
+    E = curva([(0, 1.34, 0.75), (0, 1.36, 0.2), (0, 1.36, -0.5), (0, 1.36, -1.25)], 9)
+    G.fijo = "raiz"
+    for k in range(9):
+        o, t = E[k], uni(E[min(9, k + 1)] - E[max(0, k - 1)])
+        ry = np.interp(k / 9, [0, 0.35, 0.7, 1], [0.52, 0.55, 0.48, 0.3])
+        rx = ry * 1.24
+        filas, col = [], []
+        for e, (atras, sube) in enumerate(((-0.03, 0.0), (0.12, 0.05), (0.24, 0.08), (0.28, 0.05))):
+            fila = []
+            for j in range(15):
+                q = j / 7 - 1
+                a = q * math.pi * 0.56
+                surco = 0.045 * math.exp(-(((abs(q) - 0.42) / 0.07) ** 2))
+                fila.append(o - t * atras * (1 + 0.5 * abs(q)) + V(math.sin(a) * (rx + sube - surco), math.cos(a) * (ry + sube - surco), 0))
+            filas.append(fila)
+            col.append([mezcla([0x7A261F, ROJO, 0xA83C2C, 0xE8A060][e], NARANJA, 0.75 * (abs(j / 7 - 1) > 0.45)) for j in range(15)])
+        G.malla(filas, np.array(col), 0.9, False)
+        # The millipede's spines: long ones at each side, a short pair on top.
+        for s in (-1, 1):
+            b = o + V(s * rx * 0.93, 0.16, -0.12)
+            l = 0.75 * (1 - 0.05 * k)
+            G.tubo([b, b + V(s * 0.5, 0.22, -0.12) * l, b + V(s * 0.95, 0.3, -0.42) * l], [0.055, 0.04, 0.005], HUESO, 5, 5, 0.9, 0xFFF6D8)
+            b = o + V(s * 0.16, ry + 0.02, -0.14)
+            G.tubo([b, b + V(s * 0.05, 0.18, -0.04), b + V(s * 0.07, 0.34, -0.14)], [0.04, 0.028, 0.004], HUESO, 4, 3, 0.9, 0xFFF6D8)
+
+    # The shield of its head: wide and round, its rim drawn back in two points.
+    G.fijo = "cabeza"
+    filas, col = [], []
+    for e in range(7):
+        k = e / 6
+        fila = []
+        for j in range(25):
+            a = (j / 24 - 0.5) * math.pi * 1.16
+            r = 0.98 * k
+            fila.append(V(math.sin(a) * r * 0.98, 1.95 - 0.62 * k**2.4, 0.86 + math.cos(a) * r * 0.92 - 0.3 * k * max(0, abs(j / 12 - 1) - 0.75) * 4))
+        filas.append(fila)
+        col.append([mezcla(OLIVA, [0x7D8660, OLIVA, 0x59633F, 0x59633F, OLIVA, 0x8A8A5C, 0xC8B880][e], 0.8) for _ in range(25)])
+    G.malla(filas, np.array(col), 0.9, False)
+    for s in (-1, 1):
+        for i in range(5):
+            a = 0.25 + i * 0.29
+            G.bola((s * math.sin(a) * 0.72, 1.62, 0.86 + math.cos(a) * 0.68), 0.045, 0xA09468, None, 5, 3, 0.3)
+        # The griffinfly's eyes, huge, under the rim; its jaws.
+        G.bola((s * 0.24, 1.3, 1.62), 0.235, AZUL, 0x5FA8DC, 12, 8, 0.25)
+        G.bola((s * 0.3, 1.38, 1.8), 0.05, 0xFFFFFF, None, 5, 3, 0.0)
+        G.tubo([(s * 0.13, 1.06, 1.68), (s * 0.17, 0.98, 1.88), (s * 0.04, 0.95, 2.0)], [0.07, 0.055, 0.008], NARANJA, 6, 5, 0.85, 0x3A1A12)
+        G.tubo([(s * 0.1, 1.52, 1.7), (s * 0.3, 1.85, 2.1), (s * 0.55, 1.85, 2.6)], [0.028, 0.02, 0.006], 0x3A3038, 5, 7)
+    G.fijo = "cola3"
+    G.tubo([(0, 3.48, -1.25), (0, 3.38, -0.98), (0, 3.1, -0.84)], [0.13, 0.075, 0.004], 0x2A1410, 7, 6, 0.85, 0xFFB050)
+    for s, l in ((1, "d"), (-1, "i")):
+        # The fingers of its claws.
+        G.fijo = "pinza-" + l + "2"
+        for q in (-1, 1):
+            G.tubo([(s * 0.85 + q * 0.13, 1.18, 2.36), (s * 0.82 + q * 0.19, 1.2, 2.66), (s * 0.8 + q * 0.05, 1.18, 2.98)], [0.115, 0.085, 0.008], NARANJA, 7, 6, 0.85, 0x3A1A12)
+        # Its four wings: a long blade, its front vein dark, panes between the others.
+        for par, (z, giro_, largo, ancho) in enumerate(((0.45, 0.16, 2.75, 0.62), (-0.05, -0.28, 2.6, 0.8))):
+            h = f"ala-{l}" if par == 0 else f"alb-{l}"
+            G.hueso(h, "raiz", (s * 0.3, 1.85, z))
+            G.fijo = h
+            d = V(s * math.cos(giro_), 0.16, math.sin(giro_))
+            b = V(s * 0.28, 1.86, z)
+            m = 14
+            filas, col = [], []
+            for e in range(6):
+                v = e / 5
+                fila = []
+                c = []
+                for j in range(m + 1):
+                    k = j / m
+                    w = ancho * (0.28 + 0.72 * math.sin(min(1, k * 1.7) * math.pi / 2)) * (1 - max(0, k - 0.72) ** 2 * 9.5)
+                    fila.append(b + d * largo * k + V(0, 0.05 * math.sin(k * 3.0) - 0.03 * (e % 2), 0.1 - w * v))
+                    pane = 0xCFEAF4 if (e + j) % 2 else 0xA9D2E6
+                    c.append(mezcla(pane, 0x6A4A6A, 0.85 if e == 0 else (0.7 if 0.78 < k < 0.9 and e < 3 else 0.12)))
+                filas.append(fila)
+                col.append(c)
+            G.malla(filas, np.array(col), 0.75, False)
+            G.tubo([b + V(0, 0, 0.1), b + d * largo * 0.5 + V(0, 0.06, 0.1), b + d * largo * 0.97 + V(0, 0, 0.08)], [0.05, 0.032, 0.012], 0x4A3A4A, 5, 8)
+    G.fijo = None
+
+    def anda(s):
+        p = {"cabeza": (0, 0.05 * s, 0), "cola": (0, 0.1 * s, 0), "cola3": (0, -0.14 * s, 0), "pinza-d": (0, 0.1 * s, 0), "pinza-i": (0, 0.1 * s, 0)}
+        for k in range(4):
+            for l, q in (("d", 1), ("i", -1)):
+                w = s * q * (1 if k % 2 else -1)
+                p[f"p{k}{l}"] = (0, 0.24 * w, 0.14 * q * max(0, w))
+        for l, q in (("d", 1), ("i", -1)):
+            p[f"ala-{l}"], p[f"alb-{l}"] = (0, 0, 0.2 * s * q), (0, 0, -0.2 * s * q)
+        return p
+
+    golpe = {"raiz": (-0.12, 0, 0), "cola": (0.1, 0, 0), "cola2": (0.25, 0, 0), "cola3": (0.45, 0, 0), "pinza-d": (-0.5, -0.35, 0), "pinza-i": (-0.5, 0.35, 0), "ala-d": (0, 0, 0.65), "ala-i": (0, 0, -0.65), "alb-d": (0, 0, 0.4), "alb-i": (0, 0, -0.4)}
+    return G, {"paso1": anda(1), "paso2": anda(-1), "hechizo": golpe}
 
 
 def fondo():
@@ -816,7 +950,7 @@ def oasis():
     return G, andares(0.3, 0.2, 0.2, golpe, 0.4)
 
 
-HECHAS = {"quimera-sabana": sabana, "quimera-polo-dragon": polo, "quimera-reino": reino, "quimera-fondo": fondo, "quimera-oasis": oasis}
+HECHAS = {"quimera-sabana": sabana, "quimera-polo-dragon": polo, "quimera-karakorum": karakorum, "quimera-reino": reino, "quimera-fondo": fondo, "quimera-oasis": oasis}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or HECHAS:

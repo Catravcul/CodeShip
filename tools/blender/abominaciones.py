@@ -282,7 +282,7 @@ def polo():
     return G, pasos(0.4, 0.35, 0.3)
 
 
-def reino():
+def karakorum():
     """A vulture that stands like a person, with a snow leopard's chest and arms, an ibex's legs and boughs of blue pine for wings."""
     HUMO, CLARO, NEGRO, CABRA = 0xC9C3B6, 0xF5F2EA, 0x2E2B2C, 0x8E6E4C
     AGUJA = [0x3F7A74, 0x5E9A90, 0x2C5E60]
@@ -387,6 +387,114 @@ def reino():
     G.fijo = None
     golpe = {**alza(1.9, 0.5, 0.5), "ala-d": (0, 0, 0.35), "ala-i": (0, 0, -0.35)}
     return G, pasos(0.42, 0.4, 0.4, golpe=golpe, extra=lambda s: {"ala-d": (0, 0, 0.1 * s), "ala-i": (0, 0, -0.1 * s)})
+
+
+def reino():
+    """A scale tree that walks: its bark for legs and arms, an Arthropleura's plates on its chest, a griffinfly's head, a scorpion's claws and a tree fern's crown on its back."""
+    CORTEZA, OSCURA, ROJO, NARANJA, AZUL = 0x80704E, 0x3F3626, 0x8E2F26, 0xD0703A, 0x2F74C8
+    G = Humano(43)
+    G.armazon((0, 2.0, 0), (0, 3.45, 0.1), (0, 3.72, 0.3))
+    G.cadena("raiz", [(-0.22, 1.98, 0), (0.22, 1.98, 0)], [0.4, 0.4], CORTEZA, "corteza")
+    G.cadena("tronco", [(0, 2.05, 0), (0, 2.55, 0.05), (0, 3.1, 0.0)], [0.42, 0.44, 0.56], CORTEZA, "corteza", chato=1.12)
+    G.cadena("tronco", [(-0.68, 3.2, -0.02), (0, 3.28, -0.05), (0.68, 3.2, -0.02)], [0.32, 0.38, 0.32], CORTEZA, "corteza")
+    G.cadena("cuello", [(0, 3.3, 0.05), (0, 3.6, 0.22)], [0.26, 0.2], 0x3A3038, "cuello")
+    G.cadena("cabeza", [(0, 3.95, 0.25), (0, 3.9, 0.55)], [0.33, 0.24], 0x3A3038, "cabeza", chato=1.1)
+    G.miembro("brazo", [(0.84, 3.18, 0), (1.1, 2.8, -0.04), (1.24, 2.4, 0.0), (1.3, 1.95, 0.22), (1.3, 1.6, 0.4)], [0.29, 0.22, 0.18, 0.19, 0.16], CORTEZA, "corteza")
+    G.miembro("pierna", [(0.32, 1.95, 0), (0.42, 1.5, 0.14), (0.42, 1.1, 0.12), (0.42, 0.6, 0.0), (0.42, 0.22, 0.02)], [0.4, 0.33, 0.29, 0.3, 0.36], CORTEZA, "corteza")
+
+    def pinta(p, n, c, z):
+        # The leaf cushions of a scale tree: diamonds in crossed spirals round each limb.
+        k = z["corteza"]
+        giro_ = np.arctan2(p[:, 0] - np.sign(p[:, 0]) * np.where(p[:, 1] < 2.0, 0.42, np.where(np.abs(p[:, 0]) > 0.85, 1.2, 0)), p[:, 2] + 0.0)
+        a, b = giro_ * 7 / TAU * 2 + p[:, 1] * 4.6, giro_ * 7 / TAU * 2 - p[:, 1] * 4.6
+        rombo = np.minimum(np.abs((a % 1) - 0.5), np.abs((b % 1) - 0.5))
+        c = tinta(c, OSCURA, k * suave(0.13, 0.04, rombo) * 0.9)
+        c = tinta(c, 0xB8A878, k * suave(0.3, 0.44, rombo) * 0.6)
+        # Moss where the rain falls, and a green light in its chest.
+        c = tinta(c, 0x6F9A3C, k * suave(0.55, 0.9, n[:, 1]) * 0.8)
+        return tinta(c, 0x2A2228, z["cabeza"] * suave(0.3, 0.0, n[:, 1]) * 0.6)
+
+    G.piel(pinta, 9000)
+    G.fijo = "cabeza"
+    for s, l in LADOS:
+        # The griffinfly's eyes, that meet on top; its jaws and its short feelers.
+        G.bola((s * 0.2, 4.02, 0.48), 0.27, AZUL, 0x5FA8DC, 12, 8, 0.25)
+        G.bola((s * 0.27, 4.13, 0.7), 0.05, 0xFFFFFF, None, 5, 3, 0.0)
+        G.tubo([(s * 0.14, 3.72, 0.62), (s * 0.19, 3.6, 0.8), (s * 0.04, 3.52, 0.9)], [0.075, 0.06, 0.008], NARANJA, 6, 5, 0.85, 0x3A1A12)
+        G.tubo([(s * 0.08, 4.16, 0.62), (s * 0.24, 4.5, 0.85), (s * 0.5, 4.72, 1.0)], [0.026, 0.018, 0.005], 0x2A2228, 5, 6)
+    G.tubo([(0, 3.96, 0.72), (0, 3.84, 0.8), (0, 3.7, 0.78)], [0.1, 0.1, 0.05], 0xE0A040, 7, 5)
+    # The plates: down its chest and its back, and over its shoulders.
+    G.fijo = "tronco"
+    TONOS = [0x7A261F, ROJO, 0xA83C2C, 0xE8A060]
+    for k in range(5):
+        y = 3.3 - 0.26 * k
+        r = float(np.interp(y, [2.1, 2.55, 3.1, 3.4], [0.45, 0.47, 0.58, 0.42]))
+        for f in (1, -1):
+            G.placa(V(0, y, 0.0), (0, -1, 0), r, TONOS, 1.0, 0.3, 0.07, 1.14, 10, f)
+    for s, l in LADOS:
+        G.fijo = f"brazo-{l}"
+        for k in range(3):
+            o = V(s * (0.8 + 0.13 * k), 3.3 - 0.2 * k, 0)
+            filas, col = [], []
+            for e, (q, h) in enumerate(((0.0, 0.02), (0.14, 0.09), (0.28, 0.1), (0.32, 0.06))):
+                filas.append([o + V(s * q * 0.75, -q * 0.6, 0) + V(s * 0.5 * math.cos(a), math.cos(a) * 0.85, math.sin(a)) * (0.33 - 0.03 * k + h) for a in np.linspace(-1.5, 1.5, 9)])
+                col.append([mezcla(TONOS[e], NARANJA, 0.6 * (abs(j / 4 - 1) > 0.6)) for j in range(9)])
+            G.malla(filas, np.array(col), 0.9, False)
+        # The giant horsetails that grow between its shoulders.
+        G.fijo = "tronco"
+        for x, z, alto, echa in ((0.5, -0.28, 1.5, 0.3), (0.82, -0.2, 1.05, 0.5)):
+            b = V(s * x, 3.38, z)
+            d = uni(V(s * echa, 1, -0.15))
+            G.tubo([b, b + d * alto * 0.5, b + d * alto], [0.075, 0.06, 0.035], 0x6FAE5A, 6, 6, 1.0, 0xA8D878)
+            for i in range(1, 6):
+                q = b + d * alto * i / 5.6
+                for j in range(9):
+                    a = j / 9 * TAU + i
+                    o = V(math.cos(a), 0.55, math.sin(a))
+                    G.hoja(q, o, 0.3 - 0.03 * i, 0.055, 0x4F8F3C, 0xA6D468, 0.05, V(0, 1, 0))
+            G.bola(b + d * (alto + 0.06), 0.065, 0xC08A4A, 0xE0B070, 6, 5, 0.4)
+        # The claws of its hands.
+        G.fijo = f"brazo-{l}2"
+        G.bola((s * 1.3, 1.5, 0.46), 0.2, 0x59606A, 0x7A828C, 9, 7, 0.4)
+        for q in (-1, 1):
+            G.tubo([(s * 1.3 + q * 0.11, 1.42, 0.5), (s * 1.3 + q * 0.2, 1.12, 0.62), (s * 1.3 + q * 0.05, 0.82, 0.72)], [0.115, 0.085, 0.008], NARANJA, 7, 6, 0.85, 0x3A1A12)
+        # The roots it stands on.
+        G.fijo = f"pierna-{l}2"
+        for i in range(6):
+            a = i / 6 * TAU + 0.3
+            o = V(math.sin(a), 0, math.cos(a))
+            G.tubo([V(s * 0.42, 0.34, 0.02) + o * 0.2, V(s * 0.42, 0.12, 0.02) + o * 0.42, V(s * 0.42, 0.02, 0.02) + o * 0.68], [0.13, 0.085, 0.012], CORTEZA, 6, 4, 0.8, 0x5A4C34)
+    # The tree fern's crown, out of its back: its trunk in a mantle of roots, its fronds and the young ones still curled.
+    G.hueso("copa", "tronco", (0, 3.3, -0.4))
+    G.fijo = "copa"
+    G.tubo([(0, 2.7, -0.42), (0, 3.6, -0.62), (0, 4.45, -0.72)], [0.3, 0.22, 0.17], 0x5A4030, 8, 8, 1.0, 0x7A5A40)
+    b = V(0, 4.45, -0.72)
+    for i in range(13):
+        a = i / 13 * TAU + 0.24
+        o = V(math.sin(a), 0, math.cos(a))
+        l = 1.9 if o[2] < 0.35 else 0.75
+        P = curva([b, b + o * l * 0.4 + V(0, 0.55, 0), b + o * l * 0.8 + V(0, 0.45, 0), b + o * l * 1.15 - V(0, 0.15, 0)], 12)
+        G.tubo([P[0], P[4], P[8], P[12]], [0.04, 0.03, 0.02, 0.006], 0x6F8F34, 4, 8)
+        for j in range(2, 13):
+            t = uni(P[min(12, j + 1)] - P[j - 1])
+            w = uni(np.cross(t, V(0, 1, 0)))
+            k = j / 12
+            for e in (-1, 1):
+                G.hoja(P[j], w * e + t * 0.35 - V(0, 0.15, 0), 0.42 * math.sin(min(1, 0.3 + (1 - k) * 1.1) * math.pi / 2) + 0.06, 0.13, 0x3F8A2C, 0x9ACF4E if (i + j) % 2 else 0x74B83C, 0.1, V(0, 1, 0))
+    for i in range(5):
+        a = i / 5 * TAU
+        o = V(math.sin(a), 0, math.cos(a))
+        rizo = [b + o * 0.1, b + o * 0.16 + V(0, 0.4, 0)] + [b + o * (0.3 + 0.16 * math.cos(q) * (1 - i_ / 9)) + V(0, 0.62 + 0.16 * math.sin(q) * (1 - i_ / 9), 0) for i_, q in enumerate(np.linspace(math.pi, -math.pi * 1.1, 7))]
+        G.tubo(rizo, [0.045] * 3 + [0.04, 0.035, 0.03, 0.025, 0.02, 0.012], 0x9ACF4E, 5, 16)
+    # A skirt of hanging leaves, and its light between the plates.
+    G.fijo = "tronco"
+    for fila in range(2):
+        for i in range(18):
+            a = (i + 0.5 * fila) / 18 * TAU
+            o = V(math.sin(a) * 1.1, 0, math.cos(a))
+            G.hoja(V(0, 2.12 - 0.12 * fila, 0.0) + o * 0.42, o * 0.5 + V(0, -1, 0), G.az.uniform(0.5, 0.75), 0.13, 0x4F7A2C, 0xA6C85A, 0.05, o)
+    G.fijo = None
+    return G, pasos(0.36, 0.4, 0.4, golpe={**alza(1.9, 0.5, 0.5), "copa": (-0.15, 0, 0)}, extra=lambda s: {"copa": (0.04 * s, 0, 0.05 * s)})
 
 
 def fondo():
@@ -633,7 +741,7 @@ def oasis():
     return G, pasos(0.42, 0.38, 0.35, golpe=alza(2.0, 0.55, 0.4))
 
 
-HECHAS = {"abominacion-sabana": sabana, "abominacion-polo-dragon": polo, "abominacion-reino": reino, "abominacion-fondo": fondo, "abominacion-oasis": oasis}
+HECHAS = {"abominacion-sabana": sabana, "abominacion-polo-dragon": polo, "abominacion-karakorum": karakorum, "abominacion-reino": reino, "abominacion-fondo": fondo, "abominacion-oasis": oasis}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or HECHAS:

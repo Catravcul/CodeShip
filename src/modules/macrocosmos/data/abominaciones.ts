@@ -57,6 +57,20 @@ export const ABOMINACIONES: readonly Abominacion[] = [
     id: "abominacion-reino",
     escenario: "reino",
     nombre: "La abominación de las nubes",
+    que: "Un árbol de escamas que anda, con cara de libélula y una copa de helecho: lleva el bosque del Carbonífero a cuestas.",
+    mezcla: [
+      fauna("meganeura", "la cabeza, de ojos enormes"),
+      fauna("arthropleura", "las placas rojas del pecho y de los hombros"),
+      fauna("pulmonoscorpius", "las pinzas de las manos"),
+      flora("lepidodendron", "Árbol de escamas", "la corteza a rombos de las piernas y de los brazos"),
+      flora("psaronius", "Helecho arbóreo", "la copa de frondes de la espalda"),
+      flora("calamites", "Cola de caballo gigante", "las cañas de los hombros"),
+    ],
+  },
+  {
+    id: "abominacion-karakorum",
+    escenario: "karakorum",
+    nombre: "La abominación de los acantilados",
     que: "Un buitre que anda como una persona, con ramas de pino por alas: cuando las abre, huele a resina.",
     mezcla: [
       fauna("buitre", "la cabeza de pico ganchudo, el cuello largo, la gorguera y las garras"),

@@ -56,3 +56,59 @@ export const islote = () =>
     tronco(0.3, 0.5, 2.6, 0x7a5a3a).translate(-1.2, 18.6, -0.6), mata(2, 21.6, -1.2, -0.6, 0.5, 0x6fae3a), mata(1.1, 19.2, 1.8, -1, 0.6, 0xb78af0),
     pintada(new THREE.BoxGeometry(1, 8, 0.2).translate(1, 14.6, 3.7), 0xbdf0fa),
   ]);
+
+// ── The prehistoric clouds: plants of the Carboniferous (aerial-sanctuary/data/prehistorico.ts) ──
+
+/** A frond that arches out from (0, `y`, 0) at the turn `a`: two flat stretches, the second hanging. */
+const fronde = (y: number, a: number, l: number, ancho: number, c: number, c2: number): THREE.BufferGeometry[] => {
+  const hoja = (l1: number, w1: number, w2: number, k: number) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute([-w1, 0, 0, w1, 0, 0, 0, w1 * 0.5, 0, -w2, 0, l1, w2, 0, l1, 0, w2 * 0.5, l1], 3));
+    // (Seen from above and from below: a roof of two sides, and its back.)
+    g.setIndex([0, 3, 2, 3, 5, 2, 2, 5, 1, 5, 4, 1, 0, 1, 3, 1, 4, 3]);
+    return pintada(g, k);
+  };
+  return [hoja(l * 0.55, ancho * 0.55, ancho, c).rotateX(-0.35).rotateY(a).translate(0, y, 0), hoja(l * 0.55, ancho, ancho * 0.12, c2).rotateX(0.62).translate(0, l * 0.55 * Math.sin(0.35), l * 0.55 * Math.cos(0.35)).rotateY(a).translate(0, y, 0)];
+};
+/** A tree fern (Psaronius), so tall: its trunk in a mantle of roots, a crown of fronds and its young ones still curled. */
+export const helechoArboreo = (alto: number, n = 9, c = 0x4f9a34, c2 = 0x86c24a) =>
+  junta([
+    tronco(alto * 0.035, alto * 0.08, alto * 0.8, 0x5a4030, 6),
+    ...Array.from({ length: n }, (_, i) => fronde(alto * (0.79 + (i % 2) * 0.03), (i / n) * 6.283, alto * (0.52 - (i % 3) * 0.05), alto * 0.065, i % 2 ? c : c2, i % 2 ? c2 : c)).flat(),
+    ...[0, 1, 2].map((i) => pintada(new THREE.TorusGeometry(alto * 0.045, alto * 0.014, 4, 7, 4.9).rotateY(i * 2.1).translate(Math.sin(i * 2.1) * alto * 0.04, alto * 0.93, Math.cos(i * 2.1) * alto * 0.04), 0xa6d468)),
+  ]);
+/** A seed fern (Medullosa), low and wide. */
+export const helechoBajo = (alto: number) => helechoArboreo(alto, 7, 0x6fae3a, 0xa2cf5a);
+/** A scale tree (Lepidodendron): a pole in rings of diamonds, and a crown that forks and forks again. */
+export const arbolEscamas = (alto: number) =>
+  junta([
+    ...[0, 1, 2, 3].map((i) => pintada(new THREE.CylinderGeometry(alto * (0.034 - i * 0.003), alto * (0.037 - i * 0.003) + (i ? 0 : alto * 0.03), alto * 0.18, 6, 1, true).rotateY(i * 0.52).translate(0, alto * (0.09 + i * 0.18), 0), i % 2 ? 0x7d7258 : 0x62583f)),
+    ...[0, 1, 2, 3].flatMap((i) => {
+      const a = i * 1.571 + 0.4;
+      const [x, z] = [Math.sin(a), Math.cos(a)];
+      return [
+        pintada(new THREE.CylinderGeometry(alto * 0.01, alto * 0.02, alto * 0.24, 4, 1, true).translate(0, alto * 0.12, 0).rotateX(0.75).rotateY(a).translate(0, alto * 0.7, 0), 0x6f6450),
+        mata(alto * 0.1, alto * (0.9 + (i % 2) * 0.05), x * alto * 0.17, z * alto * 0.17, 0.75, i % 2 ? 0x5f9638 : 0x7fb24a),
+        pintada(new THREE.ConeGeometry(alto * 0.014, alto * 0.06, 4).rotateX(Math.PI).translate(x * alto * 0.22, alto * 0.82, z * alto * 0.22), 0x9a6a3a),
+      ];
+    }),
+    mata(alto * 0.1, alto * 0.97, 0, 0, 0.75, 0x8fc050),
+  ]);
+/** A Sigillaria: a straight pole that forks once, each end with its plume of long leaves. */
+export const arbolSellos = (alto: number) =>
+  junta([
+    tronco(alto * 0.04, alto * 0.065, alto * 0.66, 0x8a7a5e, 6),
+    ...[-1, 1].flatMap((s) => [
+      pintada(new THREE.CylinderGeometry(alto * 0.028, alto * 0.036, alto * 0.2, 5, 1, true).translate(0, alto * 0.1, 0).rotateZ(-s * 0.35).translate(0, alto * 0.64, 0), 0x7a6b50),
+      ...Array.from({ length: 7 }, (_, i) => pintada(new THREE.ConeGeometry(alto * 0.018, alto * 0.22, 3, 1, true).translate(0, alto * 0.11, 0).rotateX(i < 2 ? 0.15 : 0.95).rotateY(i * 1.05 + s).translate(s * alto * 0.07, alto * 0.82, 0), i % 2 ? 0x6fa83c : 0x94c455)),
+    ]),
+  ]);
+/** A giant horsetail (Calamites): a jointed green cane with its rings of needles, and a cone on top. */
+export const colaCaballo = (alto: number, verde = 0x6fb04a) =>
+  junta([
+    tronco(alto * 0.016, alto * 0.034, alto * 0.94, verde, 5),
+    ...[0.22, 0.38, 0.53, 0.67, 0.79, 0.9].map((k, i) => pintada(new THREE.ConeGeometry(alto * (0.13 - i * 0.016), alto * 0.07, 7, 1, true).rotateX(Math.PI).translate(0, alto * k, 0), i % 2 ? 0x8fcf5a : 0x5f9f3c)),
+    mata(alto * 0.03, alto * 0.97, 0, 0, 2, 0xb08a4a),
+  ]);
+/** The brown cones of the meadow: spikes that come straight out of the ground. */
+export const conosPardos = () => junta([0, 1, 2].flatMap((i) => [tronco(0.09, 0.13, 1 + i * 0.35, 0x8a9a4a).translate(Math.sin(i * 2.1) * 0.6, 0, Math.cos(i * 2.1) * 0.6), mata(0.26, 1.35 + i * 0.35, Math.sin(i * 2.1) * 0.6, Math.cos(i * 2.1) * 0.6, 2.1, i % 2 ? 0xa8703a : 0xc08a4a)]));

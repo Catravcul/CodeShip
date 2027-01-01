@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-01
+- **Guerras: dos mapas de las nubes** (Berón): «Los acantilados del Karakórum», el fácil, con los animales de siempre, y «Las nubes prehistóricas», el medio, con libélulas y milpiés gigantes, escorpiones de mar y de tierra, helechos arbóreos y licopodios, y su propia quimera y abominación. El mapa medio entero es una isla voladora colosal: su borde cae a un mar de nubes ([macrocosmos §7.6](docs/design/macrocosmos.md)).
 - **Guerras: mapas fácil, medio y difícil** (Berón): en el medio, los animales, las quimeras, las abominaciones y el titán nacen un nivel por encima; en el difícil, dos, con la vida, el golpe, el tamaño y los hechizos de área de ese nivel. El prehistórico de las nubes es medio; los acantilados y los demás, fáciles. Se lee al crear la partida ([macrocosmos §4.1](docs/design/macrocosmos.md)).
 - Las nubes en mundo abierto: el Edificio Maestro, las Residencias, el colosal como dragón de gas que vuela sobre las islas, los minis con burbujas, las islas donde las pone la planta de la lámina y sus plantas (helechos arbóreos, colas de caballo, piñas).
 - **Guerras: las Residencias traen también turistas** (Berón): reúnen a residentes y turistas en su plaza, con fiestas, juegos, tiendas, parque, piscina y ferias. Cada una sube la población, recibe a 10 visitas en vez de 6 y trae una más a cada edificio que las acoge, en todos los santuarios ([macrocosmos §3.1](docs/design/macrocosmos.md)).

@@ -107,7 +107,7 @@ interface Destello { readonly de: readonly [number, number]; readonly a: readonl
 /** Who swims, of the animals of the trench's floor (aerial-sanctuary/data/fondo-hadal.ts); the others walk on it. */
 const NADAN: ReadonlySet<string> = new Set(["pez-caracol-hadal", "bassozetus", "enypniastes", "hirondellea-dubia", "eurythenes-andhakarae", "bathycallisoma-schellenbergi", "quimera-fondo"]);
 /** And who flies: how high over the ground (m). */
-const VUELAN: Readonly<Record<string, number>> = { "murcielago-cueva": 5.5 };
+const VUELAN: Readonly<Record<string, number>> = { "murcielago-cueva": 5.5, meganeura: 3.5, mazothairos: 2.5 };
 /** The rings of the water where someone crosses the barrier. */
 const CRUZA = new THREE.Color(0xc8f4ff);
 /** The radius of the bubble someone goes in under water, in times how tall they are: with room for what they carry. */

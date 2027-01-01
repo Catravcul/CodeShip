@@ -74,7 +74,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(s.flotaIslaM).toBeLessThan(s.flotaM!);
     expect(edificioDe("comandante", "reino")).toMatchObject({ nombre: "Comandante del Gas", agua: edificio("comandante")!.agua });
   });
-  it("la tierra que tenía antes sigue, como mapa: nadie viene de ella y sus criaturas son las del reino (Berón 2027-01-01)", () => {
+  it("la tierra que tenía antes sigue, como mapa: nadie viene de ella y tiene sus propias criaturas (Berón 2027-01-01)", () => {
     const t = santuarioGuerra("karakorum")!;
     expect(TIERRAS_ANTERIORES).toContain(t);
     expect(SANTUARIOS_GUERRA).not.toContain(t);
@@ -82,7 +82,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(edificioDe("comandante", "karakorum")).toBe(edificio("comandante"));
     expect(t.habitats).toHaveLength(santuarioGuerra("reino")!.habitats.length);
     for (const a of TIERRAS_ANTERIORES) {
-      expect(quimeraDe(a.escenario)).toBe(quimeraDe(a.antes!));
+      expect(quimeraDe(a.escenario)).not.toBe(quimeraDe(a.antes!));
       // What its chimera and its abomination are made of lives there too.
       const suyas = a.habitats.flatMap((h) => h.fauna.map((f) => f.especie as string));
       for (const r of quimeraDe(a.escenario)!.mezcla) expect(suyas).toContain(r.especie);

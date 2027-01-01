@@ -13,6 +13,11 @@ const MAESTROS_REINO: readonly MaestroGuerra[] = [
   { id: "leopardo", humana: { altura: 1.78, piel: 0xd8d4cc, ropa: 0x3a5f8a, pantalon: 0x4a4a52 } },
   { id: "ibice", humana: { altura: 1.94, piel: 0x9a7a56, ropa: 0xe9eef4, pantalon: 0x54432f } },
 ];
+const MAESTROS_PREHISTORICOS: readonly MaestroGuerra[] = [
+  { id: "meganeura", humana: { altura: 1.82, piel: 0x4a4450, ropa: 0xe0782a, pantalon: 0x23242c } },
+  { id: "arthropleura", humana: { altura: 1.96, piel: 0x8e4a36, ropa: 0xd0703a, pantalon: 0x4a221e } },
+  { id: "hibbertopterus", humana: { altura: 1.9, piel: 0x8a8a6a, ropa: 0x5c6650, pantalon: 0x3a3a2c } },
+];
 const MAESTROS_FONDO: readonly MaestroGuerra[] = [
   { id: "pez-caracol-hadal", humana: { altura: 1.74, piel: 0xe8c4c4, ropa: 0x2f7f9a, pantalon: 0x1f3a4a } },
   { id: "eurythenes-andhakarae", humana: { altura: 1.9, piel: 0xc8553a, ropa: 0x24465e, pantalon: 0x16283a } },
@@ -39,6 +44,10 @@ const MAESTROS_DEL_MAPA: readonly MaestroGuerra[] = [
   { id: "buitre", humana: { altura: 1.92, piel: 0xc9b28c, ropa: 0x6a4a34, pantalon: 0x3a2a20 } },
   { id: "bharal", humana: { altura: 1.88, piel: 0x8d8e94, ropa: 0xe4e2dc, pantalon: 0x33343a } },
   { id: "perdiz", humana: { altura: 1.74, piel: 0x8f8a80, ropa: 0xa86a3a, pantalon: 0x4a4038 } },
+  // The prehistoric clouds.
+  { id: "mazothairos", humana: { altura: 1.76, piel: 0xb88ab0, ropa: 0xe8b64a, pantalon: 0x4a3550 } },
+  { id: "myriacantherpestes", humana: { altura: 1.74, piel: 0x6a9a84, ropa: 0xe8d8a0, pantalon: 0x2f5a52 } },
+  { id: "pulmonoscorpius", humana: { altura: 1.86, piel: 0x7a808a, ropa: 0xb8502a, pantalon: 0x2c3038 } },
   // The trench's floor.
   { id: "elpidia", humana: { altura: 1.72, piel: 0xf4c8cc, ropa: 0x9a6a74, pantalon: 0x3a2a3a } },
   { id: "hirondellea-dubia", humana: { altura: 1.76, piel: 0xf2ece2, ropa: 0x2f6f8a, pantalon: 0x1e2e3e } },
@@ -52,7 +61,7 @@ const MAESTROS_DEL_MAPA: readonly MaestroGuerra[] = [
   { id: "isopodo-cueva", humana: { altura: 1.8, piel: 0xf0e8da, ropa: 0x8a8478, pantalon: 0x3a362e } },
   { id: "anfipodo-cueva", humana: { altura: 1.72, piel: 0xf4eee4, ropa: 0x5a8a7a, pantalon: 0x2e3a36 } },
 ];
-export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_FONDO, ...MAESTROS_OASIS, ...MAESTROS_DEL_MAPA];
+export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_PREHISTORICOS, ...MAESTROS_FONDO, ...MAESTROS_OASIS, ...MAESTROS_DEL_MAPA];
 /** A species with no look of its own yet (a habitat's new animal before its entry is written): plain, so it still shows. */
 const SIN_FIGURA: MaestroGuerra["humana"] = { altura: 1.8, piel: 0xb89a7a, ropa: 0x8a8f96, pantalon: 0x3a3a3e };
 export const maestroGuerra = (id: string): MaestroGuerra => MAESTROS_GUERRA.find((m) => m.id === id) ?? { id, humana: SIN_FIGURA };

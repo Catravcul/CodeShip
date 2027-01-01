@@ -826,7 +826,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
   tomado de su escena):
 
-  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | La garganta del Karakórum, la tierra anterior del reino ([bioma-s3.md](bioma-s3.md); la de ahora, §7.6) | El fondo de la fosa ([santuario2.md](santuario2.md)) | El oasis (§7.9) |
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | Los acantilados del Karakórum, la tierra anterior del reino ([bioma-s3.md](bioma-s3.md); la de ahora, §7.6) | El fondo de la fosa ([santuario2.md](santuario2.md)) | El oasis (§7.9) |
   | --- | --- | --- | --- | --- | --- |
   | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales | La compuerta de la nave, abierta: pepinos de mar y anfípodos en su borde | El lago del oasis: proteos y gaovicas en el agua, gambas en la orilla |
   | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas | El campo de xenofióforos: ofiuras y el pepino nadador | El bosque de hongos: escarabajos e isópodos |
@@ -873,7 +873,8 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   | --- | --- | --- |
   | La Sabana | El baobab hueco: raíces como garras y una puerta con luz morada | Leones |
   | El Polo | El jardín de verano: témpanos en pie y, dentro, la tundra en flor | Renos |
-  | El reino | El nido gigante: ramas de pino azul sobre un pilar de roca, con tres huevos | Buitres |
+  | El reino | El tronco hueco de un licopodio gigante caído en pie, con luz dentro y helechos encima | Arthropleuras |
+  | Los acantilados | El nido gigante: ramas de pino azul sobre un pilar de roca, con tres huevos | Buitres |
   | El fondo | Los lirios gigantes: un lirio de mar de 21 m entre otros menores | Ofiuras |
   | El oasis | El hongo madre: el hongo violeta más viejo, con cristales a su pie | Escarabajos de cueva |
 
@@ -1074,9 +1075,31 @@ y reemplaza al de aire en las guerras… pero mantén la existencia de los anter
   Residencias. El nombre «Comandante del Gas» y que dé la misma agua que el árbol son *propuesta nuestra*. Las formas sueltas (burbujas
   con velos, o la manta sin ellas) siguen en `rts_nubes.py` (`GAS_DE_GUERRA`), y el colosal manta está en `?edificios`.
 - **La tierra** sigue la lámina del terreno: humedales y lagunas, pradera de viento y flores, bosque de niebla,
-  farallones con cristales violetas y meseta de nubes. La lámina deja sus especies por diseñar («insectos gigantes»), así que
-  viven ahí las que ya tenía el santuario (*provisional y nuestro*); la guarida es el nido gigante de antes.
-- **Lo anterior sigue**: la garganta es un mapa que se elige, «La garganta del Karakórum» (`TIERRAS_ANTERIORES`, con el
+  farallones con cristales violetas y meseta de nubes. Sus especies son las
+  prehistóricas (abajo).
+- **Dos mapas** (Berón 2027-01-01 17:59: «el de los acantilados y el del prehistórico, el de acantilados es el nivel fácil, el
+  del prehistórico es nivel medio»): «Los acantilados del Karakórum», con la fauna, la quimera y la abominación que tenía el
+  reino, y «Las nubes prehistóricas». Un tercero, difícil, es idea para después (pendientes NG5).
+- **La fauna y la flora prehistóricas** son del Carbonífero, **al doble de su tamaño** (Berón: «con tamaño duplicado que es la
+  regla… en estos santuarios la fauna está fortalecida… y lo mismo para la flora»; `FUERA_PREHISTORICO` de
+  `aerial-sanctuary/data/prehistorico.ts`). En una guerra, lo que mide un animal lo dice su nivel, así que ahí el doble está en
+  su nivel de partida; los árboles sí se dibujan cerca del doble que los de los acantilados.
+
+  | Hábitat | Fauna (*real*, fósil; el reparto es nuestro) | Flora |
+  | --- | --- | --- |
+  | Humedales | *Hibbertopterus* (1,6 m) en el agua, *Meganeura* (ala a ala, 65 a 75 cm) | colas de caballo (*Calamites*), nenúfares (*licencia*) |
+  | Pradera de viento | *Mazothairos* (55 cm de ala a ala), *Myriacantherpestes* (30 cm) | flores (*licencia*: aún no existían) |
+  | Bosque de niebla | *Arthropleura* (hasta 2,3 m y pico) | helechos arbóreos (*Psaronius*), *Lepidodendron*, *Sigillaria* |
+  | Farallones | *Pulmonoscorpius* (70 cm), *Meganeura* | helechos, cristales violetas (*ficción*) |
+  | Meseta de nubes | *Mazothairos*, *Myriacantherpestes* | flores blancas (*licencia*) |
+  | Guarida, el tronco hueco | *Arthropleura* con la abominación | |
+
+  Maestros: la libélula gigante, el milpiés gigante y el escorpión de mar. Lo del bosque carbonífero de mundo abierto está en
+  [carbonifero.md](carbonifero.md).
+- **Todo el mapa es una sola isla voladora colosal** (Berón 2027-01-01 18:10; `islaVoladora`): detrás de las montañas del borde, el
+  canto cae y debajo está el mar de nubes. «En casos de emergencia el colosal de gas podría sostener toda la isla en los aires»:
+  es su historia y no cambia ninguna regla. Se ve cuando la tierra de todos los bandos es la isla.
+- **Lo anterior sigue**: la garganta es el mapa fácil, «Los acantilados del Karakórum» (`TIERRAS_ANTERIORES`, con el
   Comandante del Agua; nadie viene de ella), y los once modelos reemplazados están en `?edificios`, «(anterior)».
 
 Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que flotan:
@@ -1090,7 +1113,7 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
 - **Los edificios sin lámina flotan** a 4,5 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
   reglas ocupan el mismo suelo y los alcanza cualquiera, también cuerpo a cuerpo (`partida.test.ts`). Se tocan en el
   edificio o en su suelo. Son de código (`PROPIAS` y `SENAS` de `guerra-modelos.ts`) hasta tener láminas.
-- **Su gente**: esfera de aire; maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
+- **Su gente**: esfera de aire; en los acantilados, maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
   `data/maestros-guerra.ts`); héroe con esfera de aire, polen, ventisca, savia y los cuatro elementos.
 - **Falta**: sus dos jefes finales, por diseñar con Berón: sin ellos nadie juega el nivel 5 en una guerra con el
   reino. Su catástrofe es la tormenta eléctrica ([catastrofe-guardian.md](catastrofe-guardian.md)).
@@ -1180,7 +1203,8 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
   | --- | --- |
   | La Sabana | león, cuello de jirafa, colmillos de elefante, ancas de cebra, plumas de avestruz |
   | El Polo | oso polar, astas de reno, colmillos y bigotes de morsa, cola de zorro ártico, anillos de foca |
-  | El reino | leopardo de las nieves, alas y gorguera de buitre, cuernos de íbice, patas y barba de markhor, barras de ánsar |
+  | El reino | escorpión *Pulmonoscorpius*, alas y ojos de *Meganeura*, placas de *Arthropleura*, escudo de *Hibbertopterus*, púas de *Myriacantherpestes* |
+  | Los acantilados | leopardo de las nieves, alas y gorguera de buitre, cuernos de íbice, patas y barba de markhor, barras de ánsar |
   | El fondo de la fosa | pez caracol, coraza y patas de anfípodo gigante, brazos de ofiura, velo de pepino nadador, cola de pez cusk |
   | El subterráneo (`oasis`) | murciélago que anda sobre las alas, branquias y cola de proteo, coraza de isópodo, antenas de gamba, aletas de pez |
 
@@ -1203,7 +1227,8 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
   | --- | --- | --- |
   | La Sabana | cabeza de hipopótamo, brazos de jirafa, colmillos de facóquero | una acacia entera en la espalda, piernas de baobab |
   | El Polo | morsa, brazos de oso polar, patas de reno | manto de musgo, saxífraga púrpura, corona de amapolas de Svalbard |
-  | El reino | cabeza y garras de buitre, pecho de leopardo de las nieves, patas de íbice | ramas de pino azul por alas, espino amarillo, líquenes |
+  | El reino | ojos de *Meganeura*, placas de *Arthropleura*, pinzas de *Pulmonoscorpius* | un helecho arbóreo en la espalda, piernas de corteza de *Lepidodendron*, colas de caballo |
+  | Los acantilados | cabeza y garras de buitre, pecho de leopardo de las nieves, patas de íbice | ramas de pino azul por alas, espino amarillo, líquenes |
   | El fondo de la fosa | carne de holoturia, coraza de anfípodo gigante, ofiuras por manos | lirio de mar por cabeza, xenofióforos, plumas de mar |
   | El subterráneo (`oasis`) | proteo sin ojos, coraza de escarabajo, placas de anfípodo | sombrero de hongo gigante, cristales, setas de luz |
 
@@ -1313,7 +1338,7 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
 - **Los minis de los edificios** van en su propia malla (`<id>-mini`), con su sitio (`<id>-sitio-<i>`: pie, alto y ancho). En una
   tierra con otros minis (`mismosMinis`), la guerra no dibuja esa malla y pone en cada sitio los del mapa: árboles de agua, pólipos
   de fuego, parejas de agua y fuego, o las criaturas solares, que solo salen donde su colosal alimenta, como en el Polo.
-  La Sabana y la garganta del Karakórum comparten el mini de agua, así que entre ellas no cambia nada. El mini de gas que sostiene cada isla de las nubes es del edificio y va con él a cualquier mapa; lo que cambia es el mini que lleva encima. El árbol de luz de los edificios del fondo
+  La Sabana y los acantilados del Karakórum comparten el mini de agua, así que entre ellas no cambia nada. El mini de gas que sostiene cada isla de las nubes es del edificio y va con él a cualquier mapa; lo que cambia es el mini que lleva encima. El árbol de luz de los edificios del fondo
   cuenta como su mini (*lectura nuestra*).
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.

@@ -27,6 +27,9 @@ Berón, 2026-11-26: insectos gigantes del Carbonífero y el Pérmico (con el ox�
 (*Psaronius*, *Lepidodendron*, *Sigillaria*, *Calamites*, *Cordaites*), con fuentes reales: tamaños fósiles «real
 (fósil)» y lo inventado «ficción».
 
+**2027-01-01**: los animales gigantes vuelven, en las nubes y al doble de su tamaño fósil (Berón): su morfología está en
+`fauna/data/morfologia/prehistoricos.ts` y la regla en `aerial-sanctuary/data/prehistorico.ts` ([macrocosmos.md](macrocosmos.md) §7.6).
+
 ## La decisión: acompañan, no sustituyen
 
 - **Acompañan** a los insectos de Gilgit (×400), en su propio bosque: el **Bosque del Carbonífero** al pie noreste de

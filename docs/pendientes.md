@@ -8,7 +8,7 @@
 
 - [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal
 - [x] NU2. El Edificio Maestro, las Residencias, el dragón de gas y las plantas de las láminas del 2027-01-01, y las islas donde las pone la planta
-- [ ] NU3 (Berón). Las especies de la flora y la fauna: los documentos de air/clouds las dejan pendientes; sin ellas no hay fauna ni cadena alimenticia
+- [ ] NU3 (Berón). Las especies de la flora y la fauna: los documentos de air/clouds las dejan pendientes; las de la guerra ya están (`aerial-sanctuary/data/prehistorico.ts`, al doble de su tamaño fósil): falta ponerlas aquí
 - [ ] NU4. El guardián (el dragón), las insignias y los dos jefes finales del reino, también aquí
 - [ ] NU5. Los interiores de los edificios, su gente y las alfombras entre islas
 
@@ -49,7 +49,8 @@
 - [x] NG1. Ocho edificios, el terreno, el colosal y el mini de `air/clouds` en las guerras; lo anterior, como mapa y en el catálogo
 - [x] NG2a. El Edificio maestro de su lámina «Matriz fundacional», y el colosal, un dragón de gas
 - [x] NG2b. Las Residencias de su lámina, y bajo cada isla la manta con burbujas de luz
-- [ ] NG3 (Berón). Las especies de la lámina del terreno (libélulas gigantes, milpiés gigante, artrópodos acorazados), hoy los animales de antes
+- [x] NG3. Dos mapas: los acantilados (fácil) y las nubes prehistóricas (medio), con seis animales del Carbonífero, su flora, su quimera y su abominación; el medio es una sola isla voladora colosal
+- [ ] NG5 (idea de Berón, 2027-01-01 18:10). El mapa difícil: una isla colosal más avanzada, en órbita, con flora y fauna de quimeras. No empezarlo sin él
 - [ ] NG4 (Berón). El nombre del colosal y si vale la manta con burbujas como mini de gas ([C14](canon/contradicciones.md))
 
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))

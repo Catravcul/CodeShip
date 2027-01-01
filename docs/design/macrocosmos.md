@@ -758,7 +758,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
-  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela (✕ en su fila hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
   (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
@@ -1216,8 +1216,13 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
 - **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
 - **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
-  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
-    con él.
+  - **Formar** (Berón 2027-01-01: «un primer selector de edificios y después una lista como la de roles […] mostraría en su fila la siguiente formación
+    disponible y el botón de compra»): arriba, los edificios que enseñan; debajo, una fila por cada uno del santuario (`htmlFormacion`): quién es, lo
+    que hace y su barra de experiencia, su siguiente formación con quién la da, el precio y la salida ✕. Comprada, la fila pasa a la siguiente y se
+    pueden encolar en varios edificios. Lo que no se acaba se devuelve y vuelve a estar disponible en su mismo sitio (`Partida.siguienteFormacion`, en el
+    orden de `FORMACION`). Si con lo pedido sube de nivel, las de ese edificio se pueden pedir otra vez. *Nuestro*: el botón de cada grupo forma a la
+    vez a los que están libres y se pueden pagar; quien trabaja dentro de un edificio solo va desde su fila, sale y al acabar vuelve a su puesto si
+    sigue libre (`UnidadGuerra.puesto`). Con alguien elegido, la hoja se abre en su fila. La de Nevaeh es la misma lista.
   - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.

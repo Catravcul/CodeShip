@@ -1,6 +1,7 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
+import { nombreHumano } from "./gente-propia";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Paseo, type AlAlcance, type EscenaPropia, type Mando, type Sitio, type VistaFauna, SALIR_AGUA_M } from "./escena-propia";
 import { EMPLAZAMIENTOS, LLEGADA, ESTACIONES_SABANA, SAB_MAP, SECTORES, centroSector, sectorDe, type EstacionSabana } from "@modules/sabana/data/sab-map";
@@ -1123,5 +1124,3 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   return api;
 }
 
-/** As the 1 names them (JefeConstruccion is Tote; Nevaeh, the Magnate). */
-const nombreHumano = (n: string): string => (n === "JefeConstruccion" ? "Tote" : n === "Nevaeh" ? "Nevaeh, la Magnate" : n);

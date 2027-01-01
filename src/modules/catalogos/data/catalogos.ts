@@ -13,6 +13,7 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { sitiosFondo, XENOFIOFOROS, RECORD_PEZ } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FLORA_PREHISTORICA } from "@modules/aerial-sanctuary/data/prehistorico";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { censoOasis } from "@modules/oasis/application/personajes";
@@ -98,6 +99,7 @@ const ISLA_ESPECIES = ["fitoplancton", "algas", "manglar", "opuntia", "palo-sant
 
 // ── Santuario 4 ─────────────────────────────────────────────────────────────────────────────────
 const NUBES_FAUNA = ["meganeura", "mazothairos", "arthropleura", "myriacantherpestes", "hibbertopterus", "pulmonoscorpius"];
+const NUBES_INSIGNIAS = ["abeja", "paloma-migratoria", "abejorro", "mariposa", "buitre-dorsiblanco", "saltamontes"];
 const NUBES_FLORA = ["psaronius", "lepidodendron", "sigillaria", "calamites"];
 const NUBES_SITIOS = ["bosque", "pradera", "humedal", "farallones", "meseta", "maestro", "residencias", "alimentacion", "huerto", "taller", "hidrica", "entrenamiento", "ciencias", "convivencia", "hospital"];
 const NUBES_DOC = "docs/design/nubes-abierto.md";
@@ -180,7 +182,8 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     entrada("sitio", "bioma", "La Isla de las alturas (Santa Cruz, Galápagos)", "real", REAL_SPECIES[0]!.source),
   ],
   "s3-nubes": [
-    ...especies(NUBES_FAUNA),
+    ...especies([...NUBES_FAUNA, ...NUBES_INSIGNIAS]),
+    ...STAFF.map((n) => entrada("personaje", n, n === "JefeConstruccion" ? "Tote" : n, "ficcion", "Berón (2027-01-01): los humanos que tenemos, en todos los santuarios", NUBES_DOC)),
     ...NUBES_FLORA.map((id) => {
       const f = porId(FLORA_PREHISTORICA, id)!;
       return entrada("especie", id, `${f.nombre} (${f.latin})`, "real", f.alto.fuente.texto);

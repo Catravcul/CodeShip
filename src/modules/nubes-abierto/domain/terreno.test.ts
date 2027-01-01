@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
-import { HABITATS_NUBES, ISLA, LAGUNA, LLEGADA, NODOS, RIOS, TERRITORIO } from "../data/nubes-abierto";
+import { HABITATS_NUBES, ISLA, LAGUNA, LLEGADA, MANTA_BAJO, MANTA_COLOSAL, NODOS, RIOS, TERRITORIO } from "../data/nubes-abierto";
 import { Malla, aCuadro, aDisco, agua, altura, dentro, habitatEn, hacia, radioBorde, vientre } from "./terreno";
 
 describe("el territorio de las nubes (air/clouds, lámina de Terreno v01)", () => {
@@ -13,6 +13,14 @@ describe("el territorio de las nubes (air/clouds, lámina de Terreno v01)", () =
     }
     // All with their plate and their model.
     expect(NODOS.map((n) => n.id).sort()).toEqual(Object.keys(MEDIDAS.islas).sort());
+  });
+  it("todas por encima de la isla colosal, también su roca y su manta; y bajo ella, su propio mini (Berón 2027-01-01)", () => {
+    let [alto, bajo] = [-Infinity, Infinity];
+    for (let x = -TERRITORIO.rx; x <= TERRITORIO.rx; x += 20)
+      for (let z = -TERRITORIO.rz; z <= TERRITORIO.rz; z += 20)
+        if (dentro(x, z)) [alto, bajo] = [Math.max(alto, altura(x, z)), Math.min(bajo, vientre(x, z))];
+    for (const n of NODOS) expect(n.y - MANTA_BAJO - MEDIDAS.mantas["manta-gas"].bajaM, n.id).toBeGreaterThan(alto);
+    expect(MANTA_COLOSAL.y + MEDIDAS.mantas["manta-gas"].subeM * MANTA_COLOSAL.k * 0.5).toBeLessThan(bajo);
   });
   it("van como en la planta de la lámina: el Maestro al norte, la Gestión hídrica al sur y las demás, en el orden del reloj", () => {
     const rumbo = (n: { x: number; z: number }): number => (Math.atan2(n.x, -n.z) + 2 * Math.PI + 0.2) % (2 * Math.PI);

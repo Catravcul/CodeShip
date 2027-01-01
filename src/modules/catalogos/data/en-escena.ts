@@ -17,6 +17,7 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { insigniasDe } from "@modules/insignias/data/insignias";
+import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { ES } from "@modules/nubes-abierto/domain/plantado";
@@ -160,6 +161,8 @@ function s3Nubes(): EnEscena[] {
   for (const id of Object.values(ES)) l.add("especie", id, "la flora de las nubes");
   for (const s of [...HABITATS_NUBES, ...NODOS]) l.add("sitio", s.id, "el Mapa de las nubes");
   l.add("sitio", "comandante", "el dragón de gas");
+  for (const i of insigniasDe("reino")) l.add("especie", i.especie, "insignia, junto a la cabeza del dragón de gas");
+  for (const n of STAFF) l.add("personaje", n, "su gente (nubes-gente.ts)");
   return l.all();
 }
 

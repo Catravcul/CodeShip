@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
-import { DRAGON_NUBES, ISLA, ISLAS_LEJOS, MANTA_BAJO, MANTA_PROPIA, NODOS, giroDe, type Nodo } from "@modules/nubes-abierto/data/nubes-abierto";
+import { DRAGON_NUBES, ISLA, ISLAS_LEJOS, MANTA_BAJO, MANTA_COLOSAL, MANTA_PROPIA, NODOS, giroDe, type Nodo } from "@modules/nubes-abierto/data/nubes-abierto";
 import { anguloVuelo } from "@modules/nubes-abierto/domain/dragon";
 import type { Planta } from "@modules/nubes-abierto/domain/plantado";
 import { aligera } from "@modules/nubes-abierto/domain/ligero";
@@ -395,10 +395,10 @@ export function islasNubes(): IslasVista {
   const puesto = (x: number, y: number, z: number, giro: number, k: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(giro).scale(new THREE.Vector3(k, k, k)).setPosition(x, y, z);
   vista.listo = (async () => {
     await Promise.all([
-      mantas("nubes-manta-gas", NODOS.map((n) => {
+      mantas("nubes-manta-gas", [puesto(MANTA_COLOSAL.x, MANTA_COLOSAL.y, MANTA_COLOSAL.z, 0.7, MANTA_COLOSAL.k), ...NODOS.map((n) => {
         const [g, p] = [giroDe(n), MANTA_PROPIA[n.id] ?? { sube: 0, delante: 0 }];
         return puesto(n.x + Math.sin(g) * p.delante, n.y - MANTA_BAJO + p.sube, n.z + Math.cos(g) * p.delante, g, 1);
-      })).catch(sin("las mantas")),
+      })]).catch(sin("las mantas")),
       dragon().catch(sin("el Comandante colosal")),
     ]);
     // One after another: a phone unpacks each in a breath.

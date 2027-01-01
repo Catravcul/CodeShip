@@ -534,7 +534,7 @@ def mini_artesano(M, x, z):
         M.tubo([R(a, 5.6) for a in np.linspace(0, TAU, 20)], 0.35, 0xFFFFFF, 4, 26, 0.0)
         _figura(M, (x + 3.5, 1, z), 19, [((0.14, 0.58, 0.1), (0.0, 0.46, 0.12)), ((-0.24, 0.66, 0.05), (-0.38, 0.84, 0.08))])
         m = V(x + 3.5 - 7.2, 17, z + 1.5)
-        _hilo(M, [m - UP * 2, m + V(-1, 4.5, 0)], 0.5, 2)
+        _hilo(M, [m - UP * 2, m + V(-1, 4.5, 0)], 0.32, 3)
         M.tubo([m + V(-4, 4.5, 0), m + V(2, 6.2, 0)], 1.9, VIVA2, 8, 1, 0.0, 0xFFFFFF)
         for s in (V(-4, 4.5, 0), V(2, 6.2, 0)):
             M.bola(m + s, 1.9, VIVA2, 0xFFFFFF, 8, 4, 0.0)
@@ -1334,6 +1334,438 @@ def mini():
     return M
 
 
+# ── THE MASTER BUILDING (Berón's plate of 2027-01-01 17:06, «Matriz fundacional») ──────────────────────────────────
+PIEDRA, PIEDRA2, PIEDRA3 = 0xC2AC8C, 0x94806A, 0xDCCAAC
+
+
+def muro(M, a, b, y0, y1, nx, ny, tono=PIEDRA):
+    """A wall of old stone from `a` to `b` (x, z): its courses, each block its own tone."""
+    for i in range(nx):
+        for j in range(ny):
+            o = 0.5 * (j % 2) / nx
+            u0, u1 = (max(0.0, min(1.0, (i + k) / nx - o * (0 < i + k < nx))) for k in (0, 1))
+            P = [V(a[0] + (b[0] - a[0]) * u, y0 + (y1 - y0) * v, a[1] + (b[1] - a[1]) * u) for u, v in ((u0, j / ny), (u1, j / ny), (u1, (j + 1) / ny), (u0, (j + 1) / ny))]
+            M.cara(P, mezcla(tono, PIEDRA2 if M.az.random() < 0.6 else PIEDRA3, M.az.uniform(0.05, 0.6)), 0.7)
+
+
+def torreon(M, x, z, w, d, y0, y1, nx=6, ny=6, almenas=True):
+    """A square keep: four walls, its cornice, its roof and its battlements."""
+    E = [(x - w / 2, z + d / 2), (x + w / 2, z + d / 2), (x + w / 2, z - d / 2), (x - w / 2, z - d / 2)]
+    for a, b in zip(E, E[1:] + E[:1]):
+        muro(M, a, b, y0, y1, nx, ny)
+    M.caja((x, y1 - 1.2, z), (w + 2, 1.2, d + 2), PIEDRA3)
+    M.caja((x, y1, z), (w + 1, 0.6, d + 1), PIEDRA2)
+    if almenas:
+        for (ax, az), (bx, bz) in zip(E, E[1:] + E[:1]):
+            n = max(2, round(math.hypot(bx - ax, bz - az) / 3.4))
+            for i in range(n):
+                t = (i + 0.5) / n
+                M.caja((ax + (bx - ax) * t, y1 + 0.5, az + (bz - az) * t), (1.7, 2.2, 1.7), mezcla(PIEDRA, PIEDRA3, M.az.random()))
+
+
+def ojiva(M, p, w, h, a=0.0, marco=PIEDRA3, grueso=0.9, luz=(0xF0B458, 0xFFF0C4)):
+    """A pointed window with its tracery: golden light below, sky above. `p`: the middle of its sill; `a`: where it looks (degrees)."""
+    f, l = dirs(a)
+    p = V(*p)
+    k = h * 0.58
+    lado = [(1, 0), (1, k)] + [(1 - t**1.7, k + (h - k) * math.sin(t * math.pi / 2) ** 0.95) for t in np.linspace(0, 1, 5)[1:]]
+    F = lado + [(-x, y) for x, y in lado[::-1][1:]]
+    q = lambda x, y, o=0.0, e=1.0: p + l * x * w / 2 * e + UP * (y if y == 0 else k + (y - k) * e if y > k else y) + f * o
+    C = q(0, k * 0.8, 0.2)
+    P = [q(x, y, 0.2) for x, y in F]
+    tono = lambda y: mezcla(mezcla(luz[0], luz[1], min(1, y / k)), 0x9CD4F0, max(0.0, min(1.0, (y - k * 0.5) / (h * 0.6))) * 0.75)
+    M.pon([C, *P], [(0, i + 1, (i + 1) % len(P) + 1) for i in range(len(P))], np.array([tono(k * 0.8), *[tono(y) for _, y in F]]), 0.15)
+    for o, e, c, r in ((0.35, 1.1, marco, grueso), (0.6, 0.94, ORO2, grueso * 0.35)):
+        M.tubo([q(x, y, o, e) for x, y in F], r, c, 5, len(F) * 2, 0.5)
+    for x in (-0.34, 0.34):
+        M.tubo([q(x, 0, 0.5), q(x, k, 0.5), q(0, k + (h - k) * 0.55, 0.5)], grueso * 0.3, ORO2, 4, 7, 0.3)
+    for y in (k * 0.33, k * 0.66, k):
+        M.tubo([q(-0.94, y, 0.45), q(0.94, y, 0.45)], grueso * 0.22, ORO2, 4, 1, 0.3)
+
+
+def lona(M, A, B, C, D, encoge=0.5, comba=0.0, n=None, oro=True):
+    """A sail stretched between four points (going round), its edges drawn in as of a tent: white, with the light of a pearl."""
+    A, B, C, D = (V(*p) for p in (A, B, C, D))
+    o = (A + B + C + D) / 4
+    nn = uni(np.cross(C - A, D - B))
+    lado = lambda p, q: (lambda t: p + (q - p) * t + (o - (p + q) / 2) * encoge * 4 * t * (1 - t))
+    ab, dc, ad, bc = lado(A, B), lado(D, C), lado(A, D), lado(B, C)
+    S = lambda u, v: ab(u) * (1 - v) + dc(u) * v + ad(v) * (1 - u) + bc(v) * u - (A * (1 - u) * (1 - v) + B * u * (1 - v) + C * u * v + D * (1 - u) * v) + nn * comba * 16 * u * (1 - u) * v * (1 - v)
+    n = n or fin(8, 14)
+    ts = np.linspace(0, 1, n + 1)
+
+    def tono(u, v):
+        w = math.sin(u * 9 + v * 5) * 0.5 + 0.5
+        c = mezcla(0xFFFFFF, 0xDCC8FF, 0.25 + 0.5 * w)
+        return mezcla(c, 0xB4E4FF if w < 0.5 else 0xFFD4EE, 0.45 * abs(2 * w - 1))
+
+    M.malla([[S(u, v) for u in ts] for v in ts], np.array([[tono(u, v) for u in ts] for v in ts]), 0.25, False)
+    if oro:
+        for E in (ab, dc, ad, bc):
+            if np.linalg.norm(E(0) - E(1)) > 1:
+                M.tubo([E(t) for t in np.linspace(0, 1, 9)], 0.4, ORO, 5, 10, 0.3)
+        for t in (0.33, 0.67):
+            M.tubo([S(t, v) + nn * 0.2 for v in np.linspace(0, 1, 7)], 0.22, 0xC8B0E8, 3, 8, 0.2)
+    return S
+
+
+def mastil(M, x, z, y0, y1, r=1.5):
+    """A mast of pale wood, with its golden point."""
+    M.tubo([(x, y0, z), (x, y1, z)], [r, r * 0.6], 0xC8A880, 7, 4, 0.5, 0xA88860)
+    for y in np.linspace(y0 + (y1 - y0) * 0.3, y1, 4):
+        M.torno(x, z, [(r * 1.05, y - 0.6, ORO), (r * 1.3, y, ORO2), (r * 1.05, y + 0.6, ORO)], ORO, 8, 0.4)
+    M.torno(x, z, [(r * 0.7, y1, ORO), (0.05, y1 + r * 4, ORO2)], ORO, 7, 0.3)
+
+
+def cipres(M, x, z, h):
+    """A dark conifer, as those at the foot of its walls."""
+    M.tubo([(x, -0.5, z), (x, h * 0.3, z)], h * 0.04, 0x6A4A30, 5, 1)
+    for i in range(4):
+        y = h * (0.12 + 0.2 * i)
+        r = h * 0.24 * (1 - i * 0.21)
+        M.torno(x, z, [(r, y, 0x2E7A1E), (r * 0.5, y + h * 0.16, 0x4C9A26), (0.03, y + h * 0.32, 0x7CBC3A)], 0x3E8A1E, 7, 0.6, i * 0.7)
+
+
+def s_viento(f):
+    """The sign of its banner: two gusts that cross."""
+    for g in (1, -1):
+        P = [(g * (-0.9 + 1.8 * t), 0.5 * math.sin(t * 5.2 + (0 if g > 0 else 0.6)) * (1 - 0.35 * t) + 0.1 * g) for t in np.linspace(0, 1, 15)]
+        for i, ((x0, y0), (x1, y1)) in enumerate(zip(P, P[1:])):
+            n = uni(V(y0 - y1, x1 - x0)) * 0.1 * math.sin(math.pi * (i + 0.8) / 15)
+            f([(x0 - n[0], y0 - n[1]), (x0 + n[0], y0 + n[1]), (x1 + n[0], y1 + n[1]), (x1 - n[0], y1 - n[1])])
+
+
+def mini_dragon(M, x, z):
+    """The small Commander of the water of «Comandantes y recursos»: a little dragon of water that leaps from its lake, its crest open."""
+    o = (x, 0.3, z)
+    with M.adorno(o, 25, 20):
+        _ondas(M, x, z)
+        E = lambda a, b, c=0.0: V(x + a, 0.3 + b, z + c)
+        M.tubo([E(-5, 0), E(-3.5, 5), E(-3, 10), E(-1, 15, 0.5), E(3.5, 18, 1)], [3.4, 2.1, 1.8, 1.7, 1.3], VIVA, 8, 16, 0.0, 0x8CE0FF)
+        for i in range(7):  # the water that climbs with it
+            a = i / 7 * TAU
+            M.tubo([E(-5 + math.sin(a) * 5.5, 0, math.cos(a) * 4), E(-4 + math.sin(a) * 2.6, 4, math.cos(a) * 2.4), E(-3 + math.sin(a + 0.7) * 2, 10, math.cos(a + 0.7) * 1.9), E(-1 + math.sin(a + 1.4) * 1.9, 15, math.cos(a + 1.4) * 1.8)], [0.9, 0.5, 0.45, 0.2], VIVA2, 4, 10, 0.0, 0xFFFFFF)
+        # head: brow, snout
+        H = [(3, 18.2, 1.9, 1.7), (6, 19, 2.0, 1.7), (9, 18.2, 1.3, 1.0), (12.5, 16.4, 0.5, 0.45)]
+        M.malla([[E(a + 0.25 * math.sin(q) * r, b + math.sin(q) * r, 1 + math.cos(q) * w) for q in np.linspace(0, TAU, 9)[:-1]] for a, b, w, r in H], np.array([lin(0x5CCCF8), lin(0xA8ECFF), lin(0x7CDCFF), lin(0xFFFFFF)]), 0.0)
+        for s in (-1, 1):
+            M.bola(E(7, 19.5, 1 + s * 1.7), 0.45, 0x0C4C9C, 0x1C6CC0, 5, 3, 0.0)
+            M.tubo([E(8, 17.5, 1 + s), E(6, 13.5, 1 + s * 2.4), E(7.5, 11, 1 + s * 2.6)], [0.4, 0.25, 0.05], VIVA2, 4, 6, 0.0)
+        for i, (a, b, c) in enumerate(((-6, 27, -3), (-9, 24, 1), (-10.5, 20.5, 4), (-3, 28.5, 1), (-10, 16.5, 0))):  # the crest: petals of water
+            p, q = E(4, 18.5, 1 + c * 0.2), E(a, b, c)
+            d = q - p
+            l = uni(np.cross(d, V(0.2, 0.3, 1))) * 2.4
+            M.pon([p, p + d * 0.55 + l, q, p + d * 0.55 - l, p + d * 0.5 + V(0, 0, 0.9)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], np.array([lin(0x3CB4F0), lin(0xB8F0FF), lin(0xFFFFFF), lin(0x9CE4FF), lin(0x58C8F8)]), 0.0)
+        M.tubo([E(-4, 7), E(-9, 9, 1), E(-12, 6.5, 1)], [0.9, 0.5, 0.05], VIVA2, 5, 8, 0.0)
+
+
+def maestro():
+    """Edificio Maestro — Matriz fundacional: the first building, of old stone, and what grew round it later, white, with sails on their masts."""
+    M = Nubes(113)
+    X = lambda x: (x - 730) * 0.115
+    Y = lambda y: (490 - y) * 0.172
+    M.isla((39, 35, 25, 14), 38, arboles=[(-57, -4, 24, 13, VIOLETA), (67, -2, 22, 12, VIOLETA), (26, 15, 15, 8, VIOLETA), (-66, 6, 14, 8), (-46, -36, 22, 11), (-18, -48, 22, 12), (18, -48, 24, 12), (50, -34, 22, 12)], senda=[(-5, 50), (-5, 38), (-5, 27)], claro=[(-5, 4, 27), (-40, 2, 22), (18, -12, 22), (45, 2, 21), (-5, 40, 12)], flores=14)
+    for x, z, h in ((-68, 14, 14), (-60, 20, 17), (-30, 26, 17), (-25, 23, 20), (13, 24, 18), (9, 27, 13), (-73, -6, 15), (70, 12, 13)):
+        cipres(M, x, z, h)
+    # the bastion at the rim that carries the banner, its stair and its parapets
+    torreon(M, -5, 55, 19, 13, -25, 0.6, 7, 7, False)
+    for s in (-1, 1):
+        M.caja((-5 + s * 8.6, 0.6, 61), (2.2, 3.4, 2.2), PIEDRA3)
+        M.mata((-5 + s * 12, 0, 56), 4.5, VERDES, 4)
+        M.cuelga((-5 + s * 9.8, 0.5, 61.5), 13, VERDES[1], 0xB4DA3C, 2.6)
+    M.estandarte((-5, 0.2, 62.2), 0, 9.5, 21, s_viento)
+    M.piso_(-5, 1.0, 36, 15, 9, SENDA, grueso=1.2, baranda=False)
+    # THE OLD CORE: the keep, its two turrets in front, its gabled porch, its tower
+    cx, cz = X(683), 4
+    torreon(M, cx, cz, 30, 24, 0, 27, 9, 9)
+    for s in (-1, 1):
+        for k, z in ((1, cz + 12), (1, cz - 12)):
+            M.torno(cx + s * 15, z, [(4.6, 0, PIEDRA2), (4.2, 2.5, PIEDRA), (3.8, 12, PIEDRA2), (3.9, 12.6, PIEDRA3), (3.6, 20, PIEDRA), (3.5, 29, PIEDRA2), (4.4, 30, PIEDRA3), (4.4, 31.6, PIEDRA), (3.6, 31.6, PIEDRA2), (0.1, 32, PIEDRA2)], PIEDRA, 8, 0.7, TAU / 16)
+            for i in range(4):
+                d, _ = dirs(i * 90 + 45)
+                M.caja((cx + s * 15 + d[0] * 3.7, 31.4, z + d[2] * 3.7), (1.5, 2, 1.5), PIEDRA3)
+        for y in (5, 16):
+            ojiva(M, (cx + s * 9.6, y, cz + 12.2), 3, 6.6, 0, grueso=0.5)
+            ojiva(M, (cx + s * 15.2, y, cz), 5, 8, s * 90, grueso=0.6)
+    # porch
+    pz = cz + 15.5
+    for s in (-1, 1):
+        M.caja((cx + s * 6.4, 0, pz), (2.6, 25, 6), PIEDRA)
+        M.caja((cx + s * 6.4, 0, pz + 1.2), (3.4, 2.5, 6.4), PIEDRA3)
+        M.caja((cx + s * 6.4, 14, pz + 0.8), (3.1, 1, 6), PIEDRA3)
+        M.torno(cx + s * 6.4, pz + 1.5, [(1.3, 25, PIEDRA3), (0.05, 31, ORO2)], PIEDRA3, 4, 0.5)
+    G = [(-8, 23), (0, 33), (8, 23)]
+    for o, c in ((3.4, PIEDRA3), (-3, PIEDRA2)):
+        M.cara([V(cx + x, y, pz + o) for x, y in ((-7.4, 21), (7.4, 21), (7.4, 24), (0, 32.5), (-7.4, 24))], c, 0.5)
+    for (x0, y0), (x1, y1) in zip(G, G[1:]):
+        M.cara([V(cx + x0, y0, pz + 4), V(cx + x1, y1, pz + 4), V(cx + x1, y1, pz - 9), V(cx + x0, y0, pz - 9)], 0x8A7868, 0.5)
+        M.tubo([(cx + x0, y0, pz + 4.1), (cx + x1, y1, pz + 4.1)], 0.7, PIEDRA3, 5, 1, 0.4)
+    ojiva(M, (cx, 1.4, pz + 2.6), 9.6, 23.5, 0, grueso=1.0)
+    M.caja((cx, 0, pz + 4), (13, 1.3, 7), PIEDRA3)
+    # its tower
+    torreon(M, cx, cz - 2, 14, 13, 27, 45, 5, 6)
+    ojiva(M, (cx, 32, cz + 4.7), 4, 8.5, 0, grueso=0.6)
+    for s in (-1, 1):
+        for z in (cz + 4.5, cz - 8.5):
+            M.torno(cx + s * 7, z, [(2, 27, PIEDRA2), (1.9, 46, PIEDRA), (2.5, 47, PIEDRA3), (2.5, 49, PIEDRA3), (0.05, 52, 0x8A7868)], PIEDRA, 7, 0.6)
+        for p, l in (((cx + s * 14, 27.5, cz + 11), 17), ((cx + s * 7.6, 25, pz + 2), 11), ((cx + s * 15, 27, cz + 2), 15)):
+            M.mata(p, 3.4, VERDES, 4)
+            M.cuelga(p, l, VERDES[0], 0xB4DA3C, 2.6)
+    # THE WHITE WINGS, on the left: two curved galleries, one over the other, and the sail on its two masts
+    A1 = [(X(262), 0, 18), (X(300), 0, 24), (X(370), 0, 24), (X(440), 0, 21), (X(520), 0, 17)]
+    M.arcos(A1, [9, 12, 14, 15, 15], 3, gente=3)
+    M.arcos([(X(262), 0, 18), (X(245), 0, 8), (X(262), 0, -4)], [9, 9, 9], 2)
+    M.camino([(X(248), 10, 8), (X(300), 14, 13), (X(390), 16.5, 13), (X(470), 17.5, 9), (X(540), 17, 5)], [10, 20, 22, 20, 16], n=fin(14, 28))
+    M.arcos([(X(375), 17, 12), (X(430), 17, 13), (X(490), 17, 11), (X(548), 17, 8)], [8, 11, 12, 11], 3)
+    M.camino([(X(360), 24, 0), (X(430), 29, 3), (X(500), 30.5, 2), (X(560), 29, 0)], [8, 17, 18, 14], n=fin(12, 24))
+    M.verde(lambda a: V(X(390) + a * 20, 30 - abs(a - 0.5) * 3, 10 - a * 3), 5, 2.8, 0.3, 1, 0, 1)
+    mastil(M, X(335), 14, 0, 46)
+    mastil(M, X(594), -6, 20, 53)
+    lona(M, (X(335), 45, 14), (X(594), 52, -6), (X(560), 31, 8), (X(385), 19, 22), 0.34, 3)
+    lona(M, (X(335), 45, 14), (X(594), 52, -6), (X(520), 33, -22), (X(320), 16, -16), 0.32, 3)
+    M.tubo([(X(335), 44, 14), (X(300), 2, 27)], 0.3, ORO2, 4, 2)
+    # THE NAVE, behind the core: the tall hall of glass under its great sail
+    nx, nz = 12, -16
+    M.sala(nx, 0, nz, 25, 17, 25, "luz")
+    for i in range(9):
+        d, l = dirs(-80 + i * 20)
+        q = V(nx, 0, nz)
+        M.pala([q + V(d[0] * 26, 0, d[2] * 18), q + V(d[0] * 26, 14, d[2] * 18), q + V(d[0] * 24, 26, d[2] * 17)], [3.4, 1.8, 4], 1, d)
+    M.piso_(nx, 26, nz, 27, 19, verde=12, grueso=2.2)
+    M.sala(nx - 2, 26.3, nz, 20, 14, 22, "frio")
+    for i in range(8):
+        d, l = dirs(-77 + i * 22)
+        q = V(nx - 2, 26, nz)
+        M.pala([q + V(d[0] * 21, 0, d[2] * 15), q + V(d[0] * 21, 14, d[2] * 15), q + V(d[0] * 19, 23, d[2] * 14)], [2.6, 1.5, 3.4], 0.9, d)
+    M.piso_(nx - 1, 48.5, nz, 20, 14, verde=7, grueso=2)
+    M.sala(nx - 1, 48.8, nz, 14, 10, 18, "frio", abre=0.8)
+    M.domo(nx - 1, 66.8, nz, 11.5, 8.5, 9, 0xE8DCFF, 10, 3, False, ORO2)
+    # the round pavilion with its garden, to the right of the nave
+    px_, pz_ = X(915), -2
+    M.sala(px_, 0, pz_, 10, 9, 38, "luz")
+    M.arcos([(px_ + math.sin(rad(a)) * 11.5, 23, pz_ + math.cos(rad(a)) * 10.5) for a in range(-100, 101, 25)], 15, 2)
+    M.piso_(px_, 39.5, pz_, 13, 11, verde=11, grueso=2)
+    M.piso_(px_, 22, pz_, 13.5, 12, verde=5, grueso=1.8)
+    M.arbol((px_ - 3, 39.5, pz_ - 3), 9, 6)
+    # the masts and the great sails
+    mastil(M, X(806), -10, 30, 82, 1.9)
+    mastil(M, X(926), -8, 38, 95, 2.3)
+    a, b = (X(926), 93, -8), (X(806), 80, -10)
+    lona(M, a, (X(1115), 47, 6), (X(890), 29, 15), (X(945), 52, 4), 0.34, 4)
+    lona(M, a, (X(1115), 47, 6), (X(1040), 41, -22), (X(900), 60, -24), 0.5, 2)
+    lona(M, (X(918), 78, -8), b, (X(612), 35, -2), (X(770), 47, 8), 0.24, 6)
+    lona(M, b, (X(700), 64, -26), (X(600), 30, -14), (X(690), 49, 0), 0.26, 5)
+    lona(M, a, (X(880), 74, 0), (X(850), 44, 9), (X(905), 46, 7), 0.28, 2)
+    M.pala([(X(1115), 47, 6), (X(1075), 30, 4), (X(1050), 24, 2)], [1, 2, 2.4], 0.8)
+    M.tubo([(X(1115), 47, 6), (X(1130), 24, 10)], 0.35, ORO2, 4, 2)
+    # THE ROTUNDA, on the right
+    rx, rz_ = X(1120), 2
+    M.sala(rx, 0, rz_, 15.5, 13, 18, "luz")
+    M.arcos([(rx + math.sin(rad(a)) * 17.5, 0, rz_ + math.cos(rad(a)) * 15) for a in range(-125, 126, 25)], 18, 3, gente=10)
+    M.piso_(rx, 21, rz_, 20.5, 17, verde=16, grueso=3.4)
+    M.sala(rx, 21.2, rz_ - 2, 9, 7, 6, "verde")
+    M.domo(rx, 27.2, rz_ - 2, 10, 8, 6, 0xE8DCFF, 9, 3, False, ORO2)
+    M.arbol((rx - 10, 21, rz_ - 4), 15, 9, flor=VIOLETA)
+    M.arbol((rx + 9, 21, rz_ - 7), 12, 8, flor=VIOLETA)
+    M.piso_(rx - 2, 1.2, rz_ + 17, 20, 7, SENDA, verde=5, grueso=1.3, baranda=False)
+    M.camino([(X(960), 22, 6), (X(1000), 14, 15), (X(1045), 6, 21), (X(1070), 1.5, 24)], 5)
+    M.grupo([(-10, 40), (-1, 38), (3, 34), (-14, 34), (rx - 8, 20), (rx + 4, 20)], 1.3)
+    mini_dragon(M, 42, 34)
+    return M
+
+
+# ── THE GAS, as the plates of 2027-01-01 17:06 draw it: bubbles of light in a net of veils ─────────────────────────
+GAS, GAS2, GAS3, LUMBRE = 0xC8ACFF, 0x9A7CF4, 0xF6F0FF, 0xFFF0B0
+VELO = [0xFFFFFF, 0xE6D8FF, 0xFBE0F0, 0xD0C4F8]
+
+
+def burbuja(M, p, r, mira=V(0.1, 0.25, 1), alto=1.0, n=None, venas=7):
+    """A bubble of gas: a skin of lilac pearl, the light within it seen through the side it turns to `mira`, and its net of veins."""
+    p, mira = V(*p), uni(V(*mira))
+    n = n or fin(14, 26)
+    m = n // 2 + 1
+    E = lambda i, j, k=1.0: V(math.sin(i / m * math.pi) * math.sin(j / n * TAU), -math.cos(i / m * math.pi) * alto, math.sin(i / m * math.pi) * math.cos(j / n * TAU)) * r * k
+    def tono(q):
+        d = uni(q)
+        c = mezcla(mezcla(GAS2, GAS, 0.5 + 0.5 * d[1]), 0xC8ECFF if d[0] > 0 else 0xFFD0F0, 0.5 * abs(d[0]))
+        k = max(0.0, d @ mira)
+        c = c + (lin(0xFFC4E4) - c) * min(1.0, max(0.0, k - 0.4) * 1.5)  # (by rose, not to dirty the lilac with gold)
+        return c + (lin(LUMBRE) - c) * min(1.0, max(0.0, k - 0.74) * 3.4)
+    Q = [[E(i, j) for j in range(n)] for i in range(m + 1)]
+    M.malla([[p + q for q in f] for f in Q], np.array([[tono(q + UP * 1e-6) for q in f] for f in Q]), 0.0)
+    for i in range(venas):
+        a = i * 2.39996
+        e = uni(V(math.sin(a), math.cos(a * 1.7) * 0.8, math.cos(a)))
+        u = uni(np.cross(e, V(0.3, 1, 0.2)))
+        w = np.cross(e, u)
+        o = 0.25 * math.sin(a * 3)
+        M.tubo([p + (e * o + (u * math.cos(t) + w * math.sin(t)) * math.sqrt(1 - o * o)) * V(1, alto, 1) * r * 1.01 for t in np.linspace(0, TAU * 0.8, 10)], [r * 0.02, r * 0.055, r * 0.02], VELO[i % 3], 3, fin(12, 24), 0.0)
+
+
+def velo(M, ps, ancho, lado, c=GAS3, c2=GAS, n=None, alza=0.25):
+    """A veil along a curve, ruffled across: wide where `ancho` says, with a lighter cord on each side."""
+    P = curva(ps, n or (len(ps) - 1) * fin(4, 8))
+    T = np.gradient(P, axis=0)
+    W = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(np.atleast_1d(ancho))), np.atleast_1d(ancho))
+    F, C = [], []
+    for i, p in enumerate(P):
+        l = uni(np.cross(T[i], V(*lado)))
+        e = uni(np.cross(l, T[i]))
+        t = i / (len(P) - 1)
+        F.append([p + l * W[i] * s + e * W[i] * alza * math.sin(s * 7 + t * 5) for s in (-0.5, -0.25, 0, 0.25, 0.5)])
+        C.append([mezcla(mezcla(c, c2, t), 0xFFFFFF if k % 2 else 0xCDB8F8, 0.4) for k in range(5)])
+    M.malla(F, np.array(C), 0.0, False)
+    for k in (0, 4):
+        M.tubo([f[k] for f in F[::2]] + [F[-1][k]], [0.6, 0.5, 0.1], 0xFFFFFF, 3, len(F), 0.0)
+
+
+def burbujas(M, e=1.0, y=0.0):
+    """The small Commander of the gas that holds an island (80 × 62 m): bubbles under its rock, bound by veils that gather below it."""
+    B = [(-48, -32, 22, 18), (-16, -37, 38, 17), (20, -36, 37, 18), (51, -31, 20, 16), (-34, -33, -26, 18), (30, -33, -27, 18), (0, -44, 4, 20), (0, -32, -42, 14)]
+    for x, h, z, r in B:
+        burbuja(M, V(x, h * 0.9, z) * e + UP * y, r * e, V(x * 0.01, 0.35, 1), 0.95, fin(12, 22), fin(5, 8))
+    k = V(e, e * 0.84, e)  # (shallow: below its island it takes height from the building)
+    n = fin(34, 60)
+    for i in range(n):  # veils: from under the rim, round the bubbles, to the knot below
+        a = i / n * TAU + 0.1 * math.sin(i * 5)
+        s, c = math.sin(a), math.cos(a)
+        g = 0.35 * (1 if i % 2 else -1)
+        P = [V(74 * s, -12, 57 * c), V(71 * math.sin(a + g), -30 - 5 * (i % 3), 56 * math.cos(a + g)), V(50 * math.sin(a + g * 2.2), -50 - 4 * (i % 2), 42 * math.cos(a + g * 2.2)), V(13 * math.sin(a + g * 3), -63, 11 * math.cos(a + g * 3)), V(9 * math.sin(a + g * 5), -74 - 4 * (i % 3), 8 * math.cos(a + g * 5))]
+        M.tubo([p * k + UP * y for p in P], np.array([0.5, 1.1, 1.0, 1.2, 0.2]) * e, VELO[i % 4], 4, fin(12, 22), 0.0, VELO[(i + 1) % 4])
+    for s in (-1, 1):
+        for a in (35, 70):
+            d, _ = dirs(s * a)
+            velo(M, [V(*p) * k + UP * y for p in ((d[0] * 68, -18, d[2] * 52), (d[0] * 64, -40, d[2] * 50), (d[0] * 34, -56, d[2] * 30), (d[0] * 8, -66, d[2] * 8))], [3 * e, 10 * e, 9 * e, 1], d)
+
+
+def mini_gas():
+    """The small Commander of the gas at a key place: a bubble in its veils over the mist it lifts, and smaller ones round it."""
+    M = Nubes(114)
+    for i in range(11):
+        a = i * 2.39996
+        r = 5 * math.sqrt(i) * 1.3
+        M.bola((math.sin(a) * r, 3, math.cos(a) * r), (8.5, 4.0, 7.5), 0xC4DCF2, 0xFFFFFF, 11, 5, 0.1)
+    burbuja(M, (0, 48, 0), 21, V(0.1, 0.45, 1), 0.95, 18, 9)
+    for i in range(5):
+        a = i / 5 * TAU + 0.5
+        burbuja(M, (math.sin(a) * 19, 31 + 3 * (i % 2), math.cos(a) * 17), 8.5, V(math.sin(a) * 0.4, 0.4, 1), 1, 10, 4)
+    for i in range(16):
+        a = i / 16 * TAU
+        P = [V(0, 70, 0), V(math.sin(a) * 17, 64, math.cos(a) * 17), V(math.sin(a + 0.2) * 23, 46, math.cos(a + 0.2) * 23), V(math.sin(a + 0.6) * 20, 27, math.cos(a + 0.6) * 20), V(math.sin(a + 1.2) * 9, 14, math.cos(a + 1.2) * 9), V(math.sin(a + 1.5) * 12, 5, math.cos(a + 1.5) * 12)]
+        M.tubo(P, [0.6, 1.0, 1.0, 1.1, 0.9, 0.2], VELO[i % 4], 4, 15, 0.0)
+    for i in range(4):
+        d, _ = dirs(i * 90 + 45)
+        velo(M, [d * 8 + UP * 68, d * 23 + UP * 56, d * 27 + UP * 38, d * 17 + UP * 20, d * 24 + UP * 7], [3, 11, 12, 9, 1], d)
+    return M
+
+
+def dragon(M, o=(0, 0, 0)):
+    """The colossal one: a dragon of translucent gas, its body of bubbles alight, wrapped in long filaments that stream back from its head."""
+    o = V(*o)
+    at = lambda p: o + V(*p)
+    # the spine, from the tail (left, behind) to the nape, and how thick its body is there
+    eje = [V(-128, 20, -36), V(-104, 6, -6), V(-78, 2, 14), V(-46, 14, 10), V(-14, 26, 0), V(20, 30, 0), V(48, 26, 10), V(68, 22, 20)]
+    gordo = [2, 12, 30, 34, 27, 19, 12, 9]
+    N = fin(40, 80)
+    E = curva(eje, N)
+    R = np.interp(np.linspace(0, 1, N + 1), np.linspace(0, 1, len(gordo)), gordo)
+    T = np.gradient(E, axis=0)
+    # the bubbles in it
+    for p, r in (((-88, 8, 8), 29), ((-46, 17, 8), 33), ((-10, 28, 5), 23), ((-26, -12, 16), 16), ((18, 22, 9), 17), ((4, 2, 14), 12), ((-112, -12, 4), 13), ((-64, -18, 16), 15)):
+        burbuja(M, at(p), r, V(0.15, 0.4, 1), 0.94, fin(18, 34), 9)
+    def junto(i, a, k=1.0):
+        t = uni(T[i])
+        l = uni(np.cross(t, UP))
+        u = np.cross(l, t)
+        return E[i] + (l * math.sin(a) + u * math.cos(a)) * R[i] * k
+    # its skin of filaments: they leave the nape and wind about it, and come loose at the tail
+    F = fin(44, 84)
+    for j in range(F):
+        a0, g = j / F * TAU, 1.5 * math.sin(j * 2.1)
+        i0 = (j * 7) % (N // 3)
+        idx = np.linspace(N, i0, 11).astype(int)
+        P = [at(junto(i, a0 + g * (1 - i / N), 1.1 + 0.12 * math.sin(i * 0.5 + j))) for i in idx]
+        q = P[-1] + (P[-1] - P[-2]) * 0.9 + UP * 9 * math.sin(j * 1.7)
+        M.tubo([*P, q], [1.5, 2.1, 1.6, 1.3, 0.15], VELO[j % 4], 4, fin(24, 46), 0.0, VELO[(j + 1) % 3])
+    # a back of gauze over the spine, that the light goes through
+    V_ = M.vidrio
+    V_.malla([[at(junto(i, a, 1.12)) for a in np.linspace(0, TAU, 15)[:-1]] for i in range(0, N + 1, 2)], 0xE8DCFF, 0.0)
+    # its neck and its head: sections (along, height, half width, up, down), looking to +x and a little to the camera
+    hx = uni(V(1, -0.16, 0.42))
+    hz = uni(np.cross(hx, UP))
+    hy = np.cross(hz, hx)
+    c = E[-1]
+    H = lambda a, b, s=0.0: at(c + hx * a + hy * b + hz * s)
+    cab = [(-8, 0, 10, 10, 10), (2, 2, 11.5, 11, 10), (12, 4, 11.5, 11, 8), (20, 4.5, 10, 9, 6.5), (30, 3, 6.6, 6.5, 4.5), (40, 0.5, 4.4, 5, 3.4), (47, -3, 2.6, 3.2, 3.2), (51, -9, 0.5, 0.8, 1.2)]
+    k = 14
+    filas, col = [], []
+    for i, (a, b, w, su, ba) in enumerate(cab):
+        fila, fc = [], []
+        for j in range(k):
+            q = j / k * TAU
+            s, h = math.sin(q), math.cos(q)
+            fila.append(H(a, b + h * (su if h > 0 else ba), math.copysign(abs(s) ** 0.85, s) * w))
+            fc.append(mezcla(mezcla(0xD4C2F8, 0xFFFFFF, 0.5 + 0.5 * h), 0xFFE8C8, 0.25 * (i < 3)))
+        filas.append(fila)
+        col.append(fc)
+    M.malla(filas, np.array(col), 0.15)
+    # the lower jaw
+    M.malla([[H(a, b + h, s * w) for s, h in ((-1, 0), (-0.6, -2.4), (0, -3.2), (0.6, -2.4), (1, 0))] for a, b, w in ((8, -6, 8), (20, -7, 6.5), (31, -7.5, 4), (39, -7, 1))], np.array([lin(0xCDB8F4), lin(0xE4D6FF), lin(0xF4ECFF), lin(0xFFFFFF)]), 0.15, False)
+    for s in (-1, 1):
+        # eye, brow, the long line of its mouth
+        M.pon([H(18, 8.2, s * 9.2), H(24, 8.4, s * 8.8), H(28.5, 5.4, s * 7.4), H(22, 5.2, s * 9.7)], [(0, 1, 2), (0, 2, 3)], 0x4A2C7A, 0.0)
+        M.pon([H(20.5, 7.6, s * 9.9), H(24, 7.5, s * 9.3), H(25.5, 6.0, s * 8.7), H(22, 5.9, s * 9.9)], [(0, 1, 2), (0, 2, 3)], 0xFFD884, 0.0)
+        M.tubo([H(6, 10, s * 9.5), H(17, 10.6, s * 10.2), H(29, 7.4, s * 7.4), H(41, 4.2, s * 3.8)], [2.2, 1.8, 1.1, 0.4], 0xFFFFFF, 5, 12, 0.1, 0xE8DCFF)
+        M.tubo([H(4, -6, s * 10), H(18, -2.4, s * 9.8), H(32, -2.4, s * 6), H(44, -5.5, s * 3), H(50, -9.5, s * 0.6)], [1.4, 1.1, 0.9, 0.7, 0.3], 0xA890DC, 5, 14, 0.1)
+        # its mane: what streams back from brow and cheek
+        for j in range(fin(13, 24)):
+            u = j / fin(12, 23)
+            p = [H(20 - 16 * u, 11 - 17 * u, s * (7 + 4 * math.sin(u * 3))), H(2 - 10 * u, 17 - 22 * u, s * (14 + 3 * u)), H(-22, 20 - 30 * u, s * (17 + 5 * u)), H(-50 - 9 * (j % 4), 24 - 40 * u + 5 * math.sin(j * 2), s * (15 + 9 * u))]
+            M.tubo(p, [1.5, 1.6, 1.0, 0.12], VELO[j % 4], 4, fin(12, 22), 0.0, VELO[(j + 2) % 4])
+        for a, b, L in ((30, 1, 26), (22, 4, 34), (12, 6, 30), (36, -1, 18)):  # barbels under its jaw
+            M.tubo([H(a, -7 - b * 0.4, s * b), H(a - 3, -16, s * (b + 2)), H(a - 10, -10 - L * 0.7, s * (b + 3)), H(a - 6, -10 - L, s * (b + 2))], [1.1, 0.8, 0.5, 0.08], VELO[j % 2], 4, 10, 0.0)
+        # horns
+        M.tubo([H(8, 11, s * 6), H(-6, 20, s * 11), H(-24, 26, s * 15), H(-38, 24, s * 17)], [2.6, 1.9, 1.1, 0.1], 0xFFFFFF, 6, 14, 0.1, GAS)
+    # the veils that trail from its neck, its back and its belly: long, narrow, curling
+    for ps, w in (
+        (((44, 18, 18), (34, -6, 28), (8, -28, 36), (-26, -40, 34), (-58, -56, 40)), (3, 8, 7, 4, 0.5)),
+        (((30, 12, -10), (10, -12, -26), (-24, -30, -38), (-64, -34, -40), (-104, -50, -34)), (3, 9, 8, 4, 0.5)),
+        (((-10, 50, -4), (-44, 60, -14), (-84, 54, -24), (-120, 66, -30), (-152, 60, -24)), (3, 10, 9, 5, 0.5)),
+        (((-50, 46, 4), (-84, 44, 2), (-116, 30, 8), (-142, 38, 16), (-164, 30, 14)), (3, 9, 8, 4, 0.5)),
+        (((-92, -14, 22), (-112, -24, 26), (-130, -18, 20), (-148, -32, 14), (-166, -30, 16)), (3, 8, 6, 3, 0.5)),
+        (((18, 42, -4), (-10, 58, -12), (-44, 72, -20), (-78, 70, -28), (-110, 82, -30)), (2, 8, 7, 4, 0.5)),
+        (((56, 12, 22), (54, -8, 30), (64, -24, 36), (84, -28, 38), (100, -20, 36)), (2, 6, 5, 3, 0.5)),
+        (((36, 12, 24), (20, -14, 38), (26, -34, 42), (6, -50, 40)), (2, 6, 4, 0.5)),
+    ):
+        velo(M, [at(p) for p in ps], w, V(0.1, 0.5, 1), alza=0.5)
+        for e in (-5, 4):  # and a loose thread at each side
+            M.tubo([at(V(*p) + V(e, e * 1.2 * math.sin(i * 1.9 + e), e * 0.8)) for i, p in enumerate(ps)], [0.9, 1.2, 0.8, 0.1], VELO[e % 4], 4, fin(12, 26), 0.0)
+
+
+def comandante_dragon():
+    """On a battlefield: the dragon over the lake that the damp it gathers fills."""
+    M = Nubes(115)
+    n = 44
+    R = [60 + 3 * math.sin(3 * k / n * TAU) + 2 * math.sin(7 * k / n * TAU + 1) for k in range(n)]
+    M.malla([[(math.sin(k / n * TAU) * R[k] * 1.25 * q, 0.6, math.cos(k / n * TAU) * R[k] * q) for k in range(n)] for q in (0.0, 0.5, 0.86, 1.0)], np.array([lin(0x9CF0FA), lin(0x28B4DA), lin(0x0E7CAC), lin(0x62D0DC)]), 0.1)
+    for r in (16, 30, 44):
+        M.torno(0, 0, [(r * 1.25, 0.9, BRILLO), (r * 1.25 + 1, 0.9, BRILLO)], BRILLO, 36, 0.0, ovalo=0.8)
+    for i in range(34):
+        a = i / 34 * TAU
+        r = R[i * n // 34] * 1.03
+        q = V(math.sin(a) * r * 1.25, 0, math.cos(a) * r)
+        (M.bola(q, (4, 3, 3.4), 0x7E7A80, 0xC8C2C0, 6, 3) if i % 3 == 0 else M.mata(q, 5, VERDES, 4) if i % 3 == 1 else M.flores(q, 4, VIOLETA))
+    for i in range(16):
+        a = i * 2.39996
+        r = M.az.uniform(20, 56)
+        M.bola((math.sin(a) * r * 1.2, 4, math.cos(a) * r * 0.85), (M.az.uniform(8, 14), M.az.uniform(2.4, 4), M.az.uniform(6, 10)), 0xCFE4F4, 0xFFFFFF, 11, 5, 0.1)
+    dragon(M, (26, 101, 0))  # high enough over its lake to be as tall as the other colossals
+    for x, z, y in ((-50, 18, 91), (-36, 12, 89), (-22, 22, 85), (4, 16, 89), (28, 16, 95), (44, 14, 101)):
+        for q in (V(0, 0, 1), V(1, 0, 0)):
+            M.cinta([(x, y, z), (x, 2, z)], 1.5, 0xC4F4FF, q, 2, 0.0)
+    return M
+
+
 def sola(ancho, y):
     """The manta by itself (the open world's): its back at `y`."""
     M = Nubes(111)
@@ -1341,15 +1773,15 @@ def sola(ancho, y):
     return M
 
 
-ISLAS = {"alimentacion": alimentacion, "huerto": huerto, "taller": taller, "hidrica": hidrica, "entrenamiento": entrenamiento, "ciencias": ciencias, "convivencia": convivencia, "hospital": hospital}
+ISLAS = {"maestro": maestro, "alimentacion": alimentacion, "huerto": huerto, "taller": taller, "hidrica": hidrica, "entrenamiento": entrenamiento, "ciencias": ciencias, "convivencia": convivencia, "hospital": hospital}
 ISLAS = {k: (lambda f=f: agranda(f())) for k, f in ISLAS.items()}
 
 
 def en_guerra(f):
-    """A building of the war: its island on its manta, all standing on y = 0."""
+    """A building of the war: its island on its small Commander of the gas, all standing on y = 0."""
     def g():
         M = f()
-        manta(M, -24, 94)
+        GAS_DE_GUERRA(M)
         base = -min(float(v[:, 1].min()) for v in M.v)
         for m in (M, M.tela, M.vidrio, M.mini):
             if m:
@@ -1359,7 +1791,11 @@ def en_guerra(f):
     return g
 
 
-EDIFICIOS_NUBES = {**{f"nubes-{k}": en_guerra(f) for k, f in ISLAS.items()}, "nubes-comandante": comandante, "nubes-mini": mini}
+#: What goes under the islands of the war: `burbujas` (the plates of 2027-01-01 17:06) or `lambda M: manta(M, -24, 94)` (Terreno-Nubes_v01), kept in case Berón prefers it.
+GAS_DE_GUERRA = burbujas
+
+
+EDIFICIOS_NUBES = {**{f"nubes-{k}": en_guerra(f) for k, f in ISLAS.items()}, "nubes-comandante": comandante, "nubes-mini": mini, "nubes-dragon": comandante_dragon, "nubes-mini-gas": mini_gas}
 
 
 # ── THE OPEN WORLD'S ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1379,6 +1815,12 @@ def abierto(ids):
             M = ISLAS[k]()
             lo, hi = (f([f(v[:, 1]) for v in M.v]) for f in (min, max))
             med["islas"][k] = {"radioM": dos(*M.talla), "altoM": dos(hi)[0], "hondoM": dos(-lo)[0], "lago": dos(*M.lago), "mini": dos(*M.sitios[0][0])}
+        elif k in ("dragon", "gas"):  # the dragon looks to +x, its middle at the origin; the gas of an island, with y = 0 at the ground of its island
+            M = Nubes(116)
+            dragon(M) if k == "dragon" else burbujas(M)
+            v = np.concatenate([*M.v, *(M.vidrio.v if M.vidrio else [])])
+            lo, hi = v.min(0), v.max(0)
+            med["mantas"][k] = {"largoM": dos(hi[0] - lo[0])[0], "anchoM": dos(hi[2] - lo[2])[0], "bajaM": dos(-lo[1])[0], "subeM": dos(hi[1])[0], "desdeX": dos(lo[0])[0], "hastaX": dos(hi[0])[0]}
         else:
             ancho = {"manta": 92.0, "colosal": 400.0}[k]
             M = sola(ancho, 0.0)
@@ -1394,4 +1836,4 @@ def abierto(ids):
 if __name__ == "__main__":
     import bpy  # noqa: F401  (mathutils comes with it)
 
-    abierto(sys.argv[1:] or [*ISLAS, "manta", "colosal"])
+    abierto(sys.argv[1:] or [*ISLAS, "manta", "colosal", "gas", "dragon"])

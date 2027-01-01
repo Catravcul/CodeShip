@@ -119,6 +119,8 @@ VISTAS = {
             ("hospital", "10-Hospital/Propuesta-Hospital-Nubes_v01", ("frente", (4, 4, 734, 582), 0, 18), ("cenital", (1158, 4, 1530, 582), 0, 60)),
         )
     },
+    "nubes-maestro": celda("../nuevas/maestro.png", ("frente", (5, 60, 750, 490), 0, 6)),
+    "nubes-dragon": celda("../nuevas/comandantes.png", ("frente", (640, 475, 1075, 820), 0, 10)),
     "nubes-comandante": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 258, 1530, 636), 0, 8)),
     "nubes-mini": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 470, 1530, 636), 0, 8)),
     "abismo-residencias": celda(

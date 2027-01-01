@@ -28,8 +28,9 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 25 100 | 345 KB |
 | `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 26 300 | 400 KB |
 | `polo-rts-comandante` | Comandante Solar, el colosal del Polo | Estudio ortogonal v02 | 46 500 | 529 KB |
-| `nubes-<id>`, ocho: `alimentacion`, `huerto`, `taller`, `hidrica`, `entrenamiento`, `ciencias`, `convivencia`, `hospital` | Los de las nubes | Propuesta-…-Nubes | 34 000–48 000 | 425–620 KB |
-| `nubes-comandante`, `nubes-mini` | La manta colosal y su mini | La manta de la plantilla (propuesta nuestra para el colosal) | | |
+| `nubes-<id>`, diez: `maestro`, `residencias`, `alimentacion`, `huerto`, `taller`, `hidrica`, `entrenamiento`, `ciencias`, `convivencia`, `hospital` | Los de las nubes | Propuesta-…-Nubes | 39 000–72 000 | 476–960 KB |
+| `nubes-dragon`, `nubes-mini-gas` | El dragón colosal y su mini | «Santuario de las nubes», panel «Comandantes y recursos» | 28 300 y 11 100 | 277 y 95 KB |
+| `nubes-comandante`, `nubes-mini` | La manta colosal y su mini, los de antes: solo en el catálogo | Terreno-Nubes_v01 | | |
 
 Los de las nubes salen de `tools/blender/rts_nubes.py` ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Nubes»).
 Los del Polo salen de `tools/blender/rts_polo.py` (el colosal, de `rts_polo_solar.py`); su cristal y la tela de sus estandartes son mallas

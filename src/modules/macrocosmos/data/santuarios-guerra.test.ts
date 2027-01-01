@@ -46,7 +46,7 @@ describe("lo que cada santuario lleva a la guerra", () => {
   it("en cada tierra, los puntos clave llevan el comandante de su santuario; en la de nadie, el del Agua", () => {
     expect(comandanteDe("fondo")).toMatchObject({ nombre: "Comandante del Fuego Abisal", mini: "abismo-mini" });
     expect(comandanteDe("polo-dragon").nombre).toBe("Comandante Solar");
-    expect(comandanteDe("reino")).toMatchObject({ nombre: "Comandante del Gas", mini: "nubes-mini" });
+    expect(comandanteDe("reino")).toMatchObject({ nombre: "Comandante del Gas", mini: "nubes-mini-gas" });
     // (the water of the clouds it condenses is the same as the tree's)
     expect(traeClave("reino")).toEqual(traeClave("sabana"));
     for (const e of ["sabana", "karakorum", undefined]) expect(comandanteDe(e)).toEqual({ nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo });
@@ -59,17 +59,16 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
   });
-  it("el reino de las nubes: ocho islas con su manta, las dos sin lámina en su nube, y su propio comandante (Berón 2027-01-01)", () => {
+  it("el reino de las nubes: diez islas con su mini de gas, ninguna sobre una nube, y su propio comandante (Berón 2027-01-01)", () => {
     const s = SANTUARIOS_GUERRA.find((q) => q.escenario === "reino")!;
     expect(s.canones).toBeUndefined();
     // Low, so as not to hide the field: well under the shortest building's own height (11 m of radius, 1.75 times as tall).
     expect(s.flotaM).toBeGreaterThan(3);
     expect(s.flotaM).toBeLessThan(10);
     for (const { id, nucleo } of EDIFICIOS.filter((e) => !e.nucleo || e.id === "comandante")) {
-      const enNube = id === "principal" || id === "residencias";
-      expect(sobreNube(s, id), id).toBe(enNube);
+      expect(sobreNube(s, id), id).toBe(false);
       // An island is lower than a cloud, and never on the ground; the colossal is, with its lake.
-      expect(flotaDe(s, id), id).toBe(enNube ? s.flotaM : nucleo ? 0 : s.flotaIslaM);
+      expect(flotaDe(s, id), id).toBe(nucleo ? 0 : s.flotaIslaM);
     }
     expect(s.flotaIslaM).toBeGreaterThan(0.5);
     expect(s.flotaIslaM).toBeLessThan(s.flotaM!);

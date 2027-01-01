@@ -13,7 +13,7 @@ export type Turno = "trabajo" | "estudio" | "libre" | "alerta";
 /** The rest after an attack: since when (s), and who rests the first day; the others, the second. */
 export interface Descanso {
   readonly desde: number;
-  readonly primero: ReadonlySet<number>;
+  readonly primero: Set<number>;
 }
 
 const JORNADA = HORARIO.trabajoH + HORARIO.estudioH;

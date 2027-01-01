@@ -105,4 +105,51 @@ describe("las jornadas por horas en la guerra (Berón 2027-01-01)", () => {
     ataca(p, taller);
     expect(p.turno(relevo)).toBe("alerta");
   });
+  it("«Sale uno» saca a uno: ni deja sin gente el puesto del que se está formando, ni vuelve quien ya iba de camino", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const taller = p.edificios.find((e) => e.bando === 0 && e.tipo === "taller")!;
+    p.defiende(b, taller.id);
+    expect(p.sacar(b, taller.id)).toBe(1);
+    expect(taller.quiere).toBe(1);
+    const va = de(p, taller)[0]!;
+    va.orden = { tipo: "trabajar", edificio: taller.id };
+    while (de(p, taller).length) p.sacar(b, taller.id);
+    expect([va.orden.tipo, va.plantilla]).toEqual(["quieto", undefined]);
+    p.avanza(20);
+    expect(p.trabajo(taller).dentro).toEqual([]);
+  });
+  it("junto a alguien de fuera, los suyos se siguen relevando", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const taller = p.edificios.find((e) => e.bando === 0 && e.tipo === "taller")!;
+    p.sacar(b, taller.id);
+    b.dinero = 1e4;
+    expect(p.contratar(b, taller.id)).toEqual({ ok: true });
+    while (p.tiempo < DIA) p.avanza(1), expect(p.trabajo(taller).dentro).toHaveLength(1);
+  });
+  it("al automatizarse un edificio, sus relevos pasan a la tropa solo si caben", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const taller = p.edificios.find((e) => e.bando === 0 && e.tipo === "taller")!;
+    const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, r: string, i: number) => UnidadGuerra };
+    while (p.gente(b).usado < p.gente(b).tope - 1) nace.call(p, b, 1, "guerrero", 0);
+    taller.paso = 3;
+    p.avanza(3);
+    expect(p.trabajo(taller).automatico).toBe(true);
+    expect(p.gente(b).usado).toBe(p.gente(b).tope);
+  });
+  it("quien fue a pelear desde su edificio vuelve a casa al pasar el ataque", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const taller = p.edificios.find((e) => e.bando === 0 && e.tipo === "taller")!;
+    const relevo = de(p, taller).find((u) => u.trabaja === undefined)!;
+    ataca(p, taller);
+    p.mandar(b, [relevo.id], { x: b.x * -0.5, z: b.z * -0.5 });
+    expect(relevo.orden.tipo).toBe("ir");
+    p.avanza(HORARIO.calmaH * HORARIO.horaS + 2);
+    expect(relevo.orden.tipo).not.toBe("ir");
+    p.avanza(60);
+    expect(Math.hypot(relevo.x - b.x, relevo.z - b.z)).toBeLessThan(80);
+  });
 });

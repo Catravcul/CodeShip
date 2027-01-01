@@ -80,7 +80,8 @@ export function vanJuntos(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[
   const total: { energia: number; alimentos: number } = { energia: 0, alimentos: 0 };
   const van: UnidadGuerra[] = [];
   for (const u of us) {
-    if (u.trabaja !== undefined || !((u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse")) continue;
+    // (A building's people, from their own row: their posts go by turns.)
+    if (u.plantilla !== undefined || !((u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse")) continue;
     const s = p.siguienteFormacion(b, edificio, u);
     if (!s?.permiso.ok) continue;
     // (Whoever of them goes first teaches nobody meanwhile.)

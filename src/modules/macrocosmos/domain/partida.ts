@@ -887,12 +887,13 @@ export class Partida {
     const { tope, usado } = this.gente(b);
     let cabe = tope - usado;
     const salen = this.unidades.filter((u) => u.plantilla === e.id).sort((x, y) => Number(x.trabaja === undefined) - Number(y.trabaja === undefined) || x.nivel - y.nivel || y.id - x.id).filter((u, i, [uno]) => i < cuantos && (u.trabaja === undefined) === (uno!.trabaja === undefined)).filter((u) => (cabe -= nivel(claseDe(u)).coste.poblacion) >= 0);
-    const dentro = this.trabajo(e).dentro.length;
     salen.forEach((u, i) => {
       if (u.trabaja !== undefined) this.dejaPuesto(u, e, i);
+      // (On the way in, it stays out.)
+      if (u.orden.tipo === "trabajar") Object.assign(u, { orden: { tipo: "quieto" }, via: undefined });
       u.plantilla = undefined;
     });
-    e.quiere = Math.min(e.quiere, Math.max(0, dentro - salen.length));
+    e.quiere = Math.max(0, e.quiere - salen.length);
     return salen.length;
   }
 
@@ -922,7 +923,7 @@ export class Partida {
     u.orden = { tipo: "quieto" };
     if (releva) this.dejaPuesto(releva, e);
     // (New there, its day starts now: whoever comes next takes over when it ends.)
-    if (u.plantilla !== e.id) Object.assign(u.horas, { trabajo: 0, libre: 0 }), this.traeRelevo(e);
+    if (u.plantilla !== e.id) Object.assign(u.horas, { trabajo: 0, libre: 0 }), this.traeRelevo(e, u);
     u.trabaja = u.plantilla = e.id;
     if (t.dentro.length - (releva ? 1 : 0) + t.contratados >= t.puestos) e.contratados--;
     Object.assign(u, { x: e.x, z: e.z });
@@ -935,7 +936,7 @@ export class Partida {
    */
   private enSuPuesto(u: UnidadGuerra, b: BandoGuerra, dt: number): void {
     const e = this.porId.get(u.trabaja!)?.e;
-    if (!e || !puestosDe(e.tipo, this.escalon(e))) return this.dejaPuesto(u, e ?? this.idos.get(u.trabaja!), u.id), void (u.plantilla = undefined);
+    if (!e || !puestosDe(e.tipo, this.escalon(e))) return this.dejaPuesto(u, e ?? this.idos.get(u.trabaja!), u.id);
     const lleno = this.lleno(u);
     u.energia = Math.max(lleno * CANSA.suelo, u.energia - ((lleno * HORARIO.cansa) / (HORARIO.trabajoH * HORARIO.horaS)) * dt);
     // (With someone on the way, until they are there.)
@@ -947,10 +948,14 @@ export class Partida {
    * A post taken for the first time brings its relief: someone of theirs who comes to live there too, at no cost, and takes
    * over when they end their day (ours: nobody pays twice for a post that has to be covered day and night).
    */
-  private traeRelevo(e: EdificioGuerra): void {
+  private traeRelevo(e: EdificioGuerra, quien: UnidadGuerra): void {
     if (e.relevos >= Math.min(e.quiere, this.trabajo(e).puestos)) return;
     e.relevos++;
-    Object.assign(this.nace(this.bandos[e.bando]!, 1, undefined, e.relevos), { plantilla: e.id, horas: horasNuevas(HORARIO.trabajoH + HORARIO.estudioH, HORARIO.libreH - HORARIO.trabajoH) });
+    const b = this.bandos[e.bando]!;
+    const r = this.nace(b, 1, undefined, e.relevos);
+    // (In the two days of rest after an attack, one each.)
+    if (b.descanso && !b.descanso.primero.has(quien.id)) b.descanso.primero.add(r.id);
+    Object.assign(r, { plantilla: e.id, horas: horasNuevas(HORARIO.trabajoH + HORARIO.estudioH, HORARIO.libreH - HORARIO.trabajoH) });
   }
 
   // ── The hours (domain/horario.ts) ─────────────────────────────────────────────────────────────────────────────
@@ -972,9 +977,9 @@ export class Partida {
     return u.plantilla === undefined || this.enAlerta(this.bandos[u.bando]!);
   }
 
-  /** Off duty, a building's people take on nobody of themselves: only whoever strikes them, or whom they are told to. */
+  /** Off duty (under attack, those who were), a building's people take on nobody of themselves: only whoever strikes them, or whom they are told to. */
   private aSalvo(u: UnidadGuerra): boolean {
-    return u.plantilla !== undefined && u.orden.tipo === "quieto" && u.calma > PARTIDA.calmaS && turnoDe(u.horas) !== "trabajo";
+    return u.plantilla !== undefined && u.orden.tipo === "quieto" && u.calma > PARTIDA.calmaS && ["libre", "estudio"].includes(this.enAlerta(this.bandos[u.bando]!) ? turnoDe(u.horas) : this.turno(u));
   }
 
   /** Whether that one takes on a post: of the troop, and not in their free time. */
@@ -990,7 +995,9 @@ export class Partida {
   /** Whether that one is to leave its post: its hours there done, or worn. */
   private acaba(u: UnidadGuerra): boolean {
     const t = this.turno(u);
-    return t === "estudio" || t === "libre" || u.energia < this.lleno(u) * HORARIO.sale;
+    if (t !== "estudio" && t !== "libre" && u.energia >= this.lleno(u) * HORARIO.sale) return false;
+    // (A class goes on to its end.)
+    return !this.unidades.some((v) => vivencia(v)?.dentro?.maestro === u.id);
   }
 
   /** The hours of that one go by; under attack they wait, and in the rest after it too. */
@@ -1001,24 +1008,36 @@ export class Partida {
     else u.horas.despierto += dt / HORARIO.horaS;
   }
 
+  /** Whether rivals its side sees are at the door of that building and it is worn: nobody goes in, and the rival's people come out to defend it. */
+  asediado(e: EdificioGuerra): boolean {
+    return e.solidez < solidezDe(e) && this.cerca(e.x, e.z, HORARIO.asedioM, (u) => !this.aliados(u.bando, e.bando) && this.niebla.ve(e.bando, u.x, u.z)).length > 0;
+  }
+
   /** The side's hours: the calm after an attack, the two days of rest it brings, and who takes each post. */
   private horario(b: BandoGuerra): void {
     if (this.enAlerta(b) && this.tiempo - b.ataque! > HORARIO.calmaH * HORARIO.horaS) {
       const suyos = this.unidades.filter((u) => u.bando === b.id && puedeTrabajar(u));
       b.descanso = { desde: this.tiempo, primero: mitadCansada(suyos.map((u) => ({ id: u.id, horas: u.horas, ...(u.plantilla === undefined ? {} : { grupo: u.plantilla }) }))) };
+      // A building's people who went with the troop come home.
+      for (const u of suyos) if (u.plantilla !== undefined && enCampo(u) && (u.orden.tipo === "ir" || u.orden.tipo === "atacar")) Object.assign(u, { orden: { tipo: "quieto" }, rival: undefined, via: undefined });
     }
     if (b.descanso && !turnoTras(b.descanso, 0, this.tiempo)) b.descanso = b.ataque = undefined;
-    const libre = (u: UnidadGuerra) => enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined && ["trabajo", "alerta"].includes(this.turno(u)) && u.energia >= this.lleno(u) * HORARIO.entra;
+    const libre = (u: UnidadGuerra) => enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined && ["trabajo", "alerta"].includes(this.turno(u)) && u.energia >= this.lleno(u) * HORARIO.entra && !vivencia(u)?.cola.length;
     const suyos = this.unidades.filter((u) => u.bando === b.id && puedeTrabajar(u));
+    // Of a building that is gone, or runs by itself: of the troop, as there is room for them; the others stay at home meanwhile.
+    const { tope, usado } = this.gente(b);
+    let cabe = tope - usado;
     for (const u of suyos) if (u.plantilla !== undefined && u.trabaja === undefined) {
       const e = this.porId.get(u.plantilla)?.e;
-      if (!e || !puestosDe(e.tipo, this.escalon(e))) u.plantilla = undefined;
+      if (e && puestosDe(e.tipo, this.escalon(e))) continue;
+      const ocupa = nivel(claseDe(u)).coste.poblacion;
+      if (cabe >= ocupa) (cabe -= ocupa), (u.plantilla = undefined);
     }
     for (const e of this.edificios) {
       if (e.bando !== b.id || !e.quiere) continue;
       const t = this.trabajo(e);
-      let faltan = Math.min(e.quiere, t.puestos) - t.dentro.filter((u) => !this.acaba(u)).length - t.vienen - t.contratados;
-      if (faltan <= 0 || (e.calma < PARTIDA.calmaS && this.cerca(e.x, e.z, HORARIO.asedioM, (u) => !this.aliados(u.bando, b.id)).length)) continue;
+      let faltan = Math.min(e.quiere, t.puestos - t.contratados) - t.dentro.filter((u) => !this.acaba(u)).length - t.vienen;
+      if (faltan <= 0 || this.asediado(e)) continue;
       const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
       const plantilla = suyos.filter((u) => u.plantilla === e.id);
       const van = plantilla.filter(libre).sort((x, y) => x.horas.despierto - y.horas.despierto || x.id - y.id).slice(0, faltan);
@@ -2012,8 +2031,8 @@ export class Partida {
 
   /** The others of its side whom the roles are shared out among (the insignias, the guardians and the final bosses too: Berón 2026-12-31; the hero goes their way). */
   private companeros(u: { readonly bando: number }): readonly UnidadGuerra[] {
-    // (Whoever works inside a building holds none of the field's posts meanwhile, nor does the catastrophe, that never leaves its base.)
-    return this.unidades.filter((o) => o !== u && o.bando === u.bando && !o.heroe && !o.forma && o.trabaja === undefined);
+    // (A building's people hold none of the field's posts meanwhile, nor does the catastrophe, that never leaves its base.)
+    return this.unidades.filter((o) => o !== u && o.bando === u.bando && !o.heroe && !o.forma && o.plantilla === undefined);
   }
 
   private toma(u: UnidadGuerra, rol: Rol): void {

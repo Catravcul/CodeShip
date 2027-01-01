@@ -24,6 +24,6 @@ export const HORARIO = {
   calmaH: 4,
   /** A sanctuary's people look at the posts to take every so long (s). */
   miraS: 1,
-  /** Nobody goes into a building just struck with rivals this near (m). */
-  asedioM: 30,
+  /** With rivals this near (m) and the building worn, nobody goes in; the rival's people come out to defend it. */
+  asedioM: 40,
 } as const;

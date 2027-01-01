@@ -123,7 +123,7 @@ export class Rival {
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).
       // Not whoever attends one that makes nothing: one more fighter is little, and with nobody there it could call nobody in.
-      if (conPuestos(e.tipo) && e.solidez < solidezDe(e) && p.unidades.some((u) => !p.aliados(u.bando, b.id) && enCampo(u) && Math.hypot(u.x - e.x, u.z - e.z) < RIVAL.defiendeM && p.niebla.ve(b.id, u.x, u.z))) {
+      if (conPuestos(e.tipo) && p.asediado(e)) {
         p.defiende(b, e.id);
         continue;
       }

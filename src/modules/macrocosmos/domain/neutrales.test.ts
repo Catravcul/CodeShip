@@ -68,7 +68,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
     // (So that its buildings outlast it.)
     for (const e of p.edificios) e.solidez = 1e9;
-    const fases = hasta(p, 2 * (TITAN.duraS + TITAN.descansaS) + 20, "titan").map((s) => s.fase);
+    const fases = hasta(p, 2 * (TITAN.duraS * 1.5 + TITAN.descansaS) + 20, "titan").map((s) => s.fase);
     expect(fases.filter((f) => f === "llega")).toHaveLength(3);
   });
   it("los suyos le hacen frente sin que nadie se lo mande; vencido, todos los que lucharon aprenden y se va", () => {
@@ -186,7 +186,7 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     p.trampa(p.bandos[1]!, "recursos", true);
     expect(p.lanzar(p.bandos[1]!, u.id, cual.id).ok).toBe(true);
     expect(t.quitado).toBeGreaterThan(0);
-    expect(hasta(p, TITAN.duraS + 20, "titan").filter((s) => s.bando === 0).map((s) => s.fase)).toEqual(["llega", "seVa"]);
+    expect(hasta(p, TITAN.duraS * 2, "titan").filter((s) => s.bando === 0).map((s) => s.fase)).toEqual(["llega", "seVa"]);
   });
   it("con más gente que animales por alimentar, uno da de comer y los demás van con él", () => {
     const p = guerra();

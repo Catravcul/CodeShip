@@ -498,6 +498,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "ampliado") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: ampliado`, "bien", s);
       else if (s.tipo === "endurecido") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: más duro`, "bien", s);
       else if (s.tipo === "desbloquea") hud.aviso(`Con ${MARCAS[s.marca]!.saber} de conocimiento se desbloquea: ${desbloquea(MARCAS[s.marca]!, mio.tierra)}`, "bien");
+      else if (s.tipo === "liberado" && s.especie) hud.aviso(`Se libera ${especie(s.especie).replace(/^El /, "el ").replace(/^La /, "la ")}: recupera su energía y golpea el doble`, "mal", s);
       else if (s.tipo === "liberado") hud.aviso(`Se libera ${quien(mio, 5, partida.unidades.find((u) => u.id === s.id)?.jefe)}`, "bien", s);
       else if (s.tipo === "llega" && s.nivel >= 3) hud.aviso(`Se une ${quien(mio, s.nivel, s.jefe)}`, "bien", s);
     }

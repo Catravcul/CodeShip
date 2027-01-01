@@ -126,7 +126,7 @@ button.gu-aviso { min-height: 44px; }
 .gu-hoja.barra .gu-hechizos:has(> :nth-child(6)) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
 .gu-fila .gu-hechizo { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; padding: 4px 3px; border-radius: 12px; border-color: var(--tono, var(--oro)); background: color-mix(in srgb, var(--tono, #fff) 16%, transparent); font-weight: 700; }
 .gu-fila .gu-hechizo i { font-style: normal; font-size: 21px; line-height: 1; }
-.gu-fila .gu-hechizo span { font-size: 10.5px; line-height: 1.1; text-align: center; text-wrap: balance; }
+.gu-fila .gu-hechizo span { font-size: 10.5px; line-height: 1.1; text-align: center; text-wrap: balance; max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
 .gu-fila .gu-hechizo b { position: absolute; top: 2px; right: 5px; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--oro); }
 .gu-fila .gu-hechizo.espera { opacity: 0.5; }
 .gu-fila .gu-hechizo.pasivo { border-style: dashed; }

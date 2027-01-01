@@ -30,7 +30,7 @@ import { marcaRol } from "./guerra-roles";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
-import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, TITAN_ALTO, abominacionCampo, animalCampo, quimeraCampo, titanCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, CRECE_LIBRE, TITAN_ALTO, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -78,7 +78,10 @@ const TITAN_CAE_M = 130;
  */
 const PERSONA_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 15.6, 17.2, 18.8].map((m) => m / TALLA_UNIDAD.gente);
 /** How much taller a Wendigo's freed form is than its man or woman, and what an insignia and a guardian grow with each level over the one they are born with. */
-const CRECE_TALLA = { libre: 1.25, insignia: 0.13, guardian: 0.08 } as const;
+const CRECE_TALLA = { libre: CRECE_LIBRE, insignia: 0.13, guardian: 0.08 } as const;
+/** One of Nevaeh's that is still a person: as tall as anyone of its level; a titan, as tall as it has always been. Freed, a titan grows as a final boss does, and the others are the creatures they were (§7.8d). */
+const personaM = (a: Animal): number => (a.grande === "titan" ? TITAN_ALTO : PERSONA_TALLA[Math.min(8, a.nivel)]! * TALLA_UNIDAD.gente);
+const TITAN_LIBRE = TITAN_ALTO * CRECE_TALLA.libre;
 /** How many times its kind's own size (`TALLA_UNIDAD`) someone has at their level. */
 const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number => {
   const persona = PERSONA_TALLA[u.nivel]!;
@@ -178,6 +181,8 @@ export class GuerraVista {
   private readonly sombras: Tanda;
   /** Whom Nevaeh makes, the chimeras, the abominations and the titans, by «<id>|<pose>». */
   private readonly grandes = new Map<string, Tanda>();
+  /** And each of them as the person it is until it frees itself, by the same key. */
+  private readonly humanas = new Map<string, Tanda>();
   /** Those of her people already fetched. */
   private readonly pedidos = new Set<string>();
   private readonly minis = new MinisGuerra(160);
@@ -293,6 +298,7 @@ export class GuerraVista {
       const suyos = grandes.filter((a) => a.especie === id);
       const modelo = { quimera: quimeraCampo, abominacion: abominacionCampo, titan: titanCampo }[suyos[0]!.grande!](id);
       pedidos.push(modelo.then((g) => POSES_GENTE.forEach((k) => this.grandes.set(`${id}|${k}`, this.nueva(new Tanda(g[k], this.mat, suyos.length)))), (err: unknown) => console.warn("guerra:", id, err)));
+      pedidos.push(...this.enPoses(this.humanas, id, suyos.length, id, (x) => criaturaHumana(x, POSES_GENTE), id.endsWith("-fondo") ? (x) => criaturaHumana(x, POSES_AGUA, true) : undefined));
     }
     for (const a of p.fauna.animales) if (!a.grande && !this.manadas.has(a.especie)) this.manadas.set(a.especie, this.nueva(new Tanda(animalCampo(a.especie), this.mat, p.fauna.animales.filter((o) => o.especie === a.especie).length)));
     this.krillClave = new MinisGuerra(p.terreno.puntos.length * (KRILL_CLAVE.fuera.n + KRILL_CLAVE.dentro.n));
@@ -402,8 +408,8 @@ export class GuerraVista {
   }
 
   /** Someone's body in each pose of the field, into `m` as `<k>|<pose>`; where there is sea, also those of under water. */
-  private enPoses(m: Map<string, Tanda>, k: string, cap: number, id: string, seco: (id: string) => Promise<Readonly<Record<string, THREE.BufferGeometry>>>, agua: typeof seco): Promise<void>[] {
-    return [seco, ...(this.mar?.agua ? [agua] : [])].map((f) =>
+  private enPoses(m: Map<string, Tanda>, k: string, cap: number, id: string, seco: (id: string) => Promise<Readonly<Record<string, THREE.BufferGeometry>>>, agua?: typeof seco): Promise<void>[] {
+    return [seco, ...(this.mar?.agua && agua ? [agua] : [])].map((f) =>
       f(id).then((gs) => Object.entries(gs).forEach(([pose, g]) => m.set(`${k}|${pose}`, this.nueva(new Tanda(g, this.mat, cap)))), (err: unknown) => console.warn("guerra:", id, err)),
     );
   }
@@ -553,8 +559,8 @@ export class GuerraVista {
       if (s.tipo === "hechizo") {
         if (this.destellos.length < CAP_DESTELLOS) this.destellos.push({ de: s.de, a: s.a, color: this.colores[s.bando] ?? new THREE.Color(NEVAEH_COLOR), r: s.grande ? 1.1 : 0.55, cuerpo: s.modo === "cuerpo", ...(s.radio ? { area: s.radio } : {}), alto: this.altoEn(...s.a), t: 0 });
       } else if (s.tipo === "liberado") {
-        // Its passive spell: a ring of its side's colour opens from it.
-        this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: this.colores[s.bando]!, r: 1.5, cuerpo: true, area: 10, t: 0 });
+        // Its passive spell: a ring of its side's colour opens from it, or of Nevaeh's.
+        this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: s.especie ? new THREE.Color(NEVAEH_COLOR) : this.colores[s.bando]!, r: 1.5, cuerpo: true, area: s.especie?.startsWith("titan") ? 34 : 10, t: 0 });
       } else if (s.tipo === "conjuro") {
         // A spell of the catalogue, in its own colour: thrown, it flies and opens where it lands; round its caster, it opens from it.
         const h = hechizo(s.hechizo)!;
@@ -754,7 +760,7 @@ export class GuerraVista {
     });
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
-    this.animales(elegidas.size > 0);
+    this.animales(elegidas.size > 0, dt);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -764,7 +770,7 @@ export class GuerraVista {
     }
     this.hechizos();
     this.luces(dt);
-    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.cargas, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes]) for (const t of m.values()) t.acaba();
+    for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.cargas, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes, this.humanas]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     this.minis.acaba();
@@ -777,10 +783,10 @@ export class GuerraVista {
   }
 
   /** The animals, wherever one looks: each group in its habitat or on its way to another; one that gave up a duel, lying down. */
-  private animales(conGente: boolean): void {
+  private animales(conGente: boolean, dt: number): void {
     this.p.fauna.animales.forEach((a, i) => {
       if (a.fuera === "lejos" || !this.veo(a.x, a.z)) return;
-      if (a.grande === "titan") return this.titan(a, conGente);
+      if (a.grande === "titan") return this.titan(a, conGente, dt);
       const ritmo = this.t * 8 + i * 1.7;
       // Those of the water, up to their backs in it.
       // The fish and the shrimps of the trench, over the ground.
@@ -791,33 +797,68 @@ export class GuerraVista {
       const tumbado = !!a.duelo?.descansa;
       // (Trained by the highest of its group, it is seen bigger.)
       const k = a.campoM * (1 + ENTRENA.talla * (a.nivel - a.nace));
-      if (!enAgua) this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
+      // A chimera or an abomination, a person until it frees itself; the change takes a moment.
+      const libre = a.grande ? this.liberandose(a.id, !!a.duelo?.liberado, dt) : 1;
+      const comoPersona = libre < 0.5 && this.humana(a, i, libre, { golpea: !!a.duelo && !tumbado && a.duelo.proximo - this.p.tiempo > DUELO_FAUNA.golpeS - 0.5, tumbado, suelo: enAgua ? HONDO : 0 });
+      const ancho = comoPersona ? personaM(a) * 0.5 : k;
+      if (!enAgua) this.sombras.pon(a.x, 0.09, a.z, a.yaw, ancho * 0.3, 1, ancho * 0.52);
       // With a titan, a ring of its colour.
       if (a.ataca !== undefined && !tumbado) this.aros.pon(a.x, 0.24, a.z, 0, 1 + k * 0.5, 1, undefined, _c.set(NEVAEH_COLOR));
-      if (a.grande) {
+      if (comoPersona) {
+        // (drawn already)
+      } else if (a.grande) {
         const golpea = !!a.duelo && !tumbado && a.duelo.proximo - this.p.tiempo > DUELO_FAUNA.golpeS - 0.5;
         const pose = tumbado ? "quieto" : golpea ? "hechizo" : a.andando || NADAN.has(a.especie) ? (Math.sin(this.t * (a.andando ? 6 : 2.2) + i) > 0 ? "paso1" : "paso2") : "quieto";
-        const e = a.grande === "abominacion" ? ABOMINACION_ALTO : k;
+        // (Just freed, it grows into its size.)
+        const e = (a.grande === "abominacion" ? ABOMINACION_ALTO : k) * (libre < 1 && libre >= 0.5 ? 0.72 + 0.28 * suave(libre * 2 - 1) : 1);
         this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, e, tumbado ? e * 0.55 : e, e);
       } else this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.06 * a.campoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), k, tumbado ? k * 0.55 : k, k);
       // In a duel, what is left of its energy; with people chosen, a ring under whom they may challenge.
-      if (a.duelo && !tumbado && (a.ataca === undefined || this.p.duelos.energia(a) < energiaLlena(a) * 0.995)) this.barra(a.x, y + (a.grande === "abominacion" ? ABOMINACION_ALTO + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
+      if (a.duelo && !tumbado && (a.ataca === undefined || this.p.duelos.energia(a) < energiaLlena(a) * 0.995)) this.barra(a.x, comoPersona ? personaM(a) + 1.6 + (this.bajoElMar(a) ? 2 : 0) : y + (a.grande === "abominacion" ? ABOMINACION_ALTO + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
       if (conGente && this.p.duelos.puede(a)) this.discos.pon(a.x, 0.13, a.z, 0, 1 + a.campoM * 0.45, 1, 1 + a.campoM * 0.45, _c.set(0xffe9a8));
     });
   }
 
+  /** Whether it is one of the trench's, in its sea. */
+  private bajoElMar(a: Animal): boolean {
+    return a.especie.endsWith("-fondo") && this.p.terreno.bajoAgua(a.x, a.z);
+  }
+  /**
+   * One of Nevaeh's as the person it is, in the pose of what it does, swelling as it frees itself (`libre`, 0 to a half);
+   * worn out, lying on its back. False while its figure has not come: the creature is drawn.
+   */
+  private humana(a: Animal, i: number, libre: number, q: { readonly golpea: boolean; readonly tumbado: boolean; readonly suelo: number }): boolean {
+    const agua = this.bajoElMar(a);
+    const paso = Math.sin(this.t * (a.grande === "titan" ? 3 : 7) + i) > 0;
+    const seca = q.golpea ? "hechizo" : a.andando ? (paso ? "paso1" : "paso2") : "quieto";
+    const pose = q.tumbado || !agua ? seca : q.golpea ? "conjura" : a.andando ? (paso ? "nado1" : "nado2") : "flota";
+    const t = this.humanas.get(`${a.especie}|${pose}`) ?? this.humanas.get(`${a.especie}|${seca}`);
+    if (!t) return false;
+    const alto = personaM(a) * (1 + suave(libre * 2) * 0.25);
+    if (q.tumbado) t.ponInclinado(a.x, q.suelo + alto * (0.1 - 0.5), a.z, a.yaw, -Math.PI / 2, alto, alto);
+    else t.pon(a.x, agua ? 1.2 + alto * (a.andando ? 0.3 : 0.1) + Math.sin(this.t * 1.5 + i) * 0.25 : q.suelo, a.z, a.yaw, alto);
+    return true;
+  }
+
   /** A titan: down from the sky, on foot to its sanctuary, and the pose of its blow as it lands. */
-  private titan(a: Animal, conGente: boolean): void {
+  private titan(a: Animal, conGente: boolean, dt: number): void {
     const t = this.p.titanes?.todos.find((o) => o.a === a);
     if (!t || !a.duelo) return;
     const cae = Math.max(0, t.baja) / TITAN.bajaS;
     const y = TITAN_CAE_M * cae * cae;
-    const pose = cae ? "quieto" : a.duelo.proximo - this.p.tiempo > TITAN.golpeS - 0.9 ? "hechizo" : a.andando ? (Math.sin(this.t * 3) > 0 ? "paso1" : "paso2") : "quieto";
+    const golpea = a.duelo.proximo - this.p.tiempo > TITAN.golpeS - 0.9;
+    // A person, as big as a building, until somebody brings it under half its energy (§7.8d).
+    // (It comes back as a person, however it left the last time.)
+    if (cae && !a.duelo.liberado) this.libres.delete(a.id);
+    const libre = this.liberandose(a.id, !!a.duelo.liberado, dt);
+    const comoPersona = libre < 0.5 && this.humana(a, 0, libre, { golpea: golpea && !cae, tumbado: false, suelo: y });
+    const alto = libre < 0.5 ? TITAN_ALTO : TITAN_ALTO + (TITAN_LIBRE - TITAN_ALTO) * suave(libre * 2 - 1);
+    const pose = cae ? "quieto" : golpea ? "hechizo" : a.andando ? (Math.sin(this.t * 3) > 0 ? "paso1" : "paso2") : "quieto";
     const r = TITAN.cuerpoM * (1 - 0.6 * cae);
     this.sombras.pon(a.x, 0.09, a.z, a.yaw, r * 1.2, 1, r);
-    this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, TITAN_ALTO);
+    if (!comoPersona) this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, alto);
     this.aros.pon(a.x, 0.24, a.z, 0, TITAN.cuerpoM * 1.5, 1, undefined, _c.set(NEVAEH_COLOR));
-    if (!cae) this.barra(a.x, TITAN_ALTO + 2.5, a.z, 12, this.p.duelos.energia(a) / energiaLlena(a));
+    if (!cae) this.barra(a.x, alto + 2.5, a.z, 12, this.p.duelos.energia(a) / energiaLlena(a));
     if (conGente && !cae) this.discos.pon(a.x, 0.13, a.z, 0, TITAN.cuerpoM * 1.35, 1, undefined, _c.set(0xffe9a8));
   }
 
@@ -871,11 +912,11 @@ export class GuerraVista {
     );
   }
 
-  /** How far a final boss is into its freed form now (0 the man or the woman, 1 freed), a step nearer what it is. */
-  private liberandose(u: UnidadGuerra, dt: number): number {
-    const m = this.libres.get(u.id) ?? (u.liberado ? 1 : 0);
-    const a = u.liberado ? Math.min(1, m + dt / CAMBIO_S) : Math.max(0, m - dt / CAMBIO_S);
-    this.libres.set(u.id, a);
+  /** How far a final boss, or one of Nevaeh's, is into its freed form now (0 the man or the woman, 1 freed), a step nearer what it is. */
+  private liberandose(id: number, liberado: boolean, dt: number): number {
+    const m = this.libres.get(id) ?? (liberado ? 1 : 0);
+    const a = liberado ? Math.min(1, m + dt / CAMBIO_S) : Math.max(0, m - dt / CAMBIO_S);
+    this.libres.set(id, a);
     return a;
   }
 
@@ -883,7 +924,7 @@ export class GuerraVista {
     const c = this.colores[u.bando]!;
     const s = this.p.bandos[u.bando]!.santuario;
     // A final boss: a man or a woman until its passive spell frees it; the change takes a moment.
-    const libre = u.secundario ? this.liberandose(u, dt) : 1;
+    const libre = u.secundario ? this.liberandose(u.id, !!u.liberado, dt) : 1;
     // The man or the woman swells as it goes; just freed, it grows into its size.
     const humano = libre < 0.5;
     const crece = (humano ? 1 + suave(libre * 2) * 0.4 : 0.72 + 0.28 * suave(libre * 2 - 1)) * talla(u, humano);
@@ -919,6 +960,8 @@ export class GuerraVista {
     if (u.forma) {
       this.catastrofe(u, s, dt);
       alto = 24;
+    } else if (u.animal) {
+      this.maestroAnimal(u, s, crece * (lanza ? 1.1 : 1), n.y, ritmo);
     } else if (this.entero(u, s, lanza, crece, humano, n)) {
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (jefe) {
@@ -942,7 +985,8 @@ export class GuerraVista {
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
       if (enAire && t) this.poder(u, s, t.mesh.geometry, y, k);
     }
-    if (n.pompa) this.pompas?.pon(u.x, n.pompa.y, u.z, 0, n.pompa.r);
+    // (A master turned into an animal of the sea breathes there.)
+    if (n.pompa && !(u.animal && NADAN.has(especieMaestro(u, s)))) this.pompas?.pon(u.x, n.pompa.y, u.z, 0, n.pompa.r);
     // A silver ring round a Wendigo's, so it is found among the others from its first level.
     if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
     if (!vuela(u)) alto += n.alza;
@@ -1056,6 +1100,15 @@ export class GuerraVista {
     return t;
   }
 
+  /** A master as its animal (its spell, `TRANSFORMACION`), as big as it is as a person: on its feet, in the air or over the seabed, as the animals of the map. */
+  private maestroAnimal(u: UnidadGuerra, santuario: string, k: number, y: number, ritmo: number): void {
+    const id = especieMaestro(u, santuario);
+    let t = this.criaturas.get(`animal|${id}`);
+    if (!t) this.criaturas.set(`animal|${id}`, (t = this.nueva(new Tanda(encaja(animalCampo(id), { ancho: TALLA_UNIDAD.maestro * 1.35, alto: TALLA_UNIDAD.maestro }), this.mat, 120))));
+    const sube = (VUELAN[id] ?? (NADAN.has(id) ? 1.2 : 0)) + (VUELAN[id] || NADAN.has(id) ? Math.sin(this.t * 1.6 + u.id) * 0.4 : u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.35 : 0);
+    t.pon(u.x, y + sube, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.6) * 0.08 : 0), k);
+  }
+
   /**
    * A master's instances: those of the animal it was born of, which may be any the map has (Berón 2026-12-30 11:24), so
    * they are made when the first of them shows up; with what its trade carries, in its sanctuary's colour.
@@ -1144,7 +1197,7 @@ export class GuerraVista {
 
   /** The animal it sees under a point of the ground, if any; a chimera or an abomination, far harder than its herd, only when none of the others is there. */
   animalBajo(x: number, z: number): Animal | undefined {
-    const alto = (a: Animal) => (a.grande === "titan" ? TITAN_ALTO : a.grande === "abominacion" ? ABOMINACION_ALTO : a.campoM * 0.5);
+    const alto = (a: Animal) => (a.grande && !a.duelo?.liberado ? personaM(a) : a.grande === "titan" ? TITAN_LIBRE : a.grande === "abominacion" ? ABOMINACION_ALTO : a.campoM * 0.5);
     const d = (a: Animal) => this.hasta(a, alto(a), x, z) - a.campoM / 2;
     return this.p.fauna.animales.filter((a) => a.fuera !== "lejos" && d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => Number(!!a.grande) - Number(!!b.grande) || d(a) - d(b))[0];
   }

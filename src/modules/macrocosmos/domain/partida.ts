@@ -22,7 +22,7 @@ import { MARCAS, ampliacion, endurecimiento, ataque, aura, auraEn, coste, desgas
 import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
-import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
+import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeLinea, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
 import { TOPE, alAcabar, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
 import { Neutrales } from "./neutrales";
@@ -65,6 +65,8 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
    * (`especieDeMaestro`). None: a master with nothing beaten behind it, drawn as one of its sanctuary's.
    */
   readonly especie?: string;
+  /** A master's, whether it looks like its animal now (its spell, `TRANSFORMACION`): only its looks. */
+  animal?: boolean;
   /** What a Wendigo has lived: a secondary hero, it grows too (`HEROE.secundario`). */
   readonly secundario?: Heroe;
   /** What anyone else has lived. */
@@ -213,8 +215,8 @@ export type Suceso =
   /** `radio`: the blow lands on all within that of where it falls (from level 4 on). */
   | { readonly tipo: "hechizo"; readonly bando: number; readonly modo: "cuerpo" | "invocacion"; readonly de: readonly [number, number]; readonly a: readonly [number, number]; readonly grande: boolean; readonly radio?: number }
   /** A spell of the catalogue (data/hechizos.ts) cast from there to there (the same place: round its caster). */
-  /** A final boss frees itself (its passive spell). */
-  | { readonly tipo: "liberado"; readonly bando: number; readonly id: number; readonly x: number; readonly z: number }
+  /** A final boss frees itself (its passive spell); or one of Nevaeh's does (`especie`), before the people of that side. */
+  | { readonly tipo: "liberado"; readonly especie?: string; readonly bando: number; readonly id: number; readonly x: number; readonly z: number }
   | { readonly tipo: "conjuro"; readonly bando: number; readonly hechizo: string; readonly de: readonly [number, number]; readonly a: readonly [number, number] }
   | { readonly tipo: "rendido" | "vuelve" | "llega"; readonly bando: number; readonly x: number; readonly z: number; readonly nivel: Nivel; readonly jefe?: number }
   | { readonly tipo: "absorbido" | "hecho" | "ampliado" | "endurecido"; readonly bando: number; readonly x: number; readonly z: number; readonly edificio: string }
@@ -493,6 +495,15 @@ export class Partida {
   private sienteAnimal(u: UnidadGuerra, fuerza: number, de: Animal): void {
     const { nivel: n } = u;
     if (this.siente(u, fuerza, false)) this.duelos.vence(de, experienciaDuelo(nivel(n).energia, 0) * HEROE.duelo.otros);
+  }
+
+  /** One of Nevaeh's has freed itself: told to the side of whoever brought it to that. */
+  libera(de: Animal, quien: number | undefined): void {
+    const bando = (quien === undefined ? undefined : this.porId.get(quien)?.u?.bando) ?? de.ataca;
+    if (bando !== undefined) this.seLibera(de, bando);
+  }
+  private seLibera(de: Animal, bando: number): void {
+    this.sucesos.push({ tipo: "liberado", bando, id: de.id, x: de.x, z: de.z, especie: de.especie });
   }
 
   /** An animal's spell (duelos-fauna.ts): it is felt at once, and one that stays, again each turn of its own. */
@@ -1175,7 +1186,9 @@ export class Partida {
     if (h.donde === "lugar") u.yaw = Math.atan2(x - u.x, z - u.z);
     const fuerza = this.fuerzaDe(u, b);
     this.sucesos.push({ tipo: "conjuro", bando: b.id, hechizo: cual, de: [u.x, u.z], a: [x, z] });
-    this.cansa(u, CANSA.hechizo);
+    // (A master changing looks: nothing else of it changes, and it does not tire.)
+    if (h.efecto.transforma) u.animal = !u.animal;
+    else this.cansa(u, CANSA.hechizo);
     // On itself: what it gets back, and its fury (after this spell's own blow is weighed).
     const lleno = this.lleno(u);
     if (h.efecto.recobra) u.energia = Math.min(lleno, u.energia + lleno * h.efecto.recobra);
@@ -1237,6 +1250,8 @@ export class Partida {
       const h = hechizo(id)!;
       if (h.donde === "pasivo") continue;
       const ef = h.efecto;
+      // (Only for its looks: at its side's word.)
+      if (ef.transforma) continue;
       let en: Punto | undefined;
       if (h.donde === "lugar") {
         // At whom it is fighting: a rival, or the wall of a building if the spell wears it.
@@ -1333,10 +1348,12 @@ export class Partida {
       },
       golpea: (de, lado, x, z, edificio) => {
         this.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio: TITAN.radioM });
+        // (Freed, its blow is worth more.)
+        const poder = de.duelo ? furiaDe(de.duelo, p.tiempo) : 1;
         const quien = edificio === undefined ? p.masCerca(x, z, 2, -1, (u) => u.bando === lado) : undefined;
-        for (const u of p.cerca(x, z, TITAN.radioM, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * (u === quien ? 1 : TITAN.salpica), false);
+        for (const u of p.cerca(x, z, TITAN.radioM, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * poder * (u === quien ? 1 : TITAN.salpica), false);
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;
-        if (e) p.gasta(e, TITAN.contraEdificio, false);
+        if (e) p.gasta(e, TITAN.contraEdificio * poder, false);
       },
       responde: (id, fuerza, de) => p.responde(id, fuerza, de),
       muerde: (de, edificio, fuerza) => {
@@ -1350,6 +1367,7 @@ export class Partida {
         p.sucesos.push({ tipo: "titan", bando: lado, x: de.x, z: de.z, especie: de.especie, fase });
         if (fase === "vencido") p.aprenden([...de.manada.rivales], de);
       },
+      libera: (de, lado) => p.seLibera(de, lado),
     };
   }
 
@@ -1933,7 +1951,7 @@ export class Partida {
   private repasaHechizos(u: UnidadGuerra): void {
     const { santuario } = this.bandos[u.bando]!;
     const propios = especialesDe(santuario, u.heroe ? "heroe" : u.clase, u.jefe ?? 0, u.nivel);
-    u.hechizos = [...new Set([...hechizosDeRol(santuario, u.profesion, nivelRol(u)), ...propios])];
+    u.hechizos = [...new Set([...hechizosDeRol(santuario, u.profesion, nivelRol(u)), ...hechizosDeLinea(u.heroe ? "heroe" : u.clase), ...propios])];
   }
 
   // ── The hero, and the Wendigos behind it ───────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -184,7 +184,8 @@ describe("el héroe (Berón 2026-12-27)", () => {
     const a = p.fauna.animales.find((x) => x.grande === "abominacion")!;
     a.fuera = undefined;
     p.duelos.siente(a, h.id, 1);
-    (p as unknown as { reta(...x: unknown[]): void }).reta(b, p.unidades.find((u) => u.bando === 0 && !u.heroe)!, a, 1e6);
+    // (The first blow frees it; the second beats it.)
+    for (let i = 0; i < 2; i++) (p as unknown as { reta(...x: unknown[]): void }).reta(b, p.unidades.find((u) => u.bando === 0 && !u.heroe)!, a, 1e6);
     expect([h.nivel, h.heroe!.cola, h.orden.tipo]).toMatchObject([7, [{ actividad: "acogida" }], "formarse"]);
   });
   it("de un duelo se sube un nivel como mucho, y nunca al 8", () => {
@@ -455,7 +456,7 @@ describe("todos los miembros del santuario suben de nivel (Berón 2026-12-30 14:
     const i = nace(p, b, 1, "adepto");
     for (const u of [g, m, i]) aprende(p, u, 99999);
     expect([vuela(g), vuela(m), vuela(i)]).toEqual([true, false, false]);
-    expect([m.hechizos, i.hechizos, g.hechizos]).toEqual([["esfera-tierra"], [], ["llamarada", "presencia"]]);
+    expect([m.hechizos, i.hechizos, g.hechizos]).toEqual([["esfera-tierra", "transformacion"], [], ["llamarada", "presencia"]]);
   });
   it("el rival también forma a los suyos, unos pocos a la vez", () => {
     const p = guerra(["kushal", "lale"], true);
@@ -572,7 +573,8 @@ describe("todos ganan experiencia en los retos (Berón 2026-12-31 14:03)", () =>
       const e1 = a.experiencia;
       expect(e1).toBeGreaterThan(e0);
       const da = experienciaDuelo(energiaLlena(a), 0) * 0.25;
-      p.duelos.siente(a, h.id, 1e9);
+      // (A chimera or an abomination frees itself first.)
+      for (let i = grande ? 0 : 1; i < 2; i++) p.duelos.siente(a, h.id, 1e9);
       expect(a.experiencia - e1).toBeCloseTo(da);
       for (let i = 0; i < 9; i++) p.duelos.gana(a, 9999);
       expect(a.nivel).toBe(TOPE_FAUNA[grande ?? "animal"]);

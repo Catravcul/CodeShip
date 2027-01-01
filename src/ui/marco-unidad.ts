@@ -3,6 +3,7 @@ import { abominacion } from "@modules/macrocosmos/data/abominaciones";
 import type { Forma } from "@modules/macrocosmos/data/catastrofe";
 import type { Rol } from "@modules/macrocosmos/data/ejercito";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
+import { SOLO_FOTO } from "@modules/macrocosmos/data/heroes";
 import { ALIMENTA, NOMBRE_SER, TITAN, comidaDe } from "@modules/macrocosmos/data/neutrales";
 import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { titan } from "@modules/macrocosmos/data/titanes";
@@ -31,6 +32,7 @@ const PORTADA = `${import.meta.env.BASE_URL}portada/`;
 export type Retratado =
   | { readonly tipo: "receta"; readonly receta: Receta; readonly agua: boolean }
   | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean }
+  | { /** Someone with no whole model yet: their picture stays (`SOLO_FOTO`). */ readonly tipo: "foto"; readonly id: string }
   | { readonly tipo: "maestro"; readonly especie: string; readonly rol: Rol; readonly esfera: number; readonly agua: boolean }
   | { readonly tipo: "animal"; readonly especie: string }
   | { readonly tipo: "criatura"; readonly id: string }
@@ -40,6 +42,8 @@ export type Retratado =
 
 /** Each side's hero as it was chosen in the room, by the side's place. */
 export type Heroes = readonly (OpcionHeroe | undefined)[];
+
+const personaje = (id: string, agua: boolean): Retratado => (SOLO_FOTO.includes(id) ? { tipo: "foto", id } : { tipo: "persona", nombre: id, agua });
 
 /** Who a unit is to look at: the same face and clothes it has on the field (adapters/three/guerra-completos.ts). */
 export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retratado {
@@ -51,23 +55,23 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   const i = u.jefe ?? 0;
   if (u.heroe) {
     const receta = heroes[u.bando]?.receta;
-    return receta ? { tipo: "receta", receta, agua } : { tipo: "persona", nombre: u.heroe.id, agua };
+    return receta ? { tipo: "receta", receta, agua } : personaje(u.heroe.id, agua);
   }
   if (u.secundario) return u.liberado ? { tipo: "liberado", modelo: s.jefes![i]!.modelo } : { tipo: "persona", nombre: s.jefes![i]!.humano, agua };
   if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
   if (clase === 4) return { tipo: "guardian", escenario: santuario };
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
   if (clase === 2) return { tipo: "maestro", especie: u.especie ?? s.maestros[u.id % s.maestros.length]!, rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
-  if (u.persona) return { tipo: "persona", nombre: u.persona, agua };
+  if (u.persona) return personaje(u.persona, agua);
   const caras = carasDe(santuario);
   return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
 }
 export const retratadoAnimal = (a: Animal): Retratado => (a.grande ? { tipo: "criatura", id: a.especie } : { tipo: "animal", especie: a.especie });
 
-const SIGNO: Readonly<Record<Retratado["tipo"], string>> = { receta: "🧑", persona: "🧑", maestro: "🐾", animal: "🐾", criatura: "👾", guardian: "🐉", catastrofe: "🌪", liberado: "👹" };
+const SIGNO: Readonly<Record<Retratado["tipo"], string>> = { receta: "🧑", persona: "🧑", foto: "🧑", maestro: "🐾", animal: "🐾", criatura: "👾", guardian: "🐉", catastrofe: "🌪", liberado: "👹" };
 /** What is seen until the face comes: a picture there already is, or its sign. */
 export function deMientras(q: Retratado, cara?: string): string {
-  const foto = cara ?? (q.tipo === "criatura" ? `${PORTADA}guardian-${q.id}.webp` : q.tipo === "catastrofe" ? `${PORTADA}guardian-catastrofe-${q.escenario}.webp` : undefined);
+  const foto = cara ?? (q.tipo === "foto" ? `${PORTADA}cara-${q.id}.webp` : q.tipo === "criatura" ? `${PORTADA}guardian-${q.id}.webp` : q.tipo === "catastrofe" ? `${PORTADA}guardian-catastrofe-${q.escenario}.webp` : undefined);
   return foto ? `<img src="${esc(foto)}" alt="">` : `<i>${SIGNO[q.tipo]}</i>`;
 }
 

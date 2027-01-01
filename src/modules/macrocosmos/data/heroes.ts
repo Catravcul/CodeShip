@@ -27,6 +27,8 @@ export const HUMANOS_HEROE: readonly HumanoHeroe[] = [
   H("julian", "Yulito", "Julian"), H("yulo", "Yulo"),
 ];
 export const humanoHeroe = (id: string): HumanoHeroe | undefined => HUMANOS_HEROE.find((h) => h.id === id);
+/** Those of them with no whole model yet (`modeloDePersona`): a light figure on the field, and their picture in the frame (guarded by ui/marco-unidad.test.ts). */
+export const SOLO_FOTO: readonly string[] = ["adonis", "consol", "david", "fausto", "fernando", "yulo"];
 /** The ids of those a player makes (the character creator's) begin so. */
 export const HEROE_PROPIO = "propio:";
 

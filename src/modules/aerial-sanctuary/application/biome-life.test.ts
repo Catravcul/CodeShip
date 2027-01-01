@@ -92,16 +92,20 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
 
   it("fuera (Berón 2026-12-07): las tortugas y las iguanas caminan y pastan sin ir y volver paso a paso (T81: antes, las cabras); las aves vuelan y se posan, nunca aletean por el suelo", () => {
     const life = new BiomeLife(biomeGeo(1), 5, REAL_BIOME);
-    life.tick(0.1, 200, 0, 11);
+    // A year with fish in the sea: in an El Niño one (the `peces` swarm's bad years) the boobies and the frigatebirds leave.
+    const dia = 228;
+    life.tick(0.1, dia, 0, 11);
     const track = new Map<number, { x: number; z: number; path: number; back: number; dir?: number; species: string }>();
+    const birds = new Set<string>();
     let birdTicks = 0;
     let birdsUp = 0;
     let birdsPerched = 0;
     for (let t = 0; t < 90; t += 0.1) {
-      life.tick(0.1, 200, t, 11);
+      life.tick(0.1, dia, t, 11);
       for (const p of life.poses()) {
         if (p.hidden) continue;
         if (["fragata", "gavilan", "piquero"].includes(p.species) && p.stage !== "cria") {
+          birds.add(p.species);
           birdTicks++;
           if (p.flying) birdsUp++;
           if (p.perched) birdsPerched++;
@@ -120,11 +124,16 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
     const goats = [...track.values()];
     expect(goats.length).toBeGreaterThan(10);
     const mean = (f: (q: (typeof goats)[number]) => number) => goats.reduce((a, q) => a + f(q), 0) / goats.length;
-    // They go somewhere: tens of metres in a minute and a half (grazing, walking with the herd, resting on the ledges).
-    expect(mean((q) => q.path)).toBeGreaterThan(30);
+    // They go somewhere in a minute and a half, each kind at its pace: the tortoise grazes and bathes (~14 m), the iguanas
+    // walk tens of metres. Kind by kind, so the mean does not hang on how many of each the island has (reglas.md §6.2).
+    for (const [species, m] of [["tortuga", 10], ["iguana-terrestre", 25], ["iguana-marina", 25]] as const) {
+      const suyos = goats.filter((q) => q.species === species);
+      expect(suyos.reduce((a, q) => a + q.path, 0) / suyos.length, species).toBeGreaterThan(m);
+    }
     // Hardly ever a turn right back (it was ~20 a minute: the rock too steep sent them home and out again).
     expect(mean((q) => q.back) / 1.5).toBeLessThan(3);
     // The big birds spend their day mostly in the air, and rest perched.
+    expect([...birds].sort()).toEqual(["fragata", "gavilan", "piquero"]);
     expect(birdsUp / birdTicks).toBeGreaterThan(0.4);
     expect(birdsPerched / birdTicks).toBeGreaterThan(0.05);
   }, 60_000);

@@ -1,7 +1,7 @@
-import { TITAN } from "../data/neutrales";
+import { TITAN, type NivelNeutral } from "../data/neutrales";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 import { sienteDe } from "./hechizos";
-import type { DuelosFauna } from "./duelos-fauna";
+import { energiaLlena, type DuelosFauna } from "./duelos-fauna";
 import { seLiberaAlSentir } from "./liberacion-fauna";
 import { Packs, tocaPack, type AnfitrionPacks } from "./packs";
 import { azar, type Punto, type Terreno } from "./terreno";
@@ -49,14 +49,16 @@ export class Titanes {
   readonly todos: readonly TitanCampo[];
   readonly packs: Packs;
 
-  constructor(fauna: FaunaCampo, duelos: DuelosFauna, terreno: Terreno, lados: readonly string[], private readonly p: AnfitrionPacks, /** Which land of the field each one's is (`BandoGuerra.lado`); none, in their order. */ tierras?: readonly number[]) {
+  constructor(fauna: FaunaCampo, duelos: DuelosFauna, terreno: Terreno, lados: readonly string[], private readonly p: AnfitrionPacks, /** Which land of the field each one's is (`BandoGuerra.lado`); none, in their order. */ tierras?: readonly number[], /** How many levels higher than usual each is born, by how hard its land is. */ niveles?: readonly number[]) {
     this.packs = new Packs(fauna, duelos, terreno, p);
     this.todos = lados.map((santuario, lado) => {
       const especie = `titan-${santuario}`;
+      const mas = niveles?.[lado] ?? 0;
+      const nivel = (TITAN.nivel + mas) as NivelNeutral;
       // (A group of one, that is none of the field's: it has no habitat but its land's.)
       const casa = fauna.manadas.find((m) => m.casa.lado === (tierras?.[lado] ?? lado))!.casa;
-      const m: Manada = { especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: undefined, con: undefined, hogar: casa, nivel: TITAN.nivel, jornada: 0, clase: undefined, semilla: lado, x: casa.x, z: casa.z, meta: casa, reposo: 0, vuelta: 0, viaje: "casa", falta: Infinity };
-      const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
+      const m: Manada = { especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: undefined, con: undefined, hogar: casa, nivel, jornada: 0, clase: undefined, semilla: lado, x: casa.x, z: casa.z, meta: casa, reposo: 0, vuelta: 0, viaje: "casa", falta: Infinity };
+      const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel, mas, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
       m.grupo.push(a);
       fauna.animales.push(a);
       return { lado, a, falta: TITAN.primeroS, baja: 0, lleva: 0, juntos: false, asaltos: 0, quitado: 0 };
@@ -90,7 +92,7 @@ export class Titanes {
     }
     if (t.baja > 0) return void (t.baja -= dt);
     const d = a.duelo!;
-    if ((d.energia -= (TITAN.energia / TITAN.duraS) * dt) <= 0) return this.seVa(t);
+    if ((d.energia -= (energiaLlena(a) / TITAN.duraS) * dt) <= 0) return this.seVa(t);
     a.andando = false;
     // Whoever is at its feet first; then, their buildings.
     const u = this.p.persona(lado, a.x, a.z, TITAN.vistaM);
@@ -118,7 +120,7 @@ export class Titanes {
     const m = Math.min(TITAN.lejosM, r);
     Object.assign(a, { x: casa.x + Math.cos(giro) * m, z: casa.z + Math.sin(giro) * m, fuera: undefined, yaw: Math.atan2(-Math.cos(giro), -Math.sin(giro)) });
     a.manada.rivales.clear();
-    a.duelo = { energia: TITAN.energia, reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: 0 };
+    a.duelo = { energia: energiaLlena(a), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: 0 };
     t.baja = TITAN.bajaS;
     t.asaltos++;
     t.lleva = 0;
@@ -137,13 +139,13 @@ export class Titanes {
     d.energia -= quita;
     t.quitado += quita;
     // (Being here tires it too, but only a blow frees it.)
-    if (seLiberaAlSentir(d, TITAN.energia)) return this.p.libera(a, t.lado);
+    if (seLiberaAlSentir(d, energiaLlena(a))) return this.p.libera(a, t.lado);
     if (d.energia <= 0) this.seVa(t);
   }
 
   /** Out of energy: beaten, if a good part of it was taken from it (`TITAN.merito`). */
   private seVa(t: TitanCampo): void {
-    this.p.titan(t.a, t.lado, t.quitado >= TITAN.energia * TITAN.merito ? "vencido" : "seVa");
+    this.p.titan(t.a, t.lado, t.quitado >= energiaLlena(t.a) * TITAN.merito ? "vencido" : "seVa");
     Object.assign(t.a, { fuera: "lejos", duelo: undefined, andando: false });
     // (So many seconds from when it came: beaten sooner it rests longer; freed, it lasts up to twice as long and rests
     // less; and they all come back at once.)

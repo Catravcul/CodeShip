@@ -111,13 +111,13 @@ export const MEDIDAS = { comun: { anchoM: 14.25, altoM: 15 }, mayor: { anchoM: 2
 export const medidaDe = (p: Papel): { readonly anchoM: number; readonly altoM: number } => (p === "principal" || p === "defensa" ? MEDIDAS.mayor : MEDIDAS.comun);
 
 /**
- * HOW TALL ONE OF EACH LEVEL STANDS (m), from the first to the titans' tenth, whoever they are: a person, a master, a Wendigo,
+ * HOW TALL ONE OF EACH LEVEL STANDS (m), from the first to the titans' tenth (and to the twelfth, those of the hardest maps), whoever they are: a person, a master, a Wendigo,
  * a beast of the map (Berón 2027-01-01: life and the rest are one and the same for all of a level, «y por eso también lo son
  * los tamaños, la única excepción en tamaño vigente es de los dragones y catástrofes que son gigantes»). By hand and not to
  * scale (Berón 2026-12-30: «es ideal que las unidades resalten más, puedes ver en Warcraft 3 la comparación de tamaño»):
  * the first, over a third of a building; the titans, a little over a main building.
  */
-const ALTO_NIVEL = [5.6, 8.6, 10.2, 11.8, 14, 15.6, 17.2, 18.8, 20.4, 22] as const;
+const ALTO_NIVEL = [5.6, 8.6, 10.2, 11.8, 14, 15.6, 17.2, 18.8, 20.4, 22, 23.6, 25.2] as const;
 export const altoDe = (n: number): number => ALTO_NIVEL[Math.min(ALTO_NIVEL.length, Math.max(1, n)) - 1]!;
 /** How many times taller a freed form stands than a person of its level: a Wendigo's, and an abomination. */
 export const LIBERADA = 1.25;

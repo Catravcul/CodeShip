@@ -1,5 +1,5 @@
 import { abominacion } from "./abominaciones";
-import { nivel, type Grande } from "./ejercito";
+import { nivel, type Grande, type Nivel } from "./ejercito";
 import { QUIMERA, quimera } from "./quimeras";
 import type { FaunaHabitat } from "./santuarios-guerra";
 
@@ -16,8 +16,8 @@ export const idAbominacion = (escenario: string): string => `abominacion-${escen
 /** From this much energy between all its grown animals, a group is a level harder than the easiest of its kind: those alone, and those with a chimera. */
 export const GRUPO_FUERTE = { solos: 1000, quimera: 1400 } as const;
 
-/** The energy of a group's grown animals together when they come to the field, all at the first level, without who goes with them. */
-export const energiaManada = (f: FaunaHabitat): number => (f.n - (f.crias ?? 0)) * nivel(1).energia;
+/** The energy of a group's grown animals together when they come to the field, all at the level they are born with (the first, on an easy map), without who goes with them. */
+export const energiaManada = (f: FaunaHabitat, nace: Nivel = 1): number => (f.n - (f.crias ?? 0)) * nivel(nace).energia;
 
 /** How hard a group is, 1 to `NIVELES_FAUNA`: only animals, 1 or 2; with a chimera, 3 or 4; with an abomination, 5. `energia`: its grown animals' together, which grows as they are trained. */
 export function nivelGrupo(f: Pick<FaunaHabitat, "con">, energia: number): number {

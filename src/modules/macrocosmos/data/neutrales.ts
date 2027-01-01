@@ -60,7 +60,10 @@ export const TITAN = {
 } as const;
 /** Whom Nevaeh makes: who goes with a group of the map's animals, and the titans. */
 export type Ser = Grande | "titan";
-export type NivelNeutral = Nivel | typeof TITAN.nivel;
+export type NivelNeutral = Nivel | 10 | 11 | 12;
+/** How many times a titan's usual energy and blows one has that is born that many levels higher, on a harder map: a quarter more with each (ours). */
+export const TITAN_CRECE = 1.25;
+export const vecesTitan = (nivel: number): number => TITAN_CRECE ** Math.max(0, nivel - TITAN.nivel);
 
 /** Those who come with the titans, in packs (domain/packs.ts). Who, and after how many of its assaults, Berón's; the numbers, ours. */
 export const PACK = {

@@ -31,6 +31,16 @@ const COLOR: Readonly<Record<string, string>> = {
   "gaviota-marfil": "#fff6c8",
   "zorro-artico": "#d8d2c4",
   reno: "#8a6440",
+  anaconda: "#7d8a3a",
+  boto: "#f0a0b4",
+  "manati-amazonico": "#8d8f98",
+  pirarucu: "#c0553f",
+  "caiman-negro": "#20261f",
+  charapa: "#9a8f5a",
+  capibara: "#a8743c",
+  jaguar: "#e6a92f",
+  "uacari-blanco": "#f3e9dc",
+  hoatzin: "#4a86c8",
 };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const DONDE = { casa: "en casa", cerca: "fuera, cerca", nomada: "nómada" } as const;

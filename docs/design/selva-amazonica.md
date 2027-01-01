@@ -48,6 +48,11 @@ Boto, manatí amazónico, caimán negro, jaguar, uacarí blanco, capibara, chara
 morfología, sus conductas (`conductas-selva.ts`) y sus tratos con ella (`modules/selva/data/tratos-selva.ts`): los del
 río salen a respirar, los arbóreos en las copas. Guarda: `src/fauna-escenarios.test.ts`.
 
+La ventana «Fauna» (botón 🐾, 2027-01-01) enseña los animales de las seis secciones: los de la abierta, donde están
+ahora; los de las demás, donde estarán al llegar (`FaunaSelva.plan`, siempre los mismos sitios). «Ir» y «Seguir» abren su
+sección, y la especie visitada no huye ni ataca hasta que te mueves. Los hogares, en `modules/selva/data/hogares.ts`;
+también en el Mapa («Fauna»).
+
 ## La guardiana vuela
 
 Los guardianes tienen el grimorio de la magnate: la anaconda guardiana (3,6 km, `adapters/three/anaconda-voladora.ts`)

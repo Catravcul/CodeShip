@@ -3,7 +3,7 @@ import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraJugadora } from "./adapters/three/jugadora";
-import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { ARBOLES, FUERA_SELVA as F, SELVA, SOLIMOES, type Arbol } from "@modules/selva/data/mamiraua";
 import { aguaEn, alCanal, alLago, alturaSuelo, bosque, canalX } from "@modules/selva/domain/varzea";
 import { SECCIONES, dentro, seccionAhora, seccionDe, ventana, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
@@ -16,6 +16,7 @@ import { DayNight } from "./adapters/three/day-night";
 import { poderDeAnaconda } from "./adapters/three/poderes-guardianes";
 import { AnacondaVoladora } from "./adapters/three/anaconda-voladora";
 import { FaunaSelva } from "./selva-fauna";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 import { LIMITE_SELVA, PROTECCIONES_SANTUARIOS } from "@modules/protecciones/data/protecciones";
 import { giroCirculos, nieblaCirculos, nivelCirculos, vueltaCirculos, type NivelCirculos } from "@modules/protecciones/domain/bosque-en-circulos";
 import { PERIMETRO_GUARDIANA, RONDA_GUARDIANA, rutaGuardiana } from "@modules/selva/domain/guardiana";
@@ -398,7 +399,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   let seccion: Seccion = seccionDe(paseo.x, paseo.z);
   let arte: THREE.Group | undefined;
   let vent: Ventana = ventana(seccion);
-  function abrir(s: Seccion): void {
+  /** Opens a section: its animals near her or, `enSuSitio`, where the «Fauna» window says they are. */
+  function abrir(s: Seccion, enSuSitio = false): void {
     if (arte) {
       scene.remove(arte);
       arte.traverse((n) => {
@@ -413,7 +415,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     vent = ventana(s);
     arte = selvaArt(vent);
     scene.add(arte);
-    fauna.poner(s, vent, { x: paseo.x, z: paseo.z });
+    fauna.poner(s, vent, enSuSitio ? undefined : { x: paseo.x, z: paseo.z });
   }
   abrir(seccion);
 
@@ -464,10 +466,55 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     { id: "guardiana", label: "La anaconda guardiana (vuela)", desc: "La protectora del 1 a su tamaño, 3,6 km: nada en el Solimões y vuela sobre la várzea con el grimorio de la magnate", x: SELVA.lago.x, z: SELVA.lago.z, r: 30, cat: "Personajes" },
     ...companerasDe("selva").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "la cabeza de la anaconda guardiana"), x: SELVA.lago.x, z: SELVA.lago.z, r: 30, cat: "Personajes" })),
   ];
+  // --- The «Fauna» window (ui/fauna-window.ts): to an animal or its home, and following it ---
+  const siguiendo = new Seguimiento();
+  /** Set down and with nothing left of what she was doing: every trip starts so. */
+  function posar(): void {
+    siguiendo.parar();
+    fauna.tranquilo = undefined;
+    if (paseo.volando) paseo.aterrizar();
+    paseo.pitch = 0;
+  }
+  /** By an animal (its id) or its kind's home (`hogar:<kind>`), on firm ground if there is any near, looking at it. */
+  function irAnimal(de: string): string | undefined {
+    const id = de.startsWith("hogar:") ? fauna.primero(de.slice(6)) : de;
+    const s = SECCIONES.find((q) => q.id === id?.split(":")[1]);
+    if (!id || !s) return undefined;
+    posar();
+    if (s !== seccion) abrir(s, true);
+    const p = fauna.uno(id);
+    if (!p) return undefined;
+    fauna.tranquilo = id;
+    const alza = p.y - Math.max(0, alturaSuelo(p.x, p.z));
+    const cerca = Math.max(4, p.largo * 1.3, alza * 1.1);
+    // Nearest first, off the trunks and with none right between them; the river's, from the bank or swimming beside it.
+    const troncos = bosque().filter((q) => Math.hypot(q.x - p.x, q.z - p.z) < 40);
+    const libre = (x: number, z: number): boolean =>
+      troncos.every((q) => {
+        const r = q.tipo === "ceiba" ? 4.5 * F : 2;
+        const k = Math.max(0, Math.min(0.8, ((q.x - x) * (p.x - x) + (q.z - z) * (p.z - z)) / ((p.x - x) ** 2 + (p.z - z) ** 2)));
+        return Math.hypot(x + (p.x - x) * k - q.x, z + (p.z - z) * k - q.z) > r;
+      });
+    const puntos = [1, 1.5, 2, 2.6].flatMap((k) => Array.from({ length: 16 }, (_, i) => ({ x: p.x + Math.cos((i * Math.PI) / 8) * cerca * k, z: p.z + Math.sin((i * Math.PI) / 8) * cerca * k }))).filter((q) => seccionAhora(s, q.x, q.z) === s && Math.hypot(q.x, q.z) < LIMITE_SELVA.radioCalma + LIMITE_SELVA.bandaAviso);
+    const firme = (q: { x: number; z: number }): boolean => alturaSuelo(q.x, q.z) > 0.2;
+    const q = puntos.find((w) => firme(w) && libre(w.x, w.z)) ?? puntos.find((w) => libre(w.x, w.z)) ?? puntos[0] ?? { x: p.x + cerca, z: p.z };
+    paseo.poner(q.x, q.z, Math.atan2(-(p.x - q.x), -(p.z - q.z)));
+    // (Swimming, her eyes are just over the water, not over its bed.)
+    const ojos = Math.max(paseo.y + 1.6, (aguaEn(q.x, q.z) ?? -Infinity) + 0.3);
+    paseo.pitch = Math.max(-0.5, Math.min(1, Math.atan2(p.y + (alza > 1 ? 0.5 : 0) - ojos, Math.hypot(p.x - q.x, p.z - q.z))));
+    antes = { x: paseo.x, z: paseo.z };
+    return id;
+  }
+
   return {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
+      // Following one from the «Fauna» window: at the same distance, until she moves.
+      const movida = m.forward !== 0 || m.right !== 0;
+      if (movida) fauna.tranquilo = undefined;
+      const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
+      if (sigo?.en) [paseo.x, paseo.z] = [sigo.en.x, sigo.en.z];
       hora += (24 * dt) / S1_DAY_REAL_S;
       if (hora >= 24) [hora, dia] = [hora % 24, dia + 1];
       cielo.update(hora, o.camera);
@@ -487,8 +534,10 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       gente.frame(dt, hora, dia, o.camera.position);
     },
     linea: () => `Selva amazónica · ${seccion.nombre}${paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
-    sitios: () => [...SITIOS, ...gente.sitios()],
+    sitios: () => [...SITIOS, ...fauna.hogares().map((h) => ({ id: `fauna:${h.especie}`, label: `${h.nombreEspecie}: ${h.nombre.charAt(0).toLowerCase()}${h.nombre.slice(1)}`, desc: h.desc, x: h.x, z: h.z, r: 6, cat: "Fauna" })), ...gente.sitios()],
     ir(id: string) {
+      if (id.startsWith("fauna:")) return void irAnimal(`hogar:${id.slice(6)}`);
+      posar();
       const persona = gente.ante(id);
       if (persona) paseo.poner(persona.x, persona.z, persona.yaw);
       else if (id === "anaconda") {
@@ -528,6 +577,20 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     ocupada: () => false,
     paseo,
     seres: () => [...fauna.seres(), ...gente.seres()],
+    siguiendo: () => siguiendo.activo,
+    vistaFauna: (): VistaFauna => ({
+      titulo: "La selva: los animales de la várzea, sección a sección",
+      radio: LIMITE_SELVA.radioCalma + LIMITE_SELVA.bandaAviso,
+      fondo: (x, z) => (alturaSuelo(x, z) < 0 ? (alLago(x, z) < 0 ? "#23393a" : "#a58a5c") : z > 105 && alCanal(x, z) < 18 && alturaSuelo(x, z) < 1.4 ? "#d3bd8c" : alturaSuelo(x, z) < 1 ? "#4c6a38" : "#2f5a2c"),
+      hogares: () => fauna.hogares(),
+      animales: () => fauna.lista(),
+      ella: () => ({ x: paseo.x, z: paseo.z }),
+      ir: (id) => void irAnimal(id),
+      seguir: (id) => {
+        const a = irAnimal(id) && fauna.lista().find((q) => q.id === id);
+        if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.uno(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+      },
+    }),
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour.
     prueba: {

@@ -539,7 +539,7 @@ export class GuerraHud {
     const carta = (n: Nivel, nombre: string, jefe?: number, nota = "") => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, undefined, jefe);
-      return `<button class="gu-carta" data-recluta="${n}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${TOPE}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small>${pide(n)}${this.pide(precio(coste(p.comoBando(b), n), b.recursos), r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n)[0] : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${TOPE}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n <= 2 && p.nuevoMaestro(b.id) ? { raza: true as const } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small>${pide(n)}${this.pide(precio(coste(p.comoBando(b), n), b.recursos), r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n)[0] : v.investigacion)}</button>`;
     };
     const gente = [
       // (a final boss, in the building it is born of: the main one, unless its sanctuary says another)
@@ -722,7 +722,12 @@ export class GuerraHud {
     if (amplia) cargas.push(carga("Ampliando", amplia.falta, 1 - amplia.falta / amplia.total));
     if (endurece) cargas.push(carga("Endureciendo", endurece.falta, 1 - endurece.falta / endurece.total));
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
-    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (cola.length > 1 ? ` · ${cola.length - 1} en cola` : "")));
+    // (the new main building has two lines: its own and the first one's)
+    const suya = (c: (typeof cola)[number]) => p.colaDe(b, c.nivel, c.profesion, c.jefe);
+    for (const k of new Set(cola.map(suya))) {
+      const fila = cola.filter((c) => suya(c) === k);
+      cargas.push(carga("En camino", fila[0]!.falta, 1 - fila[0]!.falta / (PARTIDA.reclutaS[fila[0]!.nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (fila.length > 1 ? ` · ${fila.length - 1} en cola` : "")));
+    }
     this.enMarcha(cargas);
   }
 

@@ -145,7 +145,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       // By a key place already in view, the camera stays there.
-      const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
+      const aqui = partida.libres(mio, tipo).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       const n = obreros().length;
       hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo. ${n ? (n === 1 ? "Lo levanta quien has elegido" : `Lo levantan tus ${n} elegidos`) : "Lo empieza el más cercano"}`, true);
@@ -533,7 +533,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       for (const r of rivales) r.piensa();
     }
     // What one sees changes where one may build.
-    vista.solares = obra ? partida.libres(mio) : [];
+    vista.solares = obra ? partida.libres(mio, obra) : [];
     const ss = partida.sucesos.splice(0);
     vista.sucede(ss);
     cuenta(ss);

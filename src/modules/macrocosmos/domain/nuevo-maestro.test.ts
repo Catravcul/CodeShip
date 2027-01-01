@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { NUEVA_RAZA, aguanta, edificio, nivel } from "../data/ejercito";
+import { DUREZA, NUEVA_RAZA, aguanta, edificio, nivel } from "../data/ejercito";
 import { TRANSFORMACION } from "../data/hechizos";
 import { actividad } from "../data/heroes";
-import { RIVAL } from "../data/partida";
-import { Partida, claseDe, radioDe, solidezDe, type BandoGuerra, type EdificioGuerra } from "./partida";
+import { PARTIDA, RIVAL } from "../data/partida";
+import { PRIMER_SOLAR_PUNTO, Partida, claseDe, radioDe, solidezDe, type BandoGuerra, type EdificioGuerra } from "./partida";
 import { fichaDe } from "./ficha";
 import { Rival } from "./rival";
 
@@ -119,5 +119,65 @@ describe("el centro de convivencia, edificio maestro 2.0 (Berón 2027-01-01)", (
     const e = culmina(p);
     for (const x of p.edificios) if (x.bando === 0) p.niebla.recuerdos[1]!.set(x.id, { ...x });
     expect((r as unknown as { masCercano: () => unknown }).masCercano()).toEqual({ x: e.x, z: e.z });
+  });
+
+  it("el rival que no ha vuelto a ver la base también sabe cuál es el núcleo; sin haber visto convivencia, va al maestro", () => {
+    const p = dos(true);
+    const r = new Rival(p, p.bandos[1]!) as unknown as { masCercano: () => unknown };
+    const e = casi(p);
+    const m = el(p, "principal")!;
+    const visto = p.niebla.recuerdos[1]!;
+    for (const x of [m, e]) visto.set(x.id, { ...x });
+    expect(r.masCercano()).toEqual({ x: m.x, z: m.z });
+    p.ampliar(p.bandos[0]!, e.id);
+    p.avanza(40);
+    expect([visto.get(e.id)!.paso, e.paso]).toEqual([2, 3]);
+    expect(r.masCercano()).toEqual({ x: e.x, z: e.z });
+    visto.delete(e.id);
+    expect(r.masCercano()).toEqual({ x: m.x, z: m.z });
+  });
+
+  it("hereda la dureza que se pagó para el maestro, sin curarse ni pasar del tope", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    const e = casi(p);
+    const m = el(p, "principal")!;
+    m.dureza = DUREZA.tope;
+    e.solidez -= 100;
+    p.ampliar(b, e.id);
+    e.calma = -1e3; // nobody mends it meanwhile
+    e.amplia!.falta = 0.01;
+    e.endurece = { falta: 999, total: 999 };
+    const tenia = b.recursos.materiaTecnica;
+    p.avanza(0.1);
+    expect([e.paso, e.dureza, e.endurece]).toEqual([3, DUREZA.tope, undefined]);
+    expect(solidezDe(e)).toBe(solidezDe(m));
+    expect(e.solidez).toBeCloseTo(solidezDe(e) - 100);
+    expect(b.recursos.materiaTecnica).toBeGreaterThan(tenia);
+  });
+
+  it("los suyos y los del maestro esperan en dos filas, como cuando eran dos edificios", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    culmina(p);
+    for (let i = 0; i < PARTIDA.cola; i++) b.colas.push({ nivel: 2, falta: 50 });
+    expect(p.puedeUnirse(b, 1)).toEqual({ ok: true });
+    p.reclutar(b, 1);
+    p.avanza(1);
+    expect(b.colas.at(-1)!.falta).toBeLessThan(PARTIDA.reclutaS[1]!);
+    expect(b.colas[0]!.falta).toBeLessThan(50);
+    expect(b.colas[1]!.falta).toBe(50);
+  });
+
+  it("solo se construye en la base: será el núcleo, y el hogar está donde el núcleo", () => {
+    const p = dos();
+    const b = p.bandos[0]!;
+    rico(p);
+    const q = p.solar(b, PRIMER_SOLAR_PUNTO);
+    Object.assign(p.unidades.find((u) => u.bando === 0)!, { x: q.x, z: q.z });
+    p.avanza(0.5);
+    expect(p.libres(b)).toContain(PRIMER_SOLAR_PUNTO);
+    expect(p.libres(b, "convivencia").every((i) => i < PRIMER_SOLAR_PUNTO)).toBe(true);
+    expect(p.construir(b, "convivencia", PRIMER_SOLAR_PUNTO)).toEqual({ ok: false, motivo: "sitio" });
   });
 });

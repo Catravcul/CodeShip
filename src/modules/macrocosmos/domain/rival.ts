@@ -1,7 +1,7 @@
 import { HORARIO } from "../data/horario";
 import { ECONOMIA } from "../data/economia";
 import { endurecimiento } from "./ejercito";
-import { POBLACION, GASTABLES, edificio, haceDe, nivel, type Nivel, type Rol } from "../data/ejercito";
+import { POBLACION, GASTABLES, NUEVO_MAESTRO, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
@@ -608,7 +608,10 @@ export class Rival {
     const { terreno } = this.p;
     const d = (q: Punto) => terreno.distancia(q.x, q.z, this.b);
     const sabe = this.conocidos();
-    const casas = sabe.filter((e) => haceDe(e, "principal") && this.p.esNucleo(e));
+    // Everyone is told when a living-together centre becomes the core, so what it remembers of its step does not count; not
+    // knowing where that centre is, it goes for the first main building, which is in the same base.
+    const nuevo = (bando: number) => !!this.p.nuevoMaestro(bando) && sabe.some((e) => e.bando === bando && e.tipo === NUEVO_MAESTRO.edificio);
+    const casas = sabe.filter((e) => e.tipo === (nuevo(e.bando) ? NUEVO_MAESTRO.edificio : "principal"));
     const [r] = [...(casas.length ? casas : sabe)].sort((x, y) => d(x) - d(y));
     return r && { x: r.x, z: r.z };
   }

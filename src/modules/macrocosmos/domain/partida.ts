@@ -527,6 +527,15 @@ export class Partida {
 
   /** The living-together centre, at its last step, takes the main building's place, and its people are the new race. */
   private fusiona(b: BandoGuerra, e: EdificioGuerra): void {
+    // As hard as the first one was made: what was paid to harden the core is not lost with its change.
+    const primero = this.edificios.find((o) => o.bando === b.id && o.tipo === "principal")?.dureza ?? 1;
+    const siguiente = e.endurece && endurecimiento(e.tipo, e.dureza);
+    e.dureza = Math.max(e.dureza, primero);
+    // (A level under way that it has no room for any more is paid back.)
+    if (siguiente && !endurecimiento(e.tipo, e.dureza)) {
+      for (const k of GASTABLES) b.recursos[k] += siguiente.coste[k] ?? 0;
+      e.endurece = undefined;
+    }
     for (const u of this.gentes(b.id)) this.esDeLaRaza(u, b);
     this.sucesos.push({ tipo: "fusion", bando: b.id, x: e.x, z: e.z });
   }
@@ -648,11 +657,14 @@ export class Partida {
   }
 
   // ── What a side can ask for ────────────────────────────────────────────────────────────────────────────────────────
-  /** The plots it may build on now: those of its base, and those of the key places it sees (someone of its own is there). */
-  libres(b: BandoGuerra): readonly number[] {
+  /**
+   * The plots it may build on now: those of its base, and those of the key places it sees (someone of its own is there).
+   * The living-together centre, only in its base: it will be its core, and home is where the core is.
+   */
+  libres(b: BandoGuerra, tipo?: string): readonly number[] {
     const usados = new Set(this.edificios.filter((e) => e.bando === b.id || e.solar >= PRIMER_SOLAR_PUNTO).map((e) => e.solar));
     const deCasa = Array.from({ length: PRIMER_SOLAR_PUNTO }, (_, i) => i);
-    const dePuntos = this.solaresPuntos.flatMap((q, i) => (this.niebla.ve(b.id, q.x, q.z) ? [PRIMER_SOLAR_PUNTO + i] : []));
+    const dePuntos = tipo === NUEVO_MAESTRO.edificio ? [] : this.solaresPuntos.flatMap((q, i) => (this.niebla.ve(b.id, q.x, q.z) ? [PRIMER_SOLAR_PUNTO + i] : []));
     return [...deCasa, ...dePuntos].filter((i) => !usados.has(i));
   }
 
@@ -718,7 +730,7 @@ export class Partida {
     if (!d || esNucleo(tipo) || (!REPETIBLES.has(tipo) && this.edificios.some((e) => e.bando === b.id && e.tipo === tipo))) return no("existe");
     if (b.grado < (GRADO_EDIFICIO[tipo] ?? 1)) return no("grado");
     if (b.recursos.conocimiento < (d.conocimiento ?? 0)) return no("conocimiento");
-    if (!this.libres(b).length) return no("sitio");
+    if (!this.libres(b, tipo).length) return no("sitio");
     return this.alcanzaPara(b, d.coste);
   }
 
@@ -729,7 +741,7 @@ export class Partida {
   construir(b: BandoGuerra, tipo: string, solar?: number, quienes: readonly number[] = []): Permiso<MotivoObra> {
     const p = this.puedeConstruir(b, tipo);
     if (!p.ok || b.fuera) return b.fuera ? no("sitio") : p;
-    const libres = this.libres(b);
+    const libres = this.libres(b, tipo);
     if (solar !== undefined && !libres.includes(solar)) return no("sitio");
     this.pagaObra(b, edificio(tipo)!.coste);
     const e = this.levantar(b, tipo, solar ?? libres[0]!, 0);
@@ -772,8 +784,13 @@ export class Partida {
    * is born (`casaJefe`: each of its own colossal, where there are two). What came out of the main building, out of the new one once there is.
    */
   casa(b: BandoGuerra, n: Nivel, profesion?: Profesion, jefe?: number): string | undefined {
-    const casa = (n === 5 && jefe !== undefined ? casaJefe(b, jefe) : undefined) ?? casaDe(n, profesion);
+    const casa = this.colaDe(b, n, profesion, jefe);
     return casa === "principal" ? this.sede(b) : casa;
+  }
+
+  /** The line one waits in: its first house's, so that the new main building calls in as many at once as the two it does the part of. */
+  colaDe(b: BandoGuerra, n: Nivel, profesion?: Profesion, jefe?: number): string | undefined {
+    return (n === 5 && jefe !== undefined ? casaJefe(b, jefe) : undefined) ?? casaDe(n, profesion);
   }
 
   /** Whether one of that level may join now, each out of its own building (`casa`), for that role (none said, whichever is needed: `reclutar`). */
@@ -783,8 +800,10 @@ export class Partida {
     // Only one of each insignia, of each guardian and of each Wendigo (Berón 2026-12-27 22:44: «solo se puede crear uno de
     // cada insignia y de igual manera solo se puede crear uno de cada wendigo»): on the field, resting or on its way.
     if ((n === 3 || n === 4 || n === 5) && this.cuantos(b, n, jefe ?? this.jefeQueFalta(b, n)) > 0) return no("tope");
-    const casa = this.casa(b, n, profesion, n === 5 ? jefe ?? this.jefeQueFalta(b, 5) : undefined);
-    if (b.colas.filter((c) => this.casa(b, c.nivel, c.profesion, c.jefe) === casa).length >= PARTIDA.cola) return no("maximo");
+    const suyo = n === 5 ? jefe ?? this.jefeQueFalta(b, 5) : undefined;
+    const casa = this.casa(b, n, profesion, suyo);
+    const cola = this.colaDe(b, n, profesion, suyo);
+    if (b.colas.filter((c) => this.colaDe(b, c.nivel, c.profesion, c.jefe) === cola).length >= PARTIDA.cola) return no("maximo");
     const p = puedeReclutar(this.comoBando(b), n, profesion);
     // Someone has to receive whoever comes (a newcomer's initiation): the building is up and nobody attends it.
     return p.ok && !this.atendida(b, casa) ? no("nadie") : p;
@@ -1760,12 +1779,13 @@ export class Partida {
       b.mejora = undefined;
       this.sucesos.push({ tipo: "mejora", bando: b.id, n: b.grado });
     }
-    // Each building trains its first one in line, while it stands.
+    // Each building trains its first one in line (the new main one, of its two lines: `colaDe`), while it stands.
     const vistos = new Set<string>();
     for (const c of [...b.colas]) {
       const ed = this.casa(b, c.nivel, c.profesion, c.jefe)!;
-      if (vistos.has(ed)) continue;
-      vistos.add(ed);
+      const cola = this.colaDe(b, c.nivel, c.profesion, c.jefe)!;
+      if (vistos.has(cola)) continue;
+      vistos.add(cola);
       // (and attended: nobody inside to receive them, they wait)
       if (!this.atendida(b, ed)) continue;
       if ((c.falta -= dt) > 0) continue;
@@ -1875,10 +1895,10 @@ export class Partida {
     if (e.amplia && (e.amplia.falta -= obra) <= 0) {
       e.amplia = undefined;
       e.paso++;
-      // What it had lost, it has still lost.
-      e.solidez += solidezDe(e) - total;
       this.sucesos.push({ tipo: "ampliado", bando: b.id, x: e.x, z: e.z, edificio: e.tipo });
       if (esNuevoMaestro(e)) this.fusiona(b, e);
+      // What it had lost, it has still lost.
+      e.solidez += solidezDe(e) - total;
     }
     if (e.endurece && (e.endurece.falta -= obra) <= 0) {
       e.endurece = undefined;

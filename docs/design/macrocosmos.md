@@ -422,12 +422,14 @@ En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua
   que acabe la partida. Si cae convivencia, sí acaba. El comandante colosal sigue siendo núcleo.
 - **Hace todo lo que hacía el primero** (`haceDe`): llama a los residentes y a los jefes que nacían en él, allí vuelven los
   rendidos, tiene el salón del grimorio y la acogida, se defiende solo, ve igual de lejos y aguanta como mínimo lo mismo (3 000, por
-  su dureza). Con el primero caído, se mantienen también su población y su agua.
+  su dureza, que **hereda la del Edificio maestro** si era mayor). Conserva dos filas de espera, la suya y la del primero
+  (`Partida.colaDe`): no se llama a menos gente a la vez que antes. Con el primero caído, se mantienen también su población y su agua.
 - **La nueva raza** (Berón eligió «Toda tu gente, al completarse»): en ese momento todos los residentes y maestros, y los que
   lleguen después, tienen un 15 % más de energía y de fuerza (`NUEVA_RAZA`, *números nuestros*) y el hechizo **Transformación** 🐾: toman
   la forma de su animal y vuelven a la humana. Un aro verde los señala. Insignias, guardianes, Wendigos y el héroe siguen igual.
+- **Solo se construye en la base**, no en los puntos clave (*lectura nuestra*): será el núcleo, y el hogar está donde el núcleo.
 - **Todos se enteran** con un aviso, porque el núcleo que hay que derribar cambia. El rival automático también lo amplía, al
-  final de su plan, y ataca el núcleo que lo sea en ese momento.
+  final de su plan, y ataca el núcleo que lo sea en ese momento; si aún no ha visto ese centro, va al Edificio maestro.
 - Pruebas: `domain/nuevo-maestro.test.ts`.
 
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste

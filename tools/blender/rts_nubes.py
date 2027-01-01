@@ -1947,8 +1947,8 @@ def comandante_dragon():
         a = i * 2.39996
         r = M.az.uniform(20, 56)
         M.bola((math.sin(a) * r * 1.2, 4, math.cos(a) * r * 0.85), (M.az.uniform(8, 14), M.az.uniform(2.4, 4), M.az.uniform(6, 10)), 0xCFE4F4, 0xFFFFFF, 11, 5, 0.1)
-    dragon(M, (26, 101, 0))  # high enough over its lake to be as tall as the other colossals
-    for x, z, y in ((-50, 18, 91), (-36, 12, 89), (-22, 22, 85), (4, 16, 89), (28, 16, 95), (44, 14, 101)):
+    dragon(M, (26, 105, 0))  # high enough over its lake to be as tall as the other colossals
+    for x, z, y in ((-50, 18, 95), (-36, 12, 93), (-22, 22, 89), (4, 16, 93), (28, 16, 99), (44, 14, 105)):
         for q in (V(0, 0, 1), V(1, 0, 0)):
             M.cinta([(x, y, z), (x, 2, z)], 1.5, 0xC4F4FF, q, 2, 0.0)
     return M

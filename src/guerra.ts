@@ -124,7 +124,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     ...(bandos[0]!.heroe ? { heroe: bandos[0]!.heroe } : {}),
     heroes: bandos.map((b) => b.heroe),
     retrata(sitio, q, animo) {
-      if (!sitio || !q) return void (retratado = undefined);
+      if (!sitio || !q || q.tipo === "foto") return void (retratado = undefined);
       retratado = { sitio, animo: animo ?? "paz" };
       if (retrato) {
         if (retrato.canvas.parentElement !== sitio) sitio.append(retrato.canvas);

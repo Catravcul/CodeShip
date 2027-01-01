@@ -3,7 +3,7 @@ import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/he
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
-import { HEROE, humanoHeroe, NEVAEH, actividad, precioFormacion, formacionDe, type Actividad } from "../data/heroes";
+import { HEROE, NEVAEH, actividad, precioFormacion, formacionDe, type Actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
@@ -28,8 +28,9 @@ import { TOPE, alAcabar, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse
 import { Nevaeh } from "./nevaeh";
 import { Neutrales } from "./neutrales";
 import { Titanes, type FaseTitan } from "./titanes";
-import { INSTRUCTOR, precioExterno } from "../data/externos";
-import { aQuienContratar, externosDe, type Externo } from "./externos";
+import { EXTERNO, INSTRUCTOR, precioExterno } from "../data/externos";
+import { Censo } from "./residentes";
+import { carasDe } from "@modules/personajes/domain/receta";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { aguantePropio, curaCon, defensaCon, fuerzaCon, golpePropio, nivelRol, pasoPropio, reposoCon, sabiendo, siguienteRol, suma, vistaPropia, type ConRol } from "./roles";
 import { CUIDA_ANIMALES, DIA, JORNADA_GUERRA, type Bloque, type Lugar, type Paso } from "../data/jornada-guerra";
@@ -53,8 +54,9 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
   readonly clase: Nivel;
   /** Its power: everyone grows up to the last of `HEROE.niveles`. What it strikes with, how far and how much it withstands go by it. */
   nivel: Nivel;
-  /** A resident's (clase 1), which of its side's it is, from 1 on in the order they came. */
-  readonly numero?: number;
+  /** A resident's (clase 1) name, nobody else's in the match; and, if they are one of the open world's characters, which (domain/residentes.ts). */
+  nombre?: string;
+  persona?: string;
   /** A Wendigo's, which of its sanctuary's final bosses it is (data/santuarios-guerra.ts `jefes`); at level 4, which of its guardians (`guardianesDe`); at level 3, which of its six insignias (`insignias`). */
   readonly jefe?: number;
   /** The side's hero, who grows (data/heroes.ts). */
@@ -207,8 +209,6 @@ export interface BandoGuerra {
   fuera: boolean;
   /** The buildings the black holes took, in order (the rebuilding missions after the war). */
   absorbidos: string[];
-  /** How many residents have come to it, to number them. */
-  residentes: number;
 }
 
 /** What just happened, for the view and the notices (emptied by whoever reads them). */
@@ -258,7 +258,7 @@ export interface Golpe {
 }
 
 /** Who may give a training: Nevaeh, one of the side's own, or an outsider to hire. */
-export type Instructor = { readonly nevaeh: true; readonly suyo?: undefined; readonly externo?: undefined } | { readonly suyo: UnidadGuerra; readonly nevaeh?: undefined; readonly externo?: undefined } | { readonly externo: Externo; readonly nevaeh?: undefined; readonly suyo?: undefined };
+export type Instructor = { readonly nevaeh: true; readonly suyo?: undefined; readonly externo?: undefined } | { readonly suyo: UnidadGuerra; readonly nevaeh?: undefined; readonly externo?: undefined } | { readonly externo: typeof EXTERNO; readonly nevaeh?: undefined; readonly suyo?: undefined };
 
 /** What someone has lived (its experience, its training): everyone of a side has it. */
 type Creciente = { readonly heroe?: Heroe; readonly secundario?: Heroe; readonly miembro?: Heroe };
@@ -322,6 +322,8 @@ export const PRIMER_SOLAR_PUNTO = ANILLOS.reduce((n, [k]) => n + k, 0);
 export const radioDe = (tipo: string): number => RADIO[edificio(tipo)!.papel];
 /** A sanctuary's cores: its main building and its colossal commanders. They stand from the start, nobody builds them, and losing one ends the match for its side. */
 export const esNucleo = (tipo: string): boolean => edificio(tipo)?.papel === "principal" || !!edificio(tipo)?.nucleo;
+/** Whether that one is a resident, and not the hero, who joins at their level. */
+export const esResidente = (u: Pick<UnidadGuerra, "clase" | "heroe">): boolean => u.clase === 1 && !u.heroe;
 /** What a building at its step and of its hardness withstands whole. */
 export const solidezDe = (e: { readonly tipo: string; readonly paso?: number; readonly dureza?: number }): number => edificio(e.tipo)!.solidez * rinde(e.paso) * aguanta(e.dureza);
 /** How many hands one is worth on a building going up or being mended: everyone's, by their level (Berón 2026-12-30 17:05: «todos pueden construir y reparar»). */
@@ -386,11 +388,11 @@ export class Partida {
   readonly duelos: DuelosFauna;
   /** Nobody's, and hidden: she teaches anyone, up to the last level. */
   readonly nevaeh: Nevaeh;
-  /** Those of her side: who is to be born and when, the people of the open world nobody plays, and the titans. */
+  /** Those of her side: who is to be born and when, and the titans. */
   readonly neutrales: Neutrales;
   readonly titanes: Titanes | undefined;
-  /** Those of the open world nobody plays, who may be hired to teach. */
-  readonly externos: readonly Externo[];
+  /** Who each resident born is. */
+  private readonly censo: Censo;
   private readonly solaresPuntos: readonly Punto[];
   sucesos: Suceso[] = [];
   /** The group left standing (`BandoGuerra.grupo`): a side's own id when it goes alone. */
@@ -426,12 +428,12 @@ export class Partida {
     const { bases } = this.terreno;
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
-    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, lado: asientos[i]!, ia: b.ia, grupo: grupos[i]!, x: bases[asientos[i]!]!.x, z: bases[asientos[i]!]!.z, recursos: { ...PARTIDA.inicio.recursos }, dinero: ECONOMIA.inicio, despensa: nuevaDespensa(), grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [], residentes: 0 }));
+    this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, lado: asientos[i]!, ia: b.ia, grupo: grupos[i]!, x: bases[asientos[i]!]!.x, z: bases[asientos[i]!]!.z, recursos: { ...PARTIDA.inicio.recursos }, dinero: ECONOMIA.inicio, despensa: nuevaDespensa(), grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [] }));
     this.fauna = new FaunaCampo(this.terreno, this.tierras, !!o.nacidos);
     this.duelos = new DuelosFauna(this.fauna, this);
     this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.duelos, this.terreno, this.bandos.map((b) => b.santuario), this.anfitrionTitanes(), asientos);
-    this.externos = externosDe(o.bandos.flatMap((b) => b.heroe ?? []));
-    this.neutrales = new Neutrales(this.fauna, this.terreno, this.externos.filter((e) => humanoHeroe(e.id)), (n) => {
+    this.censo = new Censo(o.suerte ?? 0, o.bandos.flatMap((b) => b.heroe ?? []));
+    this.neutrales = new Neutrales(this.fauna, (n) => {
       const [a] = n.quienes;
       this.sucesos.push({ tipo: "nace", bando: this.bandos.find((b) => b.lado === n.lado)?.id ?? -1, x: a!.x, z: a!.z, grande: n.cual, especie: a!.especie });
     });
@@ -447,7 +449,16 @@ export class Partida {
       const heroe = o.bandos[b.id]!.heroe;
       if (heroe) this.nace(b, 1, "guerrero", PARTIDA.inicio.gente.length, undefined, nuevoHeroe(heroe));
     }
+    // The characters go round the sanctuaries, one each in turn: none keeps them all for being the first.
+    const suyos = this.bandos.map((b) => this.unidades.filter((u) => u.bando === b.id && esResidente(u)));
+    for (let i = 0; i < Math.max(...suyos.map((us) => us.length)); i++) for (const us of suyos) if (us[i]) this.bautiza(us[i]!);
     for (const b of this.bandos) this.mira(b);
+  }
+
+  /** Gives a resident who they are: the body of the face they are drawn with, if they are no character. */
+  private bautiza(u: UnidadGuerra): void {
+    const caras = carasDe(this.bandos[u.bando]!.santuario);
+    Object.assign(u, this.censo.nace(caras[u.id % caras.length]!.base));
   }
 
   /** Whether two sides are of the same group (a side, of its own). Nobody's (an animal's, −1) is of none. */
@@ -1335,7 +1346,6 @@ export class Partida {
     this.duelos.avanza(dt);
     this.titanes?.avanza(dt);
     this.pasoNevaeh(dt);
-    for (const e of this.externos) e.avanza(dt);
     for (const e of [...this.edificios]) if (this.enPie(e)) this.pasoEdificio(e, dt);
     for (const u of [...this.unidades]) if (this.porId.has(u.id)) this.pasoUnidad(u, dt);
     this.pasoZonas();
@@ -1513,6 +1523,7 @@ export class Partida {
       if ((c.falta -= dt) > 0) continue;
       b.colas.splice(b.colas.indexOf(c), 1);
       const u = this.nace(b, c.nivel, c.profesion, this.siguiente, c.jefe);
+      if (esResidente(u)) this.bautiza(u);
       this.sucesos.push({ tipo: "llega", bando: b.id, x: u.x, z: u.z, nivel: claseDe(u), ...(u.jefe === undefined ? {} : { jefe: u.jefe }) });
     }
   }
@@ -2009,7 +2020,7 @@ export class Partida {
     const p = precioFormacion(actividad(que)!, n);
     const { externo } = this.instructorDe(this.bandos[u.bando]!, id, n, u, idos) ?? {};
     if (!externo) return { precio: p };
-    const mas = precioExterno(p, externo.nivel);
+    const mas = precioExterno(p, n);
     return { precio: { energia: p.energia! + mas.energia!, alimentos: p.alimentos! + mas.alimentos! }, externo: externo.id };
   }
 
@@ -2032,13 +2043,12 @@ export class Partida {
       .filter((u) => enCampo(u) && !(b.ia && esHeroe(u) && u.nivel < TOPE) && !u.cansada && u.orden.tipo === "quieto" && u.rival === undefined && !vivencia(u)!.cola.length && Math.hypot(u.x - b.x, u.z - b.z) < PARTIDA.casaM * 1.5)
       .sort((x, y) => x.nivel - y.nivel || lejos(x) - lejos(y) || x.id - y.id);
     if (libre) return { suyo: libre };
-    const externo = aQuienContratar(this.externos, n);
-    return externo && { externo };
+    return { externo: EXTERNO };
   }
 
   /** Whether that one is still giving the trainings of that building. */
   private sigueEnsenando(m: number | string, edificio: number, n: number): boolean {
-    if (typeof m === "string") return m === NEVAEH.id || (this.externos.find((e) => e.id === m)?.nivel ?? 0) > n;
+    if (typeof m === "string") return m === NEVAEH.id || m === EXTERNO.id;
     const u = this.porId.get(m)?.u;
     return !!u && u.nivel > n && (u.trabaja === edificio || (enCampo(u) && u.orden.tipo === "ensenar" && u.orden.edificio === edificio));
   }
@@ -2056,7 +2066,7 @@ export class Partida {
     }
     // (Whoever was hired and is not enough any more was paid already.)
     if (f.externo) return { maestro: i.externo.id, externo: i.externo.id, pagado: f.pagado };
-    const mas = precioExterno(precioFormacion(actividad(f.actividad)!, u.nivel), i.externo.nivel);
+    const mas = precioExterno(precioFormacion(actividad(f.actividad)!, u.nivel), u.nivel);
     if (falta(b.recursos, mas)) return undefined;
     this.paga(b, mas);
     return { maestro: i.externo.id, externo: i.externo.id, pagado: { energia: (f.pagado.energia ?? 0) + mas.energia!, alimentos: (f.pagado.alimentos ?? 0) + mas.alimentos! } };
@@ -2173,8 +2183,6 @@ export class Partida {
     this.sucesos.push({ tipo: "formada", bando: b.id, id: u.id, x: u.x, z: u.z, actividad: d.actividad, da });
     this.experimenta(u, h, da);
     // Whoever teaches learns too.
-    const x = m ? undefined : this.externos.find((o) => o.id === d.maestro);
-    x?.gana(da * INSTRUCTOR.aprende);
     if (m) this.experimenta(m, vivencia(m)!, trasDuelo(vivencia(m)!.experiencia, da * INSTRUCTOR.aprende, 1) - vivencia(m)!.experiencia);
   }
 
@@ -2687,14 +2695,13 @@ export class Partida {
   private nace(b: BandoGuerra, n: Nivel, para: Rol | undefined, i: number, jefe?: number, heroe?: Heroe, rota = !para): UnidadGuerra {
     const roles = sabiendo(n === 2 ? ROL.maestro : 1);
     const profesion = para ?? siguienteRol(this.companeros({ bando: b.id }), roles);
-    const numero = n === 1 && !heroe ? ++b.residentes : undefined;
     const en = this.puerta(b, heroe ? "principal" : this.casa(b, n, profesion, jefe), i);
     const especie = n === 2 && !heroe ? especieDeMaestro(b.vencidos, this.siguiente) : undefined;
     // A Wendigo arrives as anyone does, at the first level, and grows (Berón 2026-12-30).
     const secundario = n === 5 ? nuevoHeroe(santuarioGuerra(b.santuario)?.jefes?.[jefe ?? 0]?.modelo ?? "") : undefined;
     // The others, at the level of their line.
     const miembro = heroe || secundario ? undefined : nuevoHeroe("", HEROE.ritmo, n);
-    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, clase: n, nivel: secundario ? 1 : n, profesion, roles, rota, jornada: 0, ...(numero ? { numero } : {}), ...(especie ? { especie } : {}), ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: [], listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(secundario ? { secundario } : {}), ...(miembro ? { miembro } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
+    const u: UnidadGuerra = { id: this.siguiente++, bando: b.id, clase: n, nivel: secundario ? 1 : n, profesion, roles, rota, jornada: 0, ...(especie ? { especie } : {}), ...en, yaw: Math.atan2(-en.x, -en.z), energia: 0, orden: { tipo: "quieto" }, descansa: 0, andando: false, proximo: 0, calma: 99, hechizos: [], listos: {}, conjura: 0, ...(jefe === undefined ? {} : { jefe }), ...(heroe ? { heroe } : {}), ...(secundario ? { secundario } : {}), ...(miembro ? { miembro } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) };
     this.repasaHechizos(u);
     u.energia = this.lleno(u);
     this.unidades.push(u);

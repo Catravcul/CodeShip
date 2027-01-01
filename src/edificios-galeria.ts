@@ -278,7 +278,7 @@ function pintar(): void {
   const desplegada = texto.querySelector("details")?.open;
   titulo.innerHTML =
     `<h2>${GLIFO.edificio}${sala ? sala.nombre : e.nombre}</h2><span class="cm-etiqueta">${sala ? "Sala" : e.clase}</span>` +
-    (sala || e.vistas.length > 1 ? "" : `<span class="cm-etiqueta">${vista.id === "guerra" ? "Solo en las guerras" : "Solo en el mundo abierto"}</span>`);
+    (sala || e.vistas.length > 1 ? "" : `<span class="cm-etiqueta">${vista.donde.startsWith("Solo en ") ? vista.donde : vista.id === "guerra" ? "Solo en las guerras" : "Solo en el mundo abierto"}</span>`);
   texto.innerHTML = sala
     ? `<p>${sala.desc}</p>${datosHtml([["Edificio", e.nombre], ["Mallas", dentro.cargada ? String(dentro.mallas) : new Espera().avance([urlSala(sala)]).fallo ? "no se pudo cargar" : "cargando…"]])}`
     : datosHtml([["Santuario", santuarioCatalogo(e.santuario).nombre], ["Medidas", medidas()], ["Dónde", vista.donde], ...(e.salas.length ? [["Salas", String(e.salas.length)] as const] : []), ["Detalle", ultimoEstado]]);

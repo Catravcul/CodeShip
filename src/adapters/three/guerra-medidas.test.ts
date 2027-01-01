@@ -7,7 +7,7 @@ import * as THREE from "three";
 import { COMBATE, EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
 import { llegaDesdeBase } from "@modules/macrocosmos/domain/catastrofe";
 import { AIRE, ANILLOS, MEDIDAS, PARTIDA, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, altoDe, largoDe, medidaDe } from "@modules/macrocosmos/data/partida";
-import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, flotaDe } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TOPE_FAUNA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { animalCampo, edificioPuesto, encaja, tallaEdificio } from "./guerra-modelos";
 
@@ -29,7 +29,7 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
         const g = id ? encaja(caja(id), tallaEdificio(e.id, s.escenario)) : edificioPuesto(e.id, s.escenario);
         g.computeBoundingBox();
         const t = g.boundingBox!.getSize(new THREE.Vector3());
-        const alto = t.y + (s.flotaM ?? 0);
+        const alto = t.y + flotaDe(s, e.id);
         const lado = Math.max(t.x, t.z);
         // One whose plate is wider than tall fills its width, and is as low as its plate says: never stretched (Berón 2026-12-30).
         const apaisado = lado > m.anchoM - 0.01;

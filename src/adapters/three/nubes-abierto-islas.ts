@@ -258,6 +258,8 @@ export interface IslasVista {
   readonly islas: readonly IslaVista[];
   /** The island whose column a point is in, if any. */
   en(x: number, z: number): IslaVista | undefined;
+  /** Told as an island puts its model on (she may be standing there). */
+  alVestir?: (w: IslaVista) => void;
   /** When every model has come (or failed: `fallos`). */
   readonly listo: Promise<void>;
   readonly fallos: string[];
@@ -316,7 +318,7 @@ export function islasNubes(): IslasVista {
   });
 
   /** An island in its model: near, whole; far, light. */
-  async function viste(w: IslaVista): Promise<void> {
+  async function viste(w: IslaVista, hecha: () => void): Promise<void> {
     const nombre = `nubes-${w.nodo.id}`;
     const ms = await mallas(nombre);
     const cuerpo = ms.get(nombre)!;
@@ -342,6 +344,7 @@ export function islasNubes(): IslasVista {
     const [x, z, rx, rz] = M.lago as [number, number, number, number];
     const glass = ms.get(`${nombre}-vidrio`);
     w.viste(glass ? [cuerpo, glass] : [cuerpo], 92, { x, z, rx, rz, y: 0 });
+    hecha();
   }
 
   // Far off, those with nobody.
@@ -349,6 +352,7 @@ export function islasNubes(): IslasVista {
   root.add(new THREE.Mesh(lejos, suelo), alientos());
 
   const fallos: string[] = [];
+  const vista: { -readonly [K in keyof IslasVista]: IslasVista[K] } = { root, islas, en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1), listo: Promise.resolve(), fallos };
   const sin = (que: string) => (e: unknown): void => void (fallos.push(que), console.warn(`nubes: ${que}`, e));
   /** The mantas: one under each island, its back against its rock, and the colossal one under the land. */
   async function mantas(nombre: "nubes-manta" | "nubes-colosal", puestos: readonly THREE.Matrix4[]): Promise<void> {
@@ -364,14 +368,14 @@ export function islasNubes(): IslasVista {
     root.add(m);
   }
   const puesto = (x: number, y: number, z: number, giro: number, k: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(giro).scale(new THREE.Vector3(k, k, k)).setPosition(x, y, z);
-  const listo = (async () => {
+  vista.listo = (async () => {
     await Promise.all([
       mantas("nubes-manta", NODOS.map((n) => puesto(n.x, n.y - MANTA_BAJO, n.z, giroDe(n), 1))).catch(sin("las mantas")),
       mantas("nubes-colosal", [puesto(COLOSAL_NUBES.x, COLOSAL_NUBES.y, COLOSAL_NUBES.z, 0, COLOSAL_NUBES.ancho / MEDIDAS.mantas.colosal.anchoM)]).catch(sin("el Comandante colosal")),
     ]);
     // One after another: a phone unpacks each in a breath.
-    for (const w of islas) if (!w.lista) await viste(w).catch(sin(w.nodo.nombre));
+    for (const w of islas) if (!w.lista) await viste(w, () => vista.alVestir?.(w)).catch(sin(w.nodo.nombre));
   })();
 
-  return { root, islas, en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1), listo, fallos };
+  return vista;
 }

@@ -90,15 +90,16 @@ export class Troncos {
       else this.q.set(k, [p]);
     }
   }
-  /** Something stands at this point that feet at `y` do not clear. */
-  para(x: number, z: number, y: number): boolean {
+  /** The top of what stands at this point, if anything does: from over it one can land there, from lower it stops her. */
+  cima(x: number, z: number): number | undefined {
+    let c: number | undefined;
     const [i, j] = [Math.floor(x / 12), Math.floor(z / 12)];
     for (let a = i - 1; a <= i + 1; a++)
       for (let b = j - 1; b <= j + 1; b++)
         for (const p of this.q.get(`${a},${b}`) ?? []) {
           const alto = p.porte === "roca" ? p.t * 0.62 : p.porte === "cristal" ? p.t : p.t * 0.6;
-          if (y < p.y + alto && Math.hypot(x - p.x, z - p.z) < p.t * TRONCO[p.porte]! + 0.3) return true;
+          if (Math.hypot(x - p.x, z - p.z) < p.t * TRONCO[p.porte]! + 0.3) c = Math.max(c ?? -Infinity, p.y + alto);
         }
-    return false;
+    return c;
   }
 }

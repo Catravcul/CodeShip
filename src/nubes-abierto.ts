@@ -7,10 +7,10 @@ import { islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nub
 import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { territorio } from "./adapters/three/nubes-abierto-terreno";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
-import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
 import { COLOSAL_NUBES, HABITATS_NUBES, LLEGADA, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
-import { agua, habitatEn, vientre } from "@modules/nubes-abierto/domain/terreno";
+import { agua, habitatEn, orilla, vientre } from "@modules/nubes-abierto/domain/terreno";
 
 /**
  * LAS NUBES EN MUNDO ABIERTO (docs/design/nubes-abierto.md; Berón 2027-01-01 y la carpeta air/clouds), un escenario más del
@@ -21,9 +21,29 @@ const AIRE = new THREE.Color(CALIMA);
 
 /** Her walk, that does not set her down where there is nothing under her. */
 class PaseoNubes extends Paseo {
+  /** In the air without her spell (the Mapa took her there, or the ground ended): touching the ground sets her down. */
+  prestada = false;
+  private sobreVacio(): boolean {
+    return this.terreno.suelo(this.x, this.z) === MAR_DE_NUBES_Y;
+  }
+  override despegar(): string | undefined {
+    this.prestada = false;
+    return super.despegar();
+  }
   override aterrizar(): string | undefined {
-    if (this.terreno.suelo(this.x, this.z) === MAR_DE_NUBES_Y) return "Debajo no hay suelo: vuela hasta el territorio o hasta una isla";
+    if (this.sobreVacio()) return "Debajo no hay suelo: vuela hasta el territorio o hasta una isla";
     return super.aterrizar();
+  }
+  override frame(dt: number, m: Mando): void {
+    // Going down to land and carried past an edge: she waits in the air until there is land under her again.
+    const espera = this.posando && this.volando && this.sobreVacio();
+    if (espera) this.posando = false;
+    super.frame(dt, m);
+    if (espera) this.posando = true;
+    if (this.prestada && this.volando && !this.subir && !this.sobreVacio()) {
+      const base = Math.max(this.terreno.suelo(this.x, this.z) ?? Infinity, this.terreno.agua?.(this.x, this.z) ?? -Infinity);
+      if (this.y <= base + 0.02) this.volando = this.prestada = this.posando = false;
+    }
   }
 }
 
@@ -65,12 +85,17 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   function suelo(x: number, z: number): number | undefined {
     const b = bajo(x, z);
     if (b.que === "nada") return vacio();
-    if (b.que === "tierra") return troncos.para(x, z, paseo.y) ? undefined : b.y;
+    if (b.que === "tierra") {
+      const c = troncos.cima(x, z);
+      return c === undefined || c < b.y ? b.y : paseo.y > c - 0.5 ? c : undefined;
+    }
     const n = b.isla.nodo;
     const p = b.isla.dentro(x, z);
     const enAgua = enLago(b.isla, p) && paseo.y - n.y > -3;
     // (Swimming her feet are under the sheet of the lake.)
-    const s = b.isla.solidos.suelo(p.x, p.z, enAgua ? Math.max(paseo.y - n.y, b.isla.lago.y + 0.2) : paseo.y - n.y, paseo.volando ? 0.05 : 0.6);
+    // (And so is the shore she climbs out on.)
+    const pies = enAgua || (paseo.nada && !paseo.volando) ? Math.max(paseo.y - n.y, b.isla.lago.y + (enAgua ? 0.2 : SALIR_AGUA_M)) : paseo.y - n.y;
+    const s = b.isla.solidos.suelo(p.x, p.z, pies, paseo.volando ? 0.05 : 0.6);
     if (s === "pared") return undefined;
     if (paseo.y - n.y > -3) {
       // (The model's lake is a sheet: under it, its bed. And its ground is another: never through a seam, to the hollow inside its rock.)
@@ -96,7 +121,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       suelo,
       agua: aguaEn,
       // Only the lagoon is deep enough to go under.
-      buceo: (x, z) => islas.en(x, z) === undefined && aguaEn(x, z) === 0,
+      buceo: (x, z) => islas.en(x, z) === undefined && aguaEn(x, z) !== undefined && orilla(x, z) < 1,
       techo(x, z) {
         const b = bajo(x, z);
         if (b.que === "nada") return b.techo;
@@ -123,6 +148,15 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     antes = { x, z };
   }
 
+  // An island that puts its model on while she is there: if a wall has come up round her, onto what is over it.
+  islas.alVestir = (w) => {
+    if (islas.en(paseo.x, paseo.z) !== w || paseo.y < w.nodo.y - 5) return;
+    const p = w.dentro(paseo.x, paseo.z);
+    if (w.solidos.suelo(p.x, p.z, paseo.y - w.nodo.y) !== "pared") return;
+    const t = w.solidos.tramos(p.x, p.z);
+    paseo.y = w.nodo.y + t[t.length - 1]! + 0.05;
+  };
+
   const bajoAgua = new BajoAgua(260, new THREE.Color(0x3fb4b0), new THREE.Color(0x0f5a72), true);
   scene.add(bajoAgua.root);
 
@@ -143,13 +177,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     { id: "llegada", label: "La pradera (llegada)", desc: "Entre la meseta y la laguna, en medio del territorio", ...LLEGADA, r: 30, cat: "Hábitats" },
     ...HABITATS_NUBES.map((h) => ({ id: h.id, label: h.nombre, desc: h.desc, x: h.x, z: h.z, r: h.r * 0.5, cat: "Hábitats" })),
     ...NODOS.map((n) => ({ id: n.id, label: n.nombre, desc: n.desc, x: n.x, z: n.z, r: 100, cat: "Edificios" })),
-    { id: "comandante", label: "El Comandante colosal del Gas", desc: "La gran manta bajo el territorio; se llega volando", x: COLOSAL_NUBES.x, z: COLOSAL_NUBES.z, r: 200, cat: "Comandantes" },
+    { id: "comandante", label: "El Comandante del Gas, colosal", desc: "La gran manta bajo el territorio; se llega volando", x: COLOSAL_NUBES.x, z: COLOSAL_NUBES.z, r: 200, cat: "Comandantes" },
     { id: "mini-gas", label: "Un mini Comandante del Gas", desc: "La manta que sostiene la isla del Huerto solar; cada isla tiene la suya", x: NODOS[3]!.x, z: NODOS[3]!.z, r: 60, cat: "Comandantes" },
   ];
 
-  /** In the air at a point, looking at another. */
+  /** In the air at a point, looking at another: she goes down with X and stays where she touches. */
   function volarA(x: number, y: number, z: number, a: { readonly x: number; readonly y: number; readonly z: number }): void {
     paseo.despegar();
+    paseo.prestada = true;
     [paseo.x, paseo.y, paseo.z] = [x, y, z];
     paseo.yaw = mirando(x, z, a);
     paseo.pitch = Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z));
@@ -167,7 +202,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const [q, r] = [k * 2.4, k * 2.2];
       const [px, pz] = [x + Math.cos(q) * r, z + Math.sin(q) * r];
       const g = malla.suelo(px, pz);
-      if (g === undefined || agua(px, pz, g) !== undefined || troncos.para(px, pz, g)) continue;
+      if (g === undefined || agua(px, pz, g) !== undefined || troncos.cima(px, pz) !== undefined) continue;
       // (Level enough to stand and look about.)
       if (k < 50 && [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([i, j]) => Math.abs((malla.suelo(px + i!, pz + j!) ?? 999) - g) > 1.4)) continue;
       return poner(px, pz, g + 1, mirando(px, pz, a));
@@ -183,7 +218,10 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       RELOJ.value = t;
       paseo.frame(dt, m);
       // (Whatever left her with nothing under her: she flies.)
-      if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") paseo.despegar();
+      if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") {
+        paseo.despegar();
+        paseo.prestada = true;
+      }
       barrera(dt);
       const c = o.camera.position;
       const w = aguaEn(c.x, c.z);

@@ -5,8 +5,8 @@ import { PLACA } from "@modules/casa-santuario/data/casa";
 import { alturaPlanta } from "@modules/casa-santuario/domain/casa";
 import { MEDIDAS_GRANJA } from "@modules/casa-santuario/domain/granja-ecologica";
 import { nombreEscenario } from "@modules/levels/data/escenarios";
-import { EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
-import { SANTUARIOS_GUERRA, colosalesDe, edificioDe, type SantuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { EDIFICIOS, edificio } from "@modules/macrocosmos/data/ejercito";
+import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES, colosalesDe, edificioDe, flotaDe, santuarioGuerra, sobreNube, type SantuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COLOSALES as COLOSALES_OASIS, EDIFICIOS as EDIFICIOS_OASIS } from "@modules/oasis/data/oasis";
 import { ARBOLES_POLO, SUBE_M, armarArboles } from "@modules/polo/data/arboles-polo";
 import { COLOSAL_POLAR, SITIOS_POLARES } from "@modules/polo/data/polares";
@@ -143,15 +143,16 @@ function conLigero(modelo: string, t: { readonly talla: { readonly ancho: number
 /** The name of that base: it does not count in the building's measures. */
 export const BASE_GUERRA = "base-guerra";
 /** What a war building stands on in its own land: its bank of cloud, or its pool in the ice. */
-function baseGuerra(s: SantuarioGuerra, nucleo: boolean, ancho: number): THREE.Object3D | undefined {
+function baseGuerra(s: SantuarioGuerra, tipo: string, ancho: number): THREE.Object3D | undefined {
   const r = ancho / 2;
   if (s.flotaM) {
+    if (!sobreNube(s, tipo)) return undefined;
     const n = malla(nubeSuelo(), materialGuerra());
     n.name = BASE_GUERRA;
     n.scale.set(r * 1.08, s.flotaM * 0.6, r * 1.08);
     return n;
   }
-  if (!s.enMar || nucleo) return undefined;
+  if (!s.enMar || edificio(tipo)?.nucleo) return undefined;
   const p = malla(pozaHielo(), materialGuerra());
   p.name = BASE_GUERRA;
   p.scale.setScalar(r * 1.04);
@@ -170,10 +171,10 @@ function guerra(s: SantuarioGuerra, tipo: string): VistaEdificio {
     puertas: [],
     crea: () => {
       const talla = tallaEdificio(tipo, s.escenario);
-      const base = baseGuerra(s, !!e.nucleo, talla.ancho);
+      const base = baseGuerra(s, tipo, talla.ancho);
       const sube = (p: Puesto): Puesto => {
-        // One of the kingdom's floats over the ground on its cloud.
-        p.root.position.y = s.flotaM ?? 0;
+        // One of the kingdom's floats over the ground, on its cloud or its manta.
+        p.root.position.y = flotaDe(s, tipo);
         return p;
       };
       if (modelo) return sube(conLigero(modelo, { talla }, base));
@@ -383,6 +384,17 @@ const INGENIERIA: FichaEdificio = {
   vistas: [{ id: "guerra", desc: "Modelado desde su lámina; el Taller, con la torre de la raya tejedora, ocupó su sitio en la guerra.", donde: "Solo en el catálogo", puertas: [], crea: () => conLigero("abismo-ingenieria", { talla: tallaEdificio("taller", "fondo") }) }],
 };
 
+/** Those the clouds had before their plates (Berón 2027-01-01: «mantén la existencia de los anteriores»), drawn by code on their cloud: with the land they stood on, `TIERRAS_ANTERIORES`. */
+const ANTERIORES: readonly FichaEdificio[] = TIERRAS_ANTERIORES.flatMap((t) => {
+  const s = santuarioGuerra(t.antes!)!;
+  return deGuerra(s)
+    .filter((tipo) => s.modelos[tipo])
+    .map((tipo): FichaEdificio => {
+      const e = edificioDe(tipo, t.escenario)!;
+      return { id: `anterior-${s.escenario}-${tipo}`, nombre: `${e.nombre} (anterior)`, santuario: s.escenario, clase: e.nucleo ? "Comandante colosal" : "Edificio", salas: [], vistas: [{ ...guerra(t, tipo), desc: `El que tenía «${s.nombre}» en las guerras antes de sus láminas.`, donde: e.nucleo ? `El mapa «${t.nombre}»` : "Solo en el catálogo" }] };
+    });
+});
+
 /** All of them, sanctuary by sanctuary: those of its open world first. */
 export const FICHAS_EDIFICIOS: readonly FichaEdificio[] = SANTUARIOS_CATALOGO.flatMap(({ id }) => {
   const s = SANTUARIOS_GUERRA.find((q) => q.escenario === id);
@@ -390,5 +402,6 @@ export const FICHAS_EDIFICIOS: readonly FichaEdificio[] = SANTUARIOS_CATALOGO.fl
     ...ABIERTOS.filter((a) => a.santuario === id).map(({ vista, enGuerra, ...f }): FichaEdificio => ({ ...f, vistas: s && enGuerra ? [vista, guerra(s, enGuerra)] : [vista] })),
     ...(s ? soloGuerra(s) : []),
     ...(id === "fondo" ? [INGENIERIA] : []),
+    ...ANTERIORES.filter((f) => f.santuario === id),
   ];
 });

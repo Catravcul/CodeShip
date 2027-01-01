@@ -3,7 +3,7 @@ import { HABITATS, MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, SECO, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
-import { abanico, aguja, cristales, junta, mata, pino, pintada, seta, tronco } from "./guerra-formas";
+import { abanico, aguja, arbolNiebla, cristales, flores, helecho, islote, junta, mata, nubeBaja, pino, pintada, seta, tronco } from "./guerra-formas";
 import { GUARIDAS, baobab, lirio } from "./guerra-guaridas";
 import type { NieblaVista } from "./guerra-niebla";
 
@@ -23,11 +23,13 @@ interface Bioma {
   /** Its rock in layers, one colour each, from the foot up (the walls of a gorge). */
   readonly estratos?: readonly number[];
 }
-const BIOMAS: Readonly<Record<string, Bioma>> = {
+export const BIOMAS: Readonly<Record<string, Bioma>> = {
   sabana: { suelo: [0xc2a15b, 0xa98a48, 0x93994a], claro: 0xb08c5c, bosque: 0x6f7a34, monte: [0x8a6a48, 0x9c7a5a, 0xcbb592], muro: 0x57506a },
   "polo-dragon": { suelo: [0xc9d8e2, 0xafcbdb, 0x9db6a4], claro: 0xa3bccb, bosque: 0x8db9cf, monte: [0x57616e, 0x77869a, 0xf6fbff], muro: 0xdfeaf2 },
-  // The Hunza–Nagar gorge under the kingdom of clouds: dust and artemisia, walls of ochre, rust and grey, snow on top.
-  reino: { suelo: [0xbfa884, 0xa28d6b, 0x9a9a68], claro: 0xb99c76, bosque: 0x6f7a4c, monte: [0x86624a, 0xa87c58, 0xf1f4f7], muro: 0x74809f, estratos: [0x8a5f45, 0xb98a5e, 0x9a6b4e, 0xc9a273, 0x8d7f74, 0xb9aa98] },
+  // The kingdom of clouds (Terreno-Nubes_v01): lush green with lilac in flower, cliffs of pale grey rock in ledges, white cloud at their top.
+  reino: { suelo: [0x6f9e3c, 0x86ab4c, 0x9a8cbc], claro: 0x93ad5c, bosque: 0x4f8f34, monte: [0x8b8792, 0xa9a4ae, 0xc4c8da], muro: 0xb9cdf2, estratos: [0x8b8792, 0x7fae45, 0xa39eaa, 0x8fb64f, 0xb5b0bb, 0xc4c8da] },
+  // The Hunza–Nagar gorge, the land the clouds had before: dust and artemisia, walls of ochre, rust and grey, snow on top.
+  karakorum: { suelo: [0xbfa884, 0xa28d6b, 0x9a9a68], claro: 0xb99c76, bosque: 0x6f7a4c, monte: [0x86624a, 0xa87c58, 0xf1f4f7], muro: 0x74809f, estratos: [0x8a5f45, 0xb98a5e, 0x9a6b4e, 0xc9a273, 0x8d7f74, 0xb9aa98] },
   // The trench's floor: pale brown ooze and dark lava under the water's blue (guerra-niebla.ts tints it), reefs of coral rock.
   fondo: { suelo: [0x9c9a86, 0x827f74, 0x6f8584], claro: 0xb3ad96, bosque: 0x5a6f70, monte: [0x3c4450, 0x566470, 0xb98a86], muro: 0x14405a },
   // The oasis inside the earth, of Berón's plates: golden moss on brown rock, turquoise glow and patches of violet mycelium; walls of dark rock with gold in them.
@@ -55,6 +57,12 @@ export const PAISAJES: Readonly<Record<string, Paisaje>> = {
   guarida: { suelo: 0xd9e6ee, orilla: 0xc6d8e3, pelado: true },
   playa: { suelo: 0x8d8576, pelado: true },
   "jardin-verano": { suelo: 0x5f8f4a, orilla: 0x4b7a3f },
+  // The clouds' (Terreno-Nubes_v01, H01–H05): the lagoons, the meadow of wind and flowers, the cloud forest, the cliffs with their crystals, the tableland.
+  "humedal-nubes": { suelo: 0x6fae4a, orilla: 0x8fbf6a, agua: 0x2fb4d6 },
+  "pradera-viento": { suelo: 0xb4cf58 },
+  "bosque-niebla": { suelo: 0x4f8a3c },
+  "farallones-nubes": { suelo: 0xa7a2aa, orilla: 0x8f8a98 },
+  "meseta-nubes": { suelo: 0x9fb870 },
   // The gorge (bioma-s3.md, its first scene): the river's milky pool, the alpine meadow, the pine wood, the cliff, the scree.
   remanso: { suelo: 0x8f9c5e, orilla: 0xa9a08c, agua: 0x4fa3a5 },
   "pradera-alpina": { suelo: 0x7f9f4e },
@@ -192,6 +200,39 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "hongo-madre", por: 0.05, min: 0.6, max: 1.2, forma: () => cristales(0xb06af0, 0xe6c8ff) },
   ],
   reino: [
+    // The cloud forest: wide flat crowns of moss with vines under them, and trees all in violet flower.
+    { en: BOSQUE, por: 0.24, min: 0.9, max: 1.6, forma: () => arbolNiebla(0x5f9f34, 0x7fbf3f) },
+    { en: BOSQUE, por: 0.13, min: 0.8, max: 1.3, forma: () => arbolNiebla(0x4b8a30, 0x6fae3a) },
+    { en: BOSQUE, por: 0.06, min: 0.8, max: 1.2, forma: () => arbolNiebla(0xa874dc, 0xcfa2f2) },
+    // On the cliffs: cloud that clings to them, crystals, a tree that holds on and, seldom, an islet in the air.
+    { en: MONTANA, por: 0.035, min: 0.8, max: 1.6, forma: nubeBaja },
+    { en: MONTANA, por: 0.022, min: 0.9, max: 1.9, forma: () => cristales(0x9a6fe6, 0xcdb0ff) },
+    { en: MONTANA, por: 0.04, min: 0.6, max: 1, forma: () => arbolNiebla(0x5f9f34, 0x8fc64a) },
+    { en: MONTANA, por: 0.005, min: 0.9, max: 1.6, forma: islote },
+    // On the open ground: lilies and lilac, low ferns, pale stones with moss.
+    { en: LIBRE, por: 0.07, min: 0.7, max: 1.4, forma: () => flores(0xb78af0, 0xe6a8ec) },
+    { en: LIBRE, por: 0.05, min: 0.7, max: 1.3, forma: helecho },
+    { en: LIBRE, por: 0.014, min: 0.5, max: 1.2, forma: () => junta([pintada(new THREE.IcosahedronGeometry(1.1, 0).scale(1.2, 0.8, 1), 0xb3aeb8), mata(0.8, 0.6, 0.1, 0, 0.4, 0x7fae45)]) },
+    // Reeds and pink lilies round the lagoons.
+    { en: LIBRE, habitat: "humedal-nubes", cerca: 8, por: 0.5, min: 0.8, max: 1.5, forma: () => junta(Array.from({ length: 6 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 2.8, 3, 1, true).rotateZ(0.2 * Math.sin(i * 2.2)).translate(Math.sin(i * 2.4) * 0.6, 1.3, Math.cos(i * 2.4) * 0.6), i % 3 ? 0x7fbf3f : 0xa67ae0))) },
+    { en: LIBRE, habitat: "humedal-nubes", por: 0.06, min: 0.8, max: 1.3, forma: () => junta([pintada(new THREE.CylinderGeometry(1.5, 1.6, 0.12, 9).translate(0, 0.12, 0), 0x46c4de), pintada(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 7).translate(0.4, 0.22, 0.3), 0x8fce4a), mata(0.24, 0.4, 0.4, 0.3, 0.8, 0xf6a8dc)]) },
+    // Tall grass in the wind, with its flowers.
+    { en: LIBRE, habitat: "pradera-viento", por: 0.34, min: 0.7, max: 1.4, forma: () => junta(Array.from({ length: 5 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 1.9, 3, 1, true).rotateZ(-0.45 - 0.1 * (i % 3)).translate(Math.sin(i * 1.9) * 0.6, 0.8, Math.cos(i * 1.9) * 0.6), i % 2 ? 0xd6e07a : 0xa9cc4e))) },
+    { en: LIBRE, habitat: "pradera-viento", por: 0.22, min: 0.8, max: 1.5, forma: () => flores(0xa878ec, 0xffe27a) },
+    // One walks between the great trees, in the mist.
+    { en: LIBRE, habitat: "bosque-niebla", por: 0.055, min: 1.1, max: 1.8, forma: () => arbolNiebla(0x4b8a30, 0x74b43c) },
+    { en: LIBRE, habitat: "bosque-niebla", por: 0.2, min: 0.9, max: 1.7, forma: helecho },
+    { en: LIBRE, habitat: "farallones-nubes", cerca: 9, por: 0.24, min: 0.9, max: 2.3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.1, 1.1, 1), 0xa29da8) },
+    { en: LIBRE, habitat: "farallones-nubes", por: 0.07, min: 0.5, max: 1.3, forma: () => cristales(0x9a6fe6, 0xcdb0ff) },
+    // Cushions in flower on the tableland, with low cloud here and there.
+    { en: LIBRE, habitat: "meseta-nubes", por: 0.3, min: 0.7, max: 1.4, forma: () => junta([mata(0.9, 0.12, 0, 0, 0.35, 0x7fa84a), mata(0.45, 0.35, 0.3, 0.2, 0.5, 0xf4f0ff), mata(0.4, 0.3, -0.5, -0.2, 0.5, 0xc79af0)]) },
+    { en: LIBRE, habitat: "meseta-nubes", por: 0.02, min: 0.5, max: 0.9, forma: nubeBaja },
+    // The lair of the abomination: boughs fallen from the nest and bones of carrion.
+    { en: LIBRE, habitat: "nido-gigante", por: 0.16, min: 0.7, max: 1.4, forma: () => junta([tronco(0.12, 0.2, 4.2, 0x6b4a34).rotateZ(1.45).translate(1.6, 0.25, 0), mata(0.7, 0.4, -1.8, 0.2, 0.5, 0x5f8a68)]) },
+    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.3, forma: () => junta([0, 1, 2, 3].map((i) => pintada(new THREE.TorusGeometry(1.1 - i * 0.12, 0.1, 4, 7, Math.PI).translate(0, 0, i * 0.7 - 1), 0xe9e2cc))) },
+    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.2, forma: () => arbolNiebla(0x3f7a30, 0x5f9f34) },
+  ],
+  karakorum: [
     // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
     { en: BOSQUE, por: 0.34, min: 0.9, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
     { en: BOSQUE, por: 0.12, min: 0.7, max: 1.3, forma: () => pintada(new THREE.IcosahedronGeometry(1.4, 0).scale(1.2, 0.9, 1), 0x9a7a5c) },

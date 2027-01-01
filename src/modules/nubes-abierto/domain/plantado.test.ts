@@ -18,11 +18,11 @@ describe("lo que crece en las nubes", () => {
     // What a phone has to draw.
     expect(ps.length).toBeLessThan(5500);
   });
-  it("un tronco para el paso, y por encima se vuela; donde se llega no hay nada", () => {
+  it("un tronco para el paso hasta donde se abre, y una roca, hasta lo alto; donde se llega no hay nada", () => {
     const t = new Troncos(ps);
     const a = ps.find((p) => p.porte === "copa")!;
-    expect(t.para(a.x, a.z, a.y)).toBe(true);
-    expect(t.para(a.x, a.z, a.y + a.t)).toBe(false);
-    expect(t.para(LLEGADA.x, LLEGADA.z, 8)).toBe(false);
+    expect(t.cima(a.x, a.z)! - a.y).toBeGreaterThanOrEqual(a.t * 0.6 - 1e-6);
+    expect(t.cima(a.x, a.z)! - a.y).toBeLessThan(a.t + 5);
+    expect(t.cima(LLEGADA.x, LLEGADA.z)).toBeUndefined();
   });
 });

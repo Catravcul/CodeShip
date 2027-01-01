@@ -74,6 +74,10 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   la regla ([terreno-polar.md](../design/terreno-polar.md), 2026-12-30). ¿Vale así, se iguala la Residencia a los
   demás (con un tronco más ancho que el de su lámina), o crece también el colosal?
 
+- [ ] **C14. El colosal de las nubes.** BIO-001 es el Comandante del Agua y la guerra de las nubes lo llevaba. La plantilla de
+  `cast-love/air/clouds` dibuja una manta pequeña bajo cada islote, sin colosal. Montado (2027-01-01) como la misma manta,
+  gigante, con el nombre provisional «Comandante del Gas» y la misma agua que el árbol. ¿Vale esa criatura, ese nombre y lo que da?
+
 ## Dentro de los propios maestros
 
 - Sabana §01 pone Espacio entre las especializaciones; Universo §08 dice que aún no es civilización aprobada (ver C6).

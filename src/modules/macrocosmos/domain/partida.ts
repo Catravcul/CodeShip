@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, NUEVA_RAZA, NUEVO_MAESTRO, aguanta, esNuevoMaestro,
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, flotaDe, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, NEVAEH, actividad, precioFormacion, formacionEn, type Actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
@@ -381,9 +381,9 @@ export function burbujaEn(t: Terreno, santuario: string, x: number, z: number): 
 /** Whether a building of a sanctuary clings to the rock at a point: those of the underground, in their own land (Berón 2026-12-28: «si sale a la superficie sus edificaciones flotarían, pues son de agarrarse a paredes y techos»). */
 export const agarraEn = (t: Terreno, santuario: string, x: number, z: number): boolean => esSubterraneo(santuarioGuerra(santuario)!) && t.bajoTierra(x, z);
 /** How high a building of a sanctuary floats at a point where it needs no bubble (m; 0: it stands on the ground). */
-export function flotaEn(t: Terreno, santuario: string, x: number, z: number): number {
+export function flotaEn(t: Terreno, santuario: string, x: number, z: number, tipo?: string): number {
   const s = santuarioGuerra(santuario)!;
-  return s.flotaM ?? (agarraEn(t, santuario, x, z) ? 0 : s.flotaFueraM ?? 0);
+  return flotaDe(s, tipo) || (agarraEn(t, santuario, x, z) ? 0 : s.flotaFueraM ?? 0);
 }
 
 export class Partida {
@@ -703,7 +703,7 @@ export class Partida {
     return agarraEn(this.terreno, this.origen(e), e.x, e.z);
   }
   flota(e: Puesto): number {
-    return flotaEn(this.terreno, this.origen(e), e.x, e.z);
+    return flotaEn(this.terreno, this.origen(e), e.x, e.z, e.tipo);
   }
   burbuja(e: Puesto): Burbuja | undefined {
     return burbujaEn(this.terreno, this.origen(e), e.x, e.z);

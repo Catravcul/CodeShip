@@ -33,9 +33,9 @@ export const JORNADA_NUBES: Readonly<Record<Exclude<Activity, "dormir">, readonl
   desayuno: [campo("corro", 6, "comer"), isla("alimentacion", 17, "comer", "comer", "charlar"), isla("residencias", 10, "comer", "charlar")],
   entrenamiento: [campo("corro", 8, "asana"), isla("entrenamiento", 17, "fuerza", "lucha", "fuerza"), isla("convivencia", 8, "asana")],
   tareas: [
-    campo("llegada", 4, "charlar", "trabajar", "estudiar"), campo("bosque", 2, "trabajar", "mirar"), campo("laguna", 2, "trabajar", "estudiar"), campo("farallones", 1, "mirar"), campo("meseta", 2, "trabajar"),
-    isla("maestro", 2, "estudiar", "charlar"), isla("residencias", 2, "trabajar"), isla("alimentacion", 3, "trabajar"), isla("huerto", 3, "trabajar", "mirar"), isla("taller", 3, "trabajar"),
-    isla("hidrica", 2, "trabajar", "mirar"), isla("ciencias", 4, "estudiar", "trabajar"), isla("hospital", 3, "trabajar", "charlar"),
+    campo("llegada", 4, "charlar", "trabajar", "estudiar"), campo("bosque", 1, "trabajar"), campo("laguna", 2, "trabajar", "estudiar"), campo("farallones", 1, "mirar"), campo("meseta", 2, "trabajar"),
+    isla("maestro", 2, "estudiar", "charlar"), isla("residencias", 2, "trabajar"), isla("alimentacion", 3, "trabajar"), isla("huerto", 2, "trabajar", "mirar"), isla("taller", 2, "trabajar"),
+    isla("hidrica", 2, "trabajar", "mirar"), isla("ciencias", 3, "estudiar", "trabajar"), isla("hospital", 3, "trabajar", "charlar"), isla("convivencia", 2, "charlar"), isla("entrenamiento", 2, "lucha", "fuerza"),
   ],
   comida: [campo("corro", 7, "comer", "comer", "charlar"), isla("alimentacion", 18, "comer", "comer", "charlar"), isla("residencias", 8, "comer", "charlar")],
   libre: [campo("llegada", 5, "charlar", "meditar"), campo("laguna", 4, "mirar", "meditar"), isla("residencias", 14, "charlar", "mirar", "charlar"), isla("convivencia", 10, "charlar", "meditar", "mirar")],

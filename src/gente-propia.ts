@@ -30,6 +30,8 @@ export interface PuestoGente {
   readonly y?: number;
   readonly yaw: number;
   readonly hace: HaceGente;
+  /** Its place in a building's own plan, for the escenario's `ruta`. */
+  readonly dentro?: unknown;
   /** Its exact spot is not known yet (its ground has not loaded): in the list, but not drawn. */
   readonly provisional?: boolean;
 }
@@ -41,6 +43,8 @@ export interface LugarGente {
   suelo?(x: number, z: number, y: number): number | undefined;
   /** Whether someone fits there: if anything stands in the straight way, they take the carpet. */
   libre?(x: number, z: number, y: number): boolean;
+  /** The way from one place to the next, where it is not straight (by a building's doors); undefined: the usual. */
+  ruta?(de: PuestoGente, a: PuestoGente): readonly Waypoint[] | undefined;
   /** How much higher than both ends the carpets go, m. */
   readonly vuelo?: number;
 }
@@ -48,6 +52,8 @@ export interface LugarGente {
 const ALTURA_FIGURA_M = 1.78;
 /** Farther than this from the camera they are not drawn; beyond the second, in one mesh. */
 const [VER_M, PIEZAS_M] = [220, 26];
+/** And no more than these whole at once, the nearest (some 65,000 triangles each): a full dining hall, on a phone. */
+const ENTERAS = 10;
 /** The cells a figure seen from afar is made lighter with, m (a head is four across). */
 const CELDA_M = 0.055;
 /** Up to this many real seconds before each one sets off. */
@@ -69,6 +75,8 @@ interface Persona {
   poseLejos?: string;
   act?: Activity;
   en?: PuestoGente;
+  /** The zone they come from, on their way. */
+  desde?: string;
   y: number;
   espera: number;
   camino?: Route;
@@ -149,6 +157,8 @@ export class GentePropia {
   frame(dt: number, hora: number, dia: number, cam: THREE.Vector3): void {
     this.reloj += dt;
     const act = activityAt(hora);
+    const ds = this.gente.filter((p) => p.g.visible).map((p) => p.g.position.distanceTo(cam)).sort((a, b) => a - b);
+    const enteras = Math.min(PIEZAS_M, ds[ENTERAS] ?? Infinity);
     const otroDia = dia !== this.dia;
     this.dia = dia;
     this.gente.forEach((p, i) => {
@@ -168,7 +178,9 @@ export class GentePropia {
       else if (p.espera <= 0 && !p.camino && (p.en.x !== q.x || p.en.z !== q.z || p.en.zona !== q.zona)) {
         const seVe = p.g.position.distanceTo(cam) < VER_M || Math.hypot(q.x - cam.x, this.altura(q) - cam.y, q.z - cam.z) < VER_M;
         if (seVe) {
-          p.camino = this.camino(p, q);
+          const r = this.l.ruta?.(p.en, q);
+          p.camino = r ? route(r) : this.camino(p, q);
+          p.desde = p.en.zona;
           p.en = q;
           p.s = 0;
         } else this.poner(p, q);
@@ -197,7 +209,7 @@ export class GentePropia {
         void p.f.modeloListo?.then(() => void (p.poseLejos = undefined));
       }
       const f = p.f;
-      const cerca = d < PIEZAS_M * (f.root.visible ? 1.1 : 1);
+      const cerca = d < enteras * (f.root.visible ? 1.1 : 1);
       const pose = p.camino ? (volando ? "lotus" : "correr") : POSE[p.en!.hace];
       if (cerca || p.poseLejos !== pose) {
         if (pose === "correr") {
@@ -263,6 +275,10 @@ export class GentePropia {
     }
   }
 
+  /** Everyone of a zone (or on their way to or from it), at their place there at once: it has just changed. */
+  recolocar(zona: string): void {
+    for (const p of this.gente) if (p.en?.zona === zona || (p.camino && p.desde === zona)) p.en = p.camino = undefined;
+  }
   /** Those drawn now (the spells that reveal). */
   seres(): SerEnEscena[] {
     return this.gente.filter((p) => p.g.visible).map((p) => ({ nombre: p.nombre, clase: "persona" as const, x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, objeto: p.g, largoM: 1.7 }));

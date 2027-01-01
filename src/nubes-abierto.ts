@@ -3,7 +3,7 @@ import { BajoAgua } from "./adapters/three/bajo-agua";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { cielo } from "./adapters/three/nubes-abierto-cielo";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
-import { islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nubes-abierto-islas";
+import { enElLago, islasNubes, plantasDeIslas, type IslaVista } from "./adapters/three/nubes-abierto-islas";
 import { CALIMA, DENSIDAD, RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { territorio } from "./adapters/three/nubes-abierto-terreno";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
@@ -18,6 +18,7 @@ import { descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/i
 import { nombreHumano } from "./gente-propia";
 import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
 import { GenteNubes } from "./nubes-gente";
+import { InterioresNubes } from "./nubes-interior";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { MAESTROS_NUBES } from "@modules/maestros/data/nubes";
 import { FaunaNubes } from "./nubes-fauna";
@@ -164,14 +165,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     if (s === "pared") return undefined;
     if (paseo.y - n.y > -3) {
       // (The model's lake is a sheet: under it, its bed. And its ground is another: never through a seam, to the hollow inside its rock.)
-      if ((s ?? -9) < 0.6 && enAgua) return n.y + b.isla.lago.y - 2.4;
+      if ((s ?? -9) < Math.max(0.6, b.isla.lago.y + 0.15) && enAgua) return n.y + b.isla.lago.y - 2.4;
       if ((s ?? -9) < -3 && Math.hypot(p.x / b.isla.tierra.rx, p.z / b.isla.tierra.rz) < 1) return n.y;
     }
     // (On foot no one steps off into the void, nor onto the rock that hangs under the edge.)
     if (!paseo.volando && s !== undefined && s < -3 && paseo.y - n.y > -3) return undefined;
     return s === undefined ? vacio() : n.y + s;
   }
-  const enLago = ({ lago: l }: IslaVista, p: { readonly x: number; readonly z: number }): boolean => Math.hypot((p.x - l.x) / l.rx, (p.z - l.z) / l.rz) < 0.94;
+  const enLago = ({ lago: l }: IslaVista, p: { readonly x: number; readonly z: number }): boolean => enElLago(l, p) < 0.94;
   function aguaEn(x: number, z: number): number | undefined {
     const b = bajo(x, z);
     if (b.que === "tierra") return agua(x, z, b.y);
@@ -212,6 +213,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     paseo.pitch = pitch;
     antes = { x, z };
   }
+
+  // --- Its buildings from inside (nubes-interior.ts). ---
+  const interiores = new InterioresNubes(islas, {
+    say: o.say,
+    poner: (x, z, y, a) => poner(x, z, y, mirando(x, z, a)),
+    recolocar: (zona) => gente.recolocar(zona),
+  });
+  scene.add(interiores.root);
 
   // An island that puts its model on while she is there: if a wall has come up round her, onto what is over it.
   islas.alVestir = (w) => {
@@ -288,6 +297,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     const p = fauna.posDe(id) ?? fauna.posDe(`${e?.id}:0:0`);
     if (!e || !p) return;
     siguiendo.parar();
+    interiores.cancela();
     fauna.tranquilo = id.startsWith("hogar:") ? `${e.id}:0:0` : id;
     // (Near, but not so near that it has to warn her.)
     const d = Math.max(Math.min(6, 1.5 + e.verM * 0.022), TRATOS_NUBES[e.id]!.avisoM * 2 + 0.8);
@@ -313,6 +323,15 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     // (On their carpet: beside them in the air.)
     if (p.vuela) return volarA(p.x + 7, p.y + 1, p.z + 4, p);
     const w = islas.en(p.x, p.z);
+    if (w?.abierta) {
+      // In its rooms: on the first side of them where she fits.
+      const lado = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: p.x + 1.7 * Math.sin(i * 0.785), z: p.z + 1.7 * Math.cos(i * 0.785) })).find((q) => {
+        const l = w.dentro(q.x, q.z);
+        const s = w.solidos.suelo(l.x, l.z, p.y - w.nodo.y);
+        return typeof s === "number" && Math.abs(w.nodo.y + s - p.y) < 0.5;
+      }) ?? p;
+      return poner(lado.x, lado.z, p.y + 0.3, mirando(lado.x, lado.z, p));
+    }
     if (!w) return junto(p.x + 2.6, p.z + 1, p);
     const q = w.fuera(0, w.tierra.rz * 1.15);
     volarA(q.x, w.nodo.y + 9, q.z, { x: w.nodo.x, y: w.nodo.y, z: w.nodo.z });
@@ -347,6 +366,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         paseo.prestada = true;
       }
       barrera(dt);
+      interiores.frame(t, paseo);
       const c = o.camera.position;
       const w = aguaEn(c.x, c.z);
       const sumergida = bajoAgua.frame(t, c, paseo.bucea && w !== undefined ? w - c.y : 0, 1);
@@ -361,13 +381,17 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     },
     linea() {
       const isla = islas.en(paseo.x, paseo.z);
-      const donde = isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre;
+      const donde = interiores.linea(paseo) ?? (isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre);
       return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
+    sitios: () => [...SITIOS, ...interiores.sitios(), { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
       ...gente.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }))],
     ir(id: string) {
       siguiendo.parar();
+      if (interiores.ir(id)) return;
+      const dentro = id.startsWith("persona:") ? interiores.abierto : undefined;
+      if (dentro) interiores.cancela();
+      else interiores.cierra();
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;
@@ -417,11 +441,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         seguir(id);
       },
     }),
-    aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora)),
+    aqui: () => interiores.aqui(paseo) ?? (paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora)),
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

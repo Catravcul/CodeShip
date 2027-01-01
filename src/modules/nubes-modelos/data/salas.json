@@ -1,0 +1,2370 @@
+{
+ "maestro": {
+  "atrioM": 9.0,
+  "radioM": 41.9,
+  "salas": [
+   {
+    "id": "fundacional",
+    "nombre": "El salón fundacional",
+    "desc": "Las diez funciones del santuario en una sola sala, como al principio: dormir, cultivar, captar sol, forjar, guardar agua, entrenar, investigar, comer juntos y curar",
+    "x": 23.3,
+    "z": -13.45,
+    "r": 15,
+    "frente": 13.5,
+    "a": 120.0
+   },
+   {
+    "id": "consejo",
+    "nombre": "La sala de coordinación",
+    "desc": "La mesa con el mapa de luz de las islas, donde se llevan el santuario y sus grados",
+    "x": -17.51,
+    "z": -10.11,
+    "r": 11,
+    "frente": 6.82,
+    "a": 240.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 29.39,
+    "y": 0.0,
+    "z": -7.67,
+    "a": 46.5,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 31.37,
+    "y": 0.0,
+    "z": -15.13,
+    "a": 75.5,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 28.39,
+    "y": 0.12,
+    "z": -21.97,
+    "a": 54.5,
+    "hace": "lucha"
+   },
+   {
+    "sala": "fundacional",
+    "x": 29.7,
+    "y": 0.12,
+    "z": -21.05,
+    "a": 234.5,
+    "hace": "lucha"
+   },
+   {
+    "sala": "fundacional",
+    "x": 24.58,
+    "y": 0.0,
+    "z": -22.16,
+    "a": 169.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 21.86,
+    "y": 0.0,
+    "z": -9.5,
+    "a": 40.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 27.43,
+    "y": 0.0,
+    "z": -14.18,
+    "a": 160.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "fundacional",
+    "x": 20.6,
+    "y": 0.0,
+    "z": -16.67,
+    "a": 280.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "consejo",
+    "x": -16.75,
+    "y": 0.2,
+    "z": -12.36,
+    "a": 285.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "consejo",
+    "x": -22.79,
+    "y": 0.2,
+    "z": -13.16,
+    "a": 60.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "consejo",
+    "x": -21.59,
+    "y": 0.2,
+    "z": -8.65,
+    "a": 150.0,
+    "hace": "mirar"
+   }
+  ],
+  "pozas": []
+ },
+ "residencias": {
+  "atrioM": 9.0,
+  "radioM": 31.22,
+  "salas": [
+   {
+    "id": "habitacion",
+    "nombre": "La habitación",
+    "desc": "Para residentes y turistas: la cama, el rincón de estar y el desayuno ante las vistas",
+    "x": 17.51,
+    "z": -10.11,
+    "r": 11,
+    "frente": 6.82,
+    "a": 120.0
+   },
+   {
+    "id": "galeria",
+    "nombre": "La galería de lectura",
+    "desc": "Entre las torres: asientos redondos, libros y silencio",
+    "x": -17.51,
+    "z": -10.11,
+    "r": 11,
+    "frente": 6.82,
+    "a": 240.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "habitacion",
+    "x": 22.92,
+    "y": 0.0,
+    "z": -9.54,
+    "a": 60.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "habitacion",
+    "x": 14.75,
+    "y": 0.0,
+    "z": -9.9,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "habitacion",
+    "x": 15.81,
+    "y": 0.0,
+    "z": -8.66,
+    "a": 180.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "galeria",
+    "x": -22.99,
+    "y": 0.48,
+    "z": -7.75,
+    "a": 114.25,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "galeria",
+    "x": -18.01,
+    "y": 0.48,
+    "z": -16.05,
+    "a": 5.75,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "galeria",
+    "x": -18.54,
+    "y": 0.48,
+    "z": -4.65,
+    "a": 170.32,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "galeria",
+    "x": -13.17,
+    "y": 0.48,
+    "z": -13.58,
+    "a": 309.68,
+    "hace": "estudiar"
+   }
+  ],
+  "pozas": []
+ },
+ "alimentacion": {
+  "atrioM": 9.0,
+  "radioM": 31.22,
+  "salas": [
+   {
+    "id": "policultivo",
+    "nombre": "Policultivo vertical",
+    "desc": "Terrazas de cultivo de piso en piso, con su ascensor",
+    "x": 19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 72.0
+   },
+   {
+    "id": "hongos",
+    "nombre": "Hongos y algas",
+    "desc": "Estantes de setas y columnas de algas",
+    "x": 11.16,
+    "z": -15.36,
+    "r": 9,
+    "frente": 5.58,
+    "a": 144.0
+   },
+   {
+    "id": "carne",
+    "nombre": "Carne cultivada",
+    "desc": "Los biorreactores donde crece la carne sin animales",
+    "x": -11.16,
+    "z": -15.36,
+    "r": 9,
+    "frente": 5.58,
+    "a": 216.0
+   },
+   {
+    "id": "cosecha",
+    "nombre": "Cosecha y biomasa",
+    "desc": "Las cámaras frías, las cajas y el digestor de lo que sobra",
+    "x": -18.64,
+    "z": 6.06,
+    "r": 10,
+    "frente": 6.2,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "policultivo",
+    "x": 18.89,
+    "y": 0.0,
+    "z": 3.4,
+    "a": 162.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "policultivo",
+    "x": 24.38,
+    "y": 0.0,
+    "z": 9.5,
+    "a": 72.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "policultivo",
+    "x": 25.28,
+    "y": 0.0,
+    "z": 3.8,
+    "a": 112.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "policultivo",
+    "x": 18.6,
+    "y": 0.0,
+    "z": 6.89,
+    "a": 282.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "hongos",
+    "x": 11.63,
+    "y": 0.0,
+    "z": -15.5,
+    "a": 144.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "hongos",
+    "x": 9.31,
+    "y": 0.0,
+    "z": -21.15,
+    "a": 196.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "hongos",
+    "x": 11.84,
+    "y": 0.0,
+    "z": -11.05,
+    "a": 84.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "carne",
+    "x": -12.24,
+    "y": 0.0,
+    "z": -13.71,
+    "a": 231.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "carne",
+    "x": -9.04,
+    "y": 0.0,
+    "z": -16.52,
+    "a": 206.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "carne",
+    "x": -13.54,
+    "y": 0.0,
+    "z": -19.31,
+    "a": 216.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "cosecha",
+    "x": -18.91,
+    "y": 0.0,
+    "z": 8.14,
+    "a": 18.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "cosecha",
+    "x": -22.04,
+    "y": 0.0,
+    "z": 4.01,
+    "a": 263.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "cosecha",
+    "x": -23.66,
+    "y": 0.0,
+    "z": 9.37,
+    "a": 293.0,
+    "hace": "mirar"
+   }
+  ],
+  "pozas": []
+ },
+ "huerto": {
+  "atrioM": 9.0,
+  "radioM": 29.6,
+  "salas": [
+   {
+    "id": "conversion",
+    "nombre": "Control y conversión",
+    "desc": "De la luz de los paneles a la energía de todas las islas",
+    "x": 18.64,
+    "z": 6.06,
+    "r": 10,
+    "frente": 6.2,
+    "a": 72.0
+   },
+   {
+    "id": "generacion",
+    "nombre": "Generación solar central",
+    "desc": "Los armarios que reparten la corriente",
+    "x": 11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 144.0
+   },
+   {
+    "id": "mantenimiento",
+    "nombre": "Mantenimiento fotovoltaico",
+    "desc": "La pasarela al aire libre, junto a los paneles que se limpian",
+    "x": -11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 216.0
+   },
+   {
+    "id": "paneles",
+    "nombre": "Taller de paneles",
+    "desc": "Donde se montan y se reparan los paneles propios",
+    "x": -18.05,
+    "z": 5.87,
+    "r": 9,
+    "frente": 5.58,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "conversion",
+    "x": 20.4,
+    "y": 0.0,
+    "z": 6.63,
+    "a": 72.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "conversion",
+    "x": 18.6,
+    "y": 0.0,
+    "z": 2.3,
+    "a": 142.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "conversion",
+    "x": 16.4,
+    "y": 0.0,
+    "z": 9.07,
+    "a": 2.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "conversion",
+    "x": 18.02,
+    "y": 0.0,
+    "z": 7.33,
+    "a": 92.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "conversion",
+    "x": 19.14,
+    "y": 0.0,
+    "z": 5.17,
+    "a": 62.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "generacion",
+    "x": 12.11,
+    "y": 0.0,
+    "z": -16.67,
+    "a": 144.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "generacion",
+    "x": 11.47,
+    "y": 0.0,
+    "z": -21.58,
+    "a": 144.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "generacion",
+    "x": 15.71,
+    "y": 0.0,
+    "z": -13.8,
+    "a": 54.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "mantenimiento",
+    "x": -14.11,
+    "y": 0.0,
+    "z": -16.7,
+    "a": 216.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "mantenimiento",
+    "x": -11.03,
+    "y": 0.0,
+    "z": -18.93,
+    "a": 211.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "mantenimiento",
+    "x": -14.33,
+    "y": 0.0,
+    "z": -12.58,
+    "a": 296.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "paneles",
+    "x": -17.88,
+    "y": 0.0,
+    "z": 2.33,
+    "a": 213.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "paneles",
+    "x": -17.9,
+    "y": 0.0,
+    "z": 6.34,
+    "a": 288.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "paneles",
+    "x": -20.93,
+    "y": 0.0,
+    "z": 10.59,
+    "a": 323.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "paneles",
+    "x": -22.15,
+    "y": 0.0,
+    "z": 4.89,
+    "a": 278.0,
+    "hace": "trabajar"
+   }
+  ],
+  "pozas": []
+ },
+ "taller": {
+  "atrioM": 9.0,
+  "radioM": 31.22,
+  "salas": [
+   {
+    "id": "metalurgia",
+    "nombre": "Metalurgia y formado",
+    "desc": "La prensa, el metal al blanco y los brazos que lo mueven",
+    "x": 19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 72.0
+   },
+   {
+    "id": "ceramica",
+    "nombre": "Cerámica",
+    "desc": "Dos hornos de botella, el torno y las vasijas",
+    "x": 11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 144.0
+   },
+   {
+    "id": "precision",
+    "nombre": "Componentes de precisión",
+    "desc": "Engranajes medidos al microscopio",
+    "x": -11.16,
+    "z": -15.36,
+    "r": 9,
+    "frente": 5.58,
+    "a": 216.0
+   },
+   {
+    "id": "biofabricacion",
+    "nombre": "Biofabricación controlada",
+    "desc": "Piezas que crecen: micelio en tanques cerrados",
+    "x": -18.05,
+    "z": 5.87,
+    "r": 9,
+    "frente": 5.58,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "metalurgia",
+    "x": 21.31,
+    "y": 0.0,
+    "z": 1.23,
+    "a": 152.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "metalurgia",
+    "x": 21.63,
+    "y": 0.0,
+    "z": 5.98,
+    "a": 82.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "metalurgia",
+    "x": 18.48,
+    "y": 0.0,
+    "z": 11.16,
+    "a": 342.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "ceramica",
+    "x": 11.47,
+    "y": 0.0,
+    "z": -15.28,
+    "a": 144.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "ceramica",
+    "x": 7.93,
+    "y": 0.0,
+    "z": -20.44,
+    "a": 229.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "ceramica",
+    "x": 14.41,
+    "y": 0.0,
+    "z": -16.6,
+    "a": 159.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "precision",
+    "x": -9.35,
+    "y": 0.0,
+    "z": -18.75,
+    "a": 152.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "precision",
+    "x": -14.97,
+    "y": 0.0,
+    "z": -14.82,
+    "a": 278.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "precision",
+    "x": -12.8,
+    "y": 0.0,
+    "z": -16.76,
+    "a": 216.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "precision",
+    "x": -8.11,
+    "y": 0.0,
+    "z": -15.59,
+    "a": 176.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "biofabricacion",
+    "x": -18.33,
+    "y": 0.0,
+    "z": 5.64,
+    "a": 288.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "biofabricacion",
+    "x": -20.58,
+    "y": 0.0,
+    "z": 9.42,
+    "a": 303.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "biofabricacion",
+    "x": -22.9,
+    "y": 0.0,
+    "z": 3.24,
+    "a": 238.0,
+    "hace": "trabajar"
+   }
+  ],
+  "pozas": []
+ },
+ "hidrica": {
+  "atrioM": 9.0,
+  "radioM": 31.22,
+  "salas": [
+   {
+    "id": "captacion",
+    "nombre": "Captación y condensación",
+    "desc": "Copas que recogen el agua de las nubes",
+    "x": 19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 72.0
+   },
+   {
+    "id": "tratamiento",
+    "nombre": "Calidad y tratamiento",
+    "desc": "El agua, medida y limpia, de tanque en tanque",
+    "x": 11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 144.0
+   },
+   {
+    "id": "biofiltracion",
+    "nombre": "Biofiltración controlada",
+    "desc": "Raíces y grava que la filtran",
+    "x": -11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 216.0
+   },
+   {
+    "id": "reservas",
+    "nombre": "Reservas y distribución",
+    "desc": "Las dos cisternas y el reparto a las islas",
+    "x": -19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "captacion",
+    "x": 19.99,
+    "y": 0.0,
+    "z": 6.5,
+    "a": 72.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "captacion",
+    "x": 20.14,
+    "y": 0.0,
+    "z": 9.28,
+    "a": 32.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "captacion",
+    "x": 18.35,
+    "y": 0.0,
+    "z": 2.81,
+    "a": 192.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "tratamiento",
+    "x": 7.78,
+    "y": 0.0,
+    "z": -17.41,
+    "a": 216.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "tratamiento",
+    "x": 12.04,
+    "y": 0.0,
+    "z": -16.22,
+    "a": 144.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "tratamiento",
+    "x": 16.56,
+    "y": 0.0,
+    "z": -17.01,
+    "a": 134.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "biofiltracion",
+    "x": -11.43,
+    "y": 0.0,
+    "z": -15.74,
+    "a": 216.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "biofiltracion",
+    "x": -15.83,
+    "y": 0.0,
+    "z": -16.68,
+    "a": 251.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "biofiltracion",
+    "x": -10.7,
+    "y": 0.0,
+    "z": -20.16,
+    "a": 181.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "reservas",
+    "x": -19.09,
+    "y": 0.0,
+    "z": 6.2,
+    "a": 288.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "reservas",
+    "x": -18.99,
+    "y": 0.0,
+    "z": 1.01,
+    "a": 213.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "reservas",
+    "x": -19.89,
+    "y": 0.0,
+    "z": 9.41,
+    "a": 308.0,
+    "hace": "trabajar"
+   }
+  ],
+  "pozas": []
+ },
+ "entrenamiento": {
+  "atrioM": 9.0,
+  "radioM": 36.08,
+  "salas": [
+   {
+    "id": "dojo",
+    "nombre": "El dojo",
+    "desc": "El ring redondo, con sitio alrededor para mirar y calentar",
+    "x": 19.12,
+    "z": -11.04,
+    "r": 14,
+    "frente": 8.68,
+    "a": 120.0
+   },
+   {
+    "id": "fuerza",
+    "nombre": "Fuerza, yoga y piscina",
+    "desc": "Las jaulas de pesas, el rocódromo, la piscina con su cascada y el yoga en lo alto",
+    "x": -19.12,
+    "z": -11.04,
+    "r": 14,
+    "frente": 8.68,
+    "a": 240.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -3.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -5.2,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.8,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "dojo",
+    "x": 20.65,
+    "y": 0.5,
+    "z": -13.19,
+    "a": 30.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "dojo",
+    "x": 21.75,
+    "y": 0.5,
+    "z": -11.29,
+    "a": 210.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "dojo",
+    "x": 11.75,
+    "y": 0.0,
+    "z": -17.41,
+    "a": 50.0,
+    "hace": "asana"
+   },
+   {
+    "sala": "dojo",
+    "x": 9.76,
+    "y": 0.0,
+    "z": -14.06,
+    "a": 80.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "dojo",
+    "x": 15.99,
+    "y": 0.0,
+    "z": -19.54,
+    "a": 200.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "dojo",
+    "x": 20.95,
+    "y": 0.0,
+    "z": -1.47,
+    "a": 190.0,
+    "hace": "asana"
+   },
+   {
+    "sala": "dojo",
+    "x": 17.06,
+    "y": 0.0,
+    "z": -1.42,
+    "a": 160.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "dojo",
+    "x": 24.92,
+    "y": 0.0,
+    "z": -4.08,
+    "a": 40.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "fuerza",
+    "x": -27.11,
+    "y": 0.0,
+    "z": -6.41,
+    "a": 330.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "fuerza",
+    "x": -24.34,
+    "y": 0.0,
+    "z": -5.39,
+    "a": 330.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "fuerza",
+    "x": -21.58,
+    "y": 0.0,
+    "z": -4.38,
+    "a": 330.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "fuerza",
+    "x": -26.4,
+    "y": 0.0,
+    "z": -9.67,
+    "a": 265.0,
+    "hace": "fuerza"
+   },
+   {
+    "sala": "fuerza",
+    "x": -28.51,
+    "y": 0.62,
+    "z": -15.19,
+    "a": 60.0,
+    "hace": "asana"
+   },
+   {
+    "sala": "fuerza",
+    "x": -27.66,
+    "y": 0.62,
+    "z": -16.66,
+    "a": 60.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "fuerza",
+    "x": -26.81,
+    "y": 0.62,
+    "z": -18.13,
+    "a": 60.0,
+    "hace": "asana"
+   }
+  ],
+  "pozas": [
+   {
+    "x": -17.09,
+    "z": -16.56,
+    "y": 0.35,
+    "rx": 4.27,
+    "rz": 3.1,
+    "a": 420.0
+   }
+  ]
+ },
+ "ciencias": {
+  "atrioM": 9.0,
+  "radioM": 31.22,
+  "salas": [
+   {
+    "id": "atmosfera",
+    "nombre": "Ciencias del aire",
+    "desc": "El túnel de viento, el telescopio y los anemómetros",
+    "x": 19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 72.0
+   },
+   {
+    "id": "quimica",
+    "nombre": "Química y materiales",
+    "desc": "Reactivos, medidas y minerales en sus urnas",
+    "x": 11.16,
+    "z": -15.36,
+    "r": 9,
+    "frente": 5.58,
+    "a": 144.0
+   },
+   {
+    "id": "biologia",
+    "nombre": "Biología",
+    "desc": "Cultivos, microscopio y biorreactores",
+    "x": -11.16,
+    "z": -15.36,
+    "r": 9,
+    "frente": 5.58,
+    "a": 216.0
+   },
+   {
+    "id": "aula",
+    "nombre": "Simulación y formación",
+    "desc": "El aula con su gran pantalla: cómo vuela una isla, cómo sale una nave",
+    "x": -19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atmosfera",
+    "x": 23.75,
+    "y": 0.0,
+    "z": 2.84,
+    "a": 100.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "atmosfera",
+    "x": 18.49,
+    "y": 0.0,
+    "z": 6.89,
+    "a": 60.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "atmosfera",
+    "x": 20.28,
+    "y": 0.0,
+    "z": 10.79,
+    "a": 52.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "atmosfera",
+    "x": 19.51,
+    "y": 0.0,
+    "z": 1.5,
+    "a": 112.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "quimica",
+    "x": 10.42,
+    "y": 0.0,
+    "z": -18.02,
+    "a": 184.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "quimica",
+    "x": 15.09,
+    "y": 0.0,
+    "z": -18.64,
+    "a": 136.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "quimica",
+    "x": 12.96,
+    "y": 0.0,
+    "z": -12.79,
+    "a": 119.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "biologia",
+    "x": -11.81,
+    "y": 0.0,
+    "z": -21.62,
+    "a": 186.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "biologia",
+    "x": -9.21,
+    "y": 0.0,
+    "z": -21.35,
+    "a": 162.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "biologia",
+    "x": -10.93,
+    "y": 0.0,
+    "z": -15.89,
+    "a": 216.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -17.01,
+    "y": 0.0,
+    "z": 7.16,
+    "a": 272.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -20.36,
+    "y": 0.0,
+    "z": 2.2,
+    "a": 336.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -16.09,
+    "y": 0.0,
+    "z": 12.02,
+    "a": 234.67,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -14.67,
+    "y": 0.0,
+    "z": 6.33,
+    "a": 277.33,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -17.48,
+    "y": 0.0,
+    "z": 1.19,
+    "a": 320.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "aula",
+    "x": -25.56,
+    "y": 0.25,
+    "z": 7.47,
+    "a": 108.0,
+    "hace": "charlar"
+   }
+  ],
+  "pozas": []
+ },
+ "convivencia": {
+  "atrioM": 9.0,
+  "radioM": 41.4,
+  "salas": [
+   {
+    "id": "arena",
+    "nombre": "La arena",
+    "desc": "Juegos y campeonatos de seres de toda especie, con gradas",
+    "x": 26.06,
+    "z": 8.47,
+    "r": 14,
+    "frente": 14.0,
+    "a": 72.0
+   },
+   {
+    "id": "habitaciones",
+    "nombre": "Habitaciones para cada forma de vida",
+    "desc": "Una madriguera, un estanque y unas anillas: cada quien duerme a su manera",
+    "x": 11.89,
+    "z": -16.36,
+    "r": 11,
+    "frente": 6.82,
+    "a": 144.0
+   },
+   {
+    "id": "estudio",
+    "nombre": "La mesa de estudio",
+    "desc": "Maestros y aprendices de varias especies, alrededor de un mapa de luz",
+    "x": -11.52,
+    "z": -15.86,
+    "r": 10,
+    "frente": 6.2,
+    "a": 216.0
+   },
+   {
+    "id": "foro",
+    "nombre": "El foro de la hélice",
+    "desc": "Dos cintas de luz que suben juntas: donde se reúnen",
+    "x": -19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "arena",
+    "x": 28.13,
+    "y": 0.0,
+    "z": 5.98,
+    "a": 322.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "arena",
+    "x": 29.6,
+    "y": 0.0,
+    "z": 8.57,
+    "a": 282.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "arena",
+    "x": 27.73,
+    "y": 0.0,
+    "z": 11.74,
+    "a": 192.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "arena",
+    "x": 24.05,
+    "y": 0.0,
+    "z": 10.13,
+    "a": 132.0,
+    "hace": "lucha"
+   },
+   {
+    "sala": "arena",
+    "x": 35.77,
+    "y": 1.04,
+    "z": 5.5,
+    "a": 287.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "arena",
+    "x": 34.71,
+    "y": 0.59,
+    "z": 11.28,
+    "a": 252.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "arena",
+    "x": 33.55,
+    "y": 1.49,
+    "z": 16.79,
+    "a": 222.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "arena",
+    "x": 29.03,
+    "y": 1.04,
+    "z": 18.17,
+    "a": 197.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "arena",
+    "x": 34.64,
+    "y": 1.49,
+    "z": 1.27,
+    "a": 310.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "arena",
+    "x": 34.57,
+    "y": 1.04,
+    "z": 14.0,
+    "a": 237.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "habitaciones",
+    "x": 10.65,
+    "y": 0.38,
+    "z": -23.46,
+    "a": 12.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "habitaciones",
+    "x": 12.99,
+    "y": 0.26,
+    "z": -15.68,
+    "a": 184.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "habitaciones",
+    "x": 14.42,
+    "y": 0.26,
+    "z": -18.06,
+    "a": 294.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "habitaciones",
+    "x": 11.49,
+    "y": 0.26,
+    "z": -18.37,
+    "a": 54.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "estudio",
+    "x": -10.22,
+    "y": 0.47,
+    "z": -16.7,
+    "a": 246.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "estudio",
+    "x": -13.37,
+    "y": 0.47,
+    "z": -21.04,
+    "a": 6.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "estudio",
+    "x": -15.56,
+    "y": 0.47,
+    "z": -16.14,
+    "a": 126.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "estudio",
+    "x": -13.26,
+    "y": 0.0,
+    "z": -12.12,
+    "a": 136.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "estudio",
+    "x": -12.12,
+    "y": 0.0,
+    "z": -12.95,
+    "a": 316.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "estudio",
+    "x": -8.3,
+    "y": 0.0,
+    "z": -22.65,
+    "a": 154.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "foro",
+    "x": -17.11,
+    "y": 0.26,
+    "z": 10.56,
+    "a": 240.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "foro",
+    "x": -20.05,
+    "y": 0.26,
+    "z": 1.51,
+    "a": 336.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "foro",
+    "x": -14.0,
+    "y": 0.26,
+    "z": 8.27,
+    "a": 264.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "foro",
+    "x": -16.19,
+    "y": 0.26,
+    "z": 1.54,
+    "a": 312.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "foro",
+    "x": -22.94,
+    "y": 0.0,
+    "z": 12.29,
+    "a": 178.0,
+    "hace": "mirar"
+   }
+  ],
+  "pozas": [
+   {
+    "x": 18.91,
+    "z": -17.69,
+    "y": 0.5,
+    "rx": 2.72,
+    "rz": 2.13,
+    "a": 284.0
+   }
+  ]
+ },
+ "hospital": {
+  "atrioM": 9.0,
+  "radioM": 32.84,
+  "salas": [
+   {
+    "id": "diagnostico",
+    "nombre": "Diagnóstico",
+    "desc": "Camillas con su arco de luz, para cualquier cuerpo",
+    "x": 19.23,
+    "z": 6.25,
+    "r": 11,
+    "frente": 6.82,
+    "a": 72.0
+   },
+   {
+    "id": "maternidad",
+    "nombre": "Maternidad y guardería",
+    "desc": "La cama del parto, las cunas y el rincón de juegos",
+    "x": 11.89,
+    "z": -16.36,
+    "r": 11,
+    "frente": 6.82,
+    "a": 144.0
+   },
+   {
+    "id": "clinica",
+    "nombre": "Aula clínica",
+    "desc": "Donde se aprende a curar",
+    "x": -11.89,
+    "z": -16.36,
+    "r": 11,
+    "frente": 6.82,
+    "a": 216.0
+   },
+   {
+    "id": "veterinaria",
+    "nombre": "Medicina animal",
+    "desc": "Lechos de musgo al aire libre para los animales del santuario",
+    "x": -19.82,
+    "z": 6.44,
+    "r": 12,
+    "frente": 7.44,
+    "a": 288.0
+   }
+  ],
+  "puestos": [
+   {
+    "sala": "atrio",
+    "x": -3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 230.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 3.6,
+    "y": 0.0,
+    "z": 4.2,
+    "a": 130.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -4.4,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": 0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 270.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -0.7,
+    "y": 0.0,
+    "z": -6.6,
+    "a": 90.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -3.97,
+    "y": 0.0,
+    "z": -2.03,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -4.4,
+    "y": 0.0,
+    "z": -0.69,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.06,
+    "y": 0.0,
+    "z": -2.71,
+    "a": 342.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "atrio",
+    "x": -6.49,
+    "y": 0.0,
+    "z": -1.37,
+    "a": 162.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "diagnostico",
+    "x": 23.37,
+    "y": 0.0,
+    "z": 1.41,
+    "a": 32.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "diagnostico",
+    "x": 25.26,
+    "y": 0.0,
+    "z": 6.79,
+    "a": 342.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "diagnostico",
+    "x": 22.24,
+    "y": 0.0,
+    "z": 11.59,
+    "a": 292.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "diagnostico",
+    "x": 18.43,
+    "y": 0.0,
+    "z": 1.91,
+    "a": 152.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "diagnostico",
+    "x": 18.48,
+    "y": 0.0,
+    "z": 7.9,
+    "a": 132.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "maternidad",
+    "x": 12.71,
+    "y": 0.0,
+    "z": -23.28,
+    "a": 269.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "maternidad",
+    "x": 17.65,
+    "y": 0.0,
+    "z": -18.85,
+    "a": 119.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "maternidad",
+    "x": 15.56,
+    "y": 0.03,
+    "z": -13.07,
+    "a": 154.0,
+    "hace": "meditar"
+   },
+   {
+    "sala": "maternidad",
+    "x": 7.66,
+    "y": 0.0,
+    "z": -16.33,
+    "a": 214.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "clinica",
+    "x": -16.26,
+    "y": 0.25,
+    "z": -20.85,
+    "a": 56.0,
+    "hace": "charlar"
+   },
+   {
+    "sala": "clinica",
+    "x": -15.6,
+    "y": 0.0,
+    "z": -13.71,
+    "a": 171.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "clinica",
+    "x": -9.58,
+    "y": 0.0,
+    "z": -16.02,
+    "a": 231.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "clinica",
+    "x": -13.67,
+    "y": 0.0,
+    "z": -11.38,
+    "a": 186.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "clinica",
+    "x": -8.29,
+    "y": 0.0,
+    "z": -14.0,
+    "a": 226.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "clinica",
+    "x": -5.86,
+    "y": 0.0,
+    "z": -19.47,
+    "a": 266.0,
+    "hace": "estudiar"
+   },
+   {
+    "sala": "veterinaria",
+    "x": -20.92,
+    "y": 0.0,
+    "z": 9.53,
+    "a": 323.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "veterinaria",
+    "x": -22.91,
+    "y": 0.0,
+    "z": 4.71,
+    "a": 238.0,
+    "hace": "trabajar"
+   },
+   {
+    "sala": "veterinaria",
+    "x": -26.22,
+    "y": 0.0,
+    "z": 8.1,
+    "a": 288.0,
+    "hace": "mirar"
+   },
+   {
+    "sala": "veterinaria",
+    "x": -19.0,
+    "y": 0.0,
+    "z": 1.01,
+    "a": 213.0,
+    "hace": "estudiar"
+   }
+  ],
+  "pozas": []
+ }
+}

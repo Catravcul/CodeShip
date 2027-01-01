@@ -131,6 +131,28 @@ también usa el oasis). Los modelos llegan uno tras otro, 12 MB en total, y la e
 
 La meseta (H05): la lámina la pone al norte; el dossier, al sur y al este. Se siguió la lámina.
 
+## Los interiores
+
+Los diez edificios se recorren por dentro (Berón 2027-01-01: «completa el santuario»): 34 salas, sacadas de las láminas y de
+`03_plantillas-interiores-y-componentes.md` de air/clouds.
+
+- **La puerta**: un aro naranja ante cada edificio (`PUERTA_ISLA`); con «Entrar», sus salas toman el sitio del edificio en la
+  isla, con un jardín alrededor. No es una escena aparte: por los cristales se ven el cielo, las otras islas y el dragón de
+  verdad. «Salir» está en la entrada del atrio; también se sale volando por encima del jardín o más allá de la isla. El Mapa
+  lleva a cada sala («Interiores»).
+- **El plano** (nuestro): un atrio redondo con su ascensor de luz y, alrededor, una cúpula por sala. Cada puerta lleva su nombre.
+- **Las salas**: Alimentación (policultivo, hongos y algas, carne cultivada, cosecha), Huerto solar (conversión, generación,
+  mantenimiento, paneles), Taller (metalurgia, cerámica, precisión, biofabricación), Hídrica (captación, tratamiento,
+  biofiltración, reservas), Entrenamiento (dojo; fuerza, yoga y piscina), Ciencias (aire, química, biología, aula),
+  Convivencia (arena, habitaciones, estudio, foro), Hospital (diagnóstico, maternidad, aula clínica, medicina animal),
+  Residencias (habitación, galería de lectura) y Maestro (salón fundacional, coordinación). Las dos del Maestro y los tamaños
+  son nuestros: su lámina no define salas, solo que conserva las diez funciones. Del hospital faltan quirófanos y morgue, que tampoco están en la lámina.
+- **La gente**: mientras ella está dentro, quienes están en ese edificio aparecen en sus salas, cada uno en lo que allí se hace; al cambiar la hora van por las puertas y el atrio (`caminoSalas`), no en alfombra. De cerca, las diez personas más próximas se dibujan enteras.
+- **Dos piscinas** donde se nada: la de Entrenamiento y el estanque de las habitaciones de Convivencia.
+- **Código**: `tools/blender/nubes_salas.py` hace los modelos (`sala-<edificio>.glb.gz`, 0,5–1 MB, se cargan al entrar) y
+  `nubes-modelos/data/salas.json`; `nubes-abierto/domain/interiores.ts`, `src/nubes-interior.ts`, `IslaVista.abre`/`cierra`.
+  Su prueba anda cada plano desde la entrada hasta todas las salas y puestos.
+
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: los interiores y las alfombras entre islas para ella.
+Ver [pendientes.md](../pendientes.md) «NU»: las alfombras entre islas para ella.

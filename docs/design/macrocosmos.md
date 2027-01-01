@@ -1303,9 +1303,38 @@ Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo),
 > les vería moverse de un lugar a otro como en la construcción que se lleva material y se coloca en su lugar, o en los
 > guardias que deben cuidar a los animales del santuario o los médicos y demás».
 
-- **El día** es el del mundo abierto (`WORKDAY`, [misiones-y-jornada.md](misiones-y-jornada.md)): entrenar, tareas (45 s), comer y tiempo
-  libre, una parte tras otra. Cada uno empieza por una distinta. Entrenan junto al Centro de entrenamiento, comen junto al de
-  alimentación y descansan junto a las Residencias; si falta el edificio, pasan a lo siguiente.
+#### Por horas, con relevos (Berón 2027-01-01)
+
+> «los residentes deben ir gastando energía conforme están dentro de los edificios… cada residente tiene su jornada y en ella se
+> establece tiempo de estudio, tiempo de trabajo y tiempo libre, de modo que todos los residentes en un momento del día no aceptan
+> trabajo y se divierten o descansan por el santuario… también cambian su hora de inicio… para nunca dejar el santuario sin
+> trabajadores pero pueden trabajar si las edificaciones son atacadas… se pausan las jornadas, a la mitad que más tiempo lleve sin
+> descansar se les manda a descansar primero y la siguiente mitad después por un día, y al siguiente día se reanudan… he pensado en
+> que se base en horas, de modo que siempre sabemos cuánto ha trabajado y cuánto ha descansado».
+
+Los números son *nuestros* (`HORARIO` en `data/horario.ts`); la hora es la misma con la que se paga a los externos (§3.1).
+
+- **Una hora son 7,5 s** y un día, 3 minutos. Cada residente y maestro trabaja 12 horas, estudia 2 y tiene 10 libres. Sube su contador de
+  trabajo hasta cumplirlas; luego, el de descanso; cumplido, los dos vuelven a cero. Empiezan a horas distintas.
+- **Cada puesto tiene su relevo**: quien trabaja dentro y quien descansa son la plantilla del edificio (`plantilla`). Al acabar uno
+  entra el otro, así que en calma ningún puesto se queda vacío. El relevo llega solo y gratis la primera vez que se ocupa un puesto.
+  Nadie de la plantilla ocupa población ni va con la tropa; «Sale uno» lo devuelve a ella. Fuera de turno come en su casa: cada puesto
+  es una boca en la despensa. Si falta relevo, va un residente que esté haciendo su día en casa (el rival decide por su cuenta).
+- **Trabajar dentro cansa**: una jornada se lleva el 35 % de la energía. Con menos del 15 % se deja el puesto al relevo.
+- **En su tiempo libre no aceptan trabajo** (ni puestos, ni obras, ni clases), salvo una obra sin nadie más. Comen, están con su
+  familia, quedan con sus amistades, juegan, leen, pasean y descansan en casa. Sí van a pelear si se les manda, pero eso no les cuenta
+  como descanso. La plantilla fuera de turno no busca pelea: solo responde a quien la golpea.
+- **Si golpean un edificio**, las jornadas se pausan y todos están disponibles, la plantilla también. Tras 4 horas (30 s) sin golpes
+  descansa un día la mitad que más lleva sin descansar (la mitad de cada edificio, para no vaciarlo), al siguiente la otra, y los
+  contadores siguen donde estaban. Otro golpe lo vuelve a empezar.
+- **Se ve** en la ficha de cada uno («Jornada 5 de 14 h», «Libre 3 de 10 h»), en la del edificio (cuántos relevos descansan) y en la tabla de roles.
+- El rival sigue las mismas reglas. Máquina contra máquina, las partidas duran y suben de grado como antes de los relevos.
+- Código: `domain/horario.ts` y `horario`, `turno`, `disponible` y `traeRelevo` en `domain/partida.ts` (pruebas, `horario.test.ts` y `partida-horario.test.ts`).
+
+#### Qué hace cada uno
+
+- **Cada hora, lo suyo** (`bloqueDe`): tareas, estudio (Centro de ciencias y de entrenamiento), comida, ratos libres y casa. Si falta el
+  edificio, otro cercano de su estilo.
 - **Las tareas van por el rol** (`TAREAS`), con lo que llevan en las manos (`adapters/three/guerra-cargas.ts`):
 
 | Rol | Su tarea | Lleva |
@@ -1321,9 +1350,9 @@ Reglas: `BandoGuerra.grupo` (el id del primero de su grupo; el suyo si va solo),
 - **Las órdenes mandan**: la jornada es lo que hacen los residentes y maestros que no tienen nada que hacer y están en casa. Su orden sigue siendo
   `quieto`, así que cuentan como libres. A quien mandas a un sitio de la base se queda allí 90 s antes de seguir con su día; lejos de
   casa, se queda siempre. Con la base atacada, todos la dejan 15 s y quien está fuera vuelve.
-- **Quien trabaja dentro** de un edificio (§5.2c) no hace esta jornada: no lo saca de su puesto. El héroe, las insignias, los
+- **Quien trabaja dentro** de un edificio (§5.2c) hace allí su turno y sale a estudiar y descansar. El héroe, las insignias, los
   guardianes y los Wendigos tampoco la hacen (*lectura nuestra*: Berón dice «residentes»).
-- **No da ni quita nada**: ni recursos, ni experiencia, ni energía. Solo el médico cura a quien visita, como siempre. El rival
+- **Lo que hacen fuera no da ni quita nada**: ni recursos, ni experiencia, ni energía. Solo el médico cura a quien visita, como siempre. El rival
   hace lo mismo. En el marco de cada uno, una línea fija dice qué hace.
 - *Nuestro*: los tiempos, el reparto de tareas y cuántos guardias salen.
 - Código: `data/jornada-guerra.ts`, `domain/jornada-guerra.ts` (pruebas, `jornada-guerra.test.ts`), `suJornada`, `lugar` y `obra` en `domain/partida.ts`.

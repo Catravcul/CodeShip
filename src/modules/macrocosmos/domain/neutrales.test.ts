@@ -95,6 +95,8 @@ describe("el bando neutral de Nevaeh (Berón 2026-12-31)", () => {
     const p = guerra();
     p.titanes!.todos.forEach((t) => (t.falta = t.lado ? Infinity : 0));
     for (const e of p.edificios) if (e.bando === 0) e.solidez = 1;
+    // (With nobody about to keep it busy: it goes for whoever is at its feet first.)
+    for (const u of p.unidades) if (u.bando === 0 && enCampo(u)) u.descansa = 9999;
     hasta(p, TITAN.duraS, "titan");
     expect([p.bandos[0]!.fuera, p.ganador]).toEqual([true, 1]);
   });

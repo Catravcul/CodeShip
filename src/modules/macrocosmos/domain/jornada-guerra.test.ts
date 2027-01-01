@@ -168,8 +168,9 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
     const casa = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
     const [r] = p.unidades.filter((o) => o.bando === 1 && enCampo(o));
     Object.assign(r!, { x: b.x, z: b.z - 13, energia: 1e9, orden: { tipo: "atacar", a: casa.id } });
+    Object.assign(us[0]!, { x: b.x + 6, z: b.z - 16 });
     p.avanza(3);
     for (const u of us) expect(u.rival !== undefined || !u.quehacer).toBe(true);
-    expect(p.unidades.some((u) => u.bando === 0 && u.rival !== undefined)).toBe(true);
+    expect(us.some((u) => u.rival !== undefined)).toBe(true);
   });
 });

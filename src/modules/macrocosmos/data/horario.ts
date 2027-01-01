@@ -21,7 +21,7 @@ export const HORARIO = {
   sale: 0.15,
   entra: 0.3,
   /** A building under attack stops everyone's hours until this long without another; then half rest for a day, and the other half the next. */
-  calmaH: 8,
+  calmaH: 4,
   /** A sanctuary's people look at the posts to take every so long (s). */
   miraS: 1,
   /** Nobody goes into a building just struck with rivals this near (m). */

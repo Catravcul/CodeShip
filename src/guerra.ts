@@ -97,7 +97,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   let trae: Promise<void> | undefined;
   let retratado: { readonly sitio: HTMLElement; readonly animo: Animo } | undefined;
 
-  const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && enCampo(u) && partida.disponible(u));
+  const suyas = (): UnidadGuerra[] => partida.unidades.filter((u) => u.bando === mio.id && enCampo(u));
   /** Looks at a rival or an animal: its frame, whoever is chosen still chosen. */
   const mirar = (id: number): void => {
     mando.construir(undefined);
@@ -199,7 +199,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     tropa() {
       mando.construir(undefined);
       // Whoever is on the way to train, or teaching, or at work on a building, goes on; the catastrophe stays in its base.
-      const libres = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "ensenar" && !vivencia(u)?.cola.length);
+      const libres = suyas().filter((u) => partida.disponible(u) && !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "ensenar" && !vivencia(u)?.cola.length);
       const ociosas = libres.filter((u) => u.orden.tipo !== "obrar");
       // (All of them at work: those, then.)
       const us = ociosas.length ? ociosas : libres;
@@ -405,6 +405,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const [y0, y1] = [Math.min(d.y, d.y0), Math.max(d.y, d.y0)];
     const v = new THREE.Vector3();
     const dentro = suyas().filter((u) => {
+      if (!partida.disponible(u)) return false;
       v.set(u.x, 1.5, u.z).project(camara);
       const x = ((v.x + 1) / 2) * innerWidth;
       const y = ((1 - v.y) / 2) * innerHeight;

@@ -539,7 +539,7 @@ export class Rival {
     }
     // Its titan, or those who come with it: everyone near home, together, once they are upon them.
     if (asalta) {
-      const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && (u.forma || u.plantilla !== undefined) && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
+      const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
       return p.mandar(b, van.map((u) => u.id), { id: asalta.id });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);

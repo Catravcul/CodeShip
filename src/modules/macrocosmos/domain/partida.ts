@@ -972,6 +972,11 @@ export class Partida {
     return u.plantilla === undefined || this.enAlerta(this.bandos[u.bando]!);
   }
 
+  /** Off duty, a building's people take on nobody of themselves: only whoever strikes them, or whom they are told to. */
+  private aSalvo(u: UnidadGuerra): boolean {
+    return u.plantilla !== undefined && u.orden.tipo === "quieto" && u.calma > PARTIDA.calmaS && turnoDe(u.horas) !== "trabajo";
+  }
+
   /** Whether that one takes on a post: of the troop, and not in their free time. */
   private acepta(u: UnidadGuerra): boolean {
     return puedeTrabajar(u) && u.plantilla === undefined && this.turno(u) !== "libre";
@@ -1776,7 +1781,8 @@ export class Partida {
     this.pasivos(u, b);
     // Worn out, it takes on nobody until it gets its breath back; what it was told, it goes on with then.
     if (u.cansada) u.rival = undefined;
-    const quien = u.cansada ? undefined : this.elige(u);
+    if (this.aSalvo(u)) u.rival = undefined;
+    const quien = u.cansada || this.aSalvo(u) ? undefined : this.elige(u);
     this.conjuraSolo(u, b, quien);
     if (quien) this.pelea(u, b, quien, dt);
     else if (u.orden.tipo === "ir") {

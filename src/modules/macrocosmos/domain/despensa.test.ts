@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AL_DIA, CARTA, CESTA, COCINA, DE_CULTIVO, GRUPOS, INGREDIENTES, ingrediente } from "../data/despensa";
+import { AL_DIA, CARTA, CESTA, COCINA, DE_CULTIVO, GRUPOS, INGREDIENTES, MICROS, ingrediente } from "../data/despensa";
 import { animo, cocina, come, cosecha, dieta, leFalta, nuevaDespensa, nutrientesDe, siguientePlatillo } from "./despensa";
 
 const vacia = () => {
@@ -15,6 +15,7 @@ describe("la despensa y la carta (Berón 2027-01-01)", () => {
       expect(DE_CULTIVO.some((p) => p.lleva[i.id]), i.id).toBe(true);
       expect(i.fuente).toMatch(/^https:/);
       expect(CESTA[i.id]).toBeGreaterThan(0);
+      for (const m of MICROS) expect(Number.isFinite(i.nutre[m.id]), `${i.id}: ${m.id}`).toBe(true);
     }
     for (const g of Object.keys(GRUPOS)) expect(INGREDIENTES.some((i) => i.grupo === g), g).toBe(true);
     expect(INGREDIENTES.filter((i) => i.grupo === "fruta").length).toBeGreaterThanOrEqual(3);
@@ -23,7 +24,9 @@ describe("la despensa y la carta (Berón 2027-01-01)", () => {
   it("comiendo de toda la carta, un día da a cada residente todos los nutrientes, y 400 g de fruta y verdura", () => {
     const d = dieta(nuevaDespensa());
     for (const [k, v] of Object.entries(d)) expect(v, k).toBeGreaterThanOrEqual(1);
-    // Nor far too much.
+    for (const m of MICROS) expect(d[m.id], m.id).toBeDefined();
+    // Nor far too much; of vitamin D, under the 100 µg a day EFSA sets as the most for an adult.
+    expect(d.vitaminaD * AL_DIA.nutrientes.vitaminaD).toBeLessThan(100);
     expect(d.kcal).toBeLessThan(1.25);
     const verde = INGREDIENTES.filter((i) => (i.grupo === "fruta" || i.grupo === "verdura") && i.id !== "papa").reduce((s, i) => s + CESTA[i.id]!, 0);
     expect(verde * COCINA.raciones).toBeGreaterThanOrEqual(AL_DIA.frutaYVerduraG);

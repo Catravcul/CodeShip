@@ -103,7 +103,7 @@ números: todo lo de abajo es nuestro.
 > nutrientes y para todos los platillos que figuren en el restaurante, de modo que cada ingrediente debe tener su contador
 > y en el restaurante se producen automáticamente los platillos disponibles en base a los stock de sus ingredientes».
 
-- **17 ingredientes con su contador** (`INGREDIENTES`, `data/despensa.ts`), con fruta: fresas, plátanos y mangos. La carne es
+- **19 ingredientes con su contador** (`INGREDIENTES`, `data/despensa.ts`), con fruta: fresas, plátanos y mangos. La carne es
   cultivada (canon de la Sabana §07). El Centro de alimentación los cosecha en la proporción de la carta (`CESTA`, calculada):
   un platillo o un ingrediente nuevo se cultiva solo, sin tocar más.
 - **La carta** (`CARTA`): 8 platillos, más las fresas del Solar, que se sirven cuando no se puede hacer otro.
@@ -112,10 +112,11 @@ números: todo lo de abajo es nuestro.
   **Alimentos** 🍎 son las raciones listas; todo lo que costaba alimentos sigue costando lo mismo.
 - **Todos comen** tres raciones al día: residentes, maestros, héroes, y las visitas alojadas o del restaurante. Sin comida
   llega el hambre en un día; con hambre se recupera la energía a la mitad (*nuestro*).
-- **Nutrición**: comiendo de toda la carta, un día cubre la energía, las proteínas, los hidratos, las grasas, la fibra y la
-  vitamina C de un adulto, y 400 g de fruta y verdura. Nutrientes, de USDA FoodData Central; necesidades, de la UE, EFSA y la OMS.
-  *Por hacer*: el hierro, el calcio y las demás vitaminas, y comprobar en la ficha de USDA la vitamina C de los ingredientes que no
-  son plátano, mango, espinaca y zanahoria.
+- **Nutrición**: comiendo de toda la carta, un día cubre a un adulto en energía, proteínas, hidratos, grasas, fibra, 12
+  vitaminas y 9 minerales (`MICROS`), con 400 g de fruta y verdura. Los champiñones, cultivados con luz ultravioleta, dan la
+  vitamina D; la bebida de soja enriquecida, el calcio y, con la carne, la B12. Nutrientes, de USDA (vitaminas y minerales,
+  de su tabla SR28); necesidades, de la UE (Reglamento 1169/2011, anexo XIII), EFSA y la OMS. La tabla no trae biotina,
+  yodo, cloruro, flúor, cromo ni molibdeno: no se cuentan.
 - **Se ve** tocando los recursos, arriba, o con «Restaurante» en la hoja de esos dos edificios (`ui/economia-guerra.ts`).
 - Vigilan: `domain/despensa.test.ts` y `domain/partida-economia.test.ts`.
 

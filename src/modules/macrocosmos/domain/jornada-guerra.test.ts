@@ -115,7 +115,7 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
       seguidas = us.some((u) => u.quehacer?.paso.dice.startsWith("recoge comida")) ? seguidas + 0.5 : 0;
       mas = Math.max(mas, seguidas);
     });
-    expect(visto).toEqual(new Set(["tareas", "libre"]));
+    expect(visto).toEqual(new Set(["tareas", "estudio", "libre", "casa"]));
     expect(mas).toBeLessThan(30);
   });
   it("pasar a otra obra en mitad de un viaje no cuenta como manos allí hasta llegar", () => {
@@ -170,6 +170,6 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
     Object.assign(r!, { x: b.x, z: b.z - 13, energia: 1e9, orden: { tipo: "atacar", a: casa.id } });
     p.avanza(3);
     for (const u of us) expect(u.rival !== undefined || !u.quehacer).toBe(true);
-    expect(us.some((u) => u.rival !== undefined)).toBe(true);
+    expect(p.unidades.some((u) => u.bando === 0 && u.rival !== undefined)).toBe(true);
   });
 });

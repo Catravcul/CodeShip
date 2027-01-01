@@ -10,9 +10,9 @@
 .gu-recuadro { position: fixed; z-index: 19; border: 2px solid #fff; background: #ffffff26; pointer-events: none; }
 
 .gu-arriba { position: absolute; top: 0; left: 0; right: 0; padding: max(6px, env(safe-area-inset-top)) 8px 6px; background: linear-gradient(#0c1410ea, #0c1410c0 75%, #0c141000); }
-.gu-recursos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.gu-recursos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; width: 100%; max-width: 620px; padding: 0; background: none; border: 0; }
 .gu-recurso { display: flex; flex-direction: column; align-items: center; padding: 3px 2px; background: #ffffff12; border-radius: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gu-recurso b { font-size: 13px; }
+.gu-recurso b { font-size: 12px; }
 .gu-recurso small { font-size: 10px; color: var(--gris); }
 .gu-estado { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .gu-estado button { min-width: 44px; min-height: 44px; margin: -4px 0; background: #ffffff14; border: 1px solid var(--linea); border-radius: 8px; font-weight: 700; }
@@ -112,10 +112,6 @@ button.gu-aviso { min-height: 44px; }
 .gu-lista .gu-pie > i { flex: 0 0 100%; margin: 0; }
 .gu-niveles { min-height: 2.7em; }
 /* What they are training at, and the way out. */
-.gu-cola { display: flex; align-items: center; gap: 10px; height: 44px; margin: 0 0 8px; }
-.gu-cola p { flex: 1; min-width: 0; margin: 0; max-height: 2.6em; line-height: 1.3; overflow: hidden auto; font-size: 12.5px; color: var(--gris); }
-.gu-cola button { flex: none; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
-.gu-cola button:disabled { opacity: 0.4; }
 .gu-oficios { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; }
 .gu-oficios button, .gu-fila button { flex: none; min-width: 44px; min-height: 44px; padding: 0 13px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; }
 .gu-oficios button[aria-pressed="true"], .gu-fila .gu-si { color: #192016; background: var(--oro); border-color: var(--oro); font-weight: 700; }
@@ -209,6 +205,18 @@ button.gu-aviso { min-height: 44px; }
 .gu-tabla-cabeza > * { display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .gu-tabla-cabeza > span:first-child { align-items: flex-start; }
 .gu-tabla-fila .gu-quien { display: flex; flex-direction: column; justify-content: center; padding: 0 7px; text-align: left; overflow-wrap: anywhere; line-height: 1.15; }
+/* The trainings (heroe-guerra.ts), the same board: who, their next one, its price and the way out. */
+.gu-clases .gu-tabla-fila { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 62px 44px; height: 62px; margin-bottom: 4px; }
+.gu-clases .gu-quien { position: relative; overflow: hidden; }
+.gu-clases :is(.gu-quien small, .gu-sigue small) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+.gu-clases .gu-quien i { font-style: normal; color: #9fdc8a; }
+.gu-clases .gu-quien u { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--k) * 100%); background: var(--oro); }
+.gu-sigue { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 0 5px; line-height: 1.2; overflow: hidden; }
+.gu-sigue b { font-weight: 650; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.gu-sigue small { font-size: 11px; color: var(--gris); }
+.gu-tabla-fila .gu-compra { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; border-color: var(--oro); }
+.gu-clases button:disabled { opacity: 0.5; border-color: var(--linea); }
+.gu-clases .gu-todos { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 190px; }
 .gu-quien small { font-size: 11px; color: var(--gris); }
 .gu-tabla .gu-titulo { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; }
 .gu-todos { margin-left: auto; min-width: 124px; min-height: 44px; padding: 0 12px; background: #ffffff10; border: 1px solid var(--linea); border-radius: 22px; font: 600 12px system-ui, sans-serif; text-transform: none; letter-spacing: 0; }
@@ -282,3 +290,17 @@ button.gu-aviso { min-height: 44px; }
 @media (orientation: landscape) and (max-height: 520px) { .gu-hoja.fija.alta { height: 100%; } }
 /* (As bold chosen as not: the ones after it stay put.) */
 .gu-oficios button, .gu-oficios button[aria-pressed="true"] { font-weight: 600; }
+/* The money, the restaurant and the larder (economia-guerra.ts). */
+.gu-economia { margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; }
+.gu-economia li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--linea); }
+.gu-economia small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; color: var(--gris); }
+.gu-economia b { min-width: 3em; text-align: right; font-variant-numeric: tabular-nums; }
+.gu-economia .no span { opacity: 0.6; }
+.gu-nutre span { width: 6.5em; }
+.gu-nutre i { flex: 1; height: 6px; align-self: center; background: linear-gradient(90deg, #7fd06a calc(var(--k) * 100%), #ffffff1c 0); border-radius: 3px; }
+.gu-despensa { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.gu-despensa > b { flex: 0 0 100%; }
+.gu-despensa span b { font-variant-numeric: tabular-nums; }
+/* (Redrawn by the second: the press is the bar's, not theirs.) */
+.gu-recurso { pointer-events: none; }
+.gu-precio:empty { display: none; }

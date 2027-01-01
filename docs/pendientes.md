@@ -98,6 +98,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS14b. Los Wendigos, héroes secundarios: llegan en el nivel 1 y suben hasta el 5 (Berón 2026-12-30, [design/macrocosmos.md](design/macrocosmos.md) §7.3.1).
 - [x] LS37. Guerras: todos los miembros suben de nivel (reclutados 4, insignias 5, guardianes y Wendigos 6, héroe 7) y se forman; el Wendigo, tan alto como el héroe de su nivel (Berón 2026-12-30 14:51, [design/macrocosmos.md](design/macrocosmos.md) §7.3.2).
 - [x] LS38. Guerras: todas las unidades llegan al nivel 8 y se distinguen por sus hechizos especiales, activos o pasivos (insignias 1, guardianes 2, Wendigos 3, héroes 4; Berón 2026-12-30 15:34, [design/macrocosmos.md](design/macrocosmos.md) §4.2).
+- [x] LS44. Guerras: la hoja de formaciones, con selector de edificio y una fila por residente con su siguiente formación y su compra (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.14).
 - [x] LS42. Guerras: cada formación la da un instructor de nivel superior, propio o contratado de fuera (Irosene, Linduarda, Leo…), y ganan experiencia también quienes vencen a gente del rival y los animales en los retos (Berón 2026-12-31 14:03, [design/macrocosmos.md](design/macrocosmos.md) §7.3.4 y §7.8).
 - [ ] LS43. Guerras: la figura y la cara de Leo, que ya da clase sin que se le vea (falta su aspecto: pedírselo a Berón).
 - [x] LS40. Guerras: los edificios producen con gente dentro (2 puestos, 3 una vez mejorados, y automáticos al ampliarlos al máximo); rinde más quien más nivel tiene, y el rival también llena sus puestos (Berón 2026-12-30 17:05, [design/macrocosmos.md](design/macrocosmos.md) §5.2c).
@@ -278,6 +279,7 @@ Uno a uno, con su visto bueno antes de pasar al siguiente. Método, partes y pre
 - [x] M6l. Guerras: la guarida de cada abominación, su hábitat especial en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.1b).
 - [x] M6m. Guerras: el aspecto de los titanes, uno por santuario, con el cuerpo de un mundo real (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.8c).
 - [x] M6n. Guerras: el bando neutral de Nevaeh: nacen durante la partida, se les da de comer, titanes que asaltan y su gente en el mapa (Berón 2026-12-31, [macrocosmos.md](design/macrocosmos.md) §7.17).
+- [x] M6o. Guerras: los titanes atacan también los núcleos y vuelven en packs, con animales, quimeras y abominaciones (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.17).
 - [ ] M6d. De Berón: láminas de las quimeras, si las quiere distintas de las propuestas.
 - [x] M6j. Guerras: construye y repara la gente (elegida, o la más cercana), todas las acciones cansan y la energía de los niveles se dobla (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.3 y §5.4).
 - [ ] M7. Guerras: el recurso propio de los puntos clave (hoy, el comandante del agua solo trae agua).

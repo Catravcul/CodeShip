@@ -456,6 +456,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         else if (partida.edificios.some((e) => e.bando === mio.id && Math.hypot(s.x - e.x, s.z - e.z) < COMANDANTE.claroM)) hud.aviso("Visita en tu punto clave", "mal", s);
       }
       else if (s.tipo === "nace") hud.aviso(`Nevaeh crea en tus tierras: ${especie(s.especie).replace(/^L/, "l")}. Va de camino a su puesto`, "", s);
+      else if (s.tipo === "pack") hud.aviso(`${s.cuantos} criaturas dejan su hábitat para atacarte junto a tu titán`, "mal", s);
       else if (s.tipo === "titan") hud.aviso({ llega: `¡${especie(s.especie)} viene a retar a tu santuario!`, vencido: `${especie(s.especie)}, vencido: se va a descansar`, seVa: `${especie(s.especie)} se queda sin energía y se va a descansar` }[s.fase], s.fase === "llega" ? "mal" : "bien", s);
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie. Mete a alguien dentro para que funcione`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);

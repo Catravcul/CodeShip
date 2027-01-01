@@ -30,6 +30,9 @@ export interface Animal {
    * (domain/neutrales.ts). It neither duels nor trains, and only those on their way are seen.
    */
   fuera?: "lejos" | "camino";
+  /** The side it goes for with a titan, and the way it has come, to go home by (domain/packs.ts). */
+  ataca?: number;
+  rastro?: Punto[];
   /** Its way to its post, while it walks it. */
   camino?: Campo;
   /** What it does in its group now, one working day after another (data/neutrales.ts `ROL_NEUTRAL`); the young and those alone, nothing. */
@@ -262,7 +265,7 @@ export class FaunaCampo {
     // A group waits for whoever of it is in a duel or resting from one.
     const esperan = new Set(this.animales.filter((a) => a.duelo).map((a) => a.manada));
     for (const m of this.manadas) if (!esperan.has(m)) this.lleva(m, dt);
-    for (const a of this.animales) if (!a.fuera && a.grande !== "titan" && (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined))) this.anda(a, dt);
+    for (const a of this.animales) if (!a.fuera && a.grande !== "titan" && !a.rastro && (!a.duelo || (!a.duelo.descansa && a.duelo.reta === undefined))) this.anda(a, dt);
   }
 
   /** Just born, it comes in: by the open ground nearest the edge of the field from which one walks to its group's home. */
@@ -288,6 +291,14 @@ export class FaunaCampo {
 
   /** On its way to its post; at its group's home, one of them (domain/neutrales.ts tells it to). */
   llega(a: Animal, dt: number): void {
+    if (a.rastro) {
+      // Home from an assault, back by the way it came.
+      const q = a.rastro.at(-1);
+      if (!q) return void Object.assign(a, { rastro: undefined, fuera: undefined });
+      if (Math.hypot(q.x - a.x, q.z - a.z) < 1) a.rastro.pop();
+      else this.hacia(a, q, NACEN.andaMs * dt);
+      return;
+    }
     const { hogar, anchoM, donde } = a.manada;
     const c = a.camino;
     // Past the shore, straight in.
@@ -303,6 +314,14 @@ export class FaunaCampo {
       return;
     }
     this.hacia(a, sig, NACEN.andaMs * dt);
+  }
+
+  /** On by a way, or straight at a point with none: over woods and roads, never into the rock. */
+  marcha(a: Animal, c: Campo | undefined, q: Punto, m: number): void {
+    const { t } = this;
+    if (!c) return this.hacia(a, q, m);
+    const sig = [3, 2, 1].map((pasos) => this.baja(c, a.x, a.z, pasos)).find((s, i) => !s || i === 2 || this.sigue(c, a.x, a.z, s)) ?? t.pisable(a.x, a.z);
+    if (Math.hypot(sig.x - a.x, sig.z - a.z) > 0.5) this.hacia(a, sig, m);
   }
 
   private hacia(a: Animal, q: Punto, m: number): void {

@@ -563,7 +563,7 @@ export class GuerraVista {
         const k = this.clave(s.bando, s.edificio);
         const geo = this.conTela(k, s.bando);
         if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota(s) }) }, this.vidrios.get(k)?.mesh.geometry);
-      } else if (s.tipo === "nace" || s.tipo === "titan") {
+      } else if (s.tipo === "nace" || s.tipo === "titan" || s.tipo === "pack") {
         // Nevaeh's: a wave of her colour opens from it, as far as it is big.
         for (const k of s.tipo === "titan" ? [1, 0.6] : [0.6]) this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: new THREE.Color(NEVAEH_COLOR), r: 1.5, cuerpo: true, area: (s.tipo === "titan" ? 46 : 14) * k, t: 0 });
       } else if (s.tipo === "alimentado") {
@@ -793,6 +793,8 @@ export class GuerraVista {
       // (Trained by the highest of its group, it is seen bigger.)
       const k = a.campoM * (1 + ENTRENA.talla * (a.nivel - a.nace));
       if (!enAgua) this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
+      // With a titan, a ring of its colour.
+      if (a.ataca !== undefined && !tumbado) this.aros.pon(a.x, 0.24, a.z, 0, 1 + k * 0.5, 1, undefined, _c.set(NEVAEH_COLOR));
       if (a.grande) {
         const golpea = !!a.duelo && !tumbado && a.duelo.proximo - this.p.tiempo > DUELO_FAUNA.golpeS - 0.5;
         const pose = tumbado ? "quieto" : golpea ? "hechizo" : a.andando || NADAN.has(a.especie) ? (Math.sin(this.t * (a.andando ? 6 : 2.2) + i) > 0 ? "paso1" : "paso2") : "quieto";
@@ -800,7 +802,7 @@ export class GuerraVista {
         this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, e, tumbado ? e * 0.55 : e, e);
       } else this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.06 * a.campoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), k, tumbado ? k * 0.55 : k, k);
       // In a duel, what is left of its energy; with people chosen, a ring under whom they may challenge.
-      if (a.duelo && !tumbado) this.barra(a.x, y + (a.grande === "abominacion" ? ABOMINACION_ALTO + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
+      if (a.duelo && !tumbado && (a.ataca === undefined || this.p.duelos.energia(a) < energiaLlena(a) * 0.995)) this.barra(a.x, y + (a.grande === "abominacion" ? ABOMINACION_ALTO + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
       if (conGente && this.p.duelos.puede(a)) this.discos.pon(a.x, 0.13, a.z, 0, 1 + a.campoM * 0.45, 1, 1 + a.campoM * 0.45, _c.set(0xffe9a8));
     });
   }

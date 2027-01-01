@@ -1293,17 +1293,24 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
-  suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
-  minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
-  guerra por un titán. Si entre todos le quitan un tercio de su
-  energía o más (`merito`), queda vencido y todos los que lo retaron ganan experiencia; no abre ninguna unidad.
-  La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
+  150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo. Tiene 120 000 de energía y la gasta solo
+  con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
+  de haber llegado. **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
+  pueden hacer perder al jugador»). Si entre todos le quitan un tercio de su energía o más (`merito`), queda vencido y todos los que
+  lo retaron ganan experiencia; no abre ninguna unidad. La gente y las defensas le responden solas; el rival junta a todos los de casa.
+- **Los packs** (`PACK`, `domain/packs.ts`; Berón 2027-01-01: «luego vuelven junto a animales, se reparten los del santuario entre los
+  titanes y atacan todos juntos sus santuarios objetivo en modo packs»): en su segundo asalto el titán trae a los **animales**; en el
+  tercero, también a las **quimeras**; desde el cuarto, también a las **abominaciones**. Cuenta cada asalto acabado, lo venzan o se agote
+  (*lectura nuestra*). Cada uno trae a los de la tierra que ataca, y los de un santuario que ya está fuera se reparten entre los titanes que
+  quedan (*lectura nuestra*), sin cambiar de medio: ni peces en tierra ni leones bajo el mar. Salen 30 s antes de que baje. Van las adultas que
+  estén en paz; las crías se quedan. Muerden a la gente con su golpe del duelo y a los edificios con una décima parte. Vencer a uno cuenta
+  como ganar un duelo. Cuando el titán se va, quien sigue en pie vuelve a su hábitat por donde vino; los vencidos, al levantarse.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
 - **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
   hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
-- **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
+- **En pantalla**: aviso al nacer una en tu tierra, al salir el pack y al llegar o irse tu titán; quien va con él lleva un aro lila y sale como un punto lila en el mapa; tu titán sale siempre en el mapa (morado con borde
   dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.

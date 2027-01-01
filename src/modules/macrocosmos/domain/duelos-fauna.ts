@@ -57,7 +57,7 @@ export class DuelosFauna {
   siguiente(a: Animal): Animal | undefined {
     if (this.puede(a)) return a;
     const d = (o: Animal) => Math.hypot(o.x - a.x, o.z - a.z);
-    return a.manada.grupo.filter((o) => this.puede(o)).sort((x, y) => PESO[x.grande ?? "animal"] - PESO[y.grande ?? "animal"] || d(x) - d(y))[0];
+    return a.manada.grupo.filter((o) => this.puede(o) && o.ataca === a.ataca).sort((x, y) => PESO[x.grande ?? "animal"] - PESO[y.grande ?? "animal"] || d(x) - d(y))[0];
   }
 
   /** The energy of a whole group, as it is now: what someone who challenges one of it has before them. */
@@ -71,18 +71,19 @@ export class DuelosFauna {
   }
 
   /** Someone's spell on it. Those who challenged it, when it gives up; else none. */
-  siente(a: Animal, quien: number, fuerza: number): readonly number[] | undefined {
+  siente(a: Animal, quien: number | undefined, fuerza: number): readonly number[] | undefined {
     if (!this.puede(a)) return undefined;
-    a.manada.rivales.add(quien);
+    if (quien !== undefined) a.manada.rivales.add(quien);
     for (const o of a.manada.grupo) {
-      if (!this.puede(o)) continue;
+      // (Those of it who are away with a titan, and those who stayed, each on their own.)
+      if (!this.puede(o) || o.ataca !== a.ataca) continue;
       // Not all at once: each one's first blow in its own moment.
       o.duelo ??= { energia: energiaLlena(o), reta: undefined, rivales: new Set(), calma: 0, descansa: 0, proximo: this.p.tiempo + DUELO_FAUNA.golpeS * (0.5 + (-o.id % 5) / 10) };
       o.duelo.calma = 0;
     }
     const d = a.duelo!;
     d.energia = Math.max(0, d.energia - Math.max(0, fuerza) * sienteDe(d, this.p.tiempo) * (a.rol === "guerrero" ? 1 - ROL_NEUTRAL.guerrero.aguanta : 1));
-    d.rivales.add(quien);
+    if (quien !== undefined) d.rivales.add(quien);
     if (d.energia > 0) return undefined;
     d.descansa = DUELO_FAUNA.descansaS;
     d.reta = undefined;
@@ -186,8 +187,16 @@ export class DuelosFauna {
     }
   }
 
+  /** How far its blow reaches, and how hard it is now. */
+  alcance(a: Animal): number {
+    return DUELO_FAUNA.alcanceM + a.campoM / 2 + (a.rol === "adepto" ? ROL_NEUTRAL.adepto.alcanceM : 0);
+  }
+  golpe(a: Animal): number {
+    return energiaLlena(a) * DUELO_FAUNA.golpe * (a.duelo ? furiaDe(a.duelo, this.p.tiempo) : 1) * this.fuerzaRol(a);
+  }
+
   /** In a duel, the first of its spells that is ready and has something to do now. */
-  private hechiza(a: Animal, d: NonNullable<Animal["duelo"]>, q: { readonly x: number; readonly z: number }, lejos: number): void {
+  hechiza(a: Animal, d: NonNullable<Animal["duelo"]>, q: { readonly x: number; readonly z: number }, lejos: number): void {
     const t = this.p.tiempo;
     if (t < (a.listos.todos ?? 0)) return;
     const bajo = (o: Animal) => this.energia(o) < energiaLlena(o) * CONJURO.curaBajo;
@@ -215,6 +224,8 @@ export class DuelosFauna {
       if (!siguen && (d.descansa -= dt) <= 0) a.duelo = undefined;
       return;
     }
+    // With a titan, it goes its own way (packs.ts).
+    if (a.ataca !== undefined) return;
     if ((d.calma += dt) > DUELO_FAUNA.olvidaS) return void (a.duelo = undefined);
     a.andando = false;
     // Whoever it answered gave up or left: the nearest of those who challenged its group, if there is one near.
@@ -239,13 +250,13 @@ export class DuelosFauna {
     if (a.hechizos.length) this.hechiza(a, d, q, lejos);
     // (Its spell may have been enough.)
     if (!cerca(d.reta!)) return;
-    if (lejos > DUELO_FAUNA.alcanceM + a.campoM / 2 + (a.rol === "adepto" ? ROL_NEUTRAL.adepto.alcanceM : 0)) {
+    if (lejos > this.alcance(a)) {
       const s = Math.min(lejos, DUELO_FAUNA.correMs * (a.rol === "explorador" ? 1 + ROL_NEUTRAL.explorador.paso : 1) * dt) / lejos;
       const [x, z] = [a.x + dx * s, a.z + dz * s];
       if (lejosDelGrupo(x, z) < DUELO_FAUNA.sueltaM && this.fauna.pisa(m, x, z)) Object.assign(a, { x, z, andando: true });
     } else if (this.p.tiempo >= d.proximo) {
       d.proximo = this.p.tiempo + DUELO_FAUNA.golpeS;
-      this.p.responde(d.reta!, energiaLlena(a) * DUELO_FAUNA.golpe * furiaDe(d, this.p.tiempo) * this.fuerzaRol(a), a);
+      this.p.responde(d.reta!, this.golpe(a), a);
     }
   }
 }

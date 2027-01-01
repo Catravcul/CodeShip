@@ -181,7 +181,7 @@ export class Rival {
     // Too few at home for it, those of the last wave left with nothing to do out there come back.
     if (grande && p.tiempo - this.ultima > RIVAL.cadaS) this.aCasa(this.libres().filter((u) => u.orden.tipo === "quieto" && u.rival === undefined && Math.hypot(u.x - b.x, u.z - b.z) >= RIVAL.caza.cercaM));
     const presa = b.vencidos.length >= RIVAL.caza.especies ? undefined : p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.nivel < QUIMERA.nivel && a.ataca === undefined && !b.vencidos.includes(a.especie) && p.duelos.puede(a))
       .sort((x, y) => p.duelos.energiaGrupo(x.manada) - p.duelos.energiaGrupo(y.manada) || y.id - x.id)[0];
     if (!presa) return this.dejaCaza();
     this.reune(presa);
@@ -208,7 +208,7 @@ export class Rival {
     const cual = ([3, 4] as const).map((n) => nivel(n)).find((v) => v.vence && !haVencido(b.vencidos, v.vence));
     if (!cual || b.vencidos.length < nivel(2).animales! || b.grado < cual.grado - 1) return undefined;
     const [m] = p.fauna.manadas
-      .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && p.duelos.puede(a)))
+      .filter((g) => g.casa.lado === b.id && g.grupo.some((a) => a.grande === cual.vence && a.ataca === undefined && p.duelos.puede(a)))
       .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
     return m && p.duelos.siguiente(m.grupo[0]!);
   }
@@ -271,7 +271,7 @@ export class Rival {
     const toca = this.grandeQueToca()?.manada;
     const veces = (a: Animal) => vivencia(u)!.duelos.get(a.especie) ?? 0;
     const [presa] = p.fauna.animales
-      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
+      .filter((a) => a.manada.casa.lado === b.id && a.manada.viaje === "casa" && a.ataca === undefined && p.duelos.puede(a) && p.duelos.energiaGrupo(a.manada) <= p.lleno(u) && (u.nivel < TOPE_DUELOS || a.manada === toca || !b.vencidos.includes(a.especie)))
       // First, whom its side needs to beat for its next level; then, the species it has beaten the least, which teach it more.
       .sort((x, y) => Number(y.manada === toca) - Number(x.manada === toca) || veces(x) - veces(y) || lejos(x) - lejos(y));
     // No group it can match alone: with the hunters, from the start, at theirs.
@@ -517,7 +517,7 @@ export class Rival {
     this.ayuda();
     const tropa = this.libres();
     const suyos = p.edificios.filter((e) => e.bando === b.id);
-    const titan = p.titanes?.de(b.id);
+    const asalta = p.asaltan(b.id).find((a) => Math.hypot(a.x - b.x, a.z - b.z) < PARTIDA.casaM + 14);
     const visita = p.unidades.find((u) => !p.aliados(u.bando, b.id) && enCampo(u) && p.niebla.ve(b.id, u.x, u.z) && suyos.some((e) => Math.hypot(u.x - e.x, u.z - e.z) < (e.tipo === "principal" ? PARTIDA.casaM + 14 : 40)));
     if (visita) {
       // The hunters too.
@@ -526,10 +526,10 @@ export class Rival {
       const cerca = [...tropa, ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined);
       return p.mandar(b, cerca.map((u) => u.id), { x: visita.x, z: visita.z });
     }
-    // Its titan: everyone near home, together, once it is upon them.
-    if (titan && Math.hypot(titan.x - b.x, titan.z - b.z) < PARTIDA.casaM + 14) {
+    // Its titan, or those who come with it: everyone near home, together, once they are upon them.
+    if (asalta) {
       const van = [...this.deCasa(), ...p.unidades.filter((u) => u.bando === b.id && u.forma && enCampo(u))].filter((u) => (u.orden.tipo === "quieto" || u.orden.tipo === "obrar") && u.rival === undefined && u.energia >= p.lleno(u) * 0.3);
-      return p.mandar(b, van.map((u) => u.id), { id: titan.id });
+      return p.mandar(b, van.map((u) => u.id), { id: asalta.id });
     }
     const fuerza = tropa.reduce((s, u) => s + (u.energia >= nivel(u.nivel).energia * 0.6 ? nivel(u.nivel).energia : 0), 0);
     const espera = p.tiempo - this.ultima;

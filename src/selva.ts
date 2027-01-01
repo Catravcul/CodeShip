@@ -525,7 +525,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       paseo.frame(dt, m);
       barrera(dt);
       // Past the line into another section: its compartment opens (this one goes).
-      const s = seccionAhora(seccion, paseo.x, paseo.z);
+      // (Not while she is with one from the «Fauna» window: its section would go, and it with it.)
+      const s = fauna.tranquilo ? seccion : seccionAhora(seccion, paseo.x, paseo.z);
       if (s !== seccion) {
         abrir(s);
         o.say(s.nombre, 3);

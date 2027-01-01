@@ -45,6 +45,8 @@ await p.evaluate(() => {
     // Whoever attends it: with nobody inside it researches nothing, calls nobody in and gives no class.
     atiende(e) { if (!g.partida.atiende(e)) Object.assign(g.partida.nace(g.mio, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z }); },
   });
+  // (Nobody brings the base down meanwhile: the titan comes at minute 10.)
+  g.partida.trampa(g.mio, "invencible", true);
   g.partida.fauna.manadas.length; void S;
 });
 let total = 0;
@@ -88,6 +90,8 @@ await caso("ciencias: acaba todo", () => {}, () => S.pasa(300));
 await caso("huerto: sale uno", () => { S.rico(); S.abre("invernadero"); }, toca("[data-sale]"));
 await caso("huerto: salen todos", () => {}, toca("[data-sale]"));
 await caso("huerto: entra el más cercano", () => {}, toca("[data-entra]"));
+await caso("huerto: se paga a alguien de fuera", () => { S.g.mio.dinero = 500; S.g.hud.pinta(); }, toca("[data-contrata]"));
+await caso("huerto: se va", () => {}, toca("[data-despide-externo]"));
 await caso("huerto: llega a su puesto", () => {}, () => S.pasa(20));
 await caso("huerto: ampliado, un puesto más", () => { S.g.mio.grado = 3; S.rico(); }, () => { const e = S.g.hud.hoja.id; S.g.mando.ampliar(e); S.pasa(40); });
 await caso("huerto: automatizado", () => S.rico(), () => { S.g.mando.ampliar(S.g.hud.hoja.id); S.pasa(60); });

@@ -190,6 +190,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     sacar(id) {
       if (!partida.sacar(mio, id)) hud.aviso("No cabe fuera: la población está al tope", "mal");
     },
+    contratar(id) {
+      const r = partida.contratar(mio, id);
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", dinero: "No hay dinero para su primera hora: lo dejan las visitas" }[r.motivo], "mal");
+    },
+    despedirExterno(id) {
+      partida.despedirExterno(mio, id);
+    },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);
       hud.aviso(`Trampa ${si ? "activada" : "quitada"}: ${{ vision: "ver todo el mapa", recursos: "recursos sin límite", prisa: "todo ultrarrápido", invencible: "tu gente y tus edificios, invencibles" }[cual]}`, si ? "bien" : "");
@@ -462,6 +469,8 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "cuadrilla") hud.aviso(`Nadie libre: una cuadrilla de fuera levanta tu ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "", s);
+      else if (s.tipo === "externos-se-van") hud.aviso(`Sin dinero, ${s.cuantos === 1 ? "se va quien trabajaba" : `se van ${s.cuantos} que trabajaban`} en: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
         hud.aviso(`${especie(s.especie)}, vencida: ya cuenta para llamar a ${quimera(s.especie) ? "las insignias" : "los guardianes"}`, "bien", s);
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOSPITAL, SERVICIOS } from "../data/economia";
+import { HOSPITAL, PLAZA, SERVICIOS } from "../data/economia";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { OFICIOS_DE_CAMPO } from "../data/ejercito";
 import { formacionDe } from "../data/heroes";
@@ -30,7 +30,7 @@ describe("el hospital (Berón 2027-01-01: «sirve más para los turistas y anima
   it("atendido, recibe turistas y animales, y cada visita del santuario paga su seguro", () => {
     const { p, b, h } = con(true);
     p.avanza(HORARIO.horaS * 8);
-    expect(h.visitas).toBe(SERVICIOS.hospital!.plazas);
+    expect(h.visitas).toBe(SERVICIOS.hospital!.plazas + PLAZA.turistas);
     const c = p.cuentas(b);
     expect(c.visitas).toBeGreaterThan(h.visitas);
     const sin = p.edificios.filter((e) => e.bando === 0).reduce((s, e) => s + e.visitas * (SERVICIOS[e.tipo]?.tarifa ?? 0), 0);
@@ -82,7 +82,7 @@ describe("el hospital (Berón 2027-01-01: «sirve más para los turistas y anima
     expect(investigacionesDe("hospital").map((i) => i.id)).toEqual(["diagnostico", "quirofanos", "maternidad", "morgue"]);
     const { p, b, h } = con(true, ["diagnostico", "quirofanos", "maternidad"]);
     expect(p.seguro(b)).toBeCloseTo(HOSPITAL.seguro * 1.5);
-    expect(p.plazasVisita(b, h)).toBe(Math.round(SERVICIOS.hospital!.plazas * 1.25));
+    expect(p.plazasVisita(b, h)).toBe(Math.round((SERVICIOS.hospital!.plazas + p.turistas(b)) * 1.25));
     expect(p.cuidaAnimales(b.lado)).toBeCloseTo(HOSPITAL.animales / 0.8);
   });
 

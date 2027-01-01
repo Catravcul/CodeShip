@@ -453,7 +453,7 @@ En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua
   `INVESTIGACIONES`.
 - **Más de una torre**: es cosa de su lámina; las reglas no cambian. Reparto que proponemos: urgencias, diagnóstico y quirófanos; familias
   (partos, pediatría, guardería); y animales grandes, a ras de suelo; con la formación en medio y la morgue aparte.
-- **El rival** investiga sus áreas y lo amplía al final de su plan.
+- **El rival** lo tiene atendido siempre que el seguro pague el puesto (`compensaHospital`), y al final de su plan investiga sus áreas y lo amplía.
 - Los números son *nuestros*. Pruebas: `domain/hospital.test.ts`.
 
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste

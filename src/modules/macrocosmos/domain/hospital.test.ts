@@ -5,6 +5,7 @@ import { OFICIOS_DE_CAMPO } from "../data/ejercito";
 import { formacionDe } from "../data/heroes";
 import { HORARIO } from "../data/horario";
 import { investigacion, investigacionesDe } from "../data/investigaciones";
+import { Rival } from "./rival";
 import { Partida, type EdificioGuerra } from "./partida";
 
 /** A match with side 0's hospital up, and someone inside if asked. */
@@ -56,6 +57,25 @@ describe("el hospital (Berón 2027-01-01: «sirve más para los turistas y anima
     // (Its group may still be up for a few seconds: the same for both.)
     expect(baja(otro)).toBeGreaterThan(0);
     expect(baja(mio) / baja(otro)).toBeCloseTo(HOSPITAL.animales, 0);
+  });
+
+  it("un santuario que ya perdió no cura a nadie, aunque su hospital siga en pie", () => {
+    const { p, b } = con(true);
+    b.fuera = true;
+    expect([p.seguro(b), p.cuidaAnimales(b.lado)]).toEqual([0, 1]);
+  });
+
+  it("el rival lo mantiene atendido cuando el seguro paga el puesto", () => {
+    const { p, b, h } = con(false);
+    const r = p.edificios.find((e) => e.bando === 0 && e.tipo === "residencias")!;
+    for (const e of p.edificios) if (e.bando === 0) e.visitas = 0;
+    expect(p.compensaHospital(b, h)).toBe(false);
+    r.visitas = 20;
+    expect(p.compensaHospital(b, h)).toBe(true);
+    b.dinero = 1e4;
+    const ia = new Rival(p, b);
+    ia.piensa();
+    expect(p.trabajo(h).contratados + p.trabajo(h).vienen).toBeGreaterThan(0);
   });
 
   it("sus áreas son investigaciones suyas: más seguro, más visitas y menos descanso", () => {

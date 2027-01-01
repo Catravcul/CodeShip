@@ -1214,12 +1214,18 @@ export class Partida {
 
   /** Whether the side has a hospital with someone to attend it (data/economia.ts `HOSPITAL`). */
   hospitalAbierto(b: BandoGuerra): boolean {
-    return this.edificios.some((e) => e.bando === b.id && e.tipo === HOSPITAL.edificio && this.atiende(e));
+    return !b.fuera && this.edificios.some((e) => e.bando === b.id && e.tipo === HOSPITAL.edificio && this.atiende(e));
   }
 
   /** What each visitor pays of life insurance an hour (0: nobody to give it). */
   seguro(b: BandoGuerra): number {
     return this.hospitalAbierto(b) ? HOSPITAL.seguro * this.factor(b, "seguro") : 0;
+  }
+
+  /** Whether what its hospital earns, its patients in, pays an outsider's hour there: it is worth keeping attended. */
+  compensaHospital(b: BandoGuerra, e: EdificioGuerra): boolean {
+    const otras = this.edificios.reduce((s, x) => s + (x.bando === b.id && x !== e ? x.visitas : 0), 0);
+    return e.tipo === HOSPITAL.edificio && (otras + this.plazasVisita(b, e)) * HOSPITAL.seguro * this.factor(b, "seguro") >= ECONOMIA.salarioH;
   }
 
   /** How many times sooner the animals of that side's land get up from a duel. */

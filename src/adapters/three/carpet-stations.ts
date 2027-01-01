@@ -45,12 +45,14 @@ export function stationPadGeometry(): THREE.BufferGeometry {
 export class CarpetStationsView {
   private readonly slots: { g: THREE.Group; rugs: THREE.Mesh[]; orrery: THREE.Group; moon: THREE.Object3D; base: Float32Array[]; at?: CarpetStation }[] = [];
   private pickT = 0;
+  /** The drawn pads, and which of them show now. */
+  private pads: { readonly malla: THREE.InstancedMesh; readonly de: readonly { readonly st: CarpetStation; readonly m: THREE.Matrix4 }[]; vistos: string } | undefined;
 
   constructor(
     scene: THREE.Object3D,
     private readonly stations: readonly CarpetStation[],
     /** Draw the stations' pads too (those `pads` keeps, when it is a filter: the rest are drawn by their level). */
-    o: { readonly pads?: boolean | ((s: CarpetStation) => boolean) } = {},
+    private readonly o: { readonly pads?: boolean | ((s: CarpetStation) => boolean); /** Whether a station is there now (all, by default). */ hay?(s: CarpetStation): boolean } = {},
   ) {
     const padded = o.pads === true ? stations : o.pads ? stations.filter(o.pads) : [];
     if (padded.length) {
@@ -64,6 +66,9 @@ export class CarpetStationsView {
         pads.setMatrixAt(i, m4);
       });
       pads.name = "estaciones-alfombras";
+      // (Its stations come and go: the sphere it is culled by would be the one of its first frame.)
+      if (o.hay) pads.frustumCulled = false;
+      if (o.hay) this.pads = { malla: pads, de: padded.map((st, i) => (pads.getMatrixAt(i, m4), { st, m: m4.clone() })), vistos: "" };
       scene.add(pads);
     }
     const sun = new THREE.SphereGeometry(0.32, 16, 12);
@@ -104,10 +109,21 @@ export class CarpetStationsView {
 
   /** One frame: who is near (twice a second), then the carpets' wave and the orrery's turn. */
   update(dt: number, t: number, x: number, y: number, z: number): void {
+    const hay = this.o.hay;
+    const pads = this.pads;
+    if (hay && pads) {
+      const vistos = pads.de.map(({ st }) => (hay(st) ? "1" : "0")).join("");
+      if (vistos !== pads.vistos) {
+        pads.vistos = vistos;
+        this.pickT = 0;
+        pads.de.forEach(({ m }, i) => pads.malla.setMatrixAt(i, vistos[i] === "1" ? m : new THREE.Matrix4().makeScale(0, 0, 0)));
+        pads.malla.instanceMatrix.needsUpdate = true;
+      }
+    }
     this.pickT -= dt;
     if (this.pickT <= 0) {
       this.pickT = 0.5;
-      const near = [...this.stations].sort((p, q) => Math.hypot(p.x - x, (p.y - y) * 0.5, p.z - z) - Math.hypot(q.x - x, (q.y - y) * 0.5, q.z - z)).slice(0, ALIVE);
+      const near = this.stations.filter((p) => !hay || hay(p)).sort((p, q) => Math.hypot(p.x - x, (p.y - y) * 0.5, p.z - z) - Math.hypot(q.x - x, (q.y - y) * 0.5, q.z - z)).slice(0, ALIVE);
       this.slots.forEach((s, i) => {
         const st = near[i];
         s.at = st;

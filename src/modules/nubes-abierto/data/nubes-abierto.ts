@@ -70,6 +70,20 @@ export const PUERTA_ISLA: Readonly<Record<string, { readonly x: number; readonly
   convivencia: { x: 2.2, z: 10.5 },
   hospital: { x: -20.2, z: 0.5 },
 };
+/** The carpets' stop of each island, in its own metres, on level ground before its building; and the prairie's. */
+export const PARADA_ISLA: Readonly<Record<string, { readonly x: number; readonly y: number; readonly z: number }>> = {
+  maestro: { x: -6, y: 1.20, z: 52.5 },
+  residencias: { x: -2.1, y: 0.68, z: 1.5 },
+  alimentacion: { x: -9, y: -0.05, z: 24 },
+  huerto: { x: -1.5, y: -0.05, z: 15 },
+  taller: { x: -18, y: 0.30, z: 12 },
+  hidrica: { x: -10.5, y: -0.05, z: 12 },
+  entrenamiento: { x: 24, y: -0.05, z: 31.5 },
+  ciencias: { x: -30, y: -0.05, z: 13.5 },
+  convivencia: { x: -13.5, y: -0.05, z: 15 },
+  hospital: { x: -25.5, y: -0.05, z: 7.5 },
+};
+export const PARADA_PRADERA = { x: -32, z: 130 } as const;
 /** Turned so that its building looks at the territory. */
 export const giroDe = (n: { readonly x: number; readonly z: number }): number => Math.atan2(-n.x, -n.z);
 

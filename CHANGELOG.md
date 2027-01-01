@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-01
+- **Alfombras entre las islas de las nubes** (Berón): una estación ante cada edificio y otra en la pradera. Con «Volar» eliges destino y la alfombra te lleva sola ([nubes-abierto.md](docs/design/nubes-abierto.md)).
 - **Los edificios de las nubes, por dentro** (Berón): 34 salas de las láminas en los diez edificios, con su gente dentro. Se entra por el aro naranja de cada puerta o desde el Mapa («Interiores»), y por los cristales se ven las otras islas y el dragón. Arreglo: la gente con expresiones en la cara ya se dibuja también de lejos ([nubes-abierto.md](docs/design/nubes-abierto.md)).
 - **La selva ya tiene su botón «Fauna»**: sus 110 animales y el hogar de cada especie en el globo, con «Ir» y «Seguir» aunque estén en otra sección ([selva](docs/design/selva-amazonica.md)).
 - **Todos los humanos, en todo santuario del mundo abierto, y su flora y su fauna al doble** (Berón: «es regla»): los 33 están ya también en la selva, el oasis, el Terreno Polar, la nave, el fondo de la fosa, el reino y la isla, con su sitio en cada parte del día y en el Mapa. Los árboles y las plantas de la selva miden ahora el doble, lo único que faltaba. Con más gente hay más animales en la sabana, la selva, el oasis, la nave y la isla. La regla está en [reglas §6.3 y §6.6](docs/design/reglas.md) y en la [receta de escenarios](docs/receta-escenario.md), con pruebas que la vigilan.

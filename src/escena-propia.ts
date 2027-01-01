@@ -233,7 +233,8 @@ export class Paseo {
     const base = Math.max(g, w ?? -Infinity);
     if (this.volando) {
       const techo = (this.terreno.techo?.(this.x, this.z) ?? 3000 + base) - EYE - 0.3;
-      const v = this.posando ? -6 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * Math.max(4, m.velocidad);
+      // (Carried, the carpet says how high.)
+      const v = this.llevada ? 0 : this.posando ? -6 : ((this.subir ? 1 : 0) - (this.bajar ? 1 : 0)) * Math.max(4, m.velocidad);
       this.y = Math.min(techo, Math.max(base, this.y + v * dt));
       if (this.posando && this.y <= base + 0.01) this.volando = this.posando = false;
       this.nada = this.bucea = false;

@@ -14,7 +14,7 @@
 - [x] NU6. Las islas por encima de la isla colosal, su propio mini debajo y los 33 humanos con su jornada (Berón 2027-01-01)
 - [x] NU7. Los maestros de las nubes, uno por especie de su fauna
 - [x] NU5. Los interiores de los diez edificios: 34 salas de las láminas, a las que se entra por la puerta o desde el Mapa
-- [ ] NU8. Las alfombras entre islas, para ella
+- [x] NU8. Las alfombras entre islas, para ella: una estación en cada isla y otra en la pradera
 
 ## TP. El Terreno Polar, el santuario de hielo nuevo (Berón 2026-12-30, [design/terreno-polar.md](design/terreno-polar.md))
 

@@ -48,9 +48,9 @@
 
 - [x] NG1. Ocho edificios, el terreno, el colosal y el mini de `air/clouds` en las guerras; lo anterior, como mapa y en el catálogo
 - [x] NG2a. El Edificio maestro de su lámina «Matriz fundacional», y el colosal, un dragón de gas
-- [ ] NG2b (Berón). Lámina de las Residencias, para reemplazar las de código
+- [x] NG2b. Las Residencias de su lámina, y bajo cada isla la manta con burbujas de luz
 - [ ] NG3 (Berón). Las especies de la lámina del terreno (libélulas gigantes, milpiés gigante, artrópodos acorazados), hoy los animales de antes
-- [ ] NG4 (Berón). El nombre del colosal y si los minis de gas son burbujas o mantas ([C14](canon/contradicciones.md))
+- [ ] NG4 (Berón). El nombre del colosal y si vale la manta con burbujas como mini de gas ([C14](canon/contradicciones.md))
 
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
 

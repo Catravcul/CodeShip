@@ -152,6 +152,25 @@
     62.0
    ]
   },
+  "residencias": {
+   "altoM": 123.0,
+   "hondoM": 54.08,
+   "lago": [
+    45.0,
+    30.0,
+    25.0,
+    27.0
+   ],
+   "mini": [
+    45.0,
+    0.3,
+    30.0
+   ],
+   "radioM": [
+    80.0,
+    74.0
+   ]
+  },
   "taller": {
    "altoM": 108.34,
    "hondoM": 53.63,
@@ -186,15 +205,12 @@
    "largoM": 284.56,
    "subeM": 82.59
   },
-  "gas": {
-   "anchoM": 115.86,
-   "bajaM": 68.95,
-   "desdeX": -74.42,
-   "hastaX": 74.48,
-   "largoM": 148.9,
-   "subeM": -9.65
-  },
   "manta": {
+   "anchoM": 185.65,
+   "bajaM": 22.97,
+   "subeM": 17.54
+  },
+  "manta-gas": {
    "anchoM": 185.65,
    "bajaM": 22.97,
    "subeM": 17.54

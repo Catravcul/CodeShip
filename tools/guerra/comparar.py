@@ -120,6 +120,7 @@ VISTAS = {
         )
     },
     "nubes-maestro": celda("../nuevas/maestro.png", ("frente", (5, 60, 750, 490), 0, 6)),
+    "nubes-residencias": celda("../nuevas/residencias.png", ("frente", (4, 4, 718, 564), 0, 20), ("elevacion", (728, 4, 1086, 564), 0, 4), ("cenital", (1096, 4, 1532, 564), 0, 72)),
     "nubes-dragon": celda("../nuevas/comandantes.png", ("frente", (640, 475, 1075, 820), 0, 10)),
     "nubes-comandante": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 258, 1530, 636), 0, 8)),
     "nubes-mini": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 470, 1530, 636), 0, 8)),

@@ -290,8 +290,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     esfera: "aire",
     flotaM: 4.5,
     flotaIslaM: 1.4,
-    // Nine have their plate (tools/blender/rts_nubes.py), each on its small Commander of the gas; the Residencias, without one yet, are still drawn by code on their cloud.
-    modelos: { principal: "nubes-maestro", campos: "nubes-alimentacion", invernadero: "nubes-huerto", taller: "nubes-taller", depuradora: "nubes-hidrica", gimnasio: "nubes-entrenamiento", biblioteca: "nubes-ciencias", convivencia: "nubes-convivencia", hospital: "nubes-hospital", comandante: "nubes-dragon" },
+    // All ten have their plate (tools/blender/rts_nubes.py), each on its small Commander of the gas: the manta with bubbles of light in its wings.
+    modelos: { principal: "nubes-maestro", residencias: "nubes-residencias", campos: "nubes-alimentacion", invernadero: "nubes-huerto", taller: "nubes-taller", depuradora: "nubes-hidrica", gimnasio: "nubes-entrenamiento", biblioteca: "nubes-ciencias", convivencia: "nubes-convivencia", hospital: "nubes-hospital", comandante: "nubes-dragon" },
     // The dragon of gas of Berón's plate «Santuario de las nubes» (2027-01-01), with the bubbles and veils of its minis in its body; its name is provisional.
     colosal: {
       nombre: "Comandante del Gas",

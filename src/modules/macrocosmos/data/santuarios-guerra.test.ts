@@ -59,17 +59,16 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
   });
-  it("el reino de las nubes: nueve islas con su mini de gas, la que no tiene lámina en su nube, y su propio comandante (Berón 2027-01-01)", () => {
+  it("el reino de las nubes: diez islas con su mini de gas, ninguna sobre una nube, y su propio comandante (Berón 2027-01-01)", () => {
     const s = SANTUARIOS_GUERRA.find((q) => q.escenario === "reino")!;
     expect(s.canones).toBeUndefined();
     // Low, so as not to hide the field: well under the shortest building's own height (11 m of radius, 1.75 times as tall).
     expect(s.flotaM).toBeGreaterThan(3);
     expect(s.flotaM).toBeLessThan(10);
     for (const { id, nucleo } of EDIFICIOS.filter((e) => !e.nucleo || e.id === "comandante")) {
-      const enNube = id === "residencias";
-      expect(sobreNube(s, id), id).toBe(enNube);
+      expect(sobreNube(s, id), id).toBe(false);
       // An island is lower than a cloud, and never on the ground; the colossal is, with its lake.
-      expect(flotaDe(s, id), id).toBe(enNube ? s.flotaM : nucleo ? 0 : s.flotaIslaM);
+      expect(flotaDe(s, id), id).toBe(nucleo ? 0 : s.flotaIslaM);
     }
     expect(s.flotaIslaM).toBeGreaterThan(0.5);
     expect(s.flotaIslaM).toBeLessThan(s.flotaM!);

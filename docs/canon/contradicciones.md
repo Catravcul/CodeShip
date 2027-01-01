@@ -75,7 +75,7 @@ punto espera la decisión de Berón. Al decidir, se marca aquí y se anota en el
   demás (con un tronco más ancho que el de su lámina), o crece también el colosal?
 
 - [ ] **C14. El colosal de las nubes.** *(Resuelta la forma, Berón 2027-01-01 17:06: un dragón de gas con las burbujas de sus minis. Quedan el nombre, lo que da, y el mini de
-  gas: la lámina del terreno lo dibuja como una manta y las dos nuevas como burbujas con velos; montadas las burbujas, por elección del coordinador.)* BIO-001 es el Comandante del Agua y la guerra de las nubes lo llevaba. La plantilla de
+  gas: la lámina del terreno lo dibuja como una manta, las dos del 17:06 como burbujas con velos, y la de las Residencias (17:24) como una manta con burbujas dentro; montada esta última, elección nuestra.)* BIO-001 es el Comandante del Agua y la guerra de las nubes lo llevaba. La plantilla de
   `cast-love/air/clouds` dibuja una manta pequeña bajo cada islote, sin colosal. Montado (2027-01-01) como la misma manta,
   gigante, con el nombre provisional «Comandante del Gas» y la misma agua que el árbol. ¿Vale esa criatura, ese nombre y lo que da?
 

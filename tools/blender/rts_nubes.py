@@ -282,7 +282,7 @@ class Nubes(Polo):
         f1, f2 = self.az.random() * TAU, self.az.random() * TAU
         R = lambda a: 1 + 0.05 * math.sin(3 * a + f1) + 0.035 * math.sin(5 * a + f2) + 0.02 * math.sin(11 * a + f1)
         B = lambda a, k=1.0, y=0.0: V(math.sin(a) * rx * R(a) * k, y, math.cos(a) * rz * R(a) * k)
-        self.borde, self.talla = B, (rx, rz)
+        self.borde, self.talla, self.hondo = B, (rx, rz), hondo
         A = [i / n * TAU for i in range(n)]
         # the ground, greener to its rim
         filas = [[B(a, k, -0.05 if k < 0.9 else -0.5 * (k > 0.97)) for a in A] for k in (0.0, 0.35, 0.65, 0.86, 1.0)]
@@ -618,9 +618,10 @@ def mini_loto(M, x, z):
 
 
 # ── THE MANTA: the Commander of the gas, small under each island, colossal by itself ───────────────────────────────
-def manta(M, y=-26.0, ancho=92.0, largo=1.0, z0=0.0, cola=True, x0=0.0):
+def manta(M, y=-26.0, ancho=92.0, largo=1.0, z0=0.0, cola=True, x0=0.0, gas=False):
     """The living manta, as Terreno-Nubes_v01 draws it: wings of glassy lilac with golden edges, scalloped behind, cells of light in them,
-    its head in front with two blue eyes, a long double tail. `ancho`: half its span; `y`: where its back is."""
+    its head in front with two blue eyes, a long double tail. `ancho`: half its span; `y`: where its back is; `gas`: with the bubbles of light
+    inside its wings, as the plate of the Residencias has it."""
     e = ancho / 92.0
     nu = fin(30, 60)
     L = lambda s, o=0.0: V(x0 + s * ancho, y + (16 * abs(s) ** 2.8 - 7 * abs(s) * (1 - abs(s)) + o) * e, z0 + (46 - 26 * abs(s) ** 1.4 - 16 * abs(s) ** 4) * e * largo)
@@ -678,9 +679,22 @@ def manta(M, y=-26.0, ancho=92.0, largo=1.0, z0=0.0, cola=True, x0=0.0):
     for s in (-1, 1):
         for a0 in np.linspace(0.08, 0.84, fin(7, 11)):
             M.tubo([capa(s * a0, 0.03, 0.4), capa(s * (a0 + 0.02), 0.5, 0.6), capa(s * (a0 + 0.1), 0.98, 0.4)], [0.5 * e, 0.34 * e, 0.2 * e], 0xFFF0C4, 3, 6, 0.0)
-        for ca in (0.17, 0.33, 0.5, 0.67, 0.82):  # rings round its cells
+        for ca in () if gas else (0.17, 0.33, 0.5, 0.67, 0.82):  # rings round its cells
             r_ = 0.062 * (1 if ca < 0.8 else 0.7)
             M.tubo([capa(s * (ca + math.cos(q) * r_), 0.46 + math.sin(q) * 0.3, 0.5) for q in np.linspace(0, TAU, 11)], 0.24 * e, 0xFFF0C4, 3, 12, 0.0)
+    if gas:  # its bubbles of light: lenses that swell under the skin, big ones in the middle of each wing and small ones about them
+        m = fin(12, 22)
+        for i, (a0, t0, da, dt) in enumerate(((0.19, 0.48, 0.085, 0.36), (0.365, 0.46, 0.08, 0.38), (0.53, 0.46, 0.07, 0.36), (0.67, 0.45, 0.055, 0.33), (0.79, 0.44, 0.045, 0.3), (0.275, 0.85, 0.032, 0.12), (0.45, 0.85, 0.028, 0.12), (0.285, 0.13, 0.026, 0.1), (0.45, 0.13, 0.026, 0.1), (0.605, 0.82, 0.022, 0.12))):
+            dentro, medio = ((0xFFF0D0, 0xF4A8F0), (0xD8FFFF, 0x6CB4FF), (0xFFE4FA, 0xA888FF))[i % 3]
+            for s in (-1, 1):
+                filas = [[capa(s * (a0 + math.cos(q) * da * k), t0 + math.sin(q) * dt * k, 0.5 + h * da * 92) for q in np.linspace(0, TAU, m + 1)[:-1]] for k, h in ((0.0, 0.62), (0.35, 0.55), (0.7, 0.34), (0.92, 0.12), (1.0, 0.0))]
+                # brighter above and to one side, as a bubble that holds light
+                luz = [0.5 + 0.5 * math.sin(q + 0.6 * s) for q in np.linspace(0, TAU, m + 1)[:-1]]
+                M.malla(filas, np.array([[mezcla(dentro, medio, 0.15 * l) for l in luz], [mezcla(dentro, medio, 0.2 + 0.4 * l) for l in luz], [mezcla(medio, 0x7C68F0, 0.5 * (1 - l)) for l in luz], [mezcla(0xC8B8FF, 0xFFFFFF, l) for l in luz], [lin(0xFFF0C4)] * m]), 0.0)
+                M.tubo([*filas[4], filas[4][0]], (0.42 if i < 5 else 0.28) * e, ORO2, 3, m, 0.0)
+                if i < 5:  # veins that swirl over it
+                    for g in (0.4, 2.6, 4.6):
+                        M.tubo([capa(s * (a0 + math.cos(g + k * 1.5) * da * k), t0 + math.sin(g + k * 1.5) * dt * k, 1.0 + 0.62 * (1 - k * k) * da * 92) for k in np.linspace(0.15, 0.95, 6)], [0.1 * e, 0.34 * e, 0.2 * e], 0xFFFFFF, 3, 7, 0.0)
     S = lambda s, t: lomo(s, t)
     # the head: a mask that looks down and ahead
     c = V(x0, y - 7 * e, z0 + 60 * e * largo)
@@ -1321,8 +1335,8 @@ def comandante():
     return M
 
 
-def mini():
-    """The small Commander of the gas at a key place: the manta over the mist it lifts."""
+def mini(gas=False):
+    """The small Commander of the gas at a key place: the manta over the mist it lifts (`gas`: with its bubbles of light)."""
     M = Nubes(110)
     for g in range(3):
         M.vidrio.tubo([V(math.sin(g * 2.1 + t * 4.4) * (17 - 9 * t), 1.5 + 42 * t, math.cos(g * 2.1 + t * 4.4) * (17 - 9 * t)) for t in np.linspace(0, 1, 7)], [3.6, 2.8, 2, 0.8], 0xCFE8F8, 6, 15, 0.0, 0xFFFFFF)
@@ -1330,7 +1344,7 @@ def mini():
         a = i * 2.39996
         r = 5 * math.sqrt(i) * 1.3
         M.bola((math.sin(a) * r, 3, math.cos(a) * r), (8.5, 4.0, 7.5), 0xC4DCF2, 0xFFFFFF, 11, 5, 0.1)
-    manta(M, 56, 38)
+    manta(M, 56, 38, gas=gas)
     return M
 
 
@@ -1576,6 +1590,200 @@ def maestro():
 
 # ── THE GAS, as the plates of 2027-01-01 17:06 draw it: bubbles of light in a net of veils ─────────────────────────
 GAS, GAS2, GAS3, LUMBRE = 0xC8ACFF, 0x9A7CF4, 0xF6F0FF, 0xFFF0B0
+# ── THE RESIDENCES (Berón's plate of 2027-01-01 17:24) ──────────────────────────────────────────────────────────────
+def ave(M, x, z):
+    """Its small Commander of the water: a bird that takes off from a whirl of the pond, its wings up."""
+    with M.adorno((x, 0.3, z), 21, 19):
+        E = lambda a, b, c=0.0: V(x + a, 0.3 + b, z + c)
+        _ondas(M, x, z)
+        for i, (r, y) in enumerate(((9.5, 0.8), (8.2, 1.7), (9.0, 2.6), (7.4, 3.4))):  # the whirl
+            M.tubo([E(math.sin(a + i) * r, y + 0.5 * math.sin(a * 2 + i), math.cos(a + i) * r * 0.8) for a in np.linspace(0, TAU * 0.86, 15)], [0.15, 0.6, 0.7, 0.5, 0.1], VIVA2 if i % 2 else VIVA, 4, 22, 0.0, 0xFFFFFF)
+        M.tubo([E(7.2, 3.4, 1), E(5, 5.5, 3), E(1, 7, 2), E(-1, 9, 0.6), E(-1.5, 11, 0)], [0.2, 0.8, 1.0, 1.2, 1.5], VIVA, 6, 16, 0.0, VIVA2)
+        M.tubo([E(2, 8.6), E(-0.6, 10.6), E(-3.4, 12.8), E(-5.6, 15), E(-7, 16)], [0.5, 1.9, 2.1, 1.25, 1.15], 0x5CCCF8, 8, 14, 0.0, 0xD8F8FF)
+        M.bola(E(-7.3, 16.3), (1.7, 1.4, 1.35), 0x9CE8FF, 0xFFFFFF, 8, 5, 0.0)
+        M.tubo([E(-8.5, 16.3), E(-12, 15.6)], [0.6, 0.05], 0xFFFFFF, 5, 1, 0.0)
+        for s in (-1, 1):
+            M.bola(E(-7.9, 16.8, s * 1.1), 0.3, 0x0C4C9C, 0x1C6CC0, 5, 3, 0.0)
+            for i, (a, b, c) in enumerate(((9, 23, 5), (11, 19.5, 6.5), (11.5, 16, 7), (9.5, 12.8, 6.5))):  # its feathers
+                p, q = E(-3.4 + i * 0.9, 13.3 - i * 0.5, s * 1.2), E(a - 2 * (s < 0), b, s * c)
+                d = q - p
+                l = uni(np.cross(d, V(0.1, 0.2, s))) * (2.0 - 0.2 * i)
+                M.pon([p, p + d * 0.6 + l, q, p + d * 0.6 - l, p + d * 0.5 + V(0, 0, 0.7 * s)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], np.array([lin(0x3CB4F0), lin(0xB8F0FF), lin(0xFFFFFF), lin(0x9CE4FF), lin(0x58C8F8)]), 0.0)
+        for i in range(3):  # its tail
+            M.tubo([E(1.4, 9.2), E(6, 8.6 - i, i - 1), E(11, 10 - i * 2, (i - 1) * 2.4)], [0.8, 0.5, 0.05], VIVA2, 4, 8, 0.0, 0xFFFFFF)
+
+
+def carpa(M, x, y, z, r, alto, n=10, postes=6, pico=0.55):
+    """A tent of the fair: posts, a striped cloth of lilac and white with its valance, lit inside."""
+    for i in range(postes):
+        d, _ = dirs(i * 360 / postes + 30)
+        M.tubo([V(x, y, z) + d * r * 0.9, V(x, y + alto, z) + d * r * 0.9], r * 0.05, ORO2, 4, 1, 0.4)
+    for i in range(n):
+        a, b = i / n * TAU, (i + 1) / n * TAU
+        P = lambda q, k, h: V(x + math.sin(q) * r * k, y + h, z + math.cos(q) * r * k)
+        c = 0xB48CEC if i % 2 else 0xFFFDF8
+        for k0, h0, k1, h1 in ((1.08, alto, 0.5, alto + r * pico * 0.42), (0.5, alto + r * pico * 0.42, 0.03, alto + r * pico)):
+            M.pon([P(a, k0, h0), P(b, k0, h0), P(b, k1, h1), P(a, k1, h1)], [(0, 1, 2), (0, 2, 3)], c, 0.4)
+        M.pon([P(a, 1.08, alto), P(b, 1.08, alto), P((a + b) / 2, 1.1, alto - r * 0.24)], [(0, 1, 2), (0, 2, 1)], c, 0.4)
+    M.torno(x, z, [(r * 1.07, y + alto - 0.1, ORO2), (r * 1.12, y + alto + 0.3, ORO), (r * 1.05, y + alto + 0.5, ORO2)], ORO, n, 0.4)
+    M.bola((x, y + alto + r * pico, z), max(0.6, r * 0.08), ORO2, 0xFFF4C0, 6, 4, 0.1)
+
+
+def residencias():
+    """Residencias-Nubes: three towers of terraces about the square: the crescent, the high one with its crystal, the one of petals; the fair
+    with its carousel, the pool, the park and the pond. The plate's island is deeper than it is wide."""
+    M = Nubes(117)
+    M.isla((45, 30, 25, 27), 52, rx=80, rz=74, hondo=22, arboles=[(-71, -2, 20, 12, VIOLETA), (-66, 16, 15, 9, VIOLETA), (-26, 10, 12, 7), (-20, 31, 11, 6.5), (33, -4, 14, 8, VIOLETA), (-25, -12, 14, 7, VIOLETA), (14, 50, 11, 6), (-32, -62, 24, 13), (30, -64, 24, 13), (-60, -50, 22, 12), (60, -50, 22, 12), (71, -12, 18, 10), (-62, 38, 13, 7, VIOLETA), (20, 62, 9, 5, VIOLETA), (-17, 60, 9, 5), (-74, -22, 20, 11), (76, -28, 20, 11), (-18, -60, 30, 13), (19, -61, 30, 13), (70, 2, 15, 9, VIOLETA), (-72, 30, 12, 7), (30, 60, 10, 6), (-34, 54, 10, 6, VIOLETA), (-22, -28, 15, 7), (24, -27, 15, 7, ROSA), (18, 32, 9, 5, VIOLETA)], senda=[(6, 70), (9, 56), (5, 42), (6, 30), (0, 18)], claro=[(0, 0, 31), (-44, -28, 27), (46, -28, 30), (0, -44, 22), (-42, 36, 25), (-4, 52, 17), (12, 56, 10)], flores=16)
+    # THE SQUARE: pale stone, its flower of lilac and gold
+    M.torno(0, 2, [(0.01, 0.5, 0xFBF2F4), (29, 0.5, 0xF2E6E4), (29.6, 0.5, ORO), (30.2, 0.3, MARFIL2), (30.4, -0.3, MARFIL2)], SENDA, 40, 0.7, ovalo=0.9)
+    for r in (13, 12, 4):
+        M.torno(0, 7, [(r, 0.62, ORO), (r + 0.5, 0.62, ORO2)], ORO, 32, 0.2, ovalo=0.9)
+    M.torno(0, 7, [(0.01, 0.58, 0xFFF4FF), (11.8, 0.58, 0xE4D0FA)], LILA, 32, 0.3, ovalo=0.9)
+    for L, w, g, c, h in ((11, 2.4, 0, LILA2, 0.64), (9, 2.6, 22.5, 0xFFFFFF, 0.68), (5, 1.5, 0, ORO2, 0.72)):
+        for i in range(8):
+            d, l = dirs(i * 45 + g)
+            M.cara([V(0, h, 7) + q * V(1, 1, 0.9) for q in (d * 0.3, d * L * 0.55 + l * w, d * L, d * L * 0.55 - l * w)], c, 0.2)
+    # THE HIGH TOWER: its shaft of crystal and light, balconies on both sides of it, its crown
+    x, z = 0, -44
+    M.sala(x, 0, z, 15, 12, 12, "luz")
+    M.arcos([(x + math.sin(rad(a)) * 17, 0, z + math.cos(rad(a)) * 14) for a in range(-100, 101, 25)], 12, 3)
+    M.piso_(x, 13.5, z, 19, 15.5, verde=8, grueso=2)
+    M.sala(x, 13.8, z, 9.5, 8.5, 72, "agua", abre=0.94)
+    for i, y in enumerate((23, 32, 41, 50, 59, 68, 77)):
+        for s in (-1, 1):
+            k = 1 - 0.035 * i
+            cx = x + s * 9.5
+            M.piso_(cx, y, z + 1, 7.6 * k, 8.6 * k, verde=3 if (i + (s > 0)) % 2 else 1, grueso=1.3, n=fin(14, 26))
+            M.sala(cx, y - 8.6, z + 1, 5.4 * k, 6.2 * k, 7.3, "luz", n=fin(9, 16))
+    for s in (-1, 1):
+        M.pala([(x + s * 8, 0, z + 14), (x + s * 7.5, 12, z + 13), (x + s * 5.4, 45, z + 10), (x + s * 6, 74, z + 10), (x + s * 11, 86, z + 10)], [3.4, 2.4, 1.8, 2.2, 5], 1.2)
+        M.pala([(x + s * 18, 14, z + 6), (x + s * 19, 40, z + 4), (x + s * 15, 70, z + 4), (x + s * 17, 85, z + 2)], [3, 2, 2.2, 4.5], 1.2, V(s, 0, 0.5))
+    for y in (20, 47, 70):  # lilies of light up the shaft
+        for a, L in ((0, 17), (-0.42, 13), (0.42, 13), (-0.85, 9), (0.85, 9)):
+            M.cara([V(x, y, z + 9.9), V(x + math.sin(a) * L * 0.5 - math.cos(a) * 1.6, y + math.cos(a) * L * 0.5, z + 10), V(x + math.sin(a) * L, y + math.cos(a) * L, z + 9.7), V(x + math.sin(a) * L * 0.5 + math.cos(a) * 1.6, y + math.cos(a) * L * 0.5, z + 10)], 0xE8FCFF if a else 0xFFFFFF, 0.0)
+    M.piso_(x, 86, z, 18, 14.5, verde=14, grueso=2.6, canto=LILA3)
+    M.sala(x, 86.3, z, 9, 7.5, 6, "luz")
+    M.piso_(x, 93.5, z, 11.5, 9.5, verde=6, grueso=1.4, baranda=False)
+    for dx, dz, h, r in ((0, 0, 29, 2.8), (-4, 1, 18, 2), (4, 1, 20, 2), (1.5, 4, 13, 1.6)):
+        M.torno(x + dx, z + dz, [(r * 0.8, 94, 0x58C0F0), (r, 94 + h * 0.55, 0xB8F0FF), (0.05, 94 + h, 0xFFFFFF)], 0x9CE6FF, 6, 0.0)
+    for s, px_, py in ((-1, -23, 109), (1, 25, 108), (1, 13, 116)):
+        M.vela((x + s * 5, 93, z + 3), (px_, py, z + 2), 12, "solar", "hoja", 0.14, mira=V(-s * 0.35, 0.35, 0.85))
+    for g, rr in ((0.1, 30), (-0.1, 26)):
+        P = [V(x + math.cos(a) * rr, 97 + math.cos(a) * rr * g, z + math.sin(a) * rr * 0.6) for a in np.linspace(0, TAU, 33)]
+        M.tubo(P, 0.55, ORO2, 5, 48, 0.1)
+        for i in (1, 12, 22):
+            M.bola(P[i], 1.3, 0xF8E8B0, 0xFFFFFF, 7, 4, 0.0)
+    # THE CRESCENT, on the left: its floors, embraced by a wave of lilac that rises from the square and curls over them
+    x, z = -45, -28
+    for i, (y, r) in enumerate(((0, 25), (10, 24.5), (19, 23), (28, 20.5), (37, 17))):
+        alto = (9 if i else 10) - 1.8
+        M.sala(x - i * 0.6, y + 0.2, z - i * 1.2, r * 0.86, r * 0.72, alto, "luz")
+        M.piso_(x - i * 0.6, y + alto + 1.8, z - i * 1.2, r, r * 0.84, LILA3, verde=5 + i, grueso=1.9, canto=MARFIL if i % 2 else LILA3)
+        if i < 4:
+            M.grupo([(x - 2 + 6 * (i % 2), z + r * 0.74)], y + alto + 1.8)
+    M.arcos([(x + math.sin(rad(a)) * 26, 0, z + math.cos(rad(a)) * 22) for a in range(-70, 101, 24)], 9.6, 3)
+    onda = [(-22, 0, 2), (-33, 5, 2), (-51, 12, -1), (-66, 23, -9), (-69, 36, -19), (-60, 47, -23), (-45, 53, -23), (-29, 54, -24), (-20, 49, -26)]
+    M.pala(onda, [3, 8, 12, 13, 13, 13, 11, 7, 1.5], 1.8, V(0.1, 0.5, 0.85), LILA, ORO2, c2=LILA3)
+    M.pala([(a * 0.97, b + 0.2, c + 1.9) for a, b, c in onda[1:-1]], 1.3, 0.5, V(0.1, 0.5, 0.85), 0xFFFFFF)
+    M.pala([(-70, 0, -14), (-73, 12, -20), (-69, 26, -28), (-58, 36, -32)], [4, 6, 6, 2], 1.3, V(-0.7, 0.3, 0.6), MARFIL)
+    for p, q, w in (((-44, 54, -26), (-76, 62, -20), 14), ((-36, 55, -28), (-58, 76, -27), 13)):
+        M.vela(p, q, w, "solar", "hoja", 0.2, mira=V(0.2, 0.65, 0.7))
+    for dx, dz in ((-9, -2), (6, -7), (-2, 2)):
+        M.arbol((x + dx, 48, z + dz), 9, 5.5, OSCUROS)
+    # THE ONE OF PETALS, on the right: long terraces, each one ends in a wave
+    x, z = 46, -28
+    for i, (y, r, dx) in enumerate(((0, 27, 3), (10, 27, 2), (19, 24, -1), (28, 21, 0), (37, 17, -4), (46, 13, -5))):
+        alto = (9 if i else 10) - 1.8
+        M.sala(x + dx, y + 0.2, z - i, r * 0.84, r * 0.66, alto, "luz")
+        M.piso_(x + dx, y + alto + 1.8, z - i, r, r * 0.8, LILA3, verde=6 + i, grueso=1.9, canto=LILA3 if i % 2 else MARFIL)
+        if i < 5:
+            s = 1 if i % 2 else -1
+            Y = y + alto + 1.6
+            M.pala([V(x + dx, Y, z - i) + q for q in (V(-s * r * 0.5, 2.2, r * 0.74), V(s * r * 0.2, 1.4, r * 0.85), V(s * r * 0.75, 0.6, r * 0.62), V(s * r * 1.06, -2, r * 0.15), V(s * r * 1.1, -8.5, r * 0.1))], [1.5, 5.5, 7.5, 6, 2], 1.3, V(0, 0.45, 0.9), LILA, ORO2)
+            M.grupo([(x + dx - s * 6, z - i + r * 0.7)], y + alto + 1.8)
+    M.arcos([(x + 3 + math.sin(rad(a)) * 28, 0, z + math.cos(rad(a)) * 22) for a in range(-100, 71, 24)], 9.6, 3)
+    for p, q, w in (((39, 56, -31), (24, 73, -30), 12), ((45, 56, -32), (56, 78, -33), 12), ((58, 38, -24), (80, 55, -24), 13)):
+        M.vela(p, q, w, "solar", "hoja", 0.16, mira=V(-0.25, 0.5, 0.8))
+    for dx, y, dz in ((-6, 55, -6), (3, 55, -6), (16, 29, 2), (-17, 29, 0)):
+        M.arbol((x + dx, y, z + dz), 9, 5.5, OSCUROS)
+    # the walks between them, on arches
+    for s in (-1, 1):
+        for y, z0 in ((20, -30), (37.5, -37)):
+            M.camino([(s * 8, y, z0 - 2), (s * 18, y + 1.2, z0 + 2), (s * 31, y, z0 + 1)], 6, c=LILA3, n=fin(6, 12))
+            M.tubo([(s * (8 + 22 * t), y - 1.5 - 11 * (2 * t - 1) ** 4, z0 + 3) for t in np.linspace(0, 1, 9)], 1.0, MARFIL, 5, 12, 0.6)
+        M.grupo([(s * 17, -28)], 21.2)
+        M.estandarte((s * 22, 19, -24.5), 0, 5, 11, s_loto)
+    # THE FAIR: the carousel, its stalls, the rings of play
+    x, z = 20, -6
+    M.torno(x, z, [(0.01, 2, 0xF2E0C8), (9.6, 2, SENDA), (10, 1.8, ORO2), (10.2, 0.5, LILA)], SENDA, 24, 0.5)
+    M.torno(x, z, [(2.6, 2, 0xF0B450), (2.6, 9.5, 0xFFF0C0)], LUZ, 10, 0.0)
+    carpa(M, x, 2, z, 9.6, 8, 16, 8, 0.72)
+    for i in range(8):  # its horses, each on its golden pole
+        d, l = dirs(i * 45 + 10)
+        p = V(x, 4.6 + 0.8 * (i % 2), z) + d * 7
+        M.tubo([p - UP * 2.4, p + UP * 4.6], 0.2, ORO2, 4, 1, 0.1)
+        c = 0xFFFFFF if i % 2 else 0xD8C0FA
+        M.tubo([p - l * 1.5, p + l * 1.2, p + l * 1.9 + UP * 1.5, p + l * 2.8 + UP * 1.3], [0.7, 0.75, 0.5, 0.3], c, 5, 6, 0.2)
+        for e in (-1.1, 1):
+            M.tubo([p + l * e, p + l * (e + 0.5) - UP * 1.7], [0.3, 0.16], c, 3, 1, 0.3)
+    for px_, pz, r in ((-20, -4, 6.2), (-13, -15, 4.8), (-26, 8, 4.6), (12, -19, 4.4)):
+        carpa(M, px_, 0.5, pz, r, 5.4)
+        M.caja((px_, 0.5, pz + r * 0.35), (r * 1.1, 2.2, 1.4), 0xC89858)
+        for k in range(4):
+            M.bola((px_ + (k - 1.5) * r * 0.26, 3.1, pz + r * 0.35), 0.6, (0xE86A8C, 0xF0C040, 0x8CD45A, 0x8C6AE8)[k], None, 5, 3, 0.2)
+        M.bola((px_, 5, pz), 1.1, 0xFFC860, 0xFFF4C8, 6, 4, 0.0)
+    for i, r in enumerate((3.2, 2.5, 1.9)):
+        M.tubo([(23 + i * 2.2 + math.sin(a) * r, 0.6 + r + math.cos(a) * r, 12 - i * 2) for a in np.linspace(0, TAU, 17)], 0.4, ORO2, 5, 18, 0.3)
+    # THE POOL, at the left in front: its water, its edge, its arbour and its loungers
+    x, z = -43, 36
+    R = lambda a, k=1.0: (1 + 0.13 * math.sin(2 * a + 0.6) + 0.06 * math.sin(3 * a)) * k
+    O = lambda a, k, y: V(x + math.sin(a) * 19 * R(a, k), y, z + math.cos(a) * 11.5 * R(a, k))
+    A = np.linspace(0, TAU, fin(30, 54), endpoint=False)
+    M.malla([[O(a, k, y) for a in A] for k, y in ((0.0, 0.9), (0.55, 0.9), (0.98, 0.9), (1.0, 1.5), (1.06, 1.5), (1.24, 0.8), (1.3, 0.0))], np.array([lin(t) for t in (0x8CF2FA, 0x44D0EC, 0x22B4DC, 0xFFFFFF, ORO2, 0xFBF0EA, 0xE8DCD8)]), 0.35)
+    for k in (0.3, 0.55, 0.78):
+        M.malla([[O(a, k + e, 1.0) for a in A] for e in (0, 0.03)], 0xE0FCFF, 0.0)
+    for a, k in ((0.5, 0.5), (1.7, 0.6), (2.8, 0.35), (4.2, 0.6), (5.3, 0.45)):
+        M.bola(O(a, k, 1.5), fin(0.9, 0.3), 0xE2B48C, 0x2A1C16, 6, 4, 0.1)
+        M.torno(*O(a, k, 0)[[0, 2]], [(fin(1.6, 0.7), 1.05, 0xFFFFFF), (fin(2.0, 0.9), 1.05, 0xFFFFFF)], 0xFFFFFF, 10, 0.0)
+    for i in range(6):  # the arbour: arches with its cloth
+        q = -60 + i * 6.4
+        M.tubo([(q, 0, 23 - 3 * math.sin(i / 5 * 3.14)), (q, 7, 21), (q, 10.5, 16.5), (q, 7, 12.5), (q, 0, 11.5)], [0.8, 0.7, 0.6, 0.7, 0.8], MARFIL, 5, 12, 0.5, ORO2)
+    M.malla([[(-60.5 + 33 * u, 7.4 + 3.6 * math.sin(v * math.pi), 21.5 - 9.5 * v) for v in np.linspace(0, 1, 6)] for u in np.linspace(0, 1, 7)], np.array([lin(0xFFFFFF if i % 2 else LILA3) for i in range(7)]), 0.4, False)
+    for i in range(6):
+        p = V(-61 + i * 6, 0.9, 26 - 1.4 * (i % 2))
+        M.caja(p, (1.8, 0.8, 4.2), 0xFFFFFF)
+        M.caja(p + V(0, 0.8, -1.4), (1.8, 1.3, 1.0), LILA)
+    for px_, pz in ((-66, 32), (-20, 42)):  # parasols
+        M.tubo([(px_, 0, pz), (px_, 6, pz)], 0.3, ORO2, 4, 1, 0.4)
+        M.torno(px_, pz, [(4.2, 5.4, LILA2), (2.2, 6.6, 0xFFFFFF), (0.05, 7.6, ORO2)], LILA, 10, 0.4)
+    # THE PARK: its lawn, the slide, arches of wicker to sit under, a picnic
+    M.torno(-4, 53, [(0.01, 0.25, 0xA8D850), (15, 0.25, 0x8CC83C), (15.6, 0.1, 0xF2E6D8)], PRADO, 26, 0.5, ovalo=0.7)
+    for dz in (0, 2.6):
+        M.tubo([(-13, 0.2, 50 + dz), (-12, 5, 50 + dz), (-9, 7.5, 50 + dz), (-6, 5, 50 + dz), (-5, 0.2, 50 + dz)], 0.45, 0xE0B060, 5, 14, 0.4)
+    for i in range(5):
+        M.tubo([(-12.6 + i * 0.45, 1 + i * 1.3, 50), (-12.6 + i * 0.45, 1 + i * 1.3, 52.6)], 0.25, 0xE0B060, 4, 1, 0.4)
+    M.pala([(-8.5, 7, 51.3), (-5, 4.6, 52.4), (-2.4, 2, 54), (1, 0.9, 56)], 2.6, 0.5, UP, LILA2, 0xFFFFFF)
+    for cx, cz in ((5, 47), (-15, 58)):
+        for i in range(4):
+            M.tubo([(cx - 3.5, 0.2, cz - 2 + i * 1.3), (cx - 2.6, 4, cz - 2 + i * 1.3), (cx, 5.6, cz - 2 + i * 1.3), (cx + 2.6, 4, cz - 2 + i * 1.3), (cx + 3.5, 0.2, cz - 2 + i * 1.3)], 0.35, 0xE0B060, 4, 10, 0.4)
+        M.bola((cx, 0.8, cz), (2.6, 0.8, 1.6), LILA2, LILA3, 8, 4, 0.4)
+    M.cara([V(-6, 0.45, 60), V(-1, 0.45, 61), V(0, 0.45, 57.6), V(-5, 0.45, 56.8)], 0xD8B8F4, 0.3)
+    M.grupo([(-5, 58.6), (-2, 59.4), (4, 50), (-16, 55), (-1, 49), (-12, 54), (8, 62), (6, 50), (8, 38), (-24, 47), (-63, 30), (-58, 25)], 0.2)
+    M.grupo([(-7, 20), (-12, 12), (-3, 24), (3, 20), (12, 16), (15, 9), (9, 2), (-4, -4), (-9, -3), (4, -12), (-3, -17), (-16, 4), (-20, 14), (17, 20), (1, 7), (-26, 0), (5, 13)], 0.5)
+    for px_, pz in ((-14, 27), (16, 27), (-30, 20), (14, 40), (-22, 58), (26, -14)):  # lanterns
+        M.tubo([(px_, 0, pz), (px_, 5, pz)], 0.28, ORO, 4, 1, 0.4)
+        M.bola((px_, 5.6, pz), (0.9, 1.2, 0.9), 0xFFC860, 0xFFF8DC, 6, 4, 0.0)
+    # the rim in flower, above all in front
+    M.verde(lambda a: M.borde(a, 0.955), fin(44, 80), 5.2, 0.55, 0.7, rad(-100), rad(136))
+    M.verde(lambda a: M.borde(a, 0.955), fin(12, 24), 5.2, 0.55, 0.7, rad(62), rad(48))
+    for cx, cy, cz, rx, rz in ((-45, 0, -28, 29, 25), (46, 0, -28, 31, 25), (0, 0, 2, 31.5, 28.5)):
+        M.verde(lambda a: V(cx + math.sin(a) * rx, cy, cz + math.cos(a) * rz), fin(12, 22), 4, 0.6, 0.0, rad(-75), rad(150))
+    for cx, cy, cz, rx, rz in ((-46, 29, -30, 22, 18), (-47, 46, -33, 16, 13), (48, 29, -30, 26, 20), (46, 46, -32, 19, 15), (0, 13.5, -44, 18, 15), (0, 86, -44, 17, 14)):
+        M.verde(lambda a: V(cx + math.sin(a) * rx, cy, cz + math.cos(a) * rz), fin(7, 14), 3.6, 0.35, 0.9, rad(-100), rad(200))
+    ave(M, 45, 30)
+    return agranda(M, 0.82)
+
+
 VELO = [0xFFFFFF, 0xE6D8FF, 0xFBE0F0, 0xD0C4F8]
 
 
@@ -1636,27 +1844,6 @@ def burbujas(M, e=1.0, y=0.0):
         for a in (35, 70):
             d, _ = dirs(s * a)
             velo(M, [V(*p) * k + UP * y for p in ((d[0] * 68, -18, d[2] * 52), (d[0] * 64, -40, d[2] * 50), (d[0] * 34, -56, d[2] * 30), (d[0] * 8, -66, d[2] * 8))], [3 * e, 10 * e, 9 * e, 1], d)
-
-
-def mini_gas():
-    """The small Commander of the gas at a key place: a bubble in its veils over the mist it lifts, and smaller ones round it."""
-    M = Nubes(114)
-    for i in range(11):
-        a = i * 2.39996
-        r = 5 * math.sqrt(i) * 1.3
-        M.bola((math.sin(a) * r, 3, math.cos(a) * r), (8.5, 4.0, 7.5), 0xC4DCF2, 0xFFFFFF, 11, 5, 0.1)
-    burbuja(M, (0, 48, 0), 21, V(0.1, 0.45, 1), 0.95, 18, 9)
-    for i in range(5):
-        a = i / 5 * TAU + 0.5
-        burbuja(M, (math.sin(a) * 19, 31 + 3 * (i % 2), math.cos(a) * 17), 8.5, V(math.sin(a) * 0.4, 0.4, 1), 1, 10, 4)
-    for i in range(16):
-        a = i / 16 * TAU
-        P = [V(0, 70, 0), V(math.sin(a) * 17, 64, math.cos(a) * 17), V(math.sin(a + 0.2) * 23, 46, math.cos(a + 0.2) * 23), V(math.sin(a + 0.6) * 20, 27, math.cos(a + 0.6) * 20), V(math.sin(a + 1.2) * 9, 14, math.cos(a + 1.2) * 9), V(math.sin(a + 1.5) * 12, 5, math.cos(a + 1.5) * 12)]
-        M.tubo(P, [0.6, 1.0, 1.0, 1.1, 0.9, 0.2], VELO[i % 4], 4, 15, 0.0)
-    for i in range(4):
-        d, _ = dirs(i * 90 + 45)
-        velo(M, [d * 8 + UP * 68, d * 23 + UP * 56, d * 27 + UP * 38, d * 17 + UP * 20, d * 24 + UP * 7], [3, 11, 12, 9, 1], d)
-    return M
 
 
 def dragon(M, o=(0, 0, 0)):
@@ -1766,14 +1953,14 @@ def comandante_dragon():
     return M
 
 
-def sola(ancho, y):
+def sola(ancho, y, gas=False):
     """The manta by itself (the open world's): its back at `y`."""
     M = Nubes(111)
-    manta(M, y, ancho)
+    manta(M, y, ancho, gas=gas)
     return M
 
 
-ISLAS = {"maestro": maestro, "alimentacion": alimentacion, "huerto": huerto, "taller": taller, "hidrica": hidrica, "entrenamiento": entrenamiento, "ciencias": ciencias, "convivencia": convivencia, "hospital": hospital}
+ISLAS = {"maestro": maestro, "residencias": residencias, "alimentacion": alimentacion, "huerto": huerto, "taller": taller, "hidrica": hidrica, "entrenamiento": entrenamiento, "ciencias": ciencias, "convivencia": convivencia, "hospital": hospital}
 ISLAS = {k: (lambda f=f: agranda(f())) for k, f in ISLAS.items()}
 
 
@@ -1791,11 +1978,17 @@ def en_guerra(f):
     return g
 
 
-#: What goes under the islands of the war: `burbujas` (the plates of 2027-01-01 17:06) or `lambda M: manta(M, -24, 94)` (Terreno-Nubes_v01), kept in case Berón prefers it.
-GAS_DE_GUERRA = burbujas
+def manta_de_gas(M):
+    """The manta with its bubbles of light within (the plate of the Residencias), under the rock of an island and as far ahead as its rim."""
+    manta(M, -24.0 + (33 - M.hondo) * 1.1, 94, z0=(M.talla[1] - 62) * 0.8, gas=True)
 
 
-EDIFICIOS_NUBES = {**{f"nubes-{k}": en_guerra(f) for k, f in ISLAS.items()}, "nubes-comandante": comandante, "nubes-mini": mini, "nubes-dragon": comandante_dragon, "nubes-mini-gas": mini_gas}
+#: What goes under the islands of the war: `manta_de_gas`, `burbujas` (the plates of 2027-01-01 17:06) or `lambda M: manta(M, -24, 94)`
+#: (Terreno-Nubes_v01); the last two are kept in case Berón prefers them.
+GAS_DE_GUERRA = manta_de_gas
+
+
+EDIFICIOS_NUBES = {**{f"nubes-{k}": en_guerra(f) for k, f in ISLAS.items()}, "nubes-comandante": comandante, "nubes-mini": mini, "nubes-dragon": comandante_dragon, "nubes-mini-gas": lambda: mini(True)}
 
 
 # ── THE OPEN WORLD'S ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -1815,15 +2008,15 @@ def abierto(ids):
             M = ISLAS[k]()
             lo, hi = (f([f(v[:, 1]) for v in M.v]) for f in (min, max))
             med["islas"][k] = {"radioM": dos(*M.talla), "altoM": dos(hi)[0], "hondoM": dos(-lo)[0], "lago": dos(*M.lago), "mini": dos(*M.sitios[0][0])}
-        elif k in ("dragon", "gas"):  # the dragon looks to +x, its middle at the origin; the gas of an island, with y = 0 at the ground of its island
+        elif k == "dragon":  # it looks to +x, its middle at the origin
             M = Nubes(116)
-            dragon(M) if k == "dragon" else burbujas(M)
+            dragon(M)
             v = np.concatenate([*M.v, *(M.vidrio.v if M.vidrio else [])])
             lo, hi = v.min(0), v.max(0)
             med["mantas"][k] = {"largoM": dos(hi[0] - lo[0])[0], "anchoM": dos(hi[2] - lo[2])[0], "bajaM": dos(-lo[1])[0], "subeM": dos(hi[1])[0], "desdeX": dos(lo[0])[0], "hastaX": dos(hi[0])[0]}
         else:
-            ancho = {"manta": 92.0, "colosal": 400.0}[k]
-            M = sola(ancho, 0.0)
+            ancho = {"manta": 92.0, "manta-gas": 92.0, "colosal": 400.0}[k]
+            M = sola(ancho, 0.0, k == "manta-gas")
             v = np.concatenate(M.v)
             med["mantas"][k] = {"anchoM": dos(v[:, 0].max() - v[:, 0].min())[0], "bajaM": dos(-v[:, 1].min())[0], "subeM": dos(v[:, 1].max())[0]}
         n, b, t = M.guarda(os.path.join(fuera, f"nubes-{k}.glb.gz"), f"nubes-{k}")
@@ -1836,4 +2029,4 @@ def abierto(ids):
 if __name__ == "__main__":
     import bpy  # noqa: F401  (mathutils comes with it)
 
-    abierto(sys.argv[1:] or [*ISLAS, "manta", "colosal", "gas", "dragon"])
+    abierto(sys.argv[1:] or [*ISLAS, "manta", "manta-gas", "colosal", "dragon"])

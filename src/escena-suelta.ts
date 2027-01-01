@@ -370,7 +370,7 @@ if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "
       ]
     : SALAS_PN.filter((q) => q.id !== "esclusa").map((q) => ({ id: q.id, label: q.nombre, desc: q.que, goal: q.id, fixture: q.id, centre: { x: (q.x0 + q.x1) / 2, y: 1, z: (q.z0 + q.z1) / 2 }, half: { x: (q.x1 - q.x0) / 2, y: 1, z: (q.z1 - q.z0) / 2 }, category: "Salas" }));
   const aLaNave = (): void => irA("nave", fondo ? "autosustento:esclusa" : PUNTO_COMPUERTA_PLANTA);
-  const mapaEscena = mapa(() => sitios, "entrenamiento", fondo ? "El fondo de la fosa" : "La planta nuclear", (id) => void escena?.ir?.(id), [
+  const mapaEscena = mapa(() => [...sitios, ...(escena?.personas?.() ?? []).map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, q.r), category: "Personajes" }))], "entrenamiento", fondo ? "El fondo de la fosa" : "La planta nuclear", (id) => void escena?.ir?.(id), [
     { id: "nave", label: "La nave de agua", desc: "Por la compuerta, a la nave (se carga en su página)", ir: aLaNave },
     ...(fondo ? [{ id: "planta", label: "La planta nuclear", desc: "Tras su compuerta, en la roca (se carga en su página)", ir: () => irA("planta") }] : [{ id: "fondo", label: "El fondo de la fosa", desc: "Por la compuerta de arriba, nadando (se carga en su página)", ir: () => irA("fondo") }]),
   ]);

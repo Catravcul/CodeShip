@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { NODOS, PUERTA_ISLA } from "../data/nubes-abierto";
-import { ENTRA_M, INTERIORES_NUBES, PUESTOS_NUBES, llegadaSala, salaEn, salidaDe } from "./interiores";
+import { ENTRA_M, INTERIORES_NUBES, PUESTOS_NUBES, caminoSalas, llegadaSala, salaEn, salidaDe } from "./interiores";
 import { Solidos } from "./solidos";
 
 /** The corners of some meshes of a model of ours (plain floats, 16 or 32-bit indices), three to a triangle. */
@@ -99,6 +99,21 @@ describe("los interiores de los diez edificios", () => {
         if (typeof s.suelo(p.x, p.z, 0.3, 0.6) !== "number") mal.push(`${id}:${r.id} (llegada)`);
       }
       for (const p of i.puestos) if (!llega(p.x, p.z, 1.3)) mal.push(`${id}:${p.sala} puesto ${p.x},${p.z}`);
+      // Its people go by the doors: from outside to each door, with nothing in the way.
+      for (const r of i.salas) {
+        const ps = caminoSalas(i, undefined, i.puestos.find((p) => p.sala === r.id)!).slice(0, -1);
+        for (let k = 1; k < ps.length; k++) {
+          const [a, b] = [ps[k - 1]!, ps[k]!];
+          const n = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 0.3);
+          for (let j = 0; j <= n; j++) {
+            const [x, z] = [a.x + ((b.x - a.x) * j) / n, a.z + ((b.z - a.z) * j) / n];
+            if (Math.hypot(x, z) > i.atrioM && z > Math.abs(x)) continue; // (the garden, not in this model)
+            if (typeof s.suelo(x, z, 0.1, 0.6) !== "number") mal.push(`${id}:${r.id} camino ${x.toFixed(1)},${z.toFixed(1)}`);
+          }
+        }
+      }
+      // In its pool there is nothing at the height of the water but the water (and its lilies).
+      for (const q of i.pozas) expect(s.suelo(q.x, q.z, q.y + 0.1, 0.1), id).toBeLessThan(q.y + 0.15);
       expect(mal).toEqual([]);
     }
   });

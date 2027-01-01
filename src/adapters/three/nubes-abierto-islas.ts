@@ -283,13 +283,13 @@ export class IslaVista {
   get abierta(): boolean {
     return this.cerrada !== undefined;
   }
-  /** Its rooms and a garden in the place of its building: everything that asks the island what is walked on gets theirs. */
+  /** Its rooms and a garden (`tierra`: within the narrowest of its edge) in the place of its building: everything that asks the island what is walked on gets theirs. */
   abre(sala: THREE.Object3D, solidos: Solidos, lago: Lago): void {
     this.cierra();
     this.cerrada = { hijos: [...this.root.children], hecho: this.solidos, lago: this.lago, tierra: this.tierra };
     this.root.clear();
     this.root.add(sala);
-    [this.hecho, this.lago, this.tierra] = [solidos, lago, { rx: ISLA.r * 0.9, rz: ISLA.r * 0.9 }];
+    [this.hecho, this.lago, this.tierra] = [solidos, lago, { rx: ISLA.r * 0.78, rz: ISLA.r * 0.78 }];
   }
   cierra(): void {
     const c = this.cerrada;

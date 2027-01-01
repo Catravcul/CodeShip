@@ -9,6 +9,13 @@ import { FAUNA_OASIS, FUERA_OASIS } from "@modules/oasis/data/fauna";
 import { FLORA_PREHISTORICA, FUERA_PREHISTORICO } from "@modules/aerial-sanctuary/data/prehistorico";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { ES, adulta } from "@modules/nubes-abierto/domain/plantado";
+import { FAUNA_POLO, FLORA_POLO, FUERA_POLO } from "@modules/polo/data/hinlopen";
+import { ARBOLES, FAUNA_SELVA, FUERA_SELVA } from "@modules/selva/data/mamiraua";
+import { bosque } from "@modules/selva/domain/varzea";
+import { SAB_MAP } from "@modules/sabana/data/sab-map";
+import { FAUNA_SAB_MAP } from "@modules/sabana/data/fauna";
+import { ESPECIES as FLORA_SABANA } from "@modules/sabana/domain/flora";
+import { ESCALA_FUERA } from "@modules/sabana/domain/habitats";
 import { morfologia } from "../data/morfologia";
 import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
 
@@ -24,6 +31,8 @@ export interface TallaBase {
   /** Dibujo ÷ real. */
   readonly factor: number;
 }
+
+const deMorfologia = (id: string, factor: number): TallaBase => ({ id, reino: "animal", realM: morfologia(id)!.largo.valor, factor });
 
 /** Un área con fauna de base: sus especies, sacadas de las listas que usa su escena (una especie nueva entra sola). */
 export interface AreaFauna {
@@ -59,6 +68,38 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
         ...AREA2_S1.fauna.map((f): TallaBase => ({ id: f.id, reino: "animal", realM: f.realM, factor: AREA2_S1.fuera })),
         { id: "arboles", reino: "planta", factor: AREA2_S1.fuera },
       ],
+    },
+    {
+      id: "s1:sabana-map",
+      nombre: "el 1, la Sabana de hoy (sabana-fauna.ts, sabana/domain/flora.ts)",
+      especies: () => [
+        ...FAUNA_SAB_MAP.map((f) => deMorfologia(f.id, ESCALA_FUERA)),
+        ...FLORA_SABANA.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.alto[1], factor: SAB_MAP.escalaVida })),
+      ],
+    },
+    {
+      id: "s1:polo",
+      nombre: "el 1, el polo del dragón y el Terreno Polar, la misma escena (polo-fauna.ts, polo-arte.ts)",
+      especies: () => [
+        ...FAUNA_POLO.map((f) => deMorfologia(f.id, FUERA_POLO)),
+        ...FLORA_POLO.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.altoM, factor: FUERA_POLO })),
+      ],
+    },
+    {
+      id: "s1:selva",
+      nombre: "el 1, la selva amazónica (selva-fauna.ts, selva/domain/varzea.ts)",
+      especies: () => {
+        // (The middle height of each kind in the forest drawn: each tree varies ±20 %.)
+        const altos = new Map<string, number[]>();
+        for (const t of bosque()) altos.set(t.tipo, [...(altos.get(t.tipo) ?? []), t.alto]);
+        return [
+          ...FAUNA_SELVA.map((f) => deMorfologia(f.id, FUERA_SELVA)),
+          ...(Object.entries(ARBOLES) as [keyof typeof ARBOLES, { readonly altoM: number }][]).map(([id, a]): TallaBase => {
+            const v = altos.get(id)!;
+            return { id, reino: "planta", realM: a.altoM, factor: Math.round(((Math.min(...v) + Math.max(...v)) / 2 / a.altoM) * 20) / 20 };
+          }),
+        ];
+      },
     },
   ],
   marino: [
@@ -109,6 +150,7 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
   subterraneo: [
     {
       id: "s4:oasis",
+      // (Its plants are fiction, glowing mushrooms of metres and trees of none real: oasis-flora.ts.)
       nombre: "el 4, el oasis subterráneo (oasis-fauna.ts)",
       especies: () => FAUNA_OASIS.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_OASIS })),
     },

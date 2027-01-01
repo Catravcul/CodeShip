@@ -94,6 +94,8 @@ export interface EscenaCompuerta {
   dispose(): void;
   /** T117 (D154): el Mapa lleva a un sitio de la escena (su id sin el prefijo); false si no lo tiene. */
   ir?(sitio: string): boolean;
+  /** Its people now (gente-escena.ts): the Mapa's «Personajes». */
+  personas?(): readonly { readonly id: string; readonly label: string; readonly desc: string; readonly x: number; readonly z: number; readonly r: number }[];
   /** A5/A6: its guide, shown on top of the ship's Mapa (no button of its own on the HUD). */
   guia?(): { readonly titulo: string; readonly html: string };
   /** Para las pruebas en vivo. */

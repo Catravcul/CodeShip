@@ -3,10 +3,14 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@modules/fauna/application/tratos-humano";
-import { FAUNA_SELVA, type MedioSelva } from "@modules/selva/data/mamiraua";
+import { FAUNA_SELVA, FUERA_SELVA, type MedioSelva } from "@modules/selva/data/mamiraua";
 import { TRATOS_SELVA } from "@modules/selva/data/tratos-selva";
 import { alturaSuelo, aguaEn, bosque } from "@modules/selva/domain/varzea";
-import { dentro, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
+import { CUANTOS_SELVA } from "@modules/selva/data/cuantos";
+import { SECCIONES, dentro, seccionDe, ventana, type Seccion, type Ventana } from "@modules/selva/domain/secciones";
+import { HOGARES_SELVA } from "@modules/selva/data/hogares";
+import { LIMITE_SELVA } from "@modules/protecciones/data/protecciones";
+import type { VistaFauna } from "./escena-propia";
 
 /**
  * THE SELVA'S ANIMALS IN ITS SECTION (2026-12-17, Berón: «le falta su fauna respectiva real»): the species of the section
@@ -15,9 +19,7 @@ import { dentro, type Seccion, type Ventana } from "@modules/selva/domain/seccio
  * in the crowns, the caiman, the turtle and the capybara on the shore), wandering with its library gestures; and how it
  * treats her (fauna/application/tratos-humano.ts with selva/data/tratos-selva.ts: warnings, charges, blows, play).
  */
-export const FUERA = 2;
-/** How many of each, by its kind (a family, a small group; ours). */
-const CUANTOS: Readonly<Record<string, number>> = { boto: 3, "manati-amazonico": 2, "caiman-negro": 3, jaguar: 1, "uacari-blanco": 6, capibara: 5, hoatzin: 6, pirarucu: 3, charapa: 6 };
+export const FUERA = FUERA_SELVA;
 const TRATOS_S = 0.25;
 
 /**
@@ -27,12 +29,14 @@ const TRATOS_S = 0.25;
  * flood). Scaled ×2 like the animals (the outdoor rule) but kept under the crown so she sees them.
  */
 function alturaPercha(sp: string, alto: number, r: number): number {
-  const real = sp === "hoatzin" ? 2 + 3 * r : sp === "jaguar" ? 3 + 3 * r : alto * (0.3 + 0.15 * r) / FUERA;
+  const real = sp === "hoatzin" ? 2 + 3 * r : sp === "jaguar" ? 3 + 3 * r : ((alto / FUERA) * (0.3 + 0.15 * r)) / FUERA;
   return Math.min(real * FUERA, alto * 0.55);
 }
 
-interface Animal {
-  readonly f: FiguraMorfologica;
+/** Where an animal of a section starts, before it is drawn. */
+interface Puesto {
+  /** `<kind>:<section>:<n>`. */
+  readonly id: string;
   readonly especie: string;
   readonly medio: MedioSelva;
   readonly largo: number;
@@ -44,6 +48,16 @@ interface Animal {
   readonly alto?: number;
   p: { x: number; z: number };
 }
+type Animal = Puesto & { readonly f: FiguraMorfologica };
+/** An animal as the «Fauna» window lists it (escena-propia.ts VistaFauna). */
+type EnLista = ReturnType<VistaFauna["animales"]>[number];
+
+const enFrase = (s: Seccion): string => s.nombre.charAt(0).toLowerCase() + s.nombre.slice(1);
+/** The sections a kind lives in. */
+const seccionesDe = (sp: string): Seccion[] => SECCIONES.filter((s) => s.fauna.includes(sp));
+
+/** Its name without what goes in brackets. */
+const nombreDe = (sp: string): string => (FAUNA_SELVA.find((f) => f.id === sp)?.nombre ?? sp).replace(/ \(.*\)$/, "");
 
 const h01 = (a: number, b: number) => {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -62,6 +76,10 @@ export class FaunaSelva {
   private tratosT = 0;
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
+  /** The one she came to see from the «Fauna» window: its kind neither flees nor warns her until she moves. */
+  tranquilo: string | undefined;
+  private seccion: Seccion | undefined;
+  private readonly planes = new Map<string, readonly Puesto[]>();
   private t = 0;
 
   constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void }) {
@@ -83,8 +101,22 @@ export class FaunaSelva {
       this.root.remove(a.f.root);
       a.f.dispose();
     }
-    this.animales = [];
     this.tratos.calma();
+    this.ultimas = new Map();
+    this.seccion = s;
+    this.animales = (cerca ? this.planear(s, v, cerca) : this.plan(s)).map((q) => ({ ...q, c: { ...q.c }, p: { ...q.p }, f: new FiguraMorfologica(morfologia(q.especie)!, { escala: FUERA }) }));
+    for (const a of this.animales) this.root.add(a.f.root);
+  }
+
+  /** Where the animals of a section are when she comes to it from the window: always the same spots. */
+  private plan(s: Seccion): readonly Puesto[] {
+    let q = this.planes.get(s.id);
+    if (!q) this.planes.set(s.id, (q = this.planear(s, ventana(s))));
+    return q;
+  }
+
+  private planear(s: Seccion, v: Ventana, cerca?: { readonly x: number; readonly z: number }): Puesto[] {
+    const puestos: Puesto[] = [];
     const arboles = bosque().filter((q) => dentro(v, q.x, q.z) && (q.tipo === "dosel" || q.tipo === "ceiba" || q.tipo === "cecropia"));
     let semilla = s.x * 0.1 + s.z * 0.37;
     const azar = () => h01((semilla += 1.37), semilla * 0.7);
@@ -92,7 +124,7 @@ export class FaunaSelva {
       const m = morfologia(sp);
       if (!m) continue;
       const medio = this.medioDe(sp);
-      const n = CUANTOS[sp] ?? 2;
+      const n = CUANTOS_SELVA[sp] ?? 2;
       // The group's centre: a point of its habitat in the window, near the section's point.
       let cx = s.x;
       let cz = s.z;
@@ -104,13 +136,14 @@ export class FaunaSelva {
         const rr = k < 150 ? 10 + k * 0.5 : k < 300 ? 15 + (k - 150) * 0.3 : 0;
         const x = rr ? o.x + (azar() * 2 - 1) * rr : v.x0 + azar() * (v.x1 - v.x0);
         const z = rr ? o.z + (azar() * 2 - 1) * rr : v.z0 + azar() * (v.z1 - v.z0);
-        if (!dentro(v, x, z)) continue;
+        // (In the section itself and inside the barrier: going to them never changes the section.)
+        if (!dentro(v, x, z) || seccionDe(x, z) !== s || Math.hypot(x, z) > LIMITE_SELVA.radioCalma) continue;
         const h = alturaSuelo(x, z);
         const ok = medio === "agua" ? h < -1.5 : medio === "anfibio" ? h > -0.2 && h < 1.8 : h > 0.4;
         if (!ok) continue;
         if (medio === "arboreo") {
           arbol = arboles.reduce<(typeof arboles)[number] | undefined>((b, q) => (!b || Math.hypot(q.x - x, q.z - z) < Math.hypot(b.x - x, b.z - z) ? q : b), undefined);
-          if (!arbol) continue;
+          if (!arbol || seccionDe(arbol.x, arbol.z) !== s) continue;
           cx = arbol.x;
           cz = arbol.z;
         } else {
@@ -120,7 +153,6 @@ export class FaunaSelva {
         break;
       }
       for (let i = 0; i < n; i++) {
-        const f = new FiguraMorfologica(m, { escala: FUERA });
         const largo = m.largo.valor * FUERA;
         let r = medio === "arboreo" ? Math.max(1.5, (arbol?.copa ?? 6) * 0.3) : medio === "agua" ? 10 + azar() * 14 : 4 + azar() * 10;
         let a = azar() * Math.PI * 2;
@@ -140,10 +172,50 @@ export class FaunaSelva {
           }
         }
         const vel = (medio === "agua" ? 0.9 : medio === "arboreo" ? 0.25 : 0.35) * (azar() < 0.5 ? -1 : 1);
-        this.animales.push({ f, especie: sp, medio, largo, c, r, a, v: vel, ...(medio === "arboreo" && arbol ? { alto: alturaSuelo(arbol.x, arbol.z) + alturaPercha(sp, arbol.alto, azar()) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
-        this.root.add(f.root);
+        puestos.push({ id: `${sp}:${s.id}:${i}`, especie: sp, medio, largo, c, r, a, v: vel, ...(medio === "arboreo" && arbol ? { alto: alturaSuelo(arbol.x, arbol.z) + alturaPercha(sp, arbol.alto, azar()) } : {}), p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) } });
       }
     }
+    return puestos;
+  }
+
+  /** All the animals of the selva for the «Fauna» window: the open section's where they are now, the others' at their start. */
+  lista(): EnLista[] {
+    return SECCIONES.flatMap((s) =>
+      (s === this.seccion ? this.animales : this.plan(s)).map((a) => {
+        const n = CUANTOS_SELVA[a.especie] ?? 2;
+        return { id: a.id, especie: a.especie, nombreEspecie: nombreDe(a.especie), rol: n > 1 ? `el ${Number(a.id.split(":")[2]) + 1} de ${n}` : "en solitario", familia: seccionesDe(a.especie).indexOf(s), donde: "casa" as const, x: a.p.x, z: a.p.z };
+      }),
+    );
+  }
+
+  /** The first of a kind, in the open section if it lives there. */
+  primero(sp: string): string | undefined {
+    const s = this.seccion?.fauna.includes(sp) ? this.seccion : seccionesDe(sp)[0];
+    return s && `${sp}:${s.id}:0`;
+  }
+
+  /** Each kind's home, in the open section if it lives there. */
+  hogares(): ReturnType<VistaFauna["hogares"]>[number][] {
+    const todos = this.lista();
+    return FAUNA_SELVA.flatMap((f) => {
+      const en = seccionesDe(f.id);
+      const h = HOGARES_SELVA[f.id];
+      const a = todos.find((q) => q.id === this.primero(f.id));
+      if (!h || !a) return [];
+      const s = en[a.familia]!;
+      const n = CUANTOS_SELVA[f.id] ?? 2;
+      return [{
+        id: `hogar:${f.id}`, especie: f.id, nombreEspecie: nombreDe(f.id), nombre: h.nombre,
+        desc: en.length > 1 ? `Vive en ${en.length} secciones de la selva: ${en.map(enFrase).join("; ")}` : `En ${enFrase(s)}`,
+        padre: h.padre, caben: n * en.length, manada: { familias: en.length, nombre: h.nombre, porque: h.porque }, seguridad: h.seguridad, fuente: f.fuente, x: a.x, z: a.z,
+      }];
+    });
+  }
+
+  /** One of the open section, where it is now: its feet, its length and the medium it lives in. */
+  uno(id: string): { readonly x: number; readonly y: number; readonly z: number; readonly largo: number; readonly medio: MedioSelva } | undefined {
+    const a = this.animales.find((q) => q.id === id);
+    return a && { x: a.p.x, y: a.alto ?? Math.max(alturaSuelo(a.p.x, a.p.z), 0), z: a.p.z, largo: a.largo, medio: a.medio };
   }
 
   /** Who is here (the grimorio's revealing spells and the echo). */
@@ -156,7 +228,9 @@ export class FaunaSelva {
     this.tratosT += dt;
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
+      const calma = this.tranquilo?.split(":")[0];
       this.animales.forEach((a, id) => {
+        if (a.especie === calma) return;
         // Out of reach above it (flying high, or it high in a crown and she under it) it leaves her be.
         // Flying over its reach, it cannot touch her (nor threaten to): tratos-humano.ts alcanzaEnAltura.
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: a.medio === "arboreo", escala: FUERA })) return;

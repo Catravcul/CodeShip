@@ -67,3 +67,29 @@ export const PUESTOS_NUBES: Readonly<Record<string, readonly PuestoSala[]>> = Ob
     return [id, [...Array.from({ length: n }, (_, k) => de.flatMap((ps) => ps.slice(k, k + 1))).flat(), ...i.puestos.filter((p) => p.sala === "atrio")]];
   }),
 );
+
+type Punto = { readonly x: number; readonly y: number; readonly z: number };
+/** How far from the middle of the hall one goes round it, m, and outside it where one comes from. */
+const [RUEDO_M, FUERA_M] = [6.2, 3];
+/** From a spot to the ring of the hall, through its room's door; without a spot, from outside. */
+function alRuedo(i: InteriorNubes, p: PuestoSala | undefined): readonly Punto[] {
+  if (!p) return [{ x: 0, y: 0, z: i.atrioM + FUERA_M }, { x: 0, y: 0, z: RUEDO_M }];
+  const s = i.salas.find((q) => q.id === p.sala);
+  if (!s) return [p];
+  const k = RUEDO_M / Math.hypot(s.x, s.z);
+  return [p, { ...llegadaSala(s), y: 0 }, { x: s.x * k, y: 0, z: s.z * k }];
+}
+/** The way on foot between two spots of a building, or to and from outside (undefined): by the doors and round the hall. */
+export function caminoSalas(i: InteriorNubes, de: PuestoSala | undefined, a: PuestoSala | undefined): readonly Punto[] {
+  if (de && a && de.sala === a.sala) return [de, a];
+  const [p, q] = [alRuedo(i, de), alRuedo(i, a)];
+  const [u, v] = [p[p.length - 1]!, q[q.length - 1]!];
+  const desde = Math.atan2(u.x, u.z);
+  const gira = Math.atan2(Math.sin(Math.atan2(v.x, v.z) - desde), Math.cos(Math.atan2(v.x, v.z) - desde));
+  const n = Math.ceil(Math.abs(gira) / 0.4);
+  const ruedo = Array.from({ length: Math.max(0, n - 1) }, (_, k) => {
+    const g = desde + (gira * (k + 1)) / n;
+    return { x: Math.sin(g) * RUEDO_M, y: 0, z: Math.cos(g) * RUEDO_M };
+  });
+  return [...p, ...ruedo, ...[...q].reverse()];
+}

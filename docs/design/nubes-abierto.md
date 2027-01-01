@@ -147,7 +147,7 @@ Los diez edificios se recorren por dentro (Berón 2027-01-01: «completa el sant
   Convivencia (arena, habitaciones, estudio, foro), Hospital (diagnóstico, maternidad, aula clínica, medicina animal),
   Residencias (habitación, galería de lectura) y Maestro (salón fundacional, coordinación). Las dos del Maestro y los tamaños
   son nuestros: su lámina no define salas, solo que conserva las diez funciones. Del hospital faltan quirófanos y morgue, que tampoco están en la lámina.
-- **La gente**: mientras ella está dentro, quienes están en ese edificio aparecen en sus salas, cada uno en lo que allí se hace.
+- **La gente**: mientras ella está dentro, quienes están en ese edificio aparecen en sus salas, cada uno en lo que allí se hace; al cambiar la hora van por las puertas y el atrio (`caminoSalas`), no en alfombra. De cerca, las diez personas más próximas se dibujan enteras.
 - **Dos piscinas** donde se nada: la de Entrenamiento y el estanque de las habitaciones de Convivencia.
 - **Código**: `tools/blender/nubes_salas.py` hace los modelos (`sala-<edificio>.glb.gz`, 0,5–1 MB, se cargan al entrar) y
   `nubes-modelos/data/salas.json`; `nubes-abierto/domain/interiores.ts`, `src/nubes-interior.ts`, `IslaVista.abre`/`cierra`.

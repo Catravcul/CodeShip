@@ -3,7 +3,7 @@ import { GentePropia, type PuestoGente } from "./gente-propia";
 import { SALAS_SUBE_M, enElLago, type IslaVista, type IslasVista } from "./adapters/three/nubes-abierto-islas";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { ABRE_H, CAMPO, CIERRA_H, grupoDe, type CampoId, type HaceNubes } from "@modules/nubes-abierto/data/gente";
-import { PUESTOS_NUBES } from "@modules/nubes-abierto/domain/interiores";
+import { INTERIORES_NUBES, PUESTOS_NUBES, caminoSalas, type PuestoSala } from "@modules/nubes-abierto/domain/interiores";
 import { MAR_DE_NUBES_Y, giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 
 /**
@@ -90,7 +90,7 @@ export class GenteNubes extends GentePropia {
           const ps = PUESTOS_NUBES[w.nodo.id]!;
           const p = ps[k % ps.length]!;
           const q = w.fuera(p.x, p.z);
-          return { ...base, x: q.x, y: w.nodo.y + SALAS_SUBE_M + p.y, z: q.z, yaw: giroDe(w.nodo) + (p.a * Math.PI) / 180, hace: hace === "comer" ? hace : (p.hace as HaceNubes) };
+          return { ...base, x: q.x, y: w.nodo.y + SALAS_SUBE_M + p.y, z: q.z, yaw: giroDe(w.nodo) + (p.a * Math.PI) / 180, hace: hace === "comer" ? hace : (p.hace as HaceNubes), dentro: p };
         }
         const ps = cerca.has(w) ? isla(w) : [];
         const q = ps[k % ps.length];
@@ -99,6 +99,13 @@ export class GenteNubes extends GentePropia {
         // In twos, each to the other.
         const v = ps[(k ^ 1) % ps.length]!;
         return { ...base, ...q, yaw: hace === "charlar" && Math.hypot(v.x - q.x, v.z - q.z) < 8 ? Math.atan2(v.x - q.x, v.z - q.z) : k * 1.3 };
+      },
+      ruta(de, a) {
+        // In the building she is in, by its doors: never over its roof.
+        const w = islas.find((v) => v.abierta);
+        const [p, q] = [de, a].map((o) => (o.zona === w?.nodo.id ? (o.dentro as PuestoSala | undefined) : undefined));
+        if (!w || (!p && !q)) return undefined;
+        return caminoSalas(INTERIORES_NUBES[w.nodo.id]!, p, q).map((o) => ({ ...w.fuera(o.x, o.z), y: w.nodo.y + SALAS_SUBE_M + o.y }));
       },
       suelo(x, z, y) {
         const w = islas.find((v) => cerca.has(v) && Math.hypot(x - v.nodo.x, z - v.nodo.z) < v.r);

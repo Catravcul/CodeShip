@@ -10,6 +10,7 @@ import { GUARDIAN_OASIS } from "../../oasis/application/personajes";
 import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
 import { insigniasDe } from "../../insignias/data/insignias";
 import { jefesDe } from "../../jefes/data/jefes";
+import { conHumanos } from "../../personajes/data/humanos";
 import { FALTA, type LeyEscenario } from "../domain/ley-santuarios";
 
 /**
@@ -36,39 +37,39 @@ const TODO = [FALTA.guardian, ...SIN_JEFES, "maestros"];
 
 export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
-    escenario: "sabana", santuario: 1, guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
+    escenario: "sabana", santuario: 1, humanos: conHumanos("sabana"), guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
     insignias: insignias("sabana"),
     especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: [],
     jefesFinales: jefes("sabana"),
   },
-  { escenario: "selva", santuario: 1, catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
+  { escenario: "selva", santuario: 1, humanos: conHumanos("selva"), catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
   {
-    escenario: "polo-dragon", santuario: 1, guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
+    escenario: "polo-dragon", santuario: 1, humanos: conHumanos("polo-dragon"), guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: insignias("polo-dragon"),
     jefesFinales: jefes("polo-dragon"), especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [],
   },
   {
-    escenario: "nave", santuario: 2, guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),
+    escenario: "nave", santuario: 2, humanos: conHumanos("nave"), guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),
     insignias: insignias("nave"),
     faltaConocida: ["catástrofe natural en los límites", ...SIN_JEFES, "lista de especies de su fauna"],
   },
   {
-    escenario: "fondo", santuario: 2, guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [], jefesFinales: jefes("fondo"),
+    escenario: "fondo", santuario: 2, humanos: conHumanos("fondo"), guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [], jefesFinales: jefes("fondo"),
     insignias: insignias("fondo"),
     faltaConocida: ["lista de especies de su fauna"],
   },
   {
-    escenario: "reino", santuario: 3, guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [], jefesFinales: jefes("reino"),
+    escenario: "reino", santuario: 3, humanos: conHumanos("reino"), guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [], jefesFinales: jefes("reino"),
     insignias: insignias("reino"),
     faltaConocida: ["lista de especies de su fauna"],
   },
   {
-    escenario: "isla", santuario: 3, guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),
+    escenario: "isla", santuario: 3, humanos: conHumanos("isla"), guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),
     insignias: insignias("isla"),
     faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
   },
   {
-    escenario: "oasis", santuario: 4, guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
+    escenario: "oasis", santuario: 4, humanos: conHumanos("oasis"), guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
     insignias: insignias("oasis"), especies: ids(FAUNA_OASIS),
     faltaConocida: ["maestros"],
   },

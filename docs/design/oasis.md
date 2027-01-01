@@ -48,3 +48,8 @@ eran 4,7. Una clase nueva da sus dos formas: `g: (lejos) => …`.
 
 `modules/oasis/**/*.test.ts` (la caverna, el camino del dragón, los sitios), `src/oasis-fauna.test.ts` (nadie sale de su medio),
 `protecciones.test.ts` (todo dentro de la calma), `guardias.test.ts` (el dragón no toca el árbol, los colosales ni la bóveda).
+
+## Su gente
+
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en el mirador, las repisas, el gran árbol, la meseta y la isla del lago. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega. Los sitios: `modules/oasis/application/gente.ts`.

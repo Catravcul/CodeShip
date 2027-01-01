@@ -31,7 +31,9 @@ export class InterioresNubes {
   private readonly puertas: readonly { readonly w: IslaVista; aro?: BalizaPaso }[];
   private dentro: Dentro | undefined;
   /** The one being opened: a later one, or going elsewhere, calls it off. */
-  private abriendo: object | undefined;
+  private abriendo: { readonly desde?: Pos } | undefined;
+  /** Every island has its model, or will not have it: its rooms can be opened all the same. */
+  private todas = false;
 
   constructor(
     private readonly islas: IslasVista,
@@ -45,6 +47,7 @@ export class InterioresNubes {
   ) {
     this.root.name = "interiores";
     this.puertas = islas.islas.map((w) => ({ w }));
+    void islas.listo.then(() => void (this.todas = true));
   }
 
   /** The building she is in, if any. */
@@ -52,10 +55,10 @@ export class InterioresNubes {
     return this.dentro?.w;
   }
 
-  private async abre(w: IslaVista, x: number, z: number, a: { readonly x: number; readonly z: number }): Promise<void> {
+  private async abre(w: IslaVista, x: number, z: number, a: { readonly x: number; readonly z: number }, desde?: Pos): Promise<void> {
     const id = w.nodo.id;
-    if (!w.lista) return this.o.say(`${w.nodo.nombre}: su edificio todavía está llegando`);
-    const esta = (this.abriendo = {});
+    if (!w.lista && !this.todas) return this.o.say(`${w.nodo.nombre}: su edificio todavía está llegando`);
+    const esta = (this.abriendo = desde ? { desde } : {});
     let d = this.dentro?.w === w ? this.dentro : undefined;
     if (!d) {
       this.o.say(`Entrando: ${w.nodo.nombre}…`);
@@ -83,13 +86,19 @@ export class InterioresNubes {
       w.abre(salas.root, salas.solidos, p ? { ...p, y: p.y + SALAS_SUBE_M, a: (p.a * Math.PI) / 180 } : { x: 0, z: 0, rx: 1e-3, rz: 1e-3, y: -99 });
       const s = salidaDe(i);
       const f = w.fuera(s.x, s.z);
-      const aro = new BalizaPaso(f.x, w.nodo.y + SALAS_SUBE_M, f.z);
+      const aro = new BalizaPaso(f.x, w.nodo.y + SALAS_SUBE_M, f.z, 0.6);
       this.root.add(aro.g);
       this.dentro = d = { w, salas, aro, rotulos };
       this.o.recolocar(id);
     }
+    this.abriendo = undefined;
     const [q, m] = [w.fuera(x, z), w.fuera(a.x, a.z)];
     this.o.poner(q.x, q.z, w.nodo.y + SALAS_SUBE_M + 0.3, m);
+  }
+
+  /** She has gone elsewhere: what was being opened is not. */
+  cancela(): void {
+    this.abriendo = undefined;
   }
 
   /** The building, back in its place (she, wherever she is). */
@@ -104,9 +113,9 @@ export class InterioresNubes {
     this.o.recolocar(d.w.nodo.id);
   }
 
-  private entra(w: IslaVista): void {
+  private entra(w: IslaVista, desde: Pos): void {
     const s = salidaDe(INTERIORES_NUBES[w.nodo.id]!);
-    void this.abre(w, 0, s.z - ENTRA_M, { x: 0, z: 0 });
+    void this.abre(w, 0, s.z - ENTRA_M, { x: 0, z: 0 }, desde);
   }
   private sale(): void {
     const w = this.dentro!.w;
@@ -121,6 +130,9 @@ export class InterioresNubes {
   }
 
   frame(t: number, p: Pos): void {
+    // (She did not wait at the door.)
+    const e = this.abriendo?.desde;
+    if (e && Math.hypot(p.x - e.x, p.y - e.y, p.z - e.z) > 6) this.cancela();
     for (const q of this.puertas) {
       const ve = q.w.lista && this.dentro?.w !== q.w && Math.hypot(p.x - q.w.nodo.x, p.y - q.w.nodo.y, p.z - q.w.nodo.z) < VER_M;
       if (ve && !q.aro) {
@@ -153,7 +165,7 @@ export class InterioresNubes {
       return Math.hypot(l.x - s.x, l.z - s.z) < 1.6 ? { label: `Salir: ${d.w.nodo.nombre}`, word: "Salir", puerta: true, run: () => this.sale() } : undefined;
     }
     const q = this.puertas.find(({ w, aro }) => aro && w.lista && Math.abs(p.y - aro.g.position.y) < 2 && Math.hypot(p.x - aro.g.position.x, p.z - aro.g.position.z) < PASO_M);
-    return q && { label: `Entrar: ${q.w.nodo.nombre}`, word: "Entrar", puerta: true, run: () => this.entra(q.w) };
+    return q && { label: `Entrar: ${q.w.nodo.nombre}`, word: "Entrar", puerta: true, run: () => this.entra(q.w, { x: p.x, y: p.y, z: p.z }) };
   }
 
   /** Where in it she is, for the corner. */

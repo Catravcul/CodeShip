@@ -4,7 +4,7 @@ import type { TratoHumano } from "@modules/fauna/domain/ataque-humano";
 /**
  * LA FAUNA DEL OASIS SUBTERRÁNEO en su escena (sus figuras: fauna/data/morfologia/oasis.ts): los siete animales de una región
  * de verdad, el karst dinárico de Herzegovina, con la cueva de Vjetrenica y el Popovo polje. Dónde se pone cada grupo en
- * nuestra caverna y cuántos se ven, nuestro. Las seis insignias no están aquí: van con el dragón.
+ * nuestra caverna, nuestro; cuántos, cinco por persona (reglas.md §6.2), ahora que viven aquí todos los humanos. Las seis insignias no están aquí: van con el dragón.
  */
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 const VJ = "Diversity 2023, 15(8): 912 (las especies de la cueva de Vjetrenica), https://www.mdpi.com/1424-2818/15/8/912";
@@ -17,45 +17,45 @@ export const FUERA_OASIS = 2;
 
 export const FAUNA_OASIS: readonly EspecieOasis[] = [
   {
-    id: "proteo", nombre: "Proteo", medio: "fondo", grupo: 3, paso: 0.35, verM: 45,
+    id: "proteo", nombre: "Proteo", medio: "fondo", grupo: 4, paso: 0.35, verM: 45,
     sitios: [{ x: 92, z: 178, r: 14 }, { x: 60, z: 30, r: 16 }, { x: 20, z: -140, r: 14 }],
     hogar: { nombre: "Las grietas del fondo del lago", desc: "Tres grupos: ante el mirador, en lo hondo y en la bahía del gran árbol", manada: "Un grupo suelto", porque: "se juntan varios bajo las piedras y en las grietas", seguridad: "la grieta: ciego, nota el agua que se mueve y se mete en ella" },
     fuente: `${W("Olm")}; ${VJ}`,
   },
   {
-    id: "pez-popovo", nombre: "Gaovica de Popovo", femenino: true, medio: "agua", grupo: 8, paso: 0.7, verM: 40,
+    id: "pez-popovo", nombre: "Gaovica de Popovo", femenino: true, medio: "agua", grupo: 24, paso: 0.7, verM: 40,
     sitios: [{ x: 72, z: 160, r: 12 }, { x: 40, z: 20, r: 18 }],
     hogar: { nombre: "Los sifones del lago", desc: "Dos bancos, entre dos aguas", manada: "Un banco", porque: "van en bancos por los lagos y sifones de bajo tierra", seguridad: "el número: en el banco cuesta elegir a uno" },
     fuente: SLOW,
   },
   {
-    id: "gamba-cueva", nombre: "Gamba de las cuevas", femenino: true, medio: "agua", grupo: 5, paso: 0.12, verM: 9,
+    id: "gamba-cueva", nombre: "Gamba de las cuevas", femenino: true, medio: "agua", grupo: 18, paso: 0.12, verM: 9,
     sitios: [{ x: 58, z: 34, r: 5 }, { x: 84, z: 166, r: 5 }],
-    hogar: { nombre: "Las aguas quietas del lago", desc: "Nubes de unas pocas, casi transparentes", manada: "Una nube", porque: "se juntan donde hay película viva que raspar", seguridad: "la punta de la frente, larga: al proteo le cuesta tragársela" },
+    hogar: { nombre: "Las aguas quietas del lago", desc: "Nubes de una veintena, casi transparentes", manada: "Una nube", porque: "se juntan donde hay película viva que raspar", seguridad: "la punta de la frente, larga: al proteo le cuesta tragársela" },
     fuente: `${W("Troglocaris")}; ${VJ}`,
   },
   {
-    id: "anfipodo-cueva", nombre: "Anfípodo de las cuevas", medio: "fondo", grupo: 5, paso: 0.1, verM: 9,
+    id: "anfipodo-cueva", nombre: "Anfípodo de las cuevas", medio: "fondo", grupo: 14, paso: 0.1, verM: 9,
     sitios: [{ x: 64, z: 40, r: 5 }, { x: 80, z: 172, r: 5 }],
     hogar: { nombre: "El barro del fondo", desc: "Entre las hojas que trae el agua", manada: "Un grupo suelto", porque: "donde se juntan las hojas, se juntan ellos", seguridad: "el barro, donde se entierra" },
     fuente: `${W("Niphargus")}; ${VJ}`,
   },
   {
-    id: "murcielago-cueva", nombre: "Murciélago grande de herradura", medio: "aire", grupo: 5, paso: 5, verM: 60,
+    id: "murcielago-cueva", nombre: "Murciélago grande de herradura", medio: "aire", grupo: 8, paso: 5, verM: 60,
     sitios: [{ x: 74, z: 282, r: 12 }, { x: 20, z: -215, r: 20 }, { x: -285, z: -150, r: 16 }],
     hogar: { nombre: "Los claros sobre el agua", desc: "Cazan polillas ante el mirador, bajo el gran árbol y junto a la cascada de la meseta", manada: "Una colonia", porque: "duermen y crían en racimos, y salen a cazar cerca unos de otros", seguridad: "el eco: grita por la nariz y sabe qué tiene delante sin luz" },
     fuente: `${W("Greater_horseshoe_bat")} (vuela bajo, de 0,3 a 6 m del suelo)`,
   },
   {
-    id: "isopodo-cueva", nombre: "Cochinilla blanca de las cuevas", femenino: true, medio: "suelo", grupo: 4, paso: 0.03, verM: 8,
+    id: "isopodo-cueva", nombre: "Cochinilla blanca de las cuevas", femenino: true, medio: "suelo", grupo: 9, paso: 0.03, verM: 8,
     sitios: [{ x: 74, z: 286, r: 2.5 }, { x: -285, z: -205, r: 3 }],
     hogar: { nombre: "La madera podrida", desc: "En el mirador y en la meseta, entre el musgo", manada: "Un corro", porque: "se buscan por el olor y así pierden menos agua", seguridad: "se mete en el agua y aguanta sumergida" },
     fuente: `${W("Titanethes_albus")}; ${VJ}`,
   },
   {
-    id: "escarabajo-cueva", nombre: "Escarabajo de cuello fino", medio: "suelo", grupo: 3, paso: 0.05, verM: 7,
+    id: "escarabajo-cueva", nombre: "Escarabajo de cuello fino", medio: "suelo", grupo: 7, paso: 0.05, verM: 7,
     sitios: [{ x: 70, z: 288, r: 2.5 }, { x: 24, z: -200, r: 3 }],
-    hogar: { nombre: "Lo más húmedo de la roca", desc: "En el mirador y al pie del gran árbol", manada: "Unos pocos", porque: "se juntan donde cae comida: restos y guano", seguridad: "las antenas: nota lo que vibra y se aparta" },
+    hogar: { nombre: "Lo más húmedo de la roca", desc: "En el mirador y al pie del gran árbol", manada: "Un corro", porque: "se juntan donde cae comida: restos y guano", seguridad: "las antenas: nota lo que vibra y se aparta" },
     fuente: `${W("Leptodirus")}; ${VJ}`,
   },
 ];

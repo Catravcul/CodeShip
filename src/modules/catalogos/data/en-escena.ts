@@ -17,6 +17,7 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { censoS2, censoS3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { insigniasDe } from "@modules/insignias/data/insignias";
+import { SIN_JORNADA } from "@modules/aerial-sanctuary/application/gente";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
@@ -117,6 +118,7 @@ function s2Nave(): EnEscena[] {
   for (const c of CUERPOS) l.add("sitio", c.id, "el sistema solar de la nave");
   l.add("sitio", "agujero-negro", "el polo de abajo de la nave");
   for (const g of COMPUERTAS_S2) l.add("objeto", g.id, "compuerta de la nave");
+  for (const n of STAFF) l.add("personaje", n, "su gente (gente-escena.ts)");
   return l.all();
 }
 
@@ -130,6 +132,7 @@ function s2Fondo(): EnEscena[] {
     l.add("personaje", p.id, `Personajes (${p.clase})`);
   }
   for (const s of sitiosFondo()) l.add("sitio", s.id, "el Mapa del fondo");
+  for (const n of STAFF) l.add("personaje", n, "su gente (gente-escena.ts)");
   return l.all();
 }
 
@@ -140,6 +143,7 @@ function s3Reino(): EnEscena[] {
   l.add("especie", "dragon", "protector");
   for (const p of censoS3().filter((x) => !DE_ISLA.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
   for (const i of buildLayout(1, "nubes").islands.filter((x) => x.id !== "bioma")) l.add("sitio", i.id, "isla del reino");
+  for (const n of SIN_JORNADA) l.add("personaje", n, "su gente (gente-escena.ts)");
   return l.all();
 }
 
@@ -151,6 +155,7 @@ function s3Isla(): EnEscena[] {
     l.add("personaje", p.id, `Personajes (${p.clase})`);
   }
   l.add("sitio", "bioma", "la isla");
+  for (const n of STAFF) l.add("personaje", n, "su gente (gente-escena.ts)");
   return l.all();
 }
 
@@ -173,6 +178,7 @@ function s4(): EnEscena[] {
   for (const i of insigniasDe("oasis")) l.add("especie", i.especie, "insignia, en el cortejo del dragón");
   for (const p of censoOasis()) l.add("personaje", p.id, `Personajes (${p.clase})`);
   for (const s of sitiosOasis()) l.add("sitio", s.id, "el Mapa del oasis");
+  for (const n of STAFF) l.add("personaje", n, "su gente (gente-escena.ts)");
   return l.all();
 }
 

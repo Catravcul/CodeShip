@@ -165,7 +165,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     if (s === "pared") return undefined;
     if (paseo.y - n.y > -3) {
       // (The model's lake is a sheet: under it, its bed. And its ground is another: never through a seam, to the hollow inside its rock.)
-      if ((s ?? -9) < Math.max(0.6, b.isla.lago.y) && enAgua) return n.y + b.isla.lago.y - 2.4;
+      if ((s ?? -9) < Math.max(0.6, b.isla.lago.y + 0.15) && enAgua) return n.y + b.isla.lago.y - 2.4;
       if ((s ?? -9) < -3 && Math.hypot(p.x / b.isla.tierra.rx, p.z / b.isla.tierra.rz) < 1) return n.y;
     }
     // (On foot no one steps off into the void, nor onto the rock that hangs under the edge.)
@@ -297,6 +297,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     const p = fauna.posDe(id) ?? fauna.posDe(`${e?.id}:0:0`);
     if (!e || !p) return;
     siguiendo.parar();
+    interiores.cancela();
     fauna.tranquilo = id.startsWith("hogar:") ? `${e.id}:0:0` : id;
     // (Near, but not so near that it has to warn her.)
     const d = Math.max(Math.min(6, 1.5 + e.verM * 0.022), TRATOS_NUBES[e.id]!.avisoM * 2 + 0.8);
@@ -389,7 +390,8 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       siguiendo.parar();
       if (interiores.ir(id)) return;
       const dentro = id.startsWith("persona:") ? interiores.abierto : undefined;
-      if (!dentro) interiores.cierra();
+      if (dentro) interiores.cancela();
+      else interiores.cierra();
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;

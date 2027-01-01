@@ -106,12 +106,12 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    Sanctuary (`fauna/domain/population.ts` `allocate`): 70 % presas, 22 % medios, 8 % ápice, dentro de cada nivel por el
    peso de cada especie, y cada especie con su grupo mínimo viable (dos, o el suyo). El 1, con las tablas de Cold
    Sanctuary (`plan`, personal + Doménica); el 3, fuera, con `realPlan` (`aerial-sanctuary/data/bioma-real.ts`: los
-   entrenadores + Doménica; los pesos son los rebaños y bandadas que tenía la isla); sus 17 maestros insectos siguen su
+   humanos + Doménica, §6.6; los pesos son los rebaños y bandadas que tenía la isla); sus 17 maestros insectos siguen su
    ajuste propio, «Insectos gigantes por persona» (1 por defecto: uno de cada especie).
-   El fondo de la fosa del 2 (K10, Berón 2026-12-16) no tiene residentes: cuentan los 12 que lo cuidan, y por ser un
+   El fondo de la fosa del 2 (K10, Berón 2026-12-16) no tiene residentes: su plan cuenta los 12 que lo cuidan, y por ser un
    fondo cuidado lleva el triple (`CUIDADO_FONDO`, licencia), más su bosque de animales fijos. Lo vigila **una prueba
    común para todas las áreas** (`fauna/application/censo-areas.ts` + `.test.ts`: cada área del registro de tallas, con al
-   menos K × personas; las que no cumplen, `pendiente` con su porqué: hoy la sabana del 1).
+   menos K × personas; las que no cumplen, `pendiente` con su porqué: hoy ninguna).
 3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): (en las guerras, los animales llevan su propia medida, mayor: Berón 2026-12-30, [macrocosmos.md](macrocosmos.md) §5.2b) fuera de los edificios y
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
    cada planta viva se dibuja **al menos ×2, sin tope** (D175, Berón 2026-12-15; hasta entonces, 20 m: la ballena del 1
@@ -138,11 +138,24 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    (`habitats` de `macrocosmos/data/santuarios-guerra.ts`, uno por hueco de `HABITATS` en `data/mapa.ts`); lo vigila
    `macrocosmos/domain/terreno.test.ts` («los hábitats de cada mapa»). Detalle: [macrocosmos.md](macrocosmos.md) §7.1.
 
+6. **Todos los humanos que tenemos están en todo santuario del mundo abierto** (Berón, 2027-01-01: «de momento en el mundo
+   abierto no tenemos definido personajes concretos para ningún santuario, de modo que se colocan a los humanos que tenemos
+   en todos los santuarios existentes o que se creen, es regla»): los de `HUMANOS` (`personajes/data/humanos.ts`, los
+   mismos de `STAFF`; Doménica aparte), cada uno con su modelo, su sitio en cada parte del día y su fila en el Mapa
+   («Personajes»), y algunos a la vista donde se llega. Como cuentan en §6.2, un santuario nuevo necesita al menos
+   K × 34 animales. Cómo se ponen: el santuario dice sus **corros** (dónde se reúnen y qué hacen en cada parte del día) y
+   dónde se puede pisar; `personajes/domain/corros.ts` `repartir` da a cada uno su puesto y `src/gente-escena.ts` (sobre `gente-propia.ts`) los
+   dibuja y los lleva de uno a otro. Adaptaciones: el 6 (Doménica empieza sola, §7.2), la fotosfera del 8 (en el plasma
+   nadie tiene cuerpo humano) y la planta nuclear (una instalación de la nave, con su personal). En las guerras no vale:
+   allí la gente nace y se recluta. Lo vigilan `personajes/data/humanos.test.ts` (cada escenario tiene su fila: un
+   escenario nuevo no pasa sin ella), `src/gente-santuarios.test.ts` (caben todos, sin pisarse y a la vista al llegar) y la ley de los
+   santuarios (`levels/data/ley-santuarios.ts`).
+
 | Santuario | Cadena | Por persona | Al doble | Prueba |
 | --- | --- | --- | --- | --- |
 | 1 | Cold Sanctuary: osos, lobos y orcas sobre focas, pingüinos, renos… (`rasgos.ts`) | `plan` (5 × personal) | `overrides.ts` `fuera` | `sanctuary-one/data/reglas-santuario.test.ts` |
-| 2 | La abisal (T72): tapete de las fuentes y nieve marina → gambas, cerditos de mar, peces linterna, calamares vampiro → isópodo, Atolla, pulpo dumbo, pez víbora, rape → tiburón duende (`fauna-s2.ts`) | `faunaS2Plan` (5 × residentes, el mismo ajuste; T75) | `FUERA_S2`, `escalaS2` (T75: antes ×200 con tope de 60 m) | `aerial-sanctuary/data/reglas-s2.test.ts` |
-| 3 | La de Galápagos fuera (`bioma-real.ts`, T81) | `realPlan` (5 × entrenadores) | `FUERA_S3`, `REAL_DRAW_SCALE` | `aerial-sanctuary/data/reglas-santuario.test.ts` |
+| 2 | La abisal (T72): tapete de las fuentes y nieve marina → gambas, cerditos de mar, peces linterna, calamares vampiro → isópodo, Atolla, pulpo dumbo, pez víbora, rape → tiburón duende (`fauna-s2.ts`) | `faunaS2Plan` (5 × humanos, el mismo ajuste; T75) | `FUERA_S2`, `escalaS2` (T75: antes ×200 con tope de 60 m) | `aerial-sanctuary/data/reglas-s2.test.ts` |
+| 3 | La de Galápagos fuera (`bioma-real.ts`, T81) | `realPlan` (5 × humanos) | `FUERA_S3`, `REAL_DRAW_SCALE` | `aerial-sanctuary/data/reglas-santuario.test.ts` |
 
 ## 7. Vida a bordo
 
@@ -178,6 +191,6 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
 - [ ] ¿Alguna sala de un edificio-árbol donde no pasen tres personas juntas entre los muebles o por una puerta, a la que no se llegue andando desde la entrada, o un edificio con más de una entrada o salida (§2.15)? ¿Un puente, camino o escalera por donde no pasen tres, o un hueco por el que se vea el exterior con los interiores aparte? Lo dicen `salas-interiores.test.ts` e `interior-edificio.test.ts`, de `lengai/domain/`, e `interiores-unidos.test.ts`, de `sabana/domain/`.
 - [ ] ¿Algún animal nuevo en una escena sin su morfología y sus cinco conductas con fuente (§1.8)?
 - [ ] ¿Algún botón del mando fuera de su anillo, un reto que diga «Reto» o un nivel o área sin su portada (§5.1–5.3)?
-- [ ] ¿Algún santuario sin su cadena, su regla de animales por persona o su fauna de fuera al doble (§6)? ¿Algún mapa de guerra sin los hábitats de sus santuarios, o un hábitat sin sus animales (§6.5)?
+- [ ] ¿Algún santuario sin su cadena, su regla de animales por persona su flora y su fauna de fuera al doble, o todos los humanos (§6)? ¿Algún mapa de guerra sin los hábitats de sus santuarios, o un hábitat sin sus animales (§6.5)?
 - [ ] ¿Se ha actualizado cada catálogo que toca lo nuevo, y pasan las guardas que lo vigilan? Cuáles son y cómo se corren: [guardas.md](../guardas.md).
 - [ ] ¿Algún dato a escala que no sea real? ¿Alguna excepción a estas reglas? Si la hay, no se mete en el código: se le pregunta al diseñador.

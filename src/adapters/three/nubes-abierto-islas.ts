@@ -217,7 +217,7 @@ export class IslaVista {
   /** How far anything of it reaches from its middle, m. */
   r: number = ISLA.r;
   /** Half axes of its ground, m. */
-  readonly tierra = { rx: 74, rz: 57 } as const;
+  tierra: { readonly rx: number; readonly rz: number } = { rx: 74, rz: 57 };
   lago: Lago = { x: ISLA.lago.x, z: ISLA.lago.z, rx: ISLA.lago.r, rz: ISLA.lago.r, y: -0.35 };
   /** Its building is in its place (from the start, where it is made here). */
   lista = true;
@@ -247,10 +247,11 @@ export class IslaVista {
     return (this.hecho ??= new Solidos(esquinas(this.partes), undefined, this.r));
   }
   /** Its model in place of what was made here. */
-  viste(partes: readonly THREE.BufferGeometry[], r: number, lago: Lago): void {
+  viste(partes: readonly THREE.BufferGeometry[], [rx, rz]: readonly [number, number], lago: Lago): void {
     this.partes = partes;
     this.hecho = undefined;
-    [this.r, this.lago, this.lista] = [r, lago, true];
+    [this.r, this.lago, this.lista] = [Math.max(rx, rz) + 12, lago, true];
+    this.tierra = { rx: rx - 6, rz: rz - 5 };
   }
 }
 export interface IslasVista {
@@ -343,7 +344,7 @@ export function islasNubes(): IslasVista {
     const M = MEDIDAS.islas[w.nodo.id as keyof typeof MEDIDAS.islas];
     const [x, z, rx, rz] = M.lago as [number, number, number, number];
     const glass = ms.get(`${nombre}-vidrio`);
-    w.viste(glass ? [cuerpo, glass] : [cuerpo], 92, { x, z, rx, rz, y: 0 });
+    w.viste(glass ? [cuerpo, glass] : [cuerpo], M.radioM as [number, number], { x, z, rx, rz, y: 0 });
     hecha();
   }
 

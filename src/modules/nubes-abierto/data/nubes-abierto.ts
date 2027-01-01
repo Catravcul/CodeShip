@@ -40,8 +40,8 @@ export interface Nodo {
 }
 /** The ten islands, clockwise from the north, where the plate «Santuario de las nubes» draws them («Planta · 10 edificios», Berón 2027-01-01). */
 export const NODOS: readonly Nodo[] = [
-  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: -65, y: 62, z: -985, sinLamina: true, desc: "El primer edificio del santuario. Aún sin lámina: lleva su forma provisional" },
-  { n: 2, id: "residencias", nombre: "Residencias", x: 835, y: 48, z: -725, sinLamina: true, desc: "Donde viven los residentes. Aún sin lámina: llevan su forma provisional" },
+  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: -65, y: 62, z: -985, sinLamina: true, desc: "El primer edificio del santuario: su núcleo de piedra y las ampliaciones blancas con velas; conserva las diez funciones" },
+  { n: 2, id: "residencias", nombre: "Residencias", x: 835, y: 48, z: -725, sinLamina: true, desc: "Residentes y turistas por igual: las habitaciones y, delante, la plaza de fiestas, juegos, tiendas y ferias, el parque y la piscina" },
   { n: 3, id: "alimentacion", nombre: "Centro de alimentación", x: 1175, y: 30, z: -195, desc: "Cultivo vertical, hongos y algas, carne cultivada y cosecha" },
   { n: 4, id: "huerto", nombre: "Huerto solar", x: 1135, y: 44, z: 355, desc: "La torre de alas y pétalos fotovoltaicos" },
   { n: 5, id: "taller", nombre: "Taller", x: 720, y: 18, z: 740, desc: "Metales, cerámicas y componentes, con sus hornos" },

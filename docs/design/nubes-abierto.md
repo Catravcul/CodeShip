@@ -27,6 +27,10 @@ Ocho tienen lámina y modelo (`tools/blender/rts_nubes.py` → `public/modelos/n
 convivencia y hospital. **Dos no tienen lámina**: el Edificio Maestro (solo su dossier) y las Residencias (solo su README).
 Llevan la forma que tienen hoy en las guerras, sobre una isla hecha aquí (`Nodo.sinLamina`).
 
+Berón 2027-01-01, de las Residencias: «reúnen a residentes y turistas por igual, tienen las habitaciones y una plaza para fiestas,
+juegos, tiendas, parque, piscina, ferias y demás, por ello no solo incrementan la posibilidad de tener personas sino también la
+de recibir turistas».
+
 Cuando llegue una lámina: se modela con el mismo script, se quita `sinLamina` del nodo y su isla carga el modelo sola.
 
 ## El comandante

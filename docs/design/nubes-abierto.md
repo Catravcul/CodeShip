@@ -70,7 +70,8 @@ santuarios la fauna está fortalecida de primeras, y lo mismo para la flora». L
 | *Sigillaria*, los pilares de la ciénaga | 25 m | 50 m |
 | *Calamites*, la cola de caballo gigante, con sus ramas en anillos | 20 m | 40 m |
 
-Están en la ventana Fauna, donde se puede ir a cada uno o seguirlo. Los niveles de las unidades neutras son de las guerras: aquí no
+Están en la ventana Fauna, donde se puede ir a cada uno o seguirlo (a los que vuelan, volando a su lado); el que se va a ver así no
+huye ni avisa hasta que ella se mueve. Los niveles de las unidades neutras son de las guerras: aquí no
 hay niveles.
 
 ## Caminarlo

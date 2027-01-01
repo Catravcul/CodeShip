@@ -65,6 +65,8 @@ export class FaunaPropia {
   private readonly lejanas = new Map<string, THREE.BufferGeometry[]>();
   private ultimas: ReturnType<TratosHumano["paso"]>["acciones"] = new Map();
   aviso: string | undefined;
+  /** The one she came to see from the Fauna window: at ease with her (it neither flees nor warns) until she moves. */
+  tranquilo: string | undefined;
   private t = 0;
 
   constructor(private readonly l: LugarFauna, private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void }) {
@@ -111,6 +113,7 @@ export class FaunaPropia {
     if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a, id) => {
+        if (a.id === this.tranquilo) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.e.id, this.l.fuera)) return;
         if (Math.abs(a.p.y - ella.y) > 4 || !alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.p.y, largoM: a.largo, animalVuela: a.e.medio === "aire", escala: this.l.fuera })) return;
         near.push({ id, especie: a.e.id, x: a.p.x, z: a.p.z, escala: this.l.fuera, vinculo: 0, hambre: 0, radio: a.largo / 2 });

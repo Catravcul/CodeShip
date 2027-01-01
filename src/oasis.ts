@@ -92,7 +92,14 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   }
 
   // --- Its animals, those of the Dinaric karst (modules/oasis/data/fauna.ts). ---
-  const fauna = new FaunaOasis({ say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  const fauna = new FaunaOasis({
+    say: o.say,
+    golpe: (g) => {
+      // A blow knocks her down for real (escena-propia.ts `derribar`), and her body takes it (the host's health).
+      if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
+      o.golpe?.(g);
+    },
+  });
   scene.add(fauna.root);
   const siguiendo = new Seguimiento();
 
@@ -168,6 +175,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     const p = fauna.posDe(id) ?? especie?.sitios[0];
     if (!especie || !p) return;
     posar();
+    fauna.tranquilo = id.startsWith("hogar:") ? `${especie.id}:0:0` : id;
     const d = especie.medio === "aire" ? 6 : Math.min(2.6, especie.verM * 0.2);
     if (especie.medio === "fondo" || especie.medio === "agua") {
       const x = p.x + d;
@@ -189,7 +197,9 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       poder.acompana(t, dt, despierto(t) < 0.5);
       cortejo.update(t);
       // Following one from the Fauna window: at the same distance, until she moves.
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      const movida = m.forward !== 0 || m.right !== 0;
+      if (movida) fauna.tranquilo = undefined;
+      const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;

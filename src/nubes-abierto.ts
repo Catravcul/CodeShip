@@ -72,7 +72,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   const troncos = new Troncos(plantas);
   const arboles = flora([...plantas, ...plantasDeIslas()]);
   // --- Its animals, the giant arthropods of the Carboniferous (modules/nubes-abierto/data/fauna.ts). ---
-  const fauna = new FaunaNubes(malla, (x, z) => troncos.cima(x, z) === undefined, { say: o.say, ...(o.golpe ? { golpe: o.golpe } : {}) });
+  const fauna = new FaunaNubes(malla, (x, z) => troncos.cima(x, z) === undefined, {
+    say: o.say,
+    golpe: (g) => {
+      // A blow knocks her down for real (escena-propia.ts `derribar`), and her body takes it (the host's health).
+      if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
+      o.golpe?.(g);
+    },
+  });
   const siguiendo = new Seguimiento();
   scene.add(fauna.root);
   scene.add(tierra.root, arboles.root, hierba.mesh, islas.root, techo.root);
@@ -219,12 +226,17 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   }
   junto(LLEGADA.x, LLEGADA.z, { x: 130, z: -520 });
 
+  function seguir(id: string): void {
+    const a = fauna.lista().find((q) => q.id === id);
+    if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+  }
   /** By an animal (its id) or its kind's home (`hogar:<kind>`), on the ground, looking at it. */
   function irAnimal(id: string): void {
     const e = FAUNA_NUBES.find((q) => q.id === (id.startsWith("hogar:") ? id.slice(6) : id.split(":")[0]));
     const p = fauna.posDe(id) ?? fauna.posDe(`${e?.id}:0:0`);
     if (!e || !p) return;
     siguiendo.parar();
+    fauna.tranquilo = id.startsWith("hogar:") ? `${e.id}:0:0` : id;
     // (Near, but not so near that it has to warn her.)
     const d = Math.max(Math.min(6, 1.5 + e.verM * 0.022), TRATOS_NUBES[e.id]!.avisoM * 2 + 0.8);
     // (From a side with nothing in between, and not in the water.)
@@ -234,7 +246,11 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       return g !== undefined && agua(p.x + c * d, p.z + s * d, g) === undefined && [0.25, 0.5, 0.75, 1].every((k) => troncos.cima(p.x + c * d * k, p.z + s * d * k) === undefined);
     });
     const [x, z] = [p.x + Math.cos(lado ?? 0) * d, p.z + Math.sin(lado ?? 0) * d];
-    if (e.medio === "aire" && lado === undefined) volarA(x, p.y - 1, z, p);
+    // (Those of the air, flying beside them; and they are followed at once, or they are gone in two seconds.)
+    if (e.medio === "aire") {
+      volarA(x, Math.max(p.y - 1, (malla.suelo(x, z) ?? p.y) + 1), z, p);
+      seguir(fauna.tranquilo);
+    }
     else if (lado === undefined) junto(x, z, p);
     else poner(x, z, malla.suelo(x, z)! + 1, mirando(x, z, p));
     paseo.pitch = Math.atan2(p.y + 0.4 - (paseo.y + 1.6), Math.hypot(p.x - paseo.x, p.z - paseo.z));
@@ -247,10 +263,14 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       t += dt;
       RELOJ.value = t;
       // Following one from the Fauna window: at the same distance, until she moves.
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
-      if (sigo?.en) {
+      const movida = m.forward !== 0 || m.right !== 0;
+      if (movida) fauna.tranquilo = undefined;
+      const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
+      // (Not into a trunk or a rock: she waits, and goes on once it has passed.)
+      if (sigo?.en && (paseo.volando || suelo(sigo.en.x, sigo.en.z) !== undefined)) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;
+        if (paseo.volando) paseo.y = Math.max(sigo.en.y, (malla.suelo(paseo.x, paseo.z) ?? -Infinity) + 1);
       }
       paseo.frame(dt, m);
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
@@ -311,8 +331,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       ir: irAnimal,
       seguir: (id) => {
         irAnimal(id);
-        const a = fauna.lista().find((q) => q.id === id);
-        if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+        seguir(id);
       },
     }),
     aqui: () => undefined,

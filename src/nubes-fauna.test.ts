@@ -29,4 +29,21 @@ describe("la fauna de las nubes, en su sitio", () => {
       }
     }
   });
+  it("el que vino a ver desde la ventana Fauna no huye de ella; los demás, sí", () => {
+    const lejos = (tranquilo: boolean): number => {
+      const f = nueva();
+      const id = "pulmonoscorpius:2:0";
+      if (tranquilo) f.tranquilo = id;
+      const p0 = { ...f.posDe(id)! };
+      // She keeps 5 m from it, as when she follows it.
+      for (let i = 0; i < 600; i++) {
+        const p = f.posDe(id)!;
+        f.frame(0.05, { x: p.x + 5, y: p.y, z: p.z, nada: false, volando: false });
+      }
+      return Math.hypot(f.posDe(id)!.x - p0.x, f.posDe(id)!.z - p0.z);
+    };
+    // (In half a minute of its round, at most 15 m.)
+    expect(lejos(true)).toBeLessThanOrEqual(15.1);
+    expect(lejos(false)).toBeGreaterThan(20);
+  });
 });

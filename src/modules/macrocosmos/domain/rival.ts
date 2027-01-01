@@ -111,8 +111,12 @@ export class Rival {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga) continue;
-        if (t.dentro.length + t.vienen > 0) this.sinNadie.delete(e.tipo);
+        if (!this.sinNadie.has(e.tipo) && !e.investiga) {
+          // (Nothing more to do there: no more hours are paid.)
+          while (p.despedirExterno(b, e.id));
+          continue;
+        }
+        if (t.dentro.length + t.vienen + t.contratados > 0) this.sinNadie.delete(e.tipo);
       }
       // Rivals at its door and it has been hit: whoever works there comes out to defend it, and goes back in when they
       // are gone (someone only passing by, a scout, empties nothing).

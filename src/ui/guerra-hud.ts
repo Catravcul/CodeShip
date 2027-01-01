@@ -30,7 +30,7 @@ import "./guerra.css";
 
 import { RESTAURANTES } from "@modules/macrocosmos/data/despensa";
 import { ECONOMIA, SERVICIOS } from "@modules/macrocosmos/data/economia";
-import { DINERO, conDinero, htmlEconomia, htmlExternos, htmlVisitas } from "./economia-guerra";
+import { DINERO, conDinero, ponDinero, htmlEconomia, htmlExternos, htmlVisitas } from "./economia-guerra";
 
 /**
  * THE WAR'S CONTROLS (docs/design/macrocosmos.md §7), phone first: what one has, above; the field's map, which takes the
@@ -317,8 +317,8 @@ export class GuerraHud {
   private pinta(yaEsta = false): void {
     const { partida: p, mio: b } = this.m;
     if (yaEsta) this.partes.delete("hoja");
-    const g = p.gana(b);
-    this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>+${Math.round(g[k])}/min</small></span>`).join("") + this.htmlDinero());
+    const g = { ...p.gana(b), alimentos: p.ritmoComida(b) };
+    this.pon("recursos", ORDEN.map((k) => `<span class="gu-recurso" title="${RECURSO[k].nombre}"><b>${RECURSO[k].icono} ${Math.floor(b.recursos[k])}</b><small>${g[k] < 0 ? "−" : "+"}${Math.abs(Math.round(g[k]))}/min</small></span>`).join("") + this.htmlDinero());
     const gente = p.gente(b);
     // (the board's button apart: the clock would replace it under the finger each second)
     this.pon("gente", `👥 ${gente.usado}/${gente.tope}<small>Roles</small>`);
@@ -353,7 +353,7 @@ export class GuerraHud {
     const { hoja } = this;
     el.classList.toggle("fija", hoja?.tipo === "formaciones" || hoja?.tipo === "mejoras" || hoja?.tipo === "economia" || hoja?.tipo === "construir" || hoja?.tipo === "nevaeh" || (hoja?.tipo === "edificio" && p.sabe(b, hoja.id)!.bando === b.id));
     if (this.estrena()) this.siguen.clear(), this.alturas.clear();
-    if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us));
+    if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us)), ponDinero(el, b);
     if (this.hoja?.tipo === "economia") this.pon("economia", htmlEconomia(p, b));
     if (this.hoja?.tipo === "nevaeh") this.pon("se-va", reloj(Math.max(0, p.nevaeh.falta)));
     this.arriba();
@@ -429,7 +429,7 @@ export class GuerraHud {
         .map((e) => {
           const r = p.puedeConstruir(b, e.id);
           const n = p.edificios.filter((x) => x.bando === b.id && x.tipo === e.id).length;
-          return `<button class="gu-carta" data-obra="${e.id}"${r.ok ? "" : " disabled"}><b>${esc(e.nombre)}${n ? ` <em>×${n}</em>` : ""}</b><small>${esc(e.da)}</small>${this.pide(precio(e.coste, b.recursos) + conDinero(e.coste, b), r, e.conocimiento)}</button>`;
+          return `<button class="gu-carta" data-obra="${e.id}"${r.ok ? "" : " disabled"}><b>${esc(e.nombre)}${n ? ` <em>×${n}</em>` : ""}</b><small>${esc(e.da)}</small>${this.pide(precio(e.coste, b.recursos) + conDinero(e.coste), r, e.conocimiento)}</button>`;
         })
         .join("")}</div>`;
     }
@@ -565,7 +565,7 @@ export class GuerraHud {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
       mejoras += c
-        ? `<button class="gu-carta" data-mejora${r.ok && !b.mejora ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small>${b.mejora ? pie(precio(c, b.recursos), "", "En marcha") : this.pide(precio(c, b.recursos) + conDinero(c, b), r)}</button>`
+        ? `<button class="gu-carta" data-mejora${r.ok && !b.mejora ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small>${b.mejora ? pie(precio(c, b.recursos), "", "En marcha") : this.pide(precio(c, b.recursos) + conDinero(c), r)}</button>`
         : `<button class="gu-carta hecha" data-mejora disabled><b>Grado ${b.grado}</b>${pie("", "", "✓ Al máximo")}</button>`;
     }
     // One step more: it withstands, gives, houses and waters half as much again.
@@ -573,14 +573,14 @@ export class GuerraHud {
     if (a) {
       const va = !!e.amplia;
       const r = p.puedeAmpliar(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos) + conDinero(a.coste, b), r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos) + conDinero(a.coste), r)}</button>`;
     } else if (d.papel !== "principal") mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta hecha" data-amplia="${e.id}" disabled><b>${esc(d.nombre)} <em>${"★".repeat(paso - 1)}</em></b>${pie("", "", "✓ Al máximo")}</button>`;
     // Harder, apart from its steps: level by level up to the sixth, each as much as the people of that level withstand.
     const dura = endurecimiento(e.tipo, e.dureza);
     if (dura) {
       const va = !!e.endurece;
       const r = p.puedeEndurecer(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${dura.nivel - 1} de ${DUREZA.tope}</em></h3><button class="gu-carta" data-endurece="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Dureza ${dura.nivel}</b><small>Aguanta ${Math.round(d.solidez * rinde(paso) * aguanta(dura.nivel))} en vez de ${solidezDe(e)}: a la altura de la gente de nivel ${dura.nivel} · ${dura.s} s</small>${va ? pie(precio(dura.coste, b.recursos), "", "En marcha") : this.pide(precio(dura.coste, b.recursos) + conDinero(dura.coste, b), r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${dura.nivel - 1} de ${DUREZA.tope}</em></h3><button class="gu-carta" data-endurece="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Dureza ${dura.nivel}</b><small>Aguanta ${Math.round(d.solidez * rinde(paso) * aguanta(dura.nivel))} en vez de ${solidezDe(e)}: a la altura de la gente de nivel ${dura.nivel} · ${dura.s} s</small>${va ? pie(precio(dura.coste, b.recursos), "", "En marcha") : this.pide(precio(dura.coste, b.recursos) + conDinero(dura.coste), r)}</button>`;
     } else mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${DUREZA.tope} de ${DUREZA.tope}</em></h3><button class="gu-carta hecha" data-endurece="${e.id}" disabled><b>Dureza ${DUREZA.tope}</b>${pie("", "", "✓ Al máximo")}</button>`;
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
     const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
@@ -659,7 +659,7 @@ export class GuerraHud {
     // A building that makes no resource has one post: whoever attends it (Berón 2026-12-31 14:03). The same box, the same height.
     if (!conPuestos(e.tipo)) {
       const dentro = t.dentro.length + t.contratados;
-      const sobra = t.automatico || dentro + t.vienen >= t.puestos;
+      const sobra = t.automatico || t.dentro.length + t.vienen >= t.puestos;
       const hace = atencionDe(e.tipo);
       const para = hace.filter((x) => PARA_SIN_NADIE.includes(x));
       const dice = t.automatico ? `<b>⚙ Funciona solo</b> · ya no pide a nadie dentro` : dentro ? `<b>👷 Atendido</b> · ${hace.join(", ").replace(/, ([^,]*)$/, " y $1")}` : `<b>👷 Nadie dentro</b>${para.length ? " · está parado" : ""}${t.vienen ? " · viene 1" : ""}`;
@@ -897,7 +897,7 @@ export class GuerraHud {
     else if (d.a === "cerrar") {
       if (this.hoja?.tipo === "tropa") m.soltar();
       // Neither looking at someone else nor closing what there is to build lets go of one's own.
-      const de = this.hoja?.tipo === "formaciones" || this.hoja?.tipo === "mejoras" ? this.vuelve : undefined;
+      const de = this.hoja?.tipo === "formaciones" || this.hoja?.tipo === "economia" || this.hoja?.tipo === "mejoras" ? this.vuelve : undefined;
       this.vuelve = undefined;
       this.hoja = de !== undefined ? { tipo: "edificio", id: de } : (this.hoja?.tipo === "mira" || this.hoja?.tipo === "construir") && m.elegidas().length ? { tipo: "tropa" } : undefined;
     } else if (d.a === "otra") m.otra();

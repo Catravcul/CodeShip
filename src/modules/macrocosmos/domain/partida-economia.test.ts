@@ -128,6 +128,32 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     expect(b.despensa.nutridos).toBeLessThan(0.6);
   });
 
+  it("el ritmo de la comida es lo que se cocina menos lo que se come: sin cocina, baja", () => {
+    const p = una();
+    const b = p.bandos[0]!;
+    expect(p.ritmoComida(b)).toBeGreaterThan(0);
+    b.recursos.alimentos = COCINA.listos;
+    expect(p.ritmoComida(b)).toBeCloseTo(0);
+    p.sacar(b, el(p, "principal").id, 9);
+    expect(p.ritmoComida(b)).toBeLessThan(0);
+  });
+
+  it("una obra golpeada y parada no espanta a las visitas para siempre; el segundo externo paga lo que queda de la hora", () => {
+    const p = una();
+    const b = p.bandos[0]!;
+    p.construir(b, "gimnasio");
+    Object.assign(el(p, "gimnasio"), { calma: 0 });
+    expect(p.enPeligro(b)).toBe(false);
+    const h = el(p, "invernadero");
+    p.sacar(b, h.id, 9);
+    for (const e of p.edificios) if (e.bando === 0 && e !== h) p.sacar(b, e.id, 9);
+    b.dinero = 50;
+    p.contratar(b, h.id);
+    p.avanza(HORA_S - 0.5);
+    p.contratar(b, h.id);
+    expect(b.dinero).toBeCloseTo(50 - ECONOMIA.salarioH * (1 + 0.5 / HORA_S), 1);
+  });
+
   it("con todos los puestos llenos, un Centro de alimentación da de comer a todos los de una base y le sobra", () => {
     const p = una();
     const b = p.bandos[0]!;

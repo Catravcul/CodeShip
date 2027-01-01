@@ -293,3 +293,6 @@ button.gu-aviso { min-height: 44px; }
 .gu-despensa { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .gu-despensa > b { flex: 0 0 100%; }
 .gu-despensa span b { font-variant-numeric: tabular-nums; }
+/* (Redrawn by the second: the press is the bar's, not theirs.) */
+.gu-recurso { pointer-events: none; }
+.gu-precio:empty { display: none; }

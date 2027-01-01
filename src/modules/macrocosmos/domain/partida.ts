@@ -898,10 +898,10 @@ export class Partida {
     const t = this.trabajo(e);
     if (t.automatico) return no("automatico");
     if (t.dentro.length + t.vienen + t.contratados >= t.puestos) return no("lleno");
-    // (Its first hour: what is left of the one the others there are paid for is on the house.)
     if (b.dinero < ECONOMIA.salarioH) return no("dinero");
-    b.dinero -= ECONOMIA.salarioH;
+    // (Beside others, only what is left of the hour they are paid for: from then on, all at once.)
     if (!e.contratados) e.horaPagada = HORA_S;
+    b.dinero -= (ECONOMIA.salarioH * e.horaPagada) / HORA_S;
     e.contratados++;
     return SI;
   }
@@ -929,7 +929,8 @@ export class Partida {
 
   /** Whether the sanctuary was struck just now: its visitors are somewhere safe. */
   enPeligro(b: BandoGuerra): boolean {
-    return this.edificios.some((e) => e.bando === b.id && e.calma < ECONOMIA.calmaS);
+    // (One going up does not count its calm.)
+    return this.edificios.some((e) => e.bando === b.id && e.obra >= 1 && e.calma < ECONOMIA.calmaS);
   }
 
   private pasoDinero(b: BandoGuerra, dt: number): void {
@@ -962,9 +963,20 @@ export class Partida {
   private pasoComida(b: BandoGuerra, raciones: number, fresas: number, dt: number): void {
     const d = b.despensa;
     cosecha(d, raciones, fresas);
-    const cocinan = this.edificios.filter((e) => e.bando === b.id && RESTAURANTES.includes(e.tipo) && this.atiende(e));
-    b.recursos.alimentos += cocina(d, b.recursos.alimentos, (cocinan.reduce((s, e) => s + rinde(e.paso), 0) * COCINA.porMin * dt) / 60);
+    b.recursos.alimentos += cocina(d, b.recursos.alimentos, (this.fogones(b) * dt) / 60);
     b.recursos.alimentos -= come(d, b.recursos.alimentos, this.comensales(b), dt / HORA_S);
+  }
+
+  /** Portions its attended restaurants have time for a minute of the match. */
+  private fogones(b: BandoGuerra): number {
+    return this.edificios.reduce((s, e) => s + (e.bando === b.id && RESTAURANTES.includes(e.tipo) && this.atiende(e) ? rinde(e.paso) : 0), 0) * COCINA.porMin;
+  }
+
+  /** How the portions ready go a minute of the match: what is cooked of the harvest, less what is eaten (with enough ready, only that is cooked). */
+  ritmoComida(b: BandoGuerra): number {
+    const comen = (this.comensales(b) * COCINA.raciones * 60) / HORA_S / 24;
+    const salen = Math.min(this.gana(b).alimentos, this.fogones(b));
+    return (b.recursos.alimentos >= COCINA.listos - 1 ? Math.min(salen, comen) : salen) - comen;
   }
 
   /** Who eats at the sanctuary: its residents and masters, its heroes, and whoever sleeps in its Residencias (those who come to the restaurant pay for theirs, and eat it too). */

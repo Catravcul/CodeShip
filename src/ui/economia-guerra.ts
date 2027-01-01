@@ -10,11 +10,17 @@ export const DINERO = "💰";
 const alMin = (porHora: number): number => Math.round((porHora * 60) / HORA_S);
 const kilos = (g: number): string => (g < 9950 ? (g / 1000).toFixed(1).replace(".", ",") : String(Math.round(g / 1000)));
 
-/** What of that price of a work is bought outside, beside it. */
-export const conDinero = (c: Precio, b: BandoGuerra): string => {
-  const d = suple(b.recursos, c);
-  return d ? `<span class="gu-precio${d > b.dinero ? " falta" : ""}" title="Lo que falta se compra fuera">+${DINERO}${d}</span>` : "";
-};
+/** What of that price of a work is bought outside, beside it: written apart (`ponDinero`), for it changes by the second and the card must stay under the finger. */
+export const conDinero = (c: Precio): string => `<span class="gu-precio" data-suple="${Object.entries(c).flat().join(" ")}" title="Lo que falta se compra fuera"></span>`;
+export function ponDinero(hoja: Element, b: BandoGuerra): void {
+  for (const el of hoja.querySelectorAll<HTMLElement>("[data-suple]")) {
+    const x = el.dataset.suple!.split(" ");
+    const d = suple(b.recursos, Object.fromEntries(x.flatMap((k, i) => (i % 2 ? [] : [[k, Number(x[i + 1])]]))) as Precio);
+    const texto = d ? `+${DINERO}${d}` : "";
+    if (el.textContent !== texto) el.textContent = texto;
+    el.classList.toggle("falta", d > b.dinero);
+  }
+}
 
 /** How many visit that building now and what they leave (by the second: a part of its own). */
 export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {

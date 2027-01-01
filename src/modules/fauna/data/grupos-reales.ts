@@ -114,6 +114,13 @@ export const GRUPOS_REALES: Readonly<Record<string, GrupoReal>> = {
   "pez-popovo": g("banco", 5, MUCHOS, "Slow Food, https://www.fondazioneslowfood.com/en/?p=100709: en bancos; al inundarse el valle salían en gran número"),
   "anfipodo-cueva": g("agregacion", 1, 50, `${W("Niphargus")}: en los charcos y galerías de la cueva; cuántos, nuestro`),
   "gamba-cueva": g("agregacion", 1, 50, `${W("Troglocaris")}: en las aguas de la cueva; cuántas, nuestro`),
+  // Los insectos prehistóricos: ningún fósil dice cuántos iban juntos; lo de sus parientes de hoy, o nuestro.
+  meganeura: g("territorial", 1, 6, `${W("Dragonfly")}: las libélulas de hoy defienden su trozo, varias en el mismo humedal; cuántas aquí, nuestro`),
+  mazothairos: g("agregacion", 1, 20, `${W("Palaeodictyoptera")}: donde hay plantas que sorber; cuántos, nuestro`),
+  arthropleura: g("agregacion", 1, 12, `${W("Arthropleura")}: rastros y restos en los mismos claros; cuántos, nuestro`),
+  myriacantherpestes: g("agregacion", 1, 50, `${W("Millipede")}: los milpiés se juntan donde hay hojas húmedas; cuántos, nuestro`),
+  hibbertopterus: g("agregacion", 1, 20, `${W("Horseshoe_crab")}: los cangrejos herradura se juntan en la orilla para criar; cuántos, nuestro`),
+  pulmonoscorpius: g("solitario", 1, 1, `${W("Scorpion")}: los escorpiones viven solos`),
   "isopodo-cueva": g("agregacion", 1, 50, "Beauché y Richard 2013, https://pmc.ncbi.nlm.nih.gov/articles/PMC3585876: las cochinillas de tierra se juntan; cuántas en la cueva, nuestro"),
   "escarabajo-cueva": g("agregacion", 1, 20, `${W("Leptodirus")}: donde hay restos y guano; cuántos, nuestro`),
   "murcielago-cueva": g("colonia", 2, 400, `${W("Greater_horseshoe_bat")} y Animal Diversity Web (Rhinolophus ferrumequinum): en racimos al hibernar y en colonias de cría; el máximo, nuestro`),

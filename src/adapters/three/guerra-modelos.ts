@@ -13,7 +13,7 @@ import { vestirAnimal } from "./s1-maestros";
 import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { LARGO_POR_ALTO, LIBERADA, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { NIVEL_TITAN } from "@modules/macrocosmos/data/titanes";
-import { criaturasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { obrasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -221,7 +221,7 @@ const alzado = (t: Tonos, y: number): THREE.BufferGeometry[] => [
 /** A building made here: its plinth and its own signs, raised until it is `alto` (its width is about 19.2). */
 export function edificioHecho(tipo: string, de: string, alto = 0): THREE.BufferGeometry {
   // (A land of before has its sanctuary's.)
-  const santuario = criaturasDe(de);
+  const santuario = obrasDe(de);
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
@@ -648,5 +648,6 @@ export const materialGuerra = (): THREE.MeshLambertMaterial => new THREE.MeshLam
 /** An animal of the field, in a box one unit long and as tall as one of its level stands for that length: its length on the field (`Animal.campoM`) is its scale. */
 export function animalCampo(especie: string): THREE.BufferGeometry {
   const m = figuraDeEspecie(especie)!;
-  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root)!, { ancho: 1, alto: 1 / LARGO_POR_ALTO });
+  // (An insect's wings are see-through: here, solid, or it would have none.)
+  return encaja(bakeFigure(new FiguraMorfologica(m, { escala: 1 / m.largo.valor }).root, undefined, m.plan === "insecto")!, { ancho: 1, alto: 1 / LARGO_POR_ALTO });
 }

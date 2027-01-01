@@ -1,5 +1,5 @@
 import { nivel } from "./ejercito";
-import { criaturasDe, santuarioGuerra } from "./santuarios-guerra";
+import { santuarioGuerra } from "./santuarios-guerra";
 
 /**
  * THE CHIMERAS (Berón 2026-12-28: «vamos a agregar quimeras que serían criaturas de nivel3, se colocarían por el mapa junto
@@ -52,6 +52,19 @@ export const QUIMERAS: readonly Quimera[] = [
     id: "quimera-reino",
     escenario: "reino",
     nombre: "La quimera de las nubes",
+    que: "Un escorpión acorazado con alas de libélula: pesa como una roca y aun así despega.",
+    mezcla: [
+      { especie: "pulmonoscorpius", da: "las pinzas, las patas y la cola con su aguijón" },
+      { especie: "meganeura", da: "las cuatro alas y los ojos enormes" },
+      { especie: "hibbertopterus", da: "el escudo de la cabeza" },
+      { especie: "arthropleura", da: "el lomo de placas rojas" },
+      { especie: "myriacantherpestes", da: "las espinas de los lados" },
+    ],
+  },
+  {
+    id: "quimera-karakorum",
+    escenario: "karakorum",
+    nombre: "La quimera de los acantilados",
     que: "Un leopardo de las nieves con alas de buitre: salta de repisa en repisa y planea.",
     mezcla: [
       { especie: "leopardo", da: "el cuerpo de rosetas y la cola larga y gruesa" },
@@ -91,7 +104,7 @@ export const QUIMERAS: readonly Quimera[] = [
   },
 ];
 
-export const quimeraDe = (escenario: string): Quimera | undefined => QUIMERAS.find((q) => q.escenario === criaturasDe(escenario));
+export const quimeraDe = (escenario: string): Quimera | undefined => QUIMERAS.find((q) => q.escenario === escenario);
 export const quimera = (id: string): Quimera | undefined => QUIMERAS.find((q) => q.id === id);
 
 /** The species that live in a sanctuary's war map. */

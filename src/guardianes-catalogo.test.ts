@@ -1,6 +1,7 @@
 // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { FLORA_PREHISTORICA } from "@modules/aerial-sanctuary/data/prehistorico";
 import { KARAKORUM_SPECIES } from "@modules/aerial-sanctuary/data/bioma-karakorum";
 import { FIJOS_HADAL, FLORA_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { INSIGNIAS } from "@modules/insignias/data/insignias";
@@ -8,7 +9,7 @@ import { JEFES } from "@modules/jefes/data/jefes";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES, FORMAS } from "@modules/macrocosmos/data/catastrofe";
-import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES } from "@modules/macrocosmos/data/santuarios-guerra";
 import { FLORA_POLO } from "@modules/polo/data/hinlopen";
 import { ESPECIES } from "@modules/sabana/domain/flora";
 import { PERSONAS_CATALOGO } from "./adapters/three/personas-animaciones";
@@ -49,12 +50,12 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
   });
 
   it("tiene la quimera de cada santuario en guerra, con lo que le da cada animal", () => {
-    expect(de("quimeras").map((e) => e.escenario).sort()).toEqual(SANTUARIOS_GUERRA.map((s) => s.escenario).sort());
+    expect(de("quimeras").map((e) => e.escenario).sort()).toEqual([...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => s.escenario).sort());
     for (const e of de("quimeras")) for (const [k] of e.modos[0]!.datos) expect(k, e.id).not.toMatch(/^[a-z-]+$/);
   });
 
   it("tiene la abominación de cada santuario en guerra, con lo que le da cada animal y cada planta", () => {
-    expect(de("abominaciones").map((e) => e.escenario).sort()).toEqual(SANTUARIOS_GUERRA.map((s) => s.escenario).sort());
+    expect(de("abominaciones").map((e) => e.escenario).sort()).toEqual([...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => s.escenario).sort());
     for (const e of de("abominaciones")) for (const [k] of e.modos[0]!.datos) expect(k, e.id).not.toMatch(/^[a-z-]+$/);
   });
 
@@ -67,7 +68,8 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
     const hay: Record<string, readonly string[]> = {
       sabana: ESPECIES.map((e) => e.id),
       "polo-dragon": FLORA_POLO.map((f) => f.id),
-      reino: KARAKORUM_SPECIES.filter((e) => e.kind === "planta").map((e) => e.id),
+      reino: FLORA_PREHISTORICA.map((f) => f.id),
+      karakorum: KARAKORUM_SPECIES.filter((e) => e.kind === "planta").map((e) => e.id),
       fondo: [...FLORA_HADAL, ...FIJOS_HADAL].map((e) => e.id),
     };
     for (const a of ABOMINACIONES) if (a.escenario !== "oasis") for (const m of a.mezcla) if (m.reino === "flora") expect(hay[a.escenario], a.id).toContain(m.especie);

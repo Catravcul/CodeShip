@@ -1,4 +1,4 @@
-import { claseFauna, criaturasDe, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
+import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { ABOMINACION, energiaManada, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { HEROE } from "../data/heroes";
@@ -163,7 +163,7 @@ export class FaunaCampo {
           const cria = j >= f.n - (f.crias ?? 0);
           this.animales.push({ id: -1 - this.animales.length, cria, ...vida(1), especie: f.especie, manada: m, campoM: campoDe({ cria, nivel: 1, manada: m }), ...en, x: hogar.x + en.dx, z: hogar.z + en.dz, yaw: azar(semilla, j) * 6.28, andando: false });
         }
-        const de = criaturasDe(santuarios[casa.lado]!);
+        const de = santuarios[casa.lado]!;
         const pone = (grande: Grande, especie: string | undefined, en: { readonly dx: number; readonly dz: number; readonly x: number; readonly z: number }): void => {
           const nivel = grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel;
           if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, campoM: campoDe({ cria: false, grande, nivel, manada: m }), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });

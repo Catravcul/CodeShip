@@ -3,7 +3,7 @@ import { HABITATS, MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, SECO, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
-import { abanico, aguja, arbolNiebla, cristales, flores, helecho, islote, junta, mata, nubeBaja, pino, pintada, seta, tronco } from "./guerra-formas";
+import { abanico, aguja, arbolEscamas, arbolSellos, colaCaballo, conosPardos, cristales, flores, helecho, helechoArboreo, helechoBajo, islote, junta, mata, nubeBaja, pino, pintada, seta, tronco } from "./guerra-formas";
 import { GUARIDAS, baobab, lirio } from "./guerra-guaridas";
 import type { NieblaVista } from "./guerra-niebla";
 
@@ -70,6 +70,7 @@ export const PAISAJES: Readonly<Record<string, Paisaje>> = {
   farallon: { suelo: 0xa89478, orilla: 0x8a7a68 },
   canchal: { suelo: 0x96908a, pelado: true },
   "nido-gigante": { suelo: 0x6d6a48, orilla: 0x57503f },
+  "tronco-hueco": { suelo: 0x5d6a38, orilla: 0x4a3a28 },
   // The trench's floor (santuario2.md, fondo-hadal.ts): the open hatch and its light, the field of xenophyophores, the fall of carrion, the vents, the pillow lava.
   compuerta: { suelo: 0xa9a88f, orilla: 0x8f9aa0, agua: 0x7fe6f2, pelado: true },
   xenofioforos: { suelo: 0xb5ab8c },
@@ -200,37 +201,41 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "hongo-madre", por: 0.05, min: 0.6, max: 1.2, forma: () => cristales(0xb06af0, 0xe6c8ff) },
   ],
   reino: [
-    // The cloud forest: wide flat crowns of moss with vines under them, and trees all in violet flower.
-    { en: BOSQUE, por: 0.24, min: 0.9, max: 1.6, forma: () => arbolNiebla(0x5f9f34, 0x7fbf3f) },
-    { en: BOSQUE, por: 0.13, min: 0.8, max: 1.3, forma: () => arbolNiebla(0x4b8a30, 0x6fae3a) },
-    { en: BOSQUE, por: 0.06, min: 0.8, max: 1.2, forma: () => arbolNiebla(0xa874dc, 0xcfa2f2) },
-    // On the cliffs: cloud that clings to them, crystals, a tree that holds on and, seldom, an islet in the air.
+    // The forest of the Carboniferous (Berón 2027-01-01: its flora too at twice its size): tree ferns, and over them scale trees.
+    // (Twice the trees of the cliffs: at twice its real height, a scale tree would be 80 m, and would hide the field.)
+    { en: BOSQUE, por: 0.2, min: 0.9, max: 1.5, forma: () => helechoArboreo(12) },
+    { en: BOSQUE, por: 0.09, min: 0.9, max: 1.3, forma: () => arbolEscamas(19) },
+    { en: BOSQUE, por: 0.05, min: 0.9, max: 1.3, forma: () => arbolSellos(15) },
+    { en: BOSQUE, por: 0.12, min: 0.8, max: 1.5, forma: () => helechoBajo(4.5) },
+    // On the cliffs: cloud that clings to them, crystals, a fern that holds on and, seldom, an islet in the air.
     { en: MONTANA, por: 0.035, min: 0.8, max: 1.6, forma: nubeBaja },
     { en: MONTANA, por: 0.022, min: 0.9, max: 1.9, forma: () => cristales(0x9a6fe6, 0xcdb0ff) },
-    { en: MONTANA, por: 0.04, min: 0.6, max: 1, forma: () => arbolNiebla(0x5f9f34, 0x8fc64a) },
+    { en: MONTANA, por: 0.04, min: 0.6, max: 1, forma: () => helechoArboreo(9, 7) },
     { en: MONTANA, por: 0.005, min: 0.9, max: 1.6, forma: islote },
     // On the open ground: lilies and lilac, low ferns, pale stones with moss.
     { en: LIBRE, por: 0.07, min: 0.7, max: 1.4, forma: () => flores(0xb78af0, 0xe6a8ec) },
-    { en: LIBRE, por: 0.05, min: 0.7, max: 1.3, forma: helecho },
+    { en: LIBRE, por: 0.05, min: 1.2, max: 2.2, forma: helecho },
     { en: LIBRE, por: 0.014, min: 0.5, max: 1.2, forma: () => junta([pintada(new THREE.IcosahedronGeometry(1.1, 0).scale(1.2, 0.8, 1), 0xb3aeb8), mata(0.8, 0.6, 0.1, 0, 0.4, 0x7fae45)]) },
-    // Reeds and pink lilies round the lagoons.
-    { en: LIBRE, habitat: "humedal-nubes", cerca: 8, por: 0.5, min: 0.8, max: 1.5, forma: () => junta(Array.from({ length: 6 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 2.8, 3, 1, true).rotateZ(0.2 * Math.sin(i * 2.2)).translate(Math.sin(i * 2.4) * 0.6, 1.3, Math.cos(i * 2.4) * 0.6), i % 3 ? 0x7fbf3f : 0xa67ae0))) },
+    // Giant horsetails and pink lilies round the lagoons.
+    { en: LIBRE, habitat: "humedal-nubes", cerca: 9, por: 0.16, min: 0.8, max: 1.5, forma: () => colaCaballo(9) },
+    { en: LIBRE, habitat: "humedal-nubes", cerca: 8, por: 0.3, min: 0.8, max: 1.5, forma: () => junta(Array.from({ length: 6 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 2.8, 3, 1, true).rotateZ(0.2 * Math.sin(i * 2.2)).translate(Math.sin(i * 2.4) * 0.6, 1.3, Math.cos(i * 2.4) * 0.6), i % 3 ? 0x7fbf3f : 0xa67ae0))) },
     { en: LIBRE, habitat: "humedal-nubes", por: 0.06, min: 0.8, max: 1.3, forma: () => junta([pintada(new THREE.CylinderGeometry(1.5, 1.6, 0.12, 9).translate(0, 0.12, 0), 0x46c4de), pintada(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 7).translate(0.4, 0.22, 0.3), 0x8fce4a), mata(0.24, 0.4, 0.4, 0.3, 0.8, 0xf6a8dc)]) },
     // Tall grass in the wind, with its flowers.
     { en: LIBRE, habitat: "pradera-viento", por: 0.34, min: 0.7, max: 1.4, forma: () => junta(Array.from({ length: 5 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 1.9, 3, 1, true).rotateZ(-0.45 - 0.1 * (i % 3)).translate(Math.sin(i * 1.9) * 0.6, 0.8, Math.cos(i * 1.9) * 0.6), i % 2 ? 0xd6e07a : 0xa9cc4e))) },
     { en: LIBRE, habitat: "pradera-viento", por: 0.22, min: 0.8, max: 1.5, forma: () => flores(0xa878ec, 0xffe27a) },
+    { en: LIBRE, habitat: "pradera-viento", por: 0.09, min: 1, max: 1.9, forma: conosPardos },
     // One walks between the great trees, in the mist.
-    { en: LIBRE, habitat: "bosque-niebla", por: 0.055, min: 1.1, max: 1.8, forma: () => arbolNiebla(0x4b8a30, 0x74b43c) },
-    { en: LIBRE, habitat: "bosque-niebla", por: 0.2, min: 0.9, max: 1.7, forma: helecho },
+    { en: LIBRE, habitat: "bosque-niebla", por: 0.045, min: 0.9, max: 1.3, forma: () => helechoArboreo(12) },
+    { en: LIBRE, habitat: "bosque-niebla", por: 0.2, min: 1.3, max: 2.4, forma: helecho },
     { en: LIBRE, habitat: "farallones-nubes", cerca: 9, por: 0.24, min: 0.9, max: 2.3, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.1, 1.1, 1), 0xa29da8) },
     { en: LIBRE, habitat: "farallones-nubes", por: 0.07, min: 0.5, max: 1.3, forma: () => cristales(0x9a6fe6, 0xcdb0ff) },
     // Cushions in flower on the tableland, with low cloud here and there.
     { en: LIBRE, habitat: "meseta-nubes", por: 0.3, min: 0.7, max: 1.4, forma: () => junta([mata(0.9, 0.12, 0, 0, 0.35, 0x7fa84a), mata(0.45, 0.35, 0.3, 0.2, 0.5, 0xf4f0ff), mata(0.4, 0.3, -0.5, -0.2, 0.5, 0xc79af0)]) },
     { en: LIBRE, habitat: "meseta-nubes", por: 0.02, min: 0.5, max: 0.9, forma: nubeBaja },
-    // The lair of the abomination: boughs fallen from the nest and bones of carrion.
-    { en: LIBRE, habitat: "nido-gigante", por: 0.16, min: 0.7, max: 1.4, forma: () => junta([tronco(0.12, 0.2, 4.2, 0x6b4a34).rotateZ(1.45).translate(1.6, 0.25, 0), mata(0.7, 0.4, -1.8, 0.2, 0.5, 0x5f8a68)]) },
-    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.3, forma: () => junta([0, 1, 2, 3].map((i) => pintada(new THREE.TorusGeometry(1.1 - i * 0.12, 0.1, 4, 7, Math.PI).translate(0, 0, i * 0.7 - 1), 0xe9e2cc))) },
-    { en: LIBRE, habitat: "nido-gigante", por: 0.03, min: 0.8, max: 1.2, forma: () => arbolNiebla(0x3f7a30, 0x5f9f34) },
+    // The lair of the abomination: seed ferns, horsetails and trunks of scale tree, fallen.
+    { en: LIBRE, habitat: "tronco-hueco", por: 0.05, min: 0.7, max: 1.2, forma: () => tronco(0.7, 0.9, 6, 0x62583f, 7).rotateZ(Math.PI / 2).translate(3, 0.6, 0) },
+    { en: LIBRE, habitat: "tronco-hueco", por: 0.1, min: 0.7, max: 1.2, forma: () => helechoBajo(3.4) },
+    { en: LIBRE, habitat: "tronco-hueco", por: 0.05, min: 0.6, max: 1, forma: () => colaCaballo(7, 0x5f9a4a) },
   ],
   karakorum: [
     // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
@@ -264,6 +269,8 @@ const ESTRATO = 3.6;
 /** Cells on a side of each tile, and of land beyond the field. */
 const LOSETA = 40;
 const FUERA = 14;
+/** A flying island's edge: so far past the field's (m), and how far down its side goes; the sea of clouds lies a little above that. */
+const CANTO = { lejosM: 9, hondoM: 64, marM: -46 } as const;
 
 export class CampoGuerra {
   readonly root = new THREE.Group();
@@ -273,6 +280,8 @@ export class CampoGuerra {
   /** The ground's heights, a point per cell (and `FUERA` more all round). */
   private readonly lado: number;
   private readonly alturas: Float32Array;
+  /** All the field is one flying island (`islaVoladora`). */
+  private readonly isla: boolean;
 
   constructor(
     private readonly t: Terreno,
@@ -281,11 +290,13 @@ export class CampoGuerra {
   ) {
     this.root.name = "campo-guerra";
     this.lado = t.lado + FUERA * 2;
+    this.isla = santuarios.every((s) => santuarioGuerra(s)?.islaVoladora);
     this.alturas = this.levanta();
     this.suelo();
     this.cosas();
     this.guaridas();
     this.root.add((this.muro = this.pared()));
+    if (this.isla) this.marDeNubes();
   }
 
   /** Whose land a point is, as it is drawn: a habitat is all its own side's; the dry middle, where a side of water or of the underground is the nearest, wears the nearest one's of the open air (with none, its own). */
@@ -303,6 +314,10 @@ export class CampoGuerra {
   /** The middle of a column or row of the ground, its margin included. */
   private medio(i: number): number {
     return this.t.medio(i - FUERA);
+  }
+  /** How far past the edge of the flying island a point is (m; the edge is not a round one). */
+  private pasado(x: number, z: number): number {
+    return Math.hypot(x, z) - this.t.radio - CANTO.lejosM - (ruido(x / 26 + 5, z / 26) - 0.5) * 22;
   }
   private tipo(i: number, j: number): number {
     const [a, b] = [i - FUERA, j - FUERA];
@@ -334,6 +349,8 @@ export class CampoGuerra {
       } else if (d[k]! > 0) h[k] = (3.4 + Math.min(d[k]!, 7) * 3.1) * (0.55 + ruido(x / 13, z / 13) * 0.6 + azar(i, j) * 0.28);
       else if (this.tipo(i, j) === BOSQUE) h[k] = ruido(x / 10, z / 10) * 1.2;
       else if (this.tipo(i, j) === AGUA) h[k] = HONDO;
+      const cae = this.isla ? this.pasado(x, z) : 0;
+      if (cae > 0) h[k] = Math.max(-CANTO.hondoM, h[k]! - (cae / MAPA.celdaM) ** 1.5 * (16 + azar(i, j) * 9));
     }
     return h;
   }
@@ -384,7 +401,7 @@ export class CampoGuerra {
       const k = Math.min(1, y / 22) + (r - 0.5) * 0.3;
       c.set(b.monte[0]).lerp(o.set(b.monte[1]), Math.max(0, Math.min(1, k * 2)));
       // (in a gorge, each ledge its layer's colour)
-      if (b.estratos) c.lerp(o.set(b.estratos[Math.round(y / ESTRATO + (r - 0.5) * 0.6 + 8) % b.estratos.length]!), 0.8);
+      if (b.estratos) c.lerp(o.set(b.estratos[Math.max(0, Math.round(y / ESTRATO + (r - 0.5) * 0.6 + 8)) % b.estratos.length]!), 0.8);
       c.lerp(o.set(b.monte[2]), Math.max(0, Math.min(1, k * 2.6 - (b.estratos ? 1.9 : 1.25))));
     } else {
       c.set(b.suelo[0]).lerp(o.set(b.suelo[1]), Math.min(1, r * 1.3)).lerp(o.set(b.suelo[2]), Math.max(0, ruido(x / 34 + 9, z / 34) - 0.45) * 1.7);
@@ -420,6 +437,7 @@ export class CampoGuerra {
       const t = this.tipo(i, j);
       if (t === COMANDANTE_AGUA || t === AGUA) continue;
       const [x0, z0] = [this.medio(i), this.medio(j)];
+      if (this.isla && this.pasado(x0, z0) > -4) continue;
       const s = this.de(x0, z0);
       const base = Math.min(...this.t.bases.map((b) => Math.hypot(x0 - b.x, z0 - b.z)));
       const h = this.t.habitatEn(x0, z0);
@@ -464,6 +482,29 @@ export class CampoGuerra {
       m.scale.setScalar(h.nucleoM / HABITATS.huecos[h.hueco]!.nucleoM);
       this.root.add(m);
     }
+  }
+
+  /** Under a flying island, the sea of clouds, as far as one sees. */
+  private marDeNubes(): void {
+    const R = this.t.radio;
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+    const mar = new THREE.Mesh(pintada(new THREE.RingGeometry(R * 0.9, R + 900, 48, 1).rotateX(-Math.PI / 2), 0xb9cbe6), mat);
+    (mar.geometry as THREE.BufferGeometry).computeVertexNormals();
+    mar.position.y = CANTO.marM;
+    const n = Math.round(R * 1.5);
+    const nubes = new THREE.InstancedMesh(nubeBaja(), mat, n);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996;
+      // (Thicker by the island.)
+      const r = R + 14 + 330 * azar(i, 3) ** 1.7;
+      const e = 5 + azar(i, 7) * 7;
+      nubes.setMatrixAt(i, m.compose(new THREE.Vector3(Math.sin(a) * r, CANTO.marM - 2, Math.cos(a) * r), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i), new THREE.Vector3(e, e * (0.5 + azar(i, 11) * 0.5), e)));
+    }
+    nubes.computeBoundingSphere();
+    mar.name = "mar-nubes";
+    nubes.name = "mar-nubes-bancos";
+    this.root.add(mar, nubes);
   }
 
   /** The catastrophe on the edge: a wall of cloud, its biome's colour on each stretch, fading upwards. */

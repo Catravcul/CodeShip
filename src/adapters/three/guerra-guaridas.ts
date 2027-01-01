@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { cristales, junta, mata, pintada, seta, tronco } from "./guerra-formas";
+import { arbolEscamas, cristales, helechoArboreo, helechoBajo, junta, mata, pintada, seta, tronco } from "./guerra-formas";
 
 /**
  * THE LANDMARK OF EACH ABOMINATION'S LAIR (Berón 2026-12-31: «se crean hábitats especiales para las abominaciones en los
@@ -68,6 +68,21 @@ export const GUARIDAS: Readonly<Record<string, () => THREE.BufferGeometry>> = {
       ...corro(10, 7.4, (_a, x, z, i) => [barra([x * 0.8, 12, z * 0.8], [x * 1.3, 13.6 + (i % 2) * 1.6, z * 1.3], 1.4, 0.1, i % 2 ? 0x4f7a68 : 0x6a9a80, 5)]),
       ...[0, 1, 2].map((i) => mata(1.2, 13.2, Math.sin(i * 2.1) * 1.7, Math.cos(i * 2.1) * 1.7, 1.3, 0xf2e8d2)),
       ...corro(6, 7, (_a, x, z, i) => [mata(1.7, 0.5, x, z, 0.8, i % 2 ? 0xe08a2c : 0x8f9f78)]),
+    ]),
+  // The hollow stump of a giant scale tree: its bark in rows of diamonds, its broken edge, its dark door to the camera, and ferns that grow in it.
+  "tronco-hueco": () =>
+    junta([
+      ...[0, 1, 2, 3, 4].map((i) => pintada(new THREE.CylinderGeometry(5.5 - i * 0.22, 5.8 - i * 0.22 + (i ? 0 : 1), 2.3, 12, 1, true).rotateY(i * 0.26).translate(0, 1.1 + i * 2.25, 0), i % 2 ? 0x7d7258 : 0x62583f)),
+      ...corro(12, 4.7, (a, x, z, i) => [pintada(new THREE.ConeGeometry(1.4, 2.4 + (i % 4) * 1.1, 4).rotateY(a).translate(x, 12 + (i % 4) * 0.4, z), i % 2 ? 0x6f6450 : 0x8a7c60)]),
+      pintada(new THREE.CylinderGeometry(4.6, 4.6, 0.3, 12).translate(0, 10.8, 0), 0x3a2c20),
+      helechoArboreo(8, 9).translate(0.4, 10.2, 0),
+      helechoArboreo(5, 7, 0x6fae3a, 0xa2cf5a).translate(-2.6, 10.4, 1.4),
+      ...corro(8, 7.6, (_a, x, z, i) => (Math.abs(x) < 3 && z > 0 ? [] : [barra([x * 0.62, 2.6, z * 0.62], [x * 1.04, 0, z * 1.04], 1.3, 0.35, i % 2 ? 0x5a5038 : 0x7d7258)])),
+      pintada(new THREE.SphereGeometry(2.8, 8, 6).scale(1, 1.5, 0.5).translate(0, 3, 5.1), 0x17100c),
+      pintada(new THREE.SphereGeometry(1.1, 7, 5).scale(1, 1.4, 0.4).translate(0, 2.4, 6.3), 0xffa040),
+      helechoBajo(3.2).translate(-6, 0, 3.4),
+      helechoBajo(2.6).translate(5.8, 0, 4),
+      arbolEscamas(17).rotateZ(0.05).translate(5.6, 0, -4),
     ]),
   // The giant sea lily, with others at its foot.
   "lirios-gigantes": () =>

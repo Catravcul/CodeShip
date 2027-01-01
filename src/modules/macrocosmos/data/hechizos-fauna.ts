@@ -11,7 +11,8 @@ import type { Grande, Nivel } from "./ejercito";
 export const HECHIZOS_DE_FAUNA: Readonly<Record<string, Readonly<Record<Grande, readonly string[]>>>> = {
   sabana: { quimera: ["temblor-raices"], abominacion: ["cadenas-espinas", "savia", "corteza"] },
   "polo-dragon": { quimera: ["aullido"], abominacion: ["ventisca", "astas-hielo", "manto-escarcha"] },
-  reino: { quimera: ["aletazo"], abominacion: ["mar-nubes", "lluvia-huesos", "manto-plumas"] },
+  reino: { quimera: ["aletazo"], abominacion: ["mar-nubes", "polen", "corteza"] },
+  karakorum: { quimera: ["aletazo"], abominacion: ["mar-nubes", "lluvia-huesos", "manto-plumas"] },
   fondo: { quimera: ["corriente"], abominacion: ["tinta", "peso-abismo", "manto-escarcha"] },
   oasis: { quimera: ["aletazo"], abominacion: ["lirios-brasa", "polen", "arbol-agua"] },
 };

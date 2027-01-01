@@ -61,6 +61,18 @@ export const FORMAS_HUMANAS: readonly FormaHumana[] = [
   },
   {
     id: "quimera-reino",
+    receta: ella("t6", "mono", "negro", "miel"),
+    ropa: { arriba: 0x4a5058, abajo: 0x6a2c22, cuero: 0x2c2a26, luz: 0xffa040 },
+    distintivos: [
+      d("alas", "meganeura", "cuatro alas de libélula plegadas a la espalda", 0xbfe2f2, 0x5a4a58),
+      d("placas", "arthropleura", "hombreras y peto de placas rojas", 0x8e2f26, 0xd0703a),
+      d("cola", "pulmonoscorpius", "una cola de escorpión", 0x59606a, 0xb8502a),
+      d("antenas", "hibbertopterus", "dos antenas largas", 0xa09468),
+      d("gorguera", "myriacantherpestes", "una gorguera de espinas", 0xe8d8a0, 0x4f8a72),
+    ],
+  },
+  {
+    id: "quimera-karakorum",
     receta: el("t4", "atras", "gris", "verde", "perilla"),
     ropa: { arriba: 0xe9e2d2, abajo: 0x9a8f80, cuero: 0x4a4038, luz: 0xffe6a0 },
     distintivos: [
@@ -123,6 +135,19 @@ export const FORMAS_HUMANAS: readonly FormaHumana[] = [
   },
   {
     id: "abominacion-reino",
+    receta: el("t5", "atras", "castano-oscuro", "azul", "corta"),
+    ropa: { arriba: 0x6a5a40, abajo: 0x4a4030, cuero: 0x33281e, luz: 0x9fe070 },
+    distintivos: [
+      d("antenas", "meganeura", "dos antenas finas", 0x3a78c8),
+      d("placas", "arthropleura", "hombreras y peto de placas rojas", 0x8e2f26, 0xd0703a),
+      d("rayas", "pulmonoscorpius", "brazaletes y grebas de coraza gris", 0x59606a, 0x8a6a3a),
+      d("raices", "lepidodendron", "corteza a rombos que le sube por las piernas", 0x7a6a50),
+      d("copa", "psaronius", "un helecho arbóreo que le crece en la espalda", 0x5f9f34, 0x5a4030),
+      d("cristales", "calamites", "cañas de cola de caballo entre los hombros", 0x6fae5a, 0xb8d88a),
+    ],
+  },
+  {
+    id: "abominacion-karakorum",
     receta: ella("t5", "mono", "castano-oscuro", "miel"),
     ropa: { arriba: 0xd8ccb4, abajo: 0x7a6a54, cuero: 0x44382c, luz: 0xffa040 },
     distintivos: [

@@ -122,6 +122,13 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "escarabajo-cueva": A("masticar-mandibulas", "restos de animales y plantas, y guano de murciélago", real("Wikipedia, https://en.wikipedia.org/wiki/Leptodirus")),
   "murcielago-cueva": A("cazar-al-vuelo", "polillas y escarabajos", ADW("Rhinolophus ferrumequinum")),
   "murcielago-moreno": A("cazar-al-vuelo", "mosquitos, polillas, escarabajos y moscas", real("Wikipedia, https://en.wikipedia.org/wiki/Little_brown_bat")),
+  // Los insectos prehistóricos de las nubes (prehistoricos.ts)
+  meganeura: A("cazar-al-vuelo", "otros insectos", real("Wikipedia, https://en.wikipedia.org/wiki/Meganeura")),
+  mazothairos: A("lamer-chupar", "el jugo de las plantas", real("Wikipedia, https://en.wikipedia.org/wiki/Palaeodictyoptera")),
+  arthropleura: A("masticar-mandibulas", "restos de plantas", real("Wikipedia, https://en.wikipedia.org/wiki/Arthropleura")),
+  myriacantherpestes: A("masticar-mandibulas", "hojas caídas", supuesto("nuestro, de los milpiés de hoy")),
+  hibbertopterus: A("masticar-patas", "invertebrados pequeños del fondo", real("Wikipedia, https://en.wikipedia.org/wiki/Hibbertopterus")),
+  pulmonoscorpius: A("desgarrar-presa", "artrópodos y animales de cuatro patas pequeños", real("Wikipedia, https://en.wikipedia.org/wiki/Pulmonoscorpius")),
   salangana: A("cazar-al-vuelo", "insectos cazados al vuelo", real("Wikipedia, https://en.wikipedia.org/wiki/Edible-nest_swiftlet")),
   "perrito-pradera": A("mordisquear", "hierba, y en invierno chumberas y raíces", real("Wikipedia, https://en.wikipedia.org/wiki/Black-tailed_prairie_dog")),
   marmota: A("roer-con-manos", "hierbas, flores y semillas", ADW("Marmota caudata")),

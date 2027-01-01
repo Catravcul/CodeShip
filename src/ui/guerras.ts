@@ -45,7 +45,7 @@ interface Bando {
 export type SalaGuerra = readonly { readonly nombre: string; readonly escenario: string; readonly color: string; readonly ia: boolean; readonly heroe: OpcionHeroe; /** Those with the same one are allies; none, everyone against everyone. */ readonly grupo?: number }[];
 
 /** A map's name: its escenario's, or that of a land a sanctuary had before. */
-const nombreMapa = (id: string): string => (santuarioGuerra(id)?.antes ? santuarioGuerra(id)!.nombre : nombreEscenario(id));
+const nombreMapa = (id: string): string => santuarioGuerra(id)?.mapa ?? (santuarioGuerra(id)?.antes ? santuarioGuerra(id)!.nombre : nombreEscenario(id));
 /** What fighting on a chosen map changes, told under its selector (macrocosmos.md §7.10). */
 export const cuentaMapa = (mapa: string): string =>
   `Todos luchan en «${nombreMapa(mapa)}». Cada santuario conserva sus edificios y su gente; su colosal pasa a ser ${colosalesDe(mapa).map((c) => `el ${edificioDe(c, mapa)!.nombre}`).join(" y ")}, y sus minis, los de este mapa.`;

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { EDIFICIOS, edificio, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, edificio, haceDe, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -649,7 +649,7 @@ export class GuerraVista {
     }
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false }));
     s.renderOrder = 5;
-    s.scale.setScalar(e.tipo === "principal" ? 7 : 4.8);
+    s.scale.setScalar(haceDe(e, "principal") ? 7 : 4.8);
     s.userData.paso = paso;
     this.escena.add(s);
     return s;
@@ -991,7 +991,8 @@ export class GuerraVista {
       this.catastrofe(u, s, dt);
       alto = 24;
     } else if (u.animal) {
-      this.maestroAnimal(u, s, crece * (lanza ? 1.1 : 1), n.y, ritmo);
+      // (A resident of the new race, of a resident's size.)
+      this.maestroAnimal(u, s, (altoDe(u.nivel) / TALLA_UNIDAD.maestro) * (lanza ? 1.1 : 1), n.y, ritmo);
     } else if (this.entero(u, s, lanza, crece, humano, n)) {
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (jefe) {
@@ -1017,6 +1018,8 @@ export class GuerraVista {
     }
     // (A master turned into an animal of the sea breathes there.)
     if (n.pompa && !(u.animal && NADAN.has(especieMaestro(u, s)))) this.pompas?.pon(u.x, n.pompa.y, u.z, 0, n.pompa.r);
+    // And a green one round the new race's, people and animals at once.
+    if (u.raza) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.22, 1, r * 1.22, _c.set(0x8ff0a8));
     // A silver ring round a Wendigo's, so it is found among the others from its first level.
     if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
     if (!vuela(u)) alto += n.alza;

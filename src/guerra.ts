@@ -458,6 +458,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         caido = partida.bandos[s.bando]!;
         hud.aviso(`${caido.nombre} pierde su ${edificioDe(s.por, caido.tierra)!.nombre.toLowerCase()} y queda fuera`, partida.aliados(s.bando, mio.id) ? "mal" : "bien");
       }
+      if (s.tipo === "fusion") {
+        hud.aviso(s.bando === mio.id ? "Tu Centro de convivencia es el nuevo maestro: la humanidad y las demás formas de vida ya son una sola raza" : `El Centro de convivencia de ${partida.bandos[s.bando]!.nombre} es su nuevo maestro: ahora es su núcleo`, partida.aliados(s.bando, mio.id) ? "bien" : "", s.bando === mio.id ? s : undefined);
+        continue;
+      }
       const aliado = s.bando !== mio.id && partida.aliados(s.bando, mio.id) ? partida.bandos[s.bando] : undefined;
       if (aliado && s.tipo === "ataque" && Math.hypot(s.x - aliado.x, s.z - aliado.z) < PARTIDA.casaM + 20) hud.aviso(`${aliado.nombre}, de tu grupo, tiene visita`, "mal", s);
       if (s.bando !== mio.id) continue;

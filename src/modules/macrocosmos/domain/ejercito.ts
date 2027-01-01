@@ -46,7 +46,7 @@ export function alumbrados(edificios: readonly string[], s: RindeSolar): number 
   return edificios.includes("comandante") ? Math.min(s.hasta, edificios.filter((id) => id !== "comandante").length) : 0;
 }
 
-export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "produce">;
+export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "poblacionConvivencia" | "produce">;
 /** What its researches multiply that by, all together (1: none). */
 export function mejora(b: Pick<Bando, "investigadas">, que: Factor): number {
   return (b.investigadas ?? []).reduce((k, id) => k * (investigacion(id)?.efecto[que] ?? 1), 1);
@@ -58,8 +58,9 @@ function mejoraProduce(b: Bando, r: Recurso): number {
 
 /** Population the side has (its cap, by its buildings — the Residencias raise it — never past the hard cap) and what its army uses. */
 export function poblacion(b: Bando): { readonly tope: number; readonly usado: number } {
-  const porResidencia = (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto.poblacionResidencia ?? 0), 0);
-  const tope = Math.min(b.limite ?? POBLACION.porPlaza, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (id === "residencias" ? porResidencia : 0)) * rinde(b.pasos?.[i])), 0));
+  const suma = (que: "poblacionResidencia" | "poblacionConvivencia") => (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto[que] ?? 0), 0);
+  const mas: Readonly<Record<string, number>> = { residencias: suma("poblacionResidencia"), convivencia: suma("poblacionConvivencia") };
+  const tope = Math.min(b.limite ?? POBLACION.porPlaza, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (mas[id] ?? 0)) * rinde(b.pasos?.[i])), 0));
   const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.poblacion, 0);
   return { tope, usado };
 }

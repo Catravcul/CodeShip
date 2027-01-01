@@ -1,4 +1,4 @@
-import { nivel, type Rol } from "../data/ejercito";
+import { NUEVA_RAZA, nivel, type Rol } from "../data/ejercito";
 import { OFICIOS } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
 
@@ -18,6 +18,8 @@ export interface ConRol {
   /** When it last did its role's work, and when it was last helped by each (s of the match). */
   trabajo?: number;
   ayudada?: Partial<Record<Rol, number>>;
+  /** Of the new race (data/ejercito.ts `NUEVA_RAZA`). */
+  raza?: true;
 }
 
 /** All it takes to know any role at that level from the start. */
@@ -50,7 +52,7 @@ export const reposoCon = (s: number): number => Math.max(OFICIOS.medico.reposoMi
 /** The scout's and the warrior's own pace, the scout's sight, the fighters' own blow, and the share of each blow the warrior feels (1: whoever is of another role). */
 export const pasoPropio = (u: ConRol): number => (u.profesion === "explorador" || u.profesion === "guerrero" ? 1 + OFICIOS[u.profesion].paso * pesoRol(nivelRol(u)) : 1);
 export const vistaPropia = (u: ConRol): number => (u.profesion === "explorador" ? 1 + OFICIOS.explorador.vista * pesoRol(nivelRol(u)) : 1);
-export const golpePropio = (u: ConRol): number => (u.profesion === "guerrero" ? 1 + OFICIOS.guerrero.fuerza * pesoRol(nivelRol(u)) : u.profesion === "adepto" ? 1 + OFICIOS.adepto.golpe * (nivelRol(u) - 1) : 1);
+export const golpePropio = (u: ConRol): number => (u.raza ? NUEVA_RAZA.fuerza : 1) * (u.profesion === "guerrero" ? 1 + OFICIOS.guerrero.fuerza * pesoRol(nivelRol(u)) : u.profesion === "adepto" ? 1 + OFICIOS.adepto.golpe * (nivelRol(u) - 1) : 1);
 export const aguantePropio = (u: ConRol): number => (u.profesion === "guerrero" ? 1 - OFICIOS.guerrero.aguanta * pesoRol(nivelRol(u)) : 1);
 
 const coma = (n: number): string => String(Math.round(n * 10) / 10).replace(".", ",");

@@ -156,7 +156,7 @@ export function htmlFormacion(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | u
     const con = i?.suyo ? ` · con ${esc(unoDe(todos, i.suyo))}` : i?.externo ? ` · con ${esc(i.externo.nombre)}, de fuera` : "";
     const sigue = !que || falta === "tope" || falta === "edificio"
       ? `<b>${falta === "tope" ? `Llega al nivel ${TOPE}` : falta === "edificio" ? "Aquí no puede formarse" : pide.length ? "Todas pedidas" : "Hechas en este nivel"}</b><small>${falta === "tope" ? "Nada más que aprender" : falta === "edificio" ? "No sale de su base" : "Al subir de nivel se repiten"}</small>`
-      : `<b>${esc(que.nombre)}</b><small>+${coma(trasFormarse(0, que.id, aprende.ritmo))} exp · ${que.s} s${con}</small>`;
+      : `<b>${esc(que.nombre)}</b><small>+${coma(trasFormarse(0, que.id, aprende.ritmo))} exp · ${Math.round(p.duraFormacion(b, que))} s${con}</small>`;
     const compra = !que || falta === "tope" || falta === "edificio" ? "—" : falta === "grado" ? `Grado ${que.grado}` : falta === "escondida" ? "Se fue" : precio(p.precioFormarse(u, que.id, sitio));
     return `<div class="gu-tabla-fila" data-fila="${u.id}"><button class="gu-quien" data-ve="${u.id}">${esc(quien)} <small>nivel ${u.nivel} · ${ahora}</small><u style="--k:${avanceHeroe(u)}"></u></button><div class="gu-sigue">${sigue}</div><button class="gu-compra" data-forma="${u.id}" data-en="${sitio}"${s?.permiso.ok ? "" : " disabled"} aria-label="${esc(`${quien}: ${que && !falta ? `comprar ${que.nombre}` : "nada que comprar ahora"}`)}">${compra}</button><button class="gu-deja" data-deja="${u.id}"${pide.length ? "" : " disabled"} aria-label="${esc(`${quien}: dejar las formaciones`)}">✕</button></div>`;
   };

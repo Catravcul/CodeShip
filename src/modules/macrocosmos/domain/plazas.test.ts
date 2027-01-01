@@ -51,6 +51,16 @@ describe("para cuántos es el mapa, aparte de cuántos juegan", () => {
     for (let t = 0; t < 150; t += 0.5) (p.avanza(0.5), rivales.forEach((r) => r.piensa()));
     expect(p.edificios.length).toBeGreaterThan(antes);
   });
+  it("los packs de un titán salen de la tierra de su santuario, no de otra con su número; las libres se quedan en casa", () => {
+    const p = guerra(["sabana", "oasis"], 8);
+    const { packs, todos } = p.titanes!;
+    for (const t of todos) packs.junta(Object.assign(t, { asaltos: 1 }), todos);
+    for (const b of p.bandos) {
+      const van = packs.de(b.id);
+      expect(van.length).toBeGreaterThan(0);
+      expect(new Set(van.map((a) => a.manada.casa.lado))).toEqual(new Set([b.lado]));
+    }
+  });
   it("y aprovecha su límite: acabado su plan, hace sitio para más gente", () => {
     const p = new Partida({ plazas: 8, bandos: [{ nombre: "a", santuario: "sabana", ia: false }, { nombre: "b", santuario: "polo-dragon", ia: true }], conJefes: true });
     p.trampa(p.bandos[0]!, "invencible", true);

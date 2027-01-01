@@ -19,7 +19,7 @@ import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { CAMARA_FUGA, GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
-import { alumnosDe, claveAlumno, conNombre, quienCrece, quienesVan, subenJuntos, type OpcionHeroe } from "./ui/heroe-guerra";
+import { claveAlumno, conNombre, quienCrece, vanJuntos, subenJuntos, type OpcionHeroe } from "./ui/heroe-guerra";
 import { nombreEspecie as especie } from "./ui/marco-unidad";
 import { GuerraHud, desbloquea, porque, type MandoGuerra } from "./ui/guerra-hud";
 
@@ -116,11 +116,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const us = partida.crecientes(mio);
     return us.find((u) => u.id === id) ?? us[0];
   };
-  /** Whoever is to train together; none said, or gone, the first: the hero. */
-  const alumnos = (clave?: string) => {
-    const as = alumnosDe(partida, mio, bandos[0]!.heroe);
-    return as.find((a) => a.clave === clave) ?? as[0];
-  };
   const nombreDe = (u: UnidadGuerra | undefined): string => (u ? quienCrece(bandos[0]!.heroe, mio, u).nombre : "Tu héroe");
   const mando: MandoGuerra = {
     partida,
@@ -192,6 +187,13 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     sacar(id) {
       if (!partida.sacar(mio, id)) hud.aviso("No cabe fuera: la población está al tope", "mal");
     },
+    contratar(id) {
+      const r = partida.contratar(mio, id);
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", dinero: "No hay dinero para su primera hora: lo dejan las visitas" }[r.motivo], "mal");
+    },
+    despedirExterno(id) {
+      partida.despedirExterno(mio, id);
+    },
     trampa(cual, si) {
       partida.trampa(mio, cual, si);
       hud.aviso(`Trampa ${si ? "activada" : "quitada"}: ${{ vision: "ver todo el mapa", recursos: "recursos sin límite", prisa: "todo ultrarrápido", invencible: "tu gente y tus edificios, invencibles" }[cual]}`, si ? "bien" : "");
@@ -219,19 +221,22 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       hud.abre(dentro ? { tipo: "formaciones", id: dentro.id } : conNevaeh ? { tipo: "nevaeh" } : undefined);
       if (!dentro && !conNevaeh) hud.aviso(`${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
-    formar(id, que, quienes) {
-      const a = alumnos(quienes);
-      if (!a) return;
-      const van = quienesVan(partida, mio, a.us, id, que).filter((u) => partida.formar(mio, id, que, u).ok);
-      if (!van.length) return;
+    formar(id, quienes) {
+      const us = quienes.map((q) => partida.blanco(q)?.u).filter((u): u is UnidadGuerra => u?.bando === mio.id);
+      const van = us.length > 1 ? vanJuntos(partida, mio, us, id).van : us;
+      const pide = (u: UnidadGuerra) => {
+        const s = partida.siguienteFormacion(mio, id, u);
+        return s && partida.formar(mio, id, s.actividad.id, u).ok ? s.actividad.id : undefined;
+      };
+      const [que, ...mas] = van.map(pide).filter((x) => x !== undefined);
+      if (que === undefined) return;
       const { nombre } = actividadDe(que, mio.tierra)!;
-      if (a.us.length > 1) return hud.aviso(`${a.opcion.nombre}: ${van.length === 1 ? "va 1" : `van ${van.length}`} a formarse: ${nombre}`);
-      hud.aviso(vivencia(van[0]!)!.cola.length ? `En cola: ${nombre}` : `${a.opcion.nombre} va a formarse: ${nombre}`);
+      if (us.length > 1) return hud.aviso(mas.length ? `Van ${mas.length + 1} a formarse` : `Va 1 a formarse: ${nombre}`);
+      hud.aviso(partida.pendientes(us[0]!).length > 1 ? `${nombreDe(us[0])}, en cola: ${nombre}` : `${nombreDe(us[0])} va a formarse: ${nombre}`);
     },
-    dejarFormarse(quienes) {
-      const a = alumnos(quienes);
-      if (!a) return;
-      for (const u of a.us) if (vivencia(u)!.dentro || vivencia(u)!.cola.length || u.orden.tipo === "formarse") partida.dejaFormarse(mio, u);
+    dejarFormarse(id) {
+      const u = partida.blanco(id)?.u;
+      if (u?.bando === mio.id) partida.dejaFormarse(mio, u);
     },
     llamar(id) {
       const u = partida.llama(mio, id);
@@ -458,12 +463,15 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         else if (partida.edificios.some((e) => e.bando === mio.id && Math.hypot(s.x - e.x, s.z - e.z) < COMANDANTE.claroM)) hud.aviso("Visita en tu punto clave", "mal", s);
       }
       else if (s.tipo === "nace") hud.aviso(`Nevaeh crea en tus tierras: ${especie(s.especie).replace(/^L/, "l")}. Va de camino a su puesto`, "", s);
+      else if (s.tipo === "pack") hud.aviso(`${s.cuantos} criaturas dejan su hábitat para atacarte junto a tu titán`, "mal", s);
       else if (s.tipo === "titan") hud.aviso({ llega: `¡${especie(s.especie)} viene a retar a tu santuario!`, vencido: `${especie(s.especie)}, vencido: se va a descansar`, seVa: `${especie(s.especie)} se queda sin energía y se va a descansar` }[s.fase], s.fase === "llega" ? "mal" : "bien", s);
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie. Mete a alguien dentro para que funcione`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
       else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
+      else if (s.tipo === "cuadrilla") hud.aviso(`Nadie libre: una cuadrilla de fuera levanta tu ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "", s);
+      else if (s.tipo === "externos-se-van") hud.aviso(`Sin dinero, ${s.cuantos === 1 ? "se va quien trabajaba" : `se van ${s.cuantos} que trabajaban`} en: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "vencido" && s.primera && (quimera(s.especie) || abominacion(s.especie)))
         hud.aviso(`${especie(s.especie)}, vencida: ya cuenta para llamar a ${quimera(s.especie) ? "las insignias" : "los guardianes"}`, "bien", s);
       else if (s.tipo === "vencido" && s.primera) hud.aviso(`Primer duelo ganado: ${especie(s.especie).toLowerCase()} (${mio.vencidos.length === 1 ? "1 especie" : `${mio.vencidos.length} especies`})`, "bien", s);

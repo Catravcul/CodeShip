@@ -127,8 +127,10 @@ function conQuien(a: Animal): string {
   return [n > 1 ? `Va en un grupo de ${n}` : "Va a su aire", ...grandes.map((g) => ` con ${g[0]!.toLowerCase()}${g.slice(1)}`)].join("");
 }
 export function notaAnimal(a: Animal): string {
-  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve.`;
+  if (a.grande === "titan") return `Viene a retar a su santuario y se va cuando se queda sin energía: la gasta solo con estar aquí (unos ${Math.round(TITAN.duraS / 60)} minutos) y con cada golpe que le deis. Descansa ${TITAN.descansaS / 60} minutos y vuelve, cada vez con más compañía. Puede derribar tus núcleos.`;
   if (a.cria) return "Una cría: no juega.";
+  if (a.ataca !== undefined) return "Ataca con el titán. Cuando el titán se vaya, volverá a su hábitat.";
+  if (a.fuera && a.rastro) return "Vuelve a su hábitat después del asalto. Podrás retarlo cuando llegue.";
   if (a.fuera) return "Nevaeh acaba de crearla y va de camino a su puesto. Podrás retarla cuando llegue.";
   if (a.duelo?.descansa) return `Descansa del duelo. Con gente elegida, tócalo para darle de comer (${comidaDe(energiaLlena(a))} de comida): se levanta en ${ALIMENTA.descansaS} segundos.`;
   return `${conQuien(a)}${a.grande ? `, y ${ENTRENA.nombre.toLowerCase().startsWith("entrena") ? "los entrena" : "entrena a los suyos"}` : ""}. Elige a tu gente y tócalo para retarlo: su grupo responde junto.`;

@@ -397,7 +397,8 @@ describe("los Wendigos, héroes secundarios (Berón 2026-12-30)", () => {
   it("los del rival también llegan en el nivel 1 y suben", { timeout: 30000 }, () => {
     const p = guerra(["kushal", "lale"], true);
     const rs = p.bandos.map((b) => new Rival(p, b));
-    for (let t = 0; t < 420; t += 0.5) {
+    // (Before the match is over: whoever loses it leaves the field.)
+    for (let t = 0; t < 300; t += 0.5) {
       p.avanza(0.5);
       for (const r of rs) r.piensa();
     }

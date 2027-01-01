@@ -63,6 +63,7 @@ números: todo lo de abajo es nuestro.
 - **El agua es un sistema secundario**, no una moneda: cada edificio da (+) o pide (−) agua por minuto (`agua` en
   `EDIFICIOS`); el edificio principal capta algo (lluvia y rocío, para empezar) y la Gestión hídrica (SAB-012) da más. Si falta, todos los productores rinden esa parte (nunca menos del
   25 %: lluvia y rocío). El agua de la fauna va aparte y no se cuenta. `agua()` e `ingreso()` en `domain/ejercito.ts`.
+- **El dinero** no es uno de los cinco: lo dejan las visitas (§3.1). **Los alimentos** son raciones ya cocinadas (§3.2).
 - **La población** (antes «sustento») es el tope del ejército: cada guerrero la ocupa mientras vive. La suben las
   **Residencias** (SAB-004, +12), como las granjas del género, y el edificio principal (+12). Los ciudadanos nunca son
   recursos que se gastan.
@@ -71,6 +72,52 @@ números: todo lo de abajo es nuestro.
 - **Límite y manutención**: el límite es del mapa y se reparte entre los santuarios (§7.10b); con 100 cada uno en el caso
   normal. Manutención (nuestros números): hasta la mitad del límite usada se cobra el 100 % de lo que se produce; hasta tres cuartos, el
   70 %; por encima, el 45 %. `POBLACION` en `data/ejercito.ts`.
+
+### 3.1 El dinero: las visitas, los externos y las cuadrillas (Berón 2027-01-01)
+
+> «el santuario para poder crecer tiene un plan de visitas, ofrecen alojamiento, comida y mas, son visitadas por la gente
+> del exterior y con eso ganan dinero, con el dinero pueden pagar mano de obra exterior… los edificios correspondientes
+> deben generar dinero y se gasta cuando se piden construcciones sin que haya trabajadores o recursos… incluso se pueden
+> pagar los puestos de trabajo, de modo que una edificación sin residentes se puede llenar con trabajadores externos».
+
+- **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, de vacaciones (6 plazas, 1 por hora); a comer, al
+  Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
+  científicos, al Centro de ciencias (4 y 2). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
+  solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
+- **Si golpean un edificio del santuario**, las visitas se ponen a salvo y vuelven cuando pasan 15 s en calma (*nuestro*).
+- **Paga lo que falta** para construir, ampliar, endurecer y subir de grado: 1,5 por cada unidad de recurso (`suple`). No
+  paga gente, formaciones, investigaciones ni reparaciones (*lectura nuestra*: Berón dice «construcciones»).
+- **Cuadrilla**: si se pide una construcción y no hay nadie libre, la levantan 3 personas de fuera, pagadas por hora,
+  hasta que alguien de casa va o se acaba el dinero.
+- **Externos en los puestos** (`contratar`): 5 por hora, por adelantado. Cuentan como alguien de nivel 1: el edificio
+  produce y está atendido. No son unidades: ni jornada, ni cansancio, ni población. Si no hay dinero para otra hora, se van.
+  Alguien de casa enviado a ese puesto sustituye a uno.
+- **La hora** son 7,5 s de partida (`HORA_S`), la misma de las jornadas.
+- **El rival** usa lo mismo; contrata a alguien para un puesto vacío solo si le queda para 20 horas.
+- Medido IA contra IA, antes → después: sabana 451 → 386 s; polo 565 → 804 s, con el primer grado 2 a los 419 → 240 s;
+  nubes 583 → 881 s. Se construye antes y las partidas siguen acabando.
+
+### 3.2 La despensa y el restaurante (Berón 2027-01-01)
+
+> «debemos asegurarnos que producimos los ingredientes suficientes para todos los residentes, para que tengan todos los
+> nutrientes y para todos los platillos que figuren en el restaurante, de modo que cada ingrediente debe tener su contador
+> y en el restaurante se producen automáticamente los platillos disponibles en base a los stock de sus ingredientes».
+
+- **17 ingredientes con su contador** (`INGREDIENTES`, `data/despensa.ts`), con fruta: fresas, plátanos y mangos. La carne es
+  cultivada (canon de la Sabana §07). El Centro de alimentación los cosecha en la proporción de la carta (`CESTA`, calculada):
+  un platillo o un ingrediente nuevo se cultiva solo, sin tocar más.
+- **La carta** (`CARTA`): 8 platillos, más las fresas del Solar, que se sirven cuando no se puede hacer otro.
+- **El restaurante** está en el Edificio maestro y en el Centro de convivencia. Con alguien dentro cocina solo: de lo que
+  permite la despensa, el platillo que menos se ha hecho. Con 500 raciones listas deja de cocinar y los ingredientes se guardan.
+  **Alimentos** 🍎 son las raciones listas; todo lo que costaba alimentos sigue costando lo mismo.
+- **Todos comen** tres raciones al día: residentes, maestros, héroes, y las visitas alojadas o del restaurante. Sin comida
+  llega el hambre en un día; con hambre se recupera la energía a la mitad (*nuestro*).
+- **Nutrición**: comiendo de toda la carta, un día cubre la energía, las proteínas, los hidratos, las grasas, la fibra y la
+  vitamina C de un adulto, y 400 g de fruta y verdura. Nutrientes, de USDA FoodData Central; necesidades, de la UE, EFSA y la OMS.
+  *Por hacer*: el hierro, el calcio y las demás vitaminas, y comprobar en la ficha de USDA la vitamina C de los ingredientes que no
+  son plátano, mango, espinaca y zanahoria.
+- **Se ve** tocando los recursos, arriba, o con «Restaurante» en la hoja de esos dos edificios (`ui/economia-guerra.ts`).
+- Vigilan: `domain/despensa.test.ts` y `domain/partida-economia.test.ts`.
 
 ## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
@@ -759,7 +806,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
-  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela (✕ en su fila hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
   (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
@@ -1133,6 +1180,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   Quien queda fuera no cede su parte (*nuestro*).
 - **Llegar al límite sigue pidiendo Residencias**: con 400 hacen falta más de las que caben en la base, así que hay que levantarlas
   junto a los puntos clave. Ampliadas del todo y con su investigación dan 32 cada una.
+- **Los packs de los titanes** (§7.17) salen de la tierra de su santuario; los animales de las tierras libres se quedan en casa.
 - **El rival también crece**: acabado su plan, amplía y levanta Residencias mientras su límite lo permita, y toma más puntos clave y más
   recién iniciados en la misma proporción (`Rival.aloja`). Probado contra un santuario que no ataca: solo, en el mapa de 8, llega a 400 hacia el minuto 30.
 - **Las tierras libres** (`BandoGuerra.lado` dice cuál es la de cada uno): los que juegan se reparten alrededor (`asientosDe`) y cada
@@ -1240,8 +1288,13 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
 - **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
 - **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
-  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
-    con él.
+  - **Formar** (Berón 2027-01-01: «un primer selector de edificios y después una lista como la de roles […] mostraría en su fila la siguiente formación
+    disponible y el botón de compra»): arriba, los edificios que enseñan; debajo, una fila por cada uno del santuario (`htmlFormacion`): quién es, lo
+    que hace y su barra de experiencia, su siguiente formación con quién la da, el precio y la salida ✕. Comprada, la fila pasa a la siguiente y se
+    pueden encolar en varios edificios. Lo que no se acaba se devuelve y vuelve a estar disponible en su mismo sitio (`Partida.siguienteFormacion`, en el
+    orden de `FORMACION`). Si con lo pedido sube de nivel, las de ese edificio se pueden pedir otra vez. *Nuestro*: el botón de cada grupo forma a la
+    vez a los que están libres y se pueden pagar; quien trabaja dentro de un edificio solo va desde su fila, sale y al acabar vuelve a su puesto si
+    sigue libre (`UnidadGuerra.puesto`). Con alguien elegido, la hoja se abre en su fila. La de Nevaeh es la misma lista.
   - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
@@ -1317,17 +1370,24 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   de comer. Cuesta comida, 1 por cada 40 de su energía y 60 como mucho; sin comida, se recuperan solos en 150 s en vez de 15.
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
-- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
-  suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
-  minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
-  guerra por un titán. Si entre todos le quitan un tercio de su
-  energía o más (`merito`), queda vencido y todos los que lo retaron ganan experiencia; no abre ninguna unidad.
-  La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
+- **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
+  150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo. Tiene 120 000 de energía y la gasta solo
+  con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
+  de haber llegado. **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
+  pueden hacer perder al jugador»). Si entre todos le quitan un tercio de su energía o más (`merito`), queda vencido y todos los que
+  lo retaron ganan experiencia; no abre ninguna unidad. La gente y las defensas le responden solas; el rival junta a todos los de casa.
+- **Los packs** (`PACK`, `domain/packs.ts`; Berón 2027-01-01: «luego vuelven junto a animales, se reparten los del santuario entre los
+  titanes y atacan todos juntos sus santuarios objetivo en modo packs»): en su segundo asalto el titán trae a los **animales**; en el
+  tercero, también a las **quimeras**; desde el cuarto, también a las **abominaciones**. Cuenta cada asalto acabado, lo venzan o se agote
+  (*lectura nuestra*). Cada uno trae a los de la tierra que ataca, y los de un santuario que ya está fuera se reparten entre los titanes que
+  quedan (*lectura nuestra*), sin cambiar de medio: ni peces en tierra ni leones bajo el mar. Salen 30 s antes de que baje. Van las adultas que
+  estén en paz; las crías se quedan. Muerden a la gente con su golpe del duelo y a los edificios con una décima parte. Vencer a uno cuenta
+  como ganar un duelo. Cuando el titán se va, quien sigue en pie vuelve a su hábitat por donde vino; los vencidos, al levantarse.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
 - **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
   hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
-- **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
+- **En pantalla**: aviso al nacer una en tu tierra, al salir el pack y al llegar o irse tu titán; quien va con él lleva un aro lila y sale como un punto lila en el mapa; tu titán sale siempre en el mapa (morado con borde
   dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.

@@ -110,7 +110,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
     areaM: 0,
     siente: d ? sienteDe(d, t) : 1,
     pasoMs: DUELO_FAUNA.correMs,
-    estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(a.fuera ? [{ icono: "✨", texto: "Recién creada: va a su puesto" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],
+    estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(a.ataca !== undefined ? [{ icono: "⚔", texto: "Ataca con el titán" }] : a.fuera ? [a.rastro ? { icono: "🏠", texto: "Vuelve a su hábitat" } : { icono: "✨", texto: "Recién creada: va a su puesto" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],
     animo: animoCon(energia / lleno, !!d && !d.descansa),
   };
 }

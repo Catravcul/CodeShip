@@ -2,6 +2,7 @@ import { TITAN } from "../data/neutrales";
 import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
 import { sienteDe } from "./hechizos";
 import type { DuelosFauna } from "./duelos-fauna";
+import { seLiberaAlSentir } from "./liberacion-fauna";
 import { Packs, tocaPack, type AnfitrionPacks } from "./packs";
 import { azar, type Punto, type Terreno } from "./terreno";
 
@@ -17,6 +18,8 @@ export interface AnfitrionTitanes {
   golpea(de: Animal, lado: number, x: number, z: number, edificio?: number): void;
   /** It comes down, gives up to whoever fought it, or goes, spent, with nobody before it. */
   titan(de: Animal, lado: number, fase: FaseTitan): void;
+  /** Brought under half its energy by someone, it frees itself. */
+  libera(de: Animal, lado: number): void;
 }
 export type FaseTitan = "llega" | "vencido" | "seVa";
 
@@ -133,6 +136,8 @@ export class Titanes {
     const quita = Math.max(0, fuerza) * sienteDe(d, this.p.tiempo);
     d.energia -= quita;
     t.quitado += quita;
+    // (Being here tires it too, but only a blow frees it.)
+    if (seLiberaAlSentir(d, TITAN.energia)) return this.p.libera(a, t.lado);
     if (d.energia <= 0) this.seVa(t);
   }
 
@@ -140,7 +145,8 @@ export class Titanes {
   private seVa(t: TitanCampo): void {
     this.p.titan(t.a, t.lado, t.quitado >= TITAN.energia * TITAN.merito ? "vencido" : "seVa");
     Object.assign(t.a, { fuera: "lejos", duelo: undefined, andando: false });
-    // (So many seconds from when it came: beaten sooner it rests longer, and they all come back at once.)
-    t.falta = Math.max(TITAN.descansaS, TITAN.bajaS + TITAN.duraS + TITAN.descansaS - t.lleva);
+    // (So many seconds from when it came: beaten sooner it rests longer; freed, it lasts up to twice as long and rests
+    // less; and they all come back at once.)
+    t.falta = Math.max(0, TITAN.bajaS + TITAN.duraS + TITAN.descansaS - t.lleva);
   }
 }

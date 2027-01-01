@@ -226,6 +226,7 @@ especiales (pueden ser activos o pasivos)». El reparto, los niveles en que se a
 | Insignias, 1 | al nacer (3) | Sabana: pangolín, piel dura (P); elefante, pisotón; rinoceronte, cornada; león, rugido (P); licaón, paso de manada (P); guepardo, carrera. Polo: morsa, piel dura (P); oso, frío polar (P); ballena, su canto (P); beluga, ultrasonido; reno, paso de manada (P); zorro, carrera. Nubes: abeja, aguijón; paloma, bandada (P); abejorro, zumbido (P); mariposa, polen; buitre, limpieza (P); langosta, enjambre. Fondo: pez borrón, peso del abismo; coral bambú, bandada (P); coral negro, se regenera (P); anfípodo, enjambre; gamba, vapor; tiburón duende, dentellada. Oasis: proteo, árbol de agua; ajolote, se regenera (P); murciélago, ultrasonido; salangana, bandada (P); perrito de la pradera, alarma (P); conejo, carrera |
 | Guardianes, 2 | 4 y 6 | Dragones: llamarada (el de hielo, ventisca) y presencia (P) (el del oasis, árbol de agua); Ichthyotitan, corriente y presencia (P). Catástrofes: Sabana, rayo y piel dura (P); Polo, frío (P) y piel dura (P); Nubes, rayo y se regenera (P); Fondo, peso del abismo y piel dura (P); Oasis, temblor y piel dura (P) |
 | Wendigos, 3 | 2, 3 y 5 | el de su tierra, su forma liberada (P) y uno propio (`HECHIZOS_DE_JEFE`) |
+| Maestros (aparte) | al nacer | Transformación: su aspecto, de persona a animal y al revés; no da nada más (§7.8d) |
 | Héroe, 4 | 2, 4, 6 y 8 | su esfera, uno para los suyos, el de su tierra y los cuatro elementos (`HECHIZOS_DE_HEROE`) |
 
 (P) es **pasivo** (`donde: "pasivo"`): no se lanza ni cuesta, y se siente a su alrededor cada segundo mientras está en el campo; un aro fino en el
@@ -1024,7 +1025,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
   | --- | --- | --- |
   | Solo animales | 1 verde; 2 amarillo desde 700 de energía entre todos | 3 recién llegados; de 5 a 8 |
-  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
+  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 13 a 17 recién llegados o 2 o 3 insignias (desde que la quimera se libera, §7.8d); ya entrenado, unos 22 o 3 |
   | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado, 1 o 2 de nivel 6. Las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
@@ -1111,6 +1112,33 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Los modelos**: `tools/blender/titanes.py` (sobre el cuerpo de `abominaciones.py`), de 19 000 a 24 000 triángulos y de 375 a
   455 KB, con las cuatro poses de la gente (`titanCampo`). Para verlos: `node tools/guerra/ver.mjs <carpeta> titan-sabana`, y de
   cerca en Catálogos, Guardianes, «Titanes». Lo que hacen en la partida: §7.17.
+
+### 7.8d Persona y liberada: quimeras, abominaciones y titanes; y los maestros (Berón 2027-01-01)
+
+> «los quimera, maestros, abominaciones y titanes son como los wendigos, tienen su forma humana en la que parecen humanos en
+> forma, con sus propios distintivos y luego tienen la forma liberada que aun no está diseñada así que seguiríamos con los
+> monstruos actuales, los maestros no participan en esta liberación, ellos simplemente tienen el hechizo de transformación
+> para verse como animal o persona mientras las liberaciones otorgan más poder a sus usuarios»
+
+- **La regla es la de los Wendigos** (`jefes/domain/liberacion.ts`, aplicada en `domain/liberacion-fauna.ts`): andan como
+  personas hasta que un golpe o un hechizo las deja **por debajo de la mitad de su energía**, aunque ese golpe fuera a vencerlas.
+  Entonces se liberan: la energía entera otra vez y golpes y hechizos **al doble** (`FORMA_LIBERADA.poder`). Al acabar el reto, o
+  vencidas, vuelven a ser personas. Lo que se cansa un titán por estar aquí no lo libera; un golpe, sí.
+- **Cuesta más vencerlas**: con quimera hacen falta unos pocos más que antes (§7.8). `energiaPorVencer` lo cuenta, y el rival
+  automático con ello. Un titán liberado se queda más tiempo, porque recupera su energía.
+- **La persona** (`data/formas-humanas.ts`, *propuesta nuestra*): una receta del creador de personajes, la ropa de entrenamiento
+  teñida con sus colores y **un distintivo por cada animal, planta o rasgo de su mundo** del que está hecha (la melena y los
+  osiconos de la quimera de la Sabana, la acacia a la espalda de su abominación, los anillos de Saturno por corona de su
+  titán). Los construye `adapters/three/criatura-humana.ts`.
+- **Tamaño**: el de cualquiera de su nivel (10,2 m en el 3, 14 en el 5); un titán, los 22 m de siempre, y 27,5 liberado. Las liberadas
+  son **los monstruos que ya había**, hasta que Berón diseñe las definitivas.
+- **Se ve**: el cambio tarda lo que el del Wendigo, con una onda del color de Nevaeh y un aviso. El marco (§7.12) enseña la cara
+  de la forma que tiene y el catálogo, las dos («Normal» y «Liberada»). Vencida, la persona se tumba; en la fosa, nada.
+- **Los modelos**: `node tools/guerra/heroes.mjs criaturas` saca el ligero (`<id>-humano.glb.gz`; los de la fosa, también
+  `-agua`) y la cara (`portada/cara-<id>.webp`). Los distintivos no se simplifican: se perderían.
+- **Los maestros** no se liberan. Todos saben **Transformación** 🐾 (`TRANSFORMACION` de `data/hechizos.ts`) desde que nacen: gratis,
+  no cansa, no la lanzan solos y solo cambia su aspecto. Como animal miden lo que miden como persona. Su forma humana
+  sigue siendo la de siempre: cuerpo de persona con la cabeza y la cola de su animal por distintivos (§4.3).
 
 ### 7.9 El oasis subterráneo: dos colosales, la roca y el terremoto (Berón 2026-12-27 y 2026-12-28)
 
@@ -1371,7 +1399,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
 - **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 bajan todos del cielo, cada uno a
   150 m del suyo, va hacia él y golpea a quien tenga cerca y, si no, el edificio más próximo. Tiene 120 000 de energía y la gasta solo
   con estar (en unos 3 minutos) además de con los golpes. A cero se va, descansa y vuelven todos a la vez, unos 7 minutos después
-  de haber llegado. **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
+  de haber llegado (el que se liberó aguanta más y descansa menos). **Atacan todo, también los núcleos**, y quien pierde uno queda fuera (Berón 2027-01-01: «atacan a todo de modo que
   pueden hacer perder al jugador»). Si entre todos le quitan un tercio de su energía o más (`merito`), queda vencido y todos los que
   lo retaron ganan experiencia; no abre ninguna unidad. La gente y las defensas le responden solas; el rival junta a todos los de casa.
 - **Los packs** (`PACK`, `domain/packs.ts`; Berón 2027-01-01: «luego vuelven junto a animales, se reparten los del santuario entre los

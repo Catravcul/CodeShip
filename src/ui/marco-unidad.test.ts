@@ -57,6 +57,15 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
     }
     for (const s of SANTUARIOS_GUERRA) expect(existsSync(`public/portada/guardian-catastrofe-${s.escenario}.webp`)).toBe(true);
   });
+  it("una quimera enseña a la persona hasta que se libera; un maestro transformado, a su animal (Berón 2027-01-01)", () => {
+    const p = partida("sabana");
+    const q = p.fauna.animales.find((a) => a.grande === "quimera")!;
+    expect(retratadoAnimal(q)).toEqual({ tipo: "criatura", id: q.especie, humana: true });
+    expect(retratadoAnimal({ ...q, duelo: { liberado: true } as NonNullable<typeof q.duelo> })).toEqual({ tipo: "criatura", id: q.especie });
+    const m = { ...p.unidades.find((u) => !u.heroe)!, clase: 2, especie: "leon" } as UnidadGuerra;
+    expect(retratadoDe(p, m, []).tipo).toBe("maestro");
+    expect(retratadoDe(p, { ...m, animal: true }, [])).toEqual({ tipo: "animal", especie: "leon" });
+  });
   it("de un rival enseña el suyo, sin nada que mandar; los nombres no meten HTML", () => {
     const p = partida("sabana");
     const u = p.unidades.find((x) => x.bando === 1 && x.heroe)!;

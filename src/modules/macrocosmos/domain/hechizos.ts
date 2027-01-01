@@ -1,5 +1,5 @@
 import type { Nivel, Profesion, Recurso } from "../data/ejercito";
-import { APRENDE, FORMA_LIBERADA, HECHIZOS_DE_GUARDIAN, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, type EfectoHechizo } from "../data/hechizos";
+import { APRENDE, TRANSFORMACION, FORMA_LIBERADA, HECHIZOS_DE_GUARDIAN, HECHIZOS_DE_HEROE, HECHIZOS_DE_JEFE, HECHIZO_DE_INSIGNIA, type EfectoHechizo } from "../data/hechizos";
 import { OFICIOS } from "../data/partida";
 import { guardianesDe, santuarioGuerra } from "../data/santuarios-guerra";
 
@@ -13,6 +13,9 @@ export function hechizosDeRol(santuario: string, rol: Profesion, n: number): rea
   const s = santuarioGuerra(santuario);
   return s && rol === "adepto" && n >= OFICIOS.adepto.esfera ? [`esfera-${s.esfera}`] : [];
 }
+
+/** What everyone of a line of the army knows, whatever their level and role: the masters, to turn into their animal and back. */
+export const hechizosDeLinea = (quien: Nivel | "heroe"): readonly string[] => (quien === 2 ? [TRANSFORMACION] : []);
 
 /** What sets someone apart from the rest (data/hechizos.ts `APRENDE`), that the hero, or whoever joined as that line of the army, knows at that level: none for the residents. */
 export function especialesDe(santuario: string, quien: Nivel | "heroe", jefe: number, n: Nivel): readonly string[] {

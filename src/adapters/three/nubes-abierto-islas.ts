@@ -1,0 +1,381 @@
+import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { ruido, suave } from "@modules/oasis/domain/caverna";
+import { COLOSAL_NUBES, ISLA, ISLAS_LEJOS, MANTA_BAJO, NODOS, giroDe, type Nodo } from "@modules/nubes-abierto/data/nubes-abierto";
+import type { Planta } from "@modules/nubes-abierto/domain/plantado";
+import { aligera } from "@modules/nubes-abierto/domain/ligero";
+import { Solidos, esHoja } from "@modules/nubes-abierto/domain/solidos";
+import MEDIDAS from "@modules/nubes-modelos/data/medidas.json";
+import { descomprimir } from "./centro-entrenamiento";
+import { descargar, montarGlb } from "./descarga";
+import { edificioHecho } from "./guerra-modelos";
+import { CALIMA, RELOJ, azar, materialSuelo } from "./nubes-abierto-luz";
+import { materialAgua, materialSalto, salto } from "./nubes-abierto-terreno";
+
+/**
+ * LAS DIEZ ISLAS Y QUIEN LAS SOSTIENE (docs/design/nubes-abierto.md «Las islas», «El comandante»): cada una con su edificio, su
+ * lago que cae por el borde y, debajo, su mini Comandante del Gas, una manta que cubre toda su base; bajo el territorio, el
+ * colosal, la misma manta en grande. Mientras un edificio no tiene modelo, su isla es una hecha aquí; el Maestro y las
+ * Residencias, sin lámina, llevan la forma que tienen hoy en las guerras.
+ */
+const TAU = Math.PI * 2;
+/** The green of the plates' banners. */
+const VERDE_ESTANDARTE = 0x1f5a3c;
+
+// ── An island made here ─────────────────────────────────────────────────────────────────────────────────────────────
+/** Its edge in a direction, as a part of its radius. */
+const borde = (a: number, s: number): number => 0.9 + 0.06 * Math.sin(3 * a + s) + 0.04 * Math.sin(7 * a + s * 2.3);
+/** Its ground, flat in the middle (where the building stands), with the lake's bowl and a low rim of grass. */
+function sueloIsla(x: number, z: number, e: number): number {
+  const d = Math.hypot(x - ISLA.lago.x, z - ISLA.lago.z) / ISLA.lago.r;
+  const loma = (1.6 * ruido(x / 21 + 9, z / 21) + 0.9) * suave(0.55, 0.8, e) * suave(1, 1.35, d);
+  return loma - 2.6 * suave(1.06, 0.55, d) - 1.4 * suave(0.95, 1, e);
+}
+interface HechaAqui {
+  readonly cuerpo: THREE.BufferGeometry;
+}
+function isla(semilla: number, conLago: boolean): HechaAqui {
+  const [L, R, A] = [72, 16, 16];
+  const pos: number[] = [];
+  const col: number[] = [];
+  const idx: number[] = [];
+  const c = new THREE.Color();
+  const [hierba, seca, tierra, roca, oscura, arena] = [0x5f9a34, 0x8fb04a, 0x9a7350, 0xc0a58c, 0x84706a, 0xb9a983].map((h) => new THREE.Color(h)) as [THREE.Color, THREE.Color, THREE.Color, THREE.Color, THREE.Color, THREE.Color];
+  const fila = (k: number, arriba: boolean): void => {
+    for (let i = 0; i < L; i++) {
+      const a = (i / L) * TAU;
+      const r0 = borde(a, semilla) * ISLA.r;
+      if (arriba) {
+        const e = k / R;
+        const [x, z] = [Math.cos(a) * r0 * e, Math.sin(a) * r0 * e];
+        pos.push(x, conLago ? sueloIsla(x, z, e) : 7 * (1 - e * e) * ruido(x / 24 + semilla, z / 24), z);
+        const d = conLago ? Math.hypot(x - ISLA.lago.x, z - ISLA.lago.z) / ISLA.lago.r : 9;
+        c.copy(hierba).lerp(seca, ruido(x / 13, z / 13 + semilla)).lerp(arena, suave(1.14, 0.98, d));
+      } else {
+        // The rock under it, hanging in points.
+        const t = k / A;
+        const e = (1 - t) ** 0.72;
+        const puas = 0.5 + 0.7 * ruido(Math.cos(a) * 3.1 + semilla + 9, Math.sin(a) * 3.1 + t * 2);
+        const [x, z] = [Math.cos(a) * r0 * e * (1 - 0.1 * puas * Math.sin(t * 3)), Math.sin(a) * r0 * e * (1 - 0.1 * puas * Math.sin(t * 3))];
+        pos.push(x, -1.4 - ISLA.hondo * t ** 0.85 * (t > 0.97 ? 1 : puas), z);
+        c.copy(t < 0.12 ? tierra : roca).lerp(oscura, suave(0.1, 1, t) * 0.8 + 0.3 * ruido(a * 9, t * 11));
+      }
+      col.push(c.r, c.g, c.b);
+    }
+  };
+  for (let k = 0; k <= R; k++) fila(k, true);
+  for (let k = 1; k <= A; k++) fila(k, false);
+  for (let k = 0; k < R + A; k++) for (let i = 0; i < L; i++) {
+    const [p, q] = [k * L + i, k * L + ((i + 1) % L)];
+    idx.push(p, q, p + L, q, q + L, p + L);
+  }
+  const cuerpo = new THREE.BufferGeometry();
+  cuerpo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  cuerpo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  cuerpo.setIndex(idx);
+  cuerpo.computeVertexNormals();
+  return { cuerpo };
+}
+
+/** What grows on the islands made here, those without a plate and those far off: round their edge, clear of the building and the lake. */
+export function plantasDeIslas(): readonly Planta[] {
+  const out: Planta[] = [];
+  const pon = (i: number, semilla: number, k: number, lado: number, en: (x: number, z: number, e: number) => { readonly x: number; readonly y: number; readonly z: number } | undefined): void => {
+    const a = k * 2.39996 + i;
+    const e = 0.62 + 0.3 * azar(k, i + 70);
+    const r = borde(a, semilla) * lado * e;
+    const p = en(Math.cos(a) * r, Math.sin(a) * r, e);
+    const q = azar(k, i + 80);
+    const porte = q < 0.3 ? "redonda" : q < 0.5 ? "flor" : "mata";
+    if (p) out.push({ porte, ...p, t: (porte === "mata" ? 2.2 : 9) * (0.8 + 0.6 * azar(k, i + 90)) * (lado / ISLA.r), k: azar(k, i) });
+  };
+  NODOS.forEach((n, i) => {
+    if (!n.sinLamina) return;
+    const g = giroDe(n);
+    for (let k = 0; k < 64; k++)
+      pon(i, i * 1.9 + 1, k, ISLA.r, (x, z, e) => (Math.hypot(x - ISLA.lago.x, z - ISLA.lago.z) < ISLA.lago.r + 5 ? undefined : { x: n.x + x * Math.cos(g) + z * Math.sin(g), y: n.y + sueloIsla(x, z, e) - 0.1, z: n.z - x * Math.sin(g) + z * Math.cos(g) }));
+  });
+  ISLAS_LEJOS.forEach((l, i) => {
+    for (let k = 0; k < 46; k++) pon(i + 20, i * 2.7 + 40, k, l.r, (x, z) => ({ x: l.x + x, y: l.y, z: l.z + z }));
+  });
+  return out;
+}
+
+/** A round sheet of still water, as the shared water's material wants it. */
+function disco(r: number): THREE.BufferGeometry {
+  const g = new THREE.CircleGeometry(r, 48).rotateX(-Math.PI / 2);
+  const n = g.attributes.position!.count;
+  g.setAttribute("hondo", new THREE.Float32BufferAttribute(Array.from({ length: n }, (_, i) => (i ? 0.3 : 2.4)), 1));
+  g.setAttribute("cae", new THREE.Float32BufferAttribute(new Float32Array(n), 1));
+  g.setAttribute("curso", new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2));
+  return g;
+}
+
+/** The war's provisional form of a building, `ancho` × `alto` m. */
+function provisional(tipo: string, ancho: number, alto: number): THREE.BufferGeometry {
+  const g0 = edificioHecho(tipo, "reino", (alto * 19.2) / ancho);
+  g0.computeBoundingBox();
+  const g = g0.index ? g0.toNonIndexed() : g0;
+  g.scale(ancho / 19.2, alto / g0.boundingBox!.max.y, ancho / 19.2);
+  return g;
+}
+const PROVISIONAL: Readonly<Record<string, readonly [string, number, number]>> = { maestro: ["principal", 76, 112], residencias: ["residencias", 72, 62] };
+
+// ── The Commander of Gas ────────────────────────────────────────────────────────────────────────────────────────────
+/** Its gas: the model's colours, clear in the middle and lit along its edges; its wings beat, the more the further out. */
+function materialGas(semiancho: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { t: RELOJ, calima: { value: new THREE.Color(CALIMA) }, semiancho: { value: semiancho } },
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    vertexColors: true,
+    vertexShader: `uniform float t; uniform float semiancho; varying vec3 vN; varying vec3 vV; varying vec3 vK; varying float vD;
+      void main(){
+        vec3 p = position; float ala = abs(p.x) / semiancho; float fase = instanceMatrix[3].x * 0.01 + instanceMatrix[3].z * 0.013;
+        // (The bigger, the slower it beats.)
+        float ritmo = 0.25 + 60.0 / (semiancho * length(instanceMatrix[0].xyz));
+        p.y += semiancho * (0.13 * ala * ala * sin(t * ritmo + fase - ala * 1.4) + 0.02 * sin(t * 0.5 + fase + p.z * 4.5 / semiancho));
+        vec4 w = modelMatrix * instanceMatrix * vec4(p, 1.0); vK = color.rgb;
+        vN = normalize(mat3(instanceMatrix) * normal); vV = cameraPosition - w.xyz; vD = length(vV);
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 calima; varying vec3 vN; varying vec3 vV; varying vec3 vK; varying float vD;
+      void main(){
+        float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.7);
+        vec3 k = mix(vK, vec3(0.93, 0.96, 1.0), 0.6 * f);
+        k = mix(k, calima, 0.5 * smoothstep(900.0, 4200.0, vD));
+        gl_FragColor = vec4(k, 0.62 + 0.33 * f);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** Wisps rising from each manta to its island: what holds it up (the arrows of the plates). */
+function alientos(): THREE.Points {
+  const pos: number[] = [];
+  const dato: number[] = [];
+  for (const [i, n] of NODOS.entries())
+    for (let k = 0; k < 46; k++) {
+      const a = azar(k, i) * TAU;
+      const r = ISLA.r * (0.8 + 0.35 * azar(k, i + 20));
+      pos.push(n.x + Math.cos(a) * r, n.y - MANTA_BAJO - 6, n.z + Math.sin(a) * r);
+      dato.push(azar(k, i + 40), 26 + 20 * azar(k, i + 60));
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("dato", new THREE.Float32BufferAttribute(dato, 2));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { t: RELOJ },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `attribute vec2 dato; uniform float t; varying float vO; void main(){ float k = fract(t * 0.07 + dato.x); vec3 p = position; p.y += dato.y * k; vO = sin(k * 3.1416); vec4 v = modelViewMatrix * vec4(p, 1.0); gl_PointSize = clamp(5200.0 / -v.z, 2.0, 90.0); gl_Position = projectionMatrix * v; }`,
+    fragmentShader: `varying float vO; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(0.94, 0.96, 1.0, 0.3 * vO * (1.0 - r) * (1.0 - r)); }`,
+  });
+  const p = new THREE.Points(g, m);
+  p.frustumCulled = false;
+  p.renderOrder = 4;
+  p.name = "alientos";
+  return p;
+}
+
+// ── The buildings' models ───────────────────────────────────────────────────────────────────────────────────────────
+type Mallas = ReadonlyMap<string, THREE.BufferGeometry>;
+async function mallas(nombre: string): Promise<Mallas> {
+  return descargar(`${import.meta.env.BASE_URL}modelos/nubes/${nombre}.glb.gz`, async (datos, texturas) => {
+    const { scene } = await montarGlb(await descomprimir(datos), texturas);
+    const ms = new Map<string, THREE.BufferGeometry>();
+    scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
+    if (!ms.has(nombre)) throw new Error(`${nombre}: sin malla`);
+    return ms;
+  });
+}
+/** From how far an island is drawn light, m, and its cells. */
+const LEJOS_M = 420;
+const CELDA_LEJOS = 2.6;
+function deLejos(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = g.attributes.color!;
+  const rgb = new Float32Array(c.count * 3);
+  for (let i = 0; i < c.count; i++) rgb.set([c.getX(i), c.getY(i), c.getZ(i)], i * 3);
+  const l = aligera(g.attributes.position!.array, rgb, g.index?.array ?? Uint32Array.from({ length: c.count }, (_, i) => i), CELDA_LEJOS);
+  const o = new THREE.BufferGeometry();
+  o.setAttribute("position", new THREE.BufferAttribute(l.pos, 3));
+  o.setAttribute("color", new THREE.BufferAttribute(l.color, 3));
+  o.setIndex(new THREE.BufferAttribute(l.indice, 1));
+  return o;
+}
+
+// ── All of them ─────────────────────────────────────────────────────────────────────────────────────────────────────
+export interface Lago {
+  readonly x: number;
+  readonly z: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly y: number;
+}
+export class IslaVista {
+  readonly root = new THREE.Group();
+  /** How far anything of it reaches from its middle, m. */
+  r: number = ISLA.r;
+  /** Half axes of its ground, m. */
+  readonly tierra = { rx: 74, rz: 57 } as const;
+  lago: Lago = { x: ISLA.lago.x, z: ISLA.lago.z, rx: ISLA.lago.r, rz: ISLA.lago.r, y: -0.35 };
+  /** Its building is in its place (from the start, where it is made here). */
+  lista = true;
+  private readonly cos: number;
+  private readonly sen: number;
+  private hecho: Solidos | undefined;
+  constructor(
+    readonly nodo: Nodo,
+    private partes: readonly THREE.BufferGeometry[],
+  ) {
+    const g = giroDe(nodo);
+    [this.cos, this.sen] = [Math.cos(g), Math.sin(g)];
+    this.root.name = `isla-${nodo.id}`;
+    this.root.position.set(nodo.x, nodo.y, nodo.z);
+    this.root.rotation.y = g;
+  }
+  /** A point of the world in its own metres, and back. */
+  dentro(x: number, z: number): { readonly x: number; readonly z: number } {
+    const [a, b] = [x - this.nodo.x, z - this.nodo.z];
+    return { x: a * this.cos - b * this.sen, z: a * this.sen + b * this.cos };
+  }
+  fuera(x: number, z: number): { readonly x: number; readonly z: number } {
+    return { x: this.nodo.x + x * this.cos + z * this.sen, z: this.nodo.z - x * this.sen + z * this.cos };
+  }
+  /** What is walked on, worked out the first time she comes near. */
+  get solidos(): Solidos {
+    return (this.hecho ??= new Solidos(esquinas(this.partes), undefined, this.r));
+  }
+  /** Its model in place of what was made here. */
+  viste(partes: readonly THREE.BufferGeometry[], r: number, lago: Lago): void {
+    this.partes = partes;
+    this.hecho = undefined;
+    [this.r, this.lago, this.lista] = [r, lago, true];
+  }
+}
+export interface IslasVista {
+  readonly root: THREE.Group;
+  readonly islas: readonly IslaVista[];
+  /** The island whose column a point is in, if any. */
+  en(x: number, z: number): IslaVista | undefined;
+  /** Told as an island puts its model on (she may be standing there). */
+  alVestir?: (w: IslaVista) => void;
+  /** When every model has come (or failed: `fallos`). */
+  readonly listo: Promise<void>;
+  readonly fallos: string[];
+}
+
+/** The corners of what is solid in some meshes (not their leaves), three to a triangle. */
+function esquinas(gs: readonly THREE.BufferGeometry[]): Float32Array {
+  const out = new Float32Array(gs.reduce((a, g) => a + (g.index?.count ?? g.attributes.position!.count), 0) * 3);
+  let k = 0;
+  for (const g of gs) {
+    const [p, c, x] = [g.attributes.position!, g.attributes.color!, g.index];
+    for (let t = 0, n = x?.count ?? p.count; t < n; t += 3) {
+      const a = x ? x.getX(t) : t;
+      if (esHoja(c.getX(a), c.getY(a), c.getZ(a), p.getY(a))) continue;
+      for (let j = 0; j < 3; j++) {
+        const i = x ? x.getX(t + j) : t + j;
+        out[k++] = p.getX(i);
+        out[k++] = p.getY(i);
+        out[k++] = p.getZ(i);
+      }
+    }
+  }
+  return out.subarray(0, k);
+}
+
+export function islasNubes(): IslasVista {
+  const root = new THREE.Group();
+  root.name = "islas";
+  const suelo = materialSuelo();
+  const liso = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+  const vidrio = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false });
+  const deAgua = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.72, depthWrite: false });
+  const tela = new THREE.MeshLambertMaterial({ color: VERDE_ESTANDARTE, side: THREE.DoubleSide });
+
+  const islas = NODOS.map((n, i): IslaVista => {
+    const { cuerpo } = isla(i * 1.9 + 1, true);
+    const partes = [cuerpo];
+    const p = PROVISIONAL[n.id];
+    if (p) partes.push(provisional(...p).translate(-16, 0, -20));
+    const w = new IslaVista(n, partes);
+    w.lista = !!n.sinLamina;
+    w.root.add(new THREE.Mesh(cuerpo, suelo));
+    if (partes[1]) w.root.add(new THREE.Mesh(partes[1], liso));
+    const lago = new THREE.Mesh(disco(ISLA.lago.r * 1.02), materialAgua());
+    lago.position.set(ISLA.lago.x, w.lago.y, ISLA.lago.z);
+    lago.renderOrder = 1;
+    w.root.add(lago);
+    // Its lake spills over the nearest edge.
+    const a = Math.atan2(ISLA.lago.z, ISLA.lago.x);
+    const r = borde(a, i * 1.9 + 1) * ISLA.r;
+    const cae = new THREE.Mesh(salto(Math.cos(a) * (r - 1), -0.9, Math.sin(a) * (r - 1), a, 6, 170), materialSalto());
+    cae.renderOrder = 3;
+    w.root.add(cae);
+    root.add(w.root);
+    return w;
+  });
+
+  /** An island in its model: near, whole; far, light. */
+  async function viste(w: IslaVista, hecha: () => void): Promise<void> {
+    const nombre = `nubes-${w.nodo.id}`;
+    const ms = await mallas(nombre);
+    const cuerpo = ms.get(nombre)!;
+    const cerca = new THREE.Group();
+    cerca.add(new THREE.Mesh(cuerpo, liso));
+    for (const [cual, m, orden] of [["vidrio", vidrio, 2], ["mini", deAgua, 3], ["tela", tela, 0]] as const) {
+      const g = ms.get(`${nombre}-${cual}`);
+      if (!g) continue;
+      const o = new THREE.Mesh(g, m);
+      o.renderOrder = orden;
+      o.name = cual;
+      cerca.add(o);
+    }
+    const lejos = new THREE.Group();
+    lejos.add(new THREE.Mesh(deLejos(cuerpo), liso));
+    const mini = ms.get(`${nombre}-mini`);
+    if (mini) lejos.add(new THREE.Mesh(mini, deAgua));
+    const lod = new THREE.LOD();
+    lod.addLevel(cerca, 0).addLevel(lejos, LEJOS_M, 0.06);
+    w.root.clear();
+    w.root.add(lod);
+    const M = MEDIDAS.islas[w.nodo.id as keyof typeof MEDIDAS.islas];
+    const [x, z, rx, rz] = M.lago as [number, number, number, number];
+    const glass = ms.get(`${nombre}-vidrio`);
+    w.viste(glass ? [cuerpo, glass] : [cuerpo], 92, { x, z, rx, rz, y: 0 });
+    hecha();
+  }
+
+  // Far off, those with nobody.
+  const lejos = mergeGeometries(ISLAS_LEJOS.map((l, i) => isla(i * 2.7 + 40, false).cuerpo.scale(l.r / ISLA.r, l.r / ISLA.r, l.r / ISLA.r).translate(l.x, l.y, l.z)))!;
+  root.add(new THREE.Mesh(lejos, suelo), alientos());
+
+  const fallos: string[] = [];
+  const vista: { -readonly [K in keyof IslasVista]: IslasVista[K] } = { root, islas, en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1), listo: Promise.resolve(), fallos };
+  const sin = (que: string) => (e: unknown): void => void (fallos.push(que), console.warn(`nubes: ${que}`, e));
+  /** The mantas: one under each island, its back against its rock, and the colossal one under the land. */
+  async function mantas(nombre: "nubes-manta" | "nubes-colosal", puestos: readonly THREE.Matrix4[]): Promise<void> {
+    const g = (await mallas(nombre)).get(nombre)!;
+    g.computeVertexNormals();
+    g.computeBoundingBox();
+    const m = new THREE.InstancedMesh(g, materialGas(g.boundingBox!.max.x), puestos.length);
+    puestos.forEach((p, i) => m.setMatrixAt(i, p));
+    m.frustumCulled = false;
+    // (After the clouds: it writes no depth, and those behind it would be drawn over it.)
+    m.renderOrder = 6;
+    m.name = nombre;
+    root.add(m);
+  }
+  const puesto = (x: number, y: number, z: number, giro: number, k: number): THREE.Matrix4 => new THREE.Matrix4().makeRotationY(giro).scale(new THREE.Vector3(k, k, k)).setPosition(x, y, z);
+  vista.listo = (async () => {
+    await Promise.all([
+      mantas("nubes-manta", NODOS.map((n) => puesto(n.x, n.y - MANTA_BAJO, n.z, giroDe(n), 1))).catch(sin("las mantas")),
+      mantas("nubes-colosal", [puesto(COLOSAL_NUBES.x, COLOSAL_NUBES.y, COLOSAL_NUBES.z, 0, COLOSAL_NUBES.ancho / MEDIDAS.mantas.colosal.anchoM)]).catch(sin("el Comandante colosal")),
+    ]);
+    // One after another: a phone unpacks each in a breath.
+    for (const w of islas) if (!w.lista) await viste(w, () => vista.alVestir?.(w)).catch(sin(w.nodo.nombre));
+  })();
+
+  return vista;
+}

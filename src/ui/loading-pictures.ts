@@ -568,6 +568,36 @@ const S4_OASIS = `
   <g fill="#7ff4e8">${Array.from({ length: 14 }, (_, i) => `<circle cx="${110 + ((i * 53) % 180)}" cy="${250 + ((i * 17) % 34)}" r="1.6"/>`).join("")}</g>
 </svg>`;
 
+/** The clouds of cast-love/air/clouds: the land with its plateau and its lagoon, an island with its building, and the mantas that hold them up. */
+const S3_NUBES = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 3, las nubes: un territorio que flota sobre un mar de nubes, con su meseta, su bosque y su laguna que cae al vacío, una isla con su edificio de velas solares y, debajo de cada uno, la manta de gas que lo sostiene">
+  <defs>
+    <linearGradient id="nu-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7fd6"/><stop offset="0.7" stop-color="#bcd8f2"/><stop offset="1" stop-color="#f4f8fd"/></linearGradient>
+    <linearGradient id="nu-roca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a5835f"/><stop offset="1" stop-color="#6c5a56"/></linearGradient>
+    <linearGradient id="nu-gas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b9a6f2"/><stop offset="0.5" stop-color="#a9dcf6"/><stop offset="1" stop-color="#b9a6f2"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#nu-cielo)"/>
+  <circle cx="300" cy="44" r="16" fill="#fff6d8"/>
+  <g fill="#fff" opacity="0.85">${[[40, 60, 34], [84, 70, 24], [330, 110, 30], [292, 120, 20]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.36}"/>`).join("")}</g>
+  <path d="M6 214 Q 60 226 110 222 Q 160 218 214 208 Q 176 250 118 250 Q 52 250 6 214 Z" fill="url(#nu-gas)" stroke="#ffe39a" stroke-width="2.5" opacity="0.9"/>
+  <path d="M22 158 L44 190 L62 184 L84 214 L104 196 L124 224 L144 194 L166 202 L186 176 L204 156 Z" fill="url(#nu-roca)"/>
+  <path d="M16 156 Q 30 146 60 148 L 66 128 L 96 126 L 102 112 L 140 110 L 150 132 L 168 134 L 176 148 Q 200 148 210 156 Q 180 168 112 168 Q 44 168 16 156 Z" fill="#7fb043"/>
+  <g fill="#8f8a8e"><path d="M66 128 h30 v9 h-32 Z"/><path d="M102 112 h38 l4 10 h-44 Z"/></g>
+  <path d="M120 122 V152" stroke="#eafcff" stroke-width="3.5"/>
+  <ellipse cx="128" cy="157" rx="30" ry="5" fill="#3fb4c8"/>
+  <path d="M150 160 Q 158 164 158 226" stroke="#eafcff" stroke-width="4" fill="none" opacity="0.9"/>
+  <g>${[[30, 148, 9], [44, 145, 11], [58, 148, 9], [182, 148, 8], [194, 150, 6]].map(([x, y, r], i) => `<path d="M${x! - 1} ${y} h2 v${-r!} h-2 Z" fill="#6b5238"/><ellipse cx="${x}" cy="${y! - r!}" rx="${r}" ry="${r! * 0.5}" fill="${i === 3 ? "#b57be0" : "#3f7a2c"}"/>`).join("")}</g>
+  <path d="M226 184 Q 262 196 288 194 Q 320 192 350 180 Q 326 214 288 214 Q 248 214 226 184 Z" fill="url(#nu-gas)" stroke="#ffe39a" stroke-width="2" opacity="0.9"/>
+  <path d="M238 156 L254 174 L268 170 L286 190 L302 170 L320 174 L338 156 Z" fill="url(#nu-roca)"/>
+  <ellipse cx="288" cy="155" rx="52" ry="8" fill="#6fa83a"/>
+  <ellipse cx="314" cy="157" rx="17" ry="3.6" fill="#2f9fc4"/>
+  <path d="M328 158 Q 334 164 334 214" stroke="#eafcff" stroke-width="3" fill="none"/>
+  <g fill="#f4ecdd" stroke="#d9a441" stroke-width="1.2"><path d="M252 152 q0 -14 24 -14 q24 0 24 14 Z"/><path d="M258 134 q16 -9 36 0 v4 h-36 Z"/><path d="M262 116 q14 -8 30 0 v4 h-30 Z"/><path d="M271 152 Q 268 110 276 82 Q 284 110 281 152 Z"/></g>
+  <g fill="#2f4f9e" stroke="#e9c46a" stroke-width="1"><path d="M276 92 Q 290 72 306 74 Q 300 92 278 98 Z"/><path d="M275 92 Q 262 74 246 78 Q 252 94 274 98 Z"/></g>
+  <path d="M314 156 Q 306 142 314 132 Q 322 142 314 156 Z" fill="#a8ecff" stroke="#fff" stroke-width="1"/>
+  <g fill="#fff">${[[30, 282, 60], [110, 290, 70], [200, 280, 64], [290, 288, 74], [350, 280, 40]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.34}"/>`).join("")}</g>
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 the ice sanctuary and its savanna (the new design, SAB-MAP-001); S2 the ship, the plant (behind its gate, part of the
@@ -588,6 +618,7 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   aereo: [
     { area: "reino", nombre: "El reino de las nubes", guardian: "dragon", svg: S3_REINO },
     { area: "isla", nombre: "La isla", guardian: "quetzalcoatlus", svg: S3_ISLA },
+    { area: "nubes", nombre: "Las nubes", guardian: "dragon", svg: S3_NUBES },
   ],
   subterraneo: [{ area: "oasis", nombre: "El oasis", guardian: "dragon-oasis", svg: S4_OASIS }],
   nucleo: [],

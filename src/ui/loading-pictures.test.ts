@@ -14,13 +14,14 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
   it("A7 (Berón 2026-12-15: «imagen por área de sanctuary»): cada área de cada santuario con su portada y su guardián", () => {
     const areas = (id: keyof typeof PORTADAS) => PORTADAS[id].map((p) => p.area);
     // El 3: sus dos zonas (nivel-escena.ts ZonaEscena); el 2: la nave y la escena tras cada compuerta (data/compuertas.ts).
-    expect(areas("aereo")).toEqual(["reino", "isla"]);
+    expect(areas("aereo")).toEqual(["reino", "isla", "nubes"]);
     expect(areas("marino")).toEqual(["nave", ...Object.values(DESTINOS_COMPUERTA_AREA)]);
     expect(areas("terrestre")).toEqual(["polo-dragon", "terreno-polar", "sabana", "selva"]);
     expect(portadaDe("terrestre", "selva")!.guardian).toBe("anaconda");
     expect(portadaDe("terrestre", "sabana")!.guardian).toBe("deinoterio");
     expect(portadaDe("aereo", "reino")!.guardian).toBe("dragon");
     expect(portadaDe("aereo", "isla")!.guardian).toBe("quetzalcoatlus");
+    expect(portadaDe("aereo", "nubes")!.guardian).toBe("dragon");
     expect(portadaDe("marino", "nave")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "planta")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");

@@ -18,6 +18,7 @@ const MONTADA: Readonly<Record<string, { archivo: string; usa: RegExp }>> = {
   "sab-map": { archivo: "src/sabana.ts", usa: /new ProteccionEscena\("sab-map"/ },
   selva: { archivo: "src/selva.ts", usa: /LIMITE_SELVA/ },
   polo: { archivo: "src/polo.ts", usa: /new ProteccionEscena\("polo"/ },
+  nubes: { archivo: "src/nubes-abierto.ts", usa: /new ProteccionEscena\("nubes"/ },
   oasis: { archivo: "src/oasis.ts", usa: /new ProteccionEscena\("oasis"/ },
   fondo: { archivo: "src/fondo-hadal.ts", usa: /barreraDe\("fondo"\)/ },
   reino: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(/ },

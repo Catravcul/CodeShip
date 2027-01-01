@@ -597,8 +597,13 @@ export class GrimorioJugadora {
     }
     const p = alPulsarVolar({ activo: this.g.activo(h.id), volando: v.accion() === "aterrizar" });
     if (p.hechizo === "cancelar") {
+      // (Where the scene cannot set her down, she keeps flying and the spell stays.)
+      const no = p.escena && v.hacer(p.escena);
+      if (no) {
+        this.e.say(`«${h.nombre}»: ${no}`, 4);
+        return false;
+      }
       this.g.cancelar(h.id);
-      if (p.escena) v.hacer(p.escena);
       this.empezar(h.id, h.duracionS);
       this.e.say(p.escena ? `«${h.nombre}»: cancelado; bajas hasta posarte` : `«${h.nombre}»: cancelado; A vuelve a saltar`, 3);
       this.refrescar();

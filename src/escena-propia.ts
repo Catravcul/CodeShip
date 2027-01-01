@@ -136,7 +136,7 @@ export class Paseo {
   llevada = false;
   subir = false;
   bajar = false;
-  private posando = false;
+  protected posando = false;
   private sePuedeBucear(): boolean {
     const b = this.terreno.buceo;
     return typeof b === "function" ? b.call(this.terreno, this.x, this.z) : !!b;

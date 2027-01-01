@@ -1,3 +1,4 @@
+import type { Hace } from "@modules/lengai/domain/jornada-sabana";
 import { hash01, type Activity } from "@modules/sanctuary-one/domain/motion";
 
 /**
@@ -6,8 +7,6 @@ import { hash01, type Activity } from "@modules/sanctuary-one/domain/motion";
  * gather and what is done there in each part of the day, and where one can stand; `repartir` puts everybody in one, each
  * with room round them, another corro every day. Pure, and the same for the same day.
  */
-export type HaceCorro = "mirar" | "asana" | "fuerza" | "lucha" | "meditar" | "estudiar" | "comer" | "dormir";
-
 export interface Corro {
   readonly id: string;
   /** «en la playa», «bajo el gran árbol»: read after «Ahora». */
@@ -19,11 +18,11 @@ export interface Corro {
   /** How far from its middle they may stand, m. */
   readonly r: number;
   /** What is done there in each part of the day; absent, nobody goes then. */
-  readonly hace: Partial<Readonly<Record<Activity, HaceCorro>>>;
+  readonly hace: Partial<Readonly<Record<Activity, Hace>>>;
 }
 export interface PuestoCorro {
   readonly corro: Corro;
-  readonly hace: HaceCorro;
+  readonly hace: Hace;
   readonly x: number;
   readonly y: number;
   readonly z: number;
@@ -35,8 +34,13 @@ export const ACTIVIDADES: readonly Activity[] = ["dormir", "desayuno", "entrenam
 const SITIO_M = 2.6;
 const ORO = Math.PI * (3 - Math.sqrt(5));
 
+/** Where one can stand at a point (the height of the ground there), for a corro; undefined: not there. */
+export type Pisa = (x: number, z: number, c: Corro) => number | undefined;
+/** The same ground, with room left round where she arrives: nobody stands on her, nor before her eyes. */
+export const salvo = (pisa: Pisa, llega: { readonly x: number; readonly z: number }, m = 5): Pisa => (x, z, c) => (Math.hypot(x - llega.x, z - llega.z) < m ? undefined : pisa(x, z, c));
+
 /** The places of a corro where one can stand, from its middle outwards (the height of the ground at each). */
-export function sitiosCorro(c: Corro, pisa: (x: number, z: number, c: Corro) => number | undefined): readonly { readonly x: number; readonly y: number; readonly z: number }[] {
+export function sitiosCorro(c: Corro, pisa: Pisa): readonly { readonly x: number; readonly y: number; readonly z: number }[] {
   const out: { x: number; y: number; z: number }[] = [];
   // A sunflower's spiral, finer than the room each has: where part of it cannot be stood on, the rest still fills up.
   const paso = SITIO_M / 2.2;
@@ -51,7 +55,7 @@ export function sitiosCorro(c: Corro, pisa: (x: number, z: number, c: Corro) => 
 }
 
 /** Everybody's place in each part of a day. Throws if they do not all fit: a scene must have room for every human. */
-export function repartir(gente: readonly string[], corros: readonly Corro[], pisa: (x: number, z: number, c: Corro) => number | undefined, dia: number): ReadonlyMap<string, Readonly<Record<Activity, PuestoCorro>>> {
+export function repartir(gente: readonly string[], corros: readonly Corro[], pisa: Pisa, dia: number): ReadonlyMap<string, Readonly<Record<Activity, PuestoCorro>>> {
   const sitios = new Map(corros.map((c) => [c.id, sitiosCorro(c, pisa)]));
   const out = new Map(gente.map((n) => [n, {} as Record<Activity, PuestoCorro>]));
   ACTIVIDADES.forEach((act, k) => {

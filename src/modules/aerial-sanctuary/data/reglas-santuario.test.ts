@@ -4,7 +4,7 @@ import { levelOf } from "@modules/fauna/domain/population";
 import { advance, createBiome } from "../domain/bioma";
 import { agentTraits } from "./bioma-conducta";
 import type { AnimalSpec } from "./bioma";
-import { s3People } from "./bioma";
+import { PERSONAS_SANTUARIO } from "@modules/personajes/data/humanos";
 import { FUERA_S3, REAL_BIOME, REAL_DRAW_SCALE, REAL_POPULATION, realBiome, realPlan } from "./bioma-real";
 
 /**
@@ -46,7 +46,7 @@ describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas: Galápa
   }, 60000);
 
   it("(b) cumple la regla de animales por persona: K × personas, 70 / 22 / 8 % por nivel trófico, al menos dos de cada especie", () => {
-    const people = s3People();
+    const people = PERSONAS_SANTUARIO;
     for (const k of [3, 4, 5, 6]) {
       const n = realPlan(k);
       expect([...n.values()].reduce((a, b) => a + b, 0), `k=${k}`).toBe(k * people);

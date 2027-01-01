@@ -3,7 +3,7 @@ import type { Traits } from "@modules/fauna/domain/predation";
 import type { Defensas } from "@modules/fauna/domain/defensa";
 import { hash01 } from "@modules/fauna/domain/roam";
 import { fact, type Fact } from "./sources";
-import { RESIDENTES_S2 } from "./fondo-marino";
+import { PERSONAS_SANTUARIO } from "@modules/personajes/data/humanos";
 
 /**
  * LA FAUNA ABISAL DEL SANTUARIO 2 Y SU CADENA ALIMENTICIA (T72; Berón 2026-12-11, D86: «se supone que se debe
@@ -24,9 +24,9 @@ import { RESIDENTES_S2 } from "./fondo-marino";
  *
  * LA REGLA DE ANIMALES POR PERSONA (la de todo santuario, reglas.md §6.2; Cold Sanctuary's PopulationPlan,
  * fauna/domain/population.ts `allocate`): tantos animales como personas × K, repartidos 70 / 22 / 8 % por nivel trófico
- * y, dentro del nivel, por el peso de cada especie (lo común que es); dos de cada una al menos. Las personas del 2: sus
- * 12 residentes fijos (`RESIDENTES_S2`, la base habitable de Cold Sanctuary). K, el ajuste «Animales por persona» de
- * todos los santuarios (T75: antes, 3 fijo): 5 por defecto, 60 animales.
+ * y, dentro del nivel, por el peso de cada especie (lo común que es); dos de cada una al menos. Las personas del 2: todos
+ * los humanos y Doménica (`PERSONAS_SANTUARIO`, reglas.md §6.6; hasta el 2027-01-01, sus 12 residentes fijos). K, el ajuste «Animales por persona» de
+ * todos los santuarios (T75: antes, 3 fijo): 5 por defecto, 170 animales.
  *
  * EL TAMAÑO (D87, reglas.md §6.3, T75): la fauna, AL DOBLE de su tamaño real, con el tope de 20 m, como el 1 y el 3 (T72
  * la ponía ×200 con tope de 60 m: eso chocaba con la regla; los gigantes del 2 son sus maestros). La biología sigue real
@@ -121,8 +121,8 @@ export const S2_POPULATION: PopulationTable = {
 };
 /** Cuántos animales por persona en el 2 (T75): el ajuste «Animales por persona» de todos los santuarios, 5 por defecto. */
 export const ABISALES_POR_PERSONA = fact(5, "licencia", "reglas.md §6.2: el ajuste «Animales por persona» (3–6, 5 por defecto), el mismo para todos los santuarios");
-/** Las personas del 2: sus residentes fijos. */
-export const personasS2 = (): number => RESIDENTES_S2.value;
+/** Las personas del 2: todos los humanos y Doménica (reglas.md §6.6; hasta el 2027-01-01, los 12 residentes de su planta). */
+export const personasS2 = (): number => PERSONAS_SANTUARIO;
 
 /** Cuántos de cada especie nadan en la nave (la regla de animales por persona): especie → individuos. */
 export function faunaS2Plan(k = ABISALES_POR_PERSONA.value, personas = personasS2()): Map<string, number> {

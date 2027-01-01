@@ -14,7 +14,14 @@ que se fusiona y publica solo, y Berón la revisa en vivo antes de la siguiente.
 Cada escenario necesita: un **guardián al nivel del dragón** (o el kraken, el Ichthyotitan, el Quetzalcoatlus), la
 **catástrofe natural** de sus límites (su barrera, paso 6), sus **seis insignias** (animales de su hábitat, de los
 más dañados por los humanos: `src/modules/insignias/data/insignias.ts`, y sus puestos en `application/cortejos.ts`), su **jefe final** y **un maestro por cada especie** de su fauna (animales de esa fauna con inteligencia humana y
-poderes de hechicero, que toman forma humana). Al crear el escenario, dalo de alta en
+poderes de hechicero, que toman forma humana). Además, sin excepción ([reglas.md](design/reglas.md) §6.3 y §6.6):
+
+- **Toda su flora y su fauna, al doble de su tamaño real** (en las guerras no: allí llevan su propia medida).
+- **Todos los humanos que tenemos** (`HUMANOS`, 33): sus corros y dónde se pisa en `modules/<escenario>/application/gente.ts`
+  (como los del oasis o la selva), dibujados con `src/gente-propia.ts`, en el Mapa y a la vista al llegar; su fila en
+  `HUMANOS_EN` (`modules/personajes/data/humanos.ts`) y en `src/gente-santuarios.test.ts`. Con ellos, al menos 34 × 5 animales (§6.2).
+
+Al crear el escenario, dalo de alta en
 `src/modules/levels/data/ley-santuarios.ts` con lo que aún le falta en `faltaConocida`, y mira qué falta con
 `npx tsx tools/canon/ley-santuarios.ts`. Detalle: [canon/decisiones.md](canon/decisiones.md).
 
@@ -44,7 +51,7 @@ esa estructura al detalle** antes de poner al animal. Luego:
 
 - **Una familia por especie** con su hogar realista (`domain/hogares.ts`): miembros con escala por edad, `LUGARES_DE`
   (en qué `lugar` puede estar), fuente. Prueba: cada especie tiene hogar, dentro de la barrera y en su lugar.
-- Flora que proceda, en su sitio (musgo, líquenes, algas…), a escala ×2 fuera (regla de los santuarios).
+- Flora que proceda, en su sitio (musgo, líquenes, algas…), y toda la fauna, a escala ×2 fuera (regla de los santuarios, §6.3).
 - Tratos con la persona (`data/tratos-<escenario>.ts`, reusando los comunes, sin copias) y `alcanzaEnAltura`.
 - Guarda `fauna-escenarios.test.ts` (forma + comportamiento + trato de cada animal).
 - Mapa: categoría «Fauna» con «Ir» al hogar de cada especie.

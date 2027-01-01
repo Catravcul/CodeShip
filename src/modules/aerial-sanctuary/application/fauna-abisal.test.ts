@@ -47,11 +47,12 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
   });
 
   it("la regla de animales por persona: personas × K, repartidos 70 / 22 / 8 % por nivel, dos de cada uno al menos", () => {
-    expect(personasS2()).toBe(12);
+    // Every human and Doménica (reglas.md §6.6).
+    expect(personasS2()).toBe(34);
     const plan = faunaS2Plan();
     const total = [...plan.values()].reduce((a, b) => a + b, 0);
     // T75: el ajuste «Animales por persona» de todos los santuarios, 5 por defecto.
-    expect(total).toBe(5 * 12);
+    expect(total).toBe(5 * 34);
     for (const e of ESPECIES_S2) expect(plan.get(e.id), e.id).toBeGreaterThanOrEqual(2);
     const nivel = (t: string) => ESPECIES_S2.filter((e) => S2_POPULATION.level[e.id] === t).reduce((a, e) => a + plan.get(e.id)!, 0);
     expect(nivel("presa")).toBeGreaterThan(nivel("meso"));
@@ -63,7 +64,7 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
 
   it("viven: siempre en el agua de la esfera y fuera de las burbujas; los del fondo, en el fondo; cazan, comen y nacen", () => {
     const f = new FaunaAbisal(ESFERA, () => [SOL]);
-    expect(f.bichos.length).toBe(60);
+    expect(f.bichos.length).toBe(170);
     // T75: en los oasis de las fuentes (a tamaño real ×2, si no, no se encontrarían en la esfera).
     for (const b of f.bichos) expect(Math.min(...f.fuentes.map((q) => Math.hypot(b.x - q.x, b.z - q.z))), b.id).toBeLessThan(OASIS_M * 1.6);
     expect(f.fuentes.length).toBe(3);

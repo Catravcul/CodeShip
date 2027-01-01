@@ -1,4 +1,4 @@
-import { TITAN } from "../data/neutrales";
+import { TITAN, vecesTitan } from "../data/neutrales";
 import type { Nivel, Rol } from "../data/ejercito";
 import { DEFENSA_CATASTROFE, FORMA } from "../data/catastrofe";
 import { DUELO_FAUNA } from "../data/duelos-fauna";
@@ -101,7 +101,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
   const energia = d?.descansa ? 0 : p.duelos.energia(a);
   if (a.grande === "titan") {
     const estados = d ? hechizada(d, t) : [];
-    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza * (d ? furiaDe(d, t) : 1), alcanceM: TITAN.alcanceM, areaM: radioNatal(a, "impacto"), siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
+    return { nivel: a.nivel, energia, lleno, golpe: TITAN.fuerza * vecesTitan(a.nivel) * (d ? furiaDe(d, t) : 1), alcanceM: TITAN.alcanceM, areaM: radioNatal(a, "impacto"), siente: d ? sienteDe(d, t) : 1, pasoMs: TITAN.andaMs, estados, animo: animoCon(energia / lleno, true) };
   }
   return {
     nivel: a.nivel,

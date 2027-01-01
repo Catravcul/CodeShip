@@ -2,8 +2,8 @@ import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { nivel, type Nivel } from "../data/ejercito";
 import { nivelGrupo } from "../data/grupos-fauna";
 import { CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
-import { ENTRENA, FUERZA_HECHIZO_FAUNA, TOPE_FAUNA } from "../data/hechizos-fauna";
-import { ALIMENTA, ROL_NEUTRAL, TITAN } from "../data/neutrales";
+import { ENTRENA, FUERZA_HECHIZO_FAUNA, topeFauna } from "../data/hechizos-fauna";
+import { ALIMENTA, ROL_NEUTRAL, TITAN, vecesTitan } from "../data/neutrales";
 import { campoDe, ensancha, type Animal, type FaunaCampo, type Manada } from "./fauna-campo";
 import { abriga, furiaDe, sienteDe } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, trasDuelo } from "./heroe";
@@ -11,7 +11,7 @@ import { energiaPorVencer, seLiberaAlSentir } from "./liberacion-fauna";
 import { siguienteRol } from "./roles";
 
 /** The energy of one of the map's beings when whole: its level's, the same as anyone's of that level (Berón 2027-01-01: «los puntos de vida y demás son iguales entre niveles»). */
-export const energiaLlena = (a: Pick<Animal, "nivel">): number => (a.nivel === TITAN.nivel ? TITAN.energia : nivel(a.nivel).energia);
+export const energiaLlena = (a: Pick<Animal, "nivel">): number => (a.nivel >= TITAN.nivel ? TITAN.energia * vecesTitan(a.nivel) : nivel(a.nivel as Nivel).energia);
 
 /** In what order those of a group are taken on. */
 const PESO = { animal: 0, quimera: 1, abominacion: 2, titan: 3 } as const;
@@ -121,7 +121,7 @@ export class DuelosFauna {
   gana(a: Animal, da: number): void {
     // (A titan is born with the last level there is.)
     if (a.grande === "titan") return;
-    const tope = TOPE_FAUNA[a.grande ?? "animal"];
+    const tope = topeFauna(a.grande ?? "animal", a.mas);
     if (a.cria || a.nivel >= tope) return;
     a.experiencia = trasDuelo(a.experiencia, da, 1);
     const n = nivelHeroe(a.experiencia, tope);
@@ -179,7 +179,7 @@ export class DuelosFauna {
     const estan = m.grupo.filter((a) => !a.cria && !a.duelo && !a.fuera);
     const mayor = Math.max(...estan.map((a) => a.nivel));
     for (const a of estan) {
-      const tope = Math.min(mayor, TOPE_FAUNA[a.grande === "titan" ? "animal" : (a.grande ?? "animal")]) as Nivel;
+      const tope = Math.min(mayor, topeFauna(a.grande === "titan" ? "animal" : (a.grande ?? "animal"), a.mas)) as Nivel;
       if (a.nivel >= tope) continue;
       a.experiencia += ENTRENA.porS * dt;
       const n = nivelHeroe(a.experiencia, tope);

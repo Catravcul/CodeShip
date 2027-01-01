@@ -1,6 +1,6 @@
 import { nivel, type Nivel } from "../data/ejercito";
 import { HUELLA_M, HUMANOS, NATALES, PROTECCION_S, type Natal } from "../data/natales";
-import { TITAN, type Ser } from "../data/neutrales";
+import { TITAN, vecesTitan, type Ser } from "../data/neutrales";
 import { ABOMINACION } from "../data/grupos-fauna";
 import { QUIMERA } from "../data/quimeras";
 import { altoDe } from "../data/partida";
@@ -19,13 +19,15 @@ export interface DelMapa {
   readonly nivel: number;
   readonly grande?: Ser;
   readonly cria?: boolean;
+  /** How many levels over its kind's usual it was born with (a harder map's). */
+  readonly mas?: number;
 }
 export type Nacido = DeEjercito | DelMapa;
 
 const NACE_SER: Readonly<Record<Ser, number>> = { quimera: QUIMERA.nivel, abominacion: ABOMINACION.nivel, titan: TITAN.nivel };
 const deEjercito = (q: Nacido): q is DeEjercito => "clase" in q;
 /** The level it was born with; a hero or a Wendigo, as the highest. */
-const nacio = (q: Nacido): number => (deEjercito(q) ? (q.forma ? 0 : q.heroe || q.secundario ? Infinity : q.clase) : q.cria ? 0 : q.grande ? NACE_SER[q.grande] : 1);
+const nacio = (q: Nacido): number => (deEjercito(q) ? (q.forma ? 0 : q.heroe || q.secundario ? Infinity : q.clase) : q.cria ? 0 : (q.grande ? NACE_SER[q.grande] : 1) + (q.mas ?? 0));
 
 /** For how many people there is room in its version of that spell; 0, it has none. Both go by the same versions. */
 export function humanosDe(q: Nacido, cual: Natal): number {
@@ -39,7 +41,7 @@ export function radioNatal(q: Nacido, cual: Natal): number {
 /** What its protection spends per second on each rival round it. */
 export function gastaNatal(q: Nacido): number {
   if (!humanosDe(q, "proteccion")) return 0;
-  return !deEjercito(q) && q.grande === "titan" ? TITAN.desgasteS : nivel(q.nivel as Nivel).energia * PROTECCION_S;
+  return !deEjercito(q) && q.grande === "titan" ? TITAN.desgasteS * vecesTitan(q.nivel) : nivel(q.nivel as Nivel).energia * PROTECCION_S;
 }
 
 /** One of them, to be read: with its version and how far it reaches now. */

@@ -225,8 +225,8 @@ export class Rival {
   }
 
   /**
-   * Gathers a hunt for that animal's group and sends it, all together; false, if there are not enough. As many as an easy
-   * group asks for, of its first levels; `pide`, for a hard one: whoever it has, the strongest first, until they add up to that energy.
+   * Gathers a hunt for that animal's group and sends it, all together; false, if there are not enough. As many as add up to what an
+   * easy group asks for, of its first levels; `pide`, for a hard one: whoever it has, the strongest first, until they add up to that energy.
    */
   private reune(presa: Animal, pide?: (m: Manada) => number): boolean {
     const { p, b } = this;
@@ -237,11 +237,14 @@ export class Rival {
     const ya = this.cazan.map((id) => p.blanco(id)!.u!).filter((u) => enCampo(u) && u.rival === undefined);
     this.aCasa(ya.filter((u) => !sano(u)));
     const nuevos = (pide ? this.deCasa() : this.libres().filter((u) => claseDe(u) <= 2)).filter((u) => u.orden.tipo === "quieto" && u.rival === undefined);
-    if (pide) nuevos.sort((x, y) => y.energia - x.energia);
+    nuevos.sort((x, y) => y.energia - x.energia);
     const listos = [...ya, ...nuevos].filter(sano);
-    const falta = pide?.(presa.manada);
-    const hacen = falta === undefined ? Math.max(RIVAL.caza.van, Math.ceil(p.duelos.energiaGrupo(presa.manada) / RIVAL.caza.porCada)) : listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
-    this.faltan = !pide && listos.length < hacen;
+    // By their energy, not by heads: one of level 2 is worth three of level 1, and animals of a harder map are born with more.
+    const falta = pide ? pide(presa.manada) : (p.duelos.energiaGrupo(presa.manada) * nivel(1).energia) / RIVAL.caza.porCada;
+    const bastan = listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
+    const hacen = bastan && !pide ? Math.max(RIVAL.caza.van, bastan) : bastan;
+    // (Far from enough, as against the animals of a harder map, they had better train meanwhile than wait.)
+    this.faltan = !pide && (!hacen || listos.length < hacen) && suma(listos) >= falta * RIVAL.caza.casi;
     if (!hacen || listos.length < hacen) return this.dejaCaza(), false;
     const van = listos.slice(0, hacen);
     this.cazan = van.map((u) => u.id);

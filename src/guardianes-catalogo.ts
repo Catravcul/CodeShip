@@ -20,7 +20,7 @@ import type { FormaJefe } from "@modules/jefes/domain/forma";
 import { poderDe } from "@modules/poderes/data/poderes";
 import { COLOSAL, PLENA, cambiaTalla, energiaVisible } from "@modules/poderes/domain/talla";
 import { NOMBRE_ELEMENTO } from "@modules/poderes/domain/poder";
-import { nombreEscenario } from "@modules/levels/data/escenarios";
+import { escenario, nombreEscenario } from "@modules/levels/data/escenarios";
 import { ABOMINACION } from "@modules/macrocosmos/data/grupos-fauna";
 import { ABOMINACIONES, type Abominacion } from "@modules/macrocosmos/data/abominaciones";
 import { CAMBIO, CATASTROFES, DEFENSA_CATASTROFE, FORMA, FORMAS, type CatastrofeDef, type Forma } from "@modules/macrocosmos/data/catastrofe";
@@ -130,7 +130,8 @@ export interface EntradaCatalogo {
   crea(modo: string): Sujeto;
 }
 
-export const santuarioDe = nombreEscenario;
+/** The sanctuary of an entry by name; a land there is only to fight on, by its own. */
+export const santuarioDe = (id: string): string => (escenario(id) ? nombreEscenario(id) : (santuarioGuerra(id)?.nombre ?? id));
 const metros = (v: number): string =>
   v >= 1000 ? `${(v / 1000).toLocaleString("es", { maximumFractionDigits: 1 })} km` : v < 0.1 ? `${(v * 1000).toLocaleString("es", { maximumFractionDigits: 1 })} mm` : `${v.toLocaleString("es", { maximumFractionDigits: 2 })} m`;
 const veces = (v: number): string => `×${v.toLocaleString("es")}`;

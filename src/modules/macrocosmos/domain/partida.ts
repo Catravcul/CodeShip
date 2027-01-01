@@ -2,7 +2,7 @@ import { COMBATE, EDIFICIOS, NUEVA_RAZA, NUEVO_MAESTRO, aguanta, esNuevoMaestro,
 import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
-import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, flotaDe, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
+import { CATASTROFE, casaJefe, colosalesDe, dificultadDe, esDeAgua, esSubterraneo, flotaDe, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
 import { HEROE, NEVAEH, actividad, precioFormacion, formacionEn, type Actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
@@ -15,7 +15,7 @@ import { COCINA, RESTAURANTES } from "../data/despensa";
 import { ECONOMIA, HOSPITAL, PLAZA } from "../data/economia";
 import { animo, cocina, come, cosecha, nuevaDespensa, type Despensa } from "./despensa";
 import { pagan, plazasDe, suple } from "./economia";
-import { ALIMENTA, PACK, TITAN, comidaDe, type Ser } from "../data/neutrales";
+import { ALIMENTA, PACK, TITAN, comidaDe, vecesTitan, type Ser } from "../data/neutrales";
 import { DuelosFauna, energiaLlena } from "./duelos-fauna";
 import { atendido, automatico, puestosDe, rendimiento } from "./trabajo";
 import { MARCAS, ampliacion, endurecimiento, ataque, coste, desgaste, falta, inclinacion, ingreso, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, soplo, type Bando, type Factor, type Motivo, type MotivoInvestiga } from "./ejercito";
@@ -448,7 +448,7 @@ export class Partida {
     this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, lado: asientos[i]!, ia: b.ia, grupo: grupos[i]!, x: bases[asientos[i]!]!.x, z: bases[asientos[i]!]!.z, recursos: { ...PARTIDA.inicio.recursos }, dinero: ECONOMIA.inicio, despensa: nuevaDespensa(), grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [] }));
     this.fauna = new FaunaCampo(this.terreno, this.tierras, !!o.nacidos);
     this.duelos = new DuelosFauna(this.fauna, this);
-    this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.duelos, this.terreno, this.bandos.map((b) => b.santuario), this.anfitrionTitanes(), asientos);
+    this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.duelos, this.terreno, this.bandos.map((b) => b.santuario), this.anfitrionTitanes(), asientos, asientos.map((i) => dificultadDe(this.tierras[i]!).niveles));
     this.censo = new Censo(o.suerte ?? 0, o.bandos.flatMap((b) => b.heroe ?? []));
     this.neutrales = new Neutrales(this.fauna, (n) => {
       const [a] = n.quienes;
@@ -1660,7 +1660,7 @@ export class Partida {
         const radio = radioNatal(de, "impacto");
         p.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio });
         // (Freed, its blow is worth more.)
-        const poder = de.duelo ? furiaDe(de.duelo, p.tiempo) : 1;
+        const poder = vecesTitan(de.nivel) * (de.duelo ? furiaDe(de.duelo, p.tiempo) : 1);
         const quien = edificio === undefined ? p.masCerca(x, z, 2, -1, (u) => u.bando === lado) : undefined;
         for (const u of p.cerca(x, z, radio, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * poder * (u === quien ? 1 : TITAN.salpica), false);
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;

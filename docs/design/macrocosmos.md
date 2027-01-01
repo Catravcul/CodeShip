@@ -445,7 +445,7 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
   tiene más nivel que el alumno. Sin nadie dentro no se paran: va a darla alguien libre de más nivel o se contrata a un
   externo (`Partida.instructorDe`, la regla del instructor, §7.3). Siempre hay alguien dando la clase; tener a alguien
-  dentro ahorra sacarlo del campo o pagar al externo.
+  dentro ahorra sacarlo del campo o pagar a Leo.
 - **Funciona solo** ampliado a su último paso, como los que producen; el edificio maestro, que no se amplía, en su grado 3.
 - **Lo que no pide a nadie** (lecturas nuestras): subir de grado, ampliar y endurecer (son obra del edificio), lo que un
   comandante da y su defensa, y el descanso de los rendidos en el hospital.
@@ -758,7 +758,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
-  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela («Dejar de formarse» hace lo mismo).
+  sigue con la siguiente; si se le manda a otra cosa, la cola se cancela (✕ en su fila hace lo mismo).
 - **Vencer a los animales da experiencia** (§7.2) a todos los que participan (Berón 2026-12-31 10:15: «vamos a recuperar la exp ganada por
   combates»; la había quitado el 30 a las 17:05): 8 más un octavo de la energía del animal, y un tercio si ya venció a esa especie
   (`HEROE.duelo`); quien no es héroe ni Wendigo, la mitad. Como mucho un nivel de una vez, y hasta el 7. Construir no la da.
@@ -862,16 +862,14 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Quién la da** (`Partida.instructorDe`), siempre de más nivel que el alumno: quien ya está en el edificio (trabajando dentro o dando otra clase);
   si no, alguien libre en casa, el que menos nivel tenga de los que bastan, que va andando y se queda junto a la puerta (orden `ensenar`). La clase
   espera a que llegue. Si se le llama a otra cosa o se rinde, sigue otro. *Lectura nuestra*: quien está fuera de casa u ocupado no cuenta.
-- **Si no hay nadie, se contrata a un externo** al pedir la formación: de los que nadie juega, el de menos nivel que baste. Cuesta la mitad más; Leo, que
-  no tiene límite, el triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea venir, y puede enseñar a varios bandos a la vez
+- **Si no hay nadie, se contrata a Leo** al pedir la formación. Es el único externo desde el 2027-01-01 (`data/externos.ts` `EXTERNO`): los demás
+  personajes son ahora residentes (§7.18). No tiene límite de nivel, así que enseña a cualquiera, y cuesta la mitad más; para pasar del 7 al 8, el
+  triple (`INSTRUCTOR`, *nuestro*). Da la clase dentro, sin que se le vea (aún no tiene figura), y puede enseñar a varios bandos a la vez
   (*propuesta nuestra*). Si a mitad falta el instructor y no se puede pagar a otro, el alumno sale y recupera lo pagado.
-- **Los externos** (`data/externos.ts` `EXTERNOS`), con el nivel de su historia: Nevaeh y Leo, infinito; Linduarda, 4 («hechicera de nivel 4»);
-  Irosene y Lizmibet, 2 («las únicas del Nivel 2 con hechizos de Nivel 4», por confirmar); los demás, 1 (santuario 1, nivel 1). Doménica, 1, *nuestro*.
-  Quien se elige como héroe deja de ser externo y empieza en el 1, como todo héroe. Leo aún no tiene figura.
-- **También suben**, hasta el 7: 0,25 de experiencia por segundo (se entrenan con Nevaeh, *lectura nuestra*) y lo que aprenden enseñando.
-- **Quien enseña aprende** un cuarto de lo que aprende su alumno, sea propio o externo, hasta el 7 (*nuestro*).
+- **Quien enseña aprende** un cuarto de lo que aprende su alumno, hasta el 7 (*nuestro*).
 - **El nivel 8** ya no es solo de Nevaeh: lo enseña cualquiera de nivel 8, y Leo por el triple. Buscarla a ella sale más barato y da mucho más por lección.
-- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de pagar a Leo.
+- **El rival** sigue las mismas reglas; sus héroes no se quedan enseñando mientras les falte algo por aprender, y en el 7 buscan a Nevaeh en vez de
+  pagar a Leo. A los suyos de nivel 3 o más solo les paga a Leo cuando le sobra (`RIVAL.leoDesde`, `sobraLeo`): si no, crece tarde.
 
 ### 7.4 La guerra sin optimizar (Berón 2026-12-27)
 
@@ -1216,8 +1214,13 @@ La regla: **lo que aparece, se gasta o termina sin que nadie lo toque no mueve n
   ✕ y «A casa» al lado. Debajo, solo si los hay: sus hechizos, el cambio de forma de la catástrofe y, de varios, con quiénes quedarse.
 - **«Despedir» ya no existe** para la jugadora; el rival lo sigue usando (`Partida.despide`).
 - **Tres hojas propias**, arriba junto a los recursos: «Roles» (§7.11), «Formar» y «Mejoras» (`Hoja` de `ui/guerra-hud.ts`).
-  - **Formar**: a quién, y las formaciones de todos los edificios que tienes, bajo el nombre de cada uno. Con alguien elegido, se abre
-    con él.
+  - **Formar** (Berón 2027-01-01: «un primer selector de edificios y después una lista como la de roles […] mostraría en su fila la siguiente formación
+    disponible y el botón de compra»): arriba, los edificios que enseñan; debajo, una fila por cada uno del santuario (`htmlFormacion`): quién es, lo
+    que hace y su barra de experiencia, su siguiente formación con quién la da, el precio y la salida ✕. Comprada, la fila pasa a la siguiente y se
+    pueden encolar en varios edificios. Lo que no se acaba se devuelve y vuelve a estar disponible en su mismo sitio (`Partida.siguienteFormacion`, en el
+    orden de `FORMACION`). Si con lo pedido sube de nivel, las de ese edificio se pueden pedir otra vez. *Nuestro*: el botón de cada grupo forma a la
+    vez a los que están libres y se pueden pagar; quien trabaja dentro de un edificio solo va desde su fila, sale y al acabar vuelve a su puesto si
+    sigue libre (`UnidadGuerra.puesto`). Con alguien elegido, la hoja se abre en su fila. La de Nevaeh es la misma lista.
   - **Mejoras**: un botón por edificio (subrayado si tiene algo en marcha) y, del elegido, grado, ampliación, dureza e investigaciones.
 - **El edificio** se queda con las unidades, quién trabaja dentro y un botón a cada una de esas dos hojas; al cerrarlas se vuelve a él.
 - Nevaeh conserva su hoja, porque solo enseña mientras se la ve.
@@ -1301,12 +1304,30 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   La gente y las defensas le responden solas; el rival junta a todos los que tiene en casa.
 - **Rotan de rol** (`ROL_NEUTRAL`): los animales adultos, las quimeras y las abominaciones de cada grupo se reparten los puestos y
   cambian cada jornada en paz, como la gente (§7.11). Cada rol da en el duelo algo parecido al de las personas, pero menos.
-- **Su gente** (`CUADRILLA`): los personajes del mundo abierto que nadie juega en esa guerra van en cuadrillas de unos 5 de hábitat en
-  hábitat, cada uno con su rol sobre la cabeza, un aro lila y la talla de su nivel, el de su historia (`Partida.externos`, §7.3.4), que sigue subiendo. No son de nadie y no se les puede retar. Nevaeh sigue escondida (§7.3.3).
+- **Del mundo abierto solo está ella** en el mapa (Berón 2027-01-01), escondida (§7.3.3): los demás personajes son residentes (§7.18).
 - **En pantalla**: aviso al nacer una en tu tierra y al llegar o irse tu titán; tu titán sale siempre en el mapa (morado con borde
-  dorado); la ayuda dice cuánto falta para la próxima y para tu titán. El modelo de cada persona se pide la primera vez que se la ve.
+  dorado); la ayuda dice cuánto falta para la próxima y para tu titán.
 - `OpcionesPartida.nacidos` empieza con todas en su puesto y sin titanes: es para las pruebas de otros sistemas.
 - Pruebas: `domain/neutrales.test.ts`.
+
+### 7.18 Quiénes son los residentes (Berón 2027-01-01)
+
+> «Vamos a retirar a los personajes del mundo abierto del mapa para volver a dejar solo a nevaeh, y pasarán a ser los residentes de los santuarios,
+> nacen random y no se generan más de una vez de modo que cuando se acaben se vuelven a generar residentes random pero también con nombres random,
+> se deben buscar nombres típicos por país, se toma uno de cada uno […] se puede también sacar más de un nombre por país para tener suficientes y no
+> se acaben en partidas de 8 personas».
+
+- **Los personajes** (`HUMANOS_HEROE`) que nadie juega nacen de residentes, en orden al azar y **una sola vez por partida**, sea cual sea el
+  santuario (*lectura nuestra*). Los del principio se reparten por turnos, para que ninguno se los quede todos. Se les ve con su figura y su cara,
+  sin el uniforme del rol, como al héroe: su puesto lo dice la señal de encima.
+- **Empiezan en el nivel 1**, como todos y como el héroe (*lectura nuestra*: Linduarda no llega en el 4 ni Irosene en el 2).
+- **Cuando se acaban**, nacen los de siempre (las caras y uniformes de su santuario) con un nombre al azar, acorde con su cuerpo: uno de cada país
+  por vuelta, sin repetir ninguno en toda la partida.
+- **Los nombres** (`data/nombres.ts`): más de 1100 de 135 países y territorios, de las listas de nombres más usados de cada uno (`FUENTES_NOMBRES`). Sobran para
+  los 800 de tope de un mapa de 8 y quienes trabajan dentro. El que comparten varios países lo tiene uno solo. Sin lista fiable no se ha puesto el país
+  (Birmania, Brunéi, Kenia, Laos, Samoa…). Si se acabaran, se repiten con un número detrás.
+- El nombre sale en su marco, en Roles, en las formaciones y al subir de nivel. Los maestros siguen sin nombre propio.
+- Reglas: `domain/residentes.ts` (`Censo`, por la suerte de la partida). Pruebas: `domain/residentes.test.ts`.
 
 ## 8. Lo que queda
 

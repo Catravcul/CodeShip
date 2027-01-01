@@ -5,7 +5,7 @@ import { claseDe, esResidente, Partida } from "./partida";
 import { Censo } from "./residentes";
 
 const guerra = (n: number, suerte = 1) =>
-  new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: "", santuario: i % 2 ? "polo" : "sabana", ia: true, heroe: HUMANOS_HEROE[i]!.id })), conJefes: true, suerte });
+  new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: "", santuario: i % 2 ? "polo-dragon" : "sabana", ia: true, heroe: HUMANOS_HEROE[i]!.id })), conJefes: true, suerte });
 const llano = (n: string) => n.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 
 describe("los nombres (Berón 2027-01-01)", () => {

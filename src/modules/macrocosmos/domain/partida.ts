@@ -3,7 +3,7 @@ import { FORMA_LIBERADA, CONJURO, hechizo, type HechizoGuerra } from "../data/he
 import { investigacion } from "../data/investigaciones";
 import { BASE_CATASTROFE, DEFENSA_CATASTROFE, FORMA, extravioDe, type Extravio, type Forma } from "../data/catastrofe";
 import { CATASTROFE, casaJefe, colosalesDe, esDeAgua, esSubterraneo, guardianesDe, origenDe, rindeColosal, santuarioGuerra, traeClave, type SantuarioGuerra, type TraeClave } from "../data/santuarios-guerra";
-import { HEROE, NEVAEH, actividad, precioFormacion } from "../data/heroes";
+import { HEROE, NEVAEH, actividad, precioFormacion, formacionDe, type Actividad } from "../data/heroes";
 import { COMANDANTE, VISION } from "../data/mapa";
 import { AIRE, ANILLOS, CANSA, GRADO_EDIFICIO, OFICIOS, PARTIDA, RADIO, REPETIBLES } from "../data/partida";
 import { ROL, ROLES } from "../data/roles";
@@ -19,7 +19,7 @@ import { FaunaCampo, type Animal } from "./fauna-campo";
 import { NACE, cambiaForma, cambiando, enSuBase, formaMejor, llegaDesdeBase, pasaTiempo, rumboPerdido, vuelaForma, type Cambiante } from "./catastrofe";
 import { pasoLiberacion, type EstadoJefe } from "@modules/jefes/domain/liberacion";
 import { abriga, callada, embruja, furiaDe, anima, especialesDe, hechizosDeRol, limpia, pasoDe, sienteDe, type Hechizado, type MotivoHechizo } from "./hechizos";
-import { TOPE, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
+import { TOPE, alAcabar, experienciaDuelo, nivelHeroe, nuevoHeroe, puedeFormarse, trasDuelo, trasFormarse, type Formacion, type Heroe, type MotivoFormacion } from "./heroe";
 import { Nevaeh } from "./nevaeh";
 import { Neutrales } from "./neutrales";
 import { Titanes, type FaseTitan } from "./titanes";
@@ -70,6 +70,8 @@ export interface UnidadGuerra extends Cambiante, Hechizado, ConRol {
    * persona allí para cualquier desarrollo»): off the field until it comes out (`Partida.trabajar`, `Partida.sacar`).
    */
   trabaja?: number;
+  /** The building it left to train, to go back to work there afterwards. */
+  puesto?: number;
   /** What it is at of its working day, with no order to follow (domain/jornada-guerra.ts), how long it has had none (s), and whether it was told to be where it is. */
   quehacer?: Quehacer;
   ocio?: number;
@@ -438,7 +440,7 @@ export class Partida {
     const tropas: Partial<Record<Nivel, number>> = {};
     // The hero takes nobody's place: neither population nor a final boss's.
     // Whoever works inside a building lives at their post: no room taken of the population, nor upkeep.
-    for (const u of this.unidades) if (u.bando === b.id && !u.heroe && u.trabaja === undefined) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
+    for (const u of this.unidades) if (u.bando === b.id && !u.heroe && u.trabaja === undefined && u.puesto === undefined) tropas[claseDe(u)] = (tropas[claseDe(u)] ?? 0) + 1;
     for (const c of b.colas) tropas[c.nivel] = (tropas[c.nivel] ?? 0) + 1;
     const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
     return { recursos: b.recursos, grado: b.grado, edificios: suyos.map((e) => e.tipo), pasos: suyos.map((e) => e.paso), trabajo: suyos.map((e) => this.trabajo(e).rinde), tropas, investigadas: b.investigadas, vencidos: b.vencidos.length, grandes: (["quimera", "abominacion"] as const).filter((g) => haVencido(b.vencidos, g)), solar: rindeColosal(b.tierra) };
@@ -827,6 +829,7 @@ export class Partida {
       this.dejaTodo(u);
       u.rival = undefined;
       u.via = undefined;
+      u.puesto = undefined;
       u.orden = { tipo: "trabajar", edificio: e.id };
     }
     return van;
@@ -897,6 +900,15 @@ export class Partida {
   /** Sends these people of the side there, in a loose group; on a rival (unit or building), at it. */
   mandar(b: BandoGuerra, ids: readonly number[], destino: { readonly x: number; readonly z: number } | { readonly id: number }): void {
     let us = ids.map((id) => this.porId.get(id)?.u).filter((u): u is UnidadGuerra => !!u && u.bando === b.id && u.descansa === 0 && u.trabaja === undefined);
+    // Whoever left their post to train has no room of their own outside: sent elsewhere, they take it, if there is; else they go on, and back to it.
+    const dePuesto = us.filter((u) => u.puesto !== undefined);
+    if (dePuesto.length) {
+      const { tope, usado } = this.gente(b);
+      let cabe = tope - usado;
+      for (const u of dePuesto) if ((cabe -= nivel(claseDe(u)).coste.poblacion) >= 0) u.puesto = undefined;
+      us = us.filter((u) => u.puesto === undefined);
+      ids = us.map((u) => u.id);
+    }
     if ("id" in destino) {
       // What one does not see, one goes to where it was.
       const t = this.porId.get(destino.id);
@@ -1488,7 +1500,12 @@ export class Partida {
     else if (u.orden.tipo === "alimentar") this.alimenta(u, u.orden, dt);
     else if (u.orden.tipo === "ensenar") this.ensena(u, u.orden, dt);
     else if (suya?.cola.length) this.sigueFormandose(u, suya);
-    else if (!u.cansada) this.suJornada(u, b, dt);
+    else if (u.puesto !== undefined) {
+      // Done with its training: back to its post, if nobody took it.
+      const { puesto } = u;
+      u.puesto = undefined;
+      this.trabajar(b, [u.id], puesto);
+    } else if (!u.cansada) this.suJornada(u, b, dt);
     this.aparta(u, quien);
     if (u.forma) Object.assign(u, enSuBase(b, u.x, u.z));
     // Trying to get out of a fog wears one out (last: it may give up here).
@@ -1759,21 +1776,35 @@ export class Partida {
     return e && e.bando === b.id && e.obra >= 1 ? { tipo: e.tipo, x: e.x, z: e.z, cercaM: radioDe(e.tipo) + 4 } : undefined;
   }
 
-  /** The level it will be of once done with all it has asked for: what it asks for next is priced by it. */
-  private previsto(u: UnidadGuerra): Nivel {
+  /** Its trainings under way and those asked for, in order. */
+  pendientes(u: UnidadGuerra): readonly Formacion[] {
     const h = vivencia(u)!;
-    const pide = [...(h.dentro ? [h.dentro] : []), ...(u.orden.tipo === "formarse" ? [u.orden] : []), ...h.cola];
-    return nivelHeroe(pide.reduce((e, f) => trasFormarse(e, f.actividad, h.ritmo), h.experiencia));
+    return [...(h.dentro ? [h.dentro] : []), ...(u.orden.tipo === "formarse" ? [u.orden] : []), ...h.cola];
+  }
+  /** How it will be once done with all it has asked for: what it asks for next goes by it. */
+  previsto(u: UnidadGuerra): ReturnType<typeof alAcabar> {
+    return alAcabar(vivencia(u)!, this.pendientes(u));
+  }
+
+  /**
+   * The next training one may ask for in that building (Berón 2027-01-01: «mostraría en su fila la siguiente formación
+   * disponible»): the first in order it has neither done nor asked for, those its sanctuary is not ready for the last. What
+   * is left halfway is again one of them, in its place. None: done with them all at its level.
+   */
+  siguienteFormacion(b: BandoGuerra, id: number, u: UnidadGuerra): { readonly actividad: Actividad; readonly permiso: Permiso<MotivoFormacion> } | undefined {
+    const e = this.escuela(b, id);
+    const quedan = formacionDe(e?.tipo ?? "").map((a) => ({ actividad: a, permiso: this.puedeFormarse(b, id, a.id, u) })).filter(({ permiso: p }) => p.ok || (p.motivo !== "hecha" && p.motivo !== "ocupado"));
+    return quedan.find(({ permiso: p }) => p.ok || p.motivo !== "grado") ?? quedan[0];
   }
 
   /** What that training would cost it now in that building (or with Nevaeh): with whom to hire for it, if nobody of its own can give it. */
-  precioFormarse(u: UnidadGuerra, que: string, id: number): Precio {
-    return this.presupuesto(u, que, id).precio;
+  precioFormarse(u: UnidadGuerra, que: string, id: number, idos: readonly UnidadGuerra[] = []): Precio {
+    return this.presupuesto(u, que, id, idos).precio;
   }
-  private presupuesto(u: UnidadGuerra, que: string, id: number): { readonly precio: Precio; readonly externo?: string } {
-    const n = this.previsto(u);
+  private presupuesto(u: UnidadGuerra, que: string, id: number, idos: readonly UnidadGuerra[] = []): { readonly precio: Precio; readonly externo?: string } {
+    const { nivel: n } = this.previsto(u);
     const p = precioFormacion(actividad(que)!, n);
-    const { externo } = this.instructorDe(this.bandos[u.bando]!, id, n, u) ?? {};
+    const { externo } = this.instructorDe(this.bandos[u.bando]!, id, n, u, idos) ?? {};
     if (!externo) return { precio: p };
     const mas = precioExterno(p, n);
     return { precio: { energia: p.energia! + mas.energia!, alimentos: p.alimentos! + mas.alimentos! }, externo: externo.id };
@@ -1783,13 +1814,13 @@ export class Partida {
    * Who would teach one of that level in that building: someone of more level (Berón 2026-12-31 14:03: «las formaciones son
    * dadas por un instructor de nivel superior, si nadie en el santuario es de nivel superior… pueden contratar a un externo»).
    * First whoever is there already, working inside or teaching; then, of those free at home, the one of least level, so the
-   * best are left for the others; else, an outsider to hire.
+   * best are left for the others; else, an outsider to hire. `idos`: those who will be at something else by then.
    */
-  instructorDe(b: BandoGuerra, id: number, n: number, alumno?: UnidadGuerra): Instructor | undefined {
+  instructorDe(b: BandoGuerra, id: number, n: number, alumno?: UnidadGuerra, idos: readonly UnidadGuerra[] = []): Instructor | undefined {
     if (id === this.nevaeh.id) return { nevaeh: true };
     const e = this.escuela(b, id);
     if (!e) return undefined;
-    const sabe = this.unidades.filter((u) => u !== alumno && u.bando === b.id && u.nivel > n && !u.forma);
+    const sabe = this.unidades.filter((u) => u !== alumno && !idos.includes(u) && u.bando === b.id && u.nivel > n && !u.forma);
     const [esta] = sabe.filter((u) => u.trabaja === id || (enCampo(u) && u.orden.tipo === "ensenar" && u.orden.edificio === id)).sort((x, y) => y.nivel - x.nivel || x.id - y.id);
     if (esta) return { suyo: esta };
     const lejos = (u: UnidadGuerra) => Math.hypot(u.x - e.x, u.z - e.z);
@@ -1844,7 +1875,6 @@ export class Partida {
     if (u.forma && e.tipo !== NEVAEH.id && Math.hypot(e.x - b.x, e.z - b.z) > BASE_CATASTROFE.radioM) return no("edificio");
     const p = puedeFormarse(h, que, e.tipo, b.grado, this.previsto(u));
     if (!p.ok) return p;
-    if (u.orden.tipo === "formarse" && u.orden.actividad === que) return no("ocupado");
     const k = falta(b.recursos, this.precioFormarse(u, que, id));
     return k ? no(k) : SI;
   }
@@ -1857,6 +1887,12 @@ export class Partida {
     const { precio: pagado, externo } = this.presupuesto(u, que, id);
     this.paga(b, pagado);
     h.cola.push({ edificio: id, actividad: que, pagado, ...(externo ? { externo } : {}) });
+    // Whoever works inside a building comes out for it, and goes back to their post afterwards.
+    if (u.trabaja !== undefined) {
+      const { trabaja } = u;
+      this.dejaPuesto(u, this.porId.get(trabaja)?.e, u.id);
+      u.puesto = trabaja;
+    }
     // Whatever else it was at, it leaves it for this.
     if (enCampo(u) && u.orden.tipo !== "formarse") this.sigueFormandose(u, h);
     return SI;

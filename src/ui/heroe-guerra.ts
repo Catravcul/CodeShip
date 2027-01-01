@@ -1,5 +1,4 @@
 import { HEROE, NEVAEH, formacionDe, humanoHeroe } from "@modules/macrocosmos/data/heroes";
-import { EXTERNO } from "@modules/macrocosmos/data/externos";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { actividadDe, edificioDe, guardianesDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TOPE, siguienteNivel, trasFormarse } from "@modules/macrocosmos/domain/heroe";
@@ -73,12 +72,28 @@ export function alumnosDe(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undef
   });
 }
 
-/** Whoever of them would go now: of several, only those with nothing else to do, or training already, and as many as can be paid for. */
-export const quienesVan = (p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[], edificio: number, actividad: string): readonly UnidadGuerra[] => {
+/**
+ * Of those asked at once for their next training in that building, whoever would go now and what it costs in all: only
+ * those with nothing else to do, or training already, and as many as can be paid for.
+ */
+export function vanJuntos(p: Partida, b: BandoGuerra, us: readonly UnidadGuerra[], edificio: number): { readonly van: readonly UnidadGuerra[]; readonly precio: Precio } {
   const quedan = { ...b.recursos };
-  const gasta = (c: Precio) => GASTABLES.every((k) => quedan[k] >= (c[k] ?? 0)) && (GASTABLES.forEach((k) => (quedan[k] -= c[k] ?? 0)), true);
-  return us.filter((u) => (us.length === 1 || (u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse") && p.puedeFormarse(b, edificio, actividad, u).ok && gasta(p.precioFormarse(u, actividad, edificio)));
-};
+  const total: { energia: number; alimentos: number } = { energia: 0, alimentos: 0 };
+  const van: UnidadGuerra[] = [];
+  for (const u of us) {
+    if (u.trabaja !== undefined || !((u.orden.tipo === "quieto" && u.rival === undefined) || u.orden.tipo === "formarse")) continue;
+    const s = p.siguienteFormacion(b, edificio, u);
+    if (!s?.permiso.ok) continue;
+    // (Whoever of them goes first teaches nobody meanwhile.)
+    const c = p.precioFormarse(u, s.actividad.id, edificio, van);
+    if (!GASTABLES.every((k) => quedan[k] >= (c[k] ?? 0))) continue;
+    for (const k of GASTABLES) quedan[k] -= c[k] ?? 0;
+    total.energia += c.energia ?? 0;
+    total.alimentos += c.alimentos ?? 0;
+    van.push(u);
+  }
+  return { van, precio: total };
+}
 
 /** What the hero is at when not on the field: the seconds left inside a building, or resting. */
 export function haciendo(u: UnidadGuerra): string {
@@ -101,84 +116,55 @@ export function lineaHeroe(u: UnidadGuerra): string {
   return siguienteNivel(h.experiencia) ? `Nivel ${u.nivel} · experiencia ${Math.floor(h.experiencia)} de ${(HEROE.niveles as readonly number[])[u.nivel]}` : `Nivel ${TOPE}: su máximo`;
 }
 
-function porqueNo(m: string, grado: number): string {
-  if ((GASTABLES as readonly string[]).includes(m)) return `Falta ${{ energia: "energía", biomasa: "biomasa", materiaTecnica: "materia técnica", alimentos: "comida" }[m]}`;
-  return { escondida: "Nevaeh ya no está a la vista", edificio: "Aquí no puede formarse", hecha: "Ya la hizo en este nivel", grado: `Pide el edificio principal de grado ${grado}`, ocupado: "Ya está pedida", tope: "Ya está en su nivel máximo", libres: "Ocupados en otra cosa" }[m] ?? m;
-}
-
 /** Who that one of the side is, in a sentence: by their name, or one of their trade. */
 const unoDe = (todos: readonly Alumnos[], u: UnidadGuerra): string => {
   const a = todos.find((x) => x.us.includes(u));
   return a && a.us.length === 1 ? enFrase(a.opcion.nombre) : claseDe(u) === 2 ? "un maestro" : (u.nombre ?? "un residente");
 };
-/** Whoever gives a training under way. */
-const maestroDe = (p: Partida, b: BandoGuerra, todos: readonly Alumnos[], m: number | string): string => {
-  if (typeof m === "string") return m === NEVAEH.id ? NEVAEH.nombre : EXTERNO.nombre;
-  const u = p.unidades.find((x) => x.id === m && x.bando === b.id);
-  return u ? unoDe(todos, u) : "";
-};
 
-/** Who would teach in that building the one of them of least level who can still learn: one of the side's own of more level, or whom to hire, with what it does to the price. */
-function quienEnsena(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], us: readonly UnidadGuerra[], id: number): string {
-  const [u] = us.filter((x) => x.nivel < TOPE).sort((x, y) => x.nivel - y.nivel);
-  const i = u && p.instructorDe(b, id, u.nivel, u);
-  if (!i || i.nevaeh) return "";
-  const texto = i.suyo
-    ? `Da la clase ${esc(unoDe(todos, i.suyo))}, de nivel ${i.suyo.nivel}`
-    : `Nadie libre aquí tiene más nivel: se contrata a <b>${esc(i.externo.nombre)}</b> (nivel infinito), ya incluido en el precio`;
-  return `<p class="gu-texto">🎓 ${texto}</p>`;
-}
+/** Each group of the list, in order: who stands out first. */
+const GRUPOS: readonly (readonly [string, (u: UnidadGuerra) => boolean])[] = [
+  ["Héroe", (u) => !!u.heroe],
+  ["Con nombre propio", (u) => !u.heroe && claseDe(u) >= 3],
+  ["Maestros", (u) => !u.heroe && claseDe(u) === 2],
+  ["Residentes", (u) => !u.heroe && claseDe(u) === 1],
+];
 
-/** What they are at and the training that comes after, in order, and the way out of it all: always there, so what is under it does not move. */
-function htmlCola(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], us: readonly UnidadGuerra[]): string {
-  const hs = us.map((u) => vivencia(u)!);
+/**
+ * The trainings of a building (or Nevaeh's), a row for each one of the side, like the board of roles (Berón 2027-01-01: «cada unidad del
+ * santuario sería formada desde allí, mostraría en su fila la siguiente formación disponible y el botón de compra»): who
+ * they are and what they have asked for, their next one, its button, and the way out of it all. Bought, the row goes on to
+ * the one after; left halfway, it is again the next, in its place. Every row is always as tall and its buttons there.
+ */
+export function htmlFormacion(p: Partida, b: BandoGuerra, heroe: OpcionHeroe | undefined, sitio: number, precio: (c: Precio) => string): string {
+  const todos = alumnosDe(p, b, heroe);
+  const us = p.unidades.filter((u) => u.bando === b.id);
   const nombre = (id: string) => esc(actividadDe(id, b.tierra)!.nombre);
-  const yendo = us.filter((u, i) => hs[i]!.dentro || hs[i]!.cola.length || u.orden.tipo === "formarse");
-  const cola = us.length > 1 ? [] : hs[0]!.cola.map((c, i) => `${i + 1}. ${nombre(c.actividad)} (${esc(c.edificio === p.nevaeh.id ? NEVAEH.nombre : edificioDe(p.edificios.find((e) => e.id === c.edificio)?.tipo ?? "", b.tierra)?.nombre ?? "ya no está")})`);
-  const { orden } = us[0]!;
-  const ahora = us.length > 1 ? `${yendo.length} de ${us.length} ${yendo.length > 1 ? "se están formando" : "se está formando"}` : hs[0]!.dentro ? `Dentro: ${nombre(hs[0]!.dentro.actividad)}, con ${esc(maestroDe(p, b, todos, hs[0]!.dentro.maestro))}` : orden.tipo === "formarse" ? `De camino: ${nombre(orden.actividad)}` : "";
-  const texto = yendo.length ? [ahora, cola.length ? `En cola: ${cola.join(" · ")}` : ""].filter(Boolean).join(" · ") : "Ahora no se forma nadie: elige una formación";
-  return `<div class="gu-cola"><p>${texto}</p><button data-a="sacar"${yendo.length ? "" : " disabled"}>Dejarlo</button></div>`;
-}
-
-/** Whose training a building's sheet shows, to choose: one alone, with their level; those of a trade, with how many they are. */
-function htmlQuienes(todos: readonly Alumnos[], elegido: Alumnos): string {
-  if (todos.length < 2) return "";
-  return `<div class="gu-oficios" role="group" aria-label="Quién se forma">${todos.map((a) => `<button data-alumno="${a.clave}" aria-pressed="${a === elegido}">${esc(a.opcion.nombre)} <b>${a.us.length > 1 ? `×${a.us.length}` : a.us[0]!.nivel}</b></button>`).join("")}</div>`;
-}
-
-/** What those chosen (`clave`; none, or gone: the hero) may train at in those places, a card each, under the name of each place. */
-export function htmlFormacion(p: Partida, b: BandoGuerra, todos: readonly Alumnos[], clave: string | undefined, sitios: readonly { readonly id: number; readonly tipo: string; readonly nombre?: string }[], precio: (c: Precio) => string): string {
-  const a = todos.find((x) => x.clave === clave) ?? todos[0];
-  const lista = sitios.map((s) => ({ ...s, dan: formacionDe(s.tipo).map((x) => actividadDe(x.id, b.tierra)!) }));
-  const todas = lista.flatMap((s) => s.dan);
-  if (!a || !todas.length) return "";
-  const { us, opcion: o } = a;
-  const hs = us.map((u) => vivencia(u)!);
-  const uno = us.length === 1;
-  const hecha = (x: { readonly id: string }) => hs.every((h) => h.formadas.includes(x.id));
-  const ocupada = uno && (!!hs[0]!.dentro || hs[0]!.cola.length > 0 || us[0]!.orden.tipo === "formarse" || us[0]!.descansa > 0);
-  const da = (que: string) => trasFormarse(0, que, hs[0]!.ritmo);
-  // What it asks of each: of several of different levels, from the least to the most.
-  const precios = (que: string, id: number) => {
-    const cs = us.filter((u) => u.nivel < TOPE).map((u) => p.precioFormarse(u, que, id)).sort((x, y) => x.energia! - y.energia!);
-    const [menos, mas] = [cs[0], cs.at(-1)];
-    return menos && mas ? `${precio(menos)}${mas.energia! > menos.energia! ? ` a ${precio(mas)}` : ""}` : "";
+  const fila = (u: UnidadGuerra): string => {
+    const quien = quienCrece(heroe, b, u).nombre;
+    const pide = p.pendientes(u);
+    const s = p.siguienteFormacion(b, sitio, u);
+    const taller = p.edificios.find((e) => e.id === (u.trabaja ?? u.puesto));
+    const ahora = pide.length
+      ? `<i>▶ ${nombre(pide[0]!.actividad)}${pide.length > 1 ? ` +${pide.length - 1}` : ""}</i>`
+      : taller ? `👷 ${esc(edificioDe(taller.tipo, b.tierra)!.nombre)}` : u.descansa > 0 ? "💤 descansa" : "libre";
+    const aprende = vivencia(u)!;
+    const que = s && actividadDe(s.actividad.id, b.tierra)!;
+    const falta = s && !s.permiso.ok ? s.permiso.motivo : undefined;
+    const i = s && falta !== "tope" ? p.instructorDe(b, sitio, p.previsto(u).nivel, u) : undefined;
+    const con = i?.suyo ? ` · con ${esc(unoDe(todos, i.suyo))}` : i?.externo ? ` · con ${esc(i.externo.nombre)}, de fuera` : "";
+    const sigue = !que || falta === "tope" || falta === "edificio"
+      ? `<b>${falta === "tope" ? `Llega al nivel ${TOPE}` : falta === "edificio" ? "Aquí no puede formarse" : pide.length ? "Todas pedidas" : "Hechas en este nivel"}</b><small>${falta === "tope" ? "Nada más que aprender" : falta === "edificio" ? "No sale de su base" : "Al subir de nivel se repiten"}</small>`
+      : `<b>${esc(que.nombre)}</b><small>+${coma(trasFormarse(0, que.id, aprende.ritmo))} exp · ${que.s} s${con}</small>`;
+    const compra = !que || falta === "tope" || falta === "edificio" ? "—" : falta === "grado" ? `Grado ${que.grado}` : falta === "escondida" ? "Se fue" : precio(p.precioFormarse(u, que.id, sitio));
+    return `<div class="gu-tabla-fila" data-fila="${u.id}"><button class="gu-quien" data-ve="${u.id}">${esc(quien)} <small>nivel ${u.nivel} · ${ahora}</small><u style="--k:${avanceHeroe(u)}"></u></button><div class="gu-sigue">${sigue}</div><button class="gu-compra" data-forma="${u.id}" data-en="${sitio}"${s?.permiso.ok ? "" : " disabled"} aria-label="${esc(`${quien}: ${que && !falta ? `comprar ${que.nombre}` : "nada que comprar ahora"}`)}">${compra}</button><button class="gu-deja" data-deja="${u.id}"${pide.length ? "" : " disabled"} aria-label="${esc(`${quien}: dejar las formaciones`)}">✕</button></div>`;
   };
-  // Every one of them, done or not, always in its place.
-  const carta = (id: number) => (x: (typeof todas)[number]) => {
-    const van = quienesVan(p, b, us, id, x.id).length;
-    // Nobody goes: why not the first of those who lack it; able, they are busy.
-    const r = van ? undefined : us.filter((u) => !vivencia(u)!.formadas.includes(x.id)).map((u) => p.puedeFormarse(b, id, x.id, u))[0];
-    const motivo = r && !r.ok ? r.motivo : "libres";
-    const no = van ? "" : porqueNo(motivo, x.grado ?? 1);
-    // How it stands goes beside its price, on a line that is always there; only what takes long to change, under it.
-    const va = hecha(x) ? "✓ Hecha en este nivel" : hs.every((h) => h.dentro?.actividad === x.id) ? "Dentro" : van ? (uno ? (ocupada ? "Irá a la cola" : "") : `${van === 1 ? "Va 1" : `Van ${van}`} de ${us.length}`) : "";
-    const corto = !va && no && ((GASTABLES as readonly string[]).includes(motivo) || ["libres", "ocupado", "hecha"].includes(motivo));
-    return `<button class="gu-carta${hecha(x) ? " hecha" : ""}" data-forma="${x.id}" data-en="${id}"${van && !hecha(x) ? "" : " disabled"}><b>${esc(x.nombre)} <em>+${coma(da(x.id))} de experiencia</em></b><small>${esc(x.hace)} · ${x.s} s dentro</small><span class="gu-pie">${precios(x.id, id)}${uno ? "" : " cada uno"}${va ? `<i class="gu-va">${va}</i>` : corto ? `<i>⊘ ${esc(no)}</i>` : ""}</span>${no && !corto && !va ? `<i>⊘ ${esc(no)}</i>` : ""}</button>`;
-  };
-  const niveles = uno ? `<p class="gu-texto">${lineaHeroe(us[0]!)}</p>` : `<p class="gu-texto gu-niveles">${[...new Set(us.map((u) => u.nivel))].sort().map((n) => `${us.filter((u) => u.nivel === n).length} en el nivel ${n}`).join(" · ")}</p>`;
-  return `<h3 class="gu-titulo">Formación ${esc(uno && (conNombre(us[0]!) || us[0]!.nombre) ? deQuien(o.nombre) : `de ${uno ? "tu" : "tus"} ${o.nombre.toLowerCase()}`)} <em>${todas.filter(hecha).length} de ${todas.length}</em></h3>${htmlQuienes(todos, a)}${niveles}${htmlCola(p, b, todos, us)}${lista.map((s) => `${s.nombre ? `<h3 class="gu-titulo">${esc(s.nombre)}</h3>` : ""}${quienEnsena(p, b, todos, us, s.id)}${s.dan.map(carta(s.id)).join("")}`).join("")}`;
+  return `<div class="gu-tabla gu-clases">${GRUPOS.map(([titulo, es]) => {
+    const l = us.filter(es).sort((x, y) => x.id - y.id);
+    if (!l.length) return "";
+    const { van, precio: total } = l.length > 1 ? vanJuntos(p, b, l, sitio) : { van: [], precio: {} };
+    return `<h3 class="gu-titulo">${titulo}${l.length > 1 ? ` <em>${l.length}</em><button class="gu-todos" data-forma="${l.map((u) => u.id).join()}" data-en="${sitio}"${van.length ? "" : " disabled"}>${van.length ? `Formar a ${van.length} ${precio(total)}` : "Nadie libre o sin recursos"}</button>` : ""}</h3>${l.map(fila).join("")}`;
+  }).join("")}</div>`;
 }
 
 /** The bars of those who train now, inside this building (none said: anywhere), if any: those of a trade at the same thing, in one. */

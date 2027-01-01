@@ -14,7 +14,7 @@ import { NACE } from "@modules/macrocosmos/domain/catastrofe";
 import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
-import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, alumnosDe, quienCrece, claveAlumno, type OpcionHeroe } from "./heroe-guerra";
+import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { diceQuehacer } from "@modules/macrocosmos/domain/jornada-guerra";
 import { fichaDeQuien, htmlEstados, htmlMarco, htmlMirado, htmlStats, nombreEspecie, retratadoAnimal, retratadoDe, type Heroes, type Retratado } from "./marco-unidad";
 import { cuentaRol, htmlTablero, nombreRol } from "./roles-guerra";
@@ -134,10 +134,10 @@ export interface MandoGuerra {
   tropa(): void;
   /** Chooses the hero (or that Wendigo) and takes the camera to them; training, to their building. */
   alHeroe(u?: number): void;
-  /** Sends those (ui/heroe-guerra.ts `Alumnos.clave`; none said, the hero) into that building to train. */
-  formar(id: number, actividad: string, quienes?: string): void;
-  /** They leave the training, and what was asked for after it. */
-  dejarFormarse(quienes?: string): void;
+  /** Buys those their next training in that building: one alone, whatever they are at; several, those who are free. */
+  formar(id: number, quienes: readonly number[]): void;
+  /** That one leaves the training, and what was asked for after it. */
+  dejarFormarse(id: number): void;
   /** Sends one more to build or mend that building: the nearest one free. */
   llamar(id: number): void;
   soltar(): void;
@@ -170,8 +170,8 @@ export class GuerraHud {
   private readonly mando: VirtualStick;
   zoom: -1 | 0 | 1 = 0;
   hoja: Hoja | undefined;
-  /** Whose training the buildings' sheets show: the hero's, or of those chosen last (`Alumnos.clave`). */
-  private alumno: string | undefined;
+  /** The building whose trainings were looked at last. */
+  private escuela: number | undefined;
   /** The building a sheet of its own was opened from: closing it goes back there. */
   private vuelve: number | undefined;
   private abierta = "";
@@ -224,9 +224,13 @@ export class GuerraHud {
     const fila = this.el.querySelector(".gu-hoja .gu-fila:not(.gu-hechizos)");
     if (fila) fila.scrollLeft = 0;
     this.hoja = h;
-    // With Nevaeh, first whoever she may teach.
-    if (h?.tipo === "nevaeh") this.alumno = alumnosDe(this.m.partida, this.m.mio, this.m.heroe).find((a) => a.us.some((u) => u.nivel < TOPE))?.clave;
     this.pinta(true);
+  }
+
+  /** The sheet of the trainings of that building; none said, of the one looked at last. */
+  private formaciones(id = this.escuela): Hoja {
+    this.escuela = id;
+    return { tipo: "formaciones", ...(id === undefined ? {} : { id }) };
   }
 
   private cual(): string {
@@ -422,8 +426,7 @@ export class GuerraHud {
     if (h.tipo === "tropa") return this.htmlTropa(us);
     if (h.tipo === "mira") return htmlMirado(p, this.mirado()!, this.m.colores, this.m.heroes, b.id);
     if (h.tipo === "nevaeh") {
-      const quienes = alumnosDe(p, b, this.m.heroe);
-      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando y su nivel no tiene límite: enseña a cualquiera, hasta el nivel ${TOPE}, y mucho más que un edificio. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, quienes, this.alumno, [{ id: p.nevaeh.id, tipo: NEVAEH.id }], (c) => precio(c, b.recursos))}`;
+      return `${this.cabeza(NEVAEH.nombre, `Se va a otro escondite en <span data-p="se-va"></span>`)}<div class="gu-nevaeh"><div class="gu-cara" data-cara><img src="${import.meta.env.BASE_URL}portada/cara-${NEVAEH.id}.webp" alt="" /></div><p>No es de ningún bando y su nivel no tiene límite: enseña a cualquiera, hasta el nivel ${TOPE}, y mucho más que un edificio. Si se va antes de acabar, recuperas lo pagado.</p></div>${htmlFormacion(p, b, this.m.heroe, p.nevaeh.id, (c) => precio(c, b.recursos))}`;
     }
     if (h.tipo === "formaciones") return this.htmlHojaFormaciones(h.id);
     if (h.tipo === "mejoras") return this.htmlHojaMejoras(h.id);
@@ -447,7 +450,7 @@ export class GuerraHud {
         <li><b>Un titán</b> (nivel ${TITAN.nivel}) viene a retar a cada santuario desde el minuto ${TITAN.primeroS / 60}; el tuyo sale siempre en el mapa, en morado con borde dorado. Golpea a tu gente y tus edificios, pero nunca derriba un núcleo. Se va cuando se queda sin energía, descansa ${TITAN.descansaS / 60} minutos y vuelve. Junta a tu gente en casa: si entre todos le quitáis un tercio de su energía, queda vencido y quienes lo retaron ganan experiencia.</li>
         <li><b>Dar de comer</b>: al ganar un duelo, tu gente alimenta sola a los vencidos si tienes comida, y así se levantan en ${ALIMENTA.descansaS} segundos en vez de ${DUELO_FAUNA.descansaS}. También puedes mandarla tú: elige gente y toca a quien descansa.</li>
         <li><b>Quimeras y abominaciones</b> lanzan hechizos (una quimera, uno; una abominación, tres) y <b>entrenan a su grupo</b>: en paz, los suyos ganan experiencia cada segundo hasta alcanzar su nivel, y se les ve más grandes. Cuanto antes las retes, más fácil es: los animales también ganan experiencia en cada reto, sobre todo si os vencen.</li>
-        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges qué aprende y en qué edificio (puedes pedir varias formaciones seguidas).</li>` : ""}
+        ${this.m.heroe ? `<li><b>${esc(this.m.heroe.nombre)}</b>, tu héroe, empieza como los demás y sube hasta el nivel ${TOPE}, con cuatro hechizos especiales, en el 2, el 4, el 6 y el 8: en «Formar» 🎓 eliges el edificio y compras su siguiente formación, tantas seguidas como quieras.</li>` : ""}
         ${santuarioGuerra(b.santuario)?.jefes?.length ? `<li><b>Los Wendigos</b> son héroes secundarios: llegan en el nivel 1 y suben igual. Tienen tres hechizos especiales: en el 2, en el 3 (su forma liberada) y en el 5. Solo hay uno de cada.</li>` : ""}
         <li><b>Todos los tuyos suben de nivel</b>: fórmalos en «Formar» 🎓, arriba (elige a quién), o rétalos con los animales: vencer a uno da experiencia a todos los que participan, más cuanto más fuerte es. <b>La gente del rival</b> también la da al rendirse. Peleando se llega hasta el nivel ${TOPE - 1}. Cada formación cuesta energía y comida por persona, más cuanto mayor es su nivel, y al subir se pueden repetir todas. Los distinguen sus hechizos especiales: las insignias tienen uno; los guardianes, dos; los Wendigos, tres, y el héroe, cuatro. Los pasivos no se lanzan: actúan solos. Con cada nivel tienen más energía y fuerza, y se les ve más grandes.</li>
         <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se contrata a <b>Leo</b>, que viene de fuera y es de nivel infinito: cuesta la mitad más, y el triple para llegar al nivel ${TOPE}. Quien enseña también aprende.</li>
@@ -608,25 +611,15 @@ export class GuerraHud {
     return `${this.cabeza(`Mejoras <em class="gu-paso">${esc(nombre)}</em>`, `<span data-p="estado-edificio"></span>`, "franja")}<div class="gu-oficios" role="group" aria-label="De qué edificio">${es.map((x) => `<button data-edificio="${x.e.id}" aria-pressed="${x.e === e}"${va(x.e) ? " data-va" : ""}>${esc(x.nombre)}</button>`).join("")}</div>${this.htmlMejoras(e)}`;
   }
 
-  /** The sheet of the trainings: whose, and all there are, by the building that teaches them (`id`: that one first). */
+  /** The sheet of the trainings (Berón 2027-01-01): a button for each building that teaches, and everyone's next one in the one chosen. */
   private htmlHojaFormaciones(id?: number): string {
     const { partida: p, mio: b } = this.m;
-    const es = this.suyos().map((x) => x.e);
-    const tipos = [...new Set(FORMACION.map((a) => a.edificio))];
-    const primero = es.find((e) => e.id === id)?.tipo;
-    // Of several of a kind: the one it was opened from, or the nearest to who trains where they may (the catastrophe does not leave its base).
-    const todos = alumnosDe(p, b, this.m.heroe);
-    const u = (todos.find((a) => a.clave === this.alumno) ?? todos[0])?.us[0];
-    const lejos = (e: EdificioGuerra): number => {
-      if (e.id === id) return -1;
-      if (!u) return 0;
-      const q = p.puedeFormarse(b, e.id, formacionDe(e.tipo)[0]!.id, u);
-      return Math.hypot(e.x - u.x, e.z - u.z) + (!q.ok && q.motivo === "edificio" ? 1e6 : 0);
-    };
-    const hay = tipos.map((t) => es.filter((e) => e.tipo === t).map((e) => [e, lejos(e)] as const).sort((x, y) => x[1] - y[1])[0]?.[0]).filter((e) => !!e);
-    const sitios = [...hay.filter((e) => e.tipo === primero), ...hay.filter((e) => e.tipo !== primero)].map((e) => ({ id: e.id, tipo: e.tipo, nombre: edificioDe(e.tipo, b.tierra)!.nombre }));
-    const faltan = tipos.filter((t) => !hay.some((e) => e.tipo === t)).map((t) => esc(edificioDe(t, b.tierra)!.nombre));
-    return `${this.cabeza("Formaciones", "", "franja")}${htmlFormacion(p, b, todos, this.alumno, sitios, (c) => precio(c, b.recursos))}${faltan.length ? `<p class="gu-texto gu-cuenta">Construye para aprender más: ${faltan.join(" · ")}</p>` : ""}`;
+    const es = this.suyos().filter((x) => formacionDe(x.e.tipo).length);
+    const elegido = es.find((x) => x.e.id === id) ?? es[0];
+    if (!elegido) return `${this.cabeza("Formaciones", "", "franja")}<p class="gu-texto">Aún no tienes dónde formar a los tuyos</p>`;
+    const va = (x: number) => p.unidades.some((u) => u.bando === b.id && p.pendientes(u).some((f) => f.edificio === x));
+    const faltan = [...new Set(FORMACION.map((a) => a.edificio))].filter((t) => !es.some((x) => x.e.tipo === t)).map((t) => esc(edificioDe(t, b.tierra)!.nombre));
+    return `${this.cabeza("Formaciones", "", "franja")}<div class="gu-oficios" role="group" aria-label="En qué edificio">${es.map((x) => `<button data-edificio="${x.e.id}" aria-pressed="${x === elegido}"${va(x.e.id) ? " data-va" : ""}>${esc(x.nombre)}</button>`).join("")}</div>${htmlFormacion(p, b, this.m.heroe, elegido.e.id, (c) => precio(c, b.recursos))}${faltan.length ? `<p class="gu-texto gu-cuenta">Construye para aprender más: ${faltan.join(" · ")}</p>` : ""}`;
   }
 
   /**
@@ -828,26 +821,25 @@ export class GuerraHud {
       m.soltar();
       this.hoja = this.hoja?.tipo === "roles" ? undefined : { tipo: "roles" };
     } else if (d.a === "tropa") m.tropa();
-    else if (d.a === "heroe") {
-      this.alumno = `u${d.u}`;
-      m.alHeroe(Number(d.u));
-    }
+    else if (d.a === "heroe") m.alHeroe(Number(d.u));
     else if (d.a === "formaciones" || d.a === "mejoras") {
       const de = this.hoja?.tipo === "edificio" ? this.hoja.id : undefined;
       const [una] = m.elegidas();
-      // (chosen, or in their building: theirs)
-      if (d.a === "formaciones" && una) this.alumno = claveAlumno(una);
       m.construir(undefined);
       m.soltar();
       const otra = this.hoja?.tipo === d.a;
       this.vuelve = de;
-      this.hoja = otra ? undefined : d.a === "formaciones" ? { tipo: "formaciones", ...(de === undefined ? {} : { id: de }) } : { tipo: "mejoras", id: de ?? this.suyos()[0]?.e.id ?? -1 };
+      this.hoja = otra ? undefined : d.a === "formaciones" ? this.formaciones(de) : { tipo: "mejoras", id: de ?? this.suyos()[0]?.e.id ?? -1 };
+      // Someone was chosen: to their row.
+      if (!otra && d.a === "formaciones" && una) {
+        this.pinta(true);
+        return this.el.querySelector(`[data-fila="${una.id}"]`)?.scrollIntoView({ block: "center" });
+      }
     }
-    else if (d.edificio) this.hoja = { tipo: "mejoras", id: Number(d.edificio) };
+    else if (d.edificio) this.hoja = this.hoja?.tipo === "formaciones" ? this.formaciones(Number(d.edificio)) : { tipo: "mejoras", id: Number(d.edificio) };
     else if (d.a === "llamar" && this.hoja?.tipo === "edificio") m.llamar(this.hoja.id);
-    else if (d.a === "sacar") m.dejarFormarse(this.alumno);
-    else if (d.forma) m.formar(Number(d.en), d.forma, this.alumno);
-    else if (d.alumno) this.alumno = d.alumno;
+    else if (d.deja) m.dejarFormarse(Number(d.deja));
+    else if (d.forma) m.formar(Number(d.en), d.forma.split(",").map(Number));
     else if (d.a === "casa") m.aCasa();
     else if (d.a === "forma") m.forma();
     else if (d.hechizo) m.hechizo(d.hechizo);

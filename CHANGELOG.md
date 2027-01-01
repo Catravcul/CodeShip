@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2027-01-01
+- **Guerras: los personajes viven en los santuarios y cada residente tiene su nombre** (Berón): del mundo abierto solo queda Nevaeh en el mapa; los demás nacen al azar como residentes, una sola vez por partida, con su figura y su cara. Cuando se acaban, llega gente con nombres típicos de 135 países y territorios, sin repetirse. Si falta quien enseñe, se contrata a Leo ([macrocosmos §7.18](docs/design/macrocosmos.md)).
+- **Guerras: la hoja de formaciones, por edificio y con una fila por residente** (Berón): eliges el edificio y cada uno de tu santuario muestra su siguiente formación y su botón de compra; al comprar pasa a la siguiente, para encolar varias, y lo que no se acaba vuelve a su sitio. Quien trabaja en un edificio sale a formarse y vuelve a su puesto ([macrocosmos §7.14](docs/design/macrocosmos.md)).
+
 ## 2026-12-31
 - **Guerras: el bando neutral de Nevaeh** (Berón): las quimeras nacen desde el minuto 2 y las abominaciones en el 5, y van andando a su puesto; desde el minuto 10 un titán de nivel 10 baja del cielo a retar a cada santuario, se va cuando gasta su energía y vuelve tras descansar. Quien gana un duelo da de comer a los vencidos para que se recuperen antes, los grupos de animales rotan de rol y los personajes que nadie juega recorren el mapa ([macrocosmos §7.17](docs/design/macrocosmos.md)).
 - **Guerras: investigar y llamar gente piden a alguien dentro** (Berón): cada edificio tiene su puesto; sin nadie que lo atienda no investiga ni recibe a quien llega (su iniciación), y lo que estaba en marcha se para hasta que alguien entra. Quien lo atiende es también el primero en dar sus clases (la acogida, el yoga, la cocina) si tiene más nivel que el alumno. Ampliado al máximo funciona solo. La partida arranca con los edificios atendidos y el rival atiende los suyos ([docs/design/macrocosmos.md](docs/design/macrocosmos.md) §5.2e).

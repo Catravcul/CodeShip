@@ -71,14 +71,25 @@ export function trasDuelo(experiencia: number, da: number, ritmo: number): numbe
   return Math.max(experiencia, Math.min(experiencia + da * ritmo, tope));
 }
 
+/** How one will be once done with those trainings: its level, and those it will have done at it (with a level more, all may be done again). */
+export function alAcabar(h: Heroe, pide: readonly { readonly actividad: string }[]): { readonly nivel: Nivel; readonly hechas: readonly string[] } {
+  let { experiencia } = h;
+  let hechas = [...h.formadas];
+  for (const { actividad: que } of pide) {
+    const antes = nivelHeroe(experiencia);
+    experiencia = trasFormarse(experiencia, que, h.ritmo);
+    hechas = nivelHeroe(experiencia) > antes ? [] : [...hechas, que];
+  }
+  return { nivel: nivelHeroe(experiencia), hechas };
+}
+
 export type MotivoFormacion = "edificio" | "hecha" | "grado" | "ocupado" | "tope" | "escondida" | Recurso;
-/** Whether it may do that training now in a finished building of that kind (or with Nevaeh, `NEVAEH.id`), once done with what it has asked for (`nivel`: the level it will be of by then). */
-export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado, nivel = nivelHeroe(h.experiencia)): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoFormacion } {
+/** Whether it may do that training in a finished building of that kind (or with Nevaeh, `NEVAEH.id`), once done with what it has asked for (`luego`, `alAcabar`). */
+export function puedeFormarse(h: Heroe, id: string, tipo: string, grado: Grado, luego = alAcabar(h, [])): { readonly ok: true } | { readonly ok: false; readonly motivo: MotivoFormacion } {
   const a = actividad(id);
   if (!a || a.edificio !== tipo) return { ok: false, motivo: "edificio" };
-  if (nivel >= TOPE) return { ok: false, motivo: "tope" };
-  if (h.formadas.includes(id)) return { ok: false, motivo: "hecha" };
-  if (h.dentro?.actividad === id || h.cola.some((c) => c.actividad === id)) return { ok: false, motivo: "ocupado" };
+  if (luego.nivel >= TOPE) return { ok: false, motivo: "tope" };
+  if (luego.hechas.includes(id)) return { ok: false, motivo: h.formadas.includes(id) ? "hecha" : "ocupado" };
   if (grado < (a.grado ?? 1)) return { ok: false, motivo: "grado" };
   return { ok: true };
 }

@@ -120,6 +120,8 @@ export const FORMACION: readonly Actividad[] = [
   { id: "multiespecie", edificio: "convivencia", nombre: "Estudio multiespecie", hace: "Aprende de otras especies cómo ven, oyen y piensan", s: 15, da: 40 },
   { id: "campeonato", edificio: "convivencia", grado: 2, nombre: "Campeonato multiespecie", hace: "Compite y juega en equipo con seres de todas las especies", s: 22, da: 60 },
   { id: "auxilios", edificio: "hospital", nombre: "Primeros auxilios", hace: "Aprende a devolver la energía a otros", s: 18, da: 40 },
+  { id: "partos", edificio: "hospital", nombre: "Partos y pediatría", hace: "Ayuda a nacer y cuida a las crías de toda especie", s: 18, da: 50 },
+  { id: "cirugia", edificio: "hospital", grado: 3, nombre: "Prácticas de cirugía", hace: "Aprende a operar cuerpos de cualquier forma y tamaño", s: 25, da: 70 },
   { id: "simbiosis", edificio: "comandante", nombre: "Simbiosis con el Comandante del Agua", hace: "Entra en el lago y coopera con el árbol", s: 30, da: 80 },
 ];
 /** Nevaeh's lessons, for those of the seventh level: both together, the eighth, whatever one's pace. */

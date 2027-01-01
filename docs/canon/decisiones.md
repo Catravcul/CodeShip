@@ -421,3 +421,12 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **En las guerras** (tarjeta «¿Qué es la nueva raza en las guerras?»: «Toda tu gente, al completarse»): los residentes y los maestros
   pasan a ser la nueva raza cuando convivencia llega a su último paso ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0b).
 - Sin nombre todavía: se la llama «la nueva raza».
+
+## 2027-01-01 13:41 — el hospital, de toda especie
+
+> «el hospital sirve también para todo tipo de animales, los residentes normalmente son tan fuertes que el hospital sirve más para los
+> turistas y animales del santuario, consigue dinero por el seguro de vida que ofrece […] servicios de parto, diagnóstico, operación,
+> morgue, pediatra, guarderia y demás […] podría igualmente ser la unión de más de una torre para separar/especializar áreas».
+
+- Aplicado a las guerras ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0c). Dónde se estudia la medicina lo preguntó Berón: propuesta
+  nuestra, sin confirmar: se aprende en el hospital y se investiga en el Centro de ciencias.

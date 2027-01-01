@@ -6,7 +6,7 @@
  */
 
 export interface Servicio {
-  readonly que: "alojamiento" | "comida" | "entrenamiento" | "ciencias";
+  readonly que: "alojamiento" | "comida" | "entrenamiento" | "ciencias" | "salud";
   readonly icono: string;
   /** Who comes for it. */
   readonly vienen: string;
@@ -21,7 +21,17 @@ export const SERVICIOS: Readonly<Record<string, Servicio>> = {
   convivencia: { que: "comida", icono: "🍽️", vienen: "de todas las especies, a comer y a los campeonatos", plazas: 6, tarifa: 0.6 },
   gimnasio: { que: "entrenamiento", icono: "🧘", vienen: "a entrenar", plazas: 4, tarifa: 1.5 },
   biblioteca: { que: "ciencias", icono: "🔬", vienen: "a hacer trabajos científicos", plazas: 4, tarifa: 2 },
+  // (They pay nothing at the door: the insurance covers them, `SEGURO`.)
+  hospital: { que: "salud", icono: "🏥", vienen: "turistas y animales, a curarse", plazas: 6, tarifa: 0 },
 };
+
+/**
+ * THE HOSPITAL (Berón 2027-01-01: «los residentes normalmente son tan fuertes que el hospital sirve más para los turistas y
+ * animales del santuario, consigue dinero por el seguro de vida que ofrece»; macrocosmos.md §5.0c): while someone attends
+ * it, every visitor of the sanctuary, its patients too, pays the insurance, so much an hour; and the animals of the
+ * sanctuary's own land that lie resting from a duel get up so many times sooner. The numbers, ours.
+ */
+export const HOSPITAL = { edificio: "hospital", seguro: 0.3, animales: 2 } as const;
 
 export const ECONOMIA = {
   inicio: 100,

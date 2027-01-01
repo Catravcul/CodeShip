@@ -180,7 +180,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("el conocimiento se compra por paquetes en el centro de ciencias: nada lo produce solo, y alcanza para todo (Berón 2026-12-27)", () => {
     for (const e of EDIFICIOS) expect(e.produce?.conocimiento ?? 0, e.id).toBe(0);
-    const paquetes = investigacionesDe("biblioteca");
+    // (The medical research is done there too, and gives none.)
+    const paquetes = investigacionesDe("biblioteca").filter((i) => i.id !== "medicina");
     expect(paquetes).toHaveLength(10);
     for (const p of paquetes) expect(p.efecto.conocimiento).toBeGreaterThan(0);
     expect(SABER_TOTAL).toBeGreaterThanOrEqual(Math.max(...MARCAS.map((m) => m.saber)));

@@ -82,7 +82,7 @@ números: todo lo de abajo es nuestro.
 
 - **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, de vacaciones (6 plazas, 1 por hora); a comer, al
   Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
-  científicos, al Centro de ciencias (4 y 2). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
+  científicos, al Centro de ciencias (4 y 2); a curarse, al Hospital (6, y solo pagan el seguro, §5.0c). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
   solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
 - **Si golpean un edificio del santuario**, las visitas se ponen a salvo y vuelven cuando pasan 15 s en calma (*nuestro*).
 - **Paga lo que falta** para construir, ampliar, endurecer y subir de grado: 1,5 por cada unidad de recurso (`suple`). No
@@ -374,8 +374,8 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Gestión hídrica | SAB-012 | recurso | agua | — |
 | Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
-| Centro de convivencia | SAB-005 | apoyo | +6 de población (habitaciones para seres de toda especie), mejoras de apoyo y el refugio de animales; en su último paso, **el nuevo maestro** (§5.0b) | médicos, estrategas y los maestros |
-| Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
+| Centro de convivencia | SAB-005 | apoyo | +6 de población (habitaciones para seres de toda especie), mejoras de apoyo y el refugio de animales; en su último paso, **el nuevo maestro** (§5.0b) | estrategas y los maestros |
+| Hospital | SAB-017 | apoyo | cura a turistas y animales y vive del seguro de vida; los rendidos descansan la mitad (§5.0c; 150 de conocimiento, grado 2) | médicos |
 | Comandante del Agua colosal | BIO-001 | defensa, **núcleo** | +60 de agua, se defiende solo. Ya está al empezar y no se construye (§5.0) | las insignias y los dos guardianes (con el grado 3) |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
@@ -432,6 +432,30 @@ En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua
   final de su plan, y ataca el núcleo que lo sea en ese momento; si aún no ha visto ese centro, va al Edificio maestro.
 - Pruebas: `domain/nuevo-maestro.test.ts`.
 
+### 5.0c El hospital: turistas, animales y el seguro de vida (Berón 2027-01-01)
+
+> «el hospital sirve también para todo tipo de animales, los residentes normalmente son tan fuertes que el hospital sirve más para los
+> turistas y animales del santuario, consigue dinero por el seguro de vida que ofrece; podría también servir de universidad? O el estudio
+> de la medicina debería ir al edificio de ciencias? Entonces podría servir para formaciones médicas, imagino que tendría servicios de
+> parto, diagnóstico, operación, morgue, pediatra, guarderia y demás, imagino que podría igualmente ser la unión de más de una torre».
+
+- **El seguro de vida** (`HOSPITAL`, `data/economia.ts`; `Partida.seguro`): con alguien que atienda el hospital, **cada visita del santuario**,
+  esté en el edificio que esté, paga 0,3 por hora. Sus pacientes (6 plazas, más al ampliarlo) no pagan otra cosa. Cuantas más
+  visitas, más deja. Si nadie lo atiende o atacan el santuario, no entra.
+- **Los animales de su tierra** que descansan de un duelo se levantan el doble de rápido (`cuidaAnimales`), los rete quien los rete. No los que
+  siguen a un titán.
+- **Los residentes** siguen igual: los rendidos descansan la mitad, sin pedir a nadie dentro.
+- **Sus áreas son sus investigaciones** (§5.1): diagnóstico, quirófanos, partos con pediatría y guardería, y morgue. En la guerra nadie
+  muere: a la morgue llega quien se va de viejo.
+- **Dónde se estudia la medicina** (*propuesta nuestra, pendiente de Berón*): se **aprende** en el hospital, con pacientes (el rol de médico,
+  que antes era de convivencia, y las formaciones Primeros auxilios, Partos y pediatría, y Prácticas de cirugía, grado 3), y se **investiga** en el
+  Centro de ciencias (Investigación médica). Cambiarlo es cambiar el `edificio` de `medico` en `PROFESIONES` y el de cada una en `FORMACION` e
+  `INVESTIGACIONES`.
+- **Más de una torre**: es cosa de su lámina; las reglas no cambian. Reparto que proponemos: urgencias, diagnóstico y quirófanos; familias
+  (partos, pediatría, guardería); y animales grandes, a ras de suelo; con la formación en medio y la morgue aparte.
+- **El rival** investiga sus áreas y lo amplía al final de su plan.
+- Los números son *nuestros*. Pruebas: `domain/hospital.test.ts`.
+
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
 `INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
@@ -443,9 +467,10 @@ la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola
 
 | Edificio | Investigaciones |
 |---|---|
-| Centro de ciencias | **10 paquetes de conocimiento**, en orden (INV-01…10): +100, +100, +120, +130 (grado 1), +150 ×3 (grado 2), +200 ×3 (grado 3): 1 500 en total. Se pagan en energía y alimentos (los investigadores trabajan dentro) y, los últimos, también en materia técnica y biomasa: del primero (80 ⚡, 40 🍎) al último (360 ⚡, 280 🍎, 200 🔩, 130 🌿) |
+| Centro de ciencias | **10 paquetes de conocimiento**, en orden (INV-01…10): +100, +100, +120, +130 (grado 1), +150 ×3 (grado 2), +200 ×3 (grado 3): 1 500 en total. Se pagan en energía y alimentos (los investigadores trabajan dentro) y, los últimos, también en materia técnica y biomasa: del primero (80 ⚡, 40 🍎) al último (360 ⚡, 280 🍎, 200 🔩, 130 🌿) · Investigación médica (recuperan ×1,25; grado 2) |
 | Centro de entrenamiento | Fuerza (cuerpo ×1,15) · Yoga (invocaciones ×1,15) · Técnicas de combate (todo ×1,10; tras Fuerza) · Resistencia (energía ×1,2; grado 2) · Agilidad (andar ×1,15; grado 2) · Recuperación física (recuperan el doble de rápido; tras Yoga) |
 | Centro de convivencia | **Cuidado de animales** (abre el refugio: los maestros) · Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) · Habitaciones para cada especie (+6 de población) · Salas de estudio y entrenamiento multiespecie (formaciones ×0,8 de tiempo; grado 2) |
+| Hospital | Diagnóstico multiespecie (seguro ×1,5) · Quirófanos (descansos ×0,8, también los de los animales; tras Diagnóstico) · Partos, pediatría y guardería (visitas ×1,25 en todo el santuario) · Morgue y anatomía (investigar ×0,9 de tiempo) |
 | Edificio maestro | **Salón del grimorio** (abre los Wendigos; solo si todos los santuarios de la guerra tienen jefe final) |
 | Residencias | Ampliación residencial (+4 de población cada una) |
 | Centro de alimentación | Conservación avanzada (alimentos ×1,25) · Nutrición avanzada (energía de la gente ×1,1; grado 2) · Nutrición intelectual (investigar ×0,75 de tiempo) |
@@ -858,7 +883,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   `Guerras.propios` admite además los que haga la persona (ids `propio:…`).
 - **Está desde el principio**, no ocupa población ni sitio de jefe final, y no se le puede despedir. En nivel 1 es un
   guerrero más; su poder por nivel es el de todos (`NIVELES`), así que lo distinguen sus hechizos especiales (§4.2).
-- **Se forma dentro de los edificios** (`FORMACION`, 17 actividades en 10 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
+- **Se forma dentro de los edificios** (`FORMACION`, 21 actividades en 11 edificios, una vez cada una en cada nivel: al subir se repiten): va hasta allí,
   entra, no está en el campo mientras dura y sale con su experiencia. Si se le manda a otra cosa o el edificio cae, sale
   sin ella y recupera lo pagado. Dos piden el edificio principal de grado 2 o 3. **Se encolan**: libre (o descansado),
   sigue con la siguiente; si se le manda a otra cosa, la cola se cancela (✕ en su fila hace lo mismo).
@@ -929,7 +954,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 | Wendigos | 1 | 3 | el de las personas; liberados, un cuarto más |
 | Héroe | 1 | 4 | el de las personas |
 
-- **Se forman** en los mismos edificios y con las mismas 17 actividades que el héroe, una vez cada una en cada nivel, y al mismo
+- **Se forman** en los mismos edificios y con las mismas 21 actividades que el héroe, una vez cada una en cada nivel, y al mismo
   precio, y aprenden de los animales que vencen. Al subir, tienen la energía y el golpe de ese nivel (§4, §4.1); ocupan y cuestan lo de su fila.
 - *Nuestro*: los que no son héroes aprenden a **tres cuartos de su ritmo** (`HEROE.ritmo`), para que el héroe destaque. La
   esfera del adepto la da su nivel de rol (§7.11). La catástrofe solo se forma dentro de su base.

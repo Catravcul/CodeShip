@@ -1,9 +1,9 @@
 import { CARTA, COCINA, GRUPOS, INGREDIENTES, MICROS, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
-import { ECONOMIA, SERVICIOS } from "@modules/macrocosmos/data/economia";
+import { ECONOMIA, HOSPITAL, SERVICIOS } from "@modules/macrocosmos/data/economia";
 import { HORARIO } from "@modules/macrocosmos/data/horario";
 import type { Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
-import { pagan, plazasDe, suple } from "@modules/macrocosmos/domain/economia";
+import { pagan, suple } from "@modules/macrocosmos/domain/economia";
 import type { BandoGuerra, EdificioGuerra, Partida } from "@modules/macrocosmos/domain/partida";
 
 /** The sanctuary's money, restaurant and larder in the war's sheets (docs/design/macrocosmos.md §3.1 and §3.2). */
@@ -27,8 +27,10 @@ export function ponDinero(hoja: Element, b: BandoGuerra): void {
 export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
   const s = SERVICIOS[e.tipo];
   if (!s) return "";
-  const por = e.visitas ? `+${DINERO}${alMin(pagan(e.tipo, e.visitas))}/min` : p.enPeligro(b) ? "a salvo mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no hay quien las reciba" : "van llegando";
-  return `<b>${s.icono} Visitas ${e.visitas} de ${plazasDe(e.tipo, e.paso)}</b> · ${por}`;
+  // (The hospital's patients pay no more than their insurance, which all the visitors pay: that is what it earns.)
+  const c = e.tipo === HOSPITAL.edificio ? p.cuentas(b).visitas : 0;
+  const por = c && p.atiende(e) ? `seguro de ${c}: +${DINERO}${alMin(c * p.seguro(b))}/min` : e.visitas ? `+${DINERO}${alMin(pagan(e.tipo, e.visitas))}/min` : p.enPeligro(b) ? "a salvo mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no hay quien las reciba" : "van llegando";
+  return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}`;
 }
 
 /** The two buttons of the outsiders at a building's posts. */
@@ -48,8 +50,8 @@ export function htmlEconomia(p: Partida, b: BandoGuerra): string {
   const servicios = Object.entries(SERVICIOS).map(([tipo, s]) => {
     const es = suyos.filter((e) => e.tipo === tipo);
     const n = es.reduce((k, e) => k + e.visitas, 0);
-    const plazas = es.reduce((k, e) => k + plazasDe(tipo, e.paso), 0);
-    return { ...s, hay: es.length > 0, n, plazas, da: pagan(tipo, n) };
+    const plazas = es.reduce((k, e) => k + p.plazasVisita(b, e), 0);
+    return { ...s, hay: es.length > 0, n, plazas, da: pagan(tipo, n) + (tipo === HOSPITAL.edificio ? c.visitas * p.seguro(b) : 0) };
   });
   const que = [...new Set(servicios.map((s) => s.que))].map((q) => servicios.filter((s) => s.que === q).reduce((x, y) => ({ ...x, hay: x.hay || y.hay, n: x.n + y.n, plazas: x.plazas + y.plazas, da: x.da + y.da })));
   const cocinan = suyos.some((e) => RESTAURANTES.includes(e.tipo) && p.atiende(e));
@@ -57,7 +59,7 @@ export function htmlEconomia(p: Partida, b: BandoGuerra): string {
   const nutre = dieta(d);
   const N: readonly (readonly [keyof typeof nutre, string])[] = [["kcal", "Energía"], ["proteinG", "Proteínas"], ["carbsG", "Hidratos"], ["fatG", "Grasas"], ["fiberG", "Fibra"]];
   return `<h3 class="gu-titulo">${DINERO} ${Math.floor(b.dinero)} <em>+${Math.round(c.entra)}/min de visitas · −${Math.round(c.sale)}/min de sueldos</em></h3>
-    <ul class="gu-economia">${que.map((s) => `<li${s.hay ? "" : ` class="no"`}><span>${s.icono} ${s.que[0]!.toUpperCase()}${s.que.slice(1)}</span><small>${s.hay ? `${s.n} de ${s.plazas}, ${s.vienen}` : `falta ${s.que === "ciencias" ? "el Centro de ciencias" : "el Centro de entrenamiento"}`}</small><b>+${alMin(s.da)}/min</b></li>`).join("")}</ul>
+    <ul class="gu-economia">${que.map((s) => `<li${s.hay ? "" : ` class="no"`}><span>${s.icono} ${s.que[0]!.toUpperCase()}${s.que.slice(1)}</span><small>${s.hay ? `${s.n} de ${s.plazas}, ${s.vienen}` : `falta ${s.que === "ciencias" ? "el Centro de ciencias" : s.que === "salud" ? "el Hospital, que da el seguro de vida" : "el Centro de entrenamiento"}`}</small><b>+${alMin(s.da)}/min</b></li>`).join("")}</ul>
     <p class="gu-texto">El dinero paga los recursos que falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto.</p>
     <h3 class="gu-titulo">🍽️ Restaurante <em>${estado} · raciones hechas</em></h3>
     <ul class="gu-economia">${CARTA.filter((x) => !x.sobras || d.cocinados[x.id]).map((x) => {

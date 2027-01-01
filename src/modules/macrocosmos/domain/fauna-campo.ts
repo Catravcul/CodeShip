@@ -68,6 +68,8 @@ export interface DueloAnimal extends Hechizado {
   proximo: number;
   /** Someone fed it while it lay resting: it gets up sooner. */
   comio?: boolean;
+  /** How much energy it had when whole at the level it gave up with: what beating it teaches goes by it, though it goes up by losing. */
+  valia?: number;
 }
 export interface Manada {
   readonly especie: string;

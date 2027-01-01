@@ -2318,7 +2318,7 @@ export class Partida {
       if (!h) continue;
       const veces = h.duelos.get(a.especie) ?? 0;
       h.duelos.set(a.especie, veces + 1);
-      this.experimenta(v, h, trasDuelo(h.experiencia, experienciaDuelo(energiaLlena(a), veces), esHeroe(v) ? 1 : HEROE.duelo.otros) - h.experiencia);
+      this.experimenta(v, h, trasDuelo(h.experiencia, experienciaDuelo(a.duelo?.valia ?? energiaLlena(a), veces), esHeroe(v) ? 1 : HEROE.duelo.otros) - h.experiencia);
     }
   }
 

@@ -39,6 +39,22 @@ describe("el nivel cambia a los seres del mapa como a la gente (Berón 2027-01-0
     expect(a.campoM).toBeGreaterThan(antes);
     expect([energiaLlena(a), p.duelos.energia(a)]).toEqual([nivel(6).energia, nivel(6).energia]);
   });
+  it("vencerlo enseña lo del nivel con que peleó, aunque suba al perder", () => {
+    const gana = (experiencia: number) => {
+      const p = guerra();
+      const a = uno(p, "leon");
+      a.experiencia = experiencia;
+      const h = p.unidades.find((x) => x.bando === 0 && x.heroe) ?? p.unidades.find((x) => x.bando === 0)!;
+      const v = (h.heroe ?? h.miembro)!;
+      const antes = v.experiencia;
+      (p as unknown as { reta(b: unknown, u: UnidadGuerra, a: Animal, f: number): void }).reta(p.bandos[0]!, h, a, 1e6);
+      return { nivel: a.nivel, da: v.experiencia - antes };
+    };
+    const [queda, sube] = [gana(0), gana(HEROE.niveles[1]! - 0.01)];
+    expect([queda.nivel, sube.nivel]).toEqual([1, 2]);
+    expect(sube.da).toBe(queda.da);
+    expect(queda.da).toBeGreaterThan(0);
+  });
   it("el golpe de una quimera cae en área, el de un animal no, y solo sobre los bandos que retaron a su grupo", () => {
     for (const [grande, area] of [[undefined, false], ["quimera", true]] as const) {
       const p = guerra();

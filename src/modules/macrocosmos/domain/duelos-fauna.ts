@@ -103,6 +103,8 @@ export class DuelosFauna {
     d.descansa = DUELO_FAUNA.descansaS;
     d.reta = undefined;
     a.andando = false;
+    // (What beating it is worth goes by the level it fought at.)
+    d.valia = energiaLlena(a);
     // It learns too from the duel it loses.
     this.gana(a, experienciaDuelo(energiaLlena(a), 0) * ENTRENA.pierde);
     return [...d.rivales];

@@ -33,3 +33,26 @@ export const seta = (alto: number, r: number, c: number, luz: number) =>
   junta([tronco(r * 0.13, r * 0.24, alto, 0xe6d3c0, 6), pintada(new THREE.SphereGeometry(r, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1).translate(0, alto, 0), c), pintada(new THREE.ConeGeometry(r * 0.94, r * 0.3, 9, 1, true).rotateX(Math.PI).translate(0, alto - r * 0.12, 0), luz)]);
 /** A cluster of crystals. */
 export const cristales = (c1: number, c2: number) => junta([aguja(0.7, 4, 0, 0, 0.05, c1), aguja(0.55, 3, 0.7, 0.3, -0.4, c2), aguja(0.5, 2.6, -0.6, 0.4, 0.45, c1), aguja(0.45, 2.2, 0.1, -0.7, 0.2, c2)]);
+
+/** A tree of the cloud forest: a forked trunk, its flat crown in clumps (`c2`, the lighter ones) and the vines under it. */
+export const arbolNiebla = (c: number, c2: number) =>
+  junta([
+    tronco(0.35, 0.8, 4.6, 0x7a5a3a, 5),
+    mata(2.6, 5.6, 0, 0, 0.42, c2),
+    ...[0, 1, 2, 3].map((i) => mata(2, 4.8 + (i % 2) * 0.5, Math.sin(i * 1.57 + 0.4) * 2.3, Math.cos(i * 1.57 + 0.4) * 2.3, 0.42, i % 2 ? c2 : c)),
+    ...[0, 1, 2, 3].map((i) => pintada(new THREE.ConeGeometry(0.16, 2.4, 3, 1, true).rotateX(Math.PI).translate(Math.sin(i * 1.7) * 2.8, 3.4, Math.cos(i * 1.7) * 2.8), c)),
+  ]);
+/** Three flowers over their leaves. */
+export const flores = (c1: number, c2: number) => junta([mata(0.8, 0.15, 0, 0, 0.4, 0x6fa63a), ...[0, 1, 2].map((i) => mata(0.34, 0.6 + i * 0.14, Math.sin(i * 2.1) * 0.5, Math.cos(i * 2.1) * 0.5, 0.7, i === 1 ? c2 : c1))]);
+/** A fern: leaves that open from its middle. */
+export const helecho = () => junta([0, 1, 2, 3, 4, 5].map((i) => pintada(new THREE.ConeGeometry(0.28, 1.7, 3, 1, true).scale(1, 1, 0.4).translate(0, 0.8, 0).rotateX(0.9).rotateY(i * 1.047), i % 2 ? 0x6fb03a : 0x8fc64a)));
+/** A bank of cloud, low. */
+export const nubeBaja = () => junta([mata(2, 0.9, 0, 0, 0.5, 0xffffff), mata(1.5, 0.7, 1.9, 0.4, 0.5, 0xe9f0fc), mata(1.3, 0.7, -1.7, 0.6, 0.5, 0xf6f9ff)]);
+/** A flying islet: its crag, its grass, a tree and its fall of water. */
+export const islote = () =>
+  junta([
+    pintada(new THREE.ConeGeometry(4, 5, 7).rotateX(Math.PI).translate(0, 15.5, 0), 0x8f8288),
+    pintada(new THREE.CylinderGeometry(4.2, 4, 0.9, 7).translate(0, 18.3, 0), 0x7fb83a),
+    tronco(0.3, 0.5, 2.6, 0x7a5a3a).translate(-1.2, 18.6, -0.6), mata(2, 21.6, -1.2, -0.6, 0.5, 0x6fae3a), mata(1.1, 19.2, 1.8, -1, 0.6, 0xb78af0),
+    pintada(new THREE.BoxGeometry(1, 8, 0.2).translate(1, 14.6, 3.7), 0xbdf0fa),
+  ]);

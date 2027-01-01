@@ -1,5 +1,5 @@
 import { nivel } from "./ejercito";
-import { santuarioGuerra } from "./santuarios-guerra";
+import { criaturasDe, santuarioGuerra } from "./santuarios-guerra";
 
 /**
  * THE CHIMERAS (Berón 2026-12-28: «vamos a agregar quimeras que serían criaturas de nivel3, se colocarían por el mapa junto
@@ -91,7 +91,7 @@ export const QUIMERAS: readonly Quimera[] = [
   },
 ];
 
-export const quimeraDe = (escenario: string): Quimera | undefined => QUIMERAS.find((q) => q.escenario === escenario);
+export const quimeraDe = (escenario: string): Quimera | undefined => QUIMERAS.find((q) => q.escenario === criaturasDe(escenario));
 export const quimera = (id: string): Quimera | undefined => QUIMERAS.find((q) => q.id === id);
 
 /** The species that live in a sanctuary's war map. */

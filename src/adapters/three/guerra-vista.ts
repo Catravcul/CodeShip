@@ -3,7 +3,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { EDIFICIOS, edificio, haceDe, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
-import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra, sobreNube } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import type { Receta } from "@modules/personajes/domain/receta";
 import { LIBERADA, OFICIOS, PARTIDA, altoDe } from "@modules/macrocosmos/data/partida";
@@ -365,7 +365,8 @@ export class GuerraVista {
       this.gente.set(`${k}|ropa`, this.nueva(new Tanda(g.ropa, this.matTela, CAP_GENTE, true)));
     }
     const parejas = new Set(tierras.flatMap((s) => santuarioGuerra(s)?.colosal?.pareja?.minis ?? []));
-    const matMini = (id: string) => (!id || id === COMANDANTE.modelo ? this.mat : parejas.has(id) ? this.matPareja : this.matFuego);
+    // (only what is of fire glows: the abyss's)
+    const matMini = (id: string) => (parejas.has(id) ? this.matPareja : id === "abismo-mini" ? this.matFuego : this.mat);
     // (until its model arrives, one made here: comandante-guerra.ts)
     for (const id of new Set(p.terreno.puntos.map((q, i) => comandanteDe(p.santuarioClave(q.x, q.z), i).mini ?? ""))) {
       const t = this.nueva(new Tanda(comandanteAgua(), matMini(id), p.terreno.puntos.length));
@@ -577,7 +578,7 @@ export class GuerraVista {
       } else if (s.tipo === "absorbido") {
         const k = this.clave(s.bando, s.edificio);
         const geo = this.conTela(k, s.bando);
-        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota(s) }) }, this.vidrios.get(k)?.mesh.geometry);
+        if (geo) this.agujeros.traga(geo, { x: s.x, z: s.z, r: radioDe(s.edificio), ...(this.erguidos.get(`${s.x}|${s.z}`) ?? { crece: 1, sube: 1, y: this.flota({ ...s, tipo: s.edificio }) }) }, this.vidrios.get(k)?.mesh.geometry);
       } else if (s.tipo === "nace" || s.tipo === "titan" || s.tipo === "pack") {
         // Nevaeh's: a wave of her colour opens from it, as far as it is big.
         for (const k of s.tipo === "titan" ? [1, 0.6] : [0.6]) this.destellos.push({ de: [s.x, s.z], a: [s.x, s.z], color: new THREE.Color(NEVAEH_COLOR), r: 1.5, cuerpo: true, area: (s.tipo === "titan" ? 46 : 14) * k, t: 0 });
@@ -590,7 +591,7 @@ export class GuerraVista {
   }
 
   /** How high a building floats (m; 0: it stands on the ground), by its side and place: in a bubble of water, over the land; in one of air, on the seabed, whatever its side's do at home. */
-  private flota(e: { readonly bando: number; readonly x: number; readonly z: number }): number {
+  private flota(e: { readonly bando: number; readonly x: number; readonly z: number; readonly tipo?: string }): number {
     const en = this.p.burbuja(e);
     return en ? (en === "agua" ? FLOTA_BURBUJA : 0) : this.p.flota(e);
   }
@@ -687,7 +688,7 @@ export class GuerraVista {
       const y = flota && flota + 0.35 * Math.sin(this.t * 0.9 + e.id);
       const en = this.burbujas && p.burbuja(e);
       if (flota && !en) {
-        this.nubes.pon(e.x, y + 0.05, e.z, e.id, r * 1.08, flota * 0.6, r * 1.08);
+        if (sobreNube(santuarioGuerra(origenDe(b, e.tipo))!, e.tipo)) this.nubes.pon(e.x, y + 0.05, e.z, e.id, r * 1.08, flota * 0.6, r * 1.08);
         this.sombrasNube.pon(e.x, 0.14, e.z, 0, r * 0.98);
       }
       if (e.obra < 1) this.tanda(this.obras, k, this.matObra).pon(e.x, y, e.z, yaw, 1);

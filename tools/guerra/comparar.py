@@ -105,6 +105,22 @@ VISTAS = {
     "oasis-convivencia": celda("Convivencia.png", ("vista", (0, 0, 998, 564), 0, 6), ("lado", (1002, 162, 1268, 296), 90, 3), ("cenital", (1002, 300, 1268, 564), 0, 70)),
     "oasis-alimentacion": celda("Alimentacion.png", ("vista", (0, 0, 988, 658), 0, 4), ("frente", (994, 4, 1532, 212), 0, 3), ("cenital", (994, 496, 1236, 658), 0, 89)),
     "oasis-cultivo": celda("Cultivo.png", ("vista", (0, 0, 966, 760), 0, 4), ("lado", (1284, 4, 1532, 260), 90, 3), ("cenital", (1254, 266, 1532, 512), 0, 89)),
+    # The clouds' (tools/blender/rts_nubes.py): the folder cast-love/air/clouds.
+    **{
+        f"nubes-{k}": celda(f"Edificios/{f}.png", *v)
+        for k, f, *v in (
+            ("alimentacion", "03-Centro-de-alimentacion/Propuesta-Centro-de-Alimentacion-Nubes_v01", ("frente", (240, 0, 990, 625), 0, 14)),
+            ("huerto", "04-Huerto-solar/Propuesta-Huerto-Solar-Nubes_v02", ("frente", (190, 0, 980, 680), 0, 14)),
+            ("taller", "05-Taller/Propuesta-Taller-Nubes_v01", ("frente", (190, 0, 990, 700), 0, 14)),
+            ("hidrica", "06-Gestion-hidrica/Propuesta-Gestion-Hidrica-Nubes_v01", ("frente", (190, 0, 990, 700), 0, 14)),
+            ("entrenamiento", "07-Centro-de-entrenamiento/Propuesta-Centro-de-Entrenamiento-Nubes_v01", ("frente", (0, 0, 798, 1000), 0, 18), ("espalda", (804, 0, 1148, 336), 180, 10), ("cenital", (1154, 0, 1536, 336), 0, 60)),
+            ("ciencias", "08-Centro-de-ciencias/Propuesta-Centro-de-Ciencias-Nubes_v02", ("frente", (6, 6, 856, 624), 0, 16), ("cenital", (1162, 6, 1530, 624), 0, 60)),
+            ("convivencia", "09-Centro-de-convivencia/Propuesta-Centro-de-Convivencia-Nubes_v01", ("frente", (4, 4, 816, 582), 0, 16), ("cenital", (1154, 4, 1530, 582), 0, 60)),
+            ("hospital", "10-Hospital/Propuesta-Hospital-Nubes_v01", ("frente", (4, 4, 734, 582), 0, 18), ("cenital", (1158, 4, 1530, 582), 0, 60)),
+        )
+    },
+    "nubes-comandante": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 258, 1530, 636), 0, 8)),
+    "nubes-mini": celda("Terreno/Propuesta-Terreno-Nubes_v01.png", ("frente", (1062, 470, 1530, 636), 0, 8)),
     "abismo-residencias": celda(
         "Residencia-Abisal/Residencia-Abisal_plantilla-ortografica_generada_v02.png",
         ("corte", (30, 426, 1070, 996), 0, 6), ("espalda", (520, 92, 1018, 248), 180, 4), ("derecha", (1030, 92, 1530, 248), 90, 4), ("cenital", (520, 256, 1018, 412), 0, 89),
@@ -140,7 +156,7 @@ if __name__ == "__main__":
             im = im.crop((round(x0 * im.width), round(y0 * im.height), round(x1 * im.width), round(y1 * im.height)))
             im = im.resize((round(im.width * 520 / im.height), 520))
             recortes[k].append((nombre, im))
-            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x3C3A42 if k.startswith("oasis-") else 0x8F8F93})
+            pedidas.setdefault(k, []).append({"giro": giro, "grados": grados, "w": im.width, "h": im.height, "fondo": 0xE6ECF7 if k.startswith("polo-") else 0x1C4A66 if k.startswith("abismo-") else 0x8CB8EC if k.startswith("nubes-") else 0x3C3A42 if k.startswith("oasis-") else 0x8F8F93})
     os.makedirs(destino, exist_ok=True)
     js = os.path.join(destino, "vistas.json")
     with open(js, "w") as h:

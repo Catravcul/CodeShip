@@ -801,7 +801,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   donde estaban. Qué es cada uno y quién vive en él lo dice su santuario (`habitats` de `data/santuarios-guerra.ts`,
   tomado de su escena):
 
-  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | El reino ([bioma-s3.md](bioma-s3.md)) | El fondo de la fosa ([santuario2.md](santuario2.md)) | El oasis (§7.9) |
+  | Hueco | La Sabana ([sabana-map.md](sabana-map.md)) | El Polo ([polo.md](polo.md)) | La garganta del Karakórum, la tierra anterior del reino ([bioma-s3.md](bioma-s3.md); la de ahora, §7.6) | El fondo de la fosa ([santuario2.md](santuario2.md)) | El oasis (§7.9) |
   | --- | --- | --- | --- | --- | --- |
   | Agua | La charca: elefantes en la orilla, hipopótamos en el agua, facóqueros | El respiradero de la banquisa: focas anilladas junto al agujero y el oso al acecho | El remanso del río: ánsares indios y palomas nivales | La compuerta de la nave, abierta: pepinos de mar y anfípodos en su borde | El lago del oasis: proteos y gaovicas en el agua, gambas en la orilla |
   | Claro | La pradera de hierba corta: ñus, cebras y gacelas | La tundra de musgo: renos | La pradera alpina: íbices y marmotas | El campo de xenofióforos: ofiuras y el pepino nadador | El bosque de hongos: escarabajos e isópodos |
@@ -1035,13 +1035,31 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 > en lugar de en el suelo pero a baja altura […] no hay regla de que solo los lanzadores puedan atacar a los edificios
 > […] en este mapa también pondremos al comandante agua».
 
-- **La tierra** es la garganta de Hunza–Nagar, en el Karakórum: el primer bioma del santuario 3, bajo las nubes
+**Desde el 2027-01-01, sus láminas** (Berón: «en air/clouds ya tenemos primer diseño para edificios y terreno, revísalo
+y reemplaza al de aire en las guerras… pero mantén la existencia de los anteriores»; `cast-love/air/clouds`):
+
+- **Ocho edificios son islas con una manta viva debajo**, como en la plantilla: Alimentación, Huerto, Taller, Gestión
+  hídrica, Entrenamiento, Ciencias, Convivencia y Hospital (`modelos`, `tools/blender/rts_nubes.py`). Flotan a 1,4 m
+  (`flotaIslaM`), sin banco de nubes: la manta ya los sostiene. El **Edificio maestro** y las **Residencias** no tienen
+  lámina: siguen los de código, a 4,5 m sobre su nube (`flotaDe`, `sobreNube`).
+- **Su colosal es una manta gigante** con un islote a la espalda, el «Comandante del Gas», y su mini, la manta de los puntos
+  clave. La plantilla solo dibuja la manta pequeña: que el colosal sea la misma criatura, su nombre y que dé la misma
+  agua que el árbol son *propuesta nuestra*. Está en el suelo, sobre su lago.
+- **La tierra** sigue la lámina del terreno: humedales y lagunas, pradera de viento y flores, bosque de niebla,
+  farallones con cristales violetas y meseta de nubes. La lámina deja sus especies por diseñar («insectos gigantes»), así que
+  viven ahí las que ya tenía el santuario (*provisional y nuestro*); la guarida es el nido gigante de antes.
+- **Lo anterior sigue**: la garganta es un mapa que se elige, «La garganta del Karakórum» (`TIERRAS_ANTERIORES`, con el
+  Comandante del Agua; nadie viene de ella), y los nueve modelos reemplazados están en `?edificios`, «(anterior)».
+
+Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que flotan:
+
+- **La tierra anterior** es la garganta de Hunza–Nagar, en el Karakórum: el primer bioma del santuario 3, bajo las nubes
   (*lectura nuestra*). `canones` en su entrada: `Terreno` convierte en roca la mayor parte de los bosques de su tierra,
   y los caminos quedan como fondos de cañón. Nadie pisaba esos bosques, así que las vías y las distancias son las mismas
   que en cualquier mapa: cualquiera entra y construye en sus puntos clave. Las paredes suben de golpe, en repisas, cada
   una con el color de su estrato (`estratos` en `guerra-campo.ts`).
-- **Los puntos clave** son Comandantes del Agua, como en la Sabana, y también lo es su colosal.
-- **Los edificios flotan** a 4,5 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
+- **Los puntos clave** de la garganta son Comandantes del Agua, como en la Sabana, y también lo es su colosal.
+- **Los edificios sin lámina flotan** a 4,5 m (`flotaM`) sobre un banco de nubes, con su sombra debajo. Es solo cómo se ven: en las
   reglas ocupan el mismo suelo y los alcanza cualquiera, también cuerpo a cuerpo (`partida.test.ts`). Se tocan en el
   edificio o en su suelo. Son de código (`PROPIAS` y `SENAS` de `guerra-modelos.ts`) hasta tener láminas.
 - **Su gente**: esfera de aire; maestros del águila, el leopardo de las nieves y el íbice (*propuesta nuestra*,
@@ -1267,7 +1285,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Los minis de los edificios** van en su propia malla (`<id>-mini`), con su sitio (`<id>-sitio-<i>`: pie, alto y ancho). En una
   tierra con otros minis (`mismosMinis`), la guerra no dibuja esa malla y pone en cada sitio los del mapa: árboles de agua, pólipos
   de fuego, parejas de agua y fuego, o las criaturas solares, que solo salen donde su colosal alimenta, como en el Polo.
-  La Sabana y el reino comparten el mini de agua, así que entre ellos no cambia nada. El árbol de luz de los edificios del fondo
+  La Sabana y la garganta del Karakórum comparten el mini de agua, así que entre ellas no cambia nada. La manta que sostiene cada isla de las nubes es del edificio y va con él a cualquier mapa; lo que cambia es el mini que lleva encima. El árbol de luz de los edificios del fondo
   cuenta como su mini (*lectura nuestra*).
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.

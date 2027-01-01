@@ -19,7 +19,7 @@ import { TRAGA_S } from "./adapters/three/agujero-guerra";
 import { CAMARA_FUGA, GuerraVista } from "./adapters/three/guerra-vista";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { MARCAS } from "@modules/macrocosmos/domain/ejercito";
-import { alumnosDe, claveAlumno, conNombre, quienCrece, quienesVan, subenJuntos, type OpcionHeroe } from "./ui/heroe-guerra";
+import { claveAlumno, conNombre, quienCrece, vanJuntos, subenJuntos, type OpcionHeroe } from "./ui/heroe-guerra";
 import { nombreEspecie as especie } from "./ui/marco-unidad";
 import { GuerraHud, desbloquea, porque, type MandoGuerra } from "./ui/guerra-hud";
 
@@ -113,11 +113,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
   const crece = (id?: number): UnidadGuerra | undefined => {
     const us = partida.crecientes(mio);
     return us.find((u) => u.id === id) ?? us[0];
-  };
-  /** Whoever is to train together; none said, or gone, the first: the hero. */
-  const alumnos = (clave?: string) => {
-    const as = alumnosDe(partida, mio, bandos[0]!.heroe);
-    return as.find((a) => a.clave === clave) ?? as[0];
   };
   const nombreDe = (u: UnidadGuerra | undefined): string => (u ? quienCrece(bandos[0]!.heroe, mio, u).nombre : "Tu héroe");
   const mando: MandoGuerra = {
@@ -217,19 +212,22 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       hud.abre(dentro ? { tipo: "formaciones", id: dentro.id } : conNevaeh ? { tipo: "nevaeh" } : undefined);
       if (!dentro && !conNevaeh) hud.aviso(`${nombreDe(u)} descansa en casa: vuelve en ${Math.ceil(u.descansa)} s`);
     },
-    formar(id, que, quienes) {
-      const a = alumnos(quienes);
-      if (!a) return;
-      const van = quienesVan(partida, mio, a.us, id, que).filter((u) => partida.formar(mio, id, que, u).ok);
-      if (!van.length) return;
+    formar(id, quienes) {
+      const us = quienes.map((q) => partida.blanco(q)?.u).filter((u): u is UnidadGuerra => u?.bando === mio.id);
+      const van = us.length > 1 ? vanJuntos(partida, mio, us, id).van : us;
+      const pide = (u: UnidadGuerra) => {
+        const s = partida.siguienteFormacion(mio, id, u);
+        return s && partida.formar(mio, id, s.actividad.id, u).ok ? s.actividad.id : undefined;
+      };
+      const [que, ...mas] = van.map(pide).filter((x) => x !== undefined);
+      if (que === undefined) return;
       const { nombre } = actividadDe(que, mio.tierra)!;
-      if (a.us.length > 1) return hud.aviso(`${a.opcion.nombre}: ${van.length === 1 ? "va 1" : `van ${van.length}`} a formarse: ${nombre}`);
-      hud.aviso(vivencia(van[0]!)!.cola.length ? `En cola: ${nombre}` : `${a.opcion.nombre} va a formarse: ${nombre}`);
+      if (us.length > 1) return hud.aviso(mas.length ? `Van ${mas.length + 1} a formarse` : `Va 1 a formarse: ${nombre}`);
+      hud.aviso(partida.pendientes(us[0]!).length > 1 ? `${nombreDe(us[0])}, en cola: ${nombre}` : `${nombreDe(us[0])} va a formarse: ${nombre}`);
     },
-    dejarFormarse(quienes) {
-      const a = alumnos(quienes);
-      if (!a) return;
-      for (const u of a.us) if (vivencia(u)!.dentro || vivencia(u)!.cola.length || u.orden.tipo === "formarse") partida.dejaFormarse(mio, u);
+    dejarFormarse(id) {
+      const u = partida.blanco(id)?.u;
+      if (u?.bando === mio.id) partida.dejaFormarse(mio, u);
     },
     llamar(id) {
       const u = partida.llama(mio, id);

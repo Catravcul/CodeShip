@@ -22,29 +22,27 @@ Las medidas son nuestras: los documentos no dan ninguna. Las islas miden 160 × 
 
 ## Los edificios
 
-Ocho tienen lámina y modelo (`tools/blender/rts_nubes.py` → `public/modelos/nubes/`, medidas en
-`modules/nubes-modelos/data/medidas.json`): alimentación, huerto solar, taller, gestión hídrica, entrenamiento, ciencias,
-convivencia y hospital. **Dos no tienen lámina**: el Edificio Maestro (solo su dossier) y las Residencias (solo su README).
-Llevan la forma que tienen hoy en las guerras, sobre una isla hecha aquí (`Nodo.sinLamina`).
+Los diez tienen lámina y modelo (`tools/blender/rts_nubes.py` → `public/modelos/nubes/`, medidas en
+`modules/nubes-modelos/data/medidas.json`, de donde sale el tamaño de cada isla). El **Edificio Maestro** y las **Residencias**
+llegaron los últimos, con las láminas que Berón trajo el 2027-01-01.
 
 Berón 2027-01-01, de las Residencias: «reúnen a residentes y turistas por igual, tienen las habitaciones y una plaza para fiestas,
 juegos, tiendas, parque, piscina, ferias y demás, por ello no solo incrementan la posibilidad de tener personas sino también la
 de recibir turistas».
 
-Cuando llegue una lámina: se modela con el mismo script, se quita `sinLamina` del nodo y su isla carga el modelo sola.
-
 ## El comandante
 
-La lámina de Terreno v01 dibuja **un mini bajo una isla**; ninguna dibuja al colosal. Los documentos dicen que cada isla la sostiene
-su propio mini Comandante del Gas, que cubre toda su base, que en cada lago vive un mini de Agua con forma propia y que el colosal
-no carga las diez islas. De ahí:
+La lámina «Santuario de las nubes» (Berón 2027-01-01: «veo como un dragón que contiene también elementos de los mini») dibuja al
+colosal: un dragón de gas translúcido, con velos largos y las burbujas de luz de sus minis dentro del cuerpo, volando entre y
+sobre las islas.
 
-- **Los diez minis de Gas**: una manta bajo cada isla, con el lomo 24 m por debajo de su suelo (`MANTA_BAJO`).
-- **Los minis de Agua**: en su lago, los ocho que tienen lámina.
-- **El colosal**: la misma manta, de 1,95 km de ala, bajo el territorio central (`COLOSAL_NUBES`). *Decisión nuestra*: así
-  sostiene lo único que no tiene mini.
+- **El colosal**: el dragón, de 1,4 km, da vueltas sobre el anillo de las diez islas a 14 m/s (`DRAGON_NUBES`,
+  `domain/dragon.ts`). Su cuerpo se dobla siguiendo el camino y ondea, más hacia la cola. Tamaño, altura y paso son *nuestros*.
+- **Los diez minis de Gas**: bajo cada isla, la manta con burbujas dentro de la lámina de las Residencias, con el lomo 24 m por
+  debajo de su suelo (`MANTA_BAJO`). Las láminas no coinciden (C14 en [contradicciones.md](../canon/contradicciones.md)).
+- **Los minis de Agua**: uno en el lago de cada isla.
 
-Las mantas aletean, más despacio cuanto mayores, y son de gas: se pueden atravesar.
+Todos son de gas o de agua: se pueden atravesar. Nada sostiene a la vista el territorio central: los documentos no lo dicen.
 
 ## Caminarlo
 
@@ -59,7 +57,7 @@ Las mantas aletean, más despacio cuanto mayores, y son de gas: se pueden atrave
 
 Algo más de un millón de triángulos en toda la escena al llegar y cerca de 1,4 en medio del bosque. Los árboles tienen una forma
 ligera a partir de 130 m de su zona; lo bajo, a partir de 80, y desde 450 no se dibuja. Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
-de triángulos. Los modelos llegan uno tras otro, 8 MB en total, y la escena se abre sin esperarlos.
+de triángulos. Los modelos llegan uno tras otro, 12 MB en total, y la escena se abre sin esperarlos.
 
 ## Diferencias entre la lámina y los documentos
 
@@ -67,7 +65,7 @@ La meseta (H05): la lámina la pone al norte; el dossier, al sur y al este. Se s
 
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: las láminas del Maestro y las Residencias, las especies y su fauna, el guardián, las
+Ver [pendientes.md](../pendientes.md) «NU»: las especies y su fauna, el guardián, las
 insignias y los jefes finales del reino en este escenario, los interiores, y las alfombras entre islas.
 
 ## Pruebas

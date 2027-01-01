@@ -7,7 +7,7 @@
 ## NU. Las nubes en mundo abierto (Berón 2027-01-01, [design/nubes-abierto.md](design/nubes-abierto.md))
 
 - [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal
-- [ ] NU2 (Berón). Las láminas del Edificio Maestro y de las Residencias: llevan su forma provisional
+- [x] NU2. El Edificio Maestro, las Residencias, el dragón de gas y las plantas de las láminas del 2027-01-01, y las islas donde las pone la planta
 - [ ] NU3 (Berón). Las especies de la flora y la fauna: los documentos de air/clouds las dejan pendientes; sin ellas no hay fauna ni cadena alimenticia
 - [ ] NU4. El guardián (el dragón), las insignias y los dos jefes finales del reino, también aquí
 - [ ] NU5. Los interiores de los edificios, su gente y las alfombras entre islas

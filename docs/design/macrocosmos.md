@@ -116,6 +116,19 @@ mapa» sea un tercio de su ancho). Va por el nivel de la unidad, sea quien sea: 
 fuerza, `estalla` lo reparte y `rodea` es el daño pasivo. En la vista, la onda de un golpe de área se abre hasta donde
 alcanza. Los números son nuestros.
 
+**Un nivel vale lo mismo para todos** (Berón 2027-01-01: «los animales subían de nivel pero eso no cambiaba sus stats y eso es
+erróneo… los puntos de vida y demás son iguales entre niveles y por eso también lo son los tamaños, la única excepción en tamaño
+vigente es de los dragones y catástrofes que son gigantes»). *Lectura nuestra*: a igual nivel, la misma energía, el mismo golpe, la
+misma área y el mismo tamaño, sea persona, insignia o animal de cualquier especie. Así:
+
+- **Energía y golpe** de los seres del mapa: los de `NIVELES` (`energiaLlena`), no los de su especie.
+- **Área**: su golpe alcanza lo que dice la tabla y desde el 5 desgastan a su alrededor (`responde`, `rodeanAnimales`), pero solo en un
+  duelo: el golpe, a la gente de los bandos que retaron a su grupo; el desgaste, solo a quien lo retó. A ningún edificio.
+- **El titán** (nivel 10): su golpe cae en 17 m, sobre la gente y los edificios de su santuario, y desgasta 72 por segundo a su lado, hasta un
+  tercio del mapa (`TITAN.desgaste`). Su golpe es menor que el que le tocaría por nivel (600, no 6000): si no, nadie aguantaría uno.
+- **Tamaño**: `altoDe` y `largoDe` de `data/partida.ts` (§5.2b). Las formas liberadas, un cuarto más (`LIBERADA`).
+- Lo vigila `domain/niveles-seres.test.ts`.
+
 ### 4.2 Hechizos (Berón 2026-12-27 10:01)
 
 > «a los wendigos se les debe mostrar una UI con hechizos, quizás podemos comenzar con las esferas elementales que tenemos
@@ -489,8 +502,9 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
   cuartos de lo que eran, con sus proporciones.
 - **Separados**: los anillos de la base, a 35 y 64 m (antes 34 y 60). Entre dos vecinos quedan 11 m o más (antes, desde
   2,5), por donde pasa cualquiera que ande (`PASO_ENTRE_M`; una prueba cruza la base llena con unidades de todos los niveles).
-- **Los animales** (`largoEnCampo`): 4,2 · largo^0,72 m. Crecen más los pequeños: un zorro ártico pasa de 1,2 a 2,9 m y
-  un elefante, de 13 a 16. Su energía sigue yendo por su talla real.
+- **Los animales**, por su nivel y no por su especie (Berón 2027-01-01, §4.1): caben en la caja de una insignia de su nivel, tan altos
+  como una persona (`altoDe`) o 1,29 veces eso de largo (`largoDe`), lo que llegue antes: 7,2 m en el 1, 13,1 en el 3 y 18 en el 5. Las crías, la
+  mitad; los de charca, un 15 % menos. Al crecer, el grupo se separa (`ensancha`).
 - **De Warcraft III**, solo la idea: cada unidad ocupa lo que pide su importancia y no su talla real, porque lo que cuenta es
   que se lea ([foro de Blizzard](https://us.forums.blizzard.com/en/warcraft3/t/should-certain-units-be-so-gigantic/4010));
   los edificios de producción dejan un margen a su alrededor y entre dos de ellos pasan todas las unidades
@@ -661,7 +675,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   oleada fuera de su base antes de salir y se asienta en puntos clave (`RIVAL.puntos`).
 - **Edificios de frente a la cámara**, los de todos los bandos: la cámara no gira y así se ve la fachada de las láminas.
 - **Vegetación y animales**: acacias, baobabs, matorral y hierba en la Sabana; en el Polo, donde no crecen árboles
-  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan más grandes que en el mundo abierto (`largoEnCampo`, §5.2b).
+  (Hinlopen), el paso lo cierran bosques de seracs, y hay tundra con sauce polar y amapolas. Los animales no toman parte y se dibujan más grandes que en el mundo abierto (`largoDe`, §5.2b).
 - **Hábitats** (Berón 2026-12-27: «muchos animales estaban acumulados en un pasillo, se supone que se deben mover
   libremente por el mapa sin que les importe los humanos, pero sería ideal que tuvieran sus hábitats recreados… como si
   fuesen la sabana original o polo original y sería regla para creación de futuros mapas»; regla §6.5 de
@@ -737,8 +751,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
   **su grupo entero** (Berón 2026-12-30, §7.8), cada uno a por el más cercano de quienes los retaron; a cero de energía se tumba
   y, cuando su grupo queda en paz, descansa 150 s y se levanta entero; si le dan de comer, 15 s (§7.17). Las crías no juegan.
   Vencido uno, la gente sigue con los demás adultos de su grupo. Sin retarlos, siguen sin hacer caso a nadie (§7.1).
-- Su energía va por su talla real (de unos 100 el zorro ártico a 480 el elefante) y su golpe es la veinteava parte: un león vale
-  por un iniciado; un elefante pide tres. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
+- Su energía es la de su nivel, como la de la gente (§4.1), y su golpe, la veinteava parte: un animal de nivel 1 vale por un iniciado. Números nuestros, en `data/duelos-fauna.ts`; reglas, `domain/duelos-fauna.ts`.
 - Cada bando guarda las especies que ha vencido (`BandoGuerra.vencidos`, suceso `vencido`).
 - El rival manda a los suyos al grupo más fácil de su tierra que le falte, juntos y tantos como pide su energía (`RIVAL.caza`);
   donde hay quimera o abominación, solo si le falta vencerla para su siguiente nivel, con gente de sobra (`grandeQueToca`), y sus oleadas la esperan un rato. Su héroe, solo a los grupos con menos energía que él.
@@ -773,7 +786,7 @@ Portada → Guerras → «Crear partida»: una persona contra de 1 a 7 rivales d
 - **En la partida**: su botón con el retrato, el nivel y lo que falta para el siguiente; «Formación de…» en el panel de
   cada edificio; en el campo es él mismo (`public/modelos/guerra/heroe-<id>.glb.gz`, `tools/guerra/heroes.mjs`), con un
   aro dorado, su retrato encima y más grande con cada nivel: como un maestro en el 2, como un Wendigo en el 5 y 15,6, 17,2 y
-  18,8 m en el 6, el 7 y el 8 (`PERSONA_TALLA`).
+  18,8 m en el 6, el 7 y el 8 (`altoDe`).
 - **El del rival** también se forma, trabaja en las obras de su casa (antes de las cacerías o cansado) y vence a las especies que le faltan a su bando, y va con las visitas desde el nivel 4 (`RIVAL.heroe`).
 - **Aprende cuatro hechizos especiales**, en el 2, el 4, el 6 y el 8 (§4.2), y como su golpe crece, crecen todos.
 
@@ -821,8 +834,8 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 |---|---|---|---|
 | Iniciados | 1 | ninguno | el de las personas: 5,6, 8,6, 10,2, 11,8, 14, 15,6, 17,2 y 18,8 m |
 | Maestros | 2 | ninguno | el mismo, desde 8,6 m |
-| Insignias | 3 | 1 | un 13 % más por nivel |
-| Guardianes | 4 | 2 | un 8 % más por nivel |
+| Insignias | 3 | 1 | el de las personas, en proporción: 10,5 m en el 3 y 19,4 en el 8 |
+| Guardianes | 4 | 2 | gigantes ya: un 8 % más por nivel |
 | Wendigos | 1 | 3 | el de las personas; liberados, un cuarto más |
 | Héroe | 1 | 4 | el de las personas |
 
@@ -954,7 +967,7 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   mueve; en el mapa redondo, el mar es azul. Lo que crece son corales, esponjas, plumas de mar, chimeneas y lava.
 - **Su gente**: esfera de agua; maestros del pez caracol, el anfípodo gigante y el pez cusk (*propuesta nuestra*); guardianes,
   el Ichthyotitan y las corrientes que chocan; sus seis insignias (los dos corales no andan: se deslizan). Sus animales
-  reales miden centímetros, así que se dibujan y juegan como si midieran de 0,6 a 2,2 m (`comoM`, licencia).
+  reales miden centímetros, pero en la guerra van por su nivel, como todos (§4.1, licencia).
 - **Sus edificios** son los del abismo ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Abismo»), con el
   Comandante del Fuego Abisal como colosal (`colosal`: nombre y palabras propios, las reglas del Comandante del Agua). El
   Huerto solar, el Taller, la Gestión hídrica y el Hospital son burbujas de cristal y coral hechas por código (`CAMARAS`,
@@ -977,9 +990,9 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 
   | Grupo | Nivel | Pide, más o menos (medido en `grupos-fauna.test.ts`) |
   | --- | --- | --- |
-  | Solo animales | 1 verde; 2 amarillo desde 700 de energía entre todos | 3 recién llegados; de 5 a 8 |
-  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, unos 22 o 3 |
-  | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado, 1 o 2 de nivel 6. Las seis insignias solas no pueden |
+  | Solo animales | 1 verde; 2 amarillo desde 1000 de energía entre todos (5 adultos) | 3 recién llegados; de 5 a 8 |
+  | Con quimera | 3 naranja; 4 rojo desde 1400 de energía de sus animales | de 12 a 16 recién llegados o 2 o 3 insignias; ya entrenado, 12 maestros, 6 insignias o 1 o 2 de nivel 5 |
+  | Con abominación y dos quimeras, uno por tierra | 5 morado | al empezar, 2 de nivel 5; ya entrenado del todo, 2 de nivel 7. Las seis insignias solas no pueden |
 
 - **Atacan juntos**: retado uno, responde todo el grupo, con su quimera o su abominación; si los retadores se van, se calman todos
   a la vez. **Sin retarlos no atacan** (*lectura nuestra*, §7.1). Quien los reta acaba con los animales antes que con quien va con ellos.
@@ -992,10 +1005,10 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   hechizos especiales»): la quimera, uno, como una insignia; la abominación, tres, como un Wendigo (`HECHIZOS_DE_FAUNA` en
   `data/hechizos-fauna.ts`; cuáles, *decisión nuestra*, del catálogo de §4.2). Los lanzan solos, solo en un duelo, y solo los siente la gente de
   los bandos que retaron al grupo: ni edificios ni terceros. Gastan la mitad que en manos de una persona (`FUERZA_HECHIZO_FAUNA`): caen sobre toda la tropa a la vez.
-- **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,5 de
+- **El de mayor nivel entrena a su grupo** (Berón: «una habilidad pasiva que les sube exp a sus compañeros cada segundo»): `ENTRENA`, 0,3 de
   experiencia por segundo, con los mismos umbrales que la gente (`HEROE.niveles`), hasta el nivel de quien entrena (*lectura nuestra*): 3 con quimera
-  (a los 7 min de tenerla) y 5 con abominación (a los 21; sus quimeras, a los 14). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
-  de solo animales no se entrenan. Cada nivel da a un animal un 30 % más de energía (a las quimeras, la de `NIVELES`) y un 8 % más de talla.
+  (a los 12 min de tenerla) y 5 con abominación (a los 35; sus quimeras, a los 23). En duelo o mientras descansa no entrena; las crías no se entrenan y los grupos
+  de solo animales no se entrenan. Cada nivel les da la energía, el golpe, el área y el tamaño de ese nivel (§4.1); por eso entrenan más despacio que antes (0,5).
 - **También ganan experiencia en los retos** (Berón 2026-12-31 14:03: «ganan xp pero también lo hacen las unidades neutrales»): si alguien se rinde ante
   ellos, todos los del grupo que siguen en pie, por la energía del rendido; y el que pierde, un cuarto de lo que da (`ENTRENA.pierde`). Un nivel de una
   vez como mucho, hasta su máximo (`TOPE_FAUNA`, *nuestro*): 5 los animales y las quimeras, 7 las abominaciones.
@@ -1089,8 +1102,8 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
   ámbar, terrazas de travertino con agua, estalagmitas, cristales y tallos de luz. Todo toma una penumbra con charcos de luz que se
   mueven (canal verde de la máscara de `guerra-niebla.ts`).
 - **Su fauna es real**, de las cuevas de Vjetrenica y Popovo polje, en Herzegovina (`morfologia/oasis.ts`, con fuentes): proteo,
-  gaovica, gamba, anfípodo, isópodo, escarabajo y murciélago de herradura. Miden milímetros o centímetros: se dibujan y juegan
-  como si midieran de 0,8 a 2,2 m (`comoM`, licencia). Los hongos gigantes, ficción de las láminas.
+  gaovica, gamba, anfípodo, isópodo, escarabajo y murciélago de herradura. Miden milímetros o centímetros: en la guerra
+  van por su nivel, como todos (§4.1, licencia). Los hongos gigantes, ficción de las láminas.
 - **Su gente**: esfera de fuego; maestros del proteo, el murciélago y el escarabajo (*propuesta nuestra*); el dragón de la lámina de
   Berón y el terremoto ([catastrofe-guardian.md](catastrofe-guardian.md)); sus Wendigos, en [jefes-finales.md](jefes-finales.md). El
   Taller, la Gestión hídrica y el Hospital, sin lámina, son bóvedas de costillas de marfil y piel violeta hechas por código (`nido`).
@@ -1294,7 +1307,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
   También se manda a mano: con gente elegida, tocar a quien descansa. El rival lo hace igual. Siguen contando igual que antes:
   una quimera vencida abre las insignias; una abominación, los guardianes.
 - **Los titanes** (`TITAN`, `domain/titanes.ts`): uno por santuario, de nivel 10. En el minuto 10 cada uno baja del cielo a 150 m del
-  suyo, va hacia él y golpea a su gente y sus edificios. Tiene 120 000 de energía y la gasta solo con estar (en unos 3
+  suyo, va hacia él y golpea en área a su gente y sus edificios, y desgasta a quien tenga cerca (§4.1). Tiene 120 000 de energía y la gasta solo con estar (en unos 3
   minutos) además de con los golpes. A cero se va, descansa 4 minutos y vuelve. **Nunca baja un núcleo del 30 %**: nadie pierde la
   guerra por un titán. Si entre todos le quitan un tercio de su
   energía o más (`merito`), queda vencido y todos los que lo retaron ganan experiencia; no abre ninguna unidad.

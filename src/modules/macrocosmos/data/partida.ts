@@ -111,20 +111,26 @@ export const MEDIDAS = { comun: { anchoM: 14.25, altoM: 15 }, mayor: { anchoM: 2
 export const medidaDe = (p: Papel): { readonly anchoM: number; readonly altoM: number } => (p === "principal" || p === "defensa" ? MEDIDAS.mayor : MEDIDAS.comun);
 
 /**
- * How big each kind of unit is drawn (m), by hand and not to scale (Berón 2026-12-30: «es ideal que las unidades resalten
- * más, puedes ver en Warcraft 3 la comparación de tamaño… de modo que no parecen hechos a escala»): one of level 1 is over
- * a third of a building tall. A master stands half as tall again, an insignia and a final boss well over a master (Berón
- * 2026-12-27 10:01: «en warcraft eso permitía visualizar fácilmente a las unidades por su tamaño y diseño»).
+ * HOW TALL ONE OF EACH LEVEL STANDS (m), from the first to the titans' tenth, whoever they are: a person, a master, a Wendigo,
+ * a beast of the map (Berón 2027-01-01: life and the rest are one and the same for all of a level, «y por eso también lo son
+ * los tamaños, la única excepción en tamaño vigente es de los dragones y catástrofes que son gigantes»). By hand and not to
+ * scale (Berón 2026-12-30: «es ideal que las unidades resalten más, puedes ver en Warcraft 3 la comparación de tamaño»):
+ * the first, over a third of a building; the titans, a little over a main building.
  */
-export const TALLA_UNIDAD = { gente: 5.6, maestro: 8.6, insigniaAncho: 13.5, insigniaAlto: 10.5, guardianAncho: 31, jefe: 14, jefeHumano: 8.8 } as const;
+const ALTO_NIVEL = [5.6, 8.6, 10.2, 11.8, 14, 15.6, 17.2, 18.8, 20.4, 22] as const;
+export const altoDe = (n: number): number => ALTO_NIVEL[Math.min(ALTO_NIVEL.length, Math.max(1, n)) - 1]!;
+/** How many times taller a freed form stands than a person of its level: a Wendigo's, and an abomination. */
+export const LIBERADA = 1.25;
+/**
+ * Each kind's own size (m) at the level it is born with. An insignia, that goes on all fours, fits in a box a little longer
+ * than tall, like the animals; the guardians are the giants, and a final boss as a person is made a little over a master.
+ */
+export const TALLA_UNIDAD = { gente: altoDe(1), maestro: altoDe(2), insigniaAncho: 13.5, insigniaAlto: 10.5, guardianAncho: 31, jefe: altoDe(5), jefeHumano: 8.8 } as const;
+/** How long an animal of that level is on the field (m), at most: in the insignias' proportion to how tall one of its level stands, which it does not go over either. */
+export const LARGO_POR_ALTO = TALLA_UNIDAD.insigniaAncho / TALLA_UNIDAD.insigniaAlto;
+export const largoDe = (n: number): number => altoDe(n) * LARGO_POR_ALTO;
 /** How far apart those on foot keep (m): a base, and more with each level; and from a building's edge. */
 export const AIRE = { base: 1.75, nivel: 0.47, muro: 1.3 } as const;
-/**
- * How long an animal of that length is drawn on the field (m). Out of a war all are at twice their size (reglas.md §6.3);
- * here they grow with the people, the small ones most, so a fox is seen and an elephant is no building.
- */
-export const largoEnCampo = (largoM: number): number => 4.2 * largoM ** 0.72;
-
 /** The buildings one may have more than one of. */
 export const REPETIBLES: ReadonlySet<string> = new Set(["residencias", "campos", "invernadero", "taller", "depuradora"]);
 /** The tier each building asks for (the troops' own, `NIVELES`); the rest, the first. */

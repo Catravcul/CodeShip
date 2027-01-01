@@ -21,11 +21,8 @@ export const ENTRENA = {
   nombre: "Entrena a los suyos",
   icono: "🎓",
   da: "Pasivo. En paz, los de su grupo con menos nivel ganan experiencia cada segundo, hasta llegar al suyo",
-  /** Experience a second (the levels ask for the same as the people's: data/heroes.ts `HEROE.niveles`). */
-  porS: 0.5,
-  /** An animal's energy with each level, in times the one before (a chimera's and an abomination's are the army's, `NIVELES`), and how much bigger it is drawn. */
-  energia: 1.3,
-  talla: 0.08,
+  /** Experience a second (the levels ask for the same as the people's: data/heroes.ts `HEROE.niveles`): the second in five minutes of peace, the third in twelve, the fifth in thirty-five. Slower since a level is worth as much as the people's (Berón 2027-01-01). */
+  porS: 0.3,
   /** Beaten in a duel, it learns this share of what it gives whoever beat it. */
   pierde: 0.25,
 } as const;

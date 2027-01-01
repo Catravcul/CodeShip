@@ -1,16 +1,16 @@
-import { DUELO_FAUNA, energiaAnimal } from "../data/duelos-fauna";
+import { DUELO_FAUNA } from "../data/duelos-fauna";
 import { nivel, type Nivel } from "../data/ejercito";
 import { nivelGrupo } from "../data/grupos-fauna";
 import { CONJURO, hechizo, type HechizoGuerra } from "../data/hechizos";
 import { ENTRENA, FUERZA_HECHIZO_FAUNA, TOPE_FAUNA } from "../data/hechizos-fauna";
 import { ALIMENTA, ROL_NEUTRAL, TITAN } from "../data/neutrales";
-import type { Animal, FaunaCampo, Manada } from "./fauna-campo";
+import { campoDe, ensancha, type Animal, type FaunaCampo, type Manada } from "./fauna-campo";
 import { abriga, furiaDe, sienteDe } from "./hechizos";
 import { experienciaDuelo, nivelHeroe, trasDuelo } from "./heroe";
 import { siguienteRol } from "./roles";
 
-/** An animal's energy when whole: by its size and what it has grown, or a chimera's or an abomination's, by its level. */
-export const energiaLlena = (a: Animal): number => (a.nivel === TITAN.nivel ? TITAN.energia : a.grande ? nivel(a.nivel).energia : Math.round(energiaAnimal(a.largoM) * ENTRENA.energia ** (a.nivel - 1)));
+/** The energy of one of the map's beings when whole: its level's, the same as anyone's of that level (Berón 2027-01-01: «los puntos de vida y demás son iguales entre niveles»). */
+export const energiaLlena = (a: Pick<Animal, "nivel">): number => (a.nivel === TITAN.nivel ? TITAN.energia : nivel(a.nivel).energia);
 
 /** In what order those of a group are taken on. */
 const PESO = { animal: 0, quimera: 1, abominacion: 2, titan: 3 } as const;
@@ -22,12 +22,21 @@ export function mide(m: Manada): void {
   m.nivel = nivelGrupo({ con: conAhora(m) }, m.grupo.reduce((n, a) => n + (a.cria || a.grande ? 0 : energiaLlena(a)), 0));
 }
 
+/** One of them reaches a level: it grows, its group with it, and is whole again if it is up in a duel, as people are. */
+function sube(a: Animal, n: Nivel): void {
+  a.nivel = n;
+  a.campoM = campoDe(a);
+  if (a.duelo && !a.duelo.descansa) a.duelo.energia = energiaLlena(a);
+  ensancha(a.manada);
+  mide(a.manada);
+}
+
 /** What a duel needs to know of the match and to tell it (partida.ts). */
 export interface AnfitrionDuelos {
   readonly tiempo: number;
   /** Where that person is, if they are still on the field. */
   donde(id: number): { readonly x: number; readonly z: number } | undefined;
-  /** The animal's blow on them. */
+  /** The animal's blow on them, and from level 4 on on those round them too. */
   responde(id: number, fuerza: number, de: Animal): void;
   /** The animal's spell, cast there: on those who challenged its group (what it does to its own is done here). */
   conjura(de: Animal, h: HechizoGuerra, fuerza: number, x: number, z: number): void;
@@ -105,9 +114,7 @@ export class DuelosFauna {
     if (a.cria || a.nivel >= tope) return;
     a.experiencia = trasDuelo(a.experiencia, da, 1);
     const n = nivelHeroe(a.experiencia, tope);
-    if (n <= a.nivel) return;
-    a.nivel = n;
-    mide(a.manada);
+    if (n > a.nivel) sube(a, n);
   }
 
   avanza(dt: number): void {
@@ -160,15 +167,13 @@ export class DuelosFauna {
     if (!m.con) return;
     const estan = m.grupo.filter((a) => !a.cria && !a.duelo && !a.fuera);
     const mayor = Math.max(...estan.map((a) => a.nivel));
-    let sube = false;
     for (const a of estan) {
       const tope = Math.min(mayor, TOPE_FAUNA[a.grande === "titan" ? "animal" : (a.grande ?? "animal")]) as Nivel;
       if (a.nivel >= tope) continue;
       a.experiencia += ENTRENA.porS * dt;
       const n = nivelHeroe(a.experiencia, tope);
-      if (n > a.nivel) (a.nivel = n), (sube = true);
+      if (n > a.nivel) sube(a, n);
     }
-    if (sube) mide(m);
   }
 
   /** Its own that are up and near enough for a spell of its. */

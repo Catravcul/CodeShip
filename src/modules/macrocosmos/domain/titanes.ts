@@ -44,8 +44,8 @@ export class Titanes {
       const especie = `titan-${santuario}`;
       // (A group of one, that is none of the field's: it has no habitat but its land's.)
       const casa = fauna.manadas.find((m) => m.casa.lado === lado)!.casa;
-      const m: Manada = { especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: undefined, con: undefined, hogar: casa, nivel: TITAN.nivel, jornada: 0, clase: undefined, semilla: lado, x: casa.x, z: casa.z, meta: casa, reposo: 0, vuelta: 0, viaje: "casa", falta: Infinity };
-      const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, nace: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, largoM: TITAN.largoM, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
+      const m: Manada = { especie, grupo: [], anchoM: 0, separa: 1, rivales: new Set(), casa, donde: undefined, con: undefined, hogar: casa, nivel: TITAN.nivel, jornada: 0, clase: undefined, semilla: lado, x: casa.x, z: casa.z, meta: casa, reposo: 0, vuelta: 0, viaje: "casa", falta: Infinity };
+      const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
       m.grupo.push(a);
       fauna.animales.push(a);
       return { lado, a, falta: TITAN.primeroS, baja: 0, asaltos: 0, quitado: 0 };

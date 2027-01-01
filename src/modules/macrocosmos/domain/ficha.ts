@@ -107,7 +107,7 @@ export function fichaAnimal(p: Partida, a: Animal): Ficha {
     lleno,
     golpe: a.cria ? 0 : lleno * DUELO_FAUNA.golpe * (d ? furiaDe(d, t) : 1),
     alcanceM: DUELO_FAUNA.alcanceM + a.campoM / 2,
-    areaM: 0,
+    areaM: a.cria ? 0 : impacto(a.nivel as Nivel),
     siente: d ? sienteDe(d, t) : 1,
     pasoMs: DUELO_FAUNA.correMs,
     estados: [...(d ? hechizada(d, t) : []), ...(a.cria ? [{ icono: "🍼", texto: "Cría: no juega" }] : []), ...(a.fuera ? [{ icono: "✨", texto: "Recién creada: va a su puesto" }] : []), ...(d?.descansa ? [{ icono: "💤", texto: `Descansa del duelo: ${Math.ceil(d.descansa)} s` }] : [])],

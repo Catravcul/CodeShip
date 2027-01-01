@@ -452,10 +452,36 @@ export class Partida {
     return u && enCampo(u) ? u : undefined;
   }
 
-  /** An animal's blow on whoever challenged it: play, and no alarm. */
+  /** An animal's blow on whoever challenged it: play, and no alarm. As anyone's, it reaches round by its level (`impacto`), but only those of the sides that challenged its group, and no building. */
   responde(id: number, fuerza: number, de: Animal): void {
     const u = this.porId.get(id)?.u;
-    if (u) this.sienteAnimal(u, fuerza, de);
+    if (!u) return;
+    const { x, z } = u;
+    const radio = impacto(de.nivel as Nivel);
+    const otros = radio ? this.queRetan(de, x, z, radio).filter((o) => o !== u) : [];
+    if (radio) this.sucesos.push({ tipo: "hechizo", bando: -1, modo: "cuerpo", de: [de.x, de.z], a: [x, z], grande: true, radio });
+    this.sienteAnimal(u, fuerza, de);
+    for (const o of otros) this.sienteAnimal(o, fuerza * COMBATE.salpica, de);
+  }
+  /** Those of the sides that challenged its group within that of a point. */
+  private queRetan(de: Animal, x: number, z: number, radioM: number): readonly UnidadGuerra[] {
+    const retan = new Set([...de.manada.rivales].map((id) => this.porId.get(id)?.u?.bando));
+    return this.cerca(x, z, radioM, (o) => retan.has(o.bando));
+  }
+  /** The map's beings wear out whoever is round them too, without striking: from level 5 on, in a duel, and only those who challenged them (`aura`); a titan, its sanctuary's people. */
+  private rodeanAnimales(): void {
+    const cada = Math.round(COMBATE.pasivoS / PARTIDA.pasoS);
+    for (const a of this.fauna.animales) {
+      const d = a.duelo;
+      if (!d || d.descansa || a.fuera || (this.pasos - a.id) % cada) continue;
+      const t = a.grande === "titan" ? this.titanes?.todos.find((o) => o.a === a) : undefined;
+      if (t ? t.baja > 0 : d.reta === undefined) continue;
+      const r = t ? { radioM: this.radio * 2 * TITAN.desgaste.mapa, fuerzaS: TITAN.desgaste.fuerzaS, cae: true } : aura(a.nivel as Nivel, this.radio);
+      if (!r) continue;
+      const fuerza = (o: UnidadGuerra) => auraEn(r, Math.hypot(o.x - a.x, o.z - a.z)) * COMBATE.pasivoS;
+      if (t) for (const o of this.cerca(a.x, a.z, r.radioM, (o) => o.bando === t.lado)) this.siente(o, fuerza(o), false);
+      else for (const o of this.cerca(a.x, a.z, r.radioM, (o) => a.manada.rivales.has(o.id))) this.sienteAnimal(o, fuerza(o), a);
+    }
   }
   /** What an animal's blow or spell spends: if they give up, its group learns from it. */
   private sienteAnimal(u: UnidadGuerra, fuerza: number, de: Animal): void {
@@ -473,8 +499,7 @@ export class Partida {
   /** An animal's spell is felt there by the people of the sides that challenged its group, and by nobody else: it is still a friendly duel, so no building and no alarm. */
   private alcanza(de: Animal, { efecto: ef, radioM }: HechizoGuerra, fuerza: number, x: number, z: number): void {
     if (!radioM || !(ef.fuerza || ef.frena || ef.calla)) return;
-    const retan = new Set([...de.manada.rivales].map((id) => this.porId.get(id)?.u?.bando));
-    for (const o of this.cerca(x, z, radioM, (o) => retan.has(o.bando))) {
+    for (const o of this.queRetan(de, x, z, radioM)) {
       embruja(o, ef, this.tiempo);
       if (ef.fuerza) this.sienteAnimal(o, fuerza * ef.fuerza, de);
     }
@@ -1157,6 +1182,7 @@ export class Partida {
     this.neutrales.avanza(this.tiempo, dt);
     this.duelos.avanza(dt);
     this.titanes?.avanza(dt);
+    this.rodeanAnimales();
     this.pasoNevaeh(dt);
     for (const e of this.externos) e.avanza(dt);
     for (const e of [...this.edificios]) if (this.enPie(e)) this.pasoEdificio(e, dt);
@@ -1187,7 +1213,12 @@ export class Partida {
         const quien = edificio === undefined ? p.masCerca(x, z, 2, -1, (u) => u.bando === lado) : undefined;
         for (const u of p.cerca(x, z, TITAN.radioM, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * (u === quien ? 1 : TITAN.salpica), false);
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;
-        if (e) p.gasta(e, Math.min(TITAN.contraEdificio, e.solidez - queda(e)), false);
+        // And every building of the sanctuary round there, as anyone's blow of its level.
+        for (const o of [...p.edificios]) {
+          if (o.bando !== lado || (o !== e && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) > TITAN.radioM)) continue;
+          const quita = Math.min(TITAN.contraEdificio * (o === e ? 1 : TITAN.salpica), o.solidez - queda(o));
+          if (quita > 0) p.gasta(o, quita, false);
+        }
       },
       titan: (de, lado, fase) => {
         p.sucesos.push({ tipo: "titan", bando: lado, x: de.x, z: de.z, especie: de.especie, fase });

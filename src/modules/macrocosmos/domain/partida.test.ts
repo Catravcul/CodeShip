@@ -1236,8 +1236,8 @@ describe("el rival", () => {
     expect(primero).toBeLessThan(420);
     expect(p.puntosDe(p.bandos[1]!).length).toBeGreaterThan(0);
   });
-  const guerra = (n: number, ia: (i: number) => boolean, conJefes: boolean, hastaS: number) => {
-    const p = new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: `${i}`, santuario: "sabana", ia: ia(i) })), conJefes });
+  const guerra = (n: number, ia: (i: number) => boolean, conJefes: boolean, hastaS: number, santuario = "sabana") => {
+    const p = new Partida({ bandos: Array.from({ length: n }, (_, i) => ({ nombre: `${i}`, santuario, ia: ia(i) })), conJefes });
     const rs = p.bandos.filter((b) => b.ia).map((b) => new Rival(p, b));
     while (p.ganador === undefined && p.tiempo < hastaS) {
       p.avanza(0.5);
@@ -1277,7 +1277,8 @@ describe("el rival", () => {
     expect(p.ganador).toBe(1);
     // (Four of them: between two or three it may be over before anyone gets that far, now that each producer asks for
     // people inside and the third tier comes later.)
-    const q = guerra(4, () => true, true, 1000);
+    // (In the Pole, whose easy groups are few: there it comes soonest.)
+    const q = guerra(4, () => true, true, 1000, "polo-dragon");
     expect(Math.max(...q.bandos.map((b) => b.grado))).toBe(3);
   }, 120_000); // ~18 s here, over 30 s on the CI runner
 });

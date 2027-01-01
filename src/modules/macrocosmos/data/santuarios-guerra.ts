@@ -101,12 +101,8 @@ export interface HabitatGuerra {
 export interface FaunaHabitat {
   readonly especie: string;
   readonly n: number;
+  /** How long a real one is (m). On the field its size goes by its level (data/partida.ts `largoDe`). */
   readonly largoM: number;
-  /**
-   * One too small to be seen from up there (the trench's, of centimetres) is drawn, and duels, as if it were so long (m).
-   * A licence, like `TALLA_VISIBLE_HADAL` in its own scene.
-   */
-  readonly comoM?: number;
   /** How many of them are young (drawn smaller). */
   readonly crias?: number;
   /** Where in the habitat: all over its clearing (default), on the shore of its core, or in its water. */
@@ -370,8 +366,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La compuerta",
         fuente: "santuario2.md (fondo-hadal.ts): el sedimento junto a la compuerta de la nave, con sus pepinos de mar y los anfípodos que acuden a su luz",
         fauna: [
-          { especie: "elpidia", n: 7, largoM: 0.06, comoM: 0.9, con: "quimera" },
-          { especie: "hirondellea-dubia", n: 12, largoM: 0.03, comoM: 0.6, donde: "orilla" },
+          { especie: "elpidia", n: 7, largoM: 0.06, con: "quimera" },
+          { especie: "hirondellea-dubia", n: 12, largoM: 0.03, donde: "orilla" },
         ],
       },
       {
@@ -379,8 +375,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El campo de xenofióforos",
         fuente: "santuario2.md (fondo-hadal.ts): las ofiuras entre los xenofióforos, y el pepino nadador sobre el sedimento",
         fauna: [
-          { especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1, con: "quimera" },
-          { especie: "enypniastes", n: 1, largoM: 0.25, comoM: 1.7, visita: "compuerta" },
+          { especie: "ofiura-hadal", n: 8, largoM: 0.12, con: "quimera" },
+          { especie: "enypniastes", n: 1, largoM: 0.25, visita: "compuerta" },
         ],
       },
       {
@@ -388,9 +384,9 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "La carroña",
         fuente: "santuario2.md (fondo-hadal.ts): los anfípodos en enjambre sobre la carroña que cae, y los peces caracol que se los comen",
         fauna: [
-          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, comoM: 1.6, con: "quimera" },
-          { especie: "bathycallisoma-schellenbergi", n: 10, largoM: 0.025, comoM: 0.6 },
-          { especie: "macellicephala", n: 1, largoM: 0.05, comoM: 0.9 },
+          { especie: "pez-caracol-hadal", n: 5, largoM: 0.25, con: "quimera" },
+          { especie: "bathycallisoma-schellenbergi", n: 10, largoM: 0.025 },
+          { especie: "macellicephala", n: 1, largoM: 0.05 },
         ],
       },
       {
@@ -398,8 +394,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "Las chimeneas",
         fuente: "santuario2.md (fondo-hadal.ts): los anfípodos gigantes y el pez cusk junto a las chimeneas hidrotermales",
         fauna: [
-          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, comoM: 1, visita: "carrona", con: "quimera" },
-          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, donde: "orilla" },
+          { especie: "eurythenes-andhakarae", n: 6, largoM: 0.1, visita: "carrona", con: "quimera" },
+          { especie: "bassozetus", n: 1, largoM: 0.35, donde: "orilla" },
         ],
       },
       {
@@ -407,15 +403,15 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "Las lavas del volcán",
         fuente: "santuario2.md (fondo-hadal.ts): los pepinos de mar sobre el sedimento de las lavas almohadilladas, y el pez cusk que las ronda",
         fauna: [
-          { especie: "elpidia", n: 6, largoM: 0.06, comoM: 0.9 },
-          { especie: "bassozetus", n: 1, largoM: 0.35, comoM: 2.2, visita: "chimeneas" },
+          { especie: "elpidia", n: 6, largoM: 0.06 },
+          { especie: "bassozetus", n: 1, largoM: 0.35, visita: "chimeneas" },
         ],
       },
       {
         id: "lirios-gigantes",
         nombre: "El corro de los lirios gigantes",
         fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un lirio de mar enorme entre otros menores, sobre un campo de xenofióforos; real: hay lirios de mar y ofiuras en el fondo de las fosas, y las ofiuras se suben a otros animales fijos",
-        fauna: [{ especie: "ofiura-hadal", n: 8, largoM: 0.12, comoM: 1, donde: "orilla", con: "abominacion" }],
+        fauna: [{ especie: "ofiura-hadal", n: 8, largoM: 0.12, donde: "orilla", con: "abominacion" }],
       },
     ],
     guardian: { nombre: "El Ichthyotitan", modelo: "ichthyotitan" },
@@ -451,9 +447,9 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El lago del oasis",
         fuente: "macrocosmos.md §7.9: los proteos y las gaovicas en el agua de la cueva, con las gambas; real: comparten las aguas subterráneas de Popovo polje",
         fauna: [
-          { especie: "proteo", n: 5, largoM: 0.25, comoM: 2.2, donde: "agua", con: "quimera" },
-          { especie: "pez-popovo", n: 9, largoM: 0.1, comoM: 1.3, donde: "agua" },
-          { especie: "gamba-cueva", n: 6, largoM: 0.03, comoM: 0.9, donde: "orilla" },
+          { especie: "proteo", n: 5, largoM: 0.25, donde: "agua", con: "quimera" },
+          { especie: "pez-popovo", n: 9, largoM: 0.1, donde: "agua" },
+          { especie: "gamba-cueva", n: 6, largoM: 0.03, donde: "orilla" },
         ],
       },
       {
@@ -461,36 +457,36 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
         nombre: "El bosque de hongos",
         fuente: "macrocosmos.md §7.9: los escarabajos y los isópodos en el micelio, entre los hongos gigantes de las láminas",
         fauna: [
-          { especie: "escarabajo-cueva", n: 7, largoM: 0.007, comoM: 1.1 },
-          { especie: "isopodo-cueva", n: 6, largoM: 0.012, comoM: 0.9 },
+          { especie: "escarabajo-cueva", n: 7, largoM: 0.007 },
+          { especie: "isopodo-cueva", n: 6, largoM: 0.012 },
         ],
       },
       {
         id: "terrazas",
         nombre: "Las terrazas de travertino",
         fuente: "macrocosmos.md §7.9: los anfípodos en la película de agua de las terrazas",
-        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03, comoM: 0.9 }],
+        fauna: [{ especie: "anfipodo-cueva", n: 10, largoM: 0.03 }],
       },
       {
         id: "percha",
         nombre: "La percha de los murciélagos",
         fuente: "macrocosmos.md §7.9: la colonia de murciélagos de herradura, alrededor de la columna de la que cuelga",
-        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, comoM: 0.8, donde: "orilla", visita: "lago-termal", con: "quimera" }],
+        fauna: [{ especie: "murcielago-cueva", n: 7, largoM: 0.065, donde: "orilla", visita: "lago-termal", con: "quimera" }],
       },
       {
         id: "jardin-cristal",
         nombre: "El jardín de cristal",
         fuente: "macrocosmos.md §7.9: los isópodos y los escarabajos entre los corales violetas y los cristales de las láminas",
         fauna: [
-          { especie: "isopodo-cueva", n: 7, largoM: 0.012, comoM: 0.9, con: "quimera" },
-          { especie: "escarabajo-cueva", n: 4, largoM: 0.007, comoM: 1.1, visita: "bosque-hongos" },
+          { especie: "isopodo-cueva", n: 7, largoM: 0.012, con: "quimera" },
+          { especie: "escarabajo-cueva", n: 4, largoM: 0.007, visita: "bosque-hongos" },
         ],
       },
       {
         id: "hongo-madre",
         nombre: "El hongo madre",
         fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): el hongo violeta más viejo del oasis, con su micelio encendido y cristales a su pie; real: los escarabajos de cueva comen lo que se pudre, hongos y restos",
-        fauna: [{ especie: "escarabajo-cueva", n: 7, largoM: 0.007, comoM: 1.1, donde: "orilla", con: "abominacion" }],
+        fauna: [{ especie: "escarabajo-cueva", n: 7, largoM: 0.007, donde: "orilla", con: "abominacion" }],
       },
     ],
     // Berón 2026-12-28: «la criatura es el dragón del santuario subterráneo».

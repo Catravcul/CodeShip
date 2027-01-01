@@ -6,7 +6,7 @@ import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE } from "@modules/macrocosmos/data/mapa";
 import type { Receta } from "@modules/personajes/domain/receta";
-import { OFICIOS, PARTIDA } from "@modules/macrocosmos/data/partida";
+import { LIBERADA, OFICIOS, PARTIDA, altoDe } from "@modules/macrocosmos/data/partida";
 import { ROL, ROLES } from "@modules/macrocosmos/data/roles";
 import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import type { Recuerdo } from "@modules/macrocosmos/domain/niebla";
@@ -17,7 +17,6 @@ import { CatastrofeVista, piezasGigante } from "./catastrofe-guerra";
 import type { PoderVista } from "./poder-guardian";
 import { EN_GUERRA, poderDeLigero } from "./poderes-guardianes";
 import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
-import { ENTRENA } from "@modules/macrocosmos/data/hechizos-fauna";
 import { TITAN } from "@modules/macrocosmos/data/neutrales";
 import { energiaLlena } from "@modules/macrocosmos/domain/duelos-fauna";
 import { comandanteAgua } from "./comandante-guerra";
@@ -30,7 +29,7 @@ import { marcaRol } from "./guerra-roles";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
-import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, ABOMINACION_ALTO, TITAN_ALTO, abominacionCampo, animalCampo, quimeraCampo, titanCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, TITAN_ALTO, abominacionCampo, animalCampo, quimeraCampo, titanCampo, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -70,26 +69,20 @@ const LLEGA_S = 1.6;
 /** How high in the sky a titan is first seen, coming down (m). */
 const TITAN_CAE_M = 130;
 
-/**
- * How many times bigger than at level 1 a person stands at each, whoever they are: the hero (Berón 2026-12-27: «al llegar a
- * niveles elevados deberían ser grandes y visibles»), a Wendigo as a man or a woman and those recruited (Berón 2026-12-30
- * 14:51: «la escala por niveles es similar en humanos, de modo que los héroes de nivel 5 tienen el mismo tamaño»). At the
- * second, as a master; at the fifth, as a final boss.
- */
-const PERSONA_TALLA = [0, TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro, 10.2, 11.8, TALLA_UNIDAD.jefe, 15.6, 17.2, 18.8].map((m) => m / TALLA_UNIDAD.gente);
-/** How much taller a Wendigo's freed form is than its man or woman, and what an insignia and a guardian grow with each level over the one they are born with. */
-const CRECE_TALLA = { libre: 1.25, insignia: 0.13, guardian: 0.08 } as const;
+/** How many times bigger than at the first level one stands at each, whoever they are (data/partida.ts `altoDe`). */
+const crecida = (n: number): number => altoDe(n) / altoDe(1);
+/** What a guardian, a giant already, grows with each level over the one it is born with. */
+const CRECE_GUARDIAN = 0.08;
 /** How many times its kind's own size (`TALLA_UNIDAD`) someone has at their level. */
 const talla = (u: UnidadGuerra, humano = !!u.secundario && !u.liberado): number => {
-  const persona = PERSONA_TALLA[u.nivel]!;
   const c = claseDe(u);
-  if (c === 1) return persona;
-  if (c === 2) return persona / PERSONA_TALLA[2]!;
-  if (c === 5) return (persona * TALLA_UNIDAD.gente * (humano ? 1 : CRECE_TALLA.libre)) / (humano ? TALLA_UNIDAD.jefeHumano : TALLA_UNIDAD.jefe);
-  return 1 + (u.nivel - c) * (c === 4 ? CRECE_TALLA.guardian : CRECE_TALLA.insignia);
+  if (c === 5) return (altoDe(u.nivel) * (humano ? 1 : LIBERADA)) / (humano ? TALLA_UNIDAD.jefeHumano : TALLA_UNIDAD.jefe);
+  return c === 4 ? 1 + (u.nivel - c) * CRECE_GUARDIAN : altoDe(u.nivel) / altoDe(c);
 };
+/** How tall an abomination stands (m): a freed form, like the Wendigos'. */
+const altoAbominacion = (a: Animal): number => altoDe(a.nivel) * LIBERADA;
 /** How wide one is on the ground (m), and how near a tap counts as theirs. */
-const pisa = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? 1.9 * PERSONA_TALLA[u.nivel]! : [0, 1.7, 2.9, 5.6, 7.2, 5.6][claseDe(u)]! * talla(u));
+const pisa = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? 1.9 * crecida(u.nivel) : [0, 1.7, 2.9, 5.6, 7.2, 5.6][claseDe(u)]! * talla(u));
 const alcanza = (u: UnidadGuerra): number => (u.heroe || (u.secundario && !u.liberado) ? pisa(u) : [0, 1.5, 2.6, 4.8, 8, 4.8][claseDe(u)]! * talla(u));
 /** The masters with a figure of their own; the others wear their animal's alone. */
 /** How high its energy bar goes over someone `k` times their kind's size (m). */
@@ -788,21 +781,28 @@ export class GuerraVista {
       const vuela = VUELAN[a.especie];
       // (On its way to its pool, by land.)
       const enAgua = a.manada.donde === "agua" && !a.fuera;
-      const y = vuela ? vuela + (i % 4) * 0.7 + Math.sin(this.t * 1.6 + i * 2.1) * 0.8 : enAgua ? HONDO - 0.22 * a.campoM : NADAN.has(a.especie) ? 0.5 + (a.grande ? 0 : a.campoM * 0.45) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
+      const y = vuela ? vuela + (i % 4) * 0.7 + Math.sin(this.t * 1.6 + i * 2.1) * 0.8 : enAgua ? HONDO - a.campoM * (a.grande ? 0.22 : 0.5 * this.altoAnimal(a.especie)) : NADAN.has(a.especie) ? 0.5 + (a.grande ? 0 : a.campoM * 0.45) + Math.sin(this.t * 1.1 + i) * 0.3 : 0;
       const tumbado = !!a.duelo?.descansa;
-      // (Trained by the highest of its group, it is seen bigger.)
-      const k = a.campoM * (1 + ENTRENA.talla * (a.nivel - a.nace));
+      const k = a.campoM;
+      const alto = altoAbominacion(a);
       if (!enAgua) this.sombras.pon(a.x, 0.09, a.z, a.yaw, k * 0.3, 1, k * 0.52);
       if (a.grande) {
         const golpea = !!a.duelo && !tumbado && a.duelo.proximo - this.p.tiempo > DUELO_FAUNA.golpeS - 0.5;
         const pose = tumbado ? "quieto" : golpea ? "hechizo" : a.andando || NADAN.has(a.especie) ? (Math.sin(this.t * (a.andando ? 6 : 2.2) + i) > 0 ? "paso1" : "paso2") : "quieto";
-        const e = a.grande === "abominacion" ? ABOMINACION_ALTO : k;
+        const e = a.grande === "abominacion" ? alto : k;
         this.grandes.get(`${a.especie}|${pose}`)?.pon(a.x, y, a.z, a.yaw, e, tumbado ? e * 0.55 : e, e);
       } else this.manadas.get(a.especie)!.pon(a.x, y + (a.andando ? Math.abs(Math.sin(ritmo)) * 0.06 * a.campoM : 0), a.z, a.yaw + (a.andando ? Math.sin(ritmo) * 0.06 : 0), k, tumbado ? k * 0.55 : k, k);
       // In a duel, what is left of its energy; with people chosen, a ring under whom they may challenge.
-      if (a.duelo && !tumbado) this.barra(a.x, y + (a.grande === "abominacion" ? ABOMINACION_ALTO + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
+      if (a.duelo && !tumbado) this.barra(a.x, y + (a.grande === "abominacion" ? alto + 2 : 2.2 + a.campoM * 0.8), a.z, 1.6 + a.campoM * 0.25, this.p.duelos.energia(a) / energiaLlena(a));
       if (conGente && this.p.duelos.puede(a)) this.discos.pon(a.x, 0.13, a.z, 0, 1 + a.campoM * 0.45, 1, 1 + a.campoM * 0.45, _c.set(0xffe9a8));
     });
+  }
+
+  /** How tall that animal's shape is, in times its length. */
+  private altoAnimal(especie: string): number {
+    const { geometry: g } = this.manadas.get(especie)!.mesh;
+    if (!g.boundingBox) g.computeBoundingBox();
+    return g.boundingBox!.max.y;
   }
 
   /** A titan: down from the sky, on foot to its sanctuary, and the pose of its blow as it lands. */
@@ -832,7 +832,7 @@ export class GuerraVista {
       const paso = Math.sin(this.t * 9 + i) > 0;
       const seca = q.andando ? (paso ? "paso1" : "paso2") : "quieto";
       const pose = agua ? (q.andando ? (paso ? "nado1" : "nado2") : "flota") : seca;
-      const k = PERSONA_TALLA[Math.min(8, q.quien.nivel)]!;
+      const k = crecida(Math.min(8, q.quien.nivel));
       const y = agua ? 1.6 + Math.sin(this.t * 1.5 + i) * 0.25 : q.andando ? Math.abs(Math.cos(this.t * 9 + i)) * 0.18 : 0;
       this.discos.pon(q.x, 0.14, q.z, 0, k * 1.2, 1, undefined, _c.set(NEVAEH_COLOR));
       (this.heroes.get(`${q.id}|${pose}`) ?? this.heroes.get(`${q.id}|${seca}`))?.pon(q.x, y, q.z, q.yaw, k);
@@ -979,7 +979,7 @@ export class GuerraVista {
   private magnate(): void {
     const { nevaeh: n } = this.p;
     if (!this.veo(n.x, n.z)) return;
-    const crece = PERSONA_TALLA.at(-1)!;
+    const crece = crecida(8);
     const agua = this.p.terreno.bajoAgua(n.x, n.z);
     const pose = agua ? "flota" : "quieto";
     const y = agua ? 3 + Math.sin(this.t * 1.5) * 0.3 : 0;
@@ -1150,12 +1150,12 @@ export class GuerraVista {
   /** Whether that is Nevaeh, in sight. */
   nevaehBajo(x: number, z: number): boolean {
     const { nevaeh: n } = this.p;
-    return this.veo(n.x, n.z) && this.hasta(n, TALLA_UNIDAD.gente * PERSONA_TALLA.at(-1)!, x, z) < NEVAEH.cercaM;
+    return this.veo(n.x, n.z) && this.hasta(n, altoDe(8), x, z) < NEVAEH.cercaM;
   }
 
   /** The animal it sees under a point of the ground, if any; a chimera or an abomination, far harder than its herd, only when none of the others is there. */
   animalBajo(x: number, z: number): Animal | undefined {
-    const alto = (a: Animal) => (a.grande === "titan" ? TITAN_ALTO : a.grande === "abominacion" ? ABOMINACION_ALTO : a.campoM * 0.5);
+    const alto = (a: Animal) => (a.grande === "titan" ? TITAN_ALTO : a.grande === "abominacion" ? altoAbominacion(a) : a.campoM * 0.5);
     const d = (a: Animal) => this.hasta(a, alto(a), x, z) - a.campoM / 2;
     return this.p.fauna.animales.filter((a) => a.fuera !== "lejos" && d(a) < 1.8 && this.veo(a.x, a.z)).sort((a, b) => Number(!!a.grande) - Number(!!b.grande) || d(a) - d(b))[0];
   }

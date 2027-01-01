@@ -6,9 +6,10 @@ import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { COMBATE, EDIFICIOS } from "@modules/macrocosmos/data/ejercito";
 import { llegaDesdeBase } from "@modules/macrocosmos/domain/catastrofe";
-import { AIRE, ANILLOS, MEDIDAS, PARTIDA, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, largoEnCampo, medidaDe } from "@modules/macrocosmos/data/partida";
+import { AIRE, ANILLOS, MEDIDAS, PARTIDA, PASO_ENTRE_M, RADIO, TALLA_UNIDAD, altoDe, largoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
-import { edificioPuesto, encaja, tallaEdificio } from "./guerra-modelos";
+import { TOPE_FAUNA } from "@modules/macrocosmos/data/hechizos-fauna";
+import { animalCampo, edificioPuesto, encaja, tallaEdificio } from "./guerra-modelos";
 
 /** A light model's box, from its file's own header (its last mesh, as `ligero`). */
 function caja(id: string): THREE.BufferGeometry {
@@ -53,10 +54,15 @@ describe("las medidas de los edificios de la guerra (Berón 2026-12-27: sin dife
     expect(TALLA_UNIDAD.gente / MEDIDAS.comun.altoM).toBeGreaterThan(1 / 3);
     expect(TALLA_UNIDAD.jefe).toBeLessThan(MEDIDAS.comun.altoM);
     for (const [a, b] of [[TALLA_UNIDAD.gente, TALLA_UNIDAD.maestro], [TALLA_UNIDAD.maestro, TALLA_UNIDAD.jefe]] as const) expect(b / a).toBeGreaterThan(1.4);
-    // The animals too: every one bigger than at twice its size, and none as long as a building.
-    for (const l of new Set(SANTUARIOS_GUERRA.flatMap((s) => s.habitats.flatMap((h) => h.fauna.map((f) => f.comoM ?? f.largoM))))) {
-      expect(largoEnCampo(l), `${l}`).toBeGreaterThan(l * 2);
-      expect(largoEnCampo(l), `${l}`).toBeLessThan(MEDIDAS.mayor.anchoM);
+  });
+  it("el tamaño va por el nivel: los animales de un nivel caben en la caja de quien lo tiene, y nadie crecido es más largo que un edificio grande es ancho (Berón 2027-01-01)", () => {
+    for (let n = 1; n <= TOPE_FAUNA.animal; n++) expect(largoDe(n)).toBeLessThan(MEDIDAS.mayor.anchoM);
+    for (const e of new Set(SANTUARIOS_GUERRA.flatMap((s) => s.habitats.flatMap((h) => h.fauna.map((f) => f.especie))))) {
+      const g = animalCampo(e);
+      g.computeBoundingBox();
+      const t = g.boundingBox!.getSize(new THREE.Vector3()).multiplyScalar(largoDe(1));
+      const [largo, alto] = [Math.max(t.x, t.z) / largoDe(1), t.y / altoDe(1)];
+      expect(Math.max(largo, alto), e).toBeCloseTo(1, 2);
     }
   });
   it("las defensas de una base llegan a quien ataca sus edificios: el gigante, detrás de los de fuera; el principal, al lado de los de dentro", () => {

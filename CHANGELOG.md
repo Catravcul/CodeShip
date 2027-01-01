@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-01
+- **La selva ya tiene su botón «Fauna»**: sus 110 animales y el hogar de cada especie en el globo, con «Ir» y «Seguir» aunque estén en otra sección ([selva](docs/design/selva-amazonica.md)).
 - **Todos los humanos, en todo santuario del mundo abierto, y su flora y su fauna al doble** (Berón: «es regla»): los 33 están ya también en la selva, el oasis, el Terreno Polar, la nave, el fondo de la fosa, el reino y la isla, con su sitio en cada parte del día y en el Mapa. Los árboles y las plantas de la selva miden ahora el doble, lo único que faltaba. Con más gente hay más animales en la sabana, la selva, el oasis, la nave y la isla. La regla está en [reglas §6.3 y §6.6](docs/design/reglas.md) y en la [receta de escenarios](docs/receta-escenario.md), con pruebas que la vigilan.
 - **Los maestros de las nubes** (Berón): seis, uno por especie de su fauna prehistórica, junto a los suyos. De día, en forma humana, dan su lección y enseñan un hechizo nuevo cada uno; de noche vuelven a su forma de animal ([nubes-abierto.md](docs/design/nubes-abierto.md)).
 - **Las nubes de mundo abierto, habitadas** (Berón): los 33 humanos con su jornada en las islas y en el campo, 175 animales, algunos ya donde llegas, las islas de los edificios por encima de la isla colosal y un mini del gas bajo ella. También las insignias y los jefes finales del reino ([nubes-abierto](docs/design/nubes-abierto.md)).

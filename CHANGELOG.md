@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2027-01-01
 - **Guerras: la economía del santuario** (Berón): viene gente de fuera a alojarse, comer, entrenar e investigar, y deja dinero 💰. Con él se pagan los recursos que falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto por horas. Hay 17 ingredientes con su contador, fruta incluida, y el restaurante cocina solo los platillos que permite la despensa ([macrocosmos §3.1 y §3.2](docs/design/macrocosmos.md)).
+- **Guerras: la hoja de formaciones, por edificio y con una fila por residente** (Berón): eliges el edificio y cada uno de tu santuario muestra su siguiente formación y su botón de compra; al comprar pasa a la siguiente, para encolar varias, y lo que no se acaba vuelve a su sitio. Quien trabaja en un edificio sale a formarse y vuelve a su puesto ([macrocosmos §7.14](docs/design/macrocosmos.md)).
 
 ## 2026-12-31
 - **Guerras: el bando neutral de Nevaeh** (Berón): las quimeras nacen desde el minuto 2 y las abominaciones en el 5, y van andando a su puesto; desde el minuto 10 un titán de nivel 10 baja del cielo a retar a cada santuario, se va cuando gasta su energía y vuelve tras descansar. Quien gana un duelo da de comer a los vencidos para que se recuperen antes, los grupos de animales rotan de rol y los personajes que nadie juega recorren el mapa ([macrocosmos §7.17](docs/design/macrocosmos.md)).

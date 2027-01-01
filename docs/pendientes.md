@@ -8,7 +8,8 @@
 
 - [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal
 - [x] NU2. El Edificio Maestro, las Residencias, el dragón de gas y las plantas de las láminas del 2027-01-01, y las islas donde las pone la planta
-- [ ] NU3 (Berón). Las especies de la flora y la fauna: los documentos de air/clouds las dejan pendientes; las de la guerra ya están (`aerial-sanctuary/data/prehistorico.ts`, al doble de su tamaño fósil): falta ponerlas aquí
+- [x] NU3. La fauna y la flora prehistóricas, al doble de su tamaño real (Berón 2027-01-01), las mismas especies que en la guerra
+  ([nubes-abierto](design/nubes-abierto.md) «Su fauna y su flora»).
 - [ ] NU4. El guardián (el dragón), las insignias y los dos jefes finales del reino, también aquí
 - [ ] NU5. Los interiores de los edificios, su gente y las alfombras entre islas
 

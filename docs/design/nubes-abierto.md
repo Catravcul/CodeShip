@@ -16,7 +16,7 @@ otro hilo, con los mismos modelos.
 | El agua | cinco ríos que nacen en la meseta, los farallones y el bosque; la laguna, donde se nada y se bucea; los saltos al vacío | `RIOS`, `LAGUNA` |
 | Diez islas | una por edificio, B01–B10, donde las pone la «Planta · 10 edificios» de la lámina «Santuario de las nubes» (el Maestro al norte, la Gestión hídrica al sur, en el orden del reloj), con el edificio mirando al territorio | `NODOS`, `nubes-abierto-islas.ts` |
 | El cielo | de día y desde dentro («no se muestra corte ni carcasa de nave»), con un mar de nubes 820 m por debajo | `nubes-abierto-cielo.ts` |
-| Las plantas | las de la lámina «Santuario de las nubes» (2027-01-01): helechos arbóreos en el bosque con helechos bajos y brotes enrollados, colas de caballo y torres en el agua y la ciénaga, piñas y espigas violetas en la pradera, hojas de loto grandes; el árbol en flor queda en las islas. **Sin especie**: los documentos las dejan pendientes | `domain/plantado.ts`, `nubes-abierto-flora.ts` |
+| Las plantas | las de la lámina «Santuario de las nubes» (2027-01-01): helechos arbóreos en el bosque con helechos bajos y brotes enrollados, colas de caballo y torres en el agua y la ciénaga, piñas y espigas violetas en la pradera, hojas de loto grandes; el árbol en flor queda en las islas. Las cuatro grandes son del Carbonífero, al doble de su tamaño real (ver «Su fauna y su flora») | `domain/plantado.ts`, `nubes-abierto-flora.ts` |
 
 Las medidas son nuestras: los documentos no dan ninguna. Las islas miden 160 × 124 m y los edificios entre 103 y 116 m.
 
@@ -42,7 +42,37 @@ sobre las islas.
   debajo de su suelo (`MANTA_BAJO`). Las láminas no coinciden (C14 en [contradicciones.md](../canon/contradicciones.md)).
 - **Los minis de Agua**: uno en el lago de cada isla.
 
-Todos son de gas o de agua: se pueden atravesar. Nada sostiene a la vista el territorio central: los documentos no lo dicen.
+Todos son de gas o de agua: se pueden atravesar.
+
+**Todo el mapa es una isla voladora colosal** (Berón 2027-01-01: «en realidad todo ese mapa es de una isla voladora colosal, se
+dice en casos de emergencia el colosal de gas podría sostener toda la isla en los aires»). Flota sola; los minis sostienen las
+diez islas de los edificios. La emergencia es canon y aún no se ve en el juego.
+
+## Su fauna y su flora
+
+Berón 2027-01-01: «su fauna son esos insectos prehistóricos con tamaño duplicado, que es la regla para la fauna porque en estos
+santuarios la fauna está fortalecida de primeras, y lo mismo para la flora». Las medidas reales, con su fuente, son las de la guerra
+(`aerial-sanctuary/data/prehistorico.ts`, `FUERA_PREHISTORICO` = 2); los sitios y el trato, `modules/nubes-abierto/data/fauna.ts`.
+
+| Animal | Dónde |
+|---|---|
+| Libélula gigante (*Meganeura*) | cuatro grupos, sobre la laguna y los ríos |
+| Insecto de seis alas (*Mazothairos*) | la pradera |
+| Milpiés gigante (*Arthropleura*) | el suelo del bosque de niebla |
+| Milpiés de espinas (*Myriacantherpestes*) | el bosque y la meseta |
+| Acorazado de las ciénagas (*Hibbertopterus*) | el barro de la orilla |
+| Escorpión gigante (*Pulmonoscorpius*) | los farallones; el único que se defiende, y avisa antes |
+
+| Planta | Real | Aquí, adulta |
+|---|---|---|
+| Helecho arbóreo (*Psaronius*) | 10 m | 20 m; los más viejos, hasta 38 (*licencia*) |
+| Licopodio (*Lepidodendron*), la copa en horquillas | 40 m | 80 m |
+| *Sigillaria*, los pilares de la ciénaga | 25 m | 50 m |
+| *Calamites*, la cola de caballo gigante, con sus ramas en anillos | 20 m | 40 m |
+
+Están en la ventana Fauna, donde se puede ir a cada uno o seguirlo (a los que vuelan, volando a su lado); el que se va a ver así no
+huye ni avisa hasta que ella se mueve. Los niveles de las unidades neutras son de las guerras: aquí no
+hay niveles.
 
 ## Caminarlo
 
@@ -57,7 +87,8 @@ Todos son de gas o de agua: se pueden atravesar. Nada sostiene a la vista el ter
 
 Algo más de un millón de triángulos en toda la escena al llegar y cerca de 1,4 en medio del bosque. Los árboles tienen una forma
 ligera a partir de 130 m de su zona; lo bajo, a partir de 80, y desde 450 no se dibuja. Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
-de triángulos. Los modelos llegan uno tras otro, 12 MB en total, y la escena se abre sin esperarlos.
+de triángulos. Cada animal son entre 76 y 224 piezas: a más de 8 m y tres veces su largo se dibuja como una sola (`fauna-propia.ts`, que
+también usa el oasis). Los modelos llegan uno tras otro, 12 MB en total, y la escena se abre sin esperarlos.
 
 ## Diferencias entre la lámina y los documentos
 
@@ -65,7 +96,7 @@ La meseta (H05): la lámina la pone al norte; el dossier, al sur y al este. Se s
 
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: las especies y su fauna, el guardián, las
+Ver [pendientes.md](../pendientes.md) «NU»: el guardián, las
 insignias y los jefes finales del reino en este escenario, los interiores, y las alfombras entre islas.
 
 ## Pruebas

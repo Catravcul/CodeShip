@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FORMAS, FORMAS_ALADAS, GRUPOS_FORMA, SIN_FORMA, formasDelGrupo, nombreDeForma, nombreLargoDeForma } from "./formas";
-import { DEL_OASIS, GUARDADAS_POLO_IDS, MORFOLOGIAS, PREHISTORICOS, RETIRADAS_S3, SOLO_INSIGNIA, morfologia } from "@modules/fauna/data/morfologia";
+import { DEL_OASIS, GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3, SOLO_INSIGNIA, morfologia } from "@modules/fauna/data/morfologia";
 import { corto } from "../../../ui/spell-pad-model";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
 
@@ -24,9 +24,9 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     }
   });
 
-  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos), las hembras de una especie que ya está y las del Karakórum retiradas de la isla (T81) , las del polo guardadas (K8) la mariposa de la seda, las que solo son insignia y las del oasis subterráneo y las nubes prehistóricas (aún solo en las guerras)", () => {
+  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos), las hembras de una especie que ya está y las del Karakórum retiradas de la isla (T81) , las del polo guardadas (K8) la mariposa de la seda, las que solo son insignia y las del oasis subterráneo (aún solo en las guerras)", () => {
     const fuera = MORFOLOGIAS.filter((m) => SIN_FORMA(m));
-    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id === "bombyx" || SOLO_INSIGNIA.has(m.id) || DEL_OASIS.has(m.id) || PREHISTORICOS.has(m.id) || m.id.endsWith("-hembra") || RETIRADAS_S3.has(m.id) || GUARDADAS_POLO_IDS.has(m.id), m.id).toBe(true);
+    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id === "bombyx" || SOLO_INSIGNIA.has(m.id) || DEL_OASIS.has(m.id) || m.id.endsWith("-hembra") || RETIRADAS_S3.has(m.id) || GUARDADAS_POLO_IDS.has(m.id), m.id).toBe(true);
     for (const id of ["foca", "pinguino", "petrel-niveo", "delfin"]) expect(SIN_FORMA(morfologia(id)!), id).toMatch(/Ártico/);
     for (const id of ["foca-anillada", "beluga", "gaviota-marfil", "arao"]) expect(SIN_FORMA(morfologia(id)!), id).toBeUndefined();
     for (const id of ["ibice", "leopardo", "quebrantahuesos"]) expect(SIN_FORMA(morfologia(id)!), id).toMatch(/Karakórum/);
@@ -44,8 +44,8 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     for (const g of GRUPOS_FORMA) expect(formasDelGrupo(g.id).length, g.id).toBeGreaterThan(0);
     expect(formasDelGrupo("insectos").every((f) => f.clase === "insecto")).toBe(true);
     expect(formasDelGrupo("agua").map((f) => f.id)).toContain("pulpo");
-    // T81: las Alturas son la fauna de Galápagos de la isla (las aves vuelan con sus alas: T79).
-    expect(formasDelGrupo("alturas").map((f) => f.id).sort()).toEqual(["cucuve", "dragon", "fragata", "gavilan", "iguana-marina", "iguana-terrestre", "lagartija", "pinzon", "piquero", "tortuga"]);
+    // T81: las Alturas son la fauna de Galápagos de la isla y, desde el 2027-01-01, los insectos prehistóricos de las nubes (las aves vuelan con sus alas: T79).
+    expect(formasDelGrupo("alturas").map((f) => f.id).sort()).toEqual(["arthropleura", "cucuve", "dragon", "fragata", "gavilan", "hibbertopterus", "iguana-marina", "iguana-terrestre", "lagartija", "mazothairos", "meganeura", "myriacantherpestes", "pinzon", "piquero", "pulmonoscorpius", "tortuga"]);
   });
 
   it("el nombre bajo el icono (corto) se lee entero y no se repite dentro de su grupo", () => {

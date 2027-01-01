@@ -1,13 +1,14 @@
 import { ruido } from "@modules/oasis/domain/caverna";
+import { FLORA_PREHISTORICA, FUERA_PREHISTORICO } from "@modules/aerial-sanctuary/data/prehistorico";
 import { LAGUNA } from "../data/nubes-abierto";
 import { agua, altura, hacia, mezcla, orilla } from "./terreno";
 
 /**
  * QUÉ CRECE Y QUÉ HAY SUELTO EN EL TERRITORIO (docs/design/nubes-abierto.md): una lista determinista de la que salen el dibujo
- * y los troncos que paran el paso. Sin especies: los documentos de air/clouds las dejan pendientes, así que aquí solo hay
+ * y los troncos que paran el paso. Las cuatro grandes son plantas del Carbonífero (`ES`); lo demás, solo
  * portes (helecho arbóreo, torre, cola de caballo, piña, brote…), los que dibuja la lámina «Santuario de las nubes».
  */
-export type Porte = "helecho" | "torre" | "cola" | "pina" | "brote" | "flor" | "mata" | "roca" | "cristal" | "loto";
+export type Porte = "helecho" | "escama" | "torre" | "cola" | "calamites" | "pina" | "brote" | "flor" | "mata" | "roca" | "cristal" | "loto";
 export interface Planta {
   readonly porte: Porte;
   readonly x: number;
@@ -18,6 +19,11 @@ export interface Planta {
   /** 0–1, its own, for its turn and its tint. */
   readonly k: number;
 }
+/** Which plant of the Carboniferous each kind is (Berón 2027-01-01: the flora, twice its size too, prehistorico.ts). */
+export const ES: Readonly<Partial<Record<Porte, string>>> = { helecho: "psaronius", escama: "lepidodendron", torre: "sigillaria", calamites: "calamites" };
+/** How high a grown one stands here, m: twice the real one. */
+export const adulta = (p: Porte): number => FUERA_PREHISTORICO * FLORA_PREHISTORICA.find((f) => f.id === ES[p])!.alto.valor;
+const [HELECHO, ESCAMA, TORRE, CALAMITES] = [adulta("helecho"), adulta("escama"), adulta("torre"), adulta("calamites")];
 const azar = (i: number, j: number, s: number): number => {
   const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453;
   return v - Math.floor(v);
@@ -46,8 +52,8 @@ export function plantado(): readonly Planta[] {
     const y = altura(x, z);
     if (agua(x, z, y) !== undefined || orilla(x, z) < 1.05 || cuesta(x, z, y) > 0.55) continue;
     const t = azar(x, z, 9);
-    if (m.bosque > 0.5) out.push({ porte: "helecho", x, y, z, t: k < 0.45 ? 24 + 22 * t ** 1.6 : 10 + 12 * t, k });
-    else if (m.humedal > 0.4 && k < 0.75) out.push({ porte: "torre", x, y, z, t: 14 + 14 * t, k });
+    if (m.bosque > 0.5) out.push(k > 0.94 ? { porte: "escama", x, y, z, t: ESCAMA * (0.85 + 0.25 * t), k } : { porte: "helecho", x, y, z, t: k < 0.45 ? HELECHO * (1.1 + 0.9 * t ** 1.6) : HELECHO * (0.5 + 0.6 * t), k });
+    else if (m.humedal > 0.4 && k < 0.75) out.push({ porte: "torre", x, y, z, t: TORRE * (0.7 + 0.4 * t), k });
     else out.push({ porte: "helecho", x, y, z, t: 7 + 9 * t, k });
   }
   // The horsetails: thick along the water, their feet in it, and here and there in the wet of the forest.
@@ -58,7 +64,7 @@ export function plantado(): readonly Planta[] {
     const y = altura(x, z);
     const w = agua(x, z, y);
     if ((w !== undefined && w - y > 1.1) || cuesta(x, z, y) > 0.5) continue;
-    out.push({ porte: "cola", x, y: y - 0.1, z, t: 2.6 + 6.4 * k * k, k: azar(x, z, 9) });
+    out.push(k > 0.82 ? { porte: "calamites", x, y: y - 0.1, z, t: CALAMITES * (0.6 + 0.5 * azar(x, z, 8)), k: azar(x, z, 9) } : { porte: "cola", x, y: y - 0.1, z, t: 2.6 + 9 * k * k, k: azar(x, z, 9) });
   }
   // The cones of the meadow, in companies; and the rolled-up fronds of the forest.
   for (const { x, z, k, q } of sueltos(17, 90)) {
@@ -97,7 +103,7 @@ export function plantado(): readonly Planta[] {
 }
 
 /** How thick its trunk is at the foot, as a part of its height; what has none does not stop anyone. */
-export const TRONCO: Readonly<Partial<Record<Porte, number>>> = { helecho: 0.062, torre: 0.03, cola: 0.2, flor: 0.03, roca: 0.42, cristal: 0.2 };
+export const TRONCO: Readonly<Partial<Record<Porte, number>>> = { helecho: 0.062, escama: 0.026, torre: 0.03, cola: 0.2, calamites: 0.02, flor: 0.03, roca: 0.42, cristal: 0.2 };
 
 /** What is solid and loose: trunks and rocks, found by squares of 12 m. */
 export class Troncos {

@@ -412,6 +412,44 @@ que aquí se cruza por sus especies.
 | --- | --- | --- | --- |
 | La Isla de las alturas (Santa Cruz, Galápagos) | real | https://en.wikipedia.org/wiki/Galápagos_Islands (la corriente de Cromwell aflora al oeste del archipiélago y trae nutrientes: el mar de Galápagos es muy productivo); Jackson 1993, «Galápagos: A Natural History» (Univers… | <https://en.wikipedia.org/wiki/Galápagos_Islands> |
 
+## Santuario 3: las nubes en mundo abierto (`s3-nubes`, 26)
+
+### Especies (10)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Libélula gigante (Meganeura monyi) | real | nuestro: el cuerpo que toca a un ala de 32 cm (Wikipedia, https://en.wikipedia.org/wiki/Meganeura) con las proporciones de una libélula | <https://en.wikipedia.org/wiki/Meganeura> |
+| Insecto de seis alas (Mazothairos enormis) | real | nuestro: el cuerpo que toca a unos 55 cm de alas (Wikipedia, https://en.wikipedia.org/wiki/Palaeodictyoptera) con las proporciones de su orden | <https://en.wikipedia.org/wiki/Palaeodictyoptera> |
+| Milpiés gigante (Arthropleura armata) | real | Wikipedia, https://en.wikipedia.org/wiki/Arthropleura: el mayor, de 1,9 a 2,63 m | <https://en.wikipedia.org/wiki/Arthropleura> |
+| Milpiés de espinas (Myriacantherpestes sp.) | real | Wikipedia, https://en.wikipedia.org/wiki/Myriacantherpestes: los mayores, unos 30 cm | <https://en.wikipedia.org/wiki/Myriacantherpestes> |
+| Acorazado de las ciénagas (Hibbertopterus scouleri) | real | Wikipedia, https://en.wikipedia.org/wiki/Hibbertopterus: unos 1,6 m el que dejó el rastro de St Andrews; los mayores, 1,8–2 m | <https://en.wikipedia.org/wiki/Hibbertopterus> |
+| Escorpión gigante (Pulmonoscorpius kirktonensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Pulmonoscorpius: el mayor, unos 70 cm; los completos, hasta 28 cm | <https://en.wikipedia.org/wiki/Pulmonoscorpius> |
+| Helecho arbóreo (Psaronius) | real | Wikipedia, https://en.wikipedia.org/wiki/Psaronius | <https://en.wikipedia.org/wiki/Psaronius> |
+| Árbol de escamas (Lepidodendron) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
+| Árbol de sellos (Sigillaria) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html: 20–30 m | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
+| Cola de caballo gigante (Calamites) | real | Kerp, «A History of Palaeozoic Forests», Universidad de Hamburgo, https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html | <https://www-archiv.fdm.uni-hamburg.de/b-online/kerp/ewald1.html> |
+
+### Sitios (16)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Bosque de niebla y copas | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Pradera de viento y flores | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Humedales y lagunas | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Farallones y refugios rocosos | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Meseta de nubes y corrientes altas | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Edificio Maestro | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Residencias | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Centro de alimentación | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Huerto solar | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Taller | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Gestión hídrica | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Centro de entrenamiento | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Centro de ciencias | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Centro de convivencia | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| Hospital | ficción | CastLove, las láminas de Berón de air/clouds (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+| El Comandante del Gas, colosal | ficción | CastLove, la lámina «Santuario de las nubes» de Berón (2027-01-01) | [nubes-abierto.md](../design/nubes-abierto.md) |
+
 ## Santuario 4 (subterráneo): el oasis (`s4`, 28)
 
 ### Especies (12)

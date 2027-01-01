@@ -13,6 +13,8 @@ import { COMPUERTAS_S2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { sitiosFondo, XENOFIOFOROS, RECORD_PEZ } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { FLORA_PREHISTORICA } from "@modules/aerial-sanctuary/data/prehistorico";
+import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { censoOasis } from "@modules/oasis/application/personajes";
 import { sitiosOasis } from "@modules/oasis/application/sitios";
 import { SPECIES_CATALOG } from "@modules/adoption/data/catalog";
@@ -95,6 +97,10 @@ const S3_ISLAS_REINO = ["entrenamiento", "lanzadera", "parque", "muelle", "plata
 const ISLA_ESPECIES = ["fitoplancton", "algas", "manglar", "opuntia", "palo-santo", "semillas", "scalesia", "miconia", "pampa", "saltamontes", "artropodos", "peces", "tortuga", "iguana-terrestre", "iguana-marina", "lagartija", "pinzon", "cucuve", "piquero", "fragata", "gavilan", "paloma-bravia", "quetzalcoatlus"];
 
 // ── Santuario 4 ─────────────────────────────────────────────────────────────────────────────────
+const NUBES_FAUNA = ["meganeura", "mazothairos", "arthropleura", "myriacantherpestes", "hibbertopterus", "pulmonoscorpius"];
+const NUBES_FLORA = ["psaronius", "lepidodendron", "sigillaria", "calamites"];
+const NUBES_SITIOS = ["bosque", "pradera", "humedal", "farallones", "meseta", "maestro", "residencias", "alimentacion", "huerto", "taller", "hidrica", "entrenamiento", "ciencias", "convivencia", "hospital"];
+const NUBES_DOC = "docs/design/nubes-abierto.md";
 const S4_ESPECIES = ["proteo", "pez-popovo", "gamba-cueva", "anfipodo-cueva", "murcielago-cueva", "isopodo-cueva", "escarabajo-cueva"];
 // (The olm, the sixth, is in the cave's fauna already.)
 const S4_INSIGNIAS = ["ajolote", "murcielago-moreno", "salangana", "perrito-pradera", "conejo"];
@@ -172,6 +178,15 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     criatura("emblema:paloma", EMBLEMAS_DOC),
     criatura("protector:quetzalcoatlus", EMBLEMAS_DOC),
     entrada("sitio", "bioma", "La Isla de las alturas (Santa Cruz, Galápagos)", "real", REAL_SPECIES[0]!.source),
+  ],
+  "s3-nubes": [
+    ...especies(NUBES_FAUNA),
+    ...NUBES_FLORA.map((id) => {
+      const f = porId(FLORA_PREHISTORICA, id)!;
+      return entrada("especie", id, `${f.nombre} (${f.latin})`, "real", f.alto.fuente.texto);
+    }),
+    ...NUBES_SITIOS.map((id) => entrada("sitio", id, porId([...HABITATS_NUBES, ...NODOS], id)?.nombre ?? id, "ficcion", "CastLove, las láminas de Berón de air/clouds (2027-01-01)", NUBES_DOC)),
+    entrada("sitio", "comandante", "El Comandante del Gas, colosal", "ficcion", "CastLove, la lámina «Santuario de las nubes» de Berón (2027-01-01)", NUBES_DOC),
   ],
   s4: [
     ...especies([...S4_ESPECIES, ...S4_INSIGNIAS]),

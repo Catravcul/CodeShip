@@ -365,7 +365,8 @@ export class GuerraVista {
       this.gente.set(`${k}|ropa`, this.nueva(new Tanda(g.ropa, this.matTela, CAP_GENTE, true)));
     }
     const parejas = new Set(tierras.flatMap((s) => santuarioGuerra(s)?.colosal?.pareja?.minis ?? []));
-    const matMini = (id: string) => (!id || id === COMANDANTE.modelo ? this.mat : parejas.has(id) ? this.matPareja : this.matFuego);
+    // (only what is of fire glows: the abyss's)
+    const matMini = (id: string) => (parejas.has(id) ? this.matPareja : id === "abismo-mini" ? this.matFuego : this.mat);
     // (until its model arrives, one made here: comandante-guerra.ts)
     for (const id of new Set(p.terreno.puntos.map((q, i) => comandanteDe(p.santuarioClave(q.x, q.z), i).mini ?? ""))) {
       const t = this.nueva(new Tanda(comandanteAgua(), matMini(id), p.terreno.puntos.length));

@@ -49,12 +49,12 @@ export class Titanes {
   readonly todos: readonly TitanCampo[];
   readonly packs: Packs;
 
-  constructor(fauna: FaunaCampo, duelos: DuelosFauna, terreno: Terreno, lados: readonly string[], private readonly p: AnfitrionPacks) {
+  constructor(fauna: FaunaCampo, duelos: DuelosFauna, terreno: Terreno, lados: readonly string[], private readonly p: AnfitrionPacks, /** Which land of the field each one's is (`BandoGuerra.lado`); none, in their order. */ tierras?: readonly number[]) {
     this.packs = new Packs(fauna, duelos, terreno, p);
     this.todos = lados.map((santuario, lado) => {
       const especie = `titan-${santuario}`;
       // (A group of one, that is none of the field's: it has no habitat but its land's.)
-      const casa = fauna.manadas.find((m) => m.casa.lado === lado)!.casa;
+      const casa = fauna.manadas.find((m) => m.casa.lado === (tierras?.[lado] ?? lado))!.casa;
       const m: Manada = { especie, grupo: [], anchoM: 0, rivales: new Set(), casa, donde: undefined, con: undefined, hogar: casa, nivel: TITAN.nivel, jornada: 0, clase: undefined, semilla: lado, x: casa.x, z: casa.z, meta: casa, reposo: 0, vuelta: 0, viaje: "casa", falta: Infinity };
       const a: Animal = { id: -1 - fauna.animales.length, cria: false, grande: "titan", fuera: "lejos", nivel: TITAN.nivel, nace: TITAN.nivel, experiencia: 0, hechizos: [], listos: {}, especie, manada: m, largoM: TITAN.largoM, campoM: TITAN.cuerpoM * 2, dx: 0, dz: 0, x: casa.x, z: casa.z, yaw: 0, andando: false };
       m.grupo.push(a);

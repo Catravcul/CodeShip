@@ -74,7 +74,7 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       sitio: "No quedan solares",
       grado: `Pide subir de grado el edificio principal (ahora, ${b.grado})`,
       edificio: "Falta su edificio",
-      poblacion: "Falta población: construye Residencias",
+      poblacion: p.gente(b).tope >= p.limite ? `Tu santuario está lleno: en este mapa, ${p.limite} de población cada uno` : "Falta población: construye Residencias",
       tope: "Ya está contigo o en camino: solo puede haber uno de cada uno",
       maximo: "Al máximo",
       ocupado: "Ya hay algo en marcha aquí",
@@ -378,7 +378,7 @@ export class GuerraHud {
   /** Who is still to come to one's own land, and when. */
   private htmlFaltan(): string {
     const { partida: p, mio } = this.m;
-    const n = p.neutrales.nacen.find((x) => x.lado === mio.id);
+    const n = p.neutrales.nacen.find((x) => x.lado === mio.lado);
     const t = p.titanes?.todos[mio.id];
     return [n && `En tus tierras, la próxima ${n.cual === "quimera" ? "quimera" : "abominación"} nace en ${reloj(Math.max(0, n.enS - p.tiempo))}.`, t && (t.a.fuera ? `Tu titán llega en ${reloj(Math.max(0, t.falta))}.` : "Tu titán ya está aquí.")].filter(Boolean).join(" ");
   }
@@ -493,8 +493,9 @@ export class GuerraHud {
   /** The foot of a card with its price and why not yet, if so. */
   private pide(coste: string, r: { readonly ok: boolean; readonly motivo?: string }, saber = 0, antes?: string): string {
     if (r.ok) return pie(coste);
-    const corto = CORTO[r.motivo!];
-    const texto = corto ?? porque(r.motivo!, this.m.partida, this.m.mio, saber, antes);
+    const { partida: p, mio } = this.m;
+    const corto = r.motivo === "poblacion" && p.gente(mio).tope >= p.limite ? "Santuario lleno" : CORTO[r.motivo!];
+    const texto = corto ?? porque(r.motivo!, p, mio, saber, antes);
     return corto || esGastable(r.motivo!) ? pie(coste, texto) : `${pie(coste)}<i>⊘ ${esc(texto)}</i>`;
   }
 

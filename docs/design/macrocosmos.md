@@ -69,8 +69,9 @@ números: todo lo de abajo es nuestro.
   recursos que se gastan.
 - **Nada se produce solo** (Berón 2026-12-30 17:05): un edificio que produce rinde según quién trabaja dentro (§5.2c).
   Sin nadie, nada.
-- **Manutención** (nuestros números): tope 120; con ≤ 60 de población usada se cobra el 100 % de lo que se produce, con
-  61–90 el 70 %, con 91–120 el 45 %. `POBLACION` en `data/ejercito.ts`.
+- **Límite y manutención**: el límite es del mapa y se reparte entre los santuarios (§7.10b); con 100 cada uno en el caso
+  normal. Manutención (nuestros números): hasta la mitad del límite usada se cobra el 100 % de lo que se produce; hasta tres cuartos, el
+  70 %; por encima, el 45 %. `POBLACION` en `data/ejercito.ts`.
 
 ### 3.1 El dinero: las visitas, los externos y las cuadrillas (Berón 2027-01-01)
 
@@ -1192,6 +1193,30 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.
 - Pruebas: `domain/tierra.test.ts`, `src/adapters/three/guerra-adornos.test.ts`, `src/ui/guerras.test.ts`.
+
+### 7.10b Para cuántos es el mapa, y el límite de población (Berón 2027-01-01)
+
+> «el limite de comida debe ser 100 en partidas de 8 con mapa de 8, el limite de unidades es por mapa y se distribuye en los
+> sanctuarys, de modo que ahora en los mapas se puede seleccionar el número de jugadores pero es independiente del número de
+> jugadores real, así que dos jugadores lo pueden seleccionar y tendrían límite de 400 cada uno».
+
+- **«Mapa para»**, en Guerras: de los que juegan a 8. Sin tocarlo, para los que juegan. `OpcionesPartida.plazas`, `domain/plazas.ts`.
+- **El límite**: 100 por plaza del mapa (`POBLACION.porPlaza`), repartido a partes iguales entre los que juegan y redondeado hacia abajo
+  (`limiteDe`). Que los mapas de menos de 8 lleven también 100 por plaza es *propuesta nuestra*; antes eran 120 por bando.
+  Quien queda fuera no cede su parte (*nuestro*).
+- **Llegar al límite sigue pidiendo Residencias**: con 400 hacen falta más de las que caben en la base, así que hay que levantarlas
+  junto a los puntos clave. Ampliadas del todo y con su investigación dan 32 cada una.
+- **Los packs de los titanes** (§7.17) salen de la tierra de su santuario; los animales de las tierras libres se quedan en casa.
+- **El rival también crece**: acabado su plan, amplía y levanta Residencias mientras su límite lo permita, y toma más puntos clave y más
+  recién iniciados en la misma proporción (`Rival.aloja`). Probado contra un santuario que no ataca: solo, en el mapa de 8, llega a 400 hacia el minuto 30.
+- **Las tierras libres** (`BandoGuerra.lado` dice cuál es la de cada uno): los que juegan se reparten alrededor (`asientosDe`) y cada
+  tierra libre es del mismo tipo que la del vecino más cercano (`tierrasDe`). Tienen su claro vacío, sus puntos clave, sus animales, su
+  quimera y su abominación; titán no, porque cada titán reta a un santuario.
+- **800 a la vez**: medido en Chromium con el procesador frenado 4 veces, con 905 personas juntas en el centro y los ocho santuarios.
+  El trabajo de cada cuadro baja de 52 a 44 ms, y a 34 ms con la cámara más cerca; con 2 santuarios de 400, 25 ms. Es una prueba de
+  procesador: la tarjeta gráfica de un móvil de verdad no se ha medido. Lo que lo aligera: solo se dibuja a quien está en el cuadro, solo sube a la tarjeta lo que hay en
+  cada tanda, y las personas y los muros se buscan por su bando y por su celda.
+- Pruebas: `domain/plazas.test.ts`, `src/ui/guerras.test.ts`.
 
 ### 7.11 Los roles (Berón 2026-12-30 15:34)
 

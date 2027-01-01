@@ -120,6 +120,7 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS32. El poder de los guardianes, a la vista: aura, rayos u ondas y fantasmas de su zona (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS33. Todos los guardianes colosales; su energía se ve solo al encogerse (Berón 2026-12-30, [design/poder-guardianes.md](design/poder-guardianes.md)).
 - [x] LS34. Guerras: el mapa se elige; el colosal y los minis pasan a ser los del mapa, y las banderas, siempre del color del bando (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §7.10).
+- [x] LS44. Guerras: para cuántos es el mapa, aparte de cuántos juegan, y la población del mapa repartida entre ellos (Berón 2027-01-01, [macrocosmos.md](design/macrocosmos.md) §7.10b). Queda: medir 800 personas en un móvil de verdad.
 - [x] LS35. Guerras: unidades y animales más grandes, edificios más pequeños y separados (Berón 2026-12-30, [macrocosmos.md](design/macrocosmos.md) §5.2b).
 - [ ] LS14. Ese guardián también en los santuarios a pie (hoy, solo el tiempo de los límites), y que nazca del lago del colosal por etapas.
 - [ ] LS20. La guerra de la Amazonía, cuyo guardián catástrofe ya está ([design/catastrofe-guardian.md](design/catastrofe-guardian.md)).

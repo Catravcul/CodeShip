@@ -374,7 +374,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Gestión hídrica | SAB-012 | recurso | agua | — |
 | Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
-| Centro de convivencia | SAB-005 | apoyo | sus salas: mejoras de apoyo y el refugio de animales | médicos, estrategas y los maestros |
+| Centro de convivencia | SAB-005 | apoyo | +6 de población (habitaciones para seres de toda especie), mejoras de apoyo y el refugio de animales; en su último paso, **el nuevo maestro** (§5.0b) | médicos, estrategas y los maestros |
 | Hospital | SAB-017 | apoyo | los rendidos descansan la mitad (150 de conocimiento, grado 2) | — |
 | Comandante del Agua colosal | BIO-001 | defensa, **núcleo** | +60 de agua, se defiende solo. Ya está al empezar y no se construye (§5.0) | las insignias y los dos guardianes (con el grado 3) |
 
@@ -406,6 +406,32 @@ En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua
 - **Lo que cambia en la economía:** el agua (o la luz del Solar) del comandante corre desde el primer minuto. Una base
   recién empezada tiene 80 de agua para 24 que pide; la Gestión hídrica hace falta más tarde, al crecer.
 
+### 5.0b El centro de convivencia, edificio maestro 2.0, y la nueva raza (Berón 2027-01-01)
+
+> «El centro de convivencia sirve para la simbiosis, allí llegan seres de todo tipo y se realizan actividades como campeonatos
+> o actividades multiespecie […] habitaciones especiales para los animales que iban llegando en su forma animal o humanoide,
+> igualmente se les ofrecía habitaciones especiales para estudiar y entrenar […] es el edificio maestro 2.0, cuando llega a su
+> máximo nivel el maestro deja de ser el núcleo y el de convivencia se vuelve el nuevo maestro por estar habituado para seres
+> de toda especie, es el punto en que la humanidad y otras formas de vida se fusionan y forman una nueva raza».
+
+- **Mientras crece**: acoge a 6 (con la mitad más por paso, como las Residencias). Dos salas nuevas: **Habitaciones para cada especie**
+  (+6) y **Salas de estudio y entrenamiento multiespecie** (las formaciones tardan un 20 % menos en todo el santuario; grado 2).
+  Dos formaciones: **Estudio multiespecie** y **Campeonato multiespecie** (grado 2).
+- **Su máximo nivel** es «Avanzado» (★★, pide el grado 3; *lectura nuestra*: la dureza va aparte y no cuenta). Al acabar la
+  obra es el **nuevo maestro** (`NUEVO_MAESTRO`, `Partida.nuevoMaestro`): el núcleo es él y no el Edificio maestro, que puede caer sin
+  que acabe la partida. Si cae convivencia, sí acaba. El comandante colosal sigue siendo núcleo.
+- **Hace todo lo que hacía el primero** (`haceDe`): llama a los residentes y a los jefes que nacían en él, allí vuelven los
+  rendidos, tiene el salón del grimorio y la acogida, se defiende solo, ve igual de lejos y aguanta como mínimo lo mismo (3 000, por
+  su dureza, que **hereda la del Edificio maestro** si era mayor). Conserva dos filas de espera, la suya y la del primero
+  (`Partida.colaDe`): no se llama a menos gente a la vez que antes. Con el primero caído, se mantienen también su población y su agua.
+- **La nueva raza** (Berón eligió «Toda tu gente, al completarse»): en ese momento todos los residentes y maestros, y los que
+  lleguen después, tienen un 15 % más de energía y de fuerza (`NUEVA_RAZA`, *números nuestros*) y el hechizo **Transformación** 🐾: toman
+  la forma de su animal y vuelven a la humana. Un aro verde los señala. Insignias, guardianes, Wendigos y el héroe siguen igual.
+- **Solo se construye en la base**, no en los puntos clave (*lectura nuestra*): será el núcleo, y el hogar está donde el núcleo.
+- **Todos se enteran** con un aviso, porque el núcleo que hay que derribar cambia. El rival automático también lo amplía, al
+  final de su plan, y ataca el núcleo que lo sea en ese momento; si aún no ha visto ese centro, va al Edificio maestro.
+- Pruebas: `domain/nuevo-maestro.test.ts`.
+
 ### 5.1 Investigaciones: las salas de cada edificio, con su coste
 
 `INVESTIGACIONES` en `data/investigaciones.ts` (nombres de los paquetes RTS de Berón, [guerra-paquetes-rts.md](guerra-paquetes-rts.md);
@@ -419,7 +445,7 @@ la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola
 |---|---|
 | Centro de ciencias | **10 paquetes de conocimiento**, en orden (INV-01…10): +100, +100, +120, +130 (grado 1), +150 ×3 (grado 2), +200 ×3 (grado 3): 1 500 en total. Se pagan en energía y alimentos (los investigadores trabajan dentro) y, los últimos, también en materia técnica y biomasa: del primero (80 ⚡, 40 🍎) al último (360 ⚡, 280 🍎, 200 🔩, 130 🌿) |
 | Centro de entrenamiento | Fuerza (cuerpo ×1,15) · Yoga (invocaciones ×1,15) · Técnicas de combate (todo ×1,10; tras Fuerza) · Resistencia (energía ×1,2; grado 2) · Agilidad (andar ×1,15; grado 2) · Recuperación física (recuperan el doble de rápido; tras Yoga) |
-| Centro de convivencia | **Cuidado de animales** (abre el refugio: los maestros) · Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) |
+| Centro de convivencia | **Cuidado de animales** (abre el refugio: los maestros) · Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) · Habitaciones para cada especie (+6 de población) · Salas de estudio y entrenamiento multiespecie (formaciones ×0,8 de tiempo; grado 2) |
 | Edificio maestro | **Salón del grimorio** (abre los Wendigos; solo si todos los santuarios de la guerra tienen jefe final) |
 | Residencias | Ampliación residencial (+4 de población cada una) |
 | Centro de alimentación | Conservación avanzada (alimentos ×1,25) · Nutrición avanzada (energía de la gente ×1,1; grado 2) · Nutrición intelectual (investigar ×0,75 de tiempo) |

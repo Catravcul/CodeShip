@@ -18,7 +18,7 @@ export interface Servicio {
 export const SERVICIOS: Readonly<Record<string, Servicio>> = {
   residencias: { que: "alojamiento", icono: "🛏️", vienen: "de vacaciones", plazas: 6, tarifa: 1 },
   principal: { que: "comida", icono: "🍽️", vienen: "a comer al restaurante", plazas: 6, tarifa: 0.6 },
-  convivencia: { que: "comida", icono: "🍽️", vienen: "a comer al restaurante", plazas: 6, tarifa: 0.6 },
+  convivencia: { que: "comida", icono: "🍽️", vienen: "de todas las especies, a comer y a los campeonatos", plazas: 6, tarifa: 0.6 },
   gimnasio: { que: "entrenamiento", icono: "🧘", vienen: "a entrenar", plazas: 4, tarifa: 1.5 },
   biblioteca: { que: "ciencias", icono: "🔬", vienen: "a hacer trabajos científicos", plazas: 4, tarifa: 2 },
 };

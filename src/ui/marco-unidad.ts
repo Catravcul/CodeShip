@@ -62,7 +62,7 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
   if (clase === 4) return { tipo: "guardian", escenario: santuario };
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
-  if (clase === 2 && u.animal) return { tipo: "animal", especie: especieMaestro(u, s.maestros) };
+  if (u.animal) return { tipo: "animal", especie: especieMaestro(u, s.maestros) };
   if (clase === 2) return { tipo: "maestro", especie: especieMaestro(u, s.maestros), rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
   if (u.persona) return personaje(u.persona, agua);
   const caras = carasDe(santuario);
@@ -162,7 +162,7 @@ export function htmlMirado(p: Partida, q: { readonly u?: UnidadGuerra; readonly 
   const b = p.bandos[u.bando]!;
   const o = quienCrece(heroes[u.bando], b, u);
   const nombre = o.nombre + (u.especie ? ` (${nombreEspecie(u.especie).toLowerCase()})` : "");
-  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)} · de ${b.nombre}${p.aliados(u.bando, yo) ? ", de tu grupo" : ""}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos, u) + cerrar;
+  return htmlMarco({ nombre, sub: `${nombreRol(u.profesion)}${u.raza ? " · nueva raza" : ""} · de ${b.nombre}${p.aliados(u.bando, yo) ? ", de tu grupo" : ""}`, nivel: u.nivel, color: colores[u.bando]!, retratado: retratadoDe(p, u, heroes), ...(o.cara ? { cara: o.cara } : {}) }) + htmlSabe(u.hechizos, u) + cerrar;
 }
 
 /** The numbers of either. */

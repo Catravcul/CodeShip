@@ -173,12 +173,28 @@ export const EDIFICIOS: readonly Edificio[] = [
   { id: "depuradora", nombre: "Gestión hídrica", papel: "recurso", da: "Agua (sistema secundario): capta lluvia y humedad, depura y recircula", coste: { energia: 120, materiaTecnica: 80 }, solidez: 700, agua: 40, sab: "SAB-012" },
   { id: "gimnasio", nombre: "Centro de entrenamiento", papel: "tropa", da: "Aquí se aprende antes el rol de guerrero; sus salas (gimnasio, yoga y artes marciales) son mejoras de combate que se compran", coste: { energia: 140, biomasa: 40, materiaTecnica: 40 }, solidez: 700, agua: -2, sala: "gimnasio, yoga y artes marciales", sab: "SAB-001" },
   { id: "biblioteca", nombre: "Centro de ciencias", papel: "avance", da: "Conocimiento: se compra por paquetes de investigación y no se gasta; al juntar más se desbloquean edificios y niveles. Aquí se aprende antes el rol de adepto (hechicero a distancia)", coste: { energia: 200, materiaTecnica: 120 }, solidez: 800, agua: -1, sala: "observatorio, biblioteca y laboratorios", sab: "SAB-002" },
-  { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "Aquí se aprenden antes los roles de médico y estratega y, con el refugio de animales, nacen los maestros (nivel 2); sus salas son mejoras de apoyo", coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
+  { id: "convivencia", nombre: "Centro de convivencia", papel: "apoyo", da: "El hogar de la simbiosis: acoge a seres de todas las especies, con habitaciones para su forma animal o humana, y salas para estudiar, entrenar y competir juntos. Aquí se aprenden antes los roles de médico y estratega y, con el refugio de animales, nacen los maestros (nivel 2). En su último paso es el nuevo maestro del santuario", poblacion: 6, coste: { energia: 160, biomasa: 80 }, solidez: 900, agua: -4, sala: "anfiteatro, refugio de animales y talleres", sab: "SAB-005" },
   { id: "hospital", nombre: "Hospital", papel: "apoyo", conocimiento: 150, da: "Los rendidos descansan la mitad de tiempo", coste: { energia: 160, materiaTecnica: 80 }, solidez: 800, agua: -3, sala: "hospital", sab: "SAB-017" },
   { id: "comandante", nombre: "Comandante del Agua", papel: "defensa", nucleo: true, da: "El árbol colosal: da agua, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)", coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, agua: 60, sab: "BIO-001" },
   // The other colossal of the underground sanctuary (Berón 2026-12-28: «el santuario tendrá los dos colosales»), which no other has. What it gives is worth the water its brother of Water leaves of BIO-001's (santuarios-guerra.ts `colosal.rinde`; the test looks).
   { id: "comandante-fuego", nombre: "Comandante del Fuego", papel: "defensa", nucleo: true, da: "El colosal del fuego: con el calor de la tierra da energía y se defiende solo", produce: { energia: 50 }, coste: { energia: 600, biomasa: 200, materiaTecnica: 300 }, solidez: 2600, sab: "BIO-001" },
 ];
+
+/**
+ * THE NEW MAIN BUILDING (Berón 2027-01-01: «es el edificio maestro 2.0, cuando llega a su máximo nivel el maestro deja de
+ * ser el núcleo y el de convivencia se vuelve el nuevo maestro por estar habituado para seres de toda especie»): the
+ * living-together centre, once at this step. From then on it is the core, and does all the first one did.
+ */
+export const NUEVO_MAESTRO = { edificio: "convivencia", paso: 3 } as const;
+export const esNuevoMaestro = (e: { readonly tipo: string; readonly paso?: number }): boolean => e.tipo === NUEVO_MAESTRO.edificio && (e.paso ?? 1) >= NUEVO_MAESTRO.paso;
+/** Whether that building does what one of that kind does: its own, and the new main one, also the first one's. */
+export const haceDe = (e: { readonly tipo: string; readonly paso?: number }, tipo: string): boolean => e.tipo === tipo || (tipo === "principal" && esNuevoMaestro(e));
+/**
+ * THE NEW RACE («es el punto en que la humanidad y otras formas de vida se fusionan y forman una nueva raza»): with the new
+ * main building, all its residents and masters are of it, and whoever comes later. They take their animal's form and go
+ * back to the human one, and have this many times the energy and the strength. The numbers, ours.
+ */
+export const NUEVA_RAZA = { energia: 1.15, fuerza: 1.15 } as const;
 
 export const nivel = (n: Nivel): NivelGuerrero => NIVELES.find((v) => v.nivel === n)!;
 export const edificio = (id: string): Edificio | undefined => EDIFICIOS.find((e) => e.id === id);

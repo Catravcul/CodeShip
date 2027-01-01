@@ -145,7 +145,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       // By a key place already in view, the camera stays there.
-      const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
+      const aqui = partida.libres(mio, tipo).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       const n = obreros().length;
       hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo. ${n ? (n === 1 ? "Lo levanta quien has elegido" : `Lo levantan tus ${n} elegidos`) : "Lo empieza el más cercano"}`, true);
@@ -458,6 +458,10 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         caido = partida.bandos[s.bando]!;
         hud.aviso(`${caido.nombre} pierde su ${edificioDe(s.por, caido.tierra)!.nombre.toLowerCase()} y queda fuera`, partida.aliados(s.bando, mio.id) ? "mal" : "bien");
       }
+      if (s.tipo === "fusion") {
+        hud.aviso(s.bando === mio.id ? "Tu Centro de convivencia es el nuevo maestro: la humanidad y las demás formas de vida ya son una sola raza" : `El Centro de convivencia de ${partida.bandos[s.bando]!.nombre} es su nuevo maestro: ahora es su núcleo`, partida.aliados(s.bando, mio.id) ? "bien" : "", s.bando === mio.id ? s : undefined);
+        continue;
+      }
       const aliado = s.bando !== mio.id && partida.aliados(s.bando, mio.id) ? partida.bandos[s.bando] : undefined;
       if (aliado && s.tipo === "ataque" && Math.hypot(s.x - aliado.x, s.z - aliado.z) < PARTIDA.casaM + 20) hud.aviso(`${aliado.nombre}, de tu grupo, tiene visita`, "mal", s);
       if (s.bando !== mio.id) continue;
@@ -529,7 +533,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       for (const r of rivales) r.piensa();
     }
     // What one sees changes where one may build.
-    vista.solares = obra ? partida.libres(mio) : [];
+    vista.solares = obra ? partida.libres(mio, obra) : [];
     const ss = partida.sucesos.splice(0);
     vista.sucede(ss);
     cuenta(ss);

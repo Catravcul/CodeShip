@@ -408,3 +408,16 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 
 - Cambia lo del 2026-12-31 14:03: ya no son externos neutrales. Queda Leo para cuando nadie del santuario pueda enseñar
   ([../design/macrocosmos.md](../design/macrocosmos.md) §7.3.4 y §7.18).
+
+## 2027-01-01 12:43 — el centro de convivencia, el nuevo maestro y la nueva raza
+
+> «Se podría decir que es el edificio maestro 2.0, cuando llega a su máximo nivel el maestro deja de ser el núcleo y el de
+> convivencia se vuelve el nuevo maestro por estar habituado para seres de toda especie, es el punto en que la humanidad y otras
+> formas de vida se fusionan y forman una nueva raza».
+
+- **Historia:** al principio hubo un solo edificio, que lo tenía todo; luego llegó el centro de convivencia, hogar de la simbiosis:
+  recibe a seres de toda especie, en su forma animal o humana, con habitaciones y salas para estudiar y entrenar, y celebra
+  campeonatos y actividades multiespecie. Forma parte de la historia multiespecie de los santuarios.
+- **En las guerras** (tarjeta «¿Qué es la nueva raza en las guerras?»: «Toda tu gente, al completarse»): los residentes y los maestros
+  pasan a ser la nueva raza cuando convivencia llega a su último paso ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0b).
+- Sin nombre todavía: se la llama «la nueva raza».

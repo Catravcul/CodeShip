@@ -308,7 +308,7 @@
     "y": 0.48,
     "z": -16.05,
     "a": 5.75,
-    "hace": "charlar"
+    "hace": "estudiar"
    },
    {
     "sala": "galeria",
@@ -324,7 +324,7 @@
     "y": 0.48,
     "z": -13.58,
     "a": 309.68,
-    "hace": "charlar"
+    "hace": "estudiar"
    }
   ],
   "pozas": []

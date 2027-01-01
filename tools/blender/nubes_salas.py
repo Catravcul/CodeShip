@@ -1575,7 +1575,7 @@ def galeria(M):
             for i in range(3):
                 d, _ = dirs(130 + i * 50)
                 M.bola(d * 1.0 + UP * 0.68, (0.34, 0.25, 0.16), M.cojin if i % 2 else LILA3, 0xFFFFFF, 7, 4)
-            M.puesto(0.1, 0.2, 0, "estudiar" if x < 0 else "charlar", 0.48)
+            M.puesto(0.1, 0.2, 0, "estudiar" if x < 0 else "estudiar", 0.48)
     with M.en(0, -3.4):
         holo(M, 1.0, 0.6, None)
         for i in range(4):

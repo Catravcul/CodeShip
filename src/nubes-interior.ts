@@ -16,7 +16,7 @@ type Pos = { readonly x: number; readonly y: number; readonly z: number };
 const [VER_M, PASO_M, ALTO_M] = [140, 2.4, 22];
 
 /** (Standing in a ring its light would be all she saw.) */
-const fueraDelAro = (b: BalizaPaso, p: Pos): boolean => Math.hypot(p.x - b.g.position.x, p.z - b.g.position.z) > 1.1;
+const fueraDelAro = (b: BalizaPaso, p: Pos): boolean => Math.hypot(p.x - b.g.position.x, p.z - b.g.position.z) > 2;
 
 interface Dentro {
   readonly w: IslaVista;

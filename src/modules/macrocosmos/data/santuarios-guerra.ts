@@ -62,6 +62,10 @@ export interface SantuarioGuerra {
    * take up the same ground and anyone reaches them, no edge over the others (Berón 2026-12-27).
    */
   readonly flotaM?: number;
+  /** The same for those of its models that are a flying island with what holds it up already under it: lower, and with no cloud (Berón 2027-01-01). */
+  readonly flotaIslaM?: number;
+  /** Only a land to fight on: the one this other sanctuary had before (`TIERRAS_ANTERIORES`). */
+  readonly antes?: string;
   /** Its buildings float on the sea (Berón's base of the Polo, 2026-12-30): each in its pool of open water, with its broken ice round it. Only how they look, as `flotaM`; its colossal stands on the snow. */
   readonly enMar?: true;
   /** Its land is a gorge: rock walls where others have woods, and its roads their floors (domain/terreno.ts). */
@@ -133,6 +137,14 @@ export const claseFauna = (f: FaunaHabitat): ClaseFauna | undefined => (f.caza ?
 
 export const esDeAgua = (s: SantuarioGuerra): boolean => s.medio === "agua";
 export const esSubterraneo = (s: SantuarioGuerra): boolean => s.medio === "subterraneo";
+
+/** The lair of the abomination of the clouds, in its land of now and in the one before. */
+const NIDO_GIGANTE: HabitatGuerra = {
+  id: "nido-gigante",
+  nombre: "El nido gigante",
+  fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un nido de ramas de pino azul sobre un pilar de roca, a la medida de quien lo habita; real: el buitre del Himalaya hace su nido de ramas en las repisas de los riscos. Su colonia lo ronda",
+  fauna: [{ especie: "buitre", n: 5, largoM: 1.15, con: "abominacion" }],
+};
 
 export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   {
@@ -270,70 +282,73 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     jefes: [{ nombre: "El Wendigo", modelo: "wendigo", humano: "Wendigo" }, { nombre: "La Wendigo", modelo: "wendigo-ella", humano: "Wendigo mujer" }],
   },
   {
-    // Berón 2026-12-27: «un entorno montañoso con cañones… accesible para las civilizaciones terrestres… sus edificios
-    // aparecen flotando… a baja altura». The land under the clouds is the gorge this sanctuary was first set in, the
-    // Hunza–Nagar's in the Karakoram; its key places keep BIO-001's commander of Water («más útil en este mapa que el solar»).
+    // Berón 2027-01-01: «en air/clouds ya tenemos primer diseño para edificios y terreno… reemplaza al de aire en las
+    // guerras… pero mantén la existencia de los anteriores»: cast-love/air/clouds. Its land before, the gorge of the
+    // Karakoram, is still a map to choose (`TIERRAS_ANTERIORES`), and its buildings before, in `?edificios`.
     escenario: "reino",
     nombre: "El reino de las nubes",
     esfera: "aire",
     flotaM: 4.5,
-    canones: true,
-    // Its own, drawn by code until they have their plates; BIO-001's is the same everywhere.
-    modelos: { comandante: "bio-001" },
+    flotaIslaM: 1.4,
+    // Eight have their plate (tools/blender/rts_nubes.py), each on its living manta; the Edificio maestro and the Residencias, without one yet, are still drawn by code on their cloud.
+    modelos: { campos: "nubes-alimentacion", invernadero: "nubes-huerto", taller: "nubes-taller", depuradora: "nubes-hidrica", gimnasio: "nubes-entrenamiento", biblioteca: "nubes-ciencias", convivencia: "nubes-convivencia", hospital: "nubes-hospital", comandante: "nubes-comandante" },
+    // The manta of the plates (Terreno-Nubes_v01); that it is also the colossal's look is ours, until its plate: docs/canon/contradicciones.md.
+    colosal: {
+      nombre: "Comandante del Gas",
+      icono: "🪽",
+      mini: "nubes-mini",
+      da: "La manta colosal del aire, con su islote a la espalda: condensa la humedad de las nubes y da agua, se defiende sola y de ella nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante del Gas", hace: "Sube a su islote y coopera con la manta" },
+    },
     maestros: ["aguila", "leopardo", "ibice"],
     insignias: insigniasDe("reino"),
     // Provisional and ours (Berón 2026-12-27): docs/design/jefes-finales.md.
     jefes: [{ nombre: "El Wendigo de las Nubes", modelo: "wendigo-nubes", humano: "Nubes hombre" }, { nombre: "La Wendigo de las Nubes", modelo: "wendigo-nubes-ella", humano: "Nubes mujer" }],
-    // The fauna and flora of its first scene (docs/design/bioma-s3.md, aerial-sanctuary/data/bioma-karakorum.ts).
+    // The five habitats of its plate. Its own species («insectos gigantes») are still to be designed there: until then, those this sanctuary already had live in them.
     habitats: [
       {
-        id: "remanso",
-        nombre: "El remanso del río",
-        fuente: "bioma-s3.md (bioma-karakorum.ts): los ánsares indios, de paso, y las palomas nivales, junto al río y su espino amarillo",
+        id: "humedal-nubes",
+        nombre: "Los humedales y lagunas",
+        fuente: "macrocosmos.md §7.6 (lámina Terreno-Nubes_v01, H03): lagunas de nenúfares entre juncos; provisional y nuestro: los ánsares indios y las palomas nivales, que ya eran de este santuario",
         fauna: [
           { especie: "ansar", n: 7, largoM: 0.75, donde: "orilla" },
           { especie: "paloma", n: 8, largoM: 0.34 },
         ],
       },
       {
-        id: "pradera-alpina",
-        nombre: "La pradera alpina",
-        fuente: "bioma-s3.md (bioma-karakorum.ts): los íbices bajan a pastar a la pradera de Kobresia, donde tienen su madriguera las marmotas",
+        id: "pradera-viento",
+        nombre: "La pradera de viento y flores",
+        fuente: "macrocosmos.md §7.6 (lámina Terreno-Nubes_v01, H02): hierba alta que mueve el viento, con flores violetas; provisional y nuestro: los íbices y las marmotas",
         fauna: [
-          { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "remanso", con: "quimera" },
+          { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "humedal-nubes", con: "quimera" },
           { especie: "marmota", n: 6, largoM: 0.55, crias: 2 },
         ],
       },
       {
-        id: "pinar",
-        nombre: "El pinar de pino azul",
-        fuente: "bioma-s3.md (bioma-karakorum.ts): los markhores, en las laderas con bosque abierto de la garganta",
+        id: "bosque-niebla",
+        nombre: "El bosque de niebla",
+        fuente: "macrocosmos.md §7.6 (lámina Terreno-Nubes_v01, H01): árboles anchos con musgo y lianas entre la niebla; provisional y nuestro: los markhores, que son de bosque abierto",
         fauna: [{ especie: "markhor", n: 6, largoM: 1.7, crias: 2, con: "quimera" }],
       },
       {
-        id: "farallon",
-        nombre: "El farallón",
-        fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
+        id: "farallones-nubes",
+        nombre: "Los farallones y refugios",
+        fuente: "macrocosmos.md §7.6 (lámina Terreno-Nubes_v01, H04): roca gris con cuevas y cristales violetas; provisional y nuestro: el leopardo de las nieves y los buitres del Himalaya",
         fauna: [
           { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla", caza: true },
           { especie: "buitre", n: 5, largoM: 1.15 },
         ],
       },
       {
-        id: "canchal",
-        nombre: "El canchal",
-        fuente: "bioma-s3.md (bioma-karakorum.ts): los bharales, junto a la pedrera, y las perdices nivales, que comen cuesta arriba",
+        id: "meseta-nubes",
+        nombre: "La meseta de nubes",
+        fuente: "macrocosmos.md §7.6 (lámina Terreno-Nubes_v01, H05): mesas altas en flor con las nubes a sus pies; provisional y nuestro: los bharales y las perdices nivales",
         fauna: [
-          { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso", con: "quimera" },
+          { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "humedal-nubes", con: "quimera" },
           { especie: "perdiz", n: 5, largoM: 0.65 },
         ],
       },
-      {
-        id: "nido-gigante",
-        nombre: "El nido gigante",
-        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): un nido de ramas de pino azul sobre un pilar de roca, a la medida de quien lo habita; real: el buitre del Himalaya hace su nido de ramas en las repisas de los riscos. Su colonia lo ronda",
-        fauna: [{ especie: "buitre", n: 5, largoM: 1.15, con: "abominacion" }],
-      },
+      NIDO_GIGANTE,
     ],
     guardian: { nombre: "El dragón", modelo: "dragon" },
     catastrofe: catastrofeDe("reino"),
@@ -500,11 +515,86 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
   },
 ];
 
+/**
+ * THE LANDS A SANCTUARY HAD BEFORE (Berón 2027-01-01: «mantén la existencia de los anteriores»): no side comes from them,
+ * but a whole war may be fought on one (the map, chosen apart from the sanctuaries). Its creatures are those of `antes`.
+ */
+export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
+  {
+    // Berón 2026-12-27: «un entorno montañoso con cañones… accesible para las civilizaciones terrestres». The
+    // Hunza–Nagar gorge in the Karakoram, with BIO-001's commander of Water («más útil en este mapa que el solar»).
+    ...SANTUARIOS_GUERRA.find((s) => s.escenario === "reino")!,
+    escenario: "karakorum",
+    nombre: "La garganta del Karakórum",
+    antes: "reino",
+    canones: true,
+    flotaIslaM: undefined,
+    colosal: undefined,
+    modelos: { comandante: "bio-001" },
+  // The fauna and flora of its first scene (docs/design/bioma-s3.md, aerial-sanctuary/data/bioma-karakorum.ts).
+  habitats: [
+    {
+      id: "remanso",
+      nombre: "El remanso del río",
+      fuente: "bioma-s3.md (bioma-karakorum.ts): los ánsares indios, de paso, y las palomas nivales, junto al río y su espino amarillo",
+      fauna: [
+        { especie: "ansar", n: 7, largoM: 0.75, donde: "orilla" },
+        { especie: "paloma", n: 8, largoM: 0.34 },
+      ],
+    },
+    {
+      id: "pradera-alpina",
+      nombre: "La pradera alpina",
+      fuente: "bioma-s3.md (bioma-karakorum.ts): los íbices bajan a pastar a la pradera de Kobresia, donde tienen su madriguera las marmotas",
+      fauna: [
+        { especie: "ibice", n: 8, largoM: 1.6, crias: 2, visita: "remanso", con: "quimera" },
+        { especie: "marmota", n: 6, largoM: 0.55, crias: 2 },
+      ],
+    },
+    {
+      id: "pinar",
+      nombre: "El pinar de pino azul",
+      fuente: "bioma-s3.md (bioma-karakorum.ts): los markhores, en las laderas con bosque abierto de la garganta",
+      fauna: [{ especie: "markhor", n: 6, largoM: 1.7, crias: 2, con: "quimera" }],
+    },
+    {
+      id: "farallon",
+      nombre: "El farallón",
+      fuente: "bioma-s3.md (bioma-karakorum.ts): el leopardo de las nieves y la colonia de buitres del Himalaya, en el farallón",
+      fauna: [
+        { especie: "leopardo", n: 1, largoM: 1.15, donde: "orilla", caza: true },
+        { especie: "buitre", n: 5, largoM: 1.15 },
+      ],
+    },
+    {
+      id: "canchal",
+      nombre: "El canchal",
+      fuente: "bioma-s3.md (bioma-karakorum.ts): los bharales, junto a la pedrera, y las perdices nivales, que comen cuesta arriba",
+      fauna: [
+        { especie: "bharal", n: 7, largoM: 1.5, crias: 2, visita: "remanso", con: "quimera" },
+        { especie: "perdiz", n: 5, largoM: 0.65 },
+      ],
+    },
+    NIDO_GIGANTE,
+  ],
+  },
+];
+
 /** Its two guardians (level 4), in the order `jefe` tells them apart: the dragon and the catastrophe. */
 export const guardianesDe = (s: SantuarioGuerra): readonly { readonly nombre: string; readonly modelo: string }[] => [s.guardian, s.catastrofe];
 export const CATASTROFE = 1;
 
-export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => SANTUARIOS_GUERRA.find((s) => s.escenario === escenario);
+const POR_ESCENARIO: ReadonlyMap<string, SantuarioGuerra> = new Map([...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => [s.escenario, s]));
+export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined => POR_ESCENARIO.get(escenario);
+/** Whose creatures (chimera, abomination) and buildings drawn by code a land has: its own sanctuary's. */
+export const criaturasDe = (escenario: string): string => santuarioGuerra(escenario)?.antes ?? escenario;
+/**
+ * How high a building of a sanctuary floats in the open (m): those on a cloud, `flotaM`; those that are an island on its own
+ * manta, `flotaIslaM`, and their colossal not at all, for its lake is on the ground.
+ */
+export const flotaDe = (s: SantuarioGuerra, tipo?: string): number => (s.flotaIslaM === undefined || !tipo || !s.modelos[tipo] ? s.flotaM ?? 0 : edificio(tipo)?.nucleo ? 0 : s.flotaIslaM);
+/** Whether it floats on a cloud of its own: not one that is an island already. */
+export const sobreNube = (s: SantuarioGuerra, tipo: string): boolean => s.flotaIslaM === undefined || !s.modelos[tipo];
 /** The colossal commanders a sanctuary starts with (Berón 2026-12-28 04:53): one, BIO-001's or its own, unless it says more. */
 export const colosalesDe = (escenario: string): readonly string[] => santuarioGuerra(escenario)?.colosales ?? ["comandante"];
 /** A side by where it comes from and whose map it fights on (`tierra`; Berón 2026-12-30: «el santuario se adapta y pasa a tener el colosal que corresponda al mapa, también los mini»). */

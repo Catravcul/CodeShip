@@ -1,4 +1,4 @@
-import { claseFauna, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
+import { claseFauna, criaturasDe, santuarioGuerra, type ClaseFauna, type FaunaHabitat } from "../data/santuarios-guerra";
 import { ABOMINACION, energiaManada, idAbominacion, nivelGrupo } from "../data/grupos-fauna";
 import { HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { HEROE } from "../data/heroes";
@@ -168,7 +168,7 @@ export class FaunaCampo {
           const nivel = grande === "abominacion" ? ABOMINACION.nivel : QUIMERA.nivel;
           if (especie) this.animales.push({ id: -1 - this.animales.length, cria: false, grande, ...vida(nivel, HECHIZOS_DE_FAUNA[de]?.[grande]), especie, manada: m, campoM: campoDe({ cria: false, grande, nivel, manada: m }), ...(nacidos ? {} : { fuera: "lejos" as const }), ...en, yaw: azar(semilla, 75) * 6.28, andando: false });
         };
-        if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(de) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
+        if (f.con) pone(f.con, f.con === "abominacion" ? idAbominacion(criaturasDe(de)) : quimeraDe(de)?.id, this.junto(m, Math.sqrt(f.n) * paso));
         // An abomination, with its chimeras beside it.
         const suya = this.animales.at(-1)!;
         if (f.con === "abominacion") for (let k = 0; k < ABOMINACION.quimeras; k++) pone("quimera", quimeraDe(de)?.id, this.junto(m, largoDe(QUIMERA.nivel), suya));

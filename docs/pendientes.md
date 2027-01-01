@@ -36,6 +36,13 @@
 
 > **Traspaso 2026-12-26:** empezar por [traspaso-2026-12-26.md](traspaso-2026-12-26.md) (sabana, polo, guerras).
 
+## NG. Las nubes en las guerras (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.6)
+
+- [x] NG1. Ocho edificios, el terreno, el colosal y el mini de `air/clouds` en las guerras; lo anterior, como mapa y en el catálogo
+- [ ] NG2 (Berón). Lámina del Edificio maestro y de las Residencias, para reemplazar los de código
+- [ ] NG3 (Berón). Las especies de la lámina del terreno (insectos gigantes y demás), hoy los animales de antes
+- [ ] NG4 (Berón). El colosal: ¿vale la manta gigante y su nombre? ([C14](canon/contradicciones.md))
+
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
 
 Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C10: lo de abajo no las presupone.

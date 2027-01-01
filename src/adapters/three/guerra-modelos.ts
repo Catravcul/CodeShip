@@ -13,7 +13,7 @@ import { vestirAnimal } from "./s1-maestros";
 import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { LARGO_POR_ALTO, LIBERADA, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { NIVEL_TITAN } from "@modules/macrocosmos/data/titanes";
-import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { criaturasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -219,7 +219,9 @@ const alzado = (t: Tonos, y: number): THREE.BufferGeometry[] => [
 ];
 
 /** A building made here: its plinth and its own signs, raised until it is `alto` (its width is about 19.2). */
-export function edificioHecho(tipo: string, santuario: string, alto = 0): THREE.BufferGeometry {
+export function edificioHecho(tipo: string, de: string, alto = 0): THREE.BufferGeometry {
+  // (A land of before has its sanctuary's.)
+  const santuario = criaturasDe(de);
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
   const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
@@ -234,7 +236,7 @@ const ANCHO_HECHO = 19.2;
 /** How big a building of this sanctuary is drawn (m). A floating one counts from the ground: its cloud is part of its height. */
 export function tallaEdificio(tipo: string, santuario: string): { readonly ancho: number; readonly alto: number } {
   const m = medidaDe(edificio(tipo)!.papel);
-  return { ancho: m.anchoM, alto: m.altoM - (santuarioGuerra(santuario)?.flotaM ?? 0) };
+  return { ancho: m.anchoM, alto: m.altoM - flotaDe(santuarioGuerra(santuario)!, tipo) };
 }
 /** The one made here, at its size. */
 export function edificioPuesto(tipo: string, santuario: string): THREE.BufferGeometry {

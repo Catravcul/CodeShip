@@ -4,7 +4,8 @@ import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
 import { EDIFICIOS, edificio } from "./ejercito";
 import { MAESTROS_GUERRA, maestroGuerra } from "./maestros-guerra";
 import { COMANDANTE } from "./mapa";
-import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, rindeColosal, traeClave } from "./santuarios-guerra";
+import { comandanteDe, SANTUARIOS_GUERRA, actividadDe, colosalesDe, conJefes, edificioDe, rindeColosal, traeClave, TIERRAS_ANTERIORES, flotaDe, santuarioGuerra, sobreNube } from "./santuarios-guerra";
+import { quimeraDe } from "./quimeras";
 
 describe("lo que cada santuario lleva a la guerra", () => {
   it.each(SANTUARIOS_GUERRA.map((s) => [s.escenario, s] as const))("%s: sus personajes son los de su ley, y sus edificios, del ejército", async (id, s) => {
@@ -45,7 +46,10 @@ describe("lo que cada santuario lleva a la guerra", () => {
   it("en cada tierra, los puntos clave llevan el comandante de su santuario; en la de nadie, el del Agua", () => {
     expect(comandanteDe("fondo")).toMatchObject({ nombre: "Comandante del Fuego Abisal", mini: "abismo-mini" });
     expect(comandanteDe("polo-dragon").nombre).toBe("Comandante Solar");
-    for (const e of ["sabana", "reino", undefined]) expect(comandanteDe(e)).toEqual({ nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo });
+    expect(comandanteDe("reino")).toMatchObject({ nombre: "Comandante del Gas", mini: "nubes-mini" });
+    // (the water of the clouds it condenses is the same as the tree's)
+    expect(traeClave("reino")).toEqual(traeClave("sabana"));
+    for (const e of ["sabana", "karakorum", undefined]) expect(comandanteDe(e)).toEqual({ nombre: COMANDANTE.nombre, mini: COMANDANTE.modelo });
   });
   it("el Polo lleva los seis edificios de las láminas de Berón", () => {
     const { modelos } = SANTUARIOS_GUERRA.find((q) => q.escenario === "polo-dragon")!;
@@ -55,14 +59,35 @@ describe("lo que cada santuario lleva a la guerra", () => {
     expect(conJefes(["polo-dragon", "sabana"])).toBe(true);
     expect(conJefes(["polo-dragon", "selva"])).toBe(false);
   });
-  it("el reino de las nubes: cañones, edificios que flotan bajos y el Comandante del Agua (Berón 2026-12-27)", () => {
+  it("el reino de las nubes: ocho islas con su manta, las dos sin lámina en su nube, y su propio comandante (Berón 2027-01-01)", () => {
     const s = SANTUARIOS_GUERRA.find((q) => q.escenario === "reino")!;
-    expect(s.canones).toBe(true);
+    expect(s.canones).toBeUndefined();
     // Low, so as not to hide the field: well under the shortest building's own height (11 m of radius, 1.75 times as tall).
     expect(s.flotaM).toBeGreaterThan(3);
     expect(s.flotaM).toBeLessThan(10);
-    expect(s.comandante).toBeUndefined();
-    expect(edificioDe("comandante", "reino")).toBe(edificio("comandante"));
+    for (const { id, nucleo } of EDIFICIOS.filter((e) => !e.nucleo || e.id === "comandante")) {
+      const enNube = id === "principal" || id === "residencias";
+      expect(sobreNube(s, id), id).toBe(enNube);
+      // An island is lower than a cloud, and never on the ground; the colossal is, with its lake.
+      expect(flotaDe(s, id), id).toBe(enNube ? s.flotaM : nucleo ? 0 : s.flotaIslaM);
+    }
+    expect(s.flotaIslaM).toBeGreaterThan(0.5);
+    expect(s.flotaIslaM).toBeLessThan(s.flotaM!);
+    expect(edificioDe("comandante", "reino")).toMatchObject({ nombre: "Comandante del Gas", agua: edificio("comandante")!.agua });
+  });
+  it("la tierra que tenía antes sigue, como mapa: nadie viene de ella y sus criaturas son las del reino (Berón 2027-01-01)", () => {
+    const t = santuarioGuerra("karakorum")!;
+    expect(TIERRAS_ANTERIORES).toContain(t);
+    expect(SANTUARIOS_GUERRA).not.toContain(t);
+    expect(t.canones).toBe(true);
+    expect(edificioDe("comandante", "karakorum")).toBe(edificio("comandante"));
+    expect(t.habitats).toHaveLength(santuarioGuerra("reino")!.habitats.length);
+    for (const a of TIERRAS_ANTERIORES) {
+      expect(quimeraDe(a.escenario)).toBe(quimeraDe(a.antes!));
+      // What its chimera and its abomination are made of lives there too.
+      const suyas = a.habitats.flatMap((h) => h.fauna.map((f) => f.especie as string));
+      for (const r of quimeraDe(a.escenario)!.mezcla) expect(suyas).toContain(r.especie);
+    }
   });
   it("el oasis: dos colosales desde el principio y, en sus puntos clave, una pareja de minis del agua y del fuego (Berón 2026-12-28)", () => {
     expect(colosalesDe("oasis")).toEqual(["comandante", "comandante-fuego"]);

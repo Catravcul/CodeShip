@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { edificio } from "../data/ejercito";
-import { SANTUARIOS_GUERRA, casaJefe, colosalesDe, comandanteDe, esDeAgua, jefesDe, mismosMinis, origenDe, rindeColosal, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES, casaJefe, colosalesDe, comandanteDe, esDeAgua, jefesDe, mismosMinis, origenDe, rindeColosal, santuarioGuerra, traeClave } from "../data/santuarios-guerra";
 import { Partida } from "./partida";
 import { Rival } from "./rival";
 
-const TODOS = SANTUARIOS_GUERRA.map((s) => s.escenario);
+const TODOS = [...SANTUARIOS_GUERRA, ...TIERRAS_ANTERIORES].map((s) => s.escenario);
 const guerra = (santuarios: readonly string[], tierra?: string, ia = false) =>
   new Partida({ bandos: santuarios.map((s) => ({ nombre: s, santuario: s, ...(tierra ? { tierra } : {}), ia })), conJefes: true });
 
@@ -40,8 +40,8 @@ describe("el mapa de la guerra, elegido aparte de los santuarios", () => {
     }
   });
   it("los minis de un edificio cambian solo si los del mapa son otros", () => {
-    expect(mismosMinis("sabana", "reino")).toBe(true);
-    for (const s of ["polo-dragon", "fondo", "oasis"]) expect(mismosMinis("sabana", s), s).toBe(false);
+    expect(mismosMinis("sabana", "karakorum")).toBe(true);
+    for (const s of ["polo-dragon", "fondo", "oasis", "reino"]) expect(mismosMinis("sabana", s), s).toBe(false);
     for (const s of TODOS) expect(mismosMinis(s, s)).toBe(true);
     expect(comandanteDe("fondo").mini).toBe("abismo-mini");
   });

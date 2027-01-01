@@ -28,7 +28,10 @@ color y la sombra en los vértices, sin texturas. El bucle de revisión y lo que
 | `polo-rts-cultivo` | Centro de cultivo del Polo (campos) | Plantilla ortográfica v01 | 25 100 | 345 KB |
 | `polo-rts-convivencia` | Centro de convivencia del Polo (convivencia) | Plantilla ortográfica v01 | 26 300 | 400 KB |
 | `polo-rts-comandante` | Comandante Solar, el colosal del Polo | Estudio ortogonal v02 | 46 500 | 529 KB |
+| `nubes-<id>`, ocho: `alimentacion`, `huerto`, `taller`, `hidrica`, `entrenamiento`, `ciencias`, `convivencia`, `hospital` | Los de las nubes | Propuesta-…-Nubes | 34 000–48 000 | 425–620 KB |
+| `nubes-comandante`, `nubes-mini` | La manta colosal y su mini | La manta de la plantilla (propuesta nuestra para el colosal) | | |
 
+Los de las nubes salen de `tools/blender/rts_nubes.py` ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Nubes»).
 Los del Polo salen de `tools/blender/rts_polo.py` (el colosal, de `rts_polo_solar.py`); su cristal y la tela de sus estandartes son mallas
 aparte ([guerra-revision.md](../edificios-arbol/guerra-revision.md) «Polo»).
 Se dibujan una vez por tipo (instancias), así que varios en pantalla cuestan una llamada cada tipo.

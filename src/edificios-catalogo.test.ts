@@ -44,7 +44,7 @@ describe("catálogo de edificios de todos los santuarios", () => {
 
   it("guarda los que las nubes tenían antes de sus láminas (Berón 2027-01-01)", () => {
     const antes = de("reino").filter((e) => e.nombre.endsWith("(anterior)"));
-    expect(antes).toHaveLength(9);
+    expect(antes).toHaveLength(12);
     for (const e of antes) expect(e.vistas[0]!.donde.startsWith("Las guerras"), e.id).toBe(false);
   });
 

@@ -47,9 +47,10 @@
 ## NG. Las nubes en las guerras (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.6)
 
 - [x] NG1. Ocho edificios, el terreno, el colosal y el mini de `air/clouds` en las guerras; lo anterior, como mapa y en el catálogo
-- [ ] NG2 (Berón). Lámina del Edificio maestro y de las Residencias, para reemplazar los de código
-- [ ] NG3 (Berón). Las especies de la lámina del terreno (insectos gigantes y demás), hoy los animales de antes
-- [ ] NG4 (Berón). El colosal: ¿vale la manta gigante y su nombre? ([C14](canon/contradicciones.md))
+- [x] NG2a. El Edificio maestro de su lámina «Matriz fundacional», y el colosal, un dragón de gas
+- [x] NG2b. Las Residencias de su lámina, y bajo cada isla la manta con burbujas de luz
+- [ ] NG3 (Berón). Las especies de la lámina del terreno (libélulas gigantes, milpiés gigante, artrópodos acorazados), hoy los animales de antes
+- [ ] NG4 (Berón). El nombre del colosal y si vale la manta con burbujas como mini de gas ([C14](canon/contradicciones.md))
 
 ## CN. Lo que piden los documentos maestros (Berón 2026-12-25, [canon/README.md](canon/README.md))
 

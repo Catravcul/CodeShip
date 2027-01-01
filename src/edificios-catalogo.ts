@@ -173,7 +173,7 @@ function guerra(s: SantuarioGuerra, tipo: string): VistaEdificio {
       const talla = tallaEdificio(tipo, s.escenario);
       const base = baseGuerra(s, tipo, talla.ancho);
       const sube = (p: Puesto): Puesto => {
-        // One of the kingdom's floats over the ground, on its cloud or its manta.
+        // One of the kingdom's floats over the ground, on its cloud or its gas mini.
         p.root.position.y = flotaDe(s, tipo);
         return p;
       };
@@ -395,6 +395,16 @@ const ANTERIORES: readonly FichaEdificio[] = TIERRAS_ANTERIORES.flatMap((t) => {
     });
 });
 
+/** The colossal the clouds had until the plate of their dragon came (Berón 2027-01-01). */
+const MANTA: FichaEdificio = {
+  id: "nubes-comandante",
+  nombre: "Comandante del Gas, la manta (anterior)",
+  santuario: "reino",
+  clase: "Comandante colosal",
+  salas: [],
+  vistas: [{ id: "guerra", desc: "La manta gigante que fue el colosal de las nubes hasta la lámina del dragón.", donde: "Solo en el catálogo", puertas: [], crea: () => conLigero("nubes-comandante", { talla: tallaEdificio("comandante", "reino") }) }],
+};
+
 /** All of them, sanctuary by sanctuary: those of its open world first. */
 export const FICHAS_EDIFICIOS: readonly FichaEdificio[] = SANTUARIOS_CATALOGO.flatMap(({ id }) => {
   const s = SANTUARIOS_GUERRA.find((q) => q.escenario === id);
@@ -403,5 +413,6 @@ export const FICHAS_EDIFICIOS: readonly FichaEdificio[] = SANTUARIOS_CATALOGO.fl
     ...(s ? soloGuerra(s) : []),
     ...(id === "fondo" ? [INGENIERIA] : []),
     ...ANTERIORES.filter((f) => f.santuario === id),
+    ...(id === MANTA.santuario ? [MANTA] : []),
   ];
 });

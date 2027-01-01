@@ -1046,18 +1046,21 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 **Desde el 2027-01-01, sus láminas** (Berón: «en air/clouds ya tenemos primer diseño para edificios y terreno, revísalo
 y reemplaza al de aire en las guerras… pero mantén la existencia de los anteriores»; `cast-love/air/clouds`):
 
-- **Ocho edificios son islas con una manta viva debajo**, como en la plantilla: Alimentación, Huerto, Taller, Gestión
+- **Los diez edificios son islas con su mini de gas debajo**: Maestro («Matriz fundacional»: el núcleo antiguo de piedra y las ampliaciones blancas con velas), Alimentación, Huerto, Taller, Gestión
   hídrica, Entrenamiento, Ciencias, Convivencia y Hospital (`modelos`, `tools/blender/rts_nubes.py`). Flotan a 1,4 m
-  (`flotaIslaM`), sin banco de nubes: la manta ya los sostiene. El **Edificio maestro** y las **Residencias** no tienen
-  lámina: siguen los de código, a 4,5 m sobre su nube (`flotaDe`, `sobreNube`).
-- **Su colosal es una manta gigante** con un islote a la espalda, el «Comandante del Gas», y su mini, la manta de los puntos
-  clave. La plantilla solo dibuja la manta pequeña: que el colosal sea la misma criatura, su nombre y que dé la misma
-  agua que el árbol son *propuesta nuestra*. Está en el suelo, sobre su lago.
+  (`flotaIslaM`), sin banco de nubes: su mini ya los sostiene. Las **Residencias** (Berón 2027-01-01 17:24)
+  reúnen a residentes y turistas: tres torres de terrazas, la plaza con su feria y su carrusel, el parque, la piscina y el estanque.
+- **Su colosal es un dragón de gas translúcido**, con burbujas de luz en el cuerpo y velos largos, de la lámina «Santuario de las
+  nubes» (Berón 2027-01-01 17:06: «veo como un dragón que contiene también elementos de los mini no?»). Vuela sobre su lago. Su mini de
+  gas es una manta con cara y burbujas de luz dentro de las alas, como en la lámina de las Residencias: une las dos formas que dibujaban
+  las demás (elección nuestra para todas las islas). El de agua tiene su forma en cada lago: un dragoncillo en el Maestro, un ave en las
+  Residencias. El nombre «Comandante del Gas» y que dé la misma agua que el árbol son *propuesta nuestra*. Las formas sueltas (burbujas
+  con velos, o la manta sin ellas) siguen en `rts_nubes.py` (`GAS_DE_GUERRA`), y el colosal manta está en `?edificios`.
 - **La tierra** sigue la lámina del terreno: humedales y lagunas, pradera de viento y flores, bosque de niebla,
   farallones con cristales violetas y meseta de nubes. La lámina deja sus especies por diseñar («insectos gigantes»), así que
   viven ahí las que ya tenía el santuario (*provisional y nuestro*); la guarida es el nido gigante de antes.
 - **Lo anterior sigue**: la garganta es un mapa que se elige, «La garganta del Karakórum» (`TIERRAS_ANTERIORES`, con el
-  Comandante del Agua; nadie viene de ella), y los nueve modelos reemplazados están en `?edificios`, «(anterior)».
+  Comandante del Agua; nadie viene de ella), y los once modelos reemplazados están en `?edificios`, «(anterior)».
 
 Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que flotan:
 
@@ -1293,7 +1296,7 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
 - **Los minis de los edificios** van en su propia malla (`<id>-mini`), con su sitio (`<id>-sitio-<i>`: pie, alto y ancho). En una
   tierra con otros minis (`mismosMinis`), la guerra no dibuja esa malla y pone en cada sitio los del mapa: árboles de agua, pólipos
   de fuego, parejas de agua y fuego, o las criaturas solares, que solo salen donde su colosal alimenta, como en el Polo.
-  La Sabana y la garganta del Karakórum comparten el mini de agua, así que entre ellas no cambia nada. La manta que sostiene cada isla de las nubes es del edificio y va con él a cualquier mapa; lo que cambia es el mini que lleva encima. El árbol de luz de los edificios del fondo
+  La Sabana y la garganta del Karakórum comparten el mini de agua, así que entre ellas no cambia nada. El mini de gas que sostiene cada isla de las nubes es del edificio y va con él a cualquier mapa; lo que cambia es el mini que lleva encima. El árbol de luz de los edificios del fondo
   cuenta como su mini (*lectura nuestra*).
 - **Las banderas, siempre del bando**: también las de la Sabana, que llevaban su color pintado. No tienen bandera `sab-003`,
   `sab-004`, `sab-006`, `polo-produccion` ni los edificios hechos por código; ahí el bando se ve en el aro del suelo y en el icono.

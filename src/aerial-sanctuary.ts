@@ -61,7 +61,7 @@ import { FORMAS_ALADAS } from "@modules/magia/data/formas";
 import { rumboDe } from "@modules/magia/domain/impulso";
 import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import { GenteEscena } from "./gente-escena";
-import { SIN_JORNADA, corrosS23, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
+import { corrosS23, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
 import { nombreHumano } from "./gente-propia";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
@@ -1099,11 +1099,11 @@ function personasDelMapa(): AreaPerson[] {
   // The guardian's escort: with it, wherever it goes now.
   const cortejo = cortejoAqui();
   const insignias = cortejo ? companerasDe(cortejo.escenario).map((i) => ({ id: i.id, name: nombreEnMapa(i), desc: descEnMapa(i, cortejo.escenario === "nave" ? "el kraken" : cortejo.escenario === "isla" ? "la cabeza del Quetzalcoatlus" : "la cabeza del dragón"), at: mapPoint(cortejo.en(i.id)!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "especie" as const, especies: [i.especie], nombre: i.nombre } })) : [];
-  // The rest of our people (application/gente.ts); on the island, in place of the trainers who are up in the kingdom.
+  // The rest of our people (application/gente.ts), and the trainers whose workday has them in the other scene.
   const otros = gente.lista();
   const nombres = new Set(otros.map((p) => p.nombre));
   const gentes = otros.map((p): AreaPerson => ({ id: `persona:${p.nombre}`, name: nombreHumano(p.nombre), desc: `Integrante · ahora ${p.que}`, at: mapPoint(p, ZONA === "isla" ? "bioma" : "entrenamiento"), category: CHIP_HUMANOS, retrato: { tipo: "humano", nombre: p.nombre } }));
-  return [...filas.filter((f) => !nombres.has(f.name)), ...gentes, ...jefesDelMapa(), ...insignias, ...visitas];
+  return [...filas.filter((f) => !nombres.has(f.name)), ...gentes, ...jefesDelMapa(), ...insignias, ...visitas.filter((f) => !nombres.has(f.name))];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 /**
@@ -3067,15 +3067,14 @@ const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDe
 });
 if (NIVEL === 2) crowd.enAgua = (x, y, z) => !!waterAt(walkIndex.near(x, z, y), x, y, z);
 marcoEscena.add(crowd.root);
-// Every other human we have (reglas.md §6.6): in the ship and the kingdom, those with no workday there; on the island, all
-// of them but the trainers who are on it now (application/gente.ts).
+// Every human we have (reglas.md §6.6), but the trainers whose workday has them in this scene now (application/gente.ts).
 const escenaGente = NIVEL === 2 ? "nave" : (ZONA ?? "reino");
 const gente = new GenteEscena({
-  quienes: escenaGente === "isla" ? HUMANOS : SIN_JORNADA,
+  quienes: HUMANOS,
   corros: corrosS23(L, escenaGente),
-  pisa: pisaS23(L.world),
+  pisa: pisaS23(L),
   llega: startPoint,
-  ausente: (nombre) => escenaGente === "isla" && crowd.positions().some((q) => trainerById(q.id).name === nombre && zonaDePunto(q, SUELO_ISLA) === "isla"),
+  ausente: (nombre) => crowd.positions().some((q) => trainerById(q.id).name === nombre && (escenaGente === "nave" ? inHall(q.x, q.z) : zonaDePunto(q, SUELO_ISLA) === escenaGente)),
 });
 marcoEscena.add(gente.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.

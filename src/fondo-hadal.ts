@@ -1248,6 +1248,11 @@ class FondoHadal implements EscenaCompuerta {
     });
   }
 
+  /** Its people now, for the Mapa. */
+  personas() {
+    return this.gente.sitios();
+  }
+
   /** T117 (D154): el Mapa, dentro del fondo: hacia uno de sus sitios (la compuerta incluida), como al llegar. */
   ir(sitio: string): boolean {
     // One of the guardian's escort: beside it, wherever it goes now, and with it until she moves the stick.
@@ -1272,6 +1277,13 @@ class FondoHadal implements EscenaCompuerta {
       this.hacia = undefined;
       this.siguiendo.parar();
       this.poner(j.x, sueloFondo(j.x, j.z) + 1.4, j.z, j.yaw, 0);
+      return true;
+    }
+    const p = this.gente.ante(sitio);
+    if (p) {
+      this.hacia = undefined;
+      this.siguiendo.parar();
+      this.poner(p.x, sueloFondo(p.x, p.z) + 1.4, p.z, p.yaw, 0);
       return true;
     }
     const q = sitiosFondo().find((x) => x.id === sitio);

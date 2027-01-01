@@ -1,17 +1,20 @@
-import type { Corro, Pisa } from "@modules/personajes/domain/corros";
+import { LEJOS_DE_JEFE_M, salvo, type Corro, type Pisa } from "@modules/personajes/domain/corros";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import type { S3Layout } from "../data/layout";
 import type { WalkWorld } from "../domain/walk";
 import { FOSA } from "../data/fondo-hadal";
+import { sitiosJefesFondo } from "../data/jefes-fondo";
+import { sitiosJefesReino } from "../data/jefes-reino";
 import { LLEGADA } from "../data/reino-nubes";
 import { TRAINERS } from "../data/trainers";
 import { floorAt } from "../domain/walk";
 import { sueloFondo } from "../domain/terreno-fosa";
 
 /**
- * THE HUMANS OF SANCTUARIES 2 AND 3 (reglas.md §6.6): the sixteen trainers have their workday (domain/roster.ts); here,
- * where the others gather in each part of the day, in each scene: the kingdom, the island, the ship and the trench.
+ * THE HUMANS OF SANCTUARIES 2 AND 3 (reglas.md §6.6): the sixteen trainers have their workday (domain/roster.ts) and are
+ * here only while it keeps them out of the scene; where everyone else gathers in each part of the day, in each scene: the kingdom, the island, the ship and the trench.
  */
+/** Those with no workday of their own in sanctuary 3. */
 export const SIN_JORNADA: readonly string[] = HUMANOS.filter((n) => !TRAINERS.some((t) => t.name === n));
 
 export type EscenaS23 = "reino" | "isla" | "nave";
@@ -28,7 +31,7 @@ function piso(L: S3Layout, area: string, sitio: string, hace: Corro["hace"], r =
 export function corrosFondo(): readonly Corro[] {
   const c = FOSA.compuerta;
   return [
-      { id: "compuerta", sitio: "el llano de la compuerta del fondo", x: c.x, z: c.z + c.r + 14, r: 16, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
+      { id: "compuerta", sitio: "el llano de la compuerta del fondo", x: c.x, z: c.z + c.r + 16, r: 24, hace: { dormir: "meditar", desayuno: "comer", entrenamiento: "asana", tareas: "mirar", comida: "comer", libre: "meditar" } },
       { id: "xenofioforos", sitio: "el campo de los xenofióforos", x: c.x - 30, z: c.z + 22, r: 18, hace: { dormir: "dormir", desayuno: "asana", entrenamiento: "fuerza", tareas: "estudiar", comida: "comer", libre: "asana" } },
       { id: "chimeneas", sitio: "el mirador de las chimeneas hidrotermales", x: FOSA.chimeneas[0].x - 46, z: FOSA.chimeneas[0].z - 30, r: 18, hace: { dormir: "dormir", entrenamiento: "lucha", tareas: "mirar", libre: "mirar" } },
   ];
@@ -65,15 +68,22 @@ const LIBRE_M = 0.7;
 const plano = (ys: readonly (number | undefined)[], y: number, m: number): boolean => ys.every((h) => h !== undefined && Math.abs(h - y) < m);
 const LADOS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
-/** Where one can stand on the trench floor: near flat, and not in the gate's mouth nor on its leaves. */
+/** Its final bosses and its carrion, with the scavengers at it: nobody stands on them. */
+const sinGente = [...sitiosJefesFondo(), FOSA.carrona];
+/** Where one can stand on the trench floor: near flat, clear of those, and not in the gate's mouth nor on its leaves. */
 export function pisaFondo(x: number, z: number): number | undefined {
   const y = sueloFondo(x, z);
-  if (Math.hypot(x - FOSA.compuerta.x, z - FOSA.compuerta.z) < FOSA.compuerta.r + 5) return undefined;
+  if (Math.hypot(x - FOSA.compuerta.x, z - FOSA.compuerta.z) < FOSA.compuerta.r + 5 || sinGente.some((q) => Math.hypot(x - q.x, z - q.z) < LEJOS_DE_JEFE_M)) return undefined;
   return plano(LADOS.map(([a, b]) => sueloFondo(x + a * 1.2, z + b * 1.2)), y, 0.6) ? y : undefined;
 }
 
-/** Where one can stand in the other three: on its floor, clear of everything on it, or on near flat ground out of the water. */
-export function pisaS23(w: WalkWorld): Pisa {
+/** Where one can stand in the other three: on its floor, clear of everything on it, or on near flat ground out of the water; never on the kingdom's final bosses. */
+export function pisaS23(L: S3Layout): Pisa {
+  const w = L.world;
+  const p = L.graph.points.find((q) => q.id === LLEGADA.reino);
+  return (p ? sitiosJefesReino(p) : []).reduce<Pisa>((f, j) => salvo(f, j, LEJOS_DE_JEFE_M), pisaMundo(w));
+}
+function pisaMundo(w: WalkWorld): Pisa {
   const choca = (x: number, y: number, z: number): boolean => w.solids.some((s) => s.y0 < y + 2 && s.y1 > y + 0.15 && x > s.x0 - LIBRE_M && x < s.x1 + LIBRE_M && z > s.z0 - LIBRE_M && z < s.z1 + LIBRE_M);
   const suelo = (x: number, z: number): number | undefined => {
     for (const g of w.grounds ?? []) {

@@ -36,6 +36,8 @@ const ORO = Math.PI * (3 - Math.sqrt(5));
 
 /** Where one can stand at a point (the height of the ground there), for a corro; undefined: not there. */
 export type Pisa = (x: number, z: number, c: Corro) => number | undefined;
+/** How far from a final boss people keep, m (freed, they are over six metres tall). */
+export const LEJOS_DE_JEFE_M = 7;
 /** The same ground, with room left round where she arrives: nobody stands on her, nor before her eyes. */
 export const salvo = (pisa: Pisa, llega: { readonly x: number; readonly z: number }, m = 5): Pisa => (x, z, c) => (Math.hypot(x - llega.x, z - llega.z) < m ? undefined : pisa(x, z, c));
 

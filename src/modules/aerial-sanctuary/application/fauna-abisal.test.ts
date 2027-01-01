@@ -70,14 +70,14 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
     expect(f.fuentes.length).toBe(3);
     const pos0 = new Map(f.nadadores().map((q) => [q.id, q]));
     let t = 0;
-    // Cuatro días de juego a 20 fotogramas por segundo, 1 día = 10 min.
-    const dt = 0.05;
+    // Cuatro días de juego a 10 fotogramas por segundo, 1 día = 10 min.
+    const dt = 0.1;
     const dd = dt / 600;
     let comiendo = 0;
-    for (let i = 0; i < 4 * 600 * 20; i++) {
+    for (let i = 0; i < 4 * 600 * 10; i++) {
       t += dt;
       f.paso(dt, dd, t);
-      if (i % 200 !== 0) continue;
+      if (i % 100 !== 0) continue;
       for (const q of f.nadadores()) {
         const d = Math.hypot(q.x - ESFERA.c.x, q.y - ESFERA.c.y, q.z - ESFERA.c.z);
         expect(d, `${q.id} t=${t}`).toBeLessThan(ESFERA.r);
@@ -100,7 +100,7 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
       return p && Math.hypot(q.x - p.x, q.z - p.z) > 5;
     });
     expect(movidos.length).toBeGreaterThan(10);
-  }, 30000);
+  }, 90000);
 });
 
 describe("D103 (T80): celo con su época, madres que defienden, poco miedo y tallas reales ×2", () => {

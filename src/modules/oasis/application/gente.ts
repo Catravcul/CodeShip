@@ -1,7 +1,7 @@
-import type { Corro } from "@modules/personajes/domain/corros";
-import { ARBOL, ISLAS, MESETA, MIRADOR, REPISAS } from "../data/oasis";
+import { LEJOS_DE_JEFE_M, salvo, type Corro, type Pisa } from "@modules/personajes/domain/corros";
+import { ARBOL, COLOSALES, ISLAS, MESETA, MIRADOR, REPISAS } from "../data/oasis";
 import { suelo } from "../domain/caverna";
-import { seco } from "./sitios";
+import { puestoJefe, seco } from "./sitios";
 
 /** Where one arrives: on the ledge, the lake ahead and people between. */
 export const LLEGADA_OASIS = { x: MIRADOR.x, z: MIRADOR.z - 16 } as const;
@@ -16,5 +16,5 @@ export const CORROS_OASIS: readonly Corro[] = [
   { id: "isla", sitio: "la isla de los árboles sombrilla", x: ISLAS[0].x, z: ISLAS[0].z, r: ISLAS[0].r, hace: { tareas: "estudiar", libre: "asana" } },
 ];
 
-/** The ground where one can stand in the oasis: dry rock, near flat. */
-export const pisaOasis = (x: number, z: number): number | undefined => (seco(x, z) ? suelo(x, z) : undefined);
+/** The ground where one can stand in the oasis: dry rock, near flat, and not on its final bosses. */
+export const pisaOasis = COLOSALES.reduce<Pisa>((p, c) => salvo(p, puestoJefe(c.id), LEJOS_DE_JEFE_M), (x, z) => (seco(x, z) ? suelo(x, z) : undefined));

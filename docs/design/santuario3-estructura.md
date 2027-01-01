@@ -677,5 +677,5 @@ Prueba: `data/jefes-reino.test.ts` (sitio libre, cerca de la llegada, mirándola
 
 ## Su gente
 
-Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos del reino los que no son entrenadoras, y todos en la isla, en la explanada, la estación, la pradera y el glaciar. Cada uno cambia de sitio con la jornada (andando dentro de un
-corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega. Los sitios: `modules/aerial-sanctuary/application/gente.ts`.
+Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos del reino (las entrenadoras, cuando su jornada no las tiene ya allí), y en la isla, en la explanada, la estación, la pradera y el glaciar. Cada uno cambia de sitio con la jornada (andando dentro de un
+corro, en alfombra de uno a otro), sale en el Mapa («Personajes») y siempre hay varios a la vista donde se llega; nadie se pone a menos de 7 m de un jefe final. Los sitios: `modules/aerial-sanctuary/application/gente.ts`.

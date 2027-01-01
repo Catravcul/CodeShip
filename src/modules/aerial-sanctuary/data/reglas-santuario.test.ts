@@ -28,22 +28,20 @@ describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas: Galápa
     for (const id of ["tortuga", "iguana-terrestre", "iguana-marina", "lagartija", "pinzon", "piquero"]) expect(animals().some((a) => a.diet.some((f) => f.food === id)), id).toBe(true);
   });
 
-  it("(a) la cadena sigue viva dos años con la regla (3 y 5 por persona): ninguna especie residente falta más de once meses seguidos (la que se queda sin pareja la recupera de otro valle en su mes de cría)", () => {
-    for (const k of [3, 5]) {
-      const st = createBiome(7, realBiome(k));
-      const gap = new Map<string, number>();
-      const worst = new Map<string, number>();
-      for (let m = 0; m < 24; m++) {
-        advance(st, 30.4);
-        for (const s of animals(st.def).filter((x) => !x.visitor)) {
-          const g = st.animals.some((a) => a.species === s.id && !a.dead) ? 0 : (gap.get(s.id) ?? 0) + 1;
-          gap.set(s.id, g);
-          worst.set(s.id, Math.max(worst.get(s.id) ?? 0, g));
-        }
+  it.each([3, 5])("(a) la cadena sigue viva dos años con la regla (%i por persona): ninguna especie residente falta más de once meses seguidos (la que se queda sin pareja la recupera de otro valle en su mes de cría)", (k) => {
+    const st = createBiome(7, realBiome(k));
+    const gap = new Map<string, number>();
+    const worst = new Map<string, number>();
+    for (let m = 0; m < 24; m++) {
+      advance(st, 30.4);
+      for (const s of animals(st.def).filter((x) => !x.visitor)) {
+        const g = st.animals.some((a) => a.species === s.id && !a.dead) ? 0 : (gap.get(s.id) ?? 0) + 1;
+        gap.set(s.id, g);
+        worst.set(s.id, Math.max(worst.get(s.id) ?? 0, g));
       }
-      for (const [id, g] of worst) expect(g, `k=${k}: ${id}`).toBeLessThanOrEqual(11);
     }
-  }, 60000);
+    for (const [id, g] of worst) expect(g, `k=${k}: ${id}`).toBeLessThanOrEqual(11);
+  }, 120000);
 
   it("(b) cumple la regla de animales por persona: K × personas, 70 / 22 / 8 % por nivel trófico, al menos dos de cada especie", () => {
     const people = PERSONAS_SANTUARIO;

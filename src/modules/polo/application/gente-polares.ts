@@ -1,5 +1,6 @@
-import type { Corro } from "@modules/personajes/domain/corros";
+import { LEJOS_DE_JEFE_M, type Corro } from "@modules/personajes/domain/corros";
 import { COLOSAL_POLAR, edificiosPolares } from "../data/polares";
+import { RONDA_POLO } from "../domain/guardian";
 import { enCharca, icebergEn, lugar, suelo } from "../domain/hielo";
 
 /** Where she arrives: the edge of the pack ice, looking over the strait. */
@@ -35,8 +36,9 @@ const MARGEN_M = 0.6;
 /** Nobody stands under something this near over their head, m. */
 const CABEZA_M = 2.2;
 
-/** Where one can stand in the Terreno Polar: on the deck of the corro, clear overhead, or on the pack ice. */
+/** Where one can stand in the Terreno Polar: on the deck of the corro, clear overhead, or on the pack ice, away from its final boss. */
 export function pisaPolares(x: number, z: number, c: Corro): number | undefined {
+  if (c.y === undefined && Math.hypot(x - RONDA_POLO.x, z - RONDA_POLO.z) < LEJOS_DE_JEFE_M) return undefined;
   if (c.y === undefined) return lugar(x, z) === "banquisa" && !enCharca(x, z) && !icebergEn(x, z) ? suelo(x, z, { charcasLiquidas: false }) : undefined;
   const { floors, waters, solids } = edificiosPolares().world;
   const y = c.y;

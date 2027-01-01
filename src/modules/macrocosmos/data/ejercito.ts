@@ -103,13 +103,17 @@ export const HEROES = {
   lista: [{ id: "wendigo", nombre: "El Wendigo", santuario: 1, altoM: 3, especie: "wendigo" }],
 } as const;
 
-/** The population cap and its upkeep: above each step, resource income is cut (an army too big costs the economy). */
+/**
+ * The population cap is the MAP's, shared out among the sanctuaries that play on it (Berón 2027-01-01: «el límite de comida
+ * debe ser 100 en partidas de 8 con mapa de 8, el límite de unidades es por mapa y se distribuye»): so many for each place
+ * the map has (`limiteDe`). Its upkeep: above each share of one's cap, resource income is cut (an army too big costs the economy).
+ */
 export const POBLACION = {
-  tope: 120,
+  porPlaza: 100,
   tramos: [
-    { hasta: 60, ingreso: 1 },
-    { hasta: 90, ingreso: 0.7 },
-    { hasta: 120, ingreso: 0.45 },
+    { hasta: 0.5, ingreso: 1 },
+    { hasta: 0.75, ingreso: 0.7 },
+    { hasta: 1, ingreso: 0.45 },
   ],
 } as const;
 

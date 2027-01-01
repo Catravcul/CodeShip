@@ -151,8 +151,10 @@ export const RIVAL = {
   ],
   /** It hardens a building (domain/rival.ts `endurece`) only with this many times its price at hand: never instead of what its plan is saving for. */
   duroCon: 3,
-  /** Level 1 people it takes on at most: the rest of its population is for the higher levels. */
+  /** Level 1 people it takes on at most (on a map for more than play, as many times more as its limit is): the rest of its population is for the higher levels. */
   iniciados: 20,
+  /** Once its plan is done, with this share of its population used it makes room for more, up to its limit. */
+  lleno: 0.8,
   /** While it saves it still keeps this many fighters, one more every so many seconds, up to so many (past them it saves, or it would spend everything on people and never grow). */
   gente: [4, 45, 16],
   /** The first visit (s), the wait between visits (s), and the energy its troop gathers before going; it grows each time. */

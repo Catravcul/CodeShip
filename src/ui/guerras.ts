@@ -1,6 +1,7 @@
 import { ESCENARIOS, nombreEscenario } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe } from "@modules/levels/data/elementos";
 import { SANTUARIOS_GUERRA, colosalesDe, edificioDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { PLAZAS_MAXIMO, asientosDe, limiteDe, tierrasDe } from "@modules/macrocosmos/domain/plazas";
 import { HUMANOS_HEROE } from "@modules/macrocosmos/data/heroes";
 import { PROPIO } from "@modules/personajes/domain/guardados";
 import { opcionHeroe, type OpcionHeroe } from "./heroe-guerra";
@@ -26,7 +27,7 @@ export const PALETA = [
 
 /** Whom a side may take as its hero (Berón 2026-12-27: «podemos ofrecer a todos los humanos que tenemos»): the first ones, by default. */
 const HEROES: readonly OpcionHeroe[] = HUMANOS_HEROE.map((h) => opcionHeroe(h.id)!);
-const MAXIMO = 8;
+const MAXIMO = PLAZAS_MAXIMO;
 const NOMBRE_SALA = "Batalla de los Santuarios";
 
 interface Bando {
@@ -72,6 +73,10 @@ export function ordenSala<T extends { readonly tipo: "humano" | "ia"; readonly g
   return [...bandos].sort((x, y) => turno(x) - turno(y));
 }
 
+/** What a map for so many means for each of those who play (macrocosmos.md §7.10b). */
+export const cuentaPlazas = (plazas: number, n: number): string =>
+  `Cada santuario puede tener hasta ${limiteDe(plazas, n)} de población: las ${limiteDe(plazas, 1)} del mapa, repartidas entre ${n}.${plazas > n ? ` ${plazas - n === 1 ? "Queda una tierra libre" : `Quedan ${plazas - n} tierras libres`}, con sus puntos clave y sus animales.` : ""}`;
+
 /** Why this room cannot start yet; none when it can. */
 export function faltaSala(bandos: readonly { readonly nombre: string; readonly tipo: "humano" | "ia"; readonly escenario: string; /** When the war is by groups. */ readonly grupo?: string }[]): string | undefined {
   const sin = bandos.find((b) => !santuarioGuerra(b.escenario));
@@ -104,6 +109,8 @@ export class Guerras {
   private completos = false;
   /** The escenario whose land the war is on; none: each side's own (docs/design/macrocosmos.md §7.10). */
   private mapa = "";
+  /** How many the map is for, when it is more than play; else, as many as play. */
+  private plazas = 0;
   /** Sanctuaries together against others (Berón 2026-12-31), instead of everyone against everyone. */
   private porGrupos = false;
   /** The side whose colours are open, and the one choosing its hero. */
@@ -122,7 +129,7 @@ export class Guerras {
   constructor(
     root: HTMLElement,
     private readonly ir: (p: Exclude<PaginaMenu, "catalogos">) => void,
-    private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean; readonly mapa?: string }) => void,
+    private readonly crear: (sala: SalaGuerra, opciones: { readonly completos: boolean; readonly mapa?: string; readonly plazas?: number }) => void,
   ) {
     this.el = document.createElement("div");
     this.el.className = "pg-pagina guerras hidden";
@@ -237,7 +244,9 @@ export class Guerras {
     const n = this.bandos.length;
     // As they will be on the map: each group's sides together.
     const orden = ordenSala(this.bandos, this.porGrupos);
-    const tierras = orden.map((b) => this.mapa || b.escenario);
+    const plazas = Math.max(n, this.plazas);
+    const asientos = asientosDe(n, plazas);
+    const tierras = tierrasDe(orden.map((b) => this.mapa || b.escenario), plazas);
     const santuarios = new Set(this.bandos.map((b) => b.escenario)).size;
     const biomas = [...new Set(tierras)].map((id) => ESCENARIOS.find((e) => e.id === id)!).filter(Boolean);
     const falta = faltaSala(this.bandos.map(({ grupo, ...b }) => (this.porGrupos ? { ...b, grupo } : b)));
@@ -245,7 +254,7 @@ export class Guerras {
     const nota = falta ?? this.aviso;
     const lleno = n >= MAXIMO;
     const marca = (b: Bando, i: number) => {
-      const s = sitioBando(i, n);
+      const s = sitioBando(asientos[i]!, plazas);
       return `<span class="gr-marca" style="--bando:${PALETA.find((p) => p.id === b.color)?.color ?? "#fff"};left:${50 + s.x * 50}%;top:${50 + s.y * 50}%">${this.porGrupos ? b.grupo : ""}${this.bandos.indexOf(b) + 1}</span>`;
     };
     this.cuerpo.innerHTML = `
@@ -256,7 +265,9 @@ export class Guerras {
           <label class="gr-campo gr-c-nombre"><span>Nombre de la partida</span><input class="gr-caja" data-campo="sala" value="${esc(this.sala)}" maxlength="40" /></label>
           <label class="gr-campo"><span>Jugadores</span><span class="gr-caja">${GLIFO.grupo}<select data-campo="cuantos" aria-label="Número de jugadores">${Array.from({ length: MAXIMO - 1 }, (_, i) => `<option${i + 2 === n ? " selected" : ""}>${i + 2}</option>`).join("")}</select></span></label>
           <label class="gr-campo gr-c-mapa"><span>Mapa</span><span class="gr-caja">${GLIFO.mapa}<select data-campo="mapa"><option value="">Según los santuarios</option>${SANTUARIOS_GUERRA.map((s) => `<option value="${s.escenario}"${s.escenario === this.mapa ? " selected" : ""}>${esc(nombreEscenario(s.escenario))}</option>`).join("")}</select></span></label>
+          <label class="gr-campo"><span>Mapa para</span><span class="gr-caja"><select data-campo="plazas" aria-label="Para cuántos jugadores es el mapa">${Array.from({ length: PLAZAS_MAXIMO - n + 1 }, (_, i) => `<option${i + n === plazas ? " selected" : ""}>${i + n}</option>`).join("")}</select></span></label>
         </div>
+        <p class="pg-ayuda gr-ayuda-mapa">${cuentaPlazas(plazas, n)}</p>
         <label class="gr-campo gr-modelos"><span>Quién contra quién</span><span class="gr-caja">${GLIFO.espadas}<select data-campo="grupos"><option value="">Todos contra todos</option><option value="si"${this.porGrupos ? " selected" : ""}>Por grupos de santuarios</option></select></span></label>
         ${this.porGrupos ? `<p class="pg-ayuda">Los santuarios de un grupo son aliados: ven lo mismo, no se quitan energía y se ayudan. Elige el grupo de cada uno en su ficha.${n === 2 ? " Con dos jugadores hay uno por grupo: añade más." : ""}</p>` : ""}
         ${this.mapa ? `<p class="pg-ayuda gr-ayuda-mapa">${esc(cuentaMapa(this.mapa))}</p>` : ""}
@@ -273,7 +284,7 @@ export class Guerras {
       </section>
       <section class="gr-resumen mc-panel" aria-labelledby="gr-resumen-t">
         <h2 class="pg-seccion" id="gr-resumen-t">Resumen de la partida</h2>
-        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${santuarios}</li><li>${GLIFO.mapa}Mapa: ${this.mapa ? esc(nombreEscenario(this.mapa)) : "según los santuarios"}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
+        <ul><li>${GLIFO.grupo}Jugadores: ${n}</li><li>${GLIFO.arbol}Santuarios: ${santuarios}</li><li>${GLIFO.mapa}Mapa: ${this.mapa ? esc(nombreEscenario(this.mapa)) : "según los santuarios"}, para ${plazas}</li><li>${GLIFO.reloj}Modo: ${this.completos ? "Sin optimizar" : "Estándar"}</li></ul>
         ${this.porGrupos ? `<p class="gr-contra">${grupos.map(({ g, de }) => `<span><b>Grupo ${g}</b> ${de.map((b) => esc(b.nombre.trim() || `Jugador ${this.bandos.indexOf(b) + 1}`)).join(", ")}</span>`).join("<i>contra</i>")}</p>` : ""}
         <p class="pg-ayuda">${this.porGrupos ? "Un santuario queda fuera al perder su edificio maestro o un comandante colosal. Gana el grupo que deja fuera a todos los demás." : "Gana quien derribe el edificio maestro rival o un comandante colosal, todos contra todos."}</p>
       </section>
@@ -318,7 +329,7 @@ export class Guerras {
       const sala = ordenSala(this.bandos, this.porGrupos);
       b.disabled = true;
       b.querySelector("span")!.textContent = `Preparando «${this.sala.trim() || NOMBRE_SALA}»…`;
-      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe, ...(this.porGrupos ? { grupo: LETRAS.indexOf(x.grupo as (typeof LETRAS)[number]) } : {}) })), { completos: this.completos, ...(this.mapa ? { mapa: this.mapa } : {}) });
+      return this.crear(sala.map((x) => ({ nombre: x.nombre.trim() || `Jugador ${x.id}`, escenario: x.escenario, color: PALETA.find((p) => p.id === x.color)!.color, ia: x.tipo === "ia", heroe: x.heroe, ...(this.porGrupos ? { grupo: LETRAS.indexOf(x.grupo as (typeof LETRAS)[number]) } : {}) })), { completos: this.completos, ...(this.mapa ? { mapa: this.mapa } : {}), ...(this.plazas > this.bandos.length ? { plazas: this.plazas } : {}) });
     }
     if (b.dataset.personaje !== undefined) {
       this.creando = this.bando(b)?.id;
@@ -362,6 +373,10 @@ export class Guerras {
     if (s.dataset.campo === "mapa") {
       this.mapa = s.value;
       return this.repinta('[data-campo="mapa"]');
+    }
+    if (s.dataset.campo === "plazas") {
+      this.plazas = Number(s.value);
+      return this.repinta('[data-campo="plazas"]');
     }
     if (s.dataset.campo === "grupos") {
       this.porGrupos = !!s.value;

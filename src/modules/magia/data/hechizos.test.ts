@@ -154,10 +154,10 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     // D81: más las de los 14 maestros del santuario 1 (4 en Rastrear, 5 en Impulso, 5 en Cuidar), sin id de antes.
     // T72 (D86) y T75 (D94): y las de los 14 maestros del santuario 2 (3 en Rastrear, 2 en Impulso, 9 en Cuidar).
     // 2026-12-26: y las de los maestros de la fauna de la sabana y del polo (10, 7 y 5; modules/maestros/data).
-    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 3 + 10);
-    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 2 + 7);
-    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 9 + 5);
-    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14 + 22);
+    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 3 + 10 + 2);
+    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 2 + 7 + 1);
+    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 9 + 5 + 3);
+    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14 + 22 + 6);
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
     // T82: «Nutrir» es nuevo (no era uno de los 30).

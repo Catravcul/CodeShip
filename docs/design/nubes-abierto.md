@@ -68,7 +68,22 @@ empezar. Salen en el Mapa, en «Personajes».
 ## Las insignias y los jefes finales
 
 Las seis insignias del reino vuelan delante de la cabeza del dragón de gas (`CORTEJO_NUBES`), y sus dos jefes finales están en la pradera
-(`JEFES_NUBES`). Los sitios son nuestros. Faltan los maestros, uno por especie.
+(`JEFES_NUBES`). Los sitios son nuestros.
+
+## Sus maestros
+
+Uno por cada especie de su fauna (`maestros/data/nubes.ts`), al lado del grupo de los suyos más cercano a la llegada. De 6 a 19 h, en
+su forma humana, dan una lección con lo que su especie hacía de verdad; al superarla, enseñan su hechizo. De noche vuelven a la de
+animal. Lo que no se sabe por sus fósiles sale de sus parientes de hoy, y la fuente lo dice.
+
+| Maestro | Hechizo |
+|---|---|
+| La libélula gigante | Impulso: Vuelo en línea |
+| El insecto de seis alas | Cuidar: Sorbo de savia |
+| El milpiés gigante | Cuidar: Muda a salvo |
+| El milpiés de espinas | Cuidar: Guardia del nido |
+| El acorazado de las ciénagas | Rastrear: Rastrillo del barro |
+| El escorpión gigante | Rastrear: Ojos de día |
 
 ## Su fauna y su flora
 
@@ -118,4 +133,4 @@ La meseta (H05): la lámina la pone al norte; el dossier, al sur y al este. Se s
 
 ## Falta
 
-Ver [pendientes.md](../pendientes.md) «NU»: los maestros, los interiores y las alfombras entre islas para ella.
+Ver [pendientes.md](../pendientes.md) «NU»: los interiores y las alfombras entre islas para ella.

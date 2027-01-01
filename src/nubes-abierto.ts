@@ -92,7 +92,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     },
   });
   const siguiendo = new Seguimiento();
-  const gente = new GenteNubes({ suelo: (x, z) => malla.suelo(x, z), libre: llano }, islas.islas);
+  const gente = new GenteNubes({ suelo: (x, z) => malla.suelo(x, z), libre: llano }, islas);
   scene.add(gente.root);
   scene.add(fauna.root);
   scene.add(tierra.root, arboles.root, hierba.mesh, islas.root, techo.root);
@@ -293,7 +293,9 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   }
 
   /** Before someone, in the field; on an island, in the air over its plaza (who is where there is known on coming near). */
-  function irPersona(p: { readonly x: number; readonly y: number; readonly z: number }): void {
+  function irPersona(p: { readonly vuela: boolean; readonly x: number; readonly y: number; readonly z: number }): void {
+    // (On their carpet: beside them in the air.)
+    if (p.vuela) return volarA(p.x + 7, p.y + 1, p.z + 4, p);
     const w = islas.en(p.x, p.z);
     if (!w) return junto(p.x + 2.6, p.z + 1, p);
     const q = w.fuera(0, w.tierra.rz * 1.15);

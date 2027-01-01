@@ -140,8 +140,10 @@ export class GentePropia {
       if (pts.length === n + 1) return route(pts);
     }
     const alto = Math.max(a.y, yb) + (this.l.vuelo ?? 14);
-    const [x, z] = [b.x - a.x, b.z - a.z];
-    return route([{ x: a.x, y: a.y, z: a.z }, { x: a.x + x * 0.02, y: alto - 2, z: a.z + z * 0.02, fly: true }, { x: a.x + x * 0.08, y: alto, z: a.z + z * 0.08, fly: true }, { x: a.x + x * 0.92, y: alto, z: a.z + z * 0.92, fly: true }, { x: a.x + x * 0.98, y: alto - 2, z: a.z + z * 0.98, fly: true }, { x: b.x, y: yb, z: b.z, fly: true }]);
+    // (Straight up from where they stand, over, and straight down: nothing is brushed.)
+    const k = Math.min(0.02, 1.5 / Math.max(d, 0.1));
+    const en = (f: number, y: number): Waypoint => ({ x: a.x + (b.x - a.x) * f, y, z: a.z + (b.z - a.z) * f, fly: true });
+    return route([{ x: a.x, y: a.y, z: a.z }, en(k, alto - 2), en(k * 4, alto), en(1 - k * 4, alto), en(1 - k, alto - 2), { x: b.x, y: yb, z: b.z, fly: true }]);
   }
 
   frame(dt: number, hora: number, dia: number, cam: THREE.Vector3): void {
@@ -162,7 +164,7 @@ export class GentePropia {
         p.g.visible = false;
         return;
       }
-      if (!p.en || p.en.provisional) this.poner(p, q);
+      if (!p.en || (p.en.provisional && !p.camino)) this.poner(p, q);
       else if (p.espera <= 0 && !p.camino && (p.en.x !== q.x || p.en.z !== q.z || p.en.zona !== q.zona)) {
         const seVe = p.g.position.distanceTo(cam) < VER_M || Math.hypot(q.x - cam.x, this.altura(q) - cam.y, q.z - cam.z) < VER_M;
         if (seVe) {
@@ -171,6 +173,7 @@ export class GentePropia {
           p.s = 0;
         } else this.poner(p, q);
       }
+      else if (!p.camino && p.espera <= 0 && (p.en.hace !== q.hace || p.en.yaw !== q.yaw)) this.poner(p, q);
       let volando = false;
       if (p.camino) {
         const ya = along(p.camino, p.s);
@@ -190,6 +193,8 @@ export class GentePropia {
       if (!p.f) {
         p.f = personFigure(p.nombre);
         p.g.add(p.f.root);
+        // (Its model takes a while: seen from afar, made again once it is here.)
+        void p.f.modeloListo?.then(() => void (p.poseLejos = undefined));
       }
       const f = p.f;
       const cerca = d < PIEZAS_M * (f.root.visible ? 1.1 : 1);
@@ -204,7 +209,7 @@ export class GentePropia {
       }
       if (!cerca && p.poseLejos !== pose) {
         f.root.visible = true;
-        // (Nothing to bake until their model arrives: tried again the next frame.)
+        // (Nothing to draw yet, while their model comes: tried again at the next frame.)
         const g = bakeFigure(f.root, p.g);
         if (g) {
           if (p.lejos) {
@@ -263,13 +268,13 @@ export class GentePropia {
     return this.gente.filter((p) => p.g.visible).map((p) => ({ nombre: p.nombre, clase: "persona" as const, x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, objeto: p.g, largoM: 1.7 }));
   }
   /** Each one in sight now, where they are and what they do (the Mapa's «Personajes»). */
-  lista(): { readonly nombre: string; readonly que: string; readonly x: number; readonly y: number; readonly z: number }[] {
+  lista(): { readonly nombre: string; readonly que: string; readonly vuela: boolean; readonly x: number; readonly y: number; readonly z: number }[] {
     return this.gente.flatMap((p) => {
       if (!p.en) return [];
       const { x, y, z } = p.g.position;
       const s = p.en.sitio;
       const que = p.camino ? `de camino ${s.startsWith("el ") ? `al ${s.slice(3)}` : `a ${s}`}` : `en ${s}`;
-      return [{ nombre: p.nombre, que, x, y, z }];
+      return [{ nombre: p.nombre, que, vuela: p.alfombra.visible, x, y, z }];
     });
   }
 }

@@ -40,4 +40,13 @@ describe("los humanos de un mundo abierto (Berón 2027-01-01: los que tenemos, e
     expect(alto({ zona: "b" })).toBeGreaterThan(10);
     expect(alto({}, false)).toBeGreaterThan(10);
   });
+  it("sin moverse de su puesto cambia lo que hace; y hacia uno aún sin cargar sale en alfombra, no desaparece", () => {
+    const g = new GentePropia({ nombre: "g", puesto: (_, __, act) => (act === "desayuno" ? { ...lado(0), sitio: "la mesa" } : act === "entrenamiento" ? { ...lado(0), hace: "asana", sitio: "el corro" } : { ...lado(900, "b"), provisional: true }) }, ["Andrea"]);
+    g.frame(0.1, 7.5, 0, cam);
+    for (let k = 0; k < 100; k++) g.frame(0.1, 8.5, 0, cam);
+    expect(g.lista()[0]!.que).toBe("en el corro");
+    for (let k = 0; k < 100; k++) g.frame(0.1, 9.5, 0, cam);
+    expect(g.lista()[0]).toMatchObject({ vuela: true });
+    expect(g.seres()).toHaveLength(1);
+  });
 });

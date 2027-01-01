@@ -1,6 +1,6 @@
 import type * as THREE from "three";
 import { GentePropia, type PuestoGente } from "./gente-propia";
-import type { IslaVista } from "./adapters/three/nubes-abierto-islas";
+import type { IslaVista, IslasVista } from "./adapters/three/nubes-abierto-islas";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { ABRE_H, CAMPO, CIERRA_H, grupoDe, type CampoId } from "@modules/nubes-abierto/data/gente";
 import { MAR_DE_NUBES_Y } from "@modules/nubes-abierto/data/nubes-abierto";
@@ -19,7 +19,10 @@ const ESPIRAL = 2.39996;
 export class GenteNubes extends GentePropia {
   private hora = 9.2;
   private jornada = 0;
-  constructor(tierra: { suelo(x: number, z: number): number | undefined; libre(x: number, z: number): boolean }, islas: readonly IslaVista[]) {
+  constructor(tierra: { suelo(x: number, z: number): number | undefined; libre(x: number, z: number): boolean }, { islas, listo }: Pick<IslasVista, "islas" | "listo">) {
+    // (One whose model never came keeps the ground made for it.)
+    let todas = false;
+    void listo.then(() => void (todas = true));
     const cerca = new Set<IslaVista>();
     const enIsla = new Map<IslaVista, readonly Punto[]>();
     const enCampo = new Map<CampoId, readonly Punto[]>();
@@ -68,7 +71,8 @@ export class GenteNubes extends GentePropia {
     };
     super({
       nombre: "gente-nubes",
-      vuelo: 75,
+      // (Over the tallest of the buildings, whose towers stand 123 m over their ground.)
+      vuelo: 135,
       puesto(_, i, act, dia): PuestoGente | undefined {
         if (act === "dormir") return undefined;
         const { g, k, hace } = grupoDe(act, i, dia);
@@ -79,7 +83,7 @@ export class GenteNubes extends GentePropia {
         }
         const w = islas.find((v) => v.nodo.id === g.en)!;
         const base = { zona: w.nodo.id, sitio: nombreIsla(w), hace };
-        const ps = w.lista && cerca.has(w) ? isla(w) : [];
+        const ps = cerca.has(w) ? isla(w) : [];
         const q = ps[k % ps.length];
         // (Far, or not there yet: about there, and not drawn.)
         if (!q) return { ...base, x: w.nodo.x, y: w.nodo.y, z: w.nodo.z, yaw: 0, provisional: true };
@@ -102,7 +106,7 @@ export class GenteNubes extends GentePropia {
       },
     });
     this.mira = (cam) => {
-      for (const w of islas) if (w.lista && !cerca.has(w) && Math.hypot(cam.x - w.nodo.x, cam.y - w.nodo.y, cam.z - w.nodo.z) < BUSCA_M) return void cerca.add(w);
+      for (const w of islas) if ((w.lista || todas) && !cerca.has(w) && Math.hypot(cam.x - w.nodo.x, cam.y - w.nodo.y, cam.z - w.nodo.z) < BUSCA_M) return void cerca.add(w);
     };
   }
   private readonly mira: (cam: THREE.Vector3) => void;

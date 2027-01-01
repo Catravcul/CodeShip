@@ -1404,11 +1404,9 @@ export class Partida {
         const quien = edificio === undefined ? p.masCerca(x, z, 2, -1, (u) => u.bando === lado) : undefined;
         for (const u of p.cerca(x, z, radio, (o) => o.bando === lado)) p.siente(u, TITAN.fuerza * (u === quien ? 1 : TITAN.salpica), false);
         const e = edificio === undefined ? undefined : p.porId.get(edificio)?.e;
-        // And every building of the sanctuary round there, as anyone's blow that reaches round.
-        for (const o of [...p.edificios]) {
-          if (o.bando !== lado || (o !== e && (!p.enPie(o) || Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) > radio))) continue;
-          p.gasta(o, TITAN.contraEdificio * (o === e ? 1 : TITAN.salpica), false);
-        }
+        if (e) p.gasta(e, TITAN.contraEdificio, false);
+        // And every other building of the sanctuary round there, as anyone's blow that reaches round.
+        for (const o of [...p.edificios]) if (o !== e && o.bando === lado && p.enPie(o) && p.porId.has(o.id) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, TITAN.contraEdificio * TITAN.salpica, false);
       },
       responde: (id, fuerza, de) => p.responde(id, fuerza, de),
       muerde: (de, edificio, fuerza) => {
@@ -1420,7 +1418,7 @@ export class Partida {
         p.gasta(e, fuerza, false);
         // And, if its blows reach round, the other buildings and the people near there.
         if (!radio) return;
-        for (const o of [...p.edificios]) if (o !== e && o.bando === e.bando && p.enPie(o) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, fuerza * COMBATE.salpica, false);
+        for (const o of [...p.edificios]) if (o !== e && o.bando === e.bando && p.enPie(o) && p.porId.has(o.id) && Math.hypot(o.x - x, o.z - z) - radioDe(o.tipo) <= radio) p.gasta(o, fuerza * COMBATE.salpica, false);
         for (const u of p.cerca(x, z, radio, (o) => o.bando === e.bando)) p.sienteAnimal(u, (fuerza / PACK.contraEdificio) * COMBATE.salpica, de);
       },
       pack: (lado, x, z, cuantos) => p.sucesos.push({ tipo: "pack", bando: lado, x, z, cuantos }),

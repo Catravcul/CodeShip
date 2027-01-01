@@ -5,9 +5,6 @@
  * The numbers, ours.
  */
 
-/** An hour of the match (s). */
-export const HORA_S = 7.5;
-
 export interface Servicio {
   readonly que: "alojamiento" | "comida" | "entrenamiento" | "ciencias";
   readonly icono: string;

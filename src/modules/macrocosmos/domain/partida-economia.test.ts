@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CARTA, COCINA } from "../data/despensa";
-import { ECONOMIA, HORA_S, SERVICIOS } from "../data/economia";
+import { ECONOMIA, SERVICIOS } from "../data/economia";
+import { HORARIO } from "../data/horario";
 import { edificio } from "../data/ejercito";
 import { suple } from "./economia";
 import { Partida, enCampo, type EdificioGuerra } from "./partida";
@@ -17,10 +18,10 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     const p = una();
     const b = p.bandos[0]!;
     expect(p.cuentas(b)).toMatchObject({ entra: 0, visitas: 0 });
-    p.avanza(HORA_S * 1.5);
+    p.avanza(HORARIO.horaS * 1.5);
     expect(el(p, "residencias").visitas).toBe(1);
     expect(el(p, "invernadero").visitas).toBe(0);
-    p.avanza(HORA_S * 10);
+    p.avanza(HORARIO.horaS * 10);
     expect(el(p, "residencias").visitas).toBe(SERVICIOS.residencias!.plazas);
     expect(el(p, "principal").visitas).toBe(SERVICIOS.principal!.plazas);
     const antes = b.dinero;
@@ -34,11 +35,11 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
 
   it("si atacan el santuario, las visitas se ponen a salvo y no pagan hasta que pasa", () => {
     const p = una();
-    p.avanza(HORA_S * 4);
+    p.avanza(HORARIO.horaS * 4);
     el(p, "taller").calma = 0;
     p.avanza(0.2);
     expect(p.cuentas(p.bandos[0]!).visitas).toBe(0);
-    p.avanza(ECONOMIA.calmaS + HORA_S * 1.5);
+    p.avanza(ECONOMIA.calmaS + HORARIO.horaS * 1.5);
     expect(p.cuentas(p.bandos[0]!).visitas).toBeGreaterThan(0);
   });
 
@@ -101,7 +102,7 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     for (const e of p.edificios) if (e.bando === 0 && e !== h) p.sacar(b, e.id, 9);
     b.dinero = 0;
     p.sucesos = [];
-    p.avanza(HORA_S + 0.5);
+    p.avanza(HORARIO.horaS + 0.5);
     expect(h.contratados).toBe(0);
     expect(p.sucesos).toContainEqual(expect.objectContaining({ tipo: "externos-se-van", cuantos: 1 }));
     expect(p.contratar(b, h.id)).toEqual({ ok: false, motivo: "dinero" });
@@ -124,7 +125,7 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     expect(b.despensa.hay.mango).toBeGreaterThan(mango);
     // Nothing left to eat: hunger comes, and one's breath comes back slower.
     b.recursos.alimentos = 0;
-    p.avanza(HORA_S * 12);
+    p.avanza(HORARIO.horaS * 12);
     expect(b.despensa.nutridos).toBeLessThan(0.6);
   });
 
@@ -149,15 +150,15 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     for (const e of p.edificios) if (e.bando === 0 && e !== h) p.sacar(b, e.id, 9);
     b.dinero = 50;
     p.contratar(b, h.id);
-    p.avanza(HORA_S - 0.5);
+    p.avanza(HORARIO.horaS - 0.5);
     p.contratar(b, h.id);
-    expect(b.dinero).toBeCloseTo(50 - ECONOMIA.salarioH * (1 + 0.5 / HORA_S), 1);
+    expect(b.dinero).toBeCloseTo(50 - ECONOMIA.salarioH * (1 + 0.5 / HORARIO.horaS), 1);
   });
 
   it("con todos los puestos llenos, un Centro de alimentación da de comer a todos los de una base y le sobra", () => {
     const p = una();
     const b = p.bandos[0]!;
-    const alMinuto = (p.comensales(b) * COCINA.raciones * 60) / HORA_S / 24;
+    const alMinuto = (p.comensales(b) * COCINA.raciones * 60) / HORARIO.horaS / 24;
     expect(p.gana(b).alimentos).toBeGreaterThan(alMinuto * 3);
   });
 

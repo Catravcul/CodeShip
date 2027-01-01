@@ -1,5 +1,6 @@
 import { CARTA, COCINA, GRUPOS, INGREDIENTES, MICROS, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
-import { ECONOMIA, HORA_S, SERVICIOS } from "@modules/macrocosmos/data/economia";
+import { ECONOMIA, SERVICIOS } from "@modules/macrocosmos/data/economia";
+import { HORARIO } from "@modules/macrocosmos/data/horario";
 import type { Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
 import { pagan, plazasDe, suple } from "@modules/macrocosmos/domain/economia";
@@ -7,7 +8,7 @@ import type { BandoGuerra, EdificioGuerra, Partida } from "@modules/macrocosmos/
 
 /** The sanctuary's money, restaurant and larder in the war's sheets (docs/design/macrocosmos.md §3.1 and §3.2). */
 export const DINERO = "💰";
-const alMin = (porHora: number): number => Math.round((porHora * 60) / HORA_S);
+const alMin = (porHora: number): number => Math.round((porHora * 60) / HORARIO.horaS);
 const kilos = (g: number): string => (g < 9950 ? (g / 1000).toFixed(1).replace(".", ",") : String(Math.round(g / 1000)));
 
 /** What of that price of a work is bought outside, beside it: written apart (`ponDinero`), for it changes by the second and the card must stay under the finger. */

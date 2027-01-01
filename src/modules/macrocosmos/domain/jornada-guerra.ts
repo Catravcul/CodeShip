@@ -1,5 +1,6 @@
 import type { Rol } from "../data/ejercito";
-import { CUIDA_ANIMALES, DIA, JORNADA_GUERRA, PASOS, TAREAS, type Bloque, type Carga, type Paso } from "../data/jornada-guerra";
+import { CUIDA_ANIMALES, JORNADA_GUERRA, PASOS, TAREAS, type Bloque, type Carga, type Paso } from "../data/jornada-guerra";
+import type { Turno } from "./horario";
 import type { Punto } from "./terreno";
 
 /**
@@ -9,8 +10,6 @@ import type { Punto } from "./terreno";
  */
 export interface Quehacer {
   readonly bloque: Bloque;
-  /** When it began its last tasks (s of the match). */
-  readonly tareasDesde: number;
   readonly paso: Paso;
   /** The steps after this one. */
   readonly sigue: readonly Paso[];
@@ -28,12 +27,8 @@ export interface Quehacer {
   ahi: boolean;
 }
 
-/** What part of the day comes after that one, its tasks having begun then; the first of all, one each, so they do not all eat at once. */
-export function bloqueTras(antes: Pick<Quehacer, "bloque" | "tareasDesde"> | undefined, tiempo: number, id: number): Bloque {
-  if (!antes) return DIA[id % DIA.length]!;
-  if (antes.bloque === "tareas" && tiempo - antes.tareasDesde < JORNADA_GUERRA.tareasS) return "tareas";
-  return DIA[(DIA.indexOf(antes.bloque) + 1) % DIA.length]!;
-}
+/** What one does at that hour, with so many of its free time gone. */
+export const bloqueDe = (t: Turno, libre: number): Bloque => (t === "estudio" ? "estudio" : t !== "libre" ? "tareas" : libre < JORNADA_GUERRA.comeH ? "comida" : libre < JORNADA_GUERRA.casaH ? "libre" : "casa");
 
 /** What one does in that part of the day. */
 export const pasosDe = (b: Bloque, rol: Rol, conAnimales: boolean): readonly Paso[] => (b !== "tareas" ? PASOS[b] : conAnimales ? CUIDA_ANIMALES : TAREAS[rol]);

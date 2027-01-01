@@ -19,7 +19,7 @@ const quedaSolo = (p: Partida, u: UnidadGuerra) => { for (const o of suya(p, u.b
 /** Someone inside each of that side's buildings that has nobody: whoever attends it (Berón 2026-12-31 14:03), come for that. */
 const atendidos = (p: Partida, b = 0) => {
   for (const e of p.edificios.filter((x) => x.bando === b && x.obra >= 1 && !p.atiende(x)))
-    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z });
+    Object.assign((p as unknown as { nace: (b: BandoGuerra, n: 1, para: undefined, i: number) => UnidadGuerra }).nace(p.bandos[b]!, 1, undefined, 0), { trabaja: e.id, plantilla: e.id, x: e.x, z: e.z, horas: { trabajo: -1e6, libre: 0, despierto: 0 } });
 };
 
 describe("una partida de la guerra amistosa", () => {
@@ -202,7 +202,7 @@ describe("una partida de la guerra amistosa", () => {
       expect(p.obreros(obra).map((u) => u.id).sort()).toEqual(us.map((u) => u.id).sort());
       while (obra.obra < 1) p.avanza(0.1);
       for (const u of us) expect(u.energia).toBeLessThan(p.lleno(u));
-      for (const u of suya(p).filter((x) => !us.includes(x))) expect(u.energia).toBe(p.lleno(u));
+      for (const u of suya(p).filter((x) => !us.includes(x) && x.trabaja === undefined)) expect(u.energia).toBe(p.lleno(u));
       return { s: p.tiempo, cada: p.lleno(us[0]!) - us[0]!.energia };
     };
     const [uno, cuatro] = [con(1), con(4)];
@@ -977,7 +977,7 @@ describe("una partida de la guerra amistosa", () => {
   it("andan a donde se les manda rodeando los edificios, y ninguno acaba dentro de uno", () => {
     const p = dos();
     const b = p.bandos[0]!;
-    const us = suya(p).filter((u) => u.profesion === "guerrero");
+    const us = suya(p).filter((u) => u.profesion === "guerrero" && u.plantilla === undefined);
     const a = { x: b.x, z: b.z + 24 };
     p.mandar(b, us.map((u) => u.id), a);
     p.avanza(25);
@@ -1033,7 +1033,7 @@ describe("una partida de la guerra amistosa", () => {
     b.investigadas.push(nivel(5).investigacion!);
     expect(p.reclutar(b, 5, "guerrero", 0)).toEqual({ ok: true });
     p.avanza(PARTIDA.reclutaS[5]! + 1);
-    const us = suya(p).filter(enCampo);
+    const us = suya(p).filter((u) => enCampo(u) && u.plantilla === undefined);
     const wendigo = us.find((u) => u.secundario)!;
     wendigo.nivel = 3;
     wendigo.secundario!.experiencia = 220;
@@ -1045,7 +1045,7 @@ describe("una partida de la guerra amistosa", () => {
     for (const u of us) expect(lejos(u), u.profesion).toBeGreaterThan(PARTIDA.casaM);
     p.aCasa(b, antes.ids);
     p.avanza(90);
-    expect(suya(p).filter(enCampo).map((u) => u.id)).toEqual(antes.ids);
+    expect(suya(p).filter((u) => enCampo(u) && u.plantilla === undefined).map((u) => u.id)).toEqual(antes.ids);
     expect(p.gente(b)).toEqual(antes.gente);
     for (const u of us) {
       expect(lejos(u), u.profesion).toBeLessThan(PARTIDA.casaM);

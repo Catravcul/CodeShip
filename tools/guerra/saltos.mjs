@@ -43,7 +43,7 @@ await p.evaluate(() => {
     rico(n = 1e4) { for (const k of ["energia", "biomasa", "materiaTecnica", "alimentos"]) g.mio.recursos[k] = n; g.hud.pinta(); },
     levanta(tipo) { if (!g.partida.edificios.some((x) => x.bando === 0 && x.tipo === tipo)) g.partida.construir(g.mio, tipo, g.partida.libres(g.mio)[0]); const e = g.partida.edificios.find((x) => x.bando === 0 && x.tipo === tipo); if (e) { e.obra = 1; S.atiende(e); } },
     // Whoever attends it: with nobody inside it researches nothing, calls nobody in and gives no class.
-    atiende(e) { if (!g.partida.atiende(e)) Object.assign(g.partida.nace(g.mio, 1, undefined, 0), { trabaja: e.id, x: e.x, z: e.z }); },
+    atiende(e) { if (!g.partida.atiende(e)) Object.assign(g.partida.nace(g.mio, 1, undefined, 0), { trabaja: e.id, plantilla: e.id, x: e.x, z: e.z, horas: { trabajo: -1e6, libre: 0, despierto: 0 } }); },
   });
   // (Nobody brings the base down meanwhile: the titan comes at minute 10.)
   g.partida.trampa(g.mio, "invencible", true);

@@ -182,7 +182,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     entrar(id) {
       const r = partida.entra(mio, id);
-      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", nadie: "No hay nadie libre: une a un residente, o elige a alguien y toca el edificio" }[r.motivo], "mal");
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", nadie: "No hay nadie de servicio y sin tarea: une a un residente, o elige a alguien y toca el edificio" }[r.motivo], "mal");
     },
     sacar(id) {
       if (!partida.sacar(mio, id)) hud.aviso("No cabe fuera: la población está al tope", "mal");
@@ -201,7 +201,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     tropa() {
       mando.construir(undefined);
       // Whoever is on the way to train, or teaching, or at work on a building, goes on; the catastrophe stays in its base.
-      const libres = suyas().filter((u) => !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "ensenar" && !vivencia(u)?.cola.length);
+      const libres = suyas().filter((u) => partida.disponible(u) && !u.forma && u.orden.tipo !== "formarse" && u.orden.tipo !== "ensenar" && !vivencia(u)?.cola.length);
       const ociosas = libres.filter((u) => u.orden.tipo !== "obrar");
       // (All of them at work: those, then.)
       const us = ociosas.length ? ociosas : libres;
@@ -323,7 +323,9 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       elegidas.clear();
       return hud.abre({ tipo: "nevaeh" });
     }
-    const mias = mando.elegidas();
+    const mias = mando.elegidas().filter((u) => partida.disponible(u));
+    // A building's people go nowhere with the troop: they are at their hours.
+    if (!mias.length && mando.elegidas().length && !(t && t.bando === mio.id)) return hud.aviso("Trabaja en un edificio: para llevarlo, usa «Sale uno» en su ficha");
     if (t && t.bando !== mio.id && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
       hud.abre({ tipo: "tropa" });
@@ -337,7 +339,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     if (t && suyo && partida.pideManos(suyo) && mias.length) {
       partida.mandar(mio, mias.map((u) => u.id), { id: t.id });
       const van = partida.obreros(suyo).length;
-      hud.aviso(van ? `${van === 1 ? "Va 1" : `Van ${van}`} a ${suyo.obra < 1 ? "construir" : "reparar"}` : "No pueden trabajar ahí", van ? "" : "mal");
+      hud.aviso(van ? `${van === 1 ? "Va 1" : `Van ${van}`} a ${suyo.obra < 1 ? "construir" : "reparar"}` : mias.every((u) => partida.turno(u) === "libre") ? "En su tiempo libre no aceptan trabajo" : "No pueden trabajar ahí", van ? "" : "mal");
       return vista.senala(t.x, t.z, false);
     }
     // One of its own that produces, with posts free: whoever of those chosen can goes in to work.
@@ -405,6 +407,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     const [y0, y1] = [Math.min(d.y, d.y0), Math.max(d.y, d.y0)];
     const v = new THREE.Vector3();
     const dentro = suyas().filter((u) => {
+      if (!partida.disponible(u)) return false;
       v.set(u.x, 1.5, u.z).project(camara);
       const x = ((v.x + 1) / 2) * innerWidth;
       const y = ((1 - v.y) / 2) * innerHeight;

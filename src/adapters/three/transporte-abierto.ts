@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { LINEAS, dondeVa, type QuienVa } from "@modules/earth-medium/application/transporte";
+import { dondeVaEn, type Horario, type QuienVa } from "@modules/transporte/domain/horario";
 import { nave, vehiculo, type FormaVehiculo } from "./guerra-vehiculos";
 
 /**
- * LA NAVE Y LOS VEHÍCULOS DE EARTH MEDIO (docs/design/earth-medium.md «La Terminal y sus vehículos»): las formas de las guerras
- * (`guerra-vehiculos.ts`), provisionales, a la talla de quien anda por aquí. Una malla cada uno: cuatro en total.
+ * LA NAVE Y LOS VEHÍCULOS DE UN MUNDO ABIERTO (docs/design/turismo-abierto.md): las formas de las guerras (`guerra-vehiculos.ts`),
+ * provisionales, a la talla de quien anda por aquí. Una malla cada uno: cuatro en total.
  */
 /** How many times its model each one is: in the wars, people stand 5.6 m tall. */
 const TALLA: Readonly<Record<QuienVa, number>> = { bus: 0.75, ambulancia: 0.75, bomberos: 0.75, nave: 1.5 };
@@ -37,14 +37,15 @@ interface Uno {
   readonly l: number;
   readonly h: number;
 }
-export class TransporteTierra {
+export class TransporteAbierto {
   readonly root = new THREE.Group();
   private readonly todos: readonly Uno[];
-  constructor() {
+  /** `sumergido`: under the water, as submarines. */
+  constructor(private readonly h: Horario, sumergido = false) {
     this.root.name = "transporte";
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x22221f });
-    this.todos = (Object.keys(LINEAS) as QuienVa[]).map((quien) => {
-      const g = unida(quien === "nave" ? nave(false) : vehiculo(quien, "todo"));
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, ...(sumergido ? { color: 0x6c7478, emissive: 0x16262c } : { emissive: 0x22221f }) });
+    this.todos = (Object.keys(h.lineas) as QuienVa[]).map((quien) => {
+      const g = unida(quien === "nave" ? nave(sumergido) : vehiculo(quien, sumergido ? "submarino" : "todo"));
       const s = TALLA[quien];
       g.scale(s, s, s).computeBoundingBox();
       const { max } = g.boundingBox!;
@@ -57,7 +58,7 @@ export class TransporteTierra {
   /** `t`: the seconds of its timetable; `ojo`: from where it is seen; `salas`: an island whose building's rooms are open, where they would stand in them. */
   frame(t: number, ojo: { readonly x: number; readonly z: number }, salas?: { readonly x: number; readonly z: number; readonly r: number }): void {
     for (const { quien, malla } of this.todos) {
-      const p = dondeVa(quien, t);
+      const p = dondeVaEn(this.h, quien, t);
       malla.visible = !!p && Math.hypot(p.x - ojo.x, p.z - ojo.z) < LEJOS_M && !(salas && Math.hypot(p.x - salas.x, p.z - salas.z) < salas.r);
       if (!p) continue;
       const mece = p.flota ? Math.sin(t * 1.4) * 0.12 : p.vuela ? Math.sin(t * 1.9) * 0.08 : 0;

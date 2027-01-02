@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { APEADEROS, NODOS_TIERRA, PISTA, SUELO_ISLA } from "@modules/earth-medium/data/earth-medium";
-import { HORARIO_S, LINEAS, dondeVa, type QuienVa } from "@modules/earth-medium/application/transporte";
+import { HORARIO, HORARIO_S, LINEAS, dondeVa, type QuienVa } from "@modules/earth-medium/application/transporte";
 import { SUBE_TIERRA, paradasTierra } from "@modules/earth-medium/application/alfombras";
 import { alturaIsla, altura } from "@modules/earth-medium/domain/terreno";
 import { giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 import { rutaAlfombra } from "@modules/nubes-abierto/domain/alfombras";
 import { Solidos } from "@modules/nubes-abierto/domain/solidos";
-import { terminalTierra } from "./earth-medium-terminal";
-import { TransporteTierra } from "./earth-medium-transporte";
+import { terminalTierra } from "./terminal-vuelo";
+import { TransporteAbierto } from "./transporte-abierto";
 
 const n = NODOS_TIERRA.find((q) => q.id === "terminal")!;
 const g = terminalTierra();
@@ -42,7 +42,7 @@ describe("la Terminal de earth medio, provisional", () => {
     expect([...mal].slice(0, 6).join("; ")).toBe("");
   });
   it("es ligera, y cuatro mallas bastan para todo lo que se mueve", () => {
-    const t = new TransporteTierra();
+    const t = new TransporteAbierto(HORARIO);
     expect(t.root.children).toHaveLength(4);
     const tri = (q: typeof g): number => q.attributes.position!.count / 3;
     const suma = t.root.children.reduce((a, m) => a + tri((m as unknown as { geometry: typeof g }).geometry), 0);
@@ -50,7 +50,7 @@ describe("la Terminal de earth medio, provisional", () => {
     expect(tri(g)).toBeLessThan(9000);
   });
   it("no se atraviesa un vehículo parado, y quien queda dentro puede salir", () => {
-    const t = new TransporteTierra();
+    const t = new TransporteAbierto(HORARIO);
     t.frame(80, n);
     const p = dondeVa("bus", 80)!;
     const fuera = { x: p.x + 30, z: p.z };

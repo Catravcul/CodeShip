@@ -6,14 +6,14 @@ import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import MEDIDAS from "@modules/earth-medium/data/medidas.json";
 import { IslaVista, mallas, salasEn, visteIsla, type SalasVista } from "./nubes-abierto-islas";
-import { terminalTierra } from "./earth-medium-terminal";
+import { terminalTierra } from "./terminal-vuelo";
 import { azar, materialSuelo } from "./nubes-abierto-luz";
 
 /**
  * LAS ONCE ISLAS DE EARTH MEDIO (docs/design/earth-medium.md «Las islas»): suelo de tierra gruesa sostenido por árboles enormes,
  * con la fauna pasando por debajo, y encima su edificio, los modelos de las láminas (tools/blender/rts_tierra.py). Mientras
  * llega cada uno, un volumen de aquí: torres de pétalos blancos con nervios de madera. La Terminal, que aún no tiene lámina, es
- * la de `earth-medium-terminal.ts`.
+ * la de `terminal-vuelo.ts`.
  */
 const TAU = Math.PI * 2;
 function colorea(g: THREE.BufferGeometry, de: (x: number, y: number, z: number, o: THREE.Color) => void): THREE.BufferGeometry {

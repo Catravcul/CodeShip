@@ -1,3 +1,4 @@
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import { ARBOL, CAVERNA, EDIFICIOS, ISLAS, LAGO, MESETA, MIRADOR, POZAS, REPISAS, SALIENTE, type Poza } from "../data/oasis";
 
 /**
@@ -171,7 +172,7 @@ export function sitioEdificio(e: (typeof EDIFICIOS)[number]): { readonly x: numb
   return { x, y: e.y, z, mira: Math.atan2(-x, -z) };
 }
 
-/** `n` places over the floor, spread evenly (all over it, or in `zonas`), where `vale` says so (the plants, the lamps, the homes). */
+/** `n` places over the floor, spread evenly (all over it, or in `zonas`), where `vale` says so, never on the terminal nor its stops (the plants, the lamps, the homes). */
 export function repartir(n: number, semilla: number, vale: (x: number, z: number, y: number) => boolean, zonas: readonly { readonly x: number; readonly z: number; readonly r: number }[] = [{ x: 0, z: 0, r: CAVERNA.radio }]): { x: number; z: number; y: number; k: number }[] {
   const out: { x: number; z: number; y: number; k: number }[] = [];
   for (let i = 0; out.length < n && i < n * 14; i++) {
@@ -181,7 +182,7 @@ export function repartir(n: number, semilla: number, vale: (x: number, z: number
     const x = zona.x + Math.cos(a) * r;
     const z = zona.z + Math.sin(a) * r;
     const y = suelo(x, z);
-    if (y !== undefined && vale(x, z, y)) out.push({ x, z, y, k: azar(i + 3, semilla * 2 + 1) });
+    if (y !== undefined && !ocupado(TURISMO.oasis, x, z, 2) && vale(x, z, y)) out.push({ x, z, y, k: azar(i + 3, semilla * 2 + 1) });
   }
   return out;
 }

@@ -37,6 +37,8 @@ import { ECO } from "@modules/magia/domain/eco";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { DuelosFauna, FaunaEnLista, deNombre } from "./duelos-fauna";
 import { RootMenu } from "./ui/root-menu";
+import { TurismoAbierto } from "./turismo-abierto";
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import { GenteEscena } from "./gente-escena";
 import { corrosFondo, pisaFondo } from "@modules/aerial-sanctuary/application/gente";
 import { HUMANOS } from "@modules/personajes/data/humanos";
@@ -278,6 +280,8 @@ class FondoHadal implements EscenaCompuerta {
       return b;
     },
   });
+  /** The terminal, its submarines and the tourists, with their own lights on (turismo-abierto.ts). */
+  readonly turismo = new TurismoAbierto(TURISMO.fondo, sueloFondo, { tonos: { claro: 0xe6f2f4, madera: 0x5f7f8a, vidrio: 0x6fd0d8, piedra: 0x7c8a90 }, luz: 0x35505a });
   /** What the orange button offers now: the hatch, one of the bosses, or nothing. */
   private boton = "";
 
@@ -336,7 +340,7 @@ class FondoHadal implements EscenaCompuerta {
     this.pool = new PoolMorfologico("fauna-hadal", n + 8, alas + 16);
     s.add(this.pool.opacos, this.pool.alas);
     // Every human we have (reglas.md §6.6), sorcerers at ease under the water, by the gate, the xenophyophores and the vents.
-    s.add(this.gente.root);
+    s.add(this.gente.root, this.turismo.root);
     // K10: el bosque fijo, quieto: sus bloques se ponen una vez (dos llamadas de dibujo).
     let nf = 0;
     let af = 0;
@@ -721,7 +725,7 @@ class FondoHadal implements EscenaCompuerta {
       const x = -560 + 1120 * ((i * 0.618034) % 1);
       const z = -420 + 840 * ((i * 0.7548777) % 1);
       const t = tipoTerreno(x, z);
-      if (t === "derrubios" || t === "afloramiento" || t === "deslizamiento") puntos.push({ x, z, s: (t === "derrubios" ? 1.5 : 3) + 4 * ((i * 0.5698403) % 1) });
+      if (t === "derrubios" || t === "afloramiento" || t === "deslizamiento") if (!ocupado(TURISMO.fondo, x, z, 8)) puntos.push({ x, z, s: (t === "derrubios" ? 1.5 : 3) + 4 * ((i * 0.5698403) % 1) });
     }
     const m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0x1a1918, roughness: 0.95, flatShading: true }), puntos.length);
     const M = new THREE.Matrix4();
@@ -1011,6 +1015,12 @@ class FondoHadal implements EscenaCompuerta {
       sub.position.set(q.x, Math.max(sueloFondo(q.x, q.z) + 0.2, q.y), q.z);
     }
     prot ??= this.barrera.paso(dt, sub.position);
+    // Not through the terminal.
+    const f = this.turismo.frena(this.prev, sub.position, nado ? 1 : 0.2);
+    if (f.x !== sub.position.x || f.y !== sub.position.y || f.z !== sub.position.z) {
+      sub.position.set(f.x, f.y, f.z);
+      this.nado?.poner(f.x, f.y, f.z);
+    }
     // La figura mira a +z con rumbo 0; el submarino, a −z.
     sub.rotation.y = nado ? this.yaw + Math.PI : this.yaw;
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
@@ -1030,6 +1040,7 @@ class FondoHadal implements EscenaCompuerta {
     const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
     const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
     this.gente.pasa(dt, this.host.camera.position);
+    this.turismo.frame(dt, this.host.camera.position);
     this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: (luz.intensidad ?? 1) * this.anteJefes(ojos, this.pitch), alcanceM: luz.radioM, verOjos: !this.primera } : {});
     if (!nado) this.sub.atenua(this.anteJefes(ojos, PITCH_FOCOS));
     // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.
@@ -1296,6 +1307,10 @@ class FondoHadal implements EscenaCompuerta {
     });
   }
 
+  /** Its terminal and the stops, for the Mapa. */
+  sitios() {
+    return this.turismo.sitios();
+  }
   /** Its people now, for the Mapa. */
   personas() {
     return this.gente.sitios();
@@ -1333,6 +1348,13 @@ class FondoHadal implements EscenaCompuerta {
       this.hacia = undefined;
       this.siguiendo.parar();
       this.poner(p.x, sueloFondo(p.x, p.z) + 1.4, p.z, p.yaw, 0);
+      return true;
+    }
+    const e = this.turismo.ante(sitio);
+    if (e) {
+      this.hacia = undefined;
+      this.siguiendo.parar();
+      this.poner(e.x, e.y + 1.6, e.z, Math.atan2(-(e.mira.x - e.x), -(e.mira.z - e.z)), 0);
       return true;
     }
     const q = sitiosFondo().find((x) => x.id === sitio);

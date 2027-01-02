@@ -1,3 +1,6 @@
+import { TurismoAbierto } from "./turismo-abierto";
+import { orillasTurismo, ANDEN, TURISMO } from "@modules/transporte/data/santuarios";
+import { PLANTA } from "@modules/transporte/data/terminal";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
@@ -163,7 +166,9 @@ export function crearPolo(o: {
   const AP: ArbolesPolo = polares ?? arbolesPolo();
   // And the open water under the Solar Commander.
   ponerIcebergs(polares ? ICEBERGS_POLARES : undefined);
-  abrirClaros([...AP.claros, CLARO_SOLAR]);
+  // (And that of the terminal and its stops, that float: turismo-abierto.ts.)
+  const SITIO = TURISMO[polares ? "terreno-polar" : "polo-dragon"];
+  abrirClaros([...AP.claros, CLARO_SOLAR, { x: SITIO.terminal.x, z: SITIO.terminal.z, r: PLANTA.r * SITIO.terminal.k + 10 }, ...SITIO.paradas.map((p) => ({ x: p.x, z: p.z, r: ANDEN.r + 5 }))]);
 
   // --- What is big and seen from everywhere: drawn once ---
   const agua = mar();
@@ -283,7 +288,9 @@ export function crearPolo(o: {
   const paseo = new Paseo(o.camera, { suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, avatar);
   // With the trees, the floor depends on her height (the floor under her feet, the glass at her height, the slab overhead).
   const terreno = new TerrenoArboles({ suelo: (x, z) => sueloPolo(x, z, opciones()), agua: (x, z) => aguaPolo(x, z, opciones()), techo: techoPolo }, AP.world, AP.cajas, () => paseo.y, polares ? SALIR_AGUA_M : undefined, polares ? () => paseo.volando : undefined);
-  paseo.terreno = terreno;
+  const turismo = new TurismoAbierto(SITIO, () => 0, { tonos: { claro: 0xf4f8fb, madera: 0x9db6c6, vidrio: 0x8fd0e6, piedra: 0xdfe8ee } });
+  scene.add(turismo.root);
+  paseo.terreno = turismo.sobre(terreno, () => paseo);
   // She starts on the pack's edge, looking north-east over the strait to the bergs (the photos' view).
   paseo.poner(-170, 210, Math.atan2(-(250 + 170), -(-330 - 210)));
 
@@ -317,7 +324,7 @@ export function crearPolo(o: {
     if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
     o.golpe?.(g);
   };
-  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: polares ? polares.claros : [] });
+  const fauna = new FaunaPolo({ say: o.say, ...(o.golpe ? { golpe: (g: Golpe) => tumbar(g) } : {}), estacion: opciones, evita: [...(polares ? polares.claros : []), ...orillasTurismo(SITIO)] });
   scene.add(fauna.root);
   /** The Terreno Polar's reserves of the matrix (earth/ice): the two penguin colonies and the wild ice with the tree's cell. */
   const reservas = polares ? new ReservasPolaresVista({ suelo: (x, z) => sueloPolo(x, z, opciones()) ?? 0, cresta, charca: enCharca }) : undefined;
@@ -644,6 +651,7 @@ export function crearPolo(o: {
       maestros.frame(dt, t, hora, { x: paseo.x, z: paseo.z });
       cascadas.frame(t);
       calving.frame(dt);
+      turismo.frame(dt, o.camera.position);
       // Calving: now and then a block falls from the front (heard far: a crack like a gunshot, then the splash).
       if (t > proximoBloque && !calving.activo) {
         const z = -400 + h01(t, 3) * 800;
@@ -728,6 +736,7 @@ export function crearPolo(o: {
       `${polares ? "Terreno Polar" : "Polo del dragón"} · ${seccion.nombre} · ${viaje ? "en alfombra" : pisoAhora() ? `en ${pisoAhora()}` : paseo.volando ? "volando" : paseo.bucea ? "buceando" : paseo.nada ? "nadando" : (enGuaridaOso(paseo.x, paseo.z) ? "en la guarida del oso" : nombreLugar[lugar(paseo.x, paseo.z)])}${reservaAhora()} · ${estacion.id === "otono" ? "otoño" : estacion.id} ${hhmm(hora)}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
     sitios: () => [
       ...SITIOS,
+      ...turismo.sitios(),
       ...maestros.sitios(),
       ...jefes.sitios(),
       ...personas.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" })),
@@ -745,7 +754,13 @@ export function crearPolo(o: {
       }
       const persona = id.startsWith("persona:") ? personas.lista().find((q) => q.nombre === id.slice(8)) : undefined;
       const maestro = maestros.anteEl(id);
-      if (id === "comandante-solar" && polares) {
+      const parada = turismo.ante(id);
+      if (parada) {
+        paseo.posar();
+        paseo.y = parada.y;
+        paseo.poner(parada.x, parada.z, Math.atan2(parada.x - parada.mira.x, parada.z - parada.mira.z));
+        paseo.pitch = 0;
+      } else if (id === "comandante-solar" && polares) {
         // On its floe, at its southern edge, looking up at it.
         paseo.volando = false;
         paseo.y = tempanoColosal().bordo; // (from the sea, or from under it: onto its snow)
@@ -868,6 +883,7 @@ export function crearPolo(o: {
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     // Live checks (dev / ?prueba): the section, its window, the hour, the season.
     prueba: {
+      turismo,
       yoga,
       /** How many triangles the Yoga camera's wall check looks at (the ones near where she opened it). */
       get paredesYoga() {

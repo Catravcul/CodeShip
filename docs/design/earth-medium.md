@@ -81,14 +81,15 @@ De los documentos de Berón (cast-love: `11-Terminal-de-vuelo` y la base común 
 transporte público es de las Residencias, la ambulancia del Hospital y el camión de bomberos de Gestión Hídrica, y todos los
 vehículos vuelan, ruedan y nadan. Dejan abiertas la forma, las rutas y las cifras: **todo esto es nuestro y provisional**.
 
-- **La Terminal** (`adapters/three/earth-medium-terminal.ts`): una pista con su H, una sala de llegadas por la que se entra, con
+- **La Terminal** (`adapters/three/terminal-vuelo.ts`, la misma de los demás mundos: [turismo-abierto.md](turismo-abierto.md)): una pista con su H, una sala de llegadas por la que se entra, con
   mostradores y bancos, una torre de control y un sitio para cada vehículo.
 - **El horario** (`application/transporte.ts`) se repite cada 5 minutos y medio, y todo sale de la hora: la nave baja, para 45 s y se va. El
   bus, la ambulancia y los bomberos la esperan en la Terminal. Después el bus va al Maestro, Alimentación, Convivencia y Residencias; la
   ambulancia, al Hospital y al Taller. Los bomberos llenan antes el depósito en la gran laguna, flotando.
 - **Dónde se paran** (`APEADEROS`): suelo llano y a cielo abierto de cada isla, lejos de las alfombras, las plazas y las pozas.
+- **Los turistas** bajan de la nave, pasan por la sala, suben al bus y se quedan en sus cuatro paradas hasta la ronda siguiente.
 - **Son ligeros**: cuatro mallas en total, las formas de las guerras (`guerra-vehiculos.ts`). Parados, no se atraviesan.
-- Vigilan: `application/transporte.test.ts` y `adapters/three/earth-medium-terminal.test.ts` (nadie atraviesa un edificio, ni da saltos).
+- Vigilan: `application/transporte.test.ts` y `adapters/three/terminal-vuelo.test.ts` (nadie atraviesa un edificio, ni da saltos).
 
 ## Falta
 

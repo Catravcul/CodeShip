@@ -6,7 +6,10 @@ import { cieloTierra } from "./adapters/three/earth-medium-cielo";
 import { creceTierra, formasTierra } from "./adapters/three/earth-medium-flora";
 import { islasTierra, salasTierra } from "./adapters/three/earth-medium-islas";
 import { CALIMA_TIERRA, DENSIDAD_TIERRA, terrenoTierra } from "./adapters/three/earth-medium-terreno";
-import { TransporteTierra } from "./adapters/three/earth-medium-transporte";
+import { TransporteAbierto } from "./adapters/three/transporte-abierto";
+import { TuristasVista } from "./adapters/three/turistas-vista";
+import { Turistas } from "@modules/transporte/application/turistas";
+import { HORARIO, TURISTAS_TIERRA } from "@modules/earth-medium/application/transporte";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
 import { SALAS_SUBE_M, enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
@@ -74,12 +77,13 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   const islas = islasTierra();
   for (const { nodo } of islas.islas) terreno.sombrea(nodo.x - 24, nodo.z - 20, ISLA_TIERRA.rx * 1.25, 0.5);
   // --- Who comes and goes: the terminal's craft, the bus, the ambulance and the fire engine (application/transporte.ts). ---
-  const transporte = new TransporteTierra();
+  const transporte = new TransporteAbierto(HORARIO);
+  const turistas = new TuristasVista(new Turistas(TURISTAS_TIERRA));
   const troncos = new Troncos(plantas, TRONCO_TIERRA);
   const arboles = flora(plantas, formasTierra());
   const hierba = new Hierba(malla, creceTierra);
   const cielo = cieloTierra((x, z) => malla.suelo(x, z));
-  scene.add(terreno.root, arboles.root, hierba.mesh, islas.root, transporte.root, cielo);
+  scene.add(terreno.root, arboles.root, hierba.mesh, islas.root, transporte.root, turistas.root, cielo);
 
   /** The building she is in: its people's spots, in the world. */
   let edificio: EdificioAbierto | undefined;
@@ -377,7 +381,9 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
       alfombras.frame(dt, t, paseo);
       const abre = interiores.abierto;
-      transporte.frame(t, o.camera.position, abre && { x: abre.nodo.x, z: abre.nodo.z, r: abre.r });
+      const salas = abre && { x: abre.nodo.x, z: abre.nodo.z, r: abre.r };
+      transporte.frame(t, o.camera.position, salas);
+      turistas.frame(dt, t, o.camera.position, salas);
       cortejo.update(t, centroTierra(t));
       tirano.update(t);
       gente.pasa(dt, o.camera.position);
@@ -502,6 +508,6 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, interiores, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, transporte, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, transporte, turistas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
   };
 }

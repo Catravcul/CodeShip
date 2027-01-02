@@ -1,3 +1,5 @@
+import { PISTA, SITIOS_VEHICULO } from "@modules/transporte/data/terminal";
+
 /**
  * EARTH MEDIO EN MUNDO ABIERTO (docs/design/earth-medium.md; Berón 2027-01-02: «santuario earth nivel medio que va a
  * reemplazar a amazonas»). De la carpeta «Santuario-de-la-tierra» (todo allí es propuesta): una reserva mesozoica basada en
@@ -146,11 +148,11 @@ export const APEADEROS: Readonly<Record<string, { readonly x: number; readonly y
   hidrica: { x: 48, y: -0.05, z: -18, r: 6 },
   convivencia: { x: 4, y: 0.32, z: 46, r: 5 },
   hospital: { x: -2, y: 0.55, z: 10, r: 8 },
-  "terminal-bus": { x: 14, y: 0.06, z: 10, r: 5 },
-  "terminal-ambulancia": { x: 30, y: 0.06, z: 10, r: 5 },
-  "terminal-bomberos": { x: 46, y: 0.06, z: 10, r: 5 },
+  "terminal-bus": { ...SITIOS_VEHICULO.bus, r: 5 },
+  "terminal-ambulancia": { ...SITIOS_VEHICULO.ambulancia, r: 5 },
+  "terminal-bomberos": { ...SITIOS_VEHICULO.bomberos, r: 5 },
 };
 /** The terminal's pad, in its island's own metres. */
-export const PISTA = { x: -30, y: 0.4, z: 16, r: 20 } as const;
+export { PISTA };
 /** The stop of the plain. */
 export const PARADA_LLANURA = { x: -84, z: 226 } as const;

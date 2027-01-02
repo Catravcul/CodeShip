@@ -4,7 +4,8 @@ import { giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Solidos } from "@modules/nubes-abierto/domain/solidos";
 import { APEADEROS, COMANDANTE_TIERRA, NODOS_TIERRA, POZAS_ISLA, SUELO_ISLA } from "../data/earth-medium";
 import { agua, altura, alturaIsla } from "../domain/terreno";
-import { ENLAGUNA, HORARIO_S, LINEAS, NAVE_S, apeadero, dondeVa, type QuienVa } from "./transporte";
+import { ENLAGUNA, HORARIO_S, LINEAS, NAVE_S, TURISTAS_TIERRA, apeadero, dondeVa, type QuienVa } from "./transporte";
+import { POR_PARADA, Turistas } from "@modules/transporte/application/turistas";
 
 const QUIENES = Object.keys(LINEAS) as QuienVa[];
 describe("la Terminal de Vuelo de earth medio y sus vehículos (Berón 2027-01-02)", () => {
@@ -30,6 +31,18 @@ describe("la Terminal de Vuelo de earth medio y sus vehículos (Berón 2027-01-0
     }
     expect(dondeVa("nave", t)!.vuela).toBe(false);
     expect(dondeVa("nave", HORARIO_S - 60)).toBeUndefined();
+  });
+  it("los turistas suben al bus antes de que salga y a la nave antes de que despegue, y se les ve en las cuatro paradas", () => {
+    const g = new Turistas(TURISTAS_TIERRA);
+    const { bus } = TURISTAS_TIERRA;
+    expect(g.suben).toBeLessThan(bus[0]!.sale);
+    expect(g.embarcan).toBeLessThan(NAVE_S.sale);
+    expect(bus.slice(1, -1)).toHaveLength(4);
+    for (const e of bus.slice(1, -1)) {
+      const p = dondeVa("bus", (e.llega + e.sale) / 2)!;
+      expect(Math.hypot(p.x - e.parada.x, p.z - e.parada.z), e.parada.id).toBeLessThan(0.01);
+      expect(Array.from({ length: g.cuantos }, (_, j) => g.en(j, e.sale + 5)).filter((w) => w && Math.hypot(w.x - e.parada.x, w.z - e.parada.z) < 5)).toHaveLength(POR_PARADA);
+    }
   });
   it("los bomberos llenan el depósito en la gran laguna, flotando donde hay fondo", () => {
     expect(Array.from({ length: HORARIO_S }, (_, t) => dondeVa("bomberos", t)!).some((p) => p.flota)).toBe(true);

@@ -13,6 +13,7 @@ import { GrimorioJugadora, type GrimorioEntorno } from "./grimorio-jugadora";
 import { AreasWindow } from "./ui/areas-window";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
+import { fijarDetalle } from "./adapters/three/detalle-mundo";
 import { cornerHud } from "./ui/corner-hud";
 import { doneLoading } from "./ui/loading-screen";
 import { DuelView, type SessionText } from "./ui/duel-view";
@@ -62,6 +63,8 @@ import "./ui/aerial.css";
  */
 const QUE: EscenaSuelta = escenaSuelta() ?? "s2-fondo";
 const root = document.getElementById("app")!;
+// («Detalle del mundo» and «Sombras»: whatever this page makes from here on.)
+fijarDetalle(settings.value);
 document.body.classList.add("in-s3", "in-room");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });

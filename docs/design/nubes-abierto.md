@@ -122,8 +122,9 @@ hay niveles. Son 175 animales, 5 por persona (reglas.md §6.2).
 
 ## Rendimiento
 
-Algo más de un millón de triángulos en toda la escena al llegar y cerca de 1,4 en medio del bosque. Los árboles tienen una forma
-ligera a partir de 130 m de su zona; lo bajo, a partir de 80, y desde 450 no se dibuja. Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
+Algo más de un millón de triángulos en toda la escena al llegar y cerca de 1,4 en medio del bosque. Cada planta pasa a su forma
+ligera con un fundido a 160 m (lo bajo, antes; desde 450 no se dibuja), y la gente y los ajustes que lo alivian están en
+[rendimiento-mundo.md](rendimiento-mundo.md). Las islas, a partir de 420 m, se ven en una versión que se hace al cargarlas (`domain/ligero.ts`), con menos de la mitad
 de triángulos. Cada animal son entre 76 y 224 piezas: a más de 8 m y tres veces su largo se dibuja como una sola (`fauna-propia.ts`, que
 también usa el oasis). Los modelos llegan uno tras otro, 12 MB en total, y la escena se abre sin esperarlos.
 

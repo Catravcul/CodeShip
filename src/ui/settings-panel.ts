@@ -1,8 +1,9 @@
 import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
 import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, CERDO_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
+import { DETALLES_MUNDO } from "@modules/settings/domain/detalle";
 import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
-import { FONDO_ILUMINADO_TEXT, INTERIORES_UNIDOS_TEXT, MISIONES_LIBRES_TEXT } from "./settings-magnate";
+import { DETALLE_NOMBRE, DETALLE_TEXT, FONDO_ILUMINADO_TEXT, INTERIORES_UNIDOS_TEXT, MISIONES_LIBRES_TEXT, SOMBRAS_TEXT } from "./settings-magnate";
 import { settings } from "./settings-store";
 import { fullscreenRowHtml, onFullscreenChange, startFullscreen, toggleFullscreen } from "./pantalla-completa";
 import "./settings.css";
@@ -127,6 +128,20 @@ const ROWS: readonly Row[] = [
     help: INTERIORES_UNIDOS_TEXT,
     value: (s) => yes(s.interioresUnidos),
     next: (s) => !s.interioresUnidos,
+  },
+  {
+    key: "detalleMundo",
+    label: "Detalle del mundo",
+    help: DETALLE_TEXT,
+    value: (s) => DETALLE_NOMBRE[s.detalleMundo],
+    next: (s) => DETALLES_MUNDO[(DETALLES_MUNDO.indexOf(s.detalleMundo) + 1) % DETALLES_MUNDO.length]!,
+  },
+  {
+    key: "sombras",
+    label: "Sombras",
+    help: SOMBRAS_TEXT,
+    value: (s) => yes(s.sombras),
+    next: (s) => !s.sombras,
   },
   { key: "sound", label: "Sonido", help: "Alarmas de embestida e impactos", value: (s) => yes(s.sound), next: (s) => !s.sound },
 ];

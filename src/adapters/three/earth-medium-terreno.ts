@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { CAUCES, LAGUNAS, TERRENO_TIERRA, valle } from "@modules/earth-medium/data/earth-medium";
 import { MallaTierra, agua, curso, hacia, laguna, mezcla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
+import { detalle } from "./detalle-mundo";
 import { SOL, materialSuelo } from "./nubes-abierto-luz";
 import { materialAgua, sombraDelSol } from "./nubes-abierto-terreno";
 
@@ -134,6 +135,7 @@ export function terrenoTierra(): TerrenoTierraVista {
     root,
     malla,
     sombrea(x, z, r, fuerza) {
+      if (!detalle().sombras) return;
       const [a, b] = [(v: number) => Math.max(0, Math.ceil((v + malla.lado) / malla.paso)), (v: number) => Math.min(n, Math.floor((v + malla.lado) / malla.paso))];
       for (let j = a(z - r); j <= b(z + r); j++)
         for (let i = a(x - r); i <= b(x + r); i++) {

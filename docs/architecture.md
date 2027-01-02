@@ -98,7 +98,7 @@ docs/design/            un documento por sistema; docs/research/ investigación 
 | `protecciones` | Compartido (O7b): la protección de cada santuario: el límite escalonado (`domain/limite-escalonado.ts`: calma, aviso que mece, banda que empuja y devuelve; círculo o cuadrado redondeado, con o sin techo), su escalada en vivo con los mensajes de la esquina (`application/proteccion-viva.ts`) y la de cada área (`data/protecciones.ts`, `PROTECCIONES_SANTUARIOS`); en escena, `adapters/three/proteccion-escena.ts` (O17: la tormenta en la pantalla, `tormenta-pantalla.ts`, con `domain/tormenta-borde.ts`; la corriente de `fondo-torbellinos.ts`) |
 | `nubes` | Compartido ([design/nubes.md](design/nubes.md), D8): las nubes reales de cada clima con su fuente (`data/nubes.ts`: estratocúmulos y altoestratos antárticos del 1; lenticulares, estandarte y orográficas del Karakórum del 3) y sus formas puras (`domain/nubes.ts`); dibujo en `adapters/three/nubes.ts` (una malla instanciada por santuario) |
 | `gravity`, `ship-bay`, `cinematicas` | Gravedad por giro y saltos de 0 g ([design/gravedad.md](design/gravedad.md)); la bahía de la nave ([design/bahia-de-la-nave.md](design/bahia-de-la-nave.md)); cinemáticas de los eventos únicos ([design/cinematicas.md](design/cinematicas.md)) |
-| `settings`, `saves`, `story`, `body` | Ajustes (en la esterilla), partidas, historia, posturas |
+| `settings`, `saves`, `story`, `body` | Ajustes (en la esterilla; `domain/detalle.ts`, cuánto se dibuja del mundo abierto: [design/rendimiento-mundo.md](design/rendimiento-mundo.md)), partidas, historia, posturas |
 
 ## Patrones
 

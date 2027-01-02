@@ -72,7 +72,9 @@ cuyo sitio queda entre el Maestro, Ciencias y Cultivo, nada su círculo entero f
 ## Los modelos
 
 `tools/blender/polar_abierto.py` → `public/modelos/polar/<id>.glb.gz` y las medidas de sus pisos
-(`modules/polo/data/polares-pisos.ts`, escrito por la herramienta).
+(`modules/polo/data/polares-pisos.ts`, escrito por la herramienta). Lo que se hace dentro de `Lujo.real` (muebles, aparatos, gente) va en su
+propia malla, `<id>-dentro`, que el ajuste «Interiores unidos» deja de dibujar en los edificios en los que no se está
+([rendimiento-mundo.md](rendimiento-mundo.md)).
 
 Cada edificio se construye con **la misma función que su modelo de guerra** (`tools/blender/rts_polo.py`), es decir, con
 la silueta ya comparada con su lámina v01, pero **agrandado entero** (D-TP7, Berón 2026-12-30: «las láminas deben

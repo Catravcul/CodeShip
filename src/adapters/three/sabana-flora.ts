@@ -5,7 +5,8 @@ import type { Horneado } from "@modules/sabana/domain/horneado";
 import { h01 } from "@modules/sabana/domain/ruido";
 import { SAB_MAP } from "@modules/sabana/data/sab-map";
 import { VARIANTES, mallaDetalle } from "./sabana-arbol-detalle";
-import { GLSL_NUBE, SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
+import { GLSL_TRAMA } from "./fundido";
+import { SOMBRA_N, glslAltura, glslNube, glslSuelo, uniformesSuelo, type TexturasSabana } from "./sabana-terreno";
 
 /**
  * LA FLORA DE LA SABANA, dibujada: los árboles sembrados por modules/sabana/domain/flora.ts y la hierba.
@@ -15,7 +16,7 @@ import { GLSL_NUBE, SOMBRA_N, glslAltura, glslSuelo, uniformesSuelo, type Textur
  *   tramado (un punto sí y otro no, cada vez más): las dos tienen la misma silueta y no se nota.
  * - Cerca (unos cientos de metros): cada árbol es una malla sencilla de su especie, instanciada (un dibujo por especie).
  * - Lejos: todos los demás son un punto con la silueta de su especie (un solo dibujo para los 20 000). El paso de uno a
- *   otro es por distancia y sin salto: la malla se encoge mientras el punto crece.
+ *   otro es por distancia y sin salto: los píxeles de la malla pasan a ser del punto, sin que ninguno cambie de tamaño.
  * - La hierba no está sembrada: es un mismo cuadro de matas que se repite alrededor de la cámara y lee del relieve
  *   horneado su altura, y de las máscaras si ahí hay hierba (no en el cauce, ni en la roca, ni en el suelo desnudo).
  */
@@ -201,11 +202,8 @@ const BANDA_DET = 18;
 /** The detailed trees are set anew when she has moved this far, m; they are set this much past their radius. */
 const PASO_DET = 8;
 const MARGEN_DET = 12;
-/** A screen-door pattern (interleaved gradient noise): which pixels of a tree in the band are the detailed one's. */
-const GLSL_TRAMA = /* glsl */ `
-float sabTrama(vec2 p) {
-  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
-}`;
+/** The far point gives way to the mesh over this many metres (fundido.ts: a pattern of pixels, neither ever shrinks or grows). */
+const BANDA_LEJOS = 90;
 
 export class ArbolesSabana {
   readonly root = new THREE.Group();
@@ -255,7 +253,7 @@ export class ArbolesSabana {
         s.vertexShader = s.vertexShader
           .replace(
             "#include <common>",
-            `#include <common>\nuniform float uCerca;\nuniform float uDet;\nuniform float uT;\nuniform vec2 uCam;\nuniform sampler2D uRuido;\nattribute float aHoja;\n${det ? "attribute vec3 aCarta;\nvarying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_NUBE}`,
+            `#include <common>\nuniform float uCerca;\nuniform float uDet;\nuniform float uT;\nuniform vec2 uCam;\nuniform sampler2D uRuido;\nattribute float aHoja;\n${det ? "attribute vec3 aCarta;\nvarying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying float vLejos;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${glslNube()}`,
           )
           .replace(
             "#include <begin_vertex>",
@@ -269,23 +267,25 @@ export class ArbolesSabana {
           // Past its radius it is the plain mesh's turn.
           transformed *= step(sabD, uDet);
           vVis = 1.0 - smoothstep(uDet - ${banda}, uDet, sabD);
+          vLejos = 0.0;
           vCarta = aCarta;
           vHoja = aHoja;
           vSabP = (instanceMatrix * vec4(position, 1.0)).xyz;
           vSabNube = sabNube(instanceMatrix[3].xz);`
-              : // Towards the edge of the near ring it shrinks into the ground, while its far point grows in its place; and
-                // right by her it is the detailed mesh's turn.
-                `#include <begin_vertex>\nfloat sabD = distance(instanceMatrix[3].xz, uCam);\ntransformed *= (1.0 - smoothstep(uCerca - 70.0, uCerca, sabD)) * step(uDet - ${banda}, sabD);\nvVis = smoothstep(uDet - ${banda}, uDet, sabD);\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSabNube = sabNube(instanceMatrix[3].xz);`,
+              : // Towards the edge of the near ring its far point takes its pixels, one by one, at its full size; and right by her
+                // it is the detailed mesh's turn.
+                `#include <begin_vertex>\nfloat sabD = distance(instanceMatrix[3].xz, uCam);\nvLejos = smoothstep(uCerca - ${BANDA_LEJOS.toFixed(1)}, uCerca, sabD);\ntransformed *= step(sabD, uCerca) * step(uDet - ${banda}, sabD);\nvVis = smoothstep(uDet - ${banda}, uDet, sabD);\nvHoja = aHoja;\nvSabP = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSabNube = sabNube(instanceMatrix[3].xz);`,
           );
         s.fragmentShader = s.fragmentShader
-          .replace("#include <common>", `#include <common>\nuniform sampler2D uRuido;\n${det ? "varying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_TRAMA}`)
+          .replace("#include <common>", `#include <common>\nuniform sampler2D uRuido;\n${det ? "varying vec3 vCarta;\n" : ""}varying float vHoja;\nvarying float vVis;\nvarying float vLejos;\nvarying vec3 vSabP;\nvarying float vSabNube;\n${GLSL_TRAMA}`)
           // A leaf card is lit as its crown, whichever way the card itself faces.
           .replace("#include <normal_fragment_begin>", det ? "#include <normal_fragment_begin>\nif (vHoja > 1.5) normal = normalize(vNormal);" : "#include <normal_fragment_begin>")
           .replace(
           "#include <color_fragment>",
           /* glsl */ `#include <color_fragment>
+          if (tramaDe(gl_FragCoord.xy) < vLejos) discard;
           // In the band where the detailed tree gives way to the plain one: each pixel is of one or of the other.
-          if (vVis < 0.999 && ${det ? "1.0 - sabTrama(gl_FragCoord.xy) > vVis" : "sabTrama(gl_FragCoord.xy) >= vVis"}) discard;
+          if (vVis < 0.999 && ${det ? "1.0 - tramaDe(gl_FragCoord.xy) > vVis" : "tramaDe(gl_FragCoord.xy) >= vVis"}) discard;
           ${
             det
               ? /* glsl */ `if (vHoja > 1.5) {
@@ -387,7 +387,7 @@ export class ArbolesSabana {
         varying float vTono;
         varying float vK;
         varying float vNube;
-        ${GLSL_NUBE}
+        ${glslNube()}
         #include <fog_pars_vertex>
         const float LADO[${n}] = float[${n}](${sil.map((s) => f(s.lado)).join(", ")});
         void main() {
@@ -395,12 +395,12 @@ export class ArbolesSabana {
           float lado = aDato.x * LADO[e];
           vEspecie = aDato.y;
           vTono = aDato.z;
-          float k = smoothstep(uCerca - 70.0, uCerca, distance(position.xz, uCam));
+          float k = smoothstep(uCerca - ${BANDA_LEJOS.toFixed(1)}, uCerca, distance(position.xz, uCam));
           vK = k;
           vNube = sabNube(position.xz);
           vec4 mvPosition = viewMatrix * vec4(position.x, position.y + lado * 0.5, position.z, 1.0);
           gl_Position = projectionMatrix * mvPosition;
-          gl_PointSize = k * lado * uEscala / max(1.0, -mvPosition.z);
+          gl_PointSize = lado * uEscala / max(1.0, -mvPosition.z);
           if (k <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
           #include <fog_vertex>
         }`,
@@ -416,9 +416,12 @@ export class ArbolesSabana {
         varying float vNube;
         #include <common>
         #include <fog_pars_fragment>
+        ${GLSL_TRAMA}
         const vec4 COPA[${n}] = vec4[${n}](${sil.map((s) => `vec4(${s.copa.map(f).join(", ")})`).join(", ")});
         const float TRONCO[${n}] = float[${n}](${sil.map((s) => f(s.tronco)).join(", ")});
         void main() {
+          // (Every pixel its mesh does not have yet.)
+          if (tramaDe(gl_FragCoord.xy) >= vK) discard;
           int e = int(vEspecie + 0.5);
           vec2 p = gl_PointCoord;
           vec4 c = COPA[e];

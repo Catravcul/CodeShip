@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { LAGUNA, RIOS, type Rio } from "@modules/nubes-abierto/data/nubes-abierto";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import { Malla, agua, hacia, mezcla, orilla, vientre } from "@modules/nubes-abierto/domain/terreno";
+import { detalle } from "./detalle-mundo";
 import { CALIMA, DENSIDAD, RELOJ, SOL, materialSuelo, tramaRuido } from "./nubes-abierto-luz";
 
 /**
@@ -34,6 +35,7 @@ export function manchaDeFlor(x: number, z: number): { readonly cual: number; rea
 export function sombraDelSol(m: Pick<Malla, "x" | "y" | "z" | "suelo">): Float32Array {
   // How much sun reaches each corner: a walk towards the sun over the mesh itself.
   const s = new Float32Array(m.x.length);
+  if (!detalle().sombras) return s.fill(1);
   const llano = Math.hypot(SOL.x, SOL.z);
   const [dx, dz, sube] = [SOL.x / llano, SOL.z / llano, SOL.y / llano];
   for (let k = 0; k < s.length; k++) {
@@ -128,6 +130,7 @@ export function territorio(): TerritorioVista {
     root,
     malla,
     sombrea(x, z, r, fuerza) {
+      if (!detalle().sombras) return;
       for (let i = Math.floor((x - r) / 20); i <= Math.floor((x + r) / 20); i++)
         for (let j = Math.floor((z - r) / 20); j <= Math.floor((z + r) / 20); j++)
           for (const k of cubos.get(`${i},${j}`) ?? []) {

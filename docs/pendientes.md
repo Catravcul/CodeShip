@@ -4,6 +4,12 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## RM. El peso del mundo abierto (Berón 2027-01-02, [design/rendimiento-mundo.md](design/rendimiento-mundo.md))
+
+- [x] RM1. Medir qué pesa: la gente (su pelo), no las sombras
+- [x] RM2. Plantas que no aparecen de golpe; gente en malla ligera; ajustes «Detalle del mundo» y «Sombras»; «Interiores unidos» también en los polos
+- [ ] RM3. Medir en el móvil de Berón si va fluido; lo siguiente que más pesa: la roca del oasis (459 000), los jefes finales y los edificios de los polos
+
 ## EM. Earth medio en mundo abierto (Berón 2027-01-02, [design/earth-medium.md](design/earth-medium.md))
 
 - [x] EM1. El escenario `earth-medium`: terreno, río y lagunas, niebla del borde, once islas sobre árboles, plantas, 195 animales, diez maestros, 33 humanos y alfombras

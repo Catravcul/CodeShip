@@ -3,6 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { Plantada, Porte } from "@modules/nubes-abierto/domain/plantado";
 import { CALVERO } from "@modules/nubes-abierto/data/nubes-abierto";
 import { agua, mezcla, orilla, type Malla } from "@modules/nubes-abierto/domain/terreno";
+import { detalle } from "./detalle-mundo";
+import { conFundido } from "./fundido";
 import { RELOJ, azar, materialSuelo, pintada } from "./nubes-abierto-luz";
 import { manchaDeFlor } from "./nubes-abierto-terreno";
 
@@ -425,8 +427,10 @@ const formas = (): Formas =>
     bajas: new Set<Porte>(["cola", "pina", "brote", "mata"]),
   });
 
-/** From how far off its edge a zone is drawn light, m. */
-const LEJOS_M = 130;
+/** Where a plant has changed to its light mesh, m, and over how many metres it does (fundido.ts); times the setting «Detalle del mundo». */
+const [LEJOS_M, BANDA_M] = [160, 45];
+/** What is low changes this much nearer. */
+const BAJA = 0.6;
 const ZONA = 250;
 /** What is low is not drawn from this far: a dot by then. */
 const BAJAS_M = 450;
@@ -445,9 +449,16 @@ export function flora(ps: readonly Plantada[], F: Formas = formas()): { readonly
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const c = new THREE.Color();
-  const dobles: { readonly cerca: THREE.InstancedMesh; readonly lejos: THREE.InstancedMesh }[] = [];
-  for (const [k, l] of grupos) {
-    const porte = k.split(",")[0]!;
+  const k = detalle().plantas;
+  const materiales = [false, true].map((baja) => {
+    const [hasta, banda] = [LEJOS_M * k * (baja ? BAJA : 1), BANDA_M * k * (baja ? BAJA : 1)];
+    const seVe = baja ? BAJAS_M * k : Infinity;
+    const de = (papel: "cerca" | "lejos"): THREE.Material => conFundido(F.hoja, { papel, hasta: hasta.toFixed(1), banda, ...(baja ? { seVe: seVe.toFixed(1) } : {}) });
+    return { hasta, banda, seVe, cerca: de("cerca"), lejos: de("lejos") };
+  });
+  const dobles: { readonly cerca: THREE.InstancedMesh; readonly lejos: THREE.InstancedMesh; readonly m: (typeof materiales)[number] }[] = [];
+  for (const [zona, l] of grupos) {
+    const porte = zona.split(",")[0]!;
     const hoja = porte !== "roca" && porte !== "cristal" && porte !== "loto";
     const m = new THREE.InstancedMesh(F.g.get(porte)!, hoja ? F.hoja : porte === "roca" ? F.roca : F.vivo, l.length);
     l.forEach((p, i) => {
@@ -463,21 +474,23 @@ export function flora(ps: readonly Plantada[], F: Formas = formas()): { readonly
     root.add(m);
     const ligera = F.lejos.get(porte);
     if (!ligera) continue;
-    const d = new THREE.InstancedMesh(ligera, F.hoja, l.length);
+    const suyos = materiales[F.bajas.has(porte) ? 1 : 0]!;
+    m.material = suyos.cerca;
+    const d = new THREE.InstancedMesh(ligera, suyos.lejos, l.length);
     [d.instanceMatrix, d.instanceColor, d.boundingSphere, d.name] = [m.instanceMatrix, m.instanceColor, m.boundingSphere, porte];
     d.visible = false;
     root.add(d);
-    dobles.push({ cerca: m, lejos: d });
+    dobles.push({ cerca: m, lejos: d, m: suyos });
   }
   return {
     root,
     update(p) {
-      for (const { cerca, lejos } of dobles) {
+      // (Each plant changes at its own distance, in its material; here, only which zones have some of each.)
+      for (const { cerca, lejos, m } of dobles) {
         const b = cerca.boundingSphere!;
-        // (A little further out than in: at the line it does not flicker.)
-        const f = p.distanceTo(b.center) - b.radius > (F.bajas.has(cerca.name) ? LEJOS_M * 0.6 : LEJOS_M) + (cerca.visible ? 15 : -15);
-        cerca.visible = !f;
-        lejos.visible = f && p.distanceTo(b.center) - b.radius < (F.bajas.has(cerca.name) ? BAJAS_M : Infinity);
+        const d = p.distanceTo(b.center);
+        cerca.visible = d - b.radius < m.hasta;
+        lejos.visible = d + b.radius > m.hasta - m.banda && d - b.radius < m.seVe;
       }
     },
   };
@@ -485,7 +498,8 @@ export function flora(ps: readonly Plantada[], F: Formas = formas()): { readonly
 
 // ── The grass round whoever walks ───────────────────────────────────────────────────────────────────────────────────
 const CELDA = 8;
-const LADO = 9;
+/** Squares from her to the edge of it; times the setting. Each blade grows out of the ground before its square is at that edge. */
+const CELDAS = 6;
 const POR_CELDA = 46;
 /** The grass's sheet: short, long and seeding grass, three flowers, reeds and a fern. */
 const texHierba = (): THREE.CanvasTexture =>
@@ -600,7 +614,10 @@ export class Hierba {
   readonly mesh: THREE.InstancedMesh;
   private readonly cual: THREE.InstancedBufferAttribute;
   private readonly en = new Map<string, number>();
-  private readonly libres: number[] = Array.from({ length: LADO * LADO }, (_, i) => i);
+  /** Squares from hers to the last, all round; and how far off a blade is not seen, m. */
+  private readonly m = Math.round(CELDAS * detalle().plantas);
+  readonly alcance = this.m * CELDA - 1;
+  private readonly libres: number[] = Array.from({ length: (2 * this.m + 1) ** 2 }, (_, i) => i);
   private ci = Infinity;
   private cj = Infinity;
   constructor(private readonly malla: Pick<Malla, "suelo">, private readonly crece: CreceHierba = creceNubes) {
@@ -616,7 +633,7 @@ export class Hierba {
     g.setAttribute("position", new THREE.Float32BufferAttribute(p!, 3));
     g.setAttribute("uv", new THREE.Float32BufferAttribute(u!, 2));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(n!, 3));
-    const total = LADO * LADO * POR_CELDA;
+    const total = this.libres.length * POR_CELDA;
     this.cual = new THREE.InstancedBufferAttribute(new Float32Array(total), 1);
     g.setAttribute("cual", this.cual);
     const m = new THREE.MeshLambertMaterial({ map: texHierba(), alphaTest: 0.35, side: THREE.DoubleSide });
@@ -631,19 +648,22 @@ export class Hierba {
         .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= 0.62 + 0.5 * vPie;")
         .replace("#include <normal_fragment_begin>", "vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;");
     };
-    this.mesh = new THREE.InstancedMesh(g, m, total);
+    this.mesh = new THREE.InstancedMesh(g, conFundido(m, { papel: "unica", seVe: this.alcance.toFixed(1) }), total);
     this.mesh.name = "hierba";
     this.mesh.frustumCulled = false;
     this.mesh.instanceMatrix.array.fill(0);
   }
 
-  /** Grows round (x, z): only the squares she comes to are planted anew. */
-  update(x: number, z: number, cerca: boolean): void {
+  /** Grows round (x, z), seen from `alto` m over the ground (undefined: there is none): only the squares she comes to are planted anew. */
+  update(x: number, z: number, alto: number | undefined): void {
+    const cerca = alto !== undefined && Math.abs(alto) < this.alcance;
     this.mesh.visible = cerca;
     const [i, j] = [Math.floor(x / CELDA), Math.floor(z / CELDA)];
     if (!cerca || (i === this.ci && j === this.cj)) return;
     [this.ci, this.cj] = [i, j];
-    const m = (LADO - 1) / 2;
+    const m = this.m;
+    this.mesh.instanceMatrix.clearUpdateRanges();
+    this.cual.clearUpdateRanges();
     for (const [k, n] of this.en) {
       const [a, b] = k.split(",").map(Number) as [number, number];
       if (Math.abs(a - i) > m || Math.abs(b - j) > m) {
@@ -658,6 +678,9 @@ export class Hierba {
         const n = this.libres.pop()!;
         this.en.set(k, n);
         this.planta(a, b, n * POR_CELDA);
+        // (Only what is new goes up to the graphics card.)
+        this.mesh.instanceMatrix.addUpdateRange(n * POR_CELDA * 16, POR_CELDA * 16);
+        this.cual.addUpdateRange(n * POR_CELDA, POR_CELDA);
       }
     this.mesh.instanceMatrix.needsUpdate = true;
     this.cual.needsUpdate = true;

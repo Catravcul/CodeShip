@@ -3,6 +3,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { ARBOL, ISLAS, MIRADOR, REPISAS } from "@modules/oasis/data/oasis";
 import { orilla, pozaEn, repartir, ruido, suelo, techo, travertino } from "@modules/oasis/domain/caverna";
 import { bajoLaRonda } from "./oasis-roca";
+import { detalle } from "./detalle-mundo";
+import { conFundido } from "./fundido";
 import { chispas, halo, luzEn, materialRoca, RELOJ } from "./oasis-luz";
 
 /**
@@ -357,8 +359,10 @@ function siembras(): readonly Siembra[] {
 }
 
 /** Up to where each is drawn with all its detail, m, and how many times its size away the small ones are still seen. */
-const DETALLE_M = 55;
+const DETALLE_M = 75;
 const SE_VE = 150;
+/** Each changes from one to the other over this many metres (fundido.ts). */
+const BANDA_M = 25;
 /** How far she goes before what is near her is worked out again, m. */
 const PASO_M = 8;
 
@@ -366,10 +370,10 @@ const PASO_M = 8;
 class Mata {
   readonly cerca: THREE.InstancedMesh;
   readonly lejos: THREE.InstancedMesh;
-  constructor(s: Siembra, mat: THREE.Material, private readonly p: Float32Array, private readonly m: Float32Array, private readonly c: Float32Array) {
+  constructor(s: Siembra, mat: readonly [THREE.Material, THREE.Material], private readonly p: Float32Array, private readonly m: Float32Array, private readonly c: Float32Array) {
     const n = p.length / 4;
     const malla = (lejos: boolean): THREE.InstancedMesh => {
-      const o = new THREE.InstancedMesh(s.g(lejos), mat, Math.max(1, n));
+      const o = new THREE.InstancedMesh(s.g(lejos), mat[lejos ? 1 : 0], Math.max(1, n));
       o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * 3), 3);
       o.frustumCulled = false;
       return o;
@@ -380,14 +384,19 @@ class Mata {
   reparte(o: { readonly x: number; readonly y: number; readonly z: number }): void {
     const n = [0, 0];
     const mallas = [this.cerca, this.lejos];
+    const det = detalle().plantas;
     for (let i = 0; i < this.p.length / 4; i++) {
       const t = this.p[i * 4 + 3]!;
       const d = Math.hypot(this.p[i * 4]! - o.x, this.p[i * 4 + 1]! - o.y, this.p[i * 4 + 2]! - o.z);
-      if (d > t * SE_VE) continue;
-      const q = d < DETALLE_M + t * 4 ? 0 : 1;
-      const k = n[q]!++;
-      mallas[q]!.instanceMatrix.array.set(this.m.subarray(i * 16, i * 16 + 16), k * 16);
-      mallas[q]!.instanceColor!.array.set(this.c.subarray(i * 3, i * 3 + 3), k * 3);
+      // (With what she can go before this is worked out again: the edge of each is its material's.)
+      if (d > t * SE_VE * det + PASO_M) continue;
+      const hasta = (DETALLE_M + t * 4) * det;
+      for (const q of [0, 1] as const) {
+        if (q ? d < hasta - BANDA_M - PASO_M : d > hasta + PASO_M) continue;
+        const k = n[q]!++;
+        mallas[q]!.instanceMatrix.array.set(this.m.subarray(i * 16, i * 16 + 16), k * 16);
+        mallas[q]!.instanceColor!.array.set(this.c.subarray(i * 3, i * 3 + 3), k * 3);
+      }
     }
     mallas.forEach((g, q) => {
       g.count = n[q]!;
@@ -411,7 +420,10 @@ export interface FloraOasis {
 export function floraOasis(): FloraOasis {
   const root = new THREE.Group();
   root.name = "flora";
-  const mat = materialRoca(THREE.DoubleSide);
+  const roca = materialRoca(THREE.DoubleSide);
+  const k = detalle().plantas;
+  const funde = (papel: "cerca" | "lejos"): THREE.Material => conFundido(roca, { papel, hasta: `(${DETALLE_M.toFixed(1)} + fT * 4.0) * ${k.toFixed(2)}`, banda: BANDA_M, seVe: `fT * ${(SE_VE * k).toFixed(1)}` });
+  const mat = [funde("cerca"), funde("lejos")] as const;
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const Y = new THREE.Vector3(0, 1, 0);

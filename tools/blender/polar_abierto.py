@@ -82,6 +82,10 @@ class Fina(Malla):
         if _REAL:
             o, e = _REAL[-1]
             v = o + (np.asarray(v, float).reshape(-1, 3) - o) * e
+        # (What is of people's size is the building's inside: in a mesh of its own, rts_piezas.py `guarda`.)
+        if self.es_dentro is None:
+            self.es_dentro = []
+        self.es_dentro.append(np.full(len(np.asarray(v, float).reshape(-1, 3)), bool(_REAL)))
         super().pon(v, f, c, sombra)
 
     def tubo(self, ps, r, c, lados=6, n=None, sombra=1.0, c2=None, veta=0.0):

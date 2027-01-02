@@ -1,0 +1,81 @@
+/**
+ * EARTH MEDIO EN MUNDO ABIERTO (docs/design/earth-medium.md; Berón 2027-01-02: «santuario earth nivel medio que va a
+ * reemplazar a amazonas»). De la carpeta «Santuario-de-la-tierra» (todo allí es propuesta): una reserva mesozoica basada en
+ * Hell Creek (Cretácico tardío) con sus hábitats E01–E04 en el centro y, en su perímetro, los once edificios, cada uno en su
+ * isla terrestre sobre árboles, con la fauna pasando por debajo. Metros: x este, z sur.
+ *
+ * De la lámina «Terreno» v01: la forma del límite, por dónde va el río, qué hábitat hay en cada parte y dónde está cada
+ * nodo. Nuestro: las medidas (los documentos las dejan pendientes) y qué edificio va en cada nodo, salvo lo que la plantilla
+ * dice: el Maestro y la Terminal, juntos. La lámina pinta doce nodos y el texto, once: se hace lo que dice el texto.
+ */
+/** How many metres a pixel of the plate's map is, for its edge: its outline, from its middle. */
+const ESCALA = 5.9;
+/** The edge's outline as the plate draws it, m, in the order of its angle (from the east, towards the south). */
+export const CONTORNO: readonly (readonly [number, number])[] = (
+  [[175, 0], [179, 44], [175, 82], [152, 106], [107, 124], [67, 129], [10, 122], [-43, 109], [-93, 96], [-133, 74], [-157, 49], [-171, 14], [-177, -14], [-165, -36], [-143, -71], [-121, -90], [-83, -108], [-46, -112], [-8, -126], [29, -131], [67, -132], [105, -126], [142, -101], [168, -64], [173, -31]] as const
+).map(([x, z]) => [x * ESCALA, z * ESCALA] as const);
+
+export type HabitatTierra = "bosque" | "llanura" | "humedal" | "lomas";
+export const HABITATS_TIERRA: readonly { readonly id: HabitatTierra; readonly codigo: string; readonly nombre: string; readonly desc: string; readonly x: number; readonly z: number; readonly r: number }[] = [
+  { id: "bosque", codigo: "E01", nombre: "Bosque abierto de coníferas y helechos", desc: "Coníferas altas, magnolias en flor y helechos en los claros, entre el límite oeste y el río", x: -430, z: -150, r: 260 },
+  { id: "llanura", codigo: "E02", nombre: "Llanura de helechos", desc: "Campo abierto de helechos y flores, sin hierba: en el Cretácico las praderas de hierba no existían aún", x: -190, z: 230, r: 220 },
+  { id: "humedal", codigo: "E03", nombre: "Río, humedal y lagunas", desc: "El río, sus lagunas con nenúfares y los equisetos de la orilla", x: 470, z: 262, r: 230 },
+  { id: "lomas", codigo: "E04", nombre: "Lomas rocosas y escarpes", desc: "Las lomas de capas de colores que miran a la llanura del este", x: 640, z: -310, r: 220 },
+];
+
+/** How high an island's ground is over the land under it, m: the biggest of its animals, at twice their size, pass below. */
+export const ALTO_ISLA = 45;
+/** An island made here (until its building's model comes): half its width and its depth, and how thick its ground is, m. */
+export const ISLA_TIERRA = { rx: 80, rz: 62, grueso: 9 } as const;
+
+export interface NodoTierra {
+  /** B01–B11, the order of the folder's roster. */
+  readonly n: number;
+  readonly id: string;
+  readonly nombre: string;
+  readonly x: number;
+  readonly z: number;
+  readonly desc: string;
+}
+export const NODOS_TIERRA: readonly NodoTierra[] = [
+  { n: 1, id: "maestro", nombre: "Edificio Maestro", x: 590, z: 540, desc: "El primer edificio del santuario: torres vivas que nacen de un mismo núcleo y conservan las diez funciones" },
+  { n: 2, id: "residencias", nombre: "Residencias", x: 50, z: 595, desc: "Residentes y turistas; de aquí salen los vehículos que recorren el santuario" },
+  { n: 3, id: "alimentacion", nombre: "Centro de Alimentación", x: -455, z: 480, desc: "Cultiva, procesa y reparte la comida, incluida la carne cultivada, junto a la llanura de helechos" },
+  { n: 4, id: "energia", nombre: "Centro Energético", x: 525, z: -620, desc: "Genera, guarda y reparte la energía, en lo más despejado del norte" },
+  { n: 5, id: "taller", nombre: "Taller", x: 840, z: -300, desc: "Metales, cerámicas y componentes, al lado de los minerales de las lomas" },
+  { n: 6, id: "hidrica", nombre: "Gestión Hídrica", x: 200, z: -610, desc: "Capta, limpia y reparte el agua donde el río entra en el santuario" },
+  { n: 7, id: "entrenamiento", nombre: "Centro de Entrenamiento", x: -785, z: 245, desc: "La escuela de guerreros, apartada al oeste" },
+  { n: 8, id: "ciencias", nombre: "Centro de Ciencias", x: -825, z: -165, desc: "Investigación y paleobiología, entre las coníferas más viejas" },
+  { n: 9, id: "convivencia", nombre: "Centro de Convivencia, Artes y Cultura", x: -560, z: -480, desc: "El foro, las artes, las celebraciones y los campeonatos" },
+  { n: 10, id: "hospital", nombre: "Hospital", x: 800, z: 45, desc: "Atiende a personas y animales; sus ambulancias van por aire, tierra y agua" },
+  { n: 11, id: "terminal", nombre: "Terminal de Vuelo", x: 800, z: 420, desc: "Por aquí llegan viajeros y carga; es vecina del Maestro, sin ser parte de él" },
+];
+
+/** The valley's level at a point, m: it falls from the north, where the river comes in, to the south. */
+export const valle = (z: number): number => 6.5 - 0.0078 * z;
+/** The running water: points [x, z] (its height, the valley's) and half its width, m. */
+export interface Cauce {
+  readonly id: string;
+  readonly medio: number;
+  readonly p: readonly (readonly [number, number])[];
+}
+export const CAUCES: readonly Cauce[] = [
+  { id: "rio", medio: 21, p: [[190, -1500], [150, -1100], [110, -860], [84, -690], [78, -525], [150, -400], [62, -245], [-84, -130], [-88, 5], [62, 112], [160, 222], [96, 335], [70, 430], [214, 560], [420, 645], [470, 760], [500, 1000], [520, 1500]] },
+  { id: "entrada", medio: 9, p: [[160, 222], [240, 236], [330, 256]] },
+  { id: "desague", medio: 8, p: [[430, 330], [418, 420], [392, 520], [402, 640]] },
+];
+/** The still water: its ellipses and how deep. The first is the great lagoon; its level, that of its middle. */
+export const LAGUNAS: readonly { readonly id: string; readonly x: number; readonly z: number; readonly rx: number; readonly rz: number; readonly hondo: number }[] = [
+  { id: "laguna", x: 470, z: 262, rx: 196, rz: 92, hondo: 6 },
+  { id: "charca-este", x: 700, z: 232, rx: 74, rz: 46, hondo: 3 },
+  { id: "charca-norte", x: 470, z: 30, rx: 98, rz: 42, hondo: 3 },
+  { id: "charca-oeste", x: 262, z: 372, rx: 50, rz: 30, hondo: 2.4 },
+];
+export const nivelLaguna = (l: { readonly z: number }): number => valle(l.z) - 0.6;
+/** The badlands' ridge, from one end to the other, how wide it is and how high, m. */
+export const LOMAS = { de: [470, -470], a: [800, -150], medio: 78, alto: 62 } as const;
+
+/** Where she arrives: on the fern plain, the river and the lagoon ahead and the forest behind. */
+export const LLEGADA_TIERRA = { x: -96, z: 206 } as const;
+/** The land that is drawn whole, a square of this half side, and its squares, m. Farther, only its hills. */
+export const TERRENO_TIERRA = { lado: 1440, paso: 9, lejos: 7600 } as const;

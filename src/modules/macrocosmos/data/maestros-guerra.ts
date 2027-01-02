@@ -52,6 +52,16 @@ const MAESTROS_DEL_MAPA: readonly MaestroGuerra[] = [
   { id: "gamba-cueva", humana: { altura: 1.76, piel: 0xf6e6e0, ropa: 0xd88a7a, pantalon: 0x4a3a3e } },
   { id: "isopodo-cueva", humana: { altura: 1.8, piel: 0xf0e8da, ropa: 0x8a8478, pantalon: 0x3a362e } },
   { id: "anfipodo-cueva", humana: { altura: 1.72, piel: 0xf4eee4, ropa: 0x5a8a7a, pantalon: 0x2e3a36 } },
+  // The flooded forest of the Amazon.
+  { id: "pirarucu", humana: { altura: 1.94, piel: 0x6a7468, ropa: 0xb83a2e, pantalon: 0x2c3a34 } },
+  { id: "boto", humana: { altura: 1.84, piel: 0xe0a0a4, ropa: 0x8fa0a8, pantalon: 0x5a4a54 } },
+  { id: "caiman-negro", humana: { altura: 2, piel: 0x3a4238, ropa: 0xd8cc90, pantalon: 0x1e241e } },
+  { id: "capibara", humana: { altura: 1.76, piel: 0x9a6a40, ropa: 0xd8b078, pantalon: 0x4a3424 } },
+  { id: "hoatzin", humana: { altura: 1.8, piel: 0x8a4a2a, ropa: 0x4a88c0, pantalon: 0xe0c490 } },
+  { id: "uacari-blanco", humana: { altura: 1.7, piel: 0xc8403a, ropa: 0xece4d4, pantalon: 0x6a5a4a } },
+  { id: "jaguar", humana: { altura: 1.9, piel: 0xd89a48, ropa: 0x1f1a18, pantalon: 0xf0e2c0 } },
+  { id: "charapa", humana: { altura: 1.72, piel: 0x6a6448, ropa: 0xe0c060, pantalon: 0x3a3626 } },
+  { id: "anaconda", humana: { altura: 1.96, piel: 0x5a6a38, ropa: 0xd8a830, pantalon: 0x1e2418 } },
   // Hell Creek (earth medio).
   { id: "triceratops", humana: { altura: 2.02, piel: 0x8a7458, ropa: 0xc07a4a, pantalon: 0x54402e } },
   { id: "edmontosaurio", humana: { altura: 1.98, piel: 0xa08050, ropa: 0xb86038, pantalon: 0x4e4032 } },

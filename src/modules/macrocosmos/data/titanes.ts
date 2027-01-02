@@ -32,6 +32,8 @@ const JPL_HEXAGONO = "NASA/JPL, Saturn's hexagon (https://www.jpl.nasa.gov/news/
 const NASA_NEPTUNO = "NASA, Neptune: Facts (https://science.nasa.gov/neptune/facts)";
 const SLAC_DIAMANTES = "SLAC 2017, «diamond rain» (https://www6.slac.stanford.edu/news/2017-08-21-scientists-create-diamond-rain-forms-interior-icy-giant-planets)";
 const NASA_IO = "NASA, Io: Facts (https://science.nasa.gov/jupiter/jupiter-moons/io/facts)";
+const NASA_TYCHO = "NASA, Tycho Crater on the Moon (https://science.nasa.gov/resource/tycho-crater-on-the-moon-labeled/)";
+const NASA_LUNA = "NASA, Moon: Facts (https://science.nasa.gov/moon/facts/)";
 
 export const TITANES: readonly Titan[] = [
   {
@@ -91,6 +93,18 @@ export const TITANES: readonly Titan[] = [
       { rasgo: "Volcanes", da: "los cráteres negros y los penachos", real: "El mundo con más volcanes activos del Sistema Solar: cientos", fuente: NASA_IO },
       { rasgo: "Azufre", da: "los amarillos y los rojos de la piel", real: "Sus colores se explican por el azufre y sus compuestos", fuente: NASA_IO },
       { rasgo: "Lagos de lava", da: "el lago del pecho", real: "La lava llena los cráteres y rehace la superficie", fuente: NASA_IO },
+    ],
+  },
+  {
+    id: "titan-earth-medium",
+    escenario: "earth-medium",
+    nombre: "El titán de la Luna",
+    que: "La Luna que vieron los dinosaurios, puesta en pie: un cráter con sus rayos en el pecho y la Tierra, pequeña, sobre el hombro.",
+    astro: "la Luna",
+    rasgos: [
+      { rasgo: "Tycho", da: "el cráter del pecho, con sus rayos", real: "Un cráter de 85 km cuyos rayos cruzan casi toda la cara visible. Se cree que tiene unos 108 millones de años: los animales de Hell Creek, que son de hace 66, ya lo verían", fuente: NASA_TYCHO },
+      { rasgo: "Mares lunares", da: "las manchas oscuras de la cabeza y de la armadura", real: "Cuencas de impacto que se llenaron de lava hace entre 4200 y 1200 millones de años", fuente: NASA_LUNA },
+      { rasgo: "Cráteres", da: "los hoyos de toda la piel", real: "Se conservan miles de millones de años: guardan la historia de los golpes que recibió", fuente: NASA_LUNA },
     ],
   },
 ];

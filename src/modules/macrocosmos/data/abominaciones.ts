@@ -112,6 +112,34 @@ export const ABOMINACIONES: readonly Abominacion[] = [
       flora("seta-luz", "Setas de luz", "las luces que le crecen encima"),
     ],
   },
+  {
+    id: "abominacion-earth-medium",
+    escenario: "earth-medium",
+    nombre: "La abominación de Hell Creek",
+    que: "Un gigante de frente abombada sobre dos troncos de secuoya: lleva una cícada a la espalda y magnolias en los hombros.",
+    mezcla: [
+      fauna("paquicefalosaurio", "la cabeza, con su cúpula de hueso y su corona de púas"),
+      fauna("anquilosaurio", "las placas del pecho y las hombreras de púas"),
+      fauna("aquerorraptor", "las plumas de los brazos y las garras de hoz de los pies"),
+      flora("secuoya-k", "Conífera de tronco rojo", "las piernas de tronco, con sus raíces"),
+      flora("cicada-k", "Cicadeoidea", "la copa de la espalda"),
+      flora("magnolia-k", "Magnolia", "las flores del cuello y de la cintura"),
+    ],
+  },
+  {
+    id: "abominacion-selva",
+    escenario: "selva",
+    nombre: "La abominación de la selva",
+    que: "Un caimán negro puesto en pie sobre las raíces de una ceiba: lleva el lago a cuestas, con sus victorias regias abiertas.",
+    mezcla: [
+      fauna("caiman-negro", "la cabeza, las fauces y los escudos de la espalda"),
+      fauna("jaguar", "los brazos de rosetas, con sus garras"),
+      flora("ceiba", "Sumaúma (ceiba)", "las piernas, con sus contrafuertes"),
+      flora("victoria-regia", "Victoria regia", "el manto de hojas de los hombros y su flor"),
+      flora("heliconia", "Heliconia", "las hojas y las espigas naranjas de la espalda"),
+      flora("liana", "Lianas", "las cuerdas verdes de los brazos"),
+    ],
+  },
 ];
 
 export const abominacionDe = (escenario: string): Abominacion | undefined => ABOMINACIONES.find((a) => a.escenario === escenario);

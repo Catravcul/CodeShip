@@ -102,6 +102,31 @@ export const QUIMERAS: readonly Quimera[] = [
       { especie: "pez-popovo", da: "las aletas plateadas" },
     ],
   },
+  {
+    id: "quimera-earth-medium",
+    escenario: "earth-medium",
+    nombre: "La quimera de Hell Creek",
+    que: "Un tiranosaurio a cuatro patas con la gorguera y los cuernos de un tricerátops: embiste y muerde a la vez.",
+    mezcla: [
+      { especie: "tiranosaurio", da: "las fauces y las patas de detrás" },
+      { especie: "triceratops", da: "la gorguera, con sus dos ojos pintados, y los tres cuernos" },
+      { especie: "anquilosaurio", da: "la coraza de placas y púas y la maza de la cola" },
+      { especie: "anzu", da: "los abanicos de plumas de las patas de delante" },
+      { especie: "edmontosaurio", da: "las franjas del lomo" },
+    ],
+  },
+  {
+    id: "quimera-selva",
+    escenario: "selva",
+    nombre: "La quimera de la selva",
+    que: "Un jaguar con el lomo acorazado de un caimán y alas de hoatzin: cruza el bosque inundado de árbol en árbol.",
+    mezcla: [
+      { especie: "jaguar", da: "el cuerpo de rosetas, la cabeza y las garras" },
+      { especie: "caiman-negro", da: "los escudos del lomo y la cola" },
+      { especie: "hoatzin", da: "las alas y la cresta" },
+      { especie: "pirarucu", da: "las escamas rojas de la cola" },
+    ],
+  },
 ];
 
 export const quimeraDe = (escenario: string): Quimera | undefined => QUIMERAS.find((q) => q.escenario === escenario);

@@ -359,7 +359,20 @@ const GUARDIANES: readonly GuardianDef[] = [
     que: "Largo como una anguila, de branquias rosadas como el proteo, piel de travertino y musgo en el lomo: vuela por la caverna sin mover el cuerpo", descansa: "Dormido, a la deriva bajo la bóveda.",
     crea: dragonOasis,
   },
+  {
+    // (Our proposal: Berón has not named the guardian of earth medio yet.)
+    escenario: "earth-medium", id: "tiranosaurio-colosal", nombre: "El tiranosaurio colosal", largo: LARGO_PROTECTOR,
+    que: "De tierra, raíces y piedra, con un bosque de coníferas creciéndole en el lomo: no vuela, pasa a zancadas por encima de todo", descansa: "Quieto como una colina, con los árboles en paz.",
+    crea: tiranosaurioColosal,
+  },
 ];
+
+/** The one that walks, in the poses of its war model. */
+function tiranosaurioColosal(modo: string): Sujeto {
+  const s = enPoses("tiranosaurio-colosal", quimeraCampo("tiranosaurio-colosal"), { radio: TALLA * 0.55, centro: TALLA * 0.3, mide: (g) => caja(g).max.z - caja(g).min.z });
+  s.hace?.(modo === "descanso" ? "quieta" : "anda");
+  return s;
+}
 
 /** What its power is made of, in a line. */
 function poderEnPalabras(id: string): string {

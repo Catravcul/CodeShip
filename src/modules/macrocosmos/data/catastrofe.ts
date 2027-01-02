@@ -95,6 +95,11 @@ export const CATASTROFES = [
     es: { gigante: "Un titiritero de hojas: mueve con lianas a sus muñecos.", catastrofe: "Una niebla que hace andar en círculos, con espejismos que engañan. Salir de ella agota." },
     extravio: { vueltaS: 8, claroS: 2, cansaS: 0.02 },
   },
+  {
+    // Berón's folder of earth medio: a bank of thick fog that the small commanders of Earth and Air raise together (protecciones/data, `EARTH_MEDIUM_P`). Its giant, the Amazon's, whose place it takes.
+    escenario: "earth-medium", limite: "earth-medium", nombre: "El muro de niebla", modelo: "gigante-selva",
+    es: { gigante: "Un titiritero de hojas: mueve con lianas a sus muñecos.", catastrofe: "Un banco de niebla densa que levantan los comandantes pequeños de la Tierra y del Aire: dentro no se ve a dos pasos." },
+  },
 ] as const satisfies readonly CatastrofeDef[];
 /** The one of that sanctuary (its name is in the list, or it is a mistake). */
 export const catastrofeDe = (escenario: (typeof CATASTROFES)[number]["escenario"]): CatastrofeDef => CATASTROFES.find((c) => c.escenario === escenario)!;

@@ -14,6 +14,8 @@ export const HECHIZOS_DE_FAUNA: Readonly<Record<string, Readonly<Record<Grande, 
   reino: { quimera: ["aletazo"], abominacion: ["mar-nubes", "polen", "corteza"] },
   karakorum: { quimera: ["aletazo"], abominacion: ["mar-nubes", "lluvia-huesos", "manto-plumas"] },
   fondo: { quimera: ["corriente"], abominacion: ["tinta", "peso-abismo", "manto-escarcha"] },
+  "earth-medium": { quimera: ["cornada"], abominacion: ["temblor-raices", "polen", "corteza"] },
+  selva: { quimera: ["zarpazo-jaguar"], abominacion: ["cadenas-espinas", "savia", "coraza-yacare"] },
   oasis: { quimera: ["aletazo"], abominacion: ["lirios-brasa", "polen", "arbol-agua"] },
 };
 

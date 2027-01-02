@@ -1,0 +1,74 @@
+/* THE SPELLS MODE (T55, D50; ui/spell-pad.ts). Berón (2026-12-10 19:03): «quizás incluso se pueden ocultar los joysticks y
+   pasar a llenar de botones el área de los mandos». The switch between the sticks (`.ap-toggle`, H) goes from «Mover» to
+   «Hechizos»: the sticks, the 0 g hop arrows and the rings of buttons hide, and the spells fill the pad's area, each at
+   the place ui/pad-layout.ts `spellLayout` gives it (left/top written on the button). The whole layer rises with the
+   switch above the home bar (the switch sits at max(10px, safe area)). */
+body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { display: none !important; }
+.switch-pad.hechizos .sp-side { display: none; }
+.hz { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * max(0px, env(safe-area-inset-bottom) - 10px))); }
+.hz.hidden { display: none; }
+
+/* A spell: round, 52 px, violet; its icon, its short name; the cooldown shade (action-pad.css `.ap-cd`). */
+.hz-btn { --cd: 0; position: absolute; width: 52px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #6b4aa0e6, #2a1840e6 70%); border: 2px solid #c79cffaa; border-radius: 50%; box-shadow: 0 2px 5px #0006; opacity: 0.94; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.15s, scale 0.08s; }
+.hz-btn .ap-ico svg { width: 22px; height: 22px; }
+.hz-btn span { font: 600 9px/1 system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; text-shadow: 0 1px 2px #000a; }
+.hz-btn span.l { font-size: 8px; letter-spacing: -0.02em; }
+.hz-btn.hit, .hz-f.hit, .hz-op.hit { scale: 0.92; }
+.hz-btn.idle { opacity: 0.55; }
+/* A state spell (Talla, Volar, the form: D49) has a little switch mark; on, it is lit and glows until it is put out. */
+.hz-btn.hz-estado::after { content: ""; position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #e3ccff; background: transparent; }
+.hz-btn.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; box-shadow: 0 0 0 3px #ffc94a88, 0 0 16px #ffd76acc; animation: hz-on 1.8s ease-in-out infinite; }
+.hz-btn.on span { text-shadow: none; font-weight: 800; }
+/* On, the icon carries the grimorio's green tick (ui/spell-icons.ts `marcarActivos`, T54). */
+.hz-btn.on.hz-estado::after { display: none; }
+@keyframes hz-on { 50% { box-shadow: 0 0 0 5px #ffc94a55, 0 0 22px #ffd76aee; } }
+/* A spell with a selector: a small triangle at the bottom; open, its ring is white. */
+.hz-tri { position: absolute; bottom: 1px; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top-color: #e3ccff; border-bottom: 0; }
+.hz-btn.open { border-color: #fff; box-shadow: 0 0 0 3px #ffffff66, 0 2px 5px #0006; }
+.hz-mas { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff60; }
+
+/* T66 (D69): the empty slots, always there (the same structure whatever she knows), dimmed as the pad's «sin asignar». */
+.hz-libre { opacity: 0.3; background: radial-gradient(circle at 40% 35%, #3a2a55cc, #1a1028cc 70%); border-style: dashed; pointer-events: none; box-shadow: none; }
+/* A choice of a spell (a form, a size…) in its slot: lit when it is the one she has. */
+.hz-op.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; }
+.hz-op.on span { text-shadow: none; font-weight: 800; }
+.hz-op.natural { border-color: #9fe8ff; }
+.hz-sw { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
+
+/* T66 (D69): the tree menu's row (ui/menu-arbol.ts): round buttons like the spells, in ONE row; more than fit, it slides. */
+.hz-bar { position: absolute; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
+.hz-bar::-webkit-scrollbar { display: none; }
+.hz-f { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font: 600 8px/1 system-ui, sans-serif; letter-spacing: -0.02em; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #4a3470e6, #1c1228e6 70%); border: 1.5px solid #c79cff99; border-radius: 50%; pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px #0006; }
+.hz-f .ap-ico svg { width: 16px; height: 16px; }
+.hz-f span { white-space: nowrap; text-shadow: 0 1px 2px #000a; }
+.hz-f.on { color: #160628; background: radial-gradient(circle at 40% 35%, #f2e6ff, #d9bcff 72%); border-color: #f2e6ff; }
+.hz-f.on span { text-shadow: none; }
+.hz-f.vacio { opacity: 0.45; }
+.hz-volver { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff70; }
+.hz-f.hit { scale: 0.92; }
+.hz-empty { margin: 0 0 0 6px; font: 600 12px/1.2 system-ui, sans-serif; color: #f4ecff; text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; }
+
+/* T74 (Berón 2026-12-11): the catalogues and «Volver» live in the slots, like the spells (no row of their own). */
+.hz-cat { background: radial-gradient(circle at 40% 35%, #8a68c8e6, #3a2560e6 70%); border-color: #e3ccffcc; }
+.hz-cat.vacio { opacity: 0.45; }
+.hz-btn.hz-volver { background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff80; }
+
+/* T78 (D102): a choice says what it does under its name («40 m», «anda ×1,6»); its icon a little smaller to make room. */
+.hz-op.con-nota { gap: 0; }
+.hz-op.con-nota .ap-ico svg, .hz-op.con-nota .hz-sw { width: 16px; height: 16px; }
+.hz-op small { font: 600 7px/1 system-ui, sans-serif; white-space: nowrap; opacity: 0.9; max-width: 48px; overflow: hidden; text-overflow: clip; text-shadow: 0 1px 2px #000a; }
+.hz-op.on small { text-shadow: none; }
+/* T78 (D102): «Formación» at the root, among the catalogues (a tree, greener). */
+.hz-btn.hz-formacion { background: radial-gradient(circle at 40% 35%, #4f9a78e6, #1d4a38e6 70%); border-color: #b8f0d4cc; }
+
+/* T82 (D107): a spell with options and ranges. The run button (greener) and «Todas»; the ranges, above all the slots,
+   from end to end (Berón: «arriba de todos los botones un range de extremo a extremo para la intensidad»). */
+.hz-btn.hz-ejecutar { background: radial-gradient(circle at 40% 35%, #4fb08ae6, #1d5a40e6 70%); border-color: #c4f7dccc; }
+.hz-btn.hz-todas:not(.on) { background: radial-gradient(circle at 40% 35%, #8a68c8e6, #3a2560e6 70%); }
+.hz-rangos { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; border-radius: 12px; background: #1a1028d9; border: 1px solid #c79cff66; box-shadow: 0 2px 6px #0007; pointer-events: auto; touch-action: none; }
+.hz-rango { display: flex; flex-wrap: wrap; align-items: center; height: 38px; color: #f4ecff; font: 600 11px/1 system-ui, sans-serif; text-shadow: 0 1px 2px #000a; user-select: none; -webkit-user-select: none; }
+.hz-rango .e { order: 1; font-style: normal; font-size: 9px; opacity: 0.7; }
+.hz-rango .n { order: 2; margin-left: auto; margin-right: 4px; }
+.hz-rango b { order: 3; margin-right: auto; color: #ffd76a; font-weight: 800; }
+.hz-rango .e.r { order: 4; }
+.hz-rango input { order: 5; flex: 0 0 100%; width: 100%; height: 20px; margin: 1px 0 0; accent-color: #ffc94a; touch-action: none; }

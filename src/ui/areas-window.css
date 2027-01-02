@@ -1,0 +1,51 @@
+/* «Áreas» (docs/design/areas.md): the map window (map-window.css) with the vehicle's 3D map on top and its
+   areas under it, each with what is there and «Ir». Over the task list's layer, the tree menu hidden. */
+.nav-map.areas-window { z-index: 11; background: radial-gradient(ellipse at 50% 40%, #0a1a26, #02060a 75%); }
+.areas-window .nav-side { max-height: 50cqh; }
+.areas-window .ar-side { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.areas-window .tb-scope { margin: 0; }
+.ar-title { margin: 0 0 4px; font-size: 16px; color: #fff; }
+body.in-duel .areas-window, body.in-duel .task-board { display: none !important; }
+/* The category chips (Berón 2026-11-19): one row that scrolls sideways, so the list keeps its room. */
+.areas-window .ar-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; flex-shrink: 0; }
+.areas-window .ar-chips .chip { flex-shrink: 0; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; gap: 4px; }
+.areas-window .ar-scope-opts { flex-wrap: wrap; }
+.areas-window .ar-side, .areas-window .nav-side { min-width: 0; }
+.areas-window .ar-chips { max-width: 100%; min-width: 0; }
+
+/* A6 (Berón 2026-12-15: «las modales… deben ser como las tareas, colorido»): the list under the map in the Tareas
+   window's look (mission-guide.css): parchment, serif, a big icon per row, the orange «Ir», the place she is in
+   highlighted; the chips and the guide in the same colours. */
+.areas-window .nav-side { background: #f5ecd6; color: #2a2018; font-family: Georgia, "Times New Roman", serif; border-top: 3px solid #b5583a; }
+.areas-window .tb-scope { color: #8a5a32; font-size: 12px; font-style: italic; }
+.areas-window .mw-list { gap: 0; }
+.areas-window .mw-row { background: transparent; border: 0; border-bottom: 1px solid #e0d2b0; border-radius: 0; padding: 6px 4px; }
+.areas-window .mw-row:nth-child(even) { background: #fbf4e4; }
+.areas-window .mw-row.on { background: #ffe8b8; border-radius: 8px; border-color: transparent; }
+.areas-window .mw-pick { color: #2a2018; font-size: 13px; }
+.areas-window .mw-pick b { color: #2a2018; font-size: 15px; display: flex; align-items: center; }
+.areas-window .mw-pick small { color: #8a5a32; opacity: 1; font-style: italic; }
+.areas-window .mw-pick span { opacity: 1; color: #3a2e22; }
+.areas-window .mw-pick em { background: #ffb02a; color: #2a2018; }
+.areas-window .mw-icon { font-size: 26px; margin-right: 8px; line-height: 1; }
+.areas-window .mw-go { background: #b5583a; color: #fff; border-radius: 12px; font-family: inherit; }
+.areas-window .mw-row.locked .mw-go { background: #d8c9a8; color: #6a5a42; border: 1px dashed #8a5a32; }
+.areas-window .mw-lock, .areas-window .mw-lock b { color: #a0461f; }
+.areas-window .mw-mas { color: #3a2e22; }
+.areas-window .mw-mas summary { color: #b5583a; }
+.areas-window .mw-guia { background: #fbf4e4; border: 2px solid #b5583a; color: #2a2018; }
+.areas-window .mw-guia summary { color: #2a2018; }
+.areas-window .ar-chips .chip { background: transparent; border: 2px solid #b5583a; color: #2a2018; border-radius: 22px; font-family: inherit; }
+.areas-window .ar-chips .chip.on { background: #b5583a; color: #fff; }
+.areas-window .ar-chips .chip small { opacity: 0.75; }
+/* The map above in the Tareas plan's sea blue (no longer the dark of space); its buttons orange. */
+.nav-map.areas-window { background: radial-gradient(ellipse at 50% 40%, #4f9cc2, #1f5a7c 80%); }
+.areas-window .nav-tools button, .areas-window .nav-tools .mw-gear { background: #b5583a; color: #fff; border-color: #b5583a; border-radius: 12px; }
+
+/* H7 (Berón 2026-12-15): the plan of each place and the portrait of each person, at the left of its row. */
+.mw-pick.mw-con-thumb { flex-direction: row; align-items: center; gap: 10px; }
+.mw-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mw-thumb { flex: none; width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+.mw-thumb svg { width: 64px; height: 64px; display: block; filter: drop-shadow(0 1px 1px #6a442455); }
+.mw-thumb .mw-retrato { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: radial-gradient(circle at 50% 35%, #fff6df, #e7cf9c); border: 2px solid #b5583a; box-sizing: border-box; font-size: 30px; line-height: 60px; text-align: center; display: block; }
+.mw-thumb span.mw-retrato { opacity: 1; }

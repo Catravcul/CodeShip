@@ -1,0 +1,3 @@
+# Run by bash on Windows too: no CRLF on checkout.
+tools/blender/comprobar/* text eol=lf
+*.cmd text eol=crlf

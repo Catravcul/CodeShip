@@ -1,0 +1,59 @@
+/* The SIC body controls (ui/sic-mandos.ts): pads at both sides, the body in the middle (the scene), as the document's sheet. */
+.sic { position: fixed; inset: 0; z-index: 40; color: #e6f1f4; font: 600 12px/1.2 system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+.sic[hidden] { display: none; }
+/* While it is open only it and the scene are seen (reglas.md §4.3): the walk's pad, menu and corner wait. */
+body.in-sic #app > :not(canvas) { display: none !important; }
+.sic-orbita { position: absolute; inset: 0; }
+.sic-cabecera { position: absolute; top: max(4px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: baseline; padding: 4px 10px; border-radius: 10px; background: rgba(8, 20, 26, 0.72); white-space: nowrap; max-width: 96vw; box-sizing: border-box; overflow: hidden; pointer-events: none; }
+.sic-pagina { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; }
+.sic-pagina { flex: none; }
+.sic-fase { flex: 0 1 auto; min-width: 0; font-weight: 500; opacity: 0.9; overflow: hidden; text-overflow: ellipsis; }
+.sic-col { position: absolute; top: 34px; bottom: 4px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; width: 104px; }
+.sic-izq { left: max(2px, env(safe-area-inset-left)); }
+.sic-der { right: max(2px, env(safe-area-inset-right)); }
+.sic-mando { display: flex; flex-direction: column; align-items: center; gap: 0; width: 104px; }
+.sic-mando[data-vacio] { visibility: hidden; }
+.sic-pad { position: relative; flex: none; width: 46px; height: 46px; border-radius: 50%; border: 2px solid #9fb4bd; background: rgba(8, 20, 26, 0.78); box-sizing: border-box; touch-action: none; }
+.sic-pad::before, .sic-pad::after { content: ""; position: absolute; background: currentColor; opacity: 0.45; }
+.sic-pad::before { left: 50%; top: 22%; bottom: 22%; width: 1px; }
+.sic-pad::after { top: 50%; left: 22%; right: 22%; height: 1px; }
+.sic-pomo { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: currentColor; }
+.sic-mando[data-lado="L"] .sic-pad { border-color: #5fd4c4; color: #5fd4c4; }
+.sic-mando[data-lado="R"] .sic-pad { border-color: #ffb85a; color: #ffb85a; border-style: double; border-width: 4px; }
+.sic-mando[data-lado="C"] .sic-pad { color: #cfdde6; border-style: dashed; }
+.sic-mando[data-toca] .sic-pad { background: rgba(40, 70, 82, 0.9); }
+.sic-nombre { max-width: 104px; padding: 1px 4px; border-radius: 6px; background: rgba(8, 20, 26, 0.72); text-align: center; font-size: 11px; line-height: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.sic-grados { max-width: 104px; font: 500 9px/1.1 system-ui, sans-serif; opacity: 0.85; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; text-shadow: 0 1px 2px #000; }
+/* Below, between the pads: the list of exercises (when asked for), what is said, and the buttons, one above the other however many rows the buttons take. */
+.sic-abajo { position: absolute; left: calc(max(2px, env(safe-area-inset-left)) + 104px); right: calc(max(2px, env(safe-area-inset-right)) + 104px); bottom: max(4px, env(safe-area-inset-bottom)); top: 34px; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; pointer-events: none; }
+.sic-abajo > * { flex: none; }
+.sic-senal { padding: 4px 8px; border-radius: 8px; background: rgba(8, 20, 26, 0.72); font-weight: 500; text-align: center; pointer-events: none; }
+.sic-senal:empty { display: none; }
+.sic-pie { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; padding: 0; pointer-events: auto; }
+.sic-pie button { min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 10px; border: 1px solid #5d7b87; background: rgba(8, 20, 26, 0.82); color: inherit; font: inherit; }
+.sic-pie button:active { background: rgba(40, 70, 82, 0.95); }
+.sic-abajo > .sic-lista { flex: 0 1 auto; min-height: 0; }
+.sic-lista { overflow-y: auto; touch-action: pan-y; pointer-events: auto; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 10px; background: rgba(8, 20, 26, 0.94); border: 1px solid #5d7b87; }
+.sic-lista[hidden] { display: none; }
+.sic-lista button { display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 44px; padding: 4px 10px; border-radius: 8px; border: 1px solid transparent; background: none; color: inherit; font: inherit; text-align: left; }
+.sic-lista button span { opacity: 0.75; font-size: 12px; }
+.sic-lista button[aria-selected="true"] { border-color: #e6f1f4; background: rgba(40, 70, 82, 0.6); }
+.sic-lista button[aria-selected="true"] b::after { content: " ✓"; }
+.sic-camino { display: flex; gap: 2px; align-items: center; padding: 0 2px; }
+.sic-camino i { width: 6px; height: 6px; border-radius: 50%; border: 1px solid #9fb4bd; box-sizing: border-box; }
+.sic-camino i[data-aqui] { width: 10px; height: 10px; background: #e6f1f4; border-radius: 3px; }
+.sic-camino i[data-fase] { border-color: #ff5a8a; border-width: 2px; }
+/* (Wide and low: the buttons as tight as they go, so they fit one row where the screen gives it — a notch or a narrow phone wraps them — and the body keeps its height.) */
+@media (orientation: landscape) {
+  .sic-pie { gap: 3px; }
+  .sic-pie button { flex: none; padding: 0 5px; white-space: nowrap; }
+  .sic-camino { gap: 1px; padding: 0; }
+}
+@media (orientation: portrait) {
+  .sic-col { top: 38%; bottom: 124px; width: 96px; }
+  .sic-abajo { left: 4px; right: 4px; top: calc(max(4px, env(safe-area-inset-top)) + 30px); }
+  /* (What is said goes up under the header: the body is in the middle.) */
+  .sic-senal { order: -1; margin-bottom: auto; }
+  .sic-mando, .sic-nombre, .sic-grados { max-width: 96px; width: 96px; }
+  .sic-nombre { width: auto; }
+}

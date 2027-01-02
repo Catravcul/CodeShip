@@ -1,0 +1,12 @@
+/* «Fauna» (ui/fauna-window.ts): the shared map window (map-window.ts, like the world map) with the kinds' filters
+   at the bottom (Berón 2026-12-17 16:32); a tapped point is focused by map-focus.ts (Berón 2026-12-26). */
+.nav-map.fauna-map { z-index: 11; }
+.fauna-map .mw-title { margin: 0 auto 0 4px; font-size: 16px; color: #fff; }
+/* The filters always under the map, even in landscape. */
+.fauna-map .nav-body { flex-direction: column !important; }
+.fauna-map .nav-side { flex: none !important; max-height: none; border-left: 0 !important; border-top: 1px solid #7fdcff33; }
+.fauna-map .fw-filtros { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 10px; padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+.fauna-map .fw-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px; font: inherit; font-size: 12px; color: #e6f6ff; background: #0b2a36cc; border: 1px solid #7fdcff55; border-radius: 20px; }
+.fauna-map .fw-chip i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #02060a; }
+.fauna-map .fw-chip small { opacity: 0.65; }
+.fauna-map .fw-chip.on { background: #ffd23f; color: #02060a; border-color: #ffd23f; }

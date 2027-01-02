@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2027-01-02
+- **Guerras: la Terminal de Vuelo y los vehículos de los turistas** (Berón): el edificio 11 está desde el principio junto al Edificio maestro. Los turistas llegan en vuelos, el transporte público de las Residencias los reparte y la ambulancia los lleva al Hospital. Sin Terminal no llega nadie ni nada de fuera. Forma y números provisionales, hasta tener lámina ([macrocosmos §3.3](docs/design/macrocosmos.md)).
+
 ## 2027-01-01
 - **Alfombras entre las islas de las nubes** (Berón): una estación ante cada edificio y otra en la pradera. Con «Volar» eliges destino y la alfombra te lleva sola ([nubes-abierto.md](docs/design/nubes-abierto.md)).
 - **Los edificios de las nubes, por dentro** (Berón): 34 salas de las láminas en los diez edificios, con su gente dentro. Se entra por el aro naranja de cada puerta o desde el Mapa («Interiores»), y por los cristales se ven las otras islas y el dragón. Arreglo: la gente con expresiones en la cara ya se dibuja también de lejos ([nubes-abierto.md](docs/design/nubes-abierto.md)).

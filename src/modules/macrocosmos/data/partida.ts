@@ -13,7 +13,7 @@ export const PARTIDA = {
   inicio: {
     recursos: { biomasa: 220, materiaTecnica: 260, energia: 420, alimentos: 200, conocimiento: 0 } as Recursos,
     /** And its colossal commander (or commanders), on its own plot behind the main one (domain/partida.ts `solaresColosales`). */
-    edificios: ["principal", "residencias", "invernadero", "campos", "taller"],
+    edificios: ["principal", "residencias", "invernadero", "campos", "taller", "terminal"],
     /** Its first people: three warriors and who goes to see what is out there (and its hero). */
     gente: ["guerrero", "guerrero", "guerrero", "explorador"] as readonly Rol[],
   },

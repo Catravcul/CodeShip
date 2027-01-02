@@ -1,5 +1,6 @@
 import { HORARIO } from "../data/horario";
 import { ECONOMIA } from "../data/economia";
+import { TERMINAL } from "../data/turismo";
 import { endurecimiento } from "./ejercito";
 import { POBLACION, GASTABLES, NUEVO_MAESTRO, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
@@ -113,7 +114,7 @@ export class Rival {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga && !p.compensaHospital(b, e)) {
+        if (!this.sinNadie.has(e.tipo) && !e.investiga && e.tipo !== TERMINAL.edificio && !p.compensaHospital(b, e)) {
           // (Nothing more to do there: no more hours are paid.)
           while (p.despedirExterno(b, e.id));
           continue;
@@ -418,6 +419,8 @@ export class Rival {
     for (const e of p.edificios) if (e.bando === b.id) tiene.set(e.tipo, (tiene.get(e.tipo) ?? 0) + 1);
     // What it began with is not in the plan.
     for (const t of PARTIDA.inicio.edificios) tiene.set(t, (tiene.get(t) ?? 0) - 1);
+    // Its terminal fallen, that first: nothing comes from outside without it.
+    if ((tiene.get(TERMINAL.edificio) ?? 0) < 0 && p.construir(b, TERMINAL.edificio).ok) return;
     const crecidos = new Map<string, number>();
     let ahorra = false;
     let espera = false;

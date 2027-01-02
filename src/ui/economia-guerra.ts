@@ -3,7 +3,9 @@ import { ECONOMIA, HOSPITAL, PLAZA, SERVICIOS } from "@modules/macrocosmos/data/
 import { HORARIO } from "@modules/macrocosmos/data/horario";
 import { rinde, type Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
-import { pagan, suple } from "@modules/macrocosmos/domain/economia";
+import { subidos } from "@modules/macrocosmos/domain/visitas";
+import { TERMINAL, VEHICULOS } from "@modules/macrocosmos/data/turismo";
+import { pagan } from "@modules/macrocosmos/domain/economia";
 import type { BandoGuerra, EdificioGuerra, Partida } from "@modules/macrocosmos/domain/partida";
 
 /** The sanctuary's money, restaurant and larder in the war's sheets (docs/design/macrocosmos.md §3.1 and §3.2). */
@@ -13,11 +15,12 @@ const kilos = (g: number): string => (g < 9950 ? (g / 1000).toFixed(1).replace("
 
 /** What of that price of a work is bought outside, beside it: written apart (`ponDinero`), for it changes by the second and the card must stay under the finger. */
 export const conDinero = (c: Precio): string => `<span class="gu-precio" data-suple="${Object.entries(c).flat().join(" ")}" title="Lo que falta se compra fuera"></span>`;
-export function ponDinero(hoja: Element, b: BandoGuerra): void {
+export function ponDinero(hoja: Element, p: Partida, b: BandoGuerra): void {
   for (const el of hoja.querySelectorAll<HTMLElement>("[data-suple]")) {
     const x = el.dataset.suple!.split(" ");
-    const d = suple(b.recursos, Object.fromEntries(x.flatMap((k, i) => (i % 2 ? [] : [[k, Number(x[i + 1])]]))) as Precio);
-    const texto = d ? `+${DINERO}${d}` : "";
+    const d = p.compra(b, Object.fromEntries(x.flatMap((k, i) => (i % 2 ? [] : [[k, Number(x[i + 1])]]))) as Precio);
+    // (With no terminal there is nowhere to buy it.)
+    const texto = d === Infinity ? "sin Terminal" : d ? `+${DINERO}${d}` : "";
     if (el.textContent !== texto) el.textContent = texto;
     el.classList.toggle("falta", d > b.dinero);
   }
@@ -25,13 +28,27 @@ export function ponDinero(hoja: Element, b: BandoGuerra): void {
 
 /** How many visit that building now and what they leave (by the second: a part of its own). */
 export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
+  if (e.tipo === TERMINAL.edificio) return htmlVuelos(p, b, e);
   const s = SERVICIOS[e.tipo];
   if (!s) return "";
   // (The hospital's patients pay no more than their insurance, which all the visitors pay: that is what it earns.)
   const c = e.tipo === HOSPITAL.edificio ? p.cuentas(b).visitas : 0;
-  const por = c && p.atiende(e) ? `seguro de ${c}: +${DINERO}${alMin(c * p.seguro(b))}/min` : e.visitas ? `+${DINERO}${alMin(pagan(e.tipo, e.visitas))}/min` : p.enPeligro(b) ? "a salvo mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no hay quien las reciba" : "van llegando";
+  const por = c && p.atiende(e) ? `seguro de ${c}: +${DINERO}${alMin(c * p.seguro(b))}/min` : e.visitas ? `+${DINERO}${alMin(pagan(e.tipo, e.visitas))}/min` : p.enPeligro(b) ? "a salvo mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no hay quien las reciba" : p.terminal(b) ? "van llegando" : "sin Terminal de Vuelo no llega nadie";
   const plaza = e.tipo === PLAZA.edificio ? `<br>🎡 <b>Su plaza</b> · +${(PLAZA.turistas * rinde(e.paso)).toLocaleString("es")} a cada edificio con visitas` : "";
-  return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}${plaza}`;
+  const v = p.turismo[b.id]!.vehiculos.find((x) => x.de === e.id);
+  const lleva = v ? `<br>${VEHICULO[v.tipo]} <b>${VEHICULOS[v.tipo].nombre}</b> · ${v.fase === "casa" ? "en casa" : v.fase === "recoge" ? "va a la Terminal" : v.fase === "vuelve" ? "de vuelta" : `lleva a ${subidos(v)}`}` : "";
+  return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}${plaza}${lleva}`;
+}
+const VEHICULO = { bus: "🚌", ambulancia: "🚑" } as const;
+
+/** What the terminal has on: its flights, the tourists on their way and, counted apart, who works here from outside. Always as many lines. */
+function htmlVuelos(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
+  const t = p.turismo[b.id]!;
+  const c = p.cuentas(b);
+  const falta = Math.ceil(t.proximoS);
+  const vuelo = t.vuelo?.trae ? `llega uno con ${t.vuelo.trae}` : t.vuelo ? "uno en la pista" : p.enPeligro(b) ? "ninguno mientras os atacan" : !p.atiende(e) ? "sin nadie dentro no llegan" : falta ? `el próximo, en ${falta} s` : "espera a que haya sitio";
+  const van = t.vehiculos.reduce((s, v) => s + subidos(v), 0);
+  return `<b>🛬 Vuelos</b> · ${vuelo}<br><b>🧳 Turistas ${c.visitas}</b> · ${t.enTerminal} en la Terminal, ${van} de camino<br><b>🧰 De fuera, trabajando</b> · ${c.contratados}`;
 }
 
 /** The two buttons of the outsiders at a building's posts. */
@@ -61,7 +78,7 @@ export function htmlEconomia(p: Partida, b: BandoGuerra): string {
   const N: readonly (readonly [keyof typeof nutre, string])[] = [["kcal", "Energía"], ["proteinG", "Proteínas"], ["carbsG", "Hidratos"], ["fatG", "Grasas"], ["fiberG", "Fibra"]];
   return `<h3 class="gu-titulo">${DINERO} ${Math.floor(b.dinero)} <em>+${Math.round(c.entra)}/min de visitas · −${Math.round(c.sale)}/min de sueldos</em></h3>
     <ul class="gu-economia">${que.map((s) => `<li${s.hay ? "" : ` class="no"`}><span>${s.icono} ${s.que[0]!.toUpperCase()}${s.que.slice(1)}</span><small>${s.hay ? `${s.n} de ${s.plazas}, ${s.vienen}` : `falta ${s.que === "ciencias" ? "el Centro de ciencias" : s.que === "salud" ? "el Hospital, que da el seguro de vida" : "el Centro de entrenamiento"}`}</small><b>+${alMin(s.da)}/min</b></li>`).join("")}</ul>
-    <p class="gu-texto">El dinero paga los recursos que falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto.</p>
+    <p class="gu-texto">${p.terminal(b) ? "" : "🛬 Sin Terminal de Vuelo no llega nadie ni nada de fuera. "}El dinero paga los recursos que falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto.</p>
     <h3 class="gu-titulo">🍽️ Restaurante <em>${estado} · raciones hechas</em></h3>
     <ul class="gu-economia">${CARTA.filter((x) => !x.sobras || d.cocinados[x.id]).map((x) => {
       const falta = leFalta(d, x);

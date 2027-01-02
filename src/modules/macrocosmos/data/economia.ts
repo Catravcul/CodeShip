@@ -46,8 +46,7 @@ export const PLAZA = { edificio: "residencias", turistas: 1, duermen: 0.6 } as c
 
 export const ECONOMIA = {
   inicio: 100,
-  /** One more visitor in each building every so many hours; none while the sanctuary was struck less than this long ago (s): they are taken somewhere safe. */
-  llegaH: 1,
+  /** No visitors while the sanctuary was struck less than this long ago (s): they are taken somewhere safe. (How they come: data/turismo.ts.) */
   calmaS: 15,
   /** What one unit of any resource costs outside. */
   recurso: 1.5,

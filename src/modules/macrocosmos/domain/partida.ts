@@ -13,6 +13,7 @@ import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { COCINA, RESTAURANTES } from "../data/despensa";
 import { ECONOMIA, HOSPITAL, PLAZA } from "../data/economia";
+import { TERMINAL } from "../data/turismo";
 import { animo, cocina, come, cosecha, nuevaDespensa, type Despensa } from "./despensa";
 import { pagan, plazasDe, suple } from "./economia";
 import { ALIMENTA, PACK, TITAN, comidaDe, vecesTitan, type Ser } from "../data/neutrales";
@@ -40,6 +41,7 @@ import { descansado, diceHoras, horasNuevas, mitadCansada, pasaHoras, reparte, t
 import { bloqueDe, guardiasFuera, pasosDe, type Quehacer } from "./jornada-guerra";
 import { Niebla, type Ojo, type Recuerdo } from "./niebla";
 import { Terreno, azar, solaresPunto, type Punto } from "./terreno";
+import { Turismo } from "./visitas";
 
 /**
  * UNA GUERRA AMISTOSA, PASO A PASO (docs/design/macrocosmos.md §7): the pure simulation of a match of 2 to 8 sides on the
@@ -156,9 +158,8 @@ export interface EdificioGuerra {
   /** The outsiders paid to work at its posts, and the seconds left of the hour they were last paid for. */
   contratados: number;
   horaPagada: number;
-  /** Its visitors now, and the hours since the last one came. */
+  /** Its visitors now. */
   visitas: number;
-  llega: number;
   proximo: number;
   /** Seconds since it last felt a spell (nobody mends it under them). */
   calma: number;
@@ -411,6 +412,8 @@ export class Partida {
   /** Who each resident born is. */
   private readonly censo: Censo;
   private readonly solaresPuntos: readonly Punto[];
+  /** Each side's tourists on their way, and what takes them (data/turismo.ts). */
+  readonly turismo: readonly Turismo[];
   sucesos: Suceso[] = [];
   /** The group left standing (`BandoGuerra.grupo`): a side's own id when it goes alone. */
   ganador: number | undefined;
@@ -446,6 +449,7 @@ export class Partida {
     this.conJefes = o.conJefes;
     this.radio = this.terreno.radio;
     this.bandos = o.bandos.map((b, i) => ({ id: i, nombre: b.nombre, santuario: b.santuario, tierra: b.tierra ?? b.santuario, lado: asientos[i]!, ia: b.ia, grupo: grupos[i]!, x: bases[asientos[i]!]!.x, z: bases[asientos[i]!]!.z, recursos: { ...PARTIDA.inicio.recursos }, dinero: ECONOMIA.inicio, despensa: nuevaDespensa(), grado: 1, colas: [], investigadas: [], vencidos: [], trampas: { vision: false, recursos: false, prisa: false, invencible: false }, fuera: false, absorbidos: [] }));
+    this.turismo = this.bandos.map(() => new Turismo(this.terreno));
     this.fauna = new FaunaCampo(this.terreno, this.tierras, !!o.nacidos);
     this.duelos = new DuelosFauna(this.fauna, this);
     this.titanes = o.nacidos ? undefined : new Titanes(this.fauna, this.duelos, this.terreno, this.bandos.map((b) => b.santuario), this.anfitrionTitanes(), asientos, asientos.map((i) => dificultadDe(this.tierras[i]!).niveles));
@@ -1185,12 +1189,13 @@ export class Partida {
 
   // ── Money: outsiders and visitors (data/economia.ts) ────────────────────────────────────────────────────────
   /** Pays an outsider to work at a free post of that building, an hour ahead each time. */
-  contratar(b: BandoGuerra, id: number): Permiso<"edificio" | "automatico" | "lleno" | "dinero"> {
+  contratar(b: BandoGuerra, id: number): Permiso<"edificio" | "automatico" | "lleno" | "dinero" | "terminal"> {
     const e = this.porId.get(id)?.e;
     if (!e || e.bando !== b.id || e.obra < 1 || b.fuera) return no("edificio");
     const t = this.trabajo(e);
     if (t.automatico) return no("automatico");
     if (t.dentro.length + t.vienen + t.contratados >= t.puestos) return no("lleno");
+    if (!this.terminal(b)) return no("terminal");
     if (b.dinero < ECONOMIA.salarioH) return no("dinero");
     // (Beside others, only what is left of the hour they are paid for: from then on, all at once.)
     if (!e.contratados) e.horaPagada = HORARIO.horaS;
@@ -1205,6 +1210,17 @@ export class Partida {
     if (!e || e.bando !== b.id || !e.contratados) return false;
     e.contratados--;
     return true;
+  }
+
+  /** Its terminal, if it stands: without it nothing comes from outside, neither people nor what is bought (data/turismo.ts). */
+  terminal(b: BandoGuerra): EdificioGuerra | undefined {
+    return this.edificios.find((e) => e.bando === b.id && e.tipo === TERMINAL.edificio && e.obra >= 1);
+  }
+
+  /** What buying outside what is lacking for that price costs now (0: nothing is lacking; infinite: there is no way for it to come). */
+  compra(b: BandoGuerra, p: Precio): number {
+    const d = suple(b.recursos, p);
+    return d && !this.terminal(b) ? Infinity : d;
   }
 
   /** The tourists its attended Residencias bring to each of the other buildings (data/economia.ts `PLAZA`). */
@@ -1264,18 +1280,18 @@ export class Partida {
     const peligro = this.enPeligro(b);
     const seguro = this.seguro(b);
     const turistas = this.turistas(b);
-    for (const e of this.edificios) {
-      if (e.bando !== b.id || e.obra < 1) continue;
+    const suyos = this.edificios.filter((e) => e.bando === b.id && e.obra >= 1);
+    // Who has room for how many: nobody attending, or nothing to eat where they come to eat or sleep, none; whoever is over goes.
+    const destinos = suyos.map((e) => {
       const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : this.plazasVisita(b, e, turistas);
-      if (e.visitas >= plazas) {
-        e.visitas = plazas;
-        e.llega = 0;
-      } else if ((e.llega += dt / HORARIO.horaS) >= ECONOMIA.llegaH) {
-        e.visitas++;
-        e.llega = 0;
-      }
+      return { id: e.id, tipo: e.tipo, x: e.x, z: e.z, visitas: Math.min(e.visitas, plazas), plazas };
+    });
+    const t = this.terminal(b);
+    this.turismo[b.id]!.paso({ centro: b, edificios: destinos, peligro, ...(t ? { terminal: { x: t.x, z: t.z, atendida: this.atiende(t), paso: t.paso } } : {}) }, dt);
+    suyos.forEach((e, i) => {
+      e.visitas = destinos[i]!.visitas;
       b.dinero += ((pagan(e.tipo, e.visitas) + e.visitas * seguro) * dt) / HORARIO.horaS;
-      if (!e.contratados) continue;
+      if (!e.contratados) return;
       // Grown to run by itself, it needs them no more.
       if (automatico(this.escalon(e))) e.contratados = 0;
       else if ((e.horaPagada -= dt) <= 0) {
@@ -1285,7 +1301,7 @@ export class Partida {
         b.dinero -= siguen * ECONOMIA.salarioH;
         e.horaPagada += HORARIO.horaS;
       }
-    }
+    });
   }
 
   /** The harvest (in portions; of them, `fresas` at the colossal's roots) goes to the larder, the restaurants cook with it, and everyone eats. */
@@ -1318,7 +1334,7 @@ export class Partida {
   private cuadrilla(e: EdificioGuerra, b: BandoGuerra): boolean {
     if (e.cuadrilla !== undefined && this.tiempo < e.cuadrilla) return true;
     const cuesta = ECONOMIA.cuadrilla * ECONOMIA.salarioH;
-    if (!e.espera || this.obreros(e).length || b.dinero < cuesta) {
+    if (!e.espera || this.obreros(e).length || b.dinero < cuesta || !this.terminal(b)) {
       e.cuadrilla = undefined;
       return false;
     }
@@ -2974,7 +2990,7 @@ export class Partida {
   /** Whether it can pay for a building, a step, a level of hardness or a tier: with what it has and, for what it lacks, with money. */
   private alcanzaPara(b: BandoGuerra, p: Precio): Permiso<Recurso> {
     const k = falta(b.recursos, p);
-    return k && suple(b.recursos, p) > b.dinero ? no(k) : SI;
+    return k && this.compra(b, p) > b.dinero ? no(k) : SI;
   }
 
   /** Pays for a work; what it lacks is bought outside (`suple`). */
@@ -2990,7 +3006,7 @@ export class Partida {
   private levantar(b: BandoGuerra, tipo: string, solar: number, obra: number): EdificioGuerra {
     const en = solar < 0 ? b : this.solar(b, solar);
     const total = edificio(tipo)!.solidez;
-    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, contratados: 0, horaPagada: 0, visitas: 0, llega: 0, proximo: 0, calma: 99, paso: 1, dureza: 1, enCola: [], quiere: 0, relevos: 0 };
+    const e: EdificioGuerra = { id: this.siguiente++, bando: b.id, tipo, solar, x: en.x, z: en.z, solidez: obra >= 1 ? total : total * 0.1, obra, contratados: 0, horaPagada: 0, visitas: 0, proximo: 0, calma: 99, paso: 1, dureza: 1, enCola: [], quiere: 0, relevos: 0 };
     this.edificios.push(e);
     this.porId.set(e.id, { e });
     return e;

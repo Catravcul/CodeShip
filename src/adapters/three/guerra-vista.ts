@@ -28,6 +28,8 @@ import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
 import { marcaRol } from "./guerra-roles";
+import { nave, vehiculo, type FormaVehiculo, type Marcha } from "./guerra-vehiculos";
+import { TERMINAL } from "@modules/macrocosmos/data/turismo";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
@@ -47,7 +49,7 @@ const CRECE = 0.08;
 
 export const ICONO_EDIFICIO: Readonly<Record<string, string>> = {
   principal: "🏛️", residencias: "🏠", campos: "🍎", invernadero: "☀️", taller: "⚙️", depuradora: "💧", convivencia: "🤝",
-  comandante: "🌳", "comandante-fuego": "🔥", biblioteca: "🔬", hospital: "➕", gimnasio: "💪",
+  comandante: "🌳", "comandante-fuego": "🔥", biblioteca: "🔬", hospital: "➕", gimnasio: "💪", terminal: "🛬",
 };
 
 /** The picture of a building, as its sanctuary has it. */
@@ -127,6 +129,11 @@ const Y = new THREE.Vector3(0, 1, 0);
  * inside, the other way, above what is built there (m; ours).
  */
 const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 22 }, dentro: { n: 5, r: 15, y: 16 } } as const;
+
+/** How far up and aside the terminal's craft is first seen (m),. */
+const VIENE_M = { alto: 46, lado: 62 } as const;
+/** How soon a vehicle drawn catches up with where the match, by tenths of a second, has it. */
+const SIGUE = 11;
 
 /** An instanced mesh filled anew each frame. */
 class Tanda {
@@ -254,6 +261,12 @@ export class GuerraVista {
   private readonly marcas = new Map<Rol, Tanda>();
   /** What each one carries as they go about their day. */
   private readonly cargas = new Map<Carga, Tanda>();
+  /** What brings the tourists and takes them about, by its kind and what it goes on, in two meshes: itself and what wears its side's colour. */
+  private readonly transportes = new Map<string, readonly [Tanda, Tanda]>();
+  /** Where each vehicle on the road is drawn, by its building, and how grown (it comes out of its building, and goes into it). */
+  private readonly rodando = new Map<number, { x: number; z: number; yaw: number; k: number }>();
+  /** Where each side's craft comes down: its terminal may fall with it there. */
+  private readonly pistas = new Map<number, { readonly x: number; readonly y: number; readonly z: number }>();
   /** Round whoever is being helped (up to three each). */
   private readonly ayudas: Tanda;
   /** The rings of air a guardian in flight throws behind and under it. */
@@ -331,7 +344,7 @@ export class GuerraVista {
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120 + CAP_GENTE + p.fauna.animales.length, true));
     this.halos = this.nueva(new Tanda(new THREE.RingGeometry(0.975, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.45 }), 160, true));
-    this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), Math.max(1, p.fauna.animales.length)));
+    this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), p.fauna.animales.length + p.bandos.length + CAP_MODELO));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     for (const c of this.mar ? [...this.mar.cortinas, ...(this.mar.colmillos ? [this.mar.colmillos] : [])] : []) {
       this.niebla.viste(c.material as THREE.Material);
@@ -774,6 +787,7 @@ export class GuerraVista {
     this.completos?.acaba();
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0, dt);
+    this.viajes(dt);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -786,8 +800,68 @@ export class GuerraVista {
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.cargas, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes, this.humanas]) for (const t of m.values()) t.acaba();
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
+    for (const ts of this.transportes.values()) for (const t of ts) t.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
+  }
+
+  private ponTransporte(k: string, forma: () => FormaVehiculo, x: number, y: number, z: number, yaw: number, s: number, color: THREE.Color): void {
+    let t = this.transportes.get(k);
+    if (!t) {
+      const { cuerpo, tela } = forma();
+      this.transportes.set(k, (t = [this.nueva(new Tanda(cuerpo, this.mat, CAP_MODELO)), this.nueva(new Tanda(tela, this.matTela, CAP_MODELO, true))]));
+    }
+    t[0].pon(x, y, z, yaw, s);
+    t[1].pon(x, y, z, yaw, s, undefined, undefined, color);
+  }
+
+  /** The craft over each terminal and the vehicles of the tourists, where this side sees them (domain/visitas.ts). */
+  private viajes(dt: number): void {
+    const { p } = this;
+    const fuera = new Set<number>();
+    for (const b of p.bandos) {
+      const t = p.turismo[b.id]!;
+      const color = this.colores[b.id]!;
+      const mio = p.aliados(b.id, this.yo);
+      const e = p.terminal(b);
+      if (e) this.pistas.set(b.id, { x: e.x, z: e.z, y: this.altoEn(e.x, e.z) + this.altoDe(this.clave(b.id, e.tipo)) * (this.erguidos.get(`${e.x}|${e.z}`)?.crece ?? 1) });
+      const pista = this.pistas.get(b.id);
+      if (t.vuelo && pista && (mio || this.veo(pista.x, pista.z))) {
+        // Down from outside, ever slower, and away the same way.
+        const sube = t.vuelo.t - TERMINAL.bajaS - TERMINAL.tierraS;
+        const lejos = Math.min(1, Math.max(0, t.vuelo.t < TERMINAL.bajaS ? 1 - t.vuelo.t / TERMINAL.bajaS : sube / TERMINAL.subeS));
+        const a = Math.atan2(pista.x - b.x, pista.z - b.z);
+        const d = VIENE_M.lado * lejos * lejos * lejos;
+        const [x, z] = [pista.x + Math.sin(a) * d, pista.z + Math.cos(a) * d];
+        const agua = p.terreno.bajoAgua(pista.x, pista.z);
+        this.ponTransporte(`nave|${agua}`, () => nave(agua), x, pista.y + VIENE_M.alto * lejos * lejos, z, a + (sube > 0 ? 0 : Math.PI), 1.15, color);
+        this.sombras.pon(x, 0.1, z, a, 3.4, 1, 6);
+      }
+      for (const v of t.vehiculos) {
+        let q = this.rodando.get(v.de);
+        if (v.fase === "casa" && !q) continue;
+        if (!q) this.rodando.set(v.de, (q = { x: v.x, z: v.z, yaw: v.yaw, k: 0 }));
+        fuera.add(v.de);
+        const s = 1 - Math.exp(-dt * SIGUE);
+        q.x += (v.x - q.x) * s;
+        q.z += (v.z - q.z) * s;
+        q.yaw += Math.atan2(Math.sin(v.yaw - q.yaw), Math.cos(v.yaw - q.yaw)) * s;
+        q.k = Math.min(1, Math.max(0, q.k + (v.fase === "casa" ? -dt : dt) * 3));
+        if (!q.k) fuera.delete(v.de);
+        else if (mio || this.veo(q.x, q.z)) {
+          const m = this.marcha(b.tierra, q.x, q.z);
+          const y = m === "submarino" ? 1.2 + Math.sin(this.t * 1.5 + v.de) * 0.25 : m === "colchon" ? 0.5 + Math.sin(this.t * 2 + v.de) * 0.12 : 0;
+          this.ponTransporte(`${v.tipo}|${m}`, () => vehiculo(v.tipo, m), q.x, y, q.z, q.yaw, q.k, color);
+          this.sombras.pon(q.x, 0.09, q.z, q.yaw, 2.8 * q.k, 1, (v.tipo === "bus" ? 6.6 : 5) * q.k);
+        }
+      }
+    }
+    for (const id of this.rodando.keys()) if (!fuera.has(id)) this.rodando.delete(id);
+  }
+  /** What a vehicle goes on there. */
+  private marcha(tierra: string, x: number, z: number): Marcha {
+    const s = santuarioGuerra(tierra)!;
+    return this.p.terreno.bajoAgua(x, z) ? "submarino" : s.enMar ? "orugas" : s.flotaM ? "colchon" : "ruedas";
   }
 
   /** Whether a key place stands on the land of a side with the Solar Commander. */

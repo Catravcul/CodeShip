@@ -60,13 +60,14 @@ export function rotuloSala(i: InteriorNubes, s: SalaNubes): { readonly x: number
 export const salaEn = (i: InteriorNubes, x: number, z: number): SalaNubes | undefined => i.salas.find((s) => Math.hypot(x - s.x, z - s.z) < s.r && Math.hypot(x, z) > i.atrioM + 1);
 
 /** The spots of each building, one in each room and round again, so that a few people are seen all over it; the hall's, the last. */
-export const PUESTOS_NUBES: Readonly<Record<string, readonly PuestoSala[]>> = Object.fromEntries(
-  Object.entries(INTERIORES_NUBES).map(([id, i]) => {
+export const puestosDe = (interiores: Readonly<Record<string, InteriorNubes>>): Readonly<Record<string, readonly PuestoSala[]>> => Object.fromEntries(
+  Object.entries(interiores).map(([id, i]) => {
     const de = i.salas.map((s) => i.puestos.filter((p) => p.sala === s.id));
     const n = Math.max(...de.map((ps) => ps.length));
     return [id, [...Array.from({ length: n }, (_, k) => de.flatMap((ps) => ps.slice(k, k + 1))).flat(), ...i.puestos.filter((p) => p.sala === "atrio")]];
   }),
 );
+export const PUESTOS_NUBES = puestosDe(INTERIORES_NUBES);
 
 type Punto = { readonly x: number; readonly y: number; readonly z: number };
 /** How far from the middle of the hall one goes round it, m, and outside it where one comes from. */

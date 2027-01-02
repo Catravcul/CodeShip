@@ -90,6 +90,7 @@ class Salas(Nubes):
 
     # ── The room itself ───────────────────────────────────────────────────────────────────────────────────────────
     frente = 0.62
+    pared = 0xFFFFFF  # its walls, above
 
     def _P(self, a, r, y=0.0):
         """A point of the room's outline at `r` of its middle: round behind, shorter on the side of the door."""
@@ -201,7 +202,7 @@ class Salas(Nubes):
                 continue
             if enmuro(c):
                 h = alto * 0.42
-                self.pon([P(a, 0.985, 0), P(b, 0.985, 0), P(b, 1.0, h), P(a, 1.0, h)], [(0, 1, 2), (0, 2, 3)], np.array([lin(MARFIL2), lin(MARFIL2), lin(0xFFFFFF), lin(0xFFFFFF)]), 0.6)
+                self.pon([P(a, 0.985, 0), P(b, 0.985, 0), P(b, 1.0, h), P(a, 1.0, h)], [(0, 1, 2), (0, 2, 3)], np.array([lin(MARFIL2), lin(MARFIL2), lin(self.pared), lin(self.pared)]), 0.6)
                 self.pon([P(a, 1.02, 0), P(b, 1.02, 0), P(b, 1.03, h), P(a, 1.03, h)], [(0, 1, 2), (0, 2, 3)], MARFIL2, 0.6)
                 for y in (0.12, h):
                     self.pon([P(a, 0.975, y - 0.07), P(b, 0.975, y - 0.07), P(b, 0.975, y + 0.07), P(a, 0.975, y + 0.07)], [(0, 1, 2), (0, 2, 3)], ORO, 0.4)
@@ -1709,6 +1710,8 @@ EDIFICIOS = {
 #: How short each room is on the side of its door (`suelo`), those that are not as the others.
 FRENTE = {"arena": 1.0, "fundacional": 0.9}
 ATRIO, PASO = 9.0, 4.4
+#: The buildings whose walks to their rooms are longer: with many rooms, so that each has its place.
+LARGO = {}
 
 
 def atrio(M, angulos, signo):
@@ -1755,9 +1758,9 @@ def paso(M, L):
 dos = lambda x: round(float(x), 2)
 
 
-def edificio(k):
+def edificio(k, clase=Salas):
     estilo, signo, salas = EDIFICIOS[k]
-    M = Salas(400 + list(EDIFICIOS).index(k), **estilo)
+    M = clase(400 + list(EDIFICIOS).index(k), **estilo)
     n = len(salas)
     angulos = [360 / (n + 1) * (i + 1) for i in range(n)]
     atrio(M, angulos, signo)
@@ -1767,8 +1770,8 @@ def edificio(k):
     for a, (sid, nombre, r, f, desc) in zip(angulos, salas):
         d, _ = dirs(a)
         with M.en(d[0] * (ATRIO - 0.15), d[2] * (ATRIO - 0.15), a):
-            paso(M, PASO + 0.3)
-        D = ATRIO + PASO + r * FRENTE.get(sid, 0.62)
+            paso(M, LARGO.get(k, PASO) + 0.3)
+        D = ATRIO + LARGO.get(k, PASO) + r * FRENTE.get(sid, 0.62)
         i = len(M.puestos)
         with M.en(d[0] * D, d[2] * D, a + 180):
             f(M)
@@ -1779,12 +1782,13 @@ def edificio(k):
     return M, fuera
 
 
-def main(ids):
+def main(ids, clase=Salas, carpeta="nubes", ruta=("nubes-modelos", "data", "salas.json")):
+    """The rooms' models (public/modelos/<carpeta>) and where everything is in them; also those of another sanctuary (tierra_salas.py)."""
     raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-    ruta = os.path.join(raiz, "src", "modules", "nubes-modelos", "data", "salas.json")
+    ruta = os.path.join(raiz, "src", "modules", *ruta)
     datos = json.load(open(ruta)) if os.path.exists(ruta) else {}
     for k in ids:
-        M, salas = edificio(k)
+        M, salas = edificio(k, clase)
         datos[k] = {
             "atrioM": ATRIO,
             "radioM": dos(max(math.hypot(s["x"], s["z"]) + s["r"] for s in salas)),
@@ -1792,7 +1796,7 @@ def main(ids):
             "puestos": [{"sala": p["sala"], "x": dos(p["x"]), "y": dos(p["y"]), "z": dos(p["z"]), "a": dos(p["a"] % 360), "hace": p["hace"]} for p in M.puestos],
             "pozas": [{i: dos(v) for i, v in p.items()} for p in M.pozas],
         }
-        n, b, t = M.guarda(os.path.join(raiz, "public", "modelos", "nubes", f"sala-{k}.glb.gz"), f"sala-{k}")
+        n, b, t = M.guarda(os.path.join(raiz, "public", "modelos", carpeta, f"sala-{k}.glb.gz"), f"sala-{k}")
         print(f"sala-{k}: {n} triángulos, {b / 1024:.0f} KB, {t[0]:.0f} × {t[1]:.0f} × {t[2]:.0f} m, {len(M.puestos)} puestos", flush=True)
     with open(ruta, "w") as h:
         json.dump({k: datos[k] for k in EDIFICIOS if k in datos}, h, indent=1, ensure_ascii=False)

@@ -24,6 +24,7 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
 | Su guardián | el tiranosaurio colosal, el mismo que en las guerras: 3,6 km, a zancadas por las colinas de fuera de la niebla | `domain/guardian.ts`, `adapters/three/tiranosaurio-colosal.ts` |
 | El Comandante de la Tierra | el colosal de la lámina, de 173 m, de pie al norte del bosque; se anda entre sus raíces y se posa uno en él | `COMANDANTE_TIERRA`, `adapters/three/earth-medium-comandante.ts` |
 | Sus dos jefes finales | el Wendigo y la Wendigo de la Tierra, ante el Comandante; provisionales | `puestoJefeTierra`, [jefes-finales.md](jefes-finales.md) |
+| Sus interiores | 45 salas en los diez edificios, las de las láminas; se entra por la puerta de cada uno, con su gente dentro | `data/interiores.ts`, `src/nubes-interior.ts` |
 | Las alfombras | una parada por isla, una en la plaza del centro y otra en la llanura donde se llega | `application/alfombras.ts` |
 
 ## Lo que se decidió aquí
@@ -44,7 +45,36 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
   modelo, hay torres provisionales nuestras. Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
   leyó del modelo: `application/islas.test.ts` comprueba que es suelo llano y libre y que ningún vuelo toca un edificio.
 
+## Los interiores
+
+Las láminas de Berón pintan por dentro los diez edificios, y de ahí salen las salas (2027-01-02):
+
+| Edificio | Sus salas |
+| --- | --- |
+| Maestro | El núcleo; Ciencia y biofabricación; Comunidad y cuidado |
+| Residencias | La habitación; Plaza, tiendas y feria; Parque y piscina |
+| Alimentación | Propagación; Cultivo vertical; Bioprocesos; Cosecha y biomasa |
+| Energético | Conversión electromagnética; Control energético; Almacenamiento y reserva; Nodo resonante |
+| Taller | Huerto técnico de material; Desmontaje y reciclaje; Biofabricación viva; Metales y cerámicas; Precisión, montaje y metrología |
+| Hídrica | Entrada y muestreo; Tratamiento por corriente; Reservas separadas; Galería de control; Retorno y residuos de filtro |
+| Entrenamiento | Fuerza y levantamiento; Cardio y acondicionamiento; Calistenia y agilidad; Dojo y arena; Yoga y movilidad; Vestuarios, recuperación y piscina |
+| Ciencias | Biología y ecología; Química y materiales; Física e instrumentación; Datos, aula y seminario |
+| Convivencia | Artes escénicas; Artes visuales y plásticas; El foro; Literatura y archivo; La arena |
+| Hospital | Recepción y triaje; Cirugía; Recuperación; Maternidad e infancia; Atención animal y rehabilitación; Docencia clínica |
+
+- **Cómo se entra**: igual que en las nubes ([nubes-abierto.md](nubes-abierto.md) «Los interiores»): un aro naranja ante la puerta
+  (`PUERTA_TIERRA`, leída del modelo), y las salas toman el sitio del edificio en la isla, con su jardín. El Mapa lleva a cada
+  sala («Interiores»). Mientras se está dentro, a esa isla no llega alfombra.
+- **El plano es nuestro**: atrio redondo y una cúpula por sala, como en las nubes, con paredes cálidas, nervios de raíz, glicinas
+  y estandartes verdes. Las láminas dan qué hay en cada sala, no cómo se une con las demás ni cuánto mide.
+- **La gente**: hasta 16 personas dentro, primero las de ese edificio; cada una en lo que allí se hace, y de un sitio a otro por
+  las puertas. Por la noche no hay nadie.
+- **Dos piscinas** donde se nada: la del parque de las Residencias y la de los vestuarios de Entrenamiento.
+- **La Terminal** no tiene interior: le falta la lámina.
+- **Código**: `tools/blender/tierra_salas.py` (sobre `nubes_salas.py`) hace los modelos (`public/modelos/tierra/sala-*.glb.gz`, 0,8 a
+  1,4 MB, se cargan al entrar) y `data/salas.json`. `data/interiores.test.ts` anda cada plano hasta todas las salas y puestos.
+
 ## Falta
 
-En [pendientes.md](../pendientes.md) «EM»: la Terminal, los interiores, la lámina de los jefes finales y quitar la selva
+En [pendientes.md](../pendientes.md) «EM»: la Terminal, la lámina de los jefes finales y quitar la selva
 del menú del mundo abierto.

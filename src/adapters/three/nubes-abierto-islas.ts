@@ -313,13 +313,13 @@ export class IslaVista {
   get abierta(): boolean {
     return this.cerrada !== undefined;
   }
-  /** Its rooms and a garden (`tierra`: within the narrowest of its edge) in the place of its building: everything that asks the island what is walked on gets theirs. */
-  abre(sala: THREE.Object3D, solidos: Solidos, lago: Lago): void {
+  /** Its rooms and their garden (`tierra`: half axes of its ground) in the place of its building: everything that asks the island what is walked on gets theirs. */
+  abre({ root: sala, solidos, tierra }: SalasVista, lago: Lago): void {
     this.cierra();
     this.cerrada = { hijos: [...this.root.children], hecho: this.solidos, lago: this.lago, tierra: this.tierra };
     this.root.clear();
     this.root.add(sala);
-    [this.hecho, this.lago, this.tierra] = [solidos, lago, { rx: ISLA.r * 0.78, rz: ISLA.r * 0.78 }];
+    [this.hecho, this.lago, this.tierra] = [solidos, lago, tierra];
   }
   cierra(): void {
     const c = this.cerrada;
@@ -369,19 +369,41 @@ function esquinas(gs: readonly THREE.BufferGeometry[], hojas = false): Float32Ar
 /** The rooms' floor over their island's ground, m: one step up. */
 export const SALAS_SUBE_M = 0.35;
 /** The rooms of a building, in the island's own metres, with the garden they stand in; `suelta` frees them. */
-export async function salasDe(id: string, radio: number): Promise<{ readonly root: THREE.Group; readonly solidos: Solidos; suelta(): void }> {
+export interface SalasVista {
+  readonly root: THREE.Group;
+  readonly solidos: Solidos;
+  /** Half axes of the garden's ground, m. */
+  readonly tierra: { readonly rx: number; readonly rz: number };
+  suelta(): void;
+}
+/** What a building's rooms stand in: its garden, its paint and how far its ground goes; and its banners' cloth. */
+export interface JardinSalas {
+  jardin(): THREE.BufferGeometry;
+  material(): THREE.Material;
+  readonly tierra: SalasVista["tierra"];
+  readonly tela: number;
+}
+/** (The garden, within the narrowest of its edge.) */
+export const salasDe = (id: string, radio: number): Promise<SalasVista> =>
+  salasEn(id, "nubes", radio, {
+    jardin: () => isla(NODOS.findIndex((n) => n.id === id) * 1.9 + 1, true, true).cuerpo,
+    material: materialSuelo,
+    tierra: { rx: ISLA.r * 0.78, rz: ISLA.r * 0.78 },
+    tela: ESTANDARTE[id] ?? VERDE_ESTANDARTE,
+  });
+export async function salasEn(id: string, carpeta: string, radio: number, j: JardinSalas): Promise<SalasVista> {
   const nombre = `sala-${id}`;
-  const ms = await mallas(nombre);
+  const ms = await mallas(nombre, carpeta);
   const root = new THREE.Group();
   root.name = nombre;
-  const { cuerpo: jardin } = isla(NODOS.findIndex((n) => n.id === id) * 1.9 + 1, true, true);
+  const jardin = j.jardin();
   const mats = {
     "": new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
     "-mini": new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-    "-tela": new THREE.MeshLambertMaterial({ color: ESTANDARTE[id] ?? VERDE_ESTANDARTE, side: THREE.DoubleSide }),
+    "-tela": new THREE.MeshLambertMaterial({ color: j.tela, side: THREE.DoubleSide }),
     "-vidrio": new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false }),
   };
-  root.add(new THREE.Mesh(jardin, materialSuelo()));
+  root.add(new THREE.Mesh(jardin, j.material()));
   const duros: THREE.BufferGeometry[] = [jardin];
   for (const [cual, m] of Object.entries(mats)) {
     const g = ms.get(nombre + cual)?.translate(0, SALAS_SUBE_M, 0);
@@ -394,6 +416,7 @@ export async function salasDe(id: string, radio: number): Promise<{ readonly roo
   return {
     root,
     solidos: new Solidos(esquinas(duros, true), undefined, radio, 0.5),
+    tierra: j.tierra,
     suelta: () => root.traverse((o) => {
       if (o instanceof THREE.Sprite) o.material.map?.dispose();
       else if (o instanceof THREE.Mesh) o.geometry.dispose();

@@ -48,7 +48,7 @@ import { Troncos } from "@modules/nubes-abierto/domain/plantado";
 
 /**
  * EARTH MEDIO EN MUNDO ABIERTO (docs/design/earth-medium.md; Berón 2027-01-02, la carpeta Santuario-de-la-tierra): el santuario de tierra de
- * nivel medio, que sustituirá a la selva amazónica. En el centro, la naturaleza de Hell Creek en el Cretácico tardío; en el
+ * nivel medio, que sustituye a la selva amazónica. En el centro, la naturaleza de Hell Creek en el Cretácico tardío; en el
  * perímetro, once islas de tierra sostenidas por árboles, una por edificio, con la fauna pasando por debajo; y alrededor, la niebla.
  */
 const AIRE = new THREE.Color(CALIMA_TIERRA);

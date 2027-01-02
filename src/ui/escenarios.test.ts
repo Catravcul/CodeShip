@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESCENARIOS } from "@modules/levels/data/escenarios";
+import { ESCENARIOS, ESCENARIOS_ABIERTOS } from "@modules/levels/data/escenarios";
 import { LEVELS } from "@modules/levels/data/levels";
 import { PORTADAS } from "./loading-pictures";
 
@@ -10,6 +10,12 @@ import { PORTADAS } from "./loading-pictures";
 describe("los escenarios del mapa del mundo", () => {
   it("son las portadas de cada santuario, una a una", () => {
     for (const l of LEVELS) expect(ESCENARIOS.filter((e) => e.nivel === l.id).map((e) => e.id).sort()).toEqual(PORTADAS[l.id].map((p) => p.area).sort());
+  });
+
+  it("la selva cedió su sitio a earth medio: fuera del mapa del mundo, pero sigue en las guerras y en las partidas guardadas", () => {
+    const abiertos = ESCENARIOS_ABIERTOS.map((e) => e.id);
+    expect(ESCENARIOS.map((e) => e.id).filter((id) => !abiertos.includes(id))).toEqual(["selva"]);
+    expect(abiertos).toContain("earth-medium");
   });
 
   it("cada uno tiene su sitio: los del 2 bajo el mar, el reino sobre la isla, la órbita más arriba", () => {

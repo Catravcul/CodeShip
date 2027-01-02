@@ -1,6 +1,6 @@
 import { firstPick, levelChoices, type Level, type LevelChoice } from "@modules/levels/domain/level";
 import { FIRST_LEVEL } from "@modules/levels/data/levels";
-import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
+import { ESCENARIOS_ABIERTOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
 import { ELEMENTOS, elementoDe, type Elemento } from "@modules/levels/data/elementos";
 import TIERRA from "@modules/levels/data/tierra.json";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
@@ -162,7 +162,7 @@ export class StartScreen {
     this.renderPuntos();
     // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level): its element comes first.
     const first = firstPick(this.levels, this.choices, FIRST_LEVEL);
-    const e0 = ESCENARIOS.find((e) => e.nivel === first)?.id ?? first;
+    const e0 = ESCENARIOS_ABIERTOS.find((e) => e.nivel === first)?.id ?? first;
     this.elemento = elementoDe(this.levelOf(e0)?.id ?? "terrestre")?.id ?? "tierra";
     this.sel.pick(e0);
     this.renderCarrusel();
@@ -185,7 +185,7 @@ export class StartScreen {
       const c = this.choices.find((x) => x.id === l.id)!;
       const elemento = elementoDe(l.id)?.id ?? "tierra";
       const lock = c.locked ? { locked: c.locked } : {};
-      const es = ESCENARIOS.filter((e) => e.nivel === l.id);
+      const es = ESCENARIOS_ABIERTOS.filter((e) => e.nivel === l.id);
       if (es.length) for (const e of es) puntos.push({ id: e.id, selectable: c.selectable, elemento, ...lock });
       else puntos.push({ id: l.id, selectable: c.selectable, elemento, ...lock });
     }

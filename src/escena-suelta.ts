@@ -239,11 +239,10 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
   defiende = () => grimorio.defendiendo();
   const otrosDel1 = [
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
-    { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
     { id: "earth-medium", label: "Earth medio (el Cretácico)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("earth-medium") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
     { id: "terreno-polar", label: "El Terreno Polar", desc: "Otro escenario del 1, el santuario de hielo con los edificios polares: se carga en su página", ir: () => irA("terreno-polar") },
-  ].filter((q) => q.id !== (polar ? "terreno-polar" : polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : medio1 ? "earth-medium" : "selva"));
+  ].filter((q) => q.id !== (polar ? "terreno-polar" : polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : medio1 ? "earth-medium" : ""));
   const otros = nubes
     ? [
         { id: "reino", label: "El reino de las nubes", desc: "Otro escenario del 3: se carga en su página", ir: () => irA("reino") },
@@ -252,7 +251,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     : selva
     ? otrosDel1
     : [
-        { id: "selva", label: "La selva amazónica", desc: "El santuario 1: se carga en su página", ir: () => irA("selva") },
+        { id: "earth-medium", label: "Earth medio (el Cretácico)", desc: "El santuario 1: se carga en su página", ir: () => irA("earth-medium") },
         { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "El santuario 1: se carga en su página", ir: () => irA("polo-dragon") },
       ];
   const mapaPropio = mapa(

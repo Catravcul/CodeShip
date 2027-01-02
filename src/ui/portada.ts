@@ -1,5 +1,5 @@
 import { ELEMENTOS, type Elemento } from "@modules/levels/data/elementos";
-import { ESCENARIOS } from "@modules/levels/data/escenarios";
+import { ESCENARIOS_ABIERTOS } from "@modules/levels/data/escenarios";
 import { MARCA, barraHtml, cabeceraHtml, conectarMarco } from "./marco";
 import { GLIFO, GLIFO_ELEMENTO } from "./iconos-menu";
 import { pictureHtml, traerLasDemas } from "./imagenes-menu";
@@ -18,7 +18,7 @@ const MODOS = [
 
 /** What the map has of an element, for the line under the filter. */
 function sitiosDe(e: Elemento): string {
-  const s = ESCENARIOS.filter((x) => (e.niveles as readonly string[]).includes(x.nivel)).map((x) => x.nombre.replace(/\s*\(.*\)$/, ""));
+  const s = ESCENARIOS_ABIERTOS.filter((x) => (e.niveles as readonly string[]).includes(x.nivel)).map((x) => x.nombre.replace(/\s*\(.*\)$/, ""));
   return s.length ? s.join(" · ") : "Próximamente";
 }
 

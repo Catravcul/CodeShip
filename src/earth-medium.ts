@@ -37,8 +37,8 @@ import { Troncos } from "@modules/nubes-abierto/domain/plantado";
  * perímetro, once islas de tierra sostenidas por árboles, una por edificio, con la fauna pasando por debajo; y alrededor, la niebla.
  */
 const AIRE = new THREE.Color(CALIMA_TIERRA);
-/** Looking from where she arrives: over the river, to the lagoon. */
-const MIRA_LLEGADA = { x: 260, z: 60 } as const;
+/** Looking from where she arrives: to the herd of Triceratops, and the lagoon beyond the river. */
+const MIRA_LLEGADA = { x: 210, z: 176 } as const;
 /** Over this much under an island's ground one is on it, and not on the land below, m. */
 const EN_ISLA_M = 14;
 
@@ -53,7 +53,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   const plantas = plantadoTierra();
   const terreno = terrenoTierra();
   const { malla } = terreno;
-  for (const p of plantas) if (p.porte === "conifera" || p.porte === "frondoso" || p.porte === "magnolia" || p.porte === "helecho") terreno.sombrea(p.x, p.z, p.t * (p.porte === "conifera" ? 0.2 : 0.38), 0.4);
+  for (const p of plantas) if (TRONCO_TIERRA[p.porte] && p.porte !== "roca" && p.porte !== "lejana") terreno.sombrea(p.x, p.z, p.t * (p.porte === "conifera" ? 0.2 : 0.38), 0.4);
   const islas = islasTierra();
   for (const { nodo } of islas.islas) terreno.sombrea(nodo.x - 24, nodo.z - 20, ISLA_TIERRA.rx * 1.25, 0.5);
   const troncos = new Troncos(plantas, TRONCO_TIERRA);

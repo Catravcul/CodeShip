@@ -1,19 +1,23 @@
 import type { Plantada } from "@modules/nubes-abierto/domain/plantado";
 import { ruido } from "@modules/oasis/domain/caverna";
+import { FLORA_CRETACICA } from "../data/cretacico";
+import { FUERA_TIERRA } from "../data/fauna";
 import { CLAROS_TIERRA, LAGUNAS, LLEGADA_TIERRA, NODOS_TIERRA, PARADA_LLANURA, TERRENO_TIERRA } from "../data/earth-medium";
 import { agua, altura, cauce, hacia, laguna, mezcla } from "./terreno";
 
 /**
  * QUÉ CRECE EN EARTH MEDIO (docs/design/earth-medium.md), una lista determinista de la que salen el dibujo y los troncos que
  * paran el paso. Portes de la flora de Hell Creek que pinta la lámina: coníferas altas, árboles frondosos, magnolias en flor,
- * helechos, colas de caballo y lotos; sin hierba, que en el Cretácico no formaba praderas. Alturas, al doble de las reales.
+ * palmeras de abanico, cícadas, helechos, colas de caballo y hojas flotantes; sin hierba, que en el Cretácico no formaba praderas. Alturas, al doble de las reales.
  */
-export type PorteTierra = "conifera" | "lejana" | "frondoso" | "magnolia" | "helecho" | "mata" | "cola" | "roca" | "tronco" | "loto";
+export type PorteTierra = "conifera" | "lejana" | "paraguas" | "frondoso" | "ginkgo" | "magnolia" | "palma" | "cicada" | "mata" | "cola" | "roca" | "tronco" | "loto";
 export type PlantaTierra = Plantada & { readonly porte: PorteTierra };
 /** How thick each is at the foot, as a part of its height; what has none stops no one. */
-export const TRONCO_TIERRA: Readonly<Partial<Record<PorteTierra, number>>> = { conifera: 0.02, lejana: 0.02, frondoso: 0.03, magnolia: 0.03, helecho: 0.06, roca: 0.42 };
-/** How tall a grown one stands here, m: twice a real one (a dawn redwood, some 35–40 m; a magnolia, some 12). */
-export const ALTO_TIERRA = { conifera: 74, frondoso: 40, magnolia: 24, helecho: 13 } as const;
+export const TRONCO_TIERRA: Readonly<Partial<Record<PorteTierra, number>>> = { conifera: 0.02, lejana: 0.02, paraguas: 0.018, frondoso: 0.03, ginkgo: 0.03, magnolia: 0.03, palma: 0.05, roca: 0.42 };
+/** Which plant of Hell Creek each kind is (data/cretacico.ts). Those outside the edge are of today; the spikes of blossom grow round her (earth-medium-flora.ts). */
+export const ES_TIERRA: Readonly<Partial<Record<PorteTierra, string>>> = { conifera: "secuoya-k", paraguas: "araucaria-k", frondoso: "platano-k", ginkgo: "ginkgo-k", magnolia: "magnolia-k", palma: "palmera-k", cicada: "cicada-k", mata: "helecho-k", cola: "cola-de-caballo-k", loto: "hoja-flotante-k" };
+/** How tall a grown one stands here, m: twice the real one, as everything that grows outdoors (reglas.md §6.3). */
+export const adultaTierra = (p: PorteTierra): number => FUERA_TIERRA * FLORA_CRETACICA.find((f) => f.id === ES_TIERRA[p])!.alto.valor;
 
 const azar = (i: number, j: number, s: number): number => {
   const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453;
@@ -51,8 +55,8 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const y = altura(x, z);
     if (agua(x, z, y) !== undefined || cauce(x, z).fuera < 5 || laguna(x, z).e < 1.12 || cuesta(x, z, y) > 0.6) continue;
     const t = azar(x, z, 9);
-    const porte: PorteTierra = m.bosque > 0.5 ? (k < 0.74 ? "conifera" : k < 0.84 ? "frondoso" : k < 0.91 ? "magnolia" : "helecho") : k < 0.22 ? "conifera" : k < 0.5 ? "frondoso" : k < 0.78 ? "magnolia" : "helecho";
-    out.push({ porte, x, y, z, t: ALTO_TIERRA[porte as keyof typeof ALTO_TIERRA] * (porte === "conifera" ? 0.42 + 0.66 * t : 0.6 + 0.5 * t), k });
+    const porte: PorteTierra = m.bosque > 0.5 ? (k < 0.66 ? "conifera" : k < 0.76 ? "paraguas" : k < 0.82 ? "frondoso" : k < 0.86 ? "ginkgo" : k < 0.94 ? "magnolia" : "palma") : k < 0.2 ? "conifera" : k < 0.45 ? "frondoso" : k < 0.74 ? "magnolia" : "palma";
+    out.push({ porte, x, y, z, t: adultaTierra(porte) * (porte === "conifera" ? 0.45 + 0.65 * t : 0.65 + 0.45 * t), k });
   }
   // Outside, the hills of today and their own forest: only to be seen.
   for (const { x, z, k, q } of sueltos(46, 30, borde - 20)) {
@@ -68,7 +72,8 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const y = altura(x, z);
     if (agua(x, z, y) !== undefined || cuesta(x, z, y) > 0.7) continue;
     if (CLAROS_TIERRA.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 2) || Math.hypot(x - LLEGADA_TIERRA.x, z - LLEGADA_TIERRA.z) < 7 || Math.hypot(x - PARADA_LLANURA.x, z - PARADA_LLANURA.z) < 6) continue;
-    out.push({ porte: "mata", x, y: y - 0.12, z, t: (1 + 1.5 * k * k) * (1 + 0.6 * m.bosque), k: azar(x, z, 4) });
+    const cicada = azar(x, z, 6) > 0.94;
+    out.push({ porte: cicada ? "cicada" : "mata", x, y: y - 0.12, z, t: cicada ? adultaTierra("cicada") * (0.6 + 0.5 * k) : adultaTierra("mata") * (0.5 + 0.6 * k * k) * (1 + 0.25 * m.bosque), k: azar(x, z, 4) });
   }
   // The horsetails, their feet in the water or by it.
   for (const { x, z, k, q } of sueltos(13, 70, 1000)) {
@@ -78,7 +83,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const y = altura(x, z);
     const w = agua(x, z, y);
     if ((w !== undefined && w - y > 1.1) || CLAROS_TIERRA.some((d) => Math.hypot(x - d.x, z - d.z) < d.r)) continue;
-    out.push({ porte: "cola", x, y: y - 0.1, z, t: 1.8 + 3.4 * k * k, k: azar(x, z, 9) });
+    out.push({ porte: "cola", x, y: y - 0.1, z, t: adultaTierra("cola") * (0.6 + 0.5 * k * k), k: azar(x, z, 9) });
   }
   // Stones of the badlands, and logs that fell in the forest and by the river.
   for (const { x, z, k, q } of sueltos(29, 90, 1100)) {

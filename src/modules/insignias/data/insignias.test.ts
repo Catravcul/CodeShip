@@ -8,10 +8,12 @@ import { INSIGNIAS, INSIGNIAS_POR_SANTUARIO, insigniasDe } from "./insignias";
 describe("las insignias de cada santuario (Berón 2026-12-27: seis, los animales más dañados por los humanos)", () => {
   it("seis en cada escenario de la ley, distintas, y ninguna en un escenario que no existe", () => {
     for (const l of LEY_ESCENARIOS) {
-      expect(insigniasDe(l.escenario).length, l.escenario).toBe(INSIGNIAS_POR_SANTUARIO);
-      expect(l.insignias.map((i) => i.id), l.escenario).toEqual(insigniasDe(l.escenario).map((i) => i.id));
+      // (One that takes another's place in the open world keeps its six: no species is an insignia twice.)
+      const suyas = insigniasDe(l.heredaInsignias ?? l.escenario);
+      expect(suyas.length, l.escenario).toBe(INSIGNIAS_POR_SANTUARIO);
+      expect(l.insignias.map((i) => i.id), l.escenario).toEqual(suyas.map((i) => i.id));
     }
-    expect(INSIGNIAS.length).toBe(INSIGNIAS_POR_SANTUARIO * LEY_ESCENARIOS.length);
+    expect(INSIGNIAS.length).toBe(INSIGNIAS_POR_SANTUARIO * LEY_ESCENARIOS.filter((l) => !l.heredaInsignias).length);
     expect(new Set(INSIGNIAS.map((i) => i.id)).size).toBe(INSIGNIAS.length);
     expect(new Set(INSIGNIAS.map((i) => i.especie)).size, "una especie, un solo santuario").toBe(INSIGNIAS.length);
   });

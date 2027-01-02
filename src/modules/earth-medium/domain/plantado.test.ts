@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { NODOS_TIERRA } from "../data/earth-medium";
-import { ALTO_TIERRA, TRONCO_TIERRA, despejado, plantadoTierra } from "./plantado";
+import { FLORA_CRETACICA } from "../data/cretacico";
+import { ES_TIERRA, TRONCO_TIERRA, adultaTierra, despejado, plantadoTierra } from "./plantado";
 import { agua, hacia, habitatEn } from "./terreno";
 
 describe("lo que crece en earth medio", () => {
@@ -25,6 +26,12 @@ describe("lo que crece en earth medio", () => {
   it("el bosque de hoy, fuera del límite; y no más de lo que un móvil dibuja", () => {
     for (const p of de("lejana")) expect(hacia(p.x, p.z)).toBeGreaterThan(1);
     expect(ps.length).toBeLessThan(13000);
-    expect(ALTO_TIERRA.conifera).toBeGreaterThan(60);
+  });
+  it("cada porte es una planta de Hell Creek, al doble de su alto, y las del suelo están todas", () => {
+    for (const [p, id] of Object.entries(ES_TIERRA)) {
+      expect(FLORA_CRETACICA.some((f) => f.id === id), id).toBe(true);
+      expect(ps.some((q) => q.porte === p), p).toBe(true);
+    }
+    for (const p of ps) if (ES_TIERRA[p.porte] && p.porte !== "loto") expect(p.t / adultaTierra(p.porte), p.porte).toBeLessThan(1.4);
   });
 });

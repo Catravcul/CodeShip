@@ -4,6 +4,14 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## EM. Earth medio en mundo abierto (Berón 2027-01-02, [design/earth-medium.md](design/earth-medium.md))
+
+- [x] EM1. El escenario `earth-medium`: terreno, río y lagunas, niebla del borde, once islas sobre árboles, plantas, 195 animales, diez maestros, 33 humanos y alfombras
+- [ ] EM2. Los once edificios de las láminas en sus islas, en lugar de las torres provisionales (los modelos los hace el hilo de las guerras)
+- [ ] EM3. El guardián (el Comandante de la Tierra, colosal) y los dos jefes finales, los mismos que en la guerra
+- [ ] EM4. Los interiores de los once edificios
+- [ ] EM5. Con todo eso, quitar la selva del menú del mundo abierto; se queda en las guerras
+
 ## NU. Las nubes en mundo abierto (Berón 2027-01-01, [design/nubes-abierto.md](design/nubes-abierto.md))
 
 - [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal
@@ -77,7 +85,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   grande visible a zoom de juego. Hecho para SAB-001…006 desde sus láminas RTS ([guerra-revision.md](edificios-arbol/guerra-revision.md)).
 - [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
   sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
-- [ ] CN2f. Earth medio en las guerras (Berón 2027-01-02): hechas su fauna y su flora; faltan sus edificios, su mapa de dificultad media y la selva como mapa aparte ([macrocosmos.md](design/macrocosmos.md) §7.6b).
+- [ ] CN2f. Earth medio en las guerras (Berón 2027-01-02): hechos su fauna, su flora y los modelos de sus edificios; faltan su mapa de dificultad media y la selva como mapa aparte ([macrocosmos.md](design/macrocosmos.md) §7.6b).
 - [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),
   ya en SM4b; corredores ecológicos con paso bajo las conexiones elevadas (Sabana §21).
 - [ ] CN7. Iluminación de los edificios sin fuego abierto (Sabana §03): revisar velas, antorchas u hogueras en los

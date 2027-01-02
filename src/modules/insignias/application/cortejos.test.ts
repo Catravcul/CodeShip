@@ -3,6 +3,7 @@ import { MARGEN_APRENDIZ, type Bola } from "@modules/fauna/domain/guardia";
 import { PAREJAS, enLaEstela, juntoAlKraken } from "@modules/fauna/application/guardias";
 import { bolasKraken, krakenEnRonda } from "@modules/aerial-sanctuary/domain/kraken";
 import { rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
+import { CORTEJO_TIERRA } from "@modules/earth-medium/data/cortejo";
 import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { companerasDe, insigniasDe } from "../data/insignias";
 import { radioCortejo } from "../domain/cortejo";
@@ -12,7 +13,9 @@ const d = (a: Bola, b: { x: number; y: number; z: number }): number => Math.hypo
 
 describe("el cortejo de cada guardián: sus insignias, además de la principal", () => {
   it("cada escenario de la ley tiene el suyo, con un puesto para cada una", () => {
-    expect(CORTEJOS.map((c) => c.escenario).sort()).toEqual(LEY_ESCENARIOS.map((l) => l.escenario).sort());
+    expect(CORTEJOS.map((c) => c.escenario).sort()).toEqual(LEY_ESCENARIOS.filter((l) => !l.heredaInsignias).map((l) => l.escenario).sort());
+    // (Earth medium keeps the selva's six, in a ring of its own over its middle.)
+    expect(CORTEJO_TIERRA.puestos.length).toBe(insigniasDe("selva").length);
     for (const c of CORTEJOS) expect(c.puestos.length, c.escenario).toBe(companerasDe(c.escenario).length);
     for (const c of CORTEJOS.filter((q) => q.protector && insigniasDe(q.escenario).some((i) => i.principal))) expect(PAREJAS[insigniasDe(c.escenario).find((i) => i.principal)!.id]!.protector, c.escenario).toBe(c.protector);
   });

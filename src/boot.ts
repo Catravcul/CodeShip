@@ -189,6 +189,7 @@ function cargarEscenario(e: Escenario, o: { readonly seguir?: boolean; readonly 
       return void import("./santuario-sol");
     case "s1-sabana":
     case "s1-selva":
+    case "s1-earth-medium":
     case "s1-polo-dragon":
     case "s1-terreno-polar":
     case "edificio-ring":

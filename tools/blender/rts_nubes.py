@@ -81,7 +81,7 @@ class Nubes(Polo):
         }[forma]
         S = lambda t, s, o=0.0: p + d * L * t + nn * (comba * L * 4 * t * (1 - t) * 0.5 + comba * L * 0.5 * t * t - cae * ancho * (2 * s - 1) ** 2 + o) + l * (s - 0.5) * ancho * W(t)
         nu, nw = nu or fin(6, 10), nw or fin(4, 6)
-        PAR = {"solar": (SOLAR, SOLAR2), "lila": (LILA, LILA3), "rosa": (0xF2C8E4, 0xFFF0F4), "verde": (0x8CC86A, 0xC8F0A8), "marfil": (MARFIL, 0xFFFFFF)}
+        PAR = {"solar": (SOLAR, SOLAR2), "lila": (LILA, LILA3), "rosa": (0xF2C8E4, 0xFFF0F4), "verde": (0x8CC86A, 0xC8F0A8), "esmeralda": (0x2E8A50, 0x9CDC78), "oro": (0xE8A83C, 0xFFE9A8), "cristal": (0x8CD0CC, 0xE4F8EC), "marfil": (MARFIL, 0xFFFFFF)}
         g = max(0.35, ancho * 0.022)
         if tono == "vidrio":
             self.piel(lambda a, b: S(a, b), nu, nw, TURQUESA, ORO, 0.05, True)

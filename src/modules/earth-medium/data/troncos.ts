@@ -1,0 +1,2 @@
+/** Where the trees that hold an island stand, in its own metres, and how thick, m: a middle one and five round it, room between them for the biggest to pass. */
+export const TRONCOS_ISLA: readonly (readonly [number, number, number])[] = [[0, -6, 5.5], ...Array.from({ length: 5 }, (_, i): readonly [number, number, number] => [Math.cos(i * 1.2566 + 0.5) * 52, Math.sin(i * 1.2566 + 0.5) * 39, 4.6])];

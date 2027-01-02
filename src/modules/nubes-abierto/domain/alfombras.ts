@@ -35,14 +35,16 @@ export function paradas(suelo: (x: number, z: number) => number | undefined): re
 /** Their cruise is faster than a building's carpets' (these go from 600 m to 2,300). Ours. */
 export const VUELO_ALFOMBRA = { cruise: 48, accel: 7, start: 2, turn: 14 } as const;
 const PASOS = 48;
+/** How high over a stop its way goes up, m: from an island, and from the ground where one arrives. */
+export const SUBE_ALFOMBRA = { isla: 62, llegada: 330 } as const;
 /** The way from a stop to another: up and out over its edge, across, and down the same: one smooth arc, in world metres. */
-export function rutaAlfombra(a: Parada, b: Parada): readonly Waypoint[] {
+export function rutaAlfombra(a: Parada, b: Parada, sube: { readonly isla: number; readonly llegada: number } = SUBE_ALFOMBRA): readonly Waypoint[] {
   const d = Math.hypot(b.x - a.x, b.z - a.z);
   // (From an island, out and up; from the prairie, above all up, over its trees.)
   const mango = (p: Parada): { readonly x: number; readonly y: number; readonly z: number } => {
     const isla = p.id !== "llegada";
     const fuera = isla ? Math.min(0.2 * d, 190) : 0;
-    return { x: p.x + p.sale.x * fuera, y: p.y + (isla ? 62 : 330), z: p.z + p.sale.z * fuera };
+    return { x: p.x + p.sale.x * fuera, y: p.y + (isla ? sube.isla : sube.llegada), z: p.z + p.sale.z * fuera };
   };
   const ps = [{ ...a, y: a.y + OUT_HIGH_M }, mango(a), mango(b), { ...b, y: b.y + OUT_HIGH_M }];
   const arco = Array.from({ length: PASOS + 1 }, (_, i): Waypoint => {

@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2027-01-02
 - **Guerras: la Terminal de Vuelo y los vehículos de los turistas** (Berón): el edificio 11 está desde el principio junto al Edificio maestro. Los turistas llegan en vuelos, el transporte público de las Residencias los reparte y la ambulancia los lleva al Hospital. Sin Terminal no llega nadie ni nada de fuera. Forma y números provisionales, hasta tener lámina ([macrocosmos §3.3](docs/design/macrocosmos.md)).
+- **Earth medio en mundo abierto** (Berón): un santuario nuevo en el menú del 1, la cuenca de Hell Creek en el Cretácico, con 195 dinosaurios y otros animales, diez maestros, río y lagunas donde se nada, y once islas sobre árboles unidas por alfombras. Los edificios son aún provisionales ([earth-medium.md](docs/design/earth-medium.md)).
+- **Los edificios de earth medio, modelados** (Berón): los diez sobre sus islas-árbol, el Comandante colosal de raíz y su mini. Aún no salen en ningún mapa ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)).
 - **Los animales de Hell Creek, para earth medio** (Berón): diez figuras nuevas en el catálogo de animales, del tricerátops al tiranosaurio, con sus medidas reales y sus conductas. Aún no salen en ningún mapa ([macrocosmos.md](docs/design/macrocosmos.md) §7.6b).
 
 ## 2027-01-01

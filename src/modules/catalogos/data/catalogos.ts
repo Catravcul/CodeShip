@@ -16,6 +16,8 @@ import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { SIN_JORNADA } from "@modules/aerial-sanctuary/application/gente";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FLORA_PREHISTORICA } from "@modules/aerial-sanctuary/data/prehistorico";
+import { FLORA_CRETACICA } from "@modules/earth-medium/data/cretacico";
+import { HABITATS_TIERRA, NODOS_TIERRA } from "@modules/earth-medium/data/earth-medium";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { censoOasis } from "@modules/oasis/application/personajes";
 import { sitiosOasis } from "@modules/oasis/application/sitios";
@@ -99,6 +101,11 @@ const S3_ISLAS_REINO = ["entrenamiento", "lanzadera", "parque", "muelle", "plata
 const ISLA_ESPECIES = ["fitoplancton", "algas", "manglar", "opuntia", "palo-santo", "semillas", "scalesia", "miconia", "pampa", "saltamontes", "artropodos", "peces", "tortuga", "iguana-terrestre", "iguana-marina", "lagartija", "pinzon", "cucuve", "piquero", "fragata", "gavilan", "paloma-bravia", "quetzalcoatlus"];
 
 // ── Santuario 4 ─────────────────────────────────────────────────────────────────────────────────
+const TIERRA_FAUNA = ["triceratops", "edmontosaurio", "anquilosaurio", "paquicefalosaurio", "tiranosaurio", "anzu", "aquerorraptor", "ornitomimo", "tescelosaurio", "campsosaurio"];
+const TIERRA_INSIGNIAS = ["manati-amazonico", "caiman-negro", "pirarucu", "jaguar", "charapa", "boto"];
+const TIERRA_FLORA = ["secuoya-k", "araucaria-k", "platano-k", "ginkgo-k", "magnolia-k", "palmera-k", "cicada-k", "helecho-k", "cola-de-caballo-k", "hoja-flotante-k"];
+const TIERRA_SITIOS = ["bosque", "llanura", "humedal", "lomas", "maestro", "residencias", "alimentacion", "energia", "taller", "hidrica", "entrenamiento", "ciencias", "convivencia", "hospital", "terminal"];
+const TIERRA_DOC = "docs/design/earth-medium.md";
 const NUBES_FAUNA = ["meganeura", "mazothairos", "arthropleura", "myriacantherpestes", "hibbertopterus", "pulmonoscorpius"];
 const NUBES_INSIGNIAS = ["abeja", "paloma-migratoria", "abejorro", "mariposa", "buitre-dorsiblanco", "saltamontes"];
 const NUBES_FLORA = ["psaronius", "lepidodendron", "sigillaria", "calamites"];
@@ -188,6 +195,15 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
     criatura("emblema:paloma", EMBLEMAS_DOC),
     criatura("protector:quetzalcoatlus", EMBLEMAS_DOC),
     entrada("sitio", "bioma", "La Isla de las alturas (Santa Cruz, Galápagos)", "real", REAL_SPECIES[0]!.source),
+  ],
+  "s1-earth-medium": [
+    ...especies([...TIERRA_FAUNA, ...TIERRA_INSIGNIAS]),
+    ...gente(STAFF, TIERRA_DOC),
+    ...TIERRA_FLORA.map((id) => {
+      const f = porId(FLORA_CRETACICA, id)!;
+      return entrada("especie", id, `${f.nombre} (${f.latin})`, "real", f.alto.fuente.texto, TIERRA_DOC);
+    }),
+    ...TIERRA_SITIOS.map((id) => entrada("sitio", id, porId([...HABITATS_TIERRA, ...NODOS_TIERRA], id)?.nombre ?? id, "ficcion", "CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02)", TIERRA_DOC)),
   ],
   "s3-nubes": [
     ...especies([...NUBES_FAUNA, ...NUBES_INSIGNIAS]),

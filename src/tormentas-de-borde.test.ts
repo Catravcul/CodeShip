@@ -14,6 +14,7 @@ const ESCENAS: Readonly<Record<string, { readonly archivo: string; readonly usa:
   sabana: { archivo: "src/s1-segunda-area.ts", usa: /new ProteccionEscena\(B\.id/ },
   reino: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(ZONA/ },
   isla: { archivo: "src/aerial-sanctuary.ts", usa: /new ProteccionEscena\(ZONA/ },
+  "earth-medium": { archivo: "src/earth-medium.ts", usa: /new ProteccionEscena\("earth-medium"/ },
   polo: { archivo: "src/polo.ts", usa: /new ProteccionEscena\("polo"/ },
   "sab-map": { archivo: "src/sabana.ts", usa: /new ProteccionEscena\("sab-map"/ },
   nubes: { archivo: "src/nubes-abierto.ts", usa: /new ProteccionEscena\("nubes"/ },

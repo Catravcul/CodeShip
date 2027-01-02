@@ -31,22 +31,24 @@ export class AlfombrasNubes {
       sale(): void;
       /** She is set down at a stop. */
       llega(p: Parada): void;
+      /** Another sanctuary's stops (earth-medium.ts): which, how high their ways go and what it is called. */
+      readonly otras?: { readonly id: string; readonly nombre: string; readonly paradas: readonly Parada[]; readonly sube: { readonly isla: number; readonly llegada: number } };
     },
   ) {
     this.root.name = "alfombras";
-    this.paradas = paradas(o.suelo);
-    const stations = this.paradas.map((p): CarpetStation => ({ id: `nubes:${p.id}:alfombras`, area: p.id, tower: p.id, building: p.nombre, kind: "pie", label: p.nombre, x: p.x, y: p.y, z: p.z, out: p.sale, reach: "santuario", lane: { x: p.x, z: p.z, lo: p.y, hi: p.y } }));
+    this.paradas = o.otras?.paradas ?? paradas(o.suelo);
+    const stations = this.paradas.map((p): CarpetStation => ({ id: `${o.otras?.id ?? "nubes"}:${p.id}:alfombras`, area: p.id, tower: p.id, building: p.nombre, kind: "pie", label: p.nombre, x: p.x, y: p.y, z: p.z, out: p.sale, reach: "santuario", lane: { x: p.x, z: p.z, lo: p.y, hi: p.y } }));
     const de = (s: CarpetStation): Parada => this.paradas.find((p) => p.id === s.tower)!;
     this.vista = new CarpetStationsView(this.root, stations, { pads: true, hay: (q) => o.hay(q.tower) });
     this.estaciones = new CarpetStations(o.root, {
       vehicle: "entrenamiento",
       stations,
-      whole: "Las nubes",
+      whole: o.otras?.nombre ?? "Las nubes",
       node: (s) => ({ label: s.building, desc: de(s).desc, category: s.tower === "llegada" ? "Territorio" : "Islas" }),
       fly: (a, b) => {
         if (!this.llegable(de(b))) return;
         o.sale();
-        this.viaje = { way: route(rutaAlfombra(de(a), de(b))), s: 0, a: de(b) };
+        this.viaje = { way: route(rutaAlfombra(de(a), de(b), o.otras?.sube)), s: 0, a: de(b) };
         o.say(`En alfombra hacia ${b.building}`, 3);
       },
       teleport: (b) => {

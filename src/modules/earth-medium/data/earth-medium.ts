@@ -79,3 +79,17 @@ export const LOMAS = { de: [470, -470], a: [800, -150], medio: 78, alto: 62 } as
 export const LLEGADA_TIERRA = { x: -96, z: 206 } as const;
 /** The land that is drawn whole, a square of this half side, and its squares, m. Farther, only its hills. */
 export const TERRENO_TIERRA = { lado: 1440, paso: 9, lejos: 7600 } as const;
+
+/** Where its people gather (application/gente.ts) and what is done there: on the land, left clear of trees; `isla`, on the plaza of that building. */
+export const CLAROS_TIERRA = [
+  { id: "llegada", sitio: "la llanura de helechos, junto al río", x: -66, z: 193, r: 28 },
+  { id: "laguna", sitio: "la orilla sur de la gran laguna", x: 520, z: 412, r: 26 },
+  { id: "bosque", sitio: "el claro de las coníferas", x: -430, z: -150, r: 34 },
+  { id: "lomas", sitio: "el pie de las lomas, ante la llanura", x: 560, z: -180, r: 26 },
+] as const;
+/** The plaza before each building, in its island's own metres (the building looks to +z), and its radius. */
+export const PLAZA = { x: 0, z: 41, r: 16 } as const;
+/** How far a carpet's stop is from its building's middle, in its island's metres: at the edge of its plaza. */
+export const PARADA_TIERRA = { x: 30, z: 36 } as const;
+/** The stop of the plain. */
+export const PARADA_LLANURA = { x: -84, z: 226 } as const;

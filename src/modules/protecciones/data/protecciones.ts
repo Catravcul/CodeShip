@@ -334,6 +334,53 @@ const NUBES_P: Proteccion = {
   },
 };
 
+// ── El santuario 1, earth medio: el muro de niebla ───────────────────────────────────────────────────────────────────
+
+/** Earth medio (modules/earth-medium): su borde de tierra llega a ~1 060 m del centro, y de él cuelga la niebla; el terreno que se dibuja entero, a 1 440 m. */
+export const LIMITE_EARTH_MEDIUM: LimiteNatural = {
+  centro: { x: 0, z: 0 },
+  radioCalma: 1160,
+  bandaAviso: 80,
+  empujeAvisoMs: AVISO_MS,
+  bandaLateral: 160,
+  techoCalma: 700,
+  bandaTecho: 150,
+  empujeTopeMs: TOPE_MS,
+  giro: 0.5,
+  pasoTorbellino: 100,
+  anchoTorbellino: 20,
+};
+const EARTH_MEDIUM_P: Proteccion = {
+  id: "earth-medium",
+  santuario: 1,
+  nombre: "El muro de niebla",
+  estado: "hecha",
+  tipo: "natural",
+  que: "tras el borde de tierra, un banco de niebla densa que levantan juntos los minis de Tierra y de Aire: primero moja y mece, luego no deja ver y su viento la devuelve; fuera quedan las colinas de hoy, protegidas",
+  porque: "la carpeta del santuario lo pide («borde con niebla densa», minis de Tierra y de Aire): los animales de dentro no deben salir a la naturaleza actual, ni la de hoy entrar",
+  fenomenos: [
+    fact("la niebla: la visibilidad baja de 1 km (en la densa, mucho menos)", "real", W("Fog")),
+    fact("la niebla de valle: el aire frío se queda en el fondo entre las colinas, a veces varios días", "real", `${W("Fog")} (valley fog)`),
+    fact("los frentes de racha: el viento frío que sale de una tormenta y llega de golpe", "real", W("Outflow_boundary")),
+    exagerado("el viento que va con la niebla"),
+  ],
+  limite: LIMITE_EARTH_MEDIUM,
+  textos: {
+    lado: {
+      1: "Niebla: el aire se enfría y se mueve (la protección del santuario; los animales no pasan de aquí).",
+      2: "La niebla se cierra y su viento te empuja de vuelta, más cuanto más te acercas.",
+      3: "Niebla cerrada: más allá no se pasa.",
+    },
+    arriba: {
+      1: "Arriba la niebla se arremolina: la protección del santuario; los animales no pasan de aquí.",
+      2: "La niebla se cierra en lo alto: te baja de vuelta.",
+      3: "Niebla cerrada: más arriba no se pasa.",
+    },
+  },
+  paleta: { polvo: [0.86, 0.9, 0.9], chispa: [0.96, 0.97, 0.95] },
+  tormenta: { tipo: "nube", vetas: [0.94, 0.96, 0.96], velo: [0.8, 0.85, 0.84], caida: 0.03, rapidez: 1.1, largo: 0.2 },
+};
+
 // ── El santuario 1, la selva amazónica: el bosque que da vueltas ──────────────────────────────────────────────────────
 
 /**
@@ -580,7 +627,7 @@ const SAB_MAP_P: Proteccion = {
   tormenta: { tipo: "arena", vetas: [0.9, 0.76, 0.54], velo: [0.7, 0.55, 0.36], caida: 0.06, rapidez: 1.4, largo: 0.2 },
 };
 
-export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, NUBES_P, OASIS_P, RING, ...PROPUESTAS];
+export const PROTECCIONES_SANTUARIOS: readonly Proteccion[] = [HIELO, SABANA, SELVA_P, EARTH_MEDIUM_P, POLO_P, SAB_MAP_P, FONDO, NAVE, PLANTA, REINO, ISLA, NUBES_P, OASIS_P, RING, ...PROPUESTAS];
 
 /** La de un área con anillo (`hielo`, `sabana`, `reino`, `isla`; el fondo, con su esfera: `barreraDe`). */
 export function proteccion(id: string): Proteccion & { readonly limite: LimiteNatural; readonly textos: TextosProteccion; readonly paleta: PaletaProteccion; readonly tormenta: TormentaVista } {

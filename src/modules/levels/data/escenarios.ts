@@ -11,7 +11,7 @@ import type { LevelId } from "./levels";
  * src/escena-suelta.ts, sin cargar antes el santuario que los contiene. Sus `area` son las de sus portadas
  * (ui/loading-pictures.ts `PORTADAS`: una prueba lo vigila), así que un escenario nuevo necesita su portada.
  */
-export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-polo-dragon" | "s1-terreno-polar" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s3-nubes" | "s4-oasis" | "s6" | "s8";
+export type CargaEscenario = "s1-sabana" | "s1-selva" | "s1-earth-medium" | "s1-polo-dragon" | "s1-terreno-polar" | "edificio-ring" | "s2-nave" | "s2-planta" | "s2-fondo" | "s3-reino" | "s3-isla" | "s3-nubes" | "s4-oasis" | "s6" | "s8";
 
 export interface Escenario {
   /** Its area id, the same as its cover's. */
@@ -78,6 +78,18 @@ export const ESCENARIOS: readonly Escenario[] = [
     clima: "Cálido y húmedo",
     geo: { lat: -2.27, lon: -65.68, r: 1 },
     carga: "s1-selva",
+  },
+  {
+    // The sanctuary of the folder «Santuario-de-la-tierra» (docs/design/earth-medium.md): it will take the selva's place in the open world.
+    id: "earth-medium",
+    nivel: "terrestre",
+    nombre: "Earth medio (el santuario del Cretácico)",
+    desc: "La naturaleza de Hell Creek hace 66 millones de años: bosque de coníferas, llanura de helechos, río con lagunas y lomas de colores; alrededor, once islas de tierra sostenidas por árboles, una por edificio, con la fauna pasando por debajo, y un muro de niebla que lo cierra.",
+    donde: "Hell Creek, Montana (47,6° N, 107° O), a finales del Cretácico; el terreno y los edificios, de la carpeta Santuario-de-la-tierra (propuesta)",
+    lugar: "Hell Creek, Montana",
+    clima: "Templado y húmedo",
+    geo: { lat: 47.6, lon: -107, r: 1 },
+    carga: "s1-earth-medium",
   },
   {
     id: "nave",

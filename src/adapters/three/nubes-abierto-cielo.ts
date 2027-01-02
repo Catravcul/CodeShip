@@ -12,9 +12,9 @@ const NUBES_LEJOS = 190;
 const NUBES_CERCA = 70;
 const JIRONES = 120;
 
-function boveda(): THREE.Mesh {
+export function boveda(calima: number = CALIMA): THREE.Mesh {
   const m = new THREE.ShaderMaterial({
-    uniforms: { sol: { value: SOL }, t: RELOJ, trama: { value: tramaRuido() }, calima: { value: new THREE.Color(CALIMA) } },
+    uniforms: { sol: { value: SOL }, t: RELOJ, trama: { value: tramaRuido() }, calima: { value: new THREE.Color(calima) } },
     side: THREE.BackSide,
     depthWrite: false,
     depthTest: false,
@@ -98,10 +98,10 @@ const texNube = (): THREE.CanvasTexture =>
     }
   });
 
-/** Clouds as pictures that turn to whoever looks, thinned where she goes through them. */
+/** A cloud of `cumulos`: its middle, its size, m, how solid it is and which of the four pictures. */
+export interface Banco { x: number; y: number; z: number; w: number; h: number; op: number; cual: number }
 function bancos(malla: Malla): THREE.Mesh {
-  interface B { x: number; y: number; z: number; w: number; h: number; op: number; cual: number }
-  const bs: B[] = [];
+  const bs: Banco[] = [];
   for (let i = 0; i < NUBES_LEJOS; i++) {
     const a = i * 2.39996;
     const r = 1750 + 3900 * azar(i, 1) ** 1.4;
@@ -128,6 +128,11 @@ function bancos(malla: Malla): THREE.Mesh {
     bs.push({ x, y: y + (m.meseta > 0.5 ? 9 : 17), z, w, h: w * 0.3, op: 0.42, cual: i % 4 });
     puestos++;
   }
+  return cumulos(bs);
+}
+
+/** Clouds as pictures that turn to whoever looks, thinned where she goes through them. */
+export function cumulos(bs: Banco[], calima: number = CALIMA): THREE.Mesh {
   bs.sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z));
   const g = new THREE.InstancedBufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3));
@@ -136,7 +141,7 @@ function bancos(malla: Malla): THREE.Mesh {
   g.setAttribute("talla", new THREE.InstancedBufferAttribute(new Float32Array(bs.flatMap((b) => [b.w, b.h, b.op, b.cual])), 4));
   g.instanceCount = bs.length;
   const m = new THREE.ShaderMaterial({
-    uniforms: { t: RELOJ, nube: { value: texNube() }, calima: { value: new THREE.Color(CALIMA) } },
+    uniforms: { t: RELOJ, nube: { value: texNube() }, calima: { value: new THREE.Color(calima) } },
     transparent: true,
     depthWrite: false,
     vertexShader: `attribute vec3 en; attribute vec4 talla; uniform float t; varying vec2 vU; varying float vO; varying float vD;

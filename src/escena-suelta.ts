@@ -76,7 +76,7 @@ window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
 });
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick(QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-earth-medium" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring" ? "santuario-terrestre" : "santuario-aereo"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -142,7 +142,7 @@ function mapa(nodos: () => AreaNode[], vehicle: AreaMap["vehicle"], whole: strin
 
 let frameEscena: (dt: number) => void = () => {};
 
-if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring") {
+if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "s1-polo-dragon" || QUE === "s1-terreno-polar" || QUE === "s4-oasis" || QUE === "edificio-ring") {
   // --- Los escenarios propios (Berón 2026-12-17): la selva y el polo del 1, el oasis del 4 y el edificio del ring, con el mismo anfitrión ---
   // The Terreno Polar (Berón 2026-12-30): the same ice sanctuary with the polar buildings of cast-love/earth/ice (docs/design/terreno-polar.md).
   const polar = QUE === "s1-terreno-polar";
@@ -155,8 +155,10 @@ if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "
   const oasis = QUE === "s4-oasis";
   // The clouds of cast-love/air/clouds (Berón 2027-01-01): the 3's, next to its kingdom and its island.
   const nubes = QUE === "s3-nubes";
+  // Earth medio (Berón 2027-01-02): the Cretaceous sanctuary that is to take the Amazon's place.
+  const medio1 = QUE === "s1-earth-medium";
   // Open air (the selva, the pole, the great cavern): the grimorio is not narrow there.
-  const selva = QUE === "s1-selva" || polo || sabana || oasis || nubes;
+  const selva = QUE === "s1-selva" || polo || sabana || oasis || nubes || medio1;
   let defiende = (): boolean => false;
   // A master's lesson (modules/maestros): the challenge with what its species really does; done, it teaches its spell.
   const aula: AulaMaestros = {
@@ -189,6 +191,8 @@ if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "
       ? (await import("./oasis")).crearOasis({ camera, say, golpe, seDefiende: () => defiende() })
     : nubes
       ? (await import("./nubes-abierto")).crearNubesAbierto({ camera, say, golpe, seDefiende: () => defiende(), aula, root })
+    : medio1
+      ? (await import("./earth-medium")).crearEarthMedium({ camera, say, root })
       : (await import("./casa-santuario")).crearCasa({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
   // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.
@@ -229,9 +233,10 @@ if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "
   const otrosDel1 = [
     { id: "sabana", label: "La Sabana (Santuario 01)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("sabana") },
     { id: "selva", label: "La selva amazónica", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("selva") },
+    { id: "earth-medium", label: "Earth medio (el Cretácico)", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("earth-medium") },
     { id: "polo-dragon", label: "El polo del dragón de hielo", desc: "Otro escenario del 1: se carga en su página", ir: () => irA("polo-dragon") },
     { id: "terreno-polar", label: "El Terreno Polar", desc: "Otro escenario del 1, el santuario de hielo con los edificios polares: se carga en su página", ir: () => irA("terreno-polar") },
-  ].filter((q) => q.id !== (polar ? "terreno-polar" : polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : "selva"));
+  ].filter((q) => q.id !== (polar ? "terreno-polar" : polo ? "polo-dragon" : sabana ? "sabana" : oasis ? "" : medio1 ? "earth-medium" : "selva"));
   const otros = nubes
     ? [
         { id: "reino", label: "El reino de las nubes", desc: "Otro escenario del 3: se carga en su página", ir: () => irA("reino") },
@@ -246,7 +251,7 @@ if (QUE === "s3-nubes" || QUE === "s1-sabana" || QUE === "s1-selva" || QUE === "
   const mapaPropio = mapa(
     () => e.sitios().map((q) => ({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, ...box(q.x, q.z, Math.max(2, q.r)), category: q.cat })),
     "santuario-1",
-    polar ? "El Terreno Polar" : polo ? "El polo del dragón" : sabana ? "La Sabana" : oasis ? "El oasis subterráneo" : nubes ? "Las nubes" : selva ? "La selva amazónica" : "La Casa Santuario",
+    polar ? "El Terreno Polar" : polo ? "El polo del dragón" : sabana ? "La Sabana" : oasis ? "El oasis subterráneo" : nubes ? "Las nubes" : medio1 ? "Earth medio" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => {
       santuario?.dejarDuelo();
       e.ir(id);

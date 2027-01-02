@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { Planta, Porte } from "@modules/nubes-abierto/domain/plantado";
+import type { Plantada, Porte } from "@modules/nubes-abierto/domain/plantado";
 import { CALVERO } from "@modules/nubes-abierto/data/nubes-abierto";
 import { agua, mezcla, orilla, type Malla } from "@modules/nubes-abierto/domain/terreno";
 import { RELOJ, azar, materialSuelo, pintada } from "./nubes-abierto-luz";
@@ -13,7 +13,7 @@ import { manchaDeFlor } from "./nubes-abierto-terreno";
  * flores. Cada porte, una malla instanciada: tronco y hojas juntos, las hojas recortadas de una textura pintada aquí.
  */
 const TAU = Math.PI * 2;
-type V = readonly [number, number, number];
+export type V = readonly [number, number, number];
 
 /** The leaves' sheet, five pictures of 256: leaves, blossoms, hanging vines, a frond and plain bark (its colour comes from the corners). */
 let hojas: THREE.CanvasTexture | undefined;
@@ -78,13 +78,13 @@ const texHojas = (): THREE.CanvasTexture =>
     g.fillStyle = "#8f8f78";
     g.fillRect(893, 8, 6, 248);
   }));
-const CUADRO = { hoja: 0, flor: 1, liana: 2, fronda: 3 } as const;
+export const CUADRO = { hoja: 0, flor: 1, liana: 2, fronda: 3 } as const;
 /** How many pictures the sheet has, and where its plain one is. */
 const CUADROS = 5;
 const LISO_U = 0.9;
 
 /** Leaves: cut out of their sheet, lit as the round crown they make, swaying at the tips. */
-function materialHojas(): THREE.MeshLambertMaterial {
+export function materialHojas(): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, map: texHojas(), alphaTest: 0.42, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     s.uniforms.t = RELOJ;
@@ -102,7 +102,7 @@ function materialHojas(): THREE.MeshLambertMaterial {
 }
 
 /** A trunk or bough through points, all its corners on the plain picture. */
-function palo(ps: readonly V[], r0: number, r1: number, color: number, lados = 6): THREE.BufferGeometry {
+export function palo(ps: readonly V[], r0: number, r1: number, color: number, lados = 6): THREE.BufferGeometry {
   const c = new THREE.CatmullRomCurve3(ps.map((p) => new THREE.Vector3(...p)));
   const n = ps.length + 1;
   const g0 = new THREE.TubeGeometry(c, n, 1, lados, false);
@@ -126,7 +126,7 @@ function palo(ps: readonly V[], r0: number, r1: number, color: number, lados = 6
 }
 
 /** Cards of leaves: each at `en`, `w` wide, turned towards `n`, with the light of `luz` (the crown's middle is darker). */
-function carta(en: V, n: V, w: number, h: number, cuadro: number, color: THREE.Color, giro: number): { p: number[]; n: number[]; u: number[]; c: number[] } {
+export function carta(en: V, n: V, w: number, h: number, cuadro: number, color: THREE.Color, giro: number): { p: number[]; n: number[]; u: number[]; c: number[] } {
   const N = new THREE.Vector3(...n).normalize();
   const a = new THREE.Vector3(0, 1, 0).cross(N);
   if (a.lengthSq() < 0.01) a.set(1, 0, 0);
@@ -141,7 +141,7 @@ function carta(en: V, n: V, w: number, h: number, cuadro: number, color: THREE.C
     c: q.flatMap(() => [color.r, color.g, color.b]),
   };
 }
-function cartas(cs: readonly ReturnType<typeof carta>[]): THREE.BufferGeometry {
+export function cartas(cs: readonly ReturnType<typeof carta>[]): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(cs.flatMap((c) => c.p), 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(cs.flatMap((c) => c.n), 3));
@@ -151,7 +151,7 @@ function cartas(cs: readonly ReturnType<typeof carta>[]): THREE.BufferGeometry {
 }
 
 /** A crown: clumps of leaves (x, y, z, radius, how flat), dark inside and below, light on top. */
-function copa(bultos: readonly (readonly [number, number, number, number, number])[], porBulto: number, talla: number, cuadro: number, oscuro: number, claro: number, semilla: number): ReturnType<typeof carta>[] {
+export function copa(bultos: readonly (readonly [number, number, number, number, number])[], porBulto: number, talla: number, cuadro: number, oscuro: number, claro: number, semilla: number): ReturnType<typeof carta>[] {
   const [a, b, q] = [new THREE.Color(oscuro), new THREE.Color(claro), new THREE.Color()];
   return bultos.flatMap(([x, y, z, r, llano], i) =>
     Array.from({ length: porBulto }, (_, k) => {
@@ -167,7 +167,7 @@ function copa(bultos: readonly (readonly [number, number, number, number, number
 }
 
 /** A frond: it leaves its stem at `y0`, `r0` from its axis, rises `sube` and bends down to its tip, `largo` away and `cae` lower than it would. Folded along its rib. */
-function fronda(a: number, r0: number, y0: number, largo: number, sube: number, cae: number, ancho: number, color: THREE.Color, tramos: number): ReturnType<typeof carta> {
+export function fronda(a: number, r0: number, y0: number, largo: number, sube: number, cae: number, ancho: number, color: THREE.Color, tramos: number): ReturnType<typeof carta> {
   const o: ReturnType<typeof carta> = { p: [], n: [], u: [], c: [] };
   const [ca, sa] = [Math.cos(a), Math.sin(a)];
   const fila = (s: number): readonly [V, V, V] => {
@@ -195,7 +195,7 @@ function fronda(a: number, r0: number, y0: number, largo: number, sube: number, 
   return o;
 }
 /** A crown of fronds: the upper ones stand, the lower ones hang. */
-function roseta(n: number, y: number, largo: number, ancho: number, tramos: number, semilla: number, r0 = 0.02): ReturnType<typeof carta>[] {
+export function roseta(n: number, y: number, largo: number, ancho: number, tramos: number, semilla: number, r0 = 0.02): ReturnType<typeof carta>[] {
   const [a, b] = [new THREE.Color(0x3f7d28), new THREE.Color(0xa3d150)];
   return Array.from({ length: n }, (_, i) => {
     const k = (i + 0.5) / n;
@@ -204,7 +204,7 @@ function roseta(n: number, y: number, largo: number, ancho: number, tramos: numb
   });
 }
 /** A turned stem: [height, radius, colour] up it. */
-function torneado(ps: readonly (readonly [number, number, number])[], lados: number, x = 0, z = 0, k = 1): THREE.BufferGeometry {
+export function torneado(ps: readonly (readonly [number, number, number])[], lados: number, x = 0, z = 0, k = 1): THREE.BufferGeometry {
   const g0 = new THREE.LatheGeometry(ps.map(([y, r]) => new THREE.Vector2(r * k, y * k)), lados);
   const n = ps.length;
   const q = new THREE.Color();
@@ -216,8 +216,8 @@ function torneado(ps: readonly (readonly [number, number, number])[], lados: num
 }
 
 /** The kinds of plant, 1 m high (each is drawn as high as it is), as the plate «Santuario de las nubes» draws them. */
-type Crece = Exclude<Porte, "roca" | "cristal" | "loto">;
-const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>> = {
+export type Crece = Exclude<Porte, "roca" | "cristal" | "loto">;
+export const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>> = {
   // The tree fern: a thick stem in a coat of roots and creepers, and a parasol of fronds.
   helecho: (lejos) => {
     const corteza = 0x7d6142;
@@ -345,7 +345,7 @@ const FORMAS: Readonly<Record<Crece, (lejos?: boolean) => THREE.BufferGeometry>>
   },
 };
 
-function roca(): THREE.BufferGeometry {
+export function roca(): THREE.BufferGeometry {
   const g = new THREE.IcosahedronGeometry(1, 1);
   const p = g.attributes.position as THREE.BufferAttribute;
   const col: number[] = [];
@@ -381,7 +381,7 @@ function cristal(): THREE.BufferGeometry {
     }),
   )!;
 }
-function loto(): THREE.BufferGeometry {
+export function loto(): THREE.BufferGeometry {
   const pos: number[] = [];
   const col: number[] = [];
   const tri = (a: V, b: V, c: V, k: number): void => {
@@ -404,14 +404,25 @@ function loto(): THREE.BufferGeometry {
   return g;
 }
 
-let hechas: { readonly g: Map<Porte, THREE.BufferGeometry>; readonly lejos: Map<Porte, THREE.BufferGeometry>; readonly hoja: THREE.Material; readonly roca: THREE.Material; readonly vivo: THREE.Material } | undefined;
-const formas = (): NonNullable<typeof hechas> =>
+/** The kinds of plant of a place: each one's mesh, near and (if it has one) far, and what it is made of. */
+export interface Formas {
+  readonly g: ReadonlyMap<string, THREE.BufferGeometry>;
+  readonly lejos: ReadonlyMap<string, THREE.BufferGeometry>;
+  readonly hoja: THREE.Material;
+  readonly roca: THREE.Material;
+  readonly vivo: THREE.Material;
+  /** What is low: not drawn from far. */
+  readonly bajas: ReadonlySet<string>;
+}
+let hechas: Formas | undefined;
+const formas = (): Formas =>
   (hechas ??= {
     g: new Map<Porte, THREE.BufferGeometry>([...(Object.keys(FORMAS) as Crece[]).map((k) => [k, FORMAS[k]()] as const), ["roca", roca()], ["cristal", cristal()], ["loto", loto()]]),
     lejos: new Map<Porte, THREE.BufferGeometry>((Object.keys(FORMAS) as Crece[]).map((k) => [k, FORMAS[k](true)])),
     hoja: materialHojas(),
     roca: materialSuelo({ fuerza: 0.8 }),
     vivo: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a1a44 }),
+    bajas: new Set<Porte>(["cola", "pina", "brote", "mata"]),
   });
 
 /** From how far off its edge a zone is drawn light, m. */
@@ -419,13 +430,11 @@ const LEJOS_M = 130;
 const ZONA = 250;
 /** What is low is not drawn from this far: a dot by then. */
 const BAJAS_M = 450;
-const BAJAS: ReadonlySet<string> = new Set<Porte>(["cola", "pina", "brote", "mata"]);
 /** What is planted, drawn: one call to each kind and zone, so that what is behind her is not drawn and what is far is light. */
-export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; update(c: THREE.Vector3): void } {
+export function flora(ps: readonly Plantada[], F: Formas = formas()): { readonly root: THREE.Group; update(c: THREE.Vector3): void } {
   const root = new THREE.Group();
   root.name = "flora";
-  const F = formas();
-  const grupos = new Map<string, Planta[]>();
+  const grupos = new Map<string, Plantada[]>();
   for (const p of ps) {
     const k = `${p.porte},${Math.floor(p.x / ZONA)},${Math.floor(p.z / ZONA)}`;
     const l = grupos.get(k);
@@ -438,7 +447,7 @@ export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; upda
   const c = new THREE.Color();
   const dobles: { readonly cerca: THREE.InstancedMesh; readonly lejos: THREE.InstancedMesh }[] = [];
   for (const [k, l] of grupos) {
-    const porte = k.split(",")[0] as Porte;
+    const porte = k.split(",")[0]!;
     const hoja = porte !== "roca" && porte !== "cristal" && porte !== "loto";
     const m = new THREE.InstancedMesh(F.g.get(porte)!, hoja ? F.hoja : porte === "roca" ? F.roca : F.vivo, l.length);
     l.forEach((p, i) => {
@@ -466,9 +475,9 @@ export function flora(ps: readonly Planta[]): { readonly root: THREE.Group; upda
       for (const { cerca, lejos } of dobles) {
         const b = cerca.boundingSphere!;
         // (A little further out than in: at the line it does not flicker.)
-        const f = p.distanceTo(b.center) - b.radius > (BAJAS.has(cerca.name) ? LEJOS_M * 0.6 : LEJOS_M) + (cerca.visible ? 15 : -15);
+        const f = p.distanceTo(b.center) - b.radius > (F.bajas.has(cerca.name) ? LEJOS_M * 0.6 : LEJOS_M) + (cerca.visible ? 15 : -15);
         cerca.visible = !f;
-        lejos.visible = f && p.distanceTo(b.center) - b.radius < (BAJAS.has(cerca.name) ? BAJAS_M : Infinity);
+        lejos.visible = f && p.distanceTo(b.center) - b.radius < (F.bajas.has(cerca.name) ? BAJAS_M : Infinity);
       }
     },
   };
@@ -555,7 +564,37 @@ const texHierba = (): THREE.CanvasTexture =>
       }
     }
   });
-const HIERBAS = { corta: 0, larga: 1, espiga: 2, violeta: 3, amarilla: 4, blanca: 5, carrizo: 6, helecho: 7 } as const;
+export const HIERBAS = { corta: 0, larga: 1, espiga: 2, violeta: 3, amarilla: 4, blanca: 5, carrizo: 6, helecho: 7 } as const;
+
+/** What of the grass's sheet grows at a point, and how high, m (0, nothing): `s`, the seed of that blade. */
+export type CreceHierba = (x: number, y: number, z: number, s: number, malla: Pick<Malla, "suelo">) => { readonly cual: number; readonly t: number };
+const NADA = { cual: 0, t: 0 } as const;
+const creceNubes: CreceHierba = (x, y, z, s, malla) => {
+  let t = 0;
+  let cual: number = HIERBAS.corta;
+  const m = mezcla(x, z);
+  const w = agua(x, z, y);
+  const e = orilla(x, z);
+  const flor = manchaDeFlor(x, z);
+  const r = azar(s, 3);
+  const llano = Math.abs((malla.suelo(x + 1.5, z) ?? y) - y) < 1.1;
+  t = 0.45 + 0.4 * azar(s, 4);
+  if (w !== undefined) {
+    t = e < 1.02 && w - y < 1 && w - y > 0.05 && azar(Math.floor(x / 9), Math.floor(z / 9)) > 0.5 && r < 0.4 ? 1.5 + 0.8 * azar(s, 4) : 0;
+    cual = HIERBAS.carrizo;
+  } else if (!llano) t = 0;
+  else if (m.bosque > 0.5) {
+    if (r < 0.34) [cual, t] = [HIERBAS.helecho, 0.8 + 0.5 * azar(s, 4)];
+    else if (r > 0.94) cual = HIERBAS.violeta;
+    else if (r > 0.7) t = 0;
+  } else if (r < flor.k * 0.75) [cual, t] = [[HIERBAS.violeta, HIERBAS.violeta, HIERBAS.amarilla, HIERBAS.blanca][flor.cual]!, 0.7 + 0.35 * azar(s, 4)];
+  else if (m.pradera > 0.5) [cual, t] = [r > 0.8 ? HIERBAS.espiga : HIERBAS.larga, 0.75 + 0.5 * azar(s, 4)];
+  else if (r > 0.93) cual = HIERBAS.blanca;
+  // (The edge of the clearing, uneven.)
+  if (Math.hypot(x - CALVERO.x, z - CALVERO.z) < CALVERO.r * (0.85 + 0.15 * azar(s, 8))) [cual, t] = r < flor.k * 0.3 ? [cual, t * 0.7] : [HIERBAS.corta, r > 0.8 ? 0 : 0.24 + 0.14 * azar(s, 4)];
+  if (m.farallones > 0.6) t *= r > 0.5 ? 0 : 0.8;
+  return { cual, t };
+};
 
 export class Hierba {
   readonly mesh: THREE.InstancedMesh;
@@ -564,7 +603,7 @@ export class Hierba {
   private readonly libres: number[] = Array.from({ length: LADO * LADO }, (_, i) => i);
   private ci = Infinity;
   private cj = Infinity;
-  constructor(private readonly malla: Malla) {
+  constructor(private readonly malla: Pick<Malla, "suelo">, private readonly crece: CreceHierba = creceNubes) {
     // Two cards crossed, 1 m wide and high.
     const g = new THREE.BufferGeometry();
     const [p, u, n]: number[][] = [[], [], []];
@@ -633,31 +672,7 @@ export class Hierba {
       const x = (a + azar(s, 1)) * CELDA;
       const z = (b + azar(s, 2)) * CELDA;
       const y = this.malla.suelo(x, z);
-      let t = 0;
-      let cual: number = HIERBAS.corta;
-      if (y !== undefined) {
-        const m = mezcla(x, z);
-        const w = agua(x, z, y);
-        const e = orilla(x, z);
-        const flor = manchaDeFlor(x, z);
-        const r = azar(s, 3);
-        const llano = Math.abs((this.malla.suelo(x + 1.5, z) ?? y) - y) < 1.1;
-        t = 0.45 + 0.4 * azar(s, 4);
-        if (w !== undefined) {
-          t = e < 1.02 && w - y < 1 && w - y > 0.05 && azar(Math.floor(x / 9), Math.floor(z / 9)) > 0.5 && r < 0.4 ? 1.5 + 0.8 * azar(s, 4) : 0;
-          cual = HIERBAS.carrizo;
-        } else if (!llano) t = 0;
-        else if (m.bosque > 0.5) {
-          if (r < 0.34) [cual, t] = [HIERBAS.helecho, 0.8 + 0.5 * azar(s, 4)];
-          else if (r > 0.94) cual = HIERBAS.violeta;
-          else if (r > 0.7) t = 0;
-        } else if (r < flor.k * 0.75) [cual, t] = [[HIERBAS.violeta, HIERBAS.violeta, HIERBAS.amarilla, HIERBAS.blanca][flor.cual]!, 0.7 + 0.35 * azar(s, 4)];
-        else if (m.pradera > 0.5) [cual, t] = [r > 0.8 ? HIERBAS.espiga : HIERBAS.larga, 0.75 + 0.5 * azar(s, 4)];
-        else if (r > 0.93) cual = HIERBAS.blanca;
-        // (The edge of the clearing, uneven.)
-        if (Math.hypot(x - CALVERO.x, z - CALVERO.z) < CALVERO.r * (0.85 + 0.15 * azar(s, 8))) [cual, t] = r < flor.k * 0.3 ? [cual, t * 0.7] : [HIERBAS.corta, r > 0.8 ? 0 : 0.24 + 0.14 * azar(s, 4)];
-        if (m.farallones > 0.6) t *= r > 0.5 ? 0 : 0.8;
-      }
+      const { cual, t } = y === undefined ? NADA : this.crece(x, y, z, s, this.malla);
       const k = desde + i;
       this.cual.setX(k, cual);
       this.mesh.setMatrixAt(k, t > 0 ? m4.compose(new THREE.Vector3(x, y! - 0.04, z), q.setFromAxisAngle(eje, azar(s, 5) * TAU), new THREE.Vector3(t * 1.25, t, t * 1.25)) : m4.makeScale(0, 0, 0));

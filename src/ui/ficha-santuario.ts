@@ -11,6 +11,7 @@ const COLOR: Readonly<Record<Elemento["id"], string>> = { tierra: "#f6c04a", agu
 const EMBLEMA: Readonly<Record<string, { readonly glifo: string; readonly color: string }>> = {
   "polo-dragon": { glifo: GLIFO.copo, color: "#7fd0ff" },
   selva: { glifo: GLIFO.hoja, color: "#7fd86f" },
+  "earth-medium": { glifo: GLIFO.arbol, color: "#c9a86a" },
   fondo: { glifo: GLIFO.ola, color: "#5db8f2" },
   planta: { glifo: GLIFO.nucleo, color: "#5db8f2" },
   isla: { glifo: GLIFO.arbol, color: "#8fdc9a" },

@@ -77,7 +77,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
   grande visible a zoom de juego. Hecho para SAB-001…006 desde sus láminas RTS ([guerra-revision.md](edificios-arbol/guerra-revision.md)).
 - [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
   sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
-- [ ] CN2f. Earth medio en las guerras (Berón 2027-01-02): hechas su fauna y su flora; faltan sus edificios, su mapa de dificultad media y la selva como mapa aparte ([macrocosmos.md](design/macrocosmos.md) §7.6b).
+- [ ] CN2f. Earth medio en las guerras (Berón 2027-01-02): hechos su fauna, su flora y los modelos de sus edificios; faltan su mapa de dificultad media y la selva como mapa aparte ([macrocosmos.md](design/macrocosmos.md) §7.6b).
 - [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),
   ya en SM4b; corredores ecológicos con paso bajo las conexiones elevadas (Sabana §21).
 - [ ] CN7. Iluminación de los edificios sin fuego abierto (Sabana §03): revisar velas, antorchas u hogueras en los

@@ -6,11 +6,11 @@ import { islasTierra } from "./adapters/three/earth-medium-islas";
 import { CALIMA_TIERRA, DENSIDAD_TIERRA, terrenoTierra } from "./adapters/three/earth-medium-terreno";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
-import type { IslaVista } from "./adapters/three/nubes-abierto-islas";
+import { enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
 import { RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
-import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { FaunaTierra } from "./earth-medium-fauna";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { GenteEscena } from "./gente-escena";
@@ -114,16 +114,22 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const w = sobre(x, z);
     return w && paseo.y > w.nodo.y - 1.5 ? w : undefined;
   };
+  const enLago = (w: IslaVista, p: { readonly x: number; readonly z: number }): boolean => enElLago(w.lago, p) < 0.94;
   function suelo(x: number, z: number): number | undefined {
     const g = malla.suelo(x, z);
     if (g === undefined) return undefined;
     const w = islas.en(x, z);
     if (w) {
       const p = w.dentro(x, z);
-      const pies = paseo.y - w.nodo.y;
+      const arriba = paseo.y - w.nodo.y > -EN_ISLA_M;
+      const enAgua = arriba && enLago(w, p);
+      // (Swimming, her feet are under the sheet of the lake; and so is the shore she climbs out on.)
+      const pies = enAgua || (arriba && paseo.nada && !paseo.volando) ? Math.max(paseo.y - w.nodo.y, w.lago.y + (enAgua ? 0.2 : SALIR_AGUA_M)) : paseo.y - w.nodo.y;
       const s = w.solidos.suelo(p.x, p.z, pies, paseo.volando ? 0.05 : 0.6);
       if (s === "pared") return undefined;
-      const arriba = pies > -EN_ISLA_M;
+      if (enAgua && (s ?? -9) < 0.6) return w.nodo.y + w.lago.y - 2.4;
+      // (Never through a seam of its ground, to the hollow inside its earth.)
+      if (paseo.y - w.nodo.y > -1.5 && (s ?? -9) < -3 && Math.hypot(p.x / w.tierra.rx, p.z / w.tierra.rz) < 1) return w.nodo.y;
       if (s !== undefined && (arriba ? s > -EN_ISLA_M : w.nodo.y + s > g)) return w.nodo.y + s;
       // (On foot no one steps off the edge: one goes down flying or by carpet.)
       if (arriba && !paseo.volando) return undefined;
@@ -131,7 +137,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const c = troncos.cima(x, z);
     return c === undefined || c < g ? g : paseo.y > c - 0.5 ? c : undefined;
   }
-  const aguaEn = (x: number, z: number): number | undefined => (sobre(x, z) && !paseo.volando ? undefined : agua(x, z, malla.suelo(x, z)));
+  function aguaEn(x: number, z: number): number | undefined {
+    const w = sobre(x, z);
+    if (w && enLago(w, w.dentro(x, z))) return w.nodo.y + w.lago.y;
+    return w && !paseo.volando ? undefined : agua(x, z, malla.suelo(x, z));
+  }
   const paseo: Paseo = new Paseo(
     o.camera,
     {
@@ -139,6 +149,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       agua: aguaEn,
       // Only the great lagoon and its neighbours are deep enough to go under.
       buceo: (x, z) => {
+        if (sobre(x, z)) return false;
         const g = malla.suelo(x, z);
         const w = agua(x, z, g);
         return w !== undefined && g !== undefined && w - g > 2;
@@ -192,6 +203,15 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     otras: { id: "earth-medium", nombre: "Earth medio", paradas: paradasTierra((x, z) => malla.suelo(x, z)), sube: SUBE_TIERRA },
   });
   scene.add(alfombras.root);
+
+  // An island that puts its model on while she is there: if a wall has come up round her, onto what is over it.
+  islas.alVestir = (w) => {
+    if (islas.en(paseo.x, paseo.z) !== w || paseo.y < w.nodo.y - 5) return;
+    const p = w.dentro(paseo.x, paseo.z);
+    if (w.solidos.suelo(p.x, p.z, paseo.y - w.nodo.y) !== "pared") return;
+    const ts = w.solidos.tramos(p.x, p.z);
+    paseo.y = w.nodo.y + ts[ts.length - 1]! + 0.05;
+  };
 
   const bajoAgua = new BajoAgua(260, new THREE.Color(0x5a9a86), new THREE.Color(0x1c4a48), true);
   scene.add(bajoAgua.root);

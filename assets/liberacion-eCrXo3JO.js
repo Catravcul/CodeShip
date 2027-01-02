@@ -1,0 +1,1 @@
+var e=.5,t={energia:1,liberado:!1};function n(e){return!e.liberado&&e.energia<.5}function r(e,t){return e.liberado?t.enCombate||e.energia<1?e:{...e,liberado:!1}:n(e)?{energia:1,liberado:!0}:e}export{e as n,r,t};

@@ -1,0 +1,1 @@
+export{t as FALTA,n as INSIGNIAS_DE_LEY,r as falta,i as informe,a as nuevasFaltas,o as resumenLey}from"./ley-santuarios-D6gb03HL.js";

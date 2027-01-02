@@ -1,0 +1,1 @@
+var e=1.3;function t(t,n){let r=t.agua-e,i=Math.min(r,(t.techo??1/0)-1.9),a=Math.min(i,Math.max(t.fondo+.25,t.y+n));return{y:a,bucea:a<r-.01}}export{t as n,e as t};

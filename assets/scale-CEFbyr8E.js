@@ -1,0 +1,1 @@
+import{a as e,i as t}from"./presentation-CdYk2etE.js";var n=e[t.interiorScale],r=n;export{n,r as t};

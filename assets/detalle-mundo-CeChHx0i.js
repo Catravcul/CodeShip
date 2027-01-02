@@ -1,0 +1,1 @@
+import{t as e}from"./detalle-DzCKDLCx.js";var t={...e.normal,sombras:!0};function n(n){t={...e[n.detalleMundo],sombras:n.sombras}}var r=()=>t;export{n,r as t};

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Pantalla completa (src/ui/pantalla-completa.ts): on iPhone the only way is the page added to the Home Screen. -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CastLove" />
+    <meta name="theme-color" content="#02060a" />
+    <link rel="apple-touch-icon" href="./icono-180.png" />
+    <title>CastLove</title>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./assets/crimson-pro-latin-BF6_VKok.woff2" />
+    <!-- La ilustración de la página de menús que se abre (src/ui/imagenes-menu.ts), sin esperar al código; un salto entre
+         escenarios (src/boot.ts) no abre ninguna. -->
+    <script>
+      (function () {
+        try {
+          if (["seguir", "zona-s3", "desde-sol", "escenario"].some(function (k) { return sessionStorage.getItem("codeship." + k); })) return;
+        } catch (e) {}
+        var m = matchMedia("(max-width: 899px)").matches;
+        var n = /[?&](morfologia|personas|guardianes|edificios)\b/.test(location.search)
+          ? ["fondo-catalogos"]
+          : { "#santuarios": ["fondo-simulacion", "tierra-nasa"], "#historia": m ? ["fondo-historia", "retrato-domenica"] : ["historia"], "#guerras": ["guerras"] }[location.hash] || [m ? "mundo-movil" : "mundo"];
+        n.forEach(function (x) {
+          document.head.appendChild(Object.assign(document.createElement("link"), { rel: "preload", as: "image", type: "image/avif", href: "portada/" + x + ".avif" }));
+        });
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/index-lo_FEewt.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/snapshot-DN8tZM3X.js">
+    <link rel="modulepreload" crossorigin href="./assets/hechizos-CQuAgbXw.js">
+    <link rel="modulepreload" crossorigin href="./assets/saved-games-BT6UzGeE.js">
+    <link rel="modulepreload" crossorigin href="./assets/nivel-escena-B3jd2-Qs.js">
+    <link rel="modulepreload" crossorigin href="./assets/loading-screen-B7_3_eJJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/jugadora-C-iItHpO.js">
+    <link rel="modulepreload" crossorigin href="./assets/escenarios-DkYjl_mc.js">
+    <link rel="modulepreload" crossorigin href="./assets/marco-B5R16EXk.js">
+    <link rel="modulepreload" crossorigin href="./assets/piezas-OOAIKXRt.js">
+    <link rel="modulepreload" crossorigin href="./assets/receta-CBWW17Pm.js">
+    <link rel="modulepreload" crossorigin href="./assets/personajes-store-DAB-WIPR.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-gestures-DzgfhUbV.js">
+    <link rel="modulepreload" crossorigin href="./assets/icons-B3pnhVHA.js">
+    <link rel="modulepreload" crossorigin href="./assets/vec3-DvKCHT3i.js">
+    <link rel="modulepreload" crossorigin href="./assets/presentation-CdYk2etE.js">
+    <link rel="modulepreload" crossorigin href="./assets/ring-module-CeCeul1s.js">
+    <link rel="modulepreload" crossorigin href="./assets/scale-CEFbyr8E.js">
+    <link rel="modulepreload" crossorigin href="./assets/equipment-CQrLswu2.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-window-BLgtENji.js">
+    <link rel="modulepreload" crossorigin href="./assets/map-focus-C2iZZgzY.js">
+    <link rel="modulepreload" crossorigin href="./assets/detalle-DzCKDLCx.js">
+    <link rel="modulepreload" crossorigin href="./assets/settings-D-7EjUYy.js">
+    <link rel="modulepreload" crossorigin href="./assets/settings-magnate-Dvh4FIyV.js">
+    <link rel="modulepreload" crossorigin href="./assets/marco-CtrtU86r.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-DclECHGd.js">
+    <link rel="modulepreload" crossorigin href="./assets/sources-BoAEdImM.js">
+    <link rel="modulepreload" crossorigin href="./assets/guardianes-DWOv8vLG.js">
+    <link rel="modulepreload" crossorigin href="./assets/retos-XqFWbIOu.js">
+    <link rel="modulepreload" crossorigin href="./assets/paso-rKznK-LE.js">
+    <link rel="modulepreload" crossorigin href="./assets/site-DR5pgM4-.js">
+    <link rel="modulepreload" crossorigin href="./assets/cerdo-DVVsy7Yu.js">
+    <link rel="modulepreload" crossorigin href="./assets/arboles-polo-Dz5BPrGl.js">
+    <link rel="modulepreload" crossorigin href="./assets/tallas-nave-B3Xw1S91.js">
+    <link rel="modulepreload" crossorigin href="./assets/fondo-marino-BQlSIeLV.js">
+    <link rel="modulepreload" crossorigin href="./assets/roam-CteQlXCW.js">
+    <link rel="modulepreload" crossorigin href="./assets/talla-I96lcsx9.js">
+    <link rel="modulepreload" crossorigin href="./assets/agujero-negro-Bt91YEyK.js">
+    <link rel="modulepreload" crossorigin href="./assets/emblema-BRNm5Nwx.js">
+    <link rel="modulepreload" crossorigin href="./assets/planta-nuclear-B678YBIJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/insignias-CWjoId0w.js">
+    <link rel="modulepreload" crossorigin href="./assets/partida-C0QDNuJY.js">
+    <link rel="modulepreload" crossorigin href="./assets/liberacion-eCrXo3JO.js">
+    <link rel="modulepreload" crossorigin href="./assets/natales-DOBXN_8e.js">
+    <link rel="modulepreload" crossorigin href="./assets/nutrition-BMWRfdBy.js">
+    <link rel="modulepreload" crossorigin href="./assets/terreno-CFQQueNj.js">
+    <link rel="modulepreload" crossorigin href="./assets/heroe-guerra-CIUhrpUu.js">
+    <link rel="modulepreload" crossorigin href="./assets/escena-suelta-estado-BBm9lFcP.js">
+    <link rel="stylesheet" crossorigin href="./assets/loading-screen-gXDz3Efw.css">
+    <link rel="stylesheet" crossorigin href="./assets/marco-DZiU8h3r.css">
+    <link rel="stylesheet" crossorigin href="./assets/map-window-DrVXHyiX.css">
+    <link rel="stylesheet" crossorigin href="./assets/map-focus-BodrDaQr.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-ZvkGVPIb.css">
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

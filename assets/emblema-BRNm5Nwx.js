@@ -1,0 +1,1 @@
+var e=(e,t=776)=>e*t;export{e as t};

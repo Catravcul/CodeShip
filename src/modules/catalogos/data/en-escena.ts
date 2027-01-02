@@ -22,6 +22,9 @@ import { STAFF } from "@modules/sanctuary-one/data/site";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { HABITATS_NUBES, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
 import { ES } from "@modules/nubes-abierto/domain/plantado";
+import { HABITATS_TIERRA, NODOS_TIERRA } from "@modules/earth-medium/data/earth-medium";
+import { FAUNA_TIERRA } from "@modules/earth-medium/data/fauna";
+import { ES_TIERRA } from "@modules/earth-medium/domain/plantado";
 import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { censoOasis } from "@modules/oasis/application/personajes";
 import { sitiosOasis } from "@modules/oasis/application/sitios";
@@ -34,11 +37,12 @@ import { DOMENICA_ID, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@modules/sol/data/
  * registros que lee su escena (nunca de Three.js, nunca a mano): sus especies, objetos, sitios y personajes. Lo que se añada
  * a esos registros aparece aquí solo, y la prueba común (`catalogos.test.ts`) pide su entrada en el catálogo del área.
  */
-export type AreaCatalogo = "s1" | "s1-area2" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s3-nubes" | "s4" | "s6" | "s8";
+export type AreaCatalogo = "s1" | "s1-area2" | "s1-earth-medium" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s3-nubes" | "s4" | "s6" | "s8";
 
 export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
   s1: "Santuario 1 (terrestre)",
   "s1-area2": `Santuario 1: ${AREA2_S1.nombre.charAt(0).toLowerCase()}${AREA2_S1.nombre.slice(1)}`,
+  "s1-earth-medium": "Santuario 1: earth medio, en mundo abierto",
   "s2-nave": "Santuario 2: la nave",
   "s2-fondo": "Santuario 2: el fondo de la fosa",
   "s3-reino": "Santuario 3: el reino de las nubes",
@@ -54,7 +58,7 @@ export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
  * nivel sin escena aún, sin áreas.
  */
 export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> = {
-  terrestre: ["s1", "s1-area2"],
+  terrestre: ["s1", "s1-area2", "s1-earth-medium"],
   marino: ["s2-nave", "s2-fondo"],
   aereo: ["s3-reino", "s3-isla", "s3-nubes"],
   subterraneo: ["s4"],
@@ -171,6 +175,17 @@ function s3Nubes(): EnEscena[] {
   return l.all();
 }
 
+/** Earth medium in the open world (src/earth-medium.ts). */
+function s1EarthMedium(): EnEscena[] {
+  const l = lista();
+  for (const f of FAUNA_TIERRA) l.add("especie", f.id, "la fauna de Hell Creek");
+  for (const id of Object.values(ES_TIERRA)) l.add("especie", id, "la flora de Hell Creek");
+  for (const s of [...HABITATS_TIERRA, ...NODOS_TIERRA]) l.add("sitio", s.id, "el Mapa de earth medio");
+  for (const i of insigniasDe("selva")) l.add("especie", i.especie, "insignia, en el cortejo del centro");
+  for (const n of STAFF) l.add("personaje", n, "su gente (gente-escena.ts)");
+  return l.all();
+}
+
 /** The underground oasis (src/oasis.ts). */
 function s4(): EnEscena[] {
   const l = lista();
@@ -204,6 +219,7 @@ function s8(): EnEscena[] {
 export const EN_ESCENA: Readonly<Record<AreaCatalogo, () => EnEscena[]>> = {
   s1,
   "s1-area2": s1Area2,
+  "s1-earth-medium": s1EarthMedium,
   "s2-nave": s2Nave,
   "s2-fondo": s2Fondo,
   "s3-reino": s3Reino,

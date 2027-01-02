@@ -140,6 +140,8 @@ const M4 = "un maestro de la fauna del santuario 1 (modules/maestros/data)";
 const m4 = (id: string, corto: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string): OpcionHechizo => ({ ...m1(id, corto, nombre, ensena, efecto, mundo, duelo, especie), inspiracion: `${CS}; ${M4}: ${especie}` });
 /** Los de las nubes, en el santuario 3 (Berón 2027-01-01). */
 const m5 = (...a: Parameters<typeof m4>): OpcionHechizo => ({ ...m4(...a), santuario: 3, inspiracion: `${CS}; un maestro de la fauna de las nubes (modules/maestros/data/nubes.ts): ${a[7]}` });
+/** Los de earth medio, en el santuario 1 (Berón 2027-01-02). */
+const m6 = (...a: Parameters<typeof m4>): OpcionHechizo => ({ ...m4(...a), inspiracion: `${CS}; un maestro de la fauna de earth medio (modules/maestros/data/earth-medium.ts): ${a[7]}` });
 
 /**
  * T56 (Berón 2026-12-11, D53: «parece que algunos hechizos comparten la misma base, como bigotes y eco… ambos son solo
@@ -191,6 +193,9 @@ export const RASTREAR: Hechizo = {
     m4("ultravioleta", "Invierno", "Ojos de invierno", "reno", "ve a los animales que la nieve esconde", revelar("animales", 350), "presagio", "el reno ve la luz ultravioleta: en la nieve el liquen y el pelo se le ven oscuros (Hogg et al. 2011)"),
     m5("rastrillo", "Rastrillo", "Rastrillo del barro", "hibbertopterus", "palpa con los brazos y encuentra a los animales escondidos muy cerca", revelar("animales", 90), "presagio", "el Hibbertopterus barría el fondo con sus brazos espinosos para encontrar comida"),
     m5("ojos-de-dia", "Ojos", "Ojos de día", "pulmonoscorpius", "mira un momento, quieta, y ve a los animales de alrededor", revelar("animales", 300), "presagio", "el Pulmonoscorpius tenía los ojos laterales enormes: cazaba de día y con la vista"),
+    m6("gran-olfato", "Olfatazo", "Olfato de tiranosaurio", "tiranosaurio", "huele a los animales que aún no se ven", revelar("animales", 800), "presagio", "el hueco del olfato en el cráneo del tiranosaurio es de los mayores de su grupo (Zelenitsky et al. 2009)"),
+    m6("ojos-de-corredor", "Corredor", "Ojos de corredor", "ornitomimo", "ve pronto a todos los que andan por lo abierto", revelar("seres", 450), "presagio", "el ornitomimo tenía los ojos grandes y a los lados, y corría en cuanto hacía falta"),
+    m6("agua-baja", "Agua baja", "Hocico en el agua baja", "campsosaurio", "espera quieta y nota a los animales muy cercanos", revelar("animales", 70), "calma", "el campsosaurio esperaba a los peces en el agua baja, con la punta del hocico fuera"),
   ],
 };
 
@@ -229,6 +234,9 @@ export const IMPULSO: Hechizo = {
     m4("respiradero", "Grieta", "Respiradero", "foca-anillada", "nada mucho rato bajo el hielo y siempre sabe volver", cuerpo(1, 1.7, 35), "aliento", "la foca anillada abre y mantiene respiraderos en el hielo con las uñas de las aletas"),
     m4("vuelo-hondo", "Hondo", "Vuelo bajo el agua", "arao", "vuela bajo el agua con las alas", cuerpo(1, 1.9), "esquiva", "el arao de Brünnich bucea a más de 200 m batiendo las alas (Croll et al. 1992)"),
     m5("en-linea", "En línea", "Vuelo en línea", "meganeura", "avanza muy deprisa, todo recto", cuerpo(1.7, 1, 20), "esquiva", "la Meganeura volaba rápido y en línea: sus alas no le dejaban girar en seco"),
+    m6("dos-patas", "Dos patas", "Sobre dos patas", "edmontosaurio", "se levanta y corre un buen rato", cuerpo(1.6, 1, 25), "esquiva", "el edmontosaurio andaba a cuatro patas y corría sobre dos"),
+    m6("embestida", "Embestida", "Embestida de cúpula", "paquicefalosaurio", "un empujón corto y derecho", cuerpo(1.7, 1, 12), "descarga", "una de cada cinco cúpulas de paquicefalosaurio tiene golpes curados"),
+    m6("salto-en-hoz", "Hoz", "Salto de la hoz", "aquerorraptor", "el impulso de un salto, y nada más", cuerpo(1.8, 1, 10), "descarga", "los parientes del aquerorraptor sujetaban a la presa con la garra en hoz"),
   ],
 };
 
@@ -273,6 +281,10 @@ export const CUIDAR: Hechizo = {
     m5("savia", "Savia", "Sorbo de savia", "mazothairos", "bebe lo justo y recupera las fuerzas", { tipo: "cuidar", que: "forma" }, "aliento", "el orden del Mazothairos clavaba el pico en las plantas y les sorbía el jugo"),
     m5("muda", "Muda", "Muda a salvo", "arthropleura", "se esconde y espera hasta que la piel nueva endurece", { tipo: "cuidar", que: "calma" }, "escudo", "la Arthropleura crecía mudando, quizá dentro de un tronco hueco"),
     m5("nido", "Nido", "Guardia del nido", "myriacantherpestes", "se queda al lado de los suyos sin moverse", { tipo: "cuidar", que: "compania" }, "vinculo", "algunos milpiés de hoy se quedan a guardar el nido de tierra"),
+    m6("gola", "Gola", "Detrás de la gola", "triceratops", "alguien grande se pone delante: baja el estrés", { tipo: "cuidar", que: "calma" }, "escudo", "un tricerátops sobrevivió a un tiranosaurio plantándole cara: su cuerno roto está curado"),
+    m6("coraza", "Coraza", "Coraza", "anquilosaurio", "respira hondo y recupera las fuerzas bajo la armadura", { tipo: "cuidar", que: "forma" }, "escudo", "al anquilosaurio, echado, por arriba solo se le ve hueso"),
+    m6("nidada", "Nidada", "Calor de nidada", "anzu", "abriga a los suyos con los brazos: baja la soledad", { tipo: "cuidar", que: "compania" }, "vinculo", "varios parientes del anzu se fosilizaron sentados sobre sus huevos, con los brazos encima"),
+    m6("escondite", "Escondite", "Escondite", "tescelosaurio", "un rincón donde nadie mira: baja el estrés", { tipo: "cuidar", que: "calma" }, "esquiva", "el tescelosaurio, pequeño, vivía junto al río y quizá excavaba"),
   ],
 };
 

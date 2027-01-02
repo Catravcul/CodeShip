@@ -9,6 +9,7 @@ import { sitiosJefesReino } from "@modules/aerial-sanctuary/data/jefes-reino";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import { CORROS_OASIS, LLEGADA_OASIS, pisaOasis } from "@modules/oasis/application/gente";
 import { CORROS_SELVA, LLEGADA_SELVA, pisaSelva } from "@modules/selva/application/gente";
+import { CORROS_TIERRA, LLEGADA_GENTE, pisaTierra } from "@modules/earth-medium/application/gente";
 import { LLEGADA_POLARES, corrosPolares, pisaPolares } from "@modules/polo/application/gente-polares";
 import { corrosFondo, corrosS23, pisaFondo, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
 import { llegadaFondo } from "@modules/aerial-sanctuary/application/fondo-rico";
@@ -24,6 +25,7 @@ const jefesOasis = COLOSALES.map((c) => puestoJefe(c.id));
 const ESCENAS: readonly { jefes?: readonly { readonly x: number; readonly z: number }[]; id: string; quienes: readonly string[]; corros: readonly Corro[]; pisa: Pisa; llega: { x: number; z: number } }[] = [
   { id: "oasis", jefes: jefesOasis, quienes: HUMANOS, corros: CORROS_OASIS, pisa: pisaOasis, llega: LLEGADA_OASIS },
   { id: "selva", quienes: HUMANOS, corros: CORROS_SELVA, pisa: pisaSelva, llega: LLEGADA_SELVA },
+  { id: "earth-medium", quienes: HUMANOS, corros: CORROS_TIERRA, pisa: pisaTierra, llega: LLEGADA_GENTE },
   { id: "terreno-polar", jefes: [RONDA_POLO], quienes: HUMANOS, corros: corrosPolares(), pisa: pisaPolares, llega: LLEGADA_POLARES },
   { id: "reino", jefes: sitiosJefesReino(punto(nubes, LLEGADA.reino)), quienes: HUMANOS, corros: corrosS23(nubes, "reino"), pisa: pisaS23(nubes), llega: punto(nubes, LLEGADA.reino) },
   { id: "isla", quienes: HUMANOS, corros: corrosS23(nubes, "isla"), pisa: pisaS23(nubes), llega: punto(nubes, LLEGADA.isla) },

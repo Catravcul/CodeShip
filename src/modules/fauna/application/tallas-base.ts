@@ -7,6 +7,9 @@ import { ESPECIES_HADAL, FIJOS_HADAL, FLORA_HADAL, escalaHadal } from "@modules/
 import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
 import { FAUNA_OASIS, FUERA_OASIS } from "@modules/oasis/data/fauna";
 import { FLORA_PREHISTORICA, FUERA_PREHISTORICO } from "@modules/aerial-sanctuary/data/prehistorico";
+import { FLORA_CRETACICA } from "@modules/earth-medium/data/cretacico";
+import { FAUNA_TIERRA, FUERA_TIERRA } from "@modules/earth-medium/data/fauna";
+import { ES_TIERRA, adultaTierra } from "@modules/earth-medium/domain/plantado";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { ES, adulta } from "@modules/nubes-abierto/domain/plantado";
 import { FAUNA_POLO, FLORA_POLO, FUERA_POLO } from "@modules/polo/data/hinlopen";
@@ -83,6 +86,17 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
       especies: () => [
         ...FAUNA_POLO.map((f) => deMorfologia(f.id, FUERA_POLO)),
         ...FLORA_POLO.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.altoM, factor: FUERA_POLO })),
+      ],
+    },
+    {
+      id: "s1:earth-medium",
+      nombre: "el 1, earth medio en mundo abierto (earth-medium-fauna.ts, earth-medium-flora.ts)",
+      especies: () => [
+        ...FAUNA_TIERRA.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_TIERRA })),
+        ...(Object.entries(ES_TIERRA) as [Parameters<typeof adultaTierra>[0], string][]).map(([porte, id]): TallaBase => {
+          const real = FLORA_CRETACICA.find((f) => f.id === id)!.alto.valor;
+          return { id, reino: "planta", realM: real, factor: adultaTierra(porte) / real };
+        }),
       ],
     },
     {

@@ -56,6 +56,10 @@ export class GenteEscena extends GentePropia {
     if (this.hora >= 24) [this.hora, this.jornada] = [this.hora % 24, this.jornada + 1];
     this.frame(dt, this.hora, this.jornada, cam);
   }
+  /** The hour here (also her masters'). */
+  get horaAqui(): number {
+    return this.hora;
+  }
   /** Live checks: to an hour. */
   ponerHora(h: number): void {
     this.hora = h;
@@ -66,7 +70,7 @@ export class GenteEscena extends GentePropia {
     return this.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }));
   }
   /** Where someone is now. */
-  en(nombre: string): { readonly x: number; readonly y: number; readonly z: number } | undefined {
+  en(nombre: string): { readonly vuela: boolean; readonly x: number; readonly y: number; readonly z: number } | undefined {
     return this.lista().find((p) => p.nombre === nombre);
   }
   /** Before one of `sitios`, looking at them (from a side with ground to stand on). */

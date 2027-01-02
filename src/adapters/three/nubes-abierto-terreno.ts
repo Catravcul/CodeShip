@@ -31,7 +31,7 @@ export function manchaDeFlor(x: number, z: number): { readonly cual: number; rea
   return { cual: Math.floor(ruido(x / 130 + 8, z / 130 + 31) * 3.999), k: suave(0.55, 0.72, v) };
 }
 
-function sombraDelSol(m: Malla): Float32Array {
+export function sombraDelSol(m: Pick<Malla, "x" | "y" | "z" | "suelo">): Float32Array {
   // How much sun reaches each corner: a walk towards the sun over the mesh itself.
   const s = new Float32Array(m.x.length);
   const llano = Math.hypot(SOL.x, SOL.z);
@@ -181,9 +181,9 @@ function roca(malla: Malla): THREE.Mesh {
 }
 
 /** Living water: its depth in `hondo`, how steep it runs in `cae` (white where it falls), its way along in `curso`. */
-export function materialAgua(): THREE.ShaderMaterial {
+export function materialAgua(calima: number = CALIMA, densidad = DENSIDAD): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { t: RELOJ, trama: { value: tramaRuido() }, sol: { value: SOL }, calima: { value: new THREE.Color(CALIMA) }, densidad: { value: DENSIDAD } },
+    uniforms: { t: RELOJ, trama: { value: tramaRuido() }, sol: { value: SOL }, calima: { value: new THREE.Color(calima) }, densidad: { value: densidad } },
     transparent: true,
     side: THREE.DoubleSide,
     vertexShader: `attribute float hondo; attribute float cae; attribute vec2 curso; varying float vH; varying float vC; varying vec2 vS; varying vec3 vP;

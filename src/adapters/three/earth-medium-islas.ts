@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ALTO_ISLA, ISLA_TIERRA, NODOS_TIERRA, PLAZA, type NodoTierra } from "@modules/earth-medium/data/earth-medium";
+import { TRONCOS_ISLA } from "@modules/earth-medium/data/troncos";
 import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import { IslaVista } from "./nubes-abierto-islas";
@@ -12,9 +13,6 @@ import { azar, materialSuelo } from "./nubes-abierto-luz";
  * guerras» (tools/blender); mientras llega, un volumen de aquí: torres de pétalos blancos con nervios de madera.
  */
 const TAU = Math.PI * 2;
-/** Where the trees that hold an island stand, in its metres, and how thick: round a middle one. */
-export const TRONCOS_ISLA: readonly (readonly [number, number, number])[] = [[0, -6, 5.5], ...Array.from({ length: 5 }, (_, i): readonly [number, number, number] => [Math.cos(i * 1.2566 + 0.5) * 52, Math.sin(i * 1.2566 + 0.5) * 39, 4.6])];
-
 function colorea(g: THREE.BufferGeometry, de: (x: number, y: number, z: number, o: THREE.Color) => void): THREE.BufferGeometry {
   const s = g.index ? g.toNonIndexed() : g;
   s.deleteAttribute("uv");
@@ -125,7 +123,7 @@ export function islasTierra(): IslasTierra {
   const root = new THREE.Group();
   root.name = "islas";
   const mat = materialSuelo({ caras: THREE.DoubleSide, fuerza: 0.55 });
-  const liso = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const liso = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x38342e });
   const islas = NODOS_TIERRA.map((n, i) => {
     const [tierra, troncos] = [suelo(i * 1.9 + 1), arboles(i)];
     const casa = mergeGeometries((TORRES[n.id] ?? COMUN).map(torre))!;

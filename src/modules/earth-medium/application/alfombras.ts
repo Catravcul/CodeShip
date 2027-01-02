@@ -16,4 +16,4 @@ export function paradasTierra(suelo: (x: number, z: number) => number | undefine
   ];
 }
 /** How high their ways go up, m: over the tallest trees and most of the towers. */
-export const SUBE_TIERRA = { isla: 135, llegada: 250 } as const;
+export const SUBE_TIERRA = { isla: 135, llegada: 330 } as const;

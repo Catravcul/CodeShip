@@ -192,7 +192,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     : nubes
       ? (await import("./nubes-abierto")).crearNubesAbierto({ camera, say, golpe, seDefiende: () => defiende(), aula, root })
     : medio1
-      ? (await import("./earth-medium")).crearEarthMedium({ camera, say, root })
+      ? (await import("./earth-medium")).crearEarthMedium({ camera, say, golpe, seDefiende: () => defiende(), aula, root })
       : (await import("./casa-santuario")).crearCasa({ camera, renderer, root, say, historia: enHistoria(), libres: settings.value.misionesLibres });
   if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipPropia: unknown }).codeshipPropia = e;
   // Every spell here as anywhere (Berón 2026-12-17: «no puedo volar en la selva ni dentro del edificio»): her walk flies.

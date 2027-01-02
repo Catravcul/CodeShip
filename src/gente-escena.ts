@@ -56,6 +56,10 @@ export class GenteEscena extends GentePropia {
     if (this.hora >= 24) [this.hora, this.jornada] = [this.hora % 24, this.jornada + 1];
     this.frame(dt, this.hora, this.jornada, cam);
   }
+  /** The hour here (also her masters'). */
+  get horaAqui(): number {
+    return this.hora;
+  }
   /** Live checks: to an hour. */
   ponerHora(h: number): void {
     this.hora = h;

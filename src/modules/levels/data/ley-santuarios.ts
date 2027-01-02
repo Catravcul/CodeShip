@@ -2,6 +2,8 @@ import { HABITATS } from "../../sabana/domain/habitats";
 import { FAUNA_POLO } from "../../polo/data/hinlopen";
 import { FAUNA_SELVA } from "../../selva/data/mamiraua";
 import { MAESTROS_SABANA } from "../../maestros/data/sabana";
+import { FAUNA_TIERRA } from "../../earth-medium/data/fauna";
+import { MAESTROS_TIERRA } from "../../maestros/data/earth-medium";
 import { MAESTROS_POLO } from "../../maestros/data/polo";
 import { GUARDIAN_POLO } from "../../polo/application/personajes";
 import { GUARDIAN_SABANA } from "../../sabana/application/personajes";
@@ -43,8 +45,8 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     jefesFinales: jefes("sabana"),
   },
   { escenario: "selva", santuario: 1, humanos: conHumanos("selva"), catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
-  // (Its insignias, the selva's: it takes its place. Its animals, guardian, bosses and masters come next: docs/pendientes.md.)
-  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), catastrofe: catastrofe("earth-medium"), insignias: insignias("selva"), maestros: [], jefesFinales: jefes("earth-medium"), faltaConocida: [FALTA.guardian, ...SIN_JEFES, "lista de especies de su fauna"] },
+  // (Its insignias, the selva's: it takes its place. Its guardian and its bosses come next: docs/pendientes.md.)
+  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), catastrofe: catastrofe("earth-medium"), insignias: insignias("selva"), especies: ids(FAUNA_TIERRA), maestros: maestros(MAESTROS_TIERRA), jefesFinales: jefes("earth-medium"), faltaConocida: [FALTA.guardian, ...SIN_JEFES] },
   {
     escenario: "polo-dragon", santuario: 1, humanos: conHumanos("polo-dragon"), guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: insignias("polo-dragon"),

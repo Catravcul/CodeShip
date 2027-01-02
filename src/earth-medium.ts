@@ -10,9 +10,17 @@ import type { IslaVista } from "./adapters/three/nubes-abierto-islas";
 import { RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
-import { Paseo, type EscenaPropia, type Mando, type Sitio } from "./escena-propia";
+import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import { FaunaTierra } from "./earth-medium-fauna";
+import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { GenteEscena } from "./gente-escena";
 import { AlfombrasNubes } from "./nubes-alfombras";
+import type { Golpe } from "@modules/fauna/application/tratos-humano";
+import { morfologia } from "@modules/fauna/data/morfologia";
+import { FAUNA_TIERRA, FUERA_TIERRA, TRATOS_TIERRA } from "@modules/earth-medium/data/fauna";
+import { MAESTROS_TIERRA } from "@modules/maestros/data/earth-medium";
+import { LIMITE_EARTH_MEDIUM } from "@modules/protecciones/data/protecciones";
+import { Seguimiento } from "@modules/tasks/application/seguir";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import { CORTEJO_TIERRA, centroTierra } from "@modules/earth-medium/data/cortejo";
 import { HABITATS_TIERRA, ISLA_TIERRA, LLEGADA_TIERRA, LOMAS, NODOS_TIERRA } from "@modules/earth-medium/data/earth-medium";
@@ -34,7 +42,7 @@ const MIRA_LLEGADA = { x: 260, z: 60 } as const;
 /** Over this much under an island's ground one is on it, and not on the land below, m. */
 const EN_ISLA_M = 14;
 
-export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; readonly root: HTMLElement }): EscenaPropia & { readonly prueba: unknown } {
+export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros; readonly root: HTMLElement }): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
   const niebla = new THREE.FogExp2(AIRE.getHex(), DENSIDAD_TIERRA);
   scene.fog = niebla;
@@ -62,9 +70,34 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     pisa: (x, z, c) => (c.y !== undefined ? pisaTierra(x, z, c) : pisaTierra(x, z, c) === undefined ? undefined : malla.suelo(x, z)),
     llega: LLEGADA_TIERRA,
   });
+  // --- Its animals, those of Hell Creek (modules/earth-medium/data/fauna.ts), and their masters, one per kind, by the home of their own nearest the arrival. ---
+  const seco = (x: number, z: number): boolean => troncos.cima(x, z) === undefined;
+  const fauna = new FaunaTierra(malla, seco, {
+    say: o.say,
+    golpe: (g) => {
+      if (g.dano.severidad > 0) paseo.derribar(2 + 3 * g.dano.severidad);
+      o.golpe?.(g);
+    },
+  });
+  const siguiendo = new Seguimiento();
+  const lejosDe = (p: { readonly x: number; readonly z: number }): number => Math.hypot(p.x - LLEGADA_TIERRA.x, p.z - LLEGADA_TIERRA.z);
+  const maestros = new MaestrosEscena({
+    maestros: MAESTROS_TIERRA,
+    hogar: (id) => {
+      const s = FAUNA_TIERRA.find((q) => q.id === id)?.sitios.reduce((a, b) => (lejosDe(b) < lejosDe(a) ? b : a));
+      return s && { x: s.x, z: s.z, lejos: s.r + 5 };
+    },
+    libre: (x, z) => {
+      const g = malla.suelo(x, z);
+      return g !== undefined && seco(x, z) && agua(x, z, g) === undefined && [[2, 0], [-2, 0], [0, 2], [0, -2]].every(([i, j]) => Math.abs((malla.suelo(x + i!, z + j!) ?? 999) - g) < 0.9);
+    },
+    suelo: (x, z) => malla.suelo(x, z) ?? 0,
+    say: (tx, s) => o.say(tx, s),
+    ...(o.aula ? { aula: o.aula } : {}),
+  });
   // --- The six insignias of the Amazon, whose place it takes, in a ring over the middle. ---
   const cortejo = new CortejoVista("selva", 0.18, CORTEJO_TIERRA);
-  scene.add(gente.root, cortejo.root);
+  scene.add(gente.root, cortejo.root, fauna.root, maestros.root);
 
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
@@ -147,7 +180,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     say: o.say,
     hay: () => true,
     lista: () => true,
-    sale: () => {},
+    sale: () => siguiendo.parar(),
     llega: (p) => poner(p.x, p.z, p.y + 0.3, Math.atan2(p.sale.x, p.sale.z)),
     otras: { id: "earth-medium", nombre: "Earth medio", paradas: paradasTierra((x, z) => malla.suelo(x, z)), sube: SUBE_TIERRA },
   });
@@ -178,17 +211,55 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   ];
   junto(LLEGADA_TIERRA.x, LLEGADA_TIERRA.z, MIRA_LLEGADA);
 
+  function seguir(id: string): void {
+    const a = fauna.lista().find((q) => q.id === id);
+    if (a) siguiendo.empezar(`${a.nombreEspecie}: ${a.rol}`, () => fauna.posDe(id), { x: paseo.x, y: paseo.y, z: paseo.z });
+  }
+  /** By an animal (its id) or its kind's home (`hogar:<kind>`), on the ground, looking at it: near, but not so near that it has to warn her. */
+  function irAnimal(id: string): void {
+    const e = FAUNA_TIERRA.find((q) => q.id === (id.startsWith("hogar:") ? id.slice(6) : id.split(":")[0]));
+    const s = fauna.lista().find((q) => q.id === id) ?? fauna.lista().find((q) => q.especie === e?.id);
+    const p = s && fauna.posDe(s.id);
+    if (!e || !s || !p) return;
+    siguiendo.parar();
+    alfombras.baja();
+    fauna.tranquilo = s.id;
+    const largo = morfologia(e.id)!.largo.valor * FUERA_TIERRA;
+    const d = Math.max(4 + largo * 0.85, TRATOS_TIERRA[e.id]!.avisoM * FUERA_TIERRA + largo * 0.5 + 0.8);
+    // (From a side with nothing in between.)
+    const lado = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).find((a) => {
+      const [c, n] = [Math.cos(a), Math.sin(a)];
+      const g = malla.suelo(p.x + c * d, p.z + n * d);
+      return g !== undefined && agua(p.x + c * d, p.z + n * d, g) === undefined && Math.abs(g - p.y) < d * 0.25 && [0.25, 0.5, 0.75, 1].every((k) => seco(p.x + c * d * k, p.z + n * d * k));
+    });
+    const [x, z] = [p.x + Math.cos(lado ?? 0) * d, p.z + Math.sin(lado ?? 0) * d];
+    if (lado === undefined) junto(x, z, p);
+    else poner(x, z, malla.suelo(x, z)! + 0.2, mirando(x, z, p));
+    paseo.pitch = Math.atan2(p.y + largo * 0.14 - (paseo.y + 1.6), Math.hypot(p.x - paseo.x, p.z - paseo.z));
+  }
+
   let t = 0;
   return {
     scene,
     frame(dt: number, m: Mando) {
       t += dt;
       RELOJ.value = t;
+      // Following one from the Fauna window: at the same distance, until she moves.
+      const movida = m.forward !== 0 || m.right !== 0;
+      if (movida) fauna.tranquilo = undefined;
+      const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
+      if (sigo?.en && (paseo.volando || suelo(sigo.en.x, sigo.en.z) !== undefined)) {
+        paseo.x = sigo.en.x;
+        paseo.z = sigo.en.z;
+        if (paseo.volando) paseo.y = Math.max(sigo.en.y, (malla.suelo(paseo.x, paseo.z) ?? -Infinity) + 1);
+      }
       alfombras.lleva(dt, paseo);
       paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
       alfombras.frame(dt, t, paseo);
       cortejo.update(t, centroTierra(t));
       gente.pasa(dt, o.camera.position);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      maestros.frame(dt, t, gente.horaAqui, { x: paseo.x, z: paseo.z });
       if (!alfombras.viaja) barrera(dt);
       const c = o.camera.position;
       const w = agua(c.x, c.z, malla.suelo(c.x, c.z));
@@ -205,10 +276,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       const { x, z } = paseo;
       const isla = islas.en(x, z);
       const donde = isla ? `${sobre(x, z) ? "" : "Bajo la isla: "}${isla.nodo.nombre}` : hacia(x, z) > 1.02 ? "Fuera del borde, en la niebla" : HABITATS_TIERRA.find((h) => h.id === habitatEn(x, z))!.nombre;
-      return `Earth medio · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}`;
+      return `Earth medio · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, ...alfombras.sitios(), ...gente.sitios()],
+    sitios: () => [...SITIOS, ...alfombras.sitios(), ...maestros.sitios(), ...gente.sitios()],
     ir(id: string) {
+      siguiendo.parar();
       if (alfombras.ir(id)) return;
       alfombras.baja();
       if (id === LLEGA.id) return junto(LLEGADA_TIERRA.x, LLEGADA_TIERRA.z, MIRA_LLEGADA);
@@ -224,6 +296,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
         const q = w.fuera(26, 92);
         return junto(q.x, q.z, w.nodo);
       }
+      const maestro = maestros.anteEl(id);
+      if (maestro) return poner(maestro.x, maestro.z, (malla.suelo(maestro.x, maestro.z) ?? 0) + 0.3, maestro.yaw);
       const quien = gente.ante(id);
       if (quien) {
         const p = gente.en(id.slice(8))!;
@@ -242,12 +316,29 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       else if (h?.id === "humedal") junto(470, 372, { x: 480, z: 200 });
       else if (h) junto(h.x, h.z, { x: 0, z: 0 });
     },
-    seres: () => gente.seres(),
-    aqui: () => (alfombras.viaja || paseo.volando ? undefined : alfombras.aqui(paseo)),
+    seres: () => [...fauna.seres(), ...gente.seres(), ...maestros.seres()],
+    siguiendo: () => siguiendo.activo,
+    vistaFauna: (): VistaFauna => ({
+      titulo: "Earth medio: los animales de Hell Creek y sus hogares",
+      radio: LIMITE_EARTH_MEDIUM.radioCalma,
+      fondo: (x, z) => {
+        if (hacia(x, z) > 1) return "#31502f";
+        return agua(x, z, malla.suelo(x, z)) !== undefined ? "#3f9cc4" : { bosque: "#3f6b2c", llanura: "#9db04a", humedal: "#6f9a4a", lomas: "#c4a17c" }[habitatEn(x, z)];
+      },
+      hogares: () => fauna.hogares(),
+      animales: () => fauna.lista(),
+      ella: () => ({ x: paseo.x, z: paseo.z }),
+      ir: irAnimal,
+      seguir: (id) => {
+        irAnimal(id);
+        seguir(id);
+      },
+    }),
+    aqui: () => (alfombras.viaja || paseo.volando ? undefined : (alfombras.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, alfombras, gente, cortejo, islas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, alfombras, fauna, maestros, irAnimal, gente, cortejo, islas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
   };
 }

@@ -1,5 +1,5 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
-import { DEL_CRETACICO, DEL_OASIS, GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3, SOLO_INSIGNIA } from "@modules/fauna/data/morfologia";
+import { DEL_OASIS, GUARDADAS_POLO_IDS, MORFOLOGIAS, RETIRADAS_S3, SOLO_INSIGNIA } from "@modules/fauna/data/morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { vueloDe } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA, type Forma } from "../domain/formas";
@@ -90,6 +90,16 @@ const CORTO: Readonly<Record<string, string>> = {
   myriacantherpestes: "M. espinas",
   hibbertopterus: "Acorazado",
   pulmonoscorpius: "Escorpión",
+  // Los de Hell Creek, de earth medio (2027-01-02).
+  triceratops: "Tricerátops",
+  edmontosaurio: "Edmonto.",
+  anquilosaurio: "Anquilo.",
+  paquicefalosaurio: "Paquicef.",
+  tiranosaurio: "T. rex",
+  aquerorraptor: "Aqueror.",
+  ornitomimo: "Ornitom.",
+  tescelosaurio: "Tescelo.",
+  campsosaurio: "Campso.",
   // T81: las dos iguanas de Galápagos se llamarían igual.
   "iguana-terrestre": "Iguana",
   "iguana-marina": "Ig. marina",
@@ -119,7 +129,6 @@ export function SIN_FORMA(m: Morfologia): string | undefined {
   if (m.id === "bombyx") return "la mariposa de la seda no puede volar ni comer, y no vive en ningún santuario";
   if (SOLO_INSIGNIA.has(m.id)) return "no vive en ningún santuario: solo es insignia del reino de las nubes";
   if (DEL_OASIS.has(m.id)) return "del oasis subterráneo, que de momento solo está en las guerras";
-  if (DEL_CRETACICO.has(m.id)) return "de Hell Creek (earth medio), que de momento solo está en las guerras";
   if (m.id.endsWith("-hembra")) return "la hembra de una especie que ya es forma";
   if (RETIRADAS_S3.has(m.id)) return "del Karakórum: ya no vive en ningún santuario (la isla del 3 es de Galápagos desde T81)";
   if (GUARDADAS_POLO_IDS.has(m.id)) return "no es del Ártico: guardada para un futuro bioma (K8: el área polar del 1 es ártica desde 2026-12-16)";

@@ -631,7 +631,8 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "terreno-polar", nombre: "El Terreno Polar", guardian: "dragon-hielo", svg: S1_TERRENO_POLAR },
     { area: "sabana", nombre: "La Sabana (Santuario 01)", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
-    { area: "earth-medium", nombre: "Earth medio (el Cretácico)", guardian: undefined, svg: S1_EARTH_MEDIUM },
+    // (The anaconda, the selva's, whose place it takes, until the Commander of Earth is drawn.)
+    { area: "earth-medium", nombre: "Earth medio (el Cretácico)", guardian: "anaconda", svg: S1_EARTH_MEDIUM },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

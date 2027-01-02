@@ -1149,7 +1149,8 @@ el juego es `earth-medium`.
 - **Sus insignias** son las seis de la selva, a la que reemplaza. Les falta la gestación, como a las del reino, la fosa y el oasis.
 - **Falta**: sus dos jefes finales. Sin ellos nadie juega el nivel 5 en una guerra con earth medio.
 - **El Amazonas sigue como mapa** («La selva amazónica», fácil, en `TIERRAS_ANTERIORES`): se elige como tierra, pero nadie
-  viene de ella; los edificios que se levantan son los de BIO-001. Sus hábitats son los de Mamirauá (el lago de várzea, la
+  viene de ella; cada bando levanta los edificios de su santuario,
+  y el colosal y los mini son los del Agua. Sus hábitats son los de Mamirauá (el lago de várzea, la
   restinga, las sumaúmas, la playa de la charapa, el chavascal y la ceiba madre, su guarida), con su quimera y su abominación.
 
 ### 7.7 El fondo de la fosa: el agua, la barrera y las burbujas (Berón 2026-12-27 22:44)

@@ -165,10 +165,11 @@ import { delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { JefesEscena } from "./jefes-escena";
-import { CUERPO_NUBES_EL, CUERPO_NUBES_ELLA, Wendigo } from "./adapters/three/wendigo";
+import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
 import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { jefesDe } from "@modules/jefes/data/jefes";
+import { sitiosJefesLlegada } from "@modules/aerial-sanctuary/data/jefes-llegada";
 import { sitiosJefesReino } from "@modules/aerial-sanctuary/data/jefes-reino";
 import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
@@ -1352,60 +1353,70 @@ if (dragon) {
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
-// The kingdom's two final bosses, a man and a woman (jefes-escena.ts), on the deck by which she arrives, facing her
-// (data/jefes-reino.ts); on the island, only their rows of «Personajes» (their «Ir» crosses the door).
-const sitiosJefes = ZONA ? sitiosJefesReino(byPoint.get(LLEGADA.reino)!) : undefined;
-const jefes = REINO_Z && sitiosJefes
+// The two final bosses of each scene, a man and a woman (jefes-escena.ts), by where she arrives, facing her: the kingdom's on
+// its deck (data/jefes-reino.ts), the island's on the esplanade and the ship's on the gym's floor (data/jefes-llegada.ts). On
+// the 3's Mapa, the other zone's too (their «Ir» crosses the door).
+type EscenaJefes = "nave" | ZonaS3;
+const SITIOS_JEFES: Partial<Record<EscenaJefes, readonly { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }[]>> =
+  NIVEL === 2 ? { nave: sitiosJefesLlegada(L, "nave") } : ZONA ? { reino: sitiosJefesReino(byPoint.get(LLEGADA.reino)!), isla: sitiosJefesLlegada(L, "isla") } : {};
+const ESCENA_JEFES: EscenaJefes | undefined = NIVEL === 2 ? "nave" : ZONA;
+/** The ground under one of them: the island's own, or their floor's. */
+const sueloJefes = (x: number, z: number): number => (ISLA_Z ? SUELO_ISLA(x, z) : undefined) ?? SITIOS_JEFES[ESCENA_JEFES!]![0]!.y;
+/** Who stands on their floor there. (The ship's, in the frame that turns with its spheres.) */
+function pisaJefes(x: number, z: number): Body | undefined {
+  const y = sueloJefes(x, z);
+  const b = placeAt(NIVEL === 2 ? walkIndex.near(x, z, y) : worldAt(x, z, y), x, y, z);
+  return b?.motion === "gravedad" && Math.abs(b.y - y) < 0.3 ? b : undefined;
+}
+const jefes = ESCENA_JEFES
   ? new JefesEscena({
-      jefes: jefesDe("reino"),
-      sitio: (i) => sitiosJefes[i]!,
-      libre: (x, z) => {
-        const y = sitiosJefes[0].y;
-        const b = placeAt(worldAt(x, z, y), x, y, z);
-        return b?.motion === "gravedad" && Math.abs(b.y - y) < 0.3;
-      },
-      suelo: () => sitiosJefes[0].y,
+      jefes: jefesDe(ESCENA_JEFES),
+      sitio: (i) => SITIOS_JEFES[ESCENA_JEFES]![i]!,
+      libre: (x, z) => !!pisaJefes(x, z),
+      suelo: sueloJefes,
       say,
-      // Freed, winged beasts on the Wendigo's bones, standing in their place.
+      // Freed, beasts on the Wendigo's bones, standing in their place.
       bestia: (j) => {
-        const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, j.sexo === "mujer" ? CUERPO_NUBES_ELLA : CUERPO_NUBES_EL);
+        const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, BESTIAS[j.id]);
         b.quieta = b.enTierra = true;
         return b;
       },
     })
   : undefined;
-if (jefes) outside.add(jefes.root);
+if (jefes) (NIVEL === 2 ? marcoEscena : outside).add(jefes.root);
+/** Her, where they are. */
+const anteJefes = (): P3s => (NIVEL === 2 ? enElMarco() : body);
 /** The orange button by one of them: their freed form, or back to calm. */
 function offerJefes(): boolean {
-  const a = mode.kind === "libre" && !vuelo.flying && !duel.visible ? jefes?.aqui(body) : undefined;
+  const a = mode.kind === "libre" && !vuelo.flying && !duel.visible ? jefes?.aqui(anteJefes()) : undefined;
   if (!a) return false;
   RootMenu.interact({ icon: ICON.eye, label: a.label, word: a.word, onClick: a.run });
   return true;
 }
 /** Their rows of «Personajes», from both zones. */
 function jefesDelMapa(): AreaPerson[] {
-  if (!sitiosJefes) return [];
   const desc = new Map(jefes?.sitios().map((s) => [s.id, s.desc]));
-  return jefesDe("reino").map((j, i) => {
+  const donde: Record<EscenaJefes, string> = { reino: "en el reino de las nubes, en la cima de Ciencias", isla: "en la isla, en la explanada de la cara sur", nave: "en la nave, en el gimnasio" };
+  return (Object.keys(SITIOS_JEFES) as EscenaJefes[]).flatMap((e) => jefesDe(e).map((j, i) => {
     const id = `jefe:${j.id}`;
-    return { id, name: j.nombre, desc: desc.get(id) ?? "Jefe final, nivel 5 · en el reino de las nubes, en la cima de Ciencias", at: mapPoint(sitiosJefes[i]!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "imagen" as const, url: `${import.meta.env.BASE_URL}portada/guardian-${j.id}.webp`, nombre: j.nombre } };
-  });
+    return { id, name: j.nombre, desc: desc.get(id) ?? `Jefe final, nivel 5 · ${donde[e]}`, at: mapPoint(SITIOS_JEFES[e]![i]!, e === "isla" ? "bioma" : "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "imagen" as const, url: `${import.meta.env.BASE_URL}portada/guardian-${j.id}.webp`, nombre: j.nombre } };
+  }));
 }
-/** «Ir» to one of them: in front of them, looking at them; from the island, through the door to where she arrives. */
+/** «Ir» to one of them: in front of them, looking at them; from the other zone, through the door to where she arrives. */
 function irAlJefe(id: string): void {
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
   const q = jefes?.anteEl(id);
-  const y = sitiosJefes![0].y;
-  const b = q && placeAt(worldAt(q.x, q.z, y), q.x, y, q.z);
+  const b = q && pisaJefes(q.x, q.z);
   if (!q || !b) {
-    const reino = areaMap().nodes.find((n) => n.id === "zona:reino");
-    return reino && irAlNodo(reino);
+    const zona = areaMap().nodes.find((n) => n.id === `zona:${ZONA === "isla" ? "reino" : "isla"}`);
+    return zona && irAlNodo(zona);
   }
   siguiendo.parar();
   dejarDuelo();
   fade();
   endFlight();
   walk.moved();
+  ponerseEnSistemaDe(b);
   mode = { kind: "libre" };
   body = b;
   yaw = walk.facing = q.yaw;
@@ -2928,7 +2939,7 @@ const grimorio = new GrimorioJugadora(
       // D8: they live in the turning frame: in her coordinates.
       ...crowd.positions().map((q) => ({ ...marcoAlCuerpo(q), nombre: trainerById(q.id).name, clase: "persona" as const })),
       ...gente.seres().map((q) => ({ ...q, ...marcoAlCuerpo(q) })),
-      ...(jefes?.seres() ?? []),
+      ...(jefes?.seres() ?? []).map((q) => ({ ...q, ...marcoAlCuerpo(q) })),
       ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ ...marcoAlCuerpo(h), nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
@@ -3802,7 +3813,7 @@ function frame(now: number): void {
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });
   dragon?.update(clock);
-  jefes?.frame(dt, body, false);
+  jefes?.frame(dt, anteJefes(), false);
   quetzal?.update(clock);
   poderAire?.acompana(clock, dt, (dragon ?? quetzal)!.estado.fase === "descanso");
   paloma?.animar(clock);

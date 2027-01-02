@@ -4,6 +4,7 @@ import type { S3Layout } from "../data/layout";
 import type { WalkWorld } from "../domain/walk";
 import { FOSA } from "../data/fondo-hadal";
 import { sitiosJefesFondo } from "../data/jefes-fondo";
+import { sitiosJefesLlegada } from "../data/jefes-llegada";
 import { sitiosJefesReino } from "../data/jefes-reino";
 import { LLEGADA } from "../data/reino-nubes";
 import { TRAINERS } from "../data/trainers";
@@ -77,13 +78,14 @@ export function pisaFondo(x: number, z: number): number | undefined {
   return plano(LADOS.map(([a, b]) => sueloFondo(x + a * 1.2, z + b * 1.2)), y, 0.6) ? y : undefined;
 }
 
-/** Where one can stand in the other three: on its floor, clear of everything on it, or on near flat ground out of the water; never on the kingdom's final bosses. */
+/** Where one can stand in the other three: on its floor, clear of everything on it, or on near flat ground out of the water; never on its final bosses. */
 export function pisaS23(L: S3Layout): Pisa {
   const w = L.world;
-  const p = L.graph.points.find((q) => q.id === LLEGADA.reino);
-  return (p ? sitiosJefesReino(p) : []).reduce<Pisa>((f, j) => salvo(f, j, LEJOS_DE_JEFE_M), pisaMundo(w));
+  const jefes: readonly { readonly x: number; readonly z: number }[] = L.hollow.escena === "nubes" ? [...sitiosJefesReino(L.graph.points.find((q) => q.id === LLEGADA.reino)!), ...sitiosJefesLlegada(L, "isla")] : sitiosJefesLlegada(L, "nave");
+  return jefes.reduce<Pisa>((f, j) => salvo(f, j, LEJOS_DE_JEFE_M), pisaMundo(w));
 }
-function pisaMundo(w: WalkWorld): Pisa {
+/** The same, with nobody in it. */
+export function pisaMundo(w: WalkWorld): Pisa {
   const choca = (x: number, y: number, z: number): boolean => w.solids.some((s) => s.y0 < y + 2 && s.y1 > y + 0.15 && x > s.x0 - LIBRE_M && x < s.x1 + LIBRE_M && z > s.z0 - LIBRE_M && z < s.z1 + LIBRE_M);
   const suelo = (x: number, z: number): number | undefined => {
     for (const g of w.grounds ?? []) {

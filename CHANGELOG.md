@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-02
+- **Los Wendigos de la nave de agua y los de la isla** (Berón): los cuatro que faltaban en el mundo abierto, en forma humana y liberada, con los espíritus de ocho animales de sus insignias. Te esperan donde llegas y salen en el Mapa y en Catálogos. Son provisionales, sin lámina ([jefes-finales.md](docs/design/jefes-finales.md)).
 - **Earth medio sustituye al Amazonas en el mundo abierto** (Berón): la selva sale del mapa del mundo y de los menús de cada escenario, y queda como mapa en las guerras. Una partida guardada en ella se abre igual ([earth-medium.md](docs/design/earth-medium.md)).
 - **Los diez edificios de earth medio, por dentro** (Berón): 45 salas sacadas de las láminas, de la incubadora al dojo. Se entra por la puerta de cada uno o desde el Mapa, hay gente en lo suyo y se nada en dos piscinas ([earth-medium.md](docs/design/earth-medium.md)).
 - **El mundo abierto, más ligero, y las plantas ya no aparecen de golpe** (Berón): lo que pesaba no eran las sombras, sino la gente y su pelo; de lejos van en una malla ligera, y cada planta cambia de forma con un fundido y desde más lejos. Ajustes nuevos, «Detalle del mundo» y «Sombras», y «Interiores unidos» vale también en el polo del dragón y el Terreno Polar ([rendimiento-mundo.md](docs/design/rendimiento-mundo.md)).

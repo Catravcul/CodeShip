@@ -379,11 +379,12 @@ describe("una partida de la guerra amistosa", () => {
     p.mandar(b, [w!.id], { id: suyo.id });
     expect(w!.orden.tipo).not.toBe("obrar");
   });
-  it("el conocimiento se compra por paquetes en el centro de ciencias y nada lo gasta; con el refugio de animales, nacen los maestros en convivencia", () => {
+  it("el conocimiento se compra por paquetes en el centro de ciencias y nada lo gasta; los maestros nacen en el edificio maestro", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rica(p);
     b.recursos.conocimiento = 0;
+    b.vencidos.push("leon");
     p.mejorar(b);
     expect(p.puedeMejorar(b)).toEqual({ ok: false, motivo: "ocupado" });
     expect(p.puedeInvestigar(b, "fundamentos")).toEqual({ ok: false, motivo: "edificio" });
@@ -419,31 +420,22 @@ describe("una partida de la guerra amistosa", () => {
     expect(p.construir(b, "hospital").ok).toBe(true);
     expect(b.recursos.conocimiento).toBe(200);
     b.recursos.conocimiento = 400;
-    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "investigacion" });
-    expect(p.investigar(b, "cuidado-animales")).toEqual({ ok: true });
-    p.avanza(investigacion("cuidado-animales")!.s + 1);
-    // Science is not all a master asks for: an advance in combat and the sanctuary's animals faced.
-    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "combate" });
-    b.investigadas.push("yoga");
-    expect(p.puedeUnirse(b, 2, "medico")).toEqual({ ok: false, motivo: "animales" });
-    b.vencidos.push("leon", "cebra", "nu");
     expect(p.reclutar(b, 2, "medico")).toEqual({ ok: true });
     expect(b.recursos.conocimiento).toBe(400);
     p.avanza(13);
     const maestro = suya(p).find((u) => u.nivel === 2 && u.profesion === "medico")!;
-    const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "convivencia")!;
-    expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("convivencia") + 6);
+    const centro = p.edificios.find((e) => e.bando === 0 && e.tipo === "principal")!;
+    expect(Math.hypot(maestro.x - centro.x, maestro.z - centro.z)).toBeLessThan(radioDe("principal") + 6);
   });
   it("un maestro nace de una de las especies que su bando ha vencido en el mapa, al azar entre ellas, sea del bioma que sea y no de las de su santuario (Berón 2026-12-30 11:24)", () => {
     const p = dos();
     const b = p.bandos[0]!;
     rica(p);
-    b.grado = 3;
-    b.investigadas.push("cuidado-animales", "yoga");
+    b.grado = 2;
     // The Sabana's people, on a map of several biomes: animals of the ice, of the gorge and of the caves beaten. A chimera and an abomination are no species to be born of.
     const vencidas = ["oso-polar", "ibice", "proteo"];
     b.vencidos.push(quimeraDe("sabana")!.id, abominacionDe("sabana")!.id, ...vencidas);
-    for (const e of ["convivencia", "residencias", "residencias"]) expect(p.construir(b, e), e).toEqual({ ok: true });
+    for (const e of ["residencias", "residencias"]) expect(p.construir(b, e), e).toEqual({ ok: true });
     p.avanza(60);
     atendidos(p);
     for (let i = 0; i < 8; i++) {
@@ -461,7 +453,7 @@ describe("una partida de la guerra amistosa", () => {
     b.vencidos.push("leon", "cebra");
     p.avanza(5);
     expect(maestros.map((m) => m.especie)).toEqual(antes);
-    // Only a master is born of an animal.
+    // Only a master is born of an animal (and whoever is of the new race, once it is at the third tier: multiespecie.test.ts).
     for (const u of suya(p)) if (u.clase !== 2) expect(u.especie).toBeUndefined();
   });
   it("el rival también: sus maestros nacen de las especies que él ha vencido en el mapa", () => {
@@ -614,6 +606,7 @@ describe("una partida de la guerra amistosa", () => {
     atendidos(p);
     p.investigar(b, "fundamentos");
     p.reclutar(b, 1, "adepto");
+    b.vencidos.push("leon");
     p.mejorar(b);
     p.avanza(1.2);
     expect(b.investigadas).toEqual(["fundamentos"]);

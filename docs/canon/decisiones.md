@@ -421,6 +421,7 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 - **En las guerras** (tarjeta «¿Qué es la nueva raza en las guerras?»: «Toda tu gente, al completarse»): los residentes y los maestros
   pasan a ser la nueva raza cuando convivencia llega a su último paso ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0b).
 - Sin nombre todavía: se la llama «la nueva raza».
+- **Cambiado el 2027-01-02** (abajo): convivencia no sucede al Edificio maestro.
 
 ## 2027-01-01 13:41 — el hospital, de toda especie
 
@@ -430,3 +431,14 @@ Respuestas de Berón a las [contradicciones](contradicciones.md). Mandan sobre l
 
 - Aplicado a las guerras ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0c). Dónde se estudia la medicina lo preguntó Berón: propuesta
   nuestra, sin confirmar: se aprende en el hospital y se investiga en el Centro de ciencias.
+
+## 2027-01-02 15:39 — el Edificio maestro, multiespecie en el nivel 2
+
+> «El edificio de convivencia ha vuelto a ser de artes y cultura y campeonatos, el maestro en nivel2 se vuelve multiespecie y las
+> nuevas unidades generadas son todas maestros pero se distingue dos tipos de maestro, los que son animales que se pueden
+> transformar en humanos y los que son humanos que se pueden transformar en animales […] el edificio pedirá que se haya domesticado a
+> una especie del santuario para poder pasar a nivel2, queda por definir las unidades que creará en nivel3 y si tiene algún requisito».
+
+- Aplicado a las guerras ([../design/macrocosmos.md](../design/macrocosmos.md) §5.0b). Anula que convivencia fuera el «maestro 2.0».
+- La nueva raza sigue: las fichas de `cast-love` la ponen en el nivel 3 del Edificio maestro, la simbiosis de todos los del santuario. Los
+  turistas no cambian por visitar.

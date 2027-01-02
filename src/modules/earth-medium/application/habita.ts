@@ -1,6 +1,6 @@
 import type { MedioAnimal } from "@modules/fauna/domain/especie-en-escena";
 import { CLAROS_TIERRA, LLEGADA_TIERRA, NODOS_TIERRA, PARADA_LLANURA } from "../data/earth-medium";
-import { TRONCOS_ISLA } from "../data/troncos";
+import { troncosDe } from "../data/troncos";
 import { agua, hacia, laguna } from "../domain/terreno";
 import { enIsla } from "./gente";
 
@@ -8,7 +8,7 @@ export interface SueloTierra {
   suelo(x: number, z: number): number | undefined;
 }
 /** The trees that hold the islands, as they stand on the land. */
-const PILARES = NODOS_TIERRA.flatMap((n) => TRONCOS_ISLA.map(([x, z, r]) => ({ ...enIsla(n, x, z), r: r * 1.75 })));
+const PILARES = NODOS_TIERRA.flatMap((n) => troncosDe(n.id).map(([x, z, r]) => ({ ...enIsla(n, x, z), r })));
 /** Whether a point is in one of those trees, or nearer than `m` to it. */
 export const enPilar = (x: number, z: number, m: number): boolean => PILARES.some((p) => Math.hypot(x - p.x, z - p.z) < p.r + m);
 /** As deep as the champsosaur stands, m. */

@@ -6,11 +6,11 @@ import { islasTierra } from "./adapters/three/earth-medium-islas";
 import { CALIMA_TIERRA, DENSIDAD_TIERRA, terrenoTierra } from "./adapters/three/earth-medium-terreno";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
-import type { IslaVista } from "./adapters/three/nubes-abierto-islas";
+import { enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
 import { RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
-import { Paseo, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
+import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { FaunaTierra } from "./earth-medium-fauna";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { GenteEscena } from "./gente-escena";
@@ -42,6 +42,8 @@ const AIRE = new THREE.Color(CALIMA_TIERRA);
 const MIRA_LLEGADA = { x: 210, z: 176 } as const;
 /** Over this much under an island's ground one is on it, and not on the land below, m. */
 const EN_ISLA_M = 14;
+/** The highest rim of a pool over its water, m. */
+const RIM_M = 1.05;
 
 export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; say(t: string, s?: number): void; golpe?(g: Golpe): void; seDefiende?(): boolean; readonly aula?: AulaMaestros; readonly root: HTMLElement }): EscenaPropia & { readonly prueba: unknown } {
   const scene = new THREE.Scene();
@@ -114,16 +116,25 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const w = sobre(x, z);
     return w && paseo.y > w.nodo.y - 1.5 ? w : undefined;
   };
+  const enLago = (w: IslaVista, p: { readonly x: number; readonly z: number }): boolean => enElLago(w.lago, p) < 0.94;
   function suelo(x: number, z: number): number | undefined {
     const g = malla.suelo(x, z);
     if (g === undefined) return undefined;
     const w = islas.en(x, z);
     if (w) {
       const p = w.dentro(x, z);
-      const pies = paseo.y - w.nodo.y;
+      const arriba = paseo.y - w.nodo.y > -EN_ISLA_M;
+      const enAgua = arriba && enLago(w, p);
+      // (Swimming, her feet are under the sheet of the pool. By it she climbs its rim, into it and out of it.)
+      const rel = paseo.y - w.nodo.y;
+      const alBorde = arriba && !enAgua && w.lista && !paseo.volando && enElLago(w.lago, p) < 1.3 && rel > w.lago.y - 3;
+      const pies = enAgua ? Math.max(rel, w.lago.y + 0.2) : alBorde ? Math.max(rel, w.lago.y + RIM_M) : rel;
       const s = w.solidos.suelo(p.x, p.z, pies, paseo.volando ? 0.05 : 0.6);
       if (s === "pared") return undefined;
-      const arriba = pies > -EN_ISLA_M;
+      if (enAgua && (s ?? -9) < w.lago.y + 0.15) return w.nodo.y + w.lago.y - 2.4;
+      if (alBorde && s !== undefined && s > rel + 0.4) return w.nodo.y + Math.min(s, paseo.nada ? w.lago.y + SALIR_AGUA_M - 0.05 : rel + 0.4);
+      // (Never through a seam of its ground, to the hollow inside its earth.)
+      if (paseo.y - w.nodo.y > -1.5 && (s ?? -9) < -3 && Math.hypot(p.x / w.tierra.rx, p.z / w.tierra.rz) < 1) return w.nodo.y;
       if (s !== undefined && (arriba ? s > -EN_ISLA_M : w.nodo.y + s > g)) return w.nodo.y + s;
       // (On foot no one steps off the edge: one goes down flying or by carpet.)
       if (arriba && !paseo.volando) return undefined;
@@ -131,7 +142,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const c = troncos.cima(x, z);
     return c === undefined || c < g ? g : paseo.y > c - 0.5 ? c : undefined;
   }
-  const aguaEn = (x: number, z: number): number | undefined => (sobre(x, z) && !paseo.volando ? undefined : agua(x, z, malla.suelo(x, z)));
+  function aguaEn(x: number, z: number): number | undefined {
+    const w = sobre(x, z);
+    if (w && enLago(w, w.dentro(x, z))) return w.nodo.y + w.lago.y;
+    return w && !paseo.volando ? undefined : agua(x, z, malla.suelo(x, z));
+  }
   const paseo: Paseo = new Paseo(
     o.camera,
     {
@@ -139,6 +154,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       agua: aguaEn,
       // Only the great lagoon and its neighbours are deep enough to go under.
       buceo: (x, z) => {
+        if (sobre(x, z)) return false;
         const g = malla.suelo(x, z);
         const w = agua(x, z, g);
         return w !== undefined && g !== undefined && w - g > 2;
@@ -192,6 +208,15 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     otras: { id: "earth-medium", nombre: "Earth medio", paradas: paradasTierra((x, z) => malla.suelo(x, z)), sube: SUBE_TIERRA },
   });
   scene.add(alfombras.root);
+
+  // An island that puts its model on while she is there: if a wall has come up round her, onto what is over it.
+  islas.alVestir = (w) => {
+    if (islas.en(paseo.x, paseo.z) !== w || paseo.y < w.nodo.y - 5) return;
+    const p = w.dentro(paseo.x, paseo.z);
+    if (w.solidos.suelo(p.x, p.z, paseo.y - w.nodo.y) !== "pared") return;
+    const ts = w.solidos.tramos(p.x, p.z);
+    paseo.y = w.nodo.y + ts[ts.length - 1]! + 0.05;
+  };
 
   const bajoAgua = new BajoAgua(260, new THREE.Color(0x5a9a86), new THREE.Color(0x1c4a48), true);
   scene.add(bajoAgua.root);
@@ -294,8 +319,10 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) {
         // In the air before it, the whole building and the trees that hold it.
-        const q = isla.fuera(34, 165);
-        return volarA(q.x, isla.nodo.y + 26, q.z, { x: isla.nodo.x, y: isla.nodo.y + 14, z: isla.nodo.z });
+        // (From the first side where no crown is before her eyes.)
+        const y = isla.nodo.y + 26;
+        const q = [34, -34, 58, -58, 8].map((x) => isla.fuera(x, 165 - Math.abs(x) * 0.2)).find((v) => !plantas.some((a) => a.t > 15 && a.y + a.t > y - 12 && Math.hypot(a.x - v.x, a.z - v.z) < a.t * 0.35 + 4)) ?? isla.fuera(34, 165);
+        return volarA(q.x, y, q.z, { x: isla.nodo.x, y: isla.nodo.y + 14, z: isla.nodo.z });
       }
       if (id.startsWith("bajo:")) {
         const w = islas.islas.find((q) => q.nodo.id === id.slice(5));
@@ -308,6 +335,17 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       const quien = gente.ante(id);
       if (quien) {
         const p = gente.en(id.slice(8))!;
+        // (On an island, from a side with its ground to stand on.)
+        const w = islas.en(p.x, p.z);
+        const firme = (x: number, z: number): boolean => {
+          const l = w!.dentro(x, z);
+          const s = w!.solidos.suelo(l.x, l.z, p.y - w!.nodo.y + 0.1);
+          return typeof s === "number" && Math.abs(w!.nodo.y + s - p.y) < 0.5;
+        };
+        if (w && !p.vuela && p.y > w.nodo.y - 5) {
+          const q = [2.4, 1.6].flatMap((d) => Array.from({ length: 12 }, (_, k) => ({ x: p.x + Math.sin(k * 0.52) * d, z: p.z + Math.cos(k * 0.52) * d }))).find((v) => firme(v.x, v.z)) ?? p;
+          return poner(q.x, q.z, p.y + 0.3, mirando(q.x, q.z, p));
+        }
         // (On their carpet: beside them in the air.)
         if (p.vuela) return volarA(p.x + 7, p.y + 1, p.z + 4, p);
         return poner(quien.x, quien.z, p.y + 0.3, quien.yaw);

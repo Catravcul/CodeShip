@@ -32,9 +32,12 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
 - **Sin hierba**: en Hell Creek no había praderas de hierba; el suelo abierto es de helechos.
 - **Las insignias** son las seis de la selva, porque este santuario ocupa su lugar y ninguna especie es insignia de dos
   santuarios (`heredaInsignias` en `ley-santuarios.ts`). Van en corro sobre el centro.
-- **Las islas de ahora son provisionales**: una torre igual en todas, hasta que lleguen los modelos de las láminas.
+- **Los edificios** son los diez modelos de las láminas (`tools/blender/rts_tierra.py` → `public/modelos/tierra/`, medidas en
+  `data/medidas.json`), con su isla y sus troncos. Llegan uno tras otro; mientras tanto, y en la Terminal, que aún no tiene
+  modelo, hay torres provisionales nuestras. Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
+  leyó del modelo: `application/islas.test.ts` comprueba que es suelo llano y libre y que ningún vuelo toca un edificio.
 
 ## Falta
 
-En [pendientes.md](../pendientes.md) «EM»: los once edificios, sus interiores, el guardián, los dos jefes finales y quitar la selva
+En [pendientes.md](../pendientes.md) «EM»: la Terminal, los interiores, el guardián, los dos jefes finales y quitar la selva
 del menú del mundo abierto.

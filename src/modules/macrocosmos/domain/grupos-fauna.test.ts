@@ -6,6 +6,7 @@ import { hechizo } from "../data/hechizos";
 import { ENTRENA, HECHIZOS_DE_FAUNA } from "../data/hechizos-fauna";
 import { FORMACION, HEROE } from "../data/heroes";
 import { HABITATS } from "../data/mapa";
+import { RIVAL } from "../data/partida";
 import { quimeraDe } from "../data/quimeras";
 import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES } from "../data/santuarios-guerra";
 import { energiaLlena } from "./duelos-fauna";
@@ -47,9 +48,9 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     const con = s.habitats.flatMap((h) => h.fauna.map((f) => f.con));
     expect(con.filter((c) => c === "abominacion")).toHaveLength(1);
     expect(con.filter((c) => c === "quimera").length).toBeGreaterThanOrEqual(2);
-    // Enough of the easy ones for the masters, who ask for so many species.
+    // Enough of the easy ones to begin with, before going for a chimera.
     const faciles = new Set(s.habitats.flatMap((h) => h.fauna.filter((f) => !f.con).map((f) => f.especie)));
-    expect(faciles.size).toBeGreaterThanOrEqual(nivel(2).animales!);
+    expect(faciles.size).toBeGreaterThanOrEqual(RIVAL.caza.antes);
     // One alone is no group: nobody goes with it.
     for (const h of s.habitats) for (const f of h.fauna) if (f.con) expect(f.n, f.especie).toBeGreaterThan(1);
     expect(abominacionDe(s.escenario)!.id).toBe(idAbominacion(s.escenario));
@@ -272,8 +273,8 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     b.grado = 2;
     b.vencidos.push("foca-anillada", "oso-polar", "zorro-artico");
     const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number) => UnidadGuerra };
-    // (Enough of them for the hunt and for the posts of the producers it builds meanwhile.)
-    for (let i = 0; i < 24; i++) nace.call(p, b, 1, "guerrero", i);
+    // (At that tier those who join are masters. Enough of them for the hunt and for the posts of the producers it builds meanwhile.)
+    for (let i = 0; i < 24; i++) nace.call(p, b, i % 2 ? 2 : 1, "guerrero", i);
     const r = new Rival(p, b);
     while (p.tiempo < 180 && !haVencido(b.vencidos, "quimera")) (p.avanza(0.5), r.piensa());
     expect(haVencido(b.vencidos, "quimera")).toBe(true);

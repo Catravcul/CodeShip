@@ -27,6 +27,8 @@ describe("la lista de formaciones (Berón 2027-01-01: «como la de roles… en s
   it("al comprar pasa a la siguiente; si se deja, vuelve la misma, en el mismo orden", () => {
     const { p, b, heroe } = nueva();
     b.grado = 3;
+    // (With room to learn them all without going up a level, which would open the first ones again.)
+    vivencia(heroe)!.experiencia = -100;
     const e = p.edificios.find((x) => x.bando === 0 && x.tipo === "principal")!;
     const sale = () => p.siguienteFormacion(b, e.id, heroe)?.actividad.id;
     const todas = formacionDe("principal").map((a) => a.id);

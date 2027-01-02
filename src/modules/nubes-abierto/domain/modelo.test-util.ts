@@ -4,8 +4,8 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 
 /** The corners of some meshes of a model of ours (plain floats, 16 or 32-bit indices), three to a triangle. */
-export function corners(modelo: string, mallas: readonly string[]): Float32Array {
-  const b = gunzipSync(readFileSync(`public/modelos/nubes/${modelo}.glb.gz`)) as Uint8Array;
+export function corners(modelo: string, mallas: readonly string[], carpeta = "nubes"): Float32Array {
+  const b = gunzipSync(readFileSync(`public/modelos/${carpeta}/${modelo}.glb.gz`)) as Uint8Array;
   const d = new DataView(b.buffer, b.byteOffset, b.byteLength);
   const n = d.getUint32(12, true);
   interface Gltf {

@@ -87,9 +87,41 @@ export const CLAROS_TIERRA = [
   { id: "bosque", sitio: "el claro de las coníferas", x: -430, z: -150, r: 34 },
   { id: "lomas", sitio: "el pie de las lomas, ante la llanura", x: 560, z: -180, r: 26 },
 ] as const;
-/** The plaza before each building, in its island's own metres (the building looks to +z), and its radius. */
+/** The plaza of an island that has only towers of ours yet, in its own metres (the building looks to +z), and its radius. */
 export const PLAZA = { x: 0, z: 41, r: 16 } as const;
-/** How far a carpet's stop is from its building's middle, in its island's metres: at the edge of its plaza. */
-export const PARADA_TIERRA = { x: 30, z: 36 } as const;
+/** Free ground in an island's own metres, read off its model: where people gather, and where the carpets stop (`parada`, level some 4 m round). */
+export interface SueloIsla {
+  readonly plaza?: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
+  readonly parada: { readonly x: number; readonly y: number; readonly z: number };
+}
+export const SUELO_ISLA: Readonly<Record<string, SueloIsla>> = {
+  maestro: { plaza: { x: -31.5, y: -0.05, z: -12.5, r: 4.6 }, parada: { x: -1, y: -0.05, z: 49 } },
+  residencias: { plaza: { x: -6.5, y: 0.31, z: 36.5, r: 7.3 }, parada: { x: -38.5, y: -0.05, z: 22.5 } },
+  alimentacion: { plaza: { x: -4.5, y: -0.05, z: 27.5, r: 7.2 }, parada: { x: 20.5, y: -0.05, z: 43.5 } },
+  energia: { parada: { x: -5, y: 0.1, z: 57 } },
+  taller: { parada: { x: -9, y: -0.05, z: 31 } },
+  hidrica: { parada: { x: -27, y: -0.05, z: 41 } },
+  entrenamiento: { plaza: { x: 8.5, y: -0.05, z: -27.5, r: 9.8 }, parada: { x: -33, y: -0.05, z: 49 } },
+  ciencias: { plaza: { x: 43.5, y: -0.05, z: 24.5, r: 5.6 }, parada: { x: -3, y: -0.05, z: 53 } },
+  convivencia: { plaza: { x: -12.5, y: 0.32, z: 39.5, r: 4.6 }, parada: { x: -32.5, y: -0.05, z: 27.5 } },
+  hospital: { plaza: { x: 3.5, y: 0.33, z: 42.5, r: 7.2 }, parada: { x: -33.5, y: -0.05, z: 46.5 } },
+  terminal: { parada: { x: 30, y: 0, z: 36 } },
+};
+/** A pool of an island, in its own metres: half axes of its water, its height, and how high its rim stands over it, m. */
+export interface PozaIsla {
+  readonly x: number;
+  readonly z: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly y: number;
+  readonly borde: number;
+}
+/** As they are drawn (tools/blender/rts_tierra.py). The one that hangs from the Training Centre, half under its rim, is only to be seen. */
+export const POZAS_ISLA: Readonly<Record<string, PozaIsla>> = {
+  maestro: { x: -22, z: 42, rx: 17, rz: 9, y: 0.25, borde: 0.9 },
+  residencias: { x: 46, z: 34, rx: 11, rz: 8.6, y: 0.85, borde: 0.5 },
+  hidrica: { x: 28, z: 34, rx: 14, rz: 14, y: 1.7, borde: 1 },
+  hospital: { x: 20, z: 30, rx: 11, rz: 8.25, y: 0.7, borde: 0.8 },
+};
 /** The stop of the plain. */
 export const PARADA_LLANURA = { x: -84, z: 226 } as const;

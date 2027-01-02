@@ -9,7 +9,7 @@
 export const TERMINAL = {
   edificio: "terminal",
   /** A flight every so many hours, with so many seats at its first step (more as it is enlarged, `rinde`). */
-  vuelo: { cadaH: 2, plazas: 8 },
+  vuelo: { cadaH: 2, plazas: 16 },
   /** Coming down, on the ground (they get off as it touches it) and going up again (s). */
   bajaS: 4,
   tierraS: 3,

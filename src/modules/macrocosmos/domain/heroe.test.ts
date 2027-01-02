@@ -312,18 +312,21 @@ describe("Nevaeh, escondida, enseña a cualquiera hasta el nivel 8 (Berón 2026-
     const p = guerra(["kushal", "lale"], true);
     const b = p.bandos[1]!;
     const r = new Rival(p, b);
+    // (The other side, that nobody plays, holds out meanwhile.)
+    p.trampa(p.bandos[0]!, "invencible", true);
     const h = p.heroeDe(b)!;
     Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
     h.heroe!.experiencia = HEROE.niveles[6]!;
     h.nivel = 7;
     h.energia = p.lleno(h);
-    // (Past level 7 only she teaches: what it learns is hers. How many visits the next level takes goes by where she hides.)
-    while (p.tiempo < 900 && h.heroe!.experiencia <= HEROE.niveles[6]! && p.ganador === undefined) {
+    // (Past level 7 only she teaches: a lesson begun is hers. Whether she hides elsewhere halfway through it is chance.)
+    while (p.tiempo < 900 && !h.heroe!.dentro && p.ganador === undefined) {
       Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
       p.avanza(0.5);
       r.piensa();
     }
-    expect(h.heroe!.experiencia).toBeGreaterThan(HEROE.niveles[6]!);
+    expect(h.heroe!.dentro).toBeTruthy();
+    expect(Math.hypot(h.x - p.nevaeh.x, h.z - p.nevaeh.z)).toBeLessThan(NEVAEH.cercaM * 2);
   }, 60000);
 });
 

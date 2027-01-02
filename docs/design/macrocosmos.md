@@ -140,7 +140,7 @@ ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. 
 
 - **Está en pie desde el principio**, en todos los santuarios, y no es un núcleo: si cae, la partida sigue y se vuelve a levantar
   (160 de energía y 120 de materia técnica). Pide a alguien dentro, que recibe los vuelos.
-- **Los vuelos**: uno cada 2 horas con 8 plazas, más al ampliarla. Nunca trae a más gente de la que cabe en los edificios
+- **Los vuelos**: uno cada 2 horas con 16 plazas, más al ampliarla. Nunca trae a más gente de la que cabe en los edificios
   atendidos, contando a quien va de camino.
 - **La revisión**: media hora en la Terminal antes de entrar. Después cada vehículo los reparte:
   - el **transporte público**, uno por cada Residencias de la base: 16 plazas y 4 paradas como mucho;
@@ -156,8 +156,8 @@ ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. 
   las nubes; con flotadores y hélice bajo el mar. La nave baja a la pista de la Terminal. Llevan una franja del color de su bando.
 - **En la hoja** de la Terminal: el próximo vuelo, los turistas y, aparte, los trabajadores de fuera; en la de las Residencias y la
   del Hospital, dónde está su vehículo.
-- Medido IA contra IA, antes → después: sabana 878 → 1062 s, polo 685 → 678 s, nubes 881 → 1028 s; sin hambre y con ganador. La
-  Terminal faltó como mucho el 1 % del tiempo.
+- Medido IA contra IA, antes → después: sabana 878 → 546 s, polo 685 → 560 s, nubes 881 → 743 s; sin hambre y con ganador. La
+  Terminal faltó como mucho el 4 % del tiempo. Con 8 plazas por vuelo el rival no reunía sus seis insignias.
 - Fuera por ahora: el vehículo de bomberos (sus documentos lo ponen en Gestión hídrica, sin función decidida) y el mundo abierto.
 - Vigilan: `domain/visitas.test.ts` y `adapters/three/guerra-vehiculos.test.ts`.
 

@@ -95,17 +95,33 @@ export interface SueloIsla {
   readonly parada: { readonly x: number; readonly y: number; readonly z: number };
 }
 export const SUELO_ISLA: Readonly<Record<string, SueloIsla>> = {
-  maestro: { plaza: { x: 60, y: -0.05, z: 23, r: 4.4 }, parada: { x: -1, y: -0.05, z: 49 } },
-  residencias: { plaza: { x: 23, y: -0.05, z: 35, r: 8.5 }, parada: { x: -33, y: -0.05, z: 23 } },
-  alimentacion: { plaza: { x: -7, y: -0.05, z: 31, r: 9 }, parada: { x: 21, y: -0.05, z: 43 } },
+  maestro: { plaza: { x: -31.5, y: -0.05, z: -12.5, r: 4.6 }, parada: { x: -1, y: -0.05, z: 49 } },
+  residencias: { plaza: { x: -6.5, y: 0.31, z: 36.5, r: 7.3 }, parada: { x: -38.5, y: -0.05, z: 22.5 } },
+  alimentacion: { plaza: { x: -4.5, y: -0.05, z: 27.5, r: 7.2 }, parada: { x: 20.5, y: -0.05, z: 43.5 } },
   energia: { parada: { x: -5, y: 0.1, z: 57 } },
   taller: { parada: { x: -9, y: -0.05, z: 31 } },
   hidrica: { parada: { x: -27, y: -0.05, z: 41 } },
-  entrenamiento: { plaza: { x: 9, y: -0.05, z: -29, r: 10 }, parada: { x: -33, y: -0.05, z: 49 } },
-  ciencias: { plaza: { x: 11, y: 0.3, z: 29, r: 6 }, parada: { x: -3, y: -0.05, z: 53 } },
-  convivencia: { plaza: { x: -15, y: 0.3, z: 41, r: 7.5 }, parada: { x: -33, y: -0.05, z: 27 } },
-  hospital: { plaza: { x: 19, y: 0.7, z: 29, r: 7 }, parada: { x: -3, y: 0.2, z: 51 } },
+  entrenamiento: { plaza: { x: 8.5, y: -0.05, z: -27.5, r: 9.8 }, parada: { x: -33, y: -0.05, z: 49 } },
+  ciencias: { plaza: { x: 43.5, y: -0.05, z: 24.5, r: 5.6 }, parada: { x: -3, y: -0.05, z: 53 } },
+  convivencia: { plaza: { x: -12.5, y: 0.32, z: 39.5, r: 4.6 }, parada: { x: -32.5, y: -0.05, z: 27.5 } },
+  hospital: { plaza: { x: 3.5, y: 0.33, z: 42.5, r: 7.2 }, parada: { x: -33.5, y: -0.05, z: 46.5 } },
   terminal: { parada: { x: 30, y: 0, z: 36 } },
+};
+/** A pool of an island, in its own metres: half axes of its water, its height, and how high its rim stands over it, m. */
+export interface PozaIsla {
+  readonly x: number;
+  readonly z: number;
+  readonly rx: number;
+  readonly rz: number;
+  readonly y: number;
+  readonly borde: number;
+}
+/** As they are drawn (tools/blender/rts_tierra.py). The one that hangs from the Training Centre, half under its rim, is only to be seen. */
+export const POZAS_ISLA: Readonly<Record<string, PozaIsla>> = {
+  maestro: { x: -22, z: 42, rx: 17, rz: 9, y: 0.25, borde: 0.9 },
+  residencias: { x: 46, z: 34, rx: 11, rz: 8.6, y: 0.85, borde: 0.5 },
+  hidrica: { x: 28, z: 34, rx: 14, rz: 14, y: 1.7, borde: 1 },
+  hospital: { x: 20, z: 30, rx: 11, rz: 8.25, y: 0.7, borde: 0.8 },
 };
 /** The stop of the plain. */
 export const PARADA_LLANURA = { x: -84, z: 226 } as const;

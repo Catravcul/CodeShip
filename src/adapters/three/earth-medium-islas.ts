@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { ALTO_ISLA, ISLA_TIERRA, NODOS_TIERRA, PLAZA, type NodoTierra } from "@modules/earth-medium/data/earth-medium";
+import { ALTO_ISLA, ISLA_TIERRA, NODOS_TIERRA, POZAS_ISLA, PLAZA, type NodoTierra } from "@modules/earth-medium/data/earth-medium";
 import { TRONCOS_ISLA } from "@modules/earth-medium/data/troncos";
 import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
@@ -154,12 +154,11 @@ export function islasTierra(): IslasTierra {
   vista.listo = (async () => {
     // One after another: a phone unpacks each in a breath.
     for (const w of islas) {
-      const m = (MEDIDAS as unknown as Readonly<Record<string, { readonly radioM: readonly [number, number]; readonly lago?: readonly [number, number, number, number] }>>)[w.nodo.id];
+      const m = (MEDIDAS as unknown as Readonly<Record<string, { readonly radioM: readonly [number, number]}>>)[w.nodo.id];
       if (!m) continue;
       try {
         const nombre = `tierra-${w.nodo.id}`;
-        const l = m.lago;
-        visteIsla(w, await mallas(nombre, "tierra"), nombre, { ...pintura, mini: pintura.liso }, TELA[w.nodo.id] ?? TELA_COMUN, m.radioM, l ? { x: l[0], z: l[1], rx: l[2], rz: l[3], y: 0 } : w.lago);
+        visteIsla(w, await mallas(nombre, "tierra"), nombre, { ...pintura, mini: pintura.liso }, TELA[w.nodo.id] ?? TELA_COMUN, m.radioM, POZAS_ISLA[w.nodo.id] ?? w.lago);
         vista.alVestir?.(w);
       } catch (e) {
         fallos.push(w.nodo.nombre);

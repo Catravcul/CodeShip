@@ -21,7 +21,7 @@ const HACE: Readonly<Record<(typeof CLAROS_TIERRA)[number]["id"], Corro["hace"]>
   lomas: { entrenamiento: "lucha", tareas: "estudiar", libre: "mirar" },
 };
 const PLAZAS: Readonly<Record<string, { readonly sitio: string; readonly hace: Corro["hace"] }>> = {
-  maestro: { sitio: "la plaza del Edificio Maestro", hace: { dormir: "meditar", desayuno: "comer", tareas: "estudiar", libre: "meditar" } },
+  maestro: { sitio: "el jardín del Edificio Maestro", hace: { dormir: "meditar", desayuno: "comer", tareas: "estudiar", libre: "meditar" } },
   residencias: { sitio: "la plaza de las Residencias", hace: { dormir: "dormir", desayuno: "comer", comida: "comer", libre: "mirar" } },
   entrenamiento: { sitio: "el patio del Centro de Entrenamiento", hace: { entrenamiento: "lucha", tareas: "fuerza" } },
   alimentacion: { sitio: "el patio del Centro de Alimentación", hace: { desayuno: "comer", tareas: "mirar", comida: "comer" } },

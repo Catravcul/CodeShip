@@ -42,6 +42,23 @@ LUMEN_M = 34.0
 AGUA_LAMINA = {"polar-entrenamiento": 38, "polar-ciencias": 24, "polar-cultivo": 24, "polar-convivencia": 24, "polar-maestro": 25, "polar-residencias": 17}
 #: What is drawn now is shrunk about a point: [(the point, how much)] (`Lujo.real`; every mesh of the building takes it).
 _REAL = []
+#: Out of doors, though of people's size (the way aboard, the deck's lamps, the terraces' parasols): always drawn.
+_AIRE = []
+
+
+def al_aire(f):
+    def g(*a, **k):
+        if _REAL:  # (within a room, it is the room's)
+            return f(*a, **k)
+        _AIRE.append(f)
+        try:
+            return f(*a, **k)
+        finally:
+            _AIRE.pop()
+
+    g.__name__, g.__doc__ = f.__name__, f.__doc__
+    return g
+
 #: A person, in the plates' pixels (1,75 m).
 H = 1.75 / METRO
 PIEL = [0xF2C9A0, 0xD9A070, 0xA86E48, 0x7A4E32, 0xF6D8BC, 0xC68A5C]
@@ -82,6 +99,10 @@ class Fina(Malla):
         if _REAL:
             o, e = _REAL[-1]
             v = o + (np.asarray(v, float).reshape(-1, 3) - o) * e
+        # (What is of people's size is the building's inside: in a mesh of its own, rts_piezas.py `guarda`.)
+        if self.es_dentro is None:
+            self.es_dentro = []
+        self.es_dentro.append(np.full(len(np.asarray(v, float).reshape(-1, 3)), bool(_REAL) and not _AIRE))
         super().pon(v, f, c, sombra)
 
     def tubo(self, ps, r, c, lados=6, n=None, sombra=1.0, c2=None, veta=0.0):
@@ -265,6 +286,7 @@ class Lujo(Fina, Polo):
         self.ocupa(p, r * 0.9)
         super().mata(p, r, *mas, **k)
 
+    @al_aire
     def sombrilla(self, p, r=17, alto=27):
         self.ocupa(p, 4 * self.e)  # (its shade is free: a table goes under it)
         with self.real(p):
@@ -303,6 +325,7 @@ class Lujo(Fina, Polo):
     tronco = None
     radio_tronco = None
 
+    @al_aire
     def bestia(self, p, a, alto, c=0x1E222C, cuernos=True):
         """A reindeer (or a wolf, without antlers) of its size, where the plate draws its shadow."""
         with self.real(p):
@@ -410,6 +433,7 @@ class Lujo(Fina, Polo):
                 t = uni(q - p) * 0.45 * e
                 self.vidrio.pon([p + t + UP * (y + 1.2 * e), q - t + UP * (y + 1.2 * e), q - t + UP * (y + alto * 0.94), p + t + UP * (y + alto * 0.94)], [(0, 1, 2), (0, 2, 3)], np.array([lin(0xA8D8FF), lin(0xA8D8FF), lin(0xF0FAFF), lin(0xF0FAFF)]), 0.0)
 
+    @al_aire
     def flores(self, p, r, tono):
         """Where the plate draws a bush in flower, a bed of them of their size (one, at the plates' own measure)."""
         p = V(*p)
@@ -1133,6 +1157,7 @@ def circulo(r, n=32):
     return [(math.sin(i / n * TAU) * r, math.cos(i / n * TAU) * r) for i in range(n)]
 
 
+@al_aire
 def muelle(M, a, r, casco, y, ancho=14.0):
     """The way aboard, of people's size: a pontoon on the water; over it, a tower of stairs that goes up outside the hull
     (`casco`: its widest) in flights that turn back at each landing; and a gangway from its head to the deck (`r`: its edge).
@@ -1223,6 +1248,7 @@ def muelle(M, a, r, casco, y, ancho=14.0):
     piso(xa, xb, za, zb, 2.2, "Muelle")
 
 
+@al_aire
 def cubierta(M, r, y, n=12, a0=0.0):
     """On the floating deck: its bollards and lamps round the edge, its hatches, its crates, and its ring to walk."""
     n = round(n * M.k)

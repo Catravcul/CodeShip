@@ -3,6 +3,7 @@ import { EMPLAZAMIENTOS } from "@modules/sabana/data/sab-map";
 import type { Hidro } from "@modules/sabana/domain/hidro";
 import { REJILLA_SUELTOS } from "@modules/sabana/domain/sueltos";
 import { CANAL, type Horneado } from "@modules/sabana/domain/horneado";
+import { detalle } from "./detalle-mundo";
 import { h01 } from "@modules/sabana/domain/ruido";
 
 /**
@@ -271,9 +272,10 @@ export const NUBES = { alto: 1000, k: 0.045 / 1000, vx: 0.0008, vz: 0.0003 } as 
  * sun. For the ground, the grass and the trees alike. Needs `uRuido` declared; `uNube`: xy, where the layer is now
  * (its drift and the sun's slant); z, the cut; w, how dark.
  */
-export const GLSL_NUBE = /* glsl */ `
+export const glslNube = (): string => /* glsl */ `
 uniform vec4 uNube;
 float sabNube(vec2 p) {
+  ${detalle().sombras ? "" : "return 0.0;"}
   vec2 w = p * ${NUBES.k} + uNube.xy;
   float n = texture2D(uRuido, w).r * 0.58 + texture2D(uRuido, w * 3.1 + 0.37).g * 0.28 + texture2D(uRuido, w * 8.3 + 0.11).b * 0.14;
   // A cloud's edge is soft on the ground (the sun is a disc), but it is an edge.
@@ -295,7 +297,7 @@ export function conNubes<M extends THREE.Material>(mat: M, comunes: Record<strin
     const suyo = s.vertexShader.includes("uniform sampler2D uRuido;");
     if (!suyo) s.uniforms.uRuido = comunes.uRuido!;
     s.vertexShader = s.vertexShader
-      .replace("#include <common>", `#include <common>\n${suyo ? "" : "uniform sampler2D uRuido;"}\nvarying float vSabNube;\n${GLSL_NUBE}`)
+      .replace("#include <common>", `#include <common>\n${suyo ? "" : "uniform sampler2D uRuido;"}\nvarying float vSabNube;\n${glslNube()}`)
       .replace(
         "#include <project_vertex>",
         "#include <project_vertex>\n{\nvec4 sabO = vec4(0.0, 0.0, 0.0, 1.0);\n#ifdef USE_INSTANCING\nsabO = instanceMatrix * sabO;\n#endif\nvSabNube = sabNube((modelMatrix * sabO).xz);\n}",
@@ -385,6 +387,7 @@ float sabSuelto(vec2 p) {
 }
 /** How much of the light the trees' crowns take from the ground here (0 … 1): each tree's shade, thrown away from the sun. */
 float sabSombra(vec2 p) {
+  ${detalle().sombras ? "" : "return 0.0;"}
   return texture2D(uSombra, sabUv(p + uSombraSol.xy, ${f(h.medio)}, ${f(SOMBRA_N)})).r * uSombraSol.z;
 }
 /** 0 … 1: how wet the ground is at a point by the water beside it: under its level, or up to half a metre over it. */
@@ -396,7 +399,7 @@ float sabMojado(vec3 p) {
   float dentro = clamp((${f(h.medio)} - max(abs(p.x), abs(p.z))) / 24.0, 0.0, 1.0);
   return smoothstep(0.5, 0.04, sobre) * smoothstep(-2.5, -1.2, sobre) * dentro;
 }
-${GLSL_NUBE}
+${glslNube()}
 /**
  * The grass's zone at a point (domain/flora.ts HIERBA): x, how much of a short-grass plain, grazed to a lawn; y, how
  * much of a long-grass stand. A slow noise; shorter on dry, bare ground, longer on the wet.

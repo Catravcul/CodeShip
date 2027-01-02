@@ -13,6 +13,9 @@ export class PolaresVista {
   readonly root = new THREE.Group();
   /** Resolves when all six are in the scene (a test, or a picture, waits for it). */
   readonly listos: Promise<void>;
+  /** What is inside each building, by its place's id, and which are drawn (`interiores`). */
+  private readonly dentro = new Map<string, THREE.Mesh>();
+  private aLaVista: string | null | undefined;
   private readonly cuerpo = materialPolar();
   private readonly tela = materialPolar();
   private readonly vidrio = vidrioPolar();
@@ -46,6 +49,12 @@ export class PolaresVista {
         g.position.set(s.x, 0, s.z);
         g.rotation.y = giroPolar(s);
         g.add(new THREE.Mesh(m.cuerpo, this.cuerpo));
+        if (m.dentro) {
+          const d = new THREE.Mesh(m.dentro, this.cuerpo);
+          d.visible = this.aLaVista === undefined || this.aLaVista === s.id;
+          this.dentro.set(s.id, d);
+          g.add(d);
+        }
         if (m.tela) g.add(new THREE.Mesh(m.tela, this.tela));
         if (m.vidrio) {
           const v = new THREE.Mesh(m.vidrio, this.vidrio);
@@ -57,5 +66,11 @@ export class PolaresVista {
       if (fallo) throw fallo;
     })();
     this.listos.catch(() => undefined);
+  }
+
+  /** Whose inside is drawn: everyone's (undefined), one building's, or none (null): settings/domain/detalle.ts `interiorALaVista`. */
+  interiores(de: string | null | undefined): void {
+    this.aLaVista = de;
+    for (const [id, m] of this.dentro) m.visible = de === undefined || de === id;
   }
 }

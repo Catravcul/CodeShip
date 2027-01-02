@@ -91,6 +91,7 @@ los árboles de detalle y sin ellos (30, el tope de ese equipo). Sin medir en un
 - Se anda por sus rampas y terrazas con su plano (`PLANO_SAB002`).
 - **Interiores unidos (de serie) o aparte** (Berón 2026-12-27; ajuste «Interiores unidos», también en el Mapa): unidos, las
   salas están amuebladas en las terrazas y cúpulas del edificio y no hay «Entrar»; aparte, vale lo que sigue.
+  El mismo ajuste vale en los polos ([rendimiento-mundo.md](rendimiento-mundo.md)).
 - **Una entrada y una salida por edificio** (Berón 2026-12-26: «solo hay una entrada y una salida»): la puerta del suelo,
   con el aro y la luz naranjas, es la única que ofrece «Entrar». Dentro solo hay un «Salir», donde se entró, que deja en
   esa misma puerta. En las cubiertas altas ya no hay puertas ni luces.

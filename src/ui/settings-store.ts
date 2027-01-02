@@ -66,7 +66,7 @@ class SettingsStore {
     const first = this.s.firstInputSeen;
     const next = parseSettings(raw, { touchCapable: touchCapable() });
     // The start screen's settings (settings-magnate.ts PORTADA_KEYS: the grimorio magnate D35 and the rest) are not a loaded game's.
-    this.s = { ...next, firstInputSeen: first || next.firstInputSeen, grimorioMagnate: this.s.grimorioMagnate, fondoIluminado: this.s.fondoIluminado, misionesLibres: this.s.misionesLibres, interioresUnidos: this.s.interioresUnidos, animalsPerPerson: this.s.animalsPerPerson, insectsPerPerson: this.s.insectsPerPerson };
+    this.s = { ...next, firstInputSeen: first || next.firstInputSeen, grimorioMagnate: this.s.grimorioMagnate, fondoIluminado: this.s.fondoIluminado, misionesLibres: this.s.misionesLibres, interioresUnidos: this.s.interioresUnidos, sombras: this.s.sombras, detalleMundo: this.s.detalleMundo, animalsPerPerson: this.s.animalsPerPerson, insectsPerPerson: this.s.insectsPerPerson };
     setCompactUi(this.s.challengeView === "hud");
     storage.set(KEY, serializeSettings(this.s));
     this.apply();

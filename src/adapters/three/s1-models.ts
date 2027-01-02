@@ -375,6 +375,7 @@ function mergedMeshes(from: ReadonlyMap<string, Bucket>): THREE.Mesh[] {
     const m = b.kind === "brillo" ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true }) : b.kind === "madera" ? woodMat(b.color, { vertexColors: true }) : mat(0xffffff, { vertexColors: true });
     const mesh = new THREE.Mesh(g, m);
     mesh.name = `modelos-${key.split("|").slice(0, 2).join("-")}`;
+    mesh.userData.edificio = key.split("|")[0];
     out.push(mesh);
   }
   return out;

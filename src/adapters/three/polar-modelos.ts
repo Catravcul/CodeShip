@@ -5,7 +5,8 @@ import { descargar, montarGlb } from "./descarga";
 /**
  * LOS EDIFICIOS POLARES DEL MUNDO ABIERTO (docs/design/terreno-polar.md «Los modelos»): los seis de cast-love/earth/ice a todo
  * detalle (tools/blender/polar_abierto.py → public/modelos/polar/<id>.glb.gz), cada uno su malla, la tela de sus banderas
- * (`-tela`) y su cristal (`-vidrio`), con el color en las esquinas.
+ * (`-tela`), su cristal (`-vidrio`) y lo que tiene dentro (`-dentro`: muebles y aparatos, que se pueden dejar de dibujar,
+ * ajuste «Interiores unidos»), con el color en las esquinas.
  */
 export const urlPolar = (id: string): string => `${import.meta.env.BASE_URL}modelos/polar/${id}.glb.gz`;
 
@@ -13,6 +14,7 @@ export interface ModeloPolar {
   readonly cuerpo: THREE.BufferGeometry;
   readonly tela?: THREE.BufferGeometry;
   readonly vidrio?: THREE.BufferGeometry;
+  readonly dentro?: THREE.BufferGeometry;
 }
 
 const cargas = new Map<string, Promise<ModeloPolar>>();
@@ -29,7 +31,8 @@ export function modeloPolar(id: string): Promise<ModeloPolar> {
       if (!cuerpo) throw new Error(`${id}: sin malla`);
       const tela = ms.get(`${id}-tela`);
       const vidrio = ms.get(`${id}-vidrio`);
-      return { cuerpo, ...(tela ? { tela } : {}), ...(vidrio ? { vidrio } : {}) };
+      const dentro = ms.get(`${id}-dentro`);
+      return { cuerpo, ...(dentro ? { dentro } : {}), ...(tela ? { tela } : {}), ...(vidrio ? { vidrio } : {}) };
     });
     c.catch(() => cargas.delete(id));
     cargas.set(id, c);

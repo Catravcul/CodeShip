@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import type { SerEnEscena } from "./grimorio-jugadora";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
+import { detalle } from "./adapters/three/detalle-mundo";
+import { PersonaLigera } from "./adapters/three/persona-ligera";
+import { enteros } from "@modules/settings/domain/detalle";
 import { motion } from "./adapters/three/interior/step-show";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { lookOf } from "@modules/sanctuary-one/data/looks";
@@ -35,8 +38,8 @@ function caminosDe(ed: EdificioSabana): Caminos {
 const SALIDA_S = 4;
 /** Farther than this from the camera they are not drawn, m. */
 const VER_M = 400;
-/** Close enough to the camera to move their limbs (farther, they only change place). */
-const CERCA_M = 140;
+/** Farther than this nobody is drawn whole, m (and no more than the «Detalle del mundo» setting says). */
+const PIEZAS_M = 30;
 const FUERZA = ["sentadilla", "peso-muerto", "dominada", "swing", "plancha", "curl-mancuernas"] as const;
 const LUCHA = ["guardia", "golpear", "estirar"] as const;
 const ASANAS_CORRO = ASANAS.filter((a) => a.id !== "savasana").slice(0, 24);
@@ -55,6 +58,8 @@ interface Persona {
   readonly nombre: string;
   readonly f: CubeFigure;
   readonly g: THREE.Group;
+  /** The same in one light mesh, for when they are not among the nearest. */
+  readonly ligera: PersonaLigera;
   act: Activity;
   sitio: Sitio;
   espera: number;
@@ -100,6 +105,9 @@ const enEscena = (ed: EdificioSabana, pts: readonly PuntoPlano[]): Waypoint[] =>
     return { x: s.x, y: p.z, z: s.z };
   });
 
+/** The still pose of each doing (what moves is done standing). */
+const posturaDe = (hace: Hace): "sit" | "lotus" | "supine" | "stand" => (hace === "comer" ? "sit" : hace === "meditar" || hace === "estudiar" ? "lotus" : hace === "dormir" ? "supine" : "stand");
+
 export class PersonasSabana {
   readonly root = new THREE.Group();
   private readonly gente: Persona[] = [];
@@ -120,7 +128,7 @@ export class PersonasSabana {
       g.add(f.root);
       this.root.add(g);
       const sitio = sitioDe(nombre, act, 0);
-      const p: Persona = { nombre, f, g, act, sitio, en: sitio.area.edificio, espera: 0, s: 0, zancada: 0 };
+      const p: Persona = { nombre, f, g, ligera: new PersonaLigera(f, g), act, sitio, en: sitio.area.edificio, espera: 0, s: 0, zancada: 0 };
       this.poner(p);
       this.gente.push(p);
     }
@@ -174,6 +182,7 @@ export class PersonasSabana {
     this.dia = dia;
     const act = activityAt(hora);
     let calculado = false;
+    const deCerca = enteros(this.gente.map((p) => ({ d: p.g.visible ? p.g.position.distanceTo(cam) : Infinity, entero: p.f.root.visible })), detalle().enteras, PIEZAS_M);
     this.gente.forEach((p, i) => {
       if (act !== p.act) {
         p.act = act;
@@ -197,7 +206,6 @@ export class PersonasSabana {
       }
       const lejos = p.g.position.distanceTo(cam);
       p.g.visible = p.en === dibujado && lejos < VER_M;
-      const cerca = p.g.visible && lejos < CERCA_M;
       if (p.camino) {
         p.s += CARRERA.corre * dt;
         const q = along(p.camino, p.s);
@@ -208,15 +216,27 @@ export class PersonasSabana {
         } else {
           p.g.position.set(q.x, q.y + this.suelo[p.en], q.z);
           if (!Number.isNaN(q.yaw)) p.g.rotation.y = q.yaw;
-          p.f.run((p.zancada += dt * 14));
-          p.haciendo = "correr";
-          if (cerca) p.f.update(dt);
+          p.zancada += dt * 14;
+          if (deCerca.has(i)) {
+            p.ligera.entera(lejos);
+            p.f.run(p.zancada);
+            p.haciendo = "correr";
+            p.f.update(dt);
+          } else if (p.g.visible) {
+            const paso = Math.floor(p.zancada / (Math.PI / 2)) % 4;
+            if (p.ligera.ligera(`correr ${paso}`, lejos, () => p.f.run((paso * Math.PI) / 2))) p.haciendo = undefined;
+          }
           return;
         }
       }
-      if (cerca) {
+      if (!p.g.visible) return;
+      if (deCerca.has(i)) {
+        p.ligera.entera(lejos);
         this.hacer(p, i, p.sitio.area.hace);
         p.f.update(dt);
+      } else {
+        const pose = posturaDe(p.sitio.area.hace);
+        if (p.ligera.ligera(pose, lejos, () => p.f.pose(pose))) p.haciendo = undefined;
       }
     });
   }
@@ -243,7 +263,7 @@ export class PersonasSabana {
         p.f.poseAngles(motion(LUCHA[(i + Math.floor(t / 8)) % LUCHA.length]!, t));
         return;
       default: {
-        const pose = hace === "comer" ? "sit" : hace === "meditar" || hace === "estudiar" ? "lotus" : hace === "dormir" ? "supine" : "stand";
+        const pose = posturaDe(hace);
         if (p.haciendo !== pose) {
           p.haciendo = pose;
           p.f.pose(pose);

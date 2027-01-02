@@ -38,6 +38,8 @@ import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
 import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, ICEBERGS_POLARES, SITIOS_POLARES, tempanoColosal } from "@modules/polo/data/polares";
 import { PolaresVista } from "./adapters/three/polares-vista";
+import { interiorALaVista } from "@modules/settings/domain/detalle";
+import { settings } from "./ui/settings-store";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
 import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
@@ -203,6 +205,15 @@ export function crearPolo(o: {
     arboles.root.name = "edificios-arbol";
   }
   scene.add(arboles.root);
+  /** Whose furniture is drawn (settings.interioresUnidos): every building's, or only the one's she is in. */
+  let interior: string | null | undefined;
+  const verInteriores = (x: number, z: number): void => {
+    const de = interiorALaVista(settings.value.interioresUnidos, AP.cajas, x, z, interior);
+    if (de === interior) return;
+    interior = de;
+    polaresVista?.interiores(de);
+    if (!polares) for (const m of arboles.root.children) if (m.userData.edificio) m.visible = de === undefined || de === m.userData.edificio;
+  };
   const cristal = polares ? undefined : new PisosCristalVista(AP.cuartos);
   if (cristal) scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
@@ -699,6 +710,7 @@ export function crearPolo(o: {
       if (nace && !naciendo && lejosDelSolar() < 420) o.say(`Nace ${nace.insignia.nombre.charAt(0).toLowerCase()}${nace.insignia.nombre.slice(1)}: sale del mar bajo el Comandante Solar`, 6);
       naciendo = !!nace;
       alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
+      verInteriores(paseo.x, paseo.z);
       cristal?.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
         avisoFrio = true;

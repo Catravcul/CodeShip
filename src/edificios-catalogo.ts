@@ -194,6 +194,7 @@ function polar(modelo: string, colosal: boolean): Puesto {
   return alLlegar([urlPolar(modelo)], async (root) => {
     const m = await modeloPolar(modelo);
     root.add(malla(m.cuerpo, colosal ? luzPolar() : materialPolar()));
+    if (m.dentro) root.add(malla(m.dentro, materialPolar()));
     if (m.tela) {
       const t = materialPolar();
       if (!colosal) t.color.set(AZUL_BANDERA);

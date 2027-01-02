@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aligera } from "./ligero";
+import { aligera, menosTriangulos } from "./ligero";
 
 /** A flat sheet of n × n squares of 1 m, each corner its own colour. */
 const hoja = (n: number): { pos: Float32Array; idx: number[]; col: Float32Array } => {
@@ -38,5 +38,29 @@ describe("la versión ligera de un modelo, para verlo de lejos", () => {
       expect(t.has(k)).toBe(false);
       t.add(k);
     }
+  });
+});
+
+describe("menos triángulos sobre las mismas esquinas (lo que se mueve con huesos)", () => {
+  it("usa solo esquinas que ya estaban, sin triángulos repetidos ni sin área", () => {
+    const h = hoja(40);
+    const g = menosTriangulos(h.pos, [...h.idx, ...h.idx], 4);
+    expect(g.length).toBeGreaterThan(0);
+    expect(g.length).toBeLessThan(h.idx.length / 10);
+    const t = new Set<string>();
+    for (let i = 0; i < g.length; i += 3) {
+      const q = [...g.slice(i, i + 3)];
+      expect(Math.max(...q)).toBeLessThan(h.pos.length / 3);
+      expect(new Set(q).size).toBe(3);
+      const k = q.sort((a, b) => a - b).join();
+      expect(t.has(k)).toBe(false);
+      t.add(k);
+    }
+  });
+  it("de cada celda, la esquina de más afuera: llega hasta el borde", () => {
+    const h = hoja(40);
+    const xs = [...menosTriangulos(h.pos, h.idx, 4)].map((i) => h.pos[i * 3]!);
+    expect(Math.min(...xs)).toBe(0);
+    expect(Math.max(...xs)).toBe(40);
   });
 });

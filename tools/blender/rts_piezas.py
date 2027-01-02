@@ -515,9 +515,25 @@ class Malla:
     # And «<name>-roca»: the crag it grips, drawn only where there is one (rts_oasis.py); «<name>-mini»: its small Commanders (`adorno`), each place an
     # empty node «<name>-sitio-<i>», its foot where it stands and its scale (width, height, width).
 
+    #: Which corners are of its inside (polar_abierto.py `Fina.pon`), a list beside `v`: they go apart too, as «<name>-dentro», for the game not to draw them from afar.
+    es_dentro = None
+
+    def en_dos(self, nombre):
+        """Its own mesh, with the sky baked on the whole; what is of its inside, apart from it."""
+        v, f, c = self.cocida()
+        if not self.es_dentro or not any(d.any() for d in self.es_dentro):
+            return [(nombre, (v, f, c))]
+        d = np.concatenate(self.es_dentro)
+        assert len(d) == len(v), f"{nombre}: {len(d)} marcas para {len(v)} esquinas"
+        partes = []
+        for n, g in ((f"{nombre}-dentro", f[d[f[:, 0]]]), (nombre, f[~d[f[:, 0]]])):
+            suyas, g = np.unique(g, return_inverse=True)
+            partes.append((n, (v[suyas], g.reshape(-1, 3), c[suyas])))
+        return partes
+
     def guarda(self, ruta, nombre):
         """One mesh (after its `tela`, its `vidrio`, its `roca` and its `mini`, if it has them), colours in its corners, as a .glb.gz (or .glb). Returns its triangles and bytes."""
-        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio), ("roca", self.roca), ("mini", self.mini)) if m and m.n] + [(nombre, self.cocida())]
+        partes = [(f"{nombre}-{k}", m.cocida(rayos=8)) for k, m in (("tela", self.tela), ("vidrio", self.vidrio), ("roca", self.roca), ("mini", self.mini)) if m and m.n] + self.en_dos(nombre)
         trozos, vistas, accesos, o, total = [], [], [], 0, 0
         for v, f, c in (q for _, q in partes):
             a = np.concatenate([np.round(v, 3), np.round(c * 255)], 1)

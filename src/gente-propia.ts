@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import type { SerEnEscena } from "./grimorio-jugadora";
-import { bakeFigure, figureFarMaterial } from "./adapters/three/figura-lejana";
+import { detalle } from "./adapters/three/detalle-mundo";
+import { PersonaLigera } from "./adapters/three/persona-ligera";
+import { enteros } from "@modules/settings/domain/detalle";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { motion } from "./adapters/three/interior/step-show";
-import { aligera } from "@modules/nubes-abierto/domain/ligero";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { lookOf } from "@modules/sanctuary-one/data/looks";
 import { activityAt, along, flightSpeed, hash01, route, type Activity, type Route, type Waypoint } from "@modules/sanctuary-one/domain/motion";
@@ -52,10 +53,6 @@ export interface LugarGente {
 const ALTURA_FIGURA_M = 1.78;
 /** Farther than this from the camera they are not drawn; beyond the second, in one mesh. */
 const [VER_M, PIEZAS_M] = [220, 26];
-/** And no more than these whole at once, the nearest (some 65,000 triangles each): a full dining hall, on a phone. */
-const ENTERAS = 10;
-/** The cells a figure seen from afar is made lighter with, m (a head is four across). */
-const CELDA_M = 0.055;
 /** Up to this many real seconds before each one sets off. */
 const SALIDA_S = 6;
 const FUERZA = ["sentadilla", "peso-muerto", "swing", "plancha", "curl-mancuernas"] as const;
@@ -70,9 +67,8 @@ interface Persona {
   readonly alfombra: THREE.Mesh;
   /** Made when someone first sees them. */
   f?: CubeFigure;
-  /** The same in one mesh, in the pose it was made in. */
-  lejos?: THREE.Mesh;
-  poseLejos?: string;
+  /** The same in one light mesh, for when they are not among the nearest (settings: «Detalle del mundo»). */
+  ligera?: PersonaLigera;
   act?: Activity;
   en?: PuestoGente;
   /** The zone they come from, on their way. */
@@ -83,18 +79,6 @@ interface Persona {
   s: number;
   zancada: number;
   haciendo?: string;
-}
-
-function deLejos(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  const n = g.attributes.position!.count;
-  const l = aligera(g.attributes.position!.array, g.attributes.color!.array, Uint32Array.from({ length: n }, (_, i) => i), CELDA_M);
-  const o = new THREE.BufferGeometry();
-  o.setAttribute("position", new THREE.BufferAttribute(l.pos, 3));
-  o.setAttribute("color", new THREE.BufferAttribute(l.color, 3));
-  o.setIndex(new THREE.BufferAttribute(l.indice, 1));
-  o.computeVertexNormals();
-  g.dispose();
-  return o;
 }
 
 export class GentePropia {
@@ -157,8 +141,7 @@ export class GentePropia {
   frame(dt: number, hora: number, dia: number, cam: THREE.Vector3): void {
     this.reloj += dt;
     const act = activityAt(hora);
-    const ds = this.gente.filter((p) => p.g.visible).map((p) => p.g.position.distanceTo(cam)).sort((a, b) => a - b);
-    const enteras = Math.min(PIEZAS_M, ds[ENTERAS] ?? Infinity);
+    const cerca = enteros(this.gente.map((p) => ({ d: p.g.visible ? p.g.position.distanceTo(cam) : Infinity, entero: !!p.f?.root.visible })), detalle().enteras, PIEZAS_M);
     const otroDia = dia !== this.dia;
     this.dia = dia;
     this.gente.forEach((p, i) => {
@@ -205,36 +188,25 @@ export class GentePropia {
       if (!p.f) {
         p.f = personFigure(p.nombre);
         p.g.add(p.f.root);
-        // (Its model takes a while: seen from afar, made again once it is here.)
-        void p.f.modeloListo?.then(() => void (p.poseLejos = undefined));
+        p.ligera = new PersonaLigera(p.f, p.g);
       }
       const f = p.f;
-      const cerca = d < enteras * (f.root.visible ? 1.1 : 1);
-      const pose = p.camino ? (volando ? "lotus" : "correr") : POSE[p.en!.hace];
-      if (cerca || p.poseLejos !== pose) {
-        if (pose === "correr") {
-          f.run((p.zancada += dt * 14));
-          p.haciendo = pose;
-        } else if (p.camino) this.postura(p, "lotus");
-        else this.hacer(p, i);
-        f.update(cerca ? dt : 10);
-      }
-      if (!cerca && p.poseLejos !== pose) {
-        f.root.visible = true;
-        // (Nothing to draw yet, while their model comes: tried again at the next frame.)
-        const g = bakeFigure(f.root, p.g);
-        if (g) {
-          if (p.lejos) {
-            p.lejos.geometry.dispose();
-            p.lejos.removeFromParent();
-          }
-          p.lejos = new THREE.Mesh(deLejos(g), figureFarMaterial());
-          p.g.add(p.lejos);
-          p.poseLejos = pose;
+      if (p.camino && !volando) p.zancada += dt * 14;
+      if (cerca.has(i)) {
+        p.ligera!.entera(d);
+        if (!p.camino) this.hacer(p, i);
+        else if (volando) this.postura(p, "lotus");
+        else {
+          f.run(p.zancada);
+          p.haciendo = "correr";
         }
+        f.update(dt);
+        return;
       }
-      f.root.visible = cerca;
-      if (p.lejos) p.lejos.visible = !cerca;
+      // (From afar they run in four strides, and what is done standing is seen standing.)
+      const paso = Math.floor(p.zancada / (Math.PI / 2)) % 4;
+      const pose = p.camino ? (volando ? "lotus" : "correr") : POSE[p.en!.hace];
+      if (p.ligera!.ligera(pose === "correr" ? `correr ${paso}` : pose, d, () => (pose === "correr" ? f.run((paso * Math.PI) / 2) : f.pose(pose)))) p.haciendo = undefined;
     });
   }
 

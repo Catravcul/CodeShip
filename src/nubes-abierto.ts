@@ -403,7 +403,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       techo.update(c);
       arboles.update(c);
       const g = malla.suelo(c.x, c.z);
-      hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 45);
+      hierba.update(c.x, c.z, g === undefined ? undefined : c.y - g);
     },
     linea() {
       const isla = islas.en(paseo.x, paseo.z);

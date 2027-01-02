@@ -40,7 +40,7 @@ karst dinárico (`escenarios.ts`, id `oasis`; carga `s4-oasis` en `src/escena-su
 
 ## Lo que cuesta dibujarlo
 
-La flora son unas 15.000 plantas. Cada clase tiene una forma con detalle, hasta unos 55 m, y otra ligera para lejos; las pequeñas
+La flora son unas 15.000 plantas. Cada clase tiene una forma con detalle, hasta unos 75 m, y otra ligera para lejos, con un fundido entre las dos ([rendimiento-mundo.md](rendimiento-mundo.md)); las pequeñas
 no se dibujan a más de 150 veces su talla (`Mata`, en `oasis-flora.ts`). Desde el mirador son 1,4 millones de triángulos; sin eso
 eran 4,7. Una clase nueva da sus dos formas: `g: (lejos) => …`.
 

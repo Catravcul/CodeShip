@@ -144,6 +144,7 @@ import { AreasWindow } from "./ui/areas-window";
 import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
+import { fijarDetalle } from "./adapters/three/detalle-mundo";
 import { wholePlace } from "./ui/task-settings";
 import { IslandNavWindow, flightMode, type IslandChoice } from "./ui/island-nav";
 import { DuelView, type SessionText } from "./ui/duel-view";
@@ -210,6 +211,7 @@ import { DESTINOS_COMPUERTA_AREA } from "./ui/loading-pictures";
  * joined by flights chosen at each island's navigation machine and seen from take-off to landing.
  */
 const root = document.getElementById("app")!;
+fijarDetalle(settings.value);
 document.body.classList.add("in-s3", "in-room");
 /**
  * D61 (T61): the same scene is level 3 (the islands) or level 2, the Santuario Marino (src/nivel-escena.ts): the 2 starts

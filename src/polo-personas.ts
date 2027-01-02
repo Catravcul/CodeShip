@@ -2,6 +2,9 @@ import * as THREE from "three";
 import type { SerEnEscena } from "./grimorio-jugadora";
 import { personFigure, type CubeFigure } from "./adapters/three/interior/figure";
 import { STEP_SECONDS, gesture, motion } from "./adapters/three/interior/step-show";
+import { detalle } from "./adapters/three/detalle-mundo";
+import { PersonaLigera } from "./adapters/three/persona-ligera";
+import { enteros } from "@modules/settings/domain/detalle";
 import { STAR_POSE } from "./adapters/three/sim-tank";
 import { STATIONS } from "@modules/sanctuary-one/data/estaciones";
 import { model } from "@modules/sanctuary-one/data/catalog";
@@ -29,6 +32,8 @@ const SALIDA_S = 4;
 const VER_M = 160;
 /** Close enough to see their work's gestures. */
 const GESTOS_M = 60;
+/** Farther than this nobody is drawn whole, m (and no more than the «Detalle del mundo» setting says). */
+const PIEZAS_M = 30;
 const ALFOMBRAS = [0x9a3b3b, 0x3b5f9a, 0x7a5a2a, 0x2f7a5a, 0x6a3b8a, 0xa0663a].map((color) => new THREE.MeshLambertMaterial({ color }));
 const TEJIDO = new THREE.BoxGeometry(1, 0.04, 1.8);
 
@@ -36,6 +41,8 @@ interface Persona {
   readonly nombre: string;
   readonly f: CubeFigure;
   readonly g: THREE.Group;
+  /** The same in one light mesh, for when they are not among the nearest. */
+  readonly ligera: PersonaLigera;
   readonly alfombra: THREE.Mesh;
   plan: Record<Activity, Place>;
   act: Activity;
@@ -45,6 +52,8 @@ interface Persona {
   zancada: number;
   espera: number;
   vestida?: boolean;
+  /** Left in the pose its light mesh was made in. */
+  posada?: boolean;
   papel?: Papel;
 }
 
@@ -104,7 +113,7 @@ export class PersonasPolo {
       alfombra.visible = false;
       g.add(f.root, alfombra);
       this.root.add(g);
-      const p: Persona = { nombre, f, g, alfombra, plan, act, at: plan[act], s: 0, zancada: 0, espera: 0 };
+      const p: Persona = { nombre, f, g, ligera: new PersonaLigera(f, g), alfombra, plan, act, at: plan[act], s: 0, zancada: 0, espera: 0 };
       this.poner(p);
       this.gente.push(p);
     }
@@ -131,10 +140,12 @@ export class PersonasPolo {
     let calculado = false;
     const dy = this.root.position.y;
     const e = this.escena;
+    const deCerca = enteros(this.gente.map((p) => ({ d: p.g.visible && !p.papel ? p.g.position.distanceTo(ojo) : Infinity, entero: p.f.root.visible })), detalle().enteras, PIEZAS_M);
     this.gente.forEach((p, i) => {
       if (p.papel) {
         // Playing their part: at their place, the part's motion over and over (as in sanctuary 1's team challenges).
         p.alfombra.visible = false;
+        p.ligera.entera(p.g.position.distanceTo(ojo));
         p.g.visible = true;
         p.g.position.set(p.papel.x, p.papel.y - dy, p.papel.z);
         p.g.rotation.y = p.papel.yaw;
@@ -148,6 +159,7 @@ export class PersonasPolo {
         p.vestida = true;
         // The clothes of their schedule: their trade's at work and training, their own otherwise (Berón 2026-11-24).
         p.f.wear(act === "tareas" || act === "entrenamiento" ? workOutfit(this.areas.get(p.plan[act].area)?.furnish, p.nombre) : undefined);
+        p.ligera.olvida();
       }
       if (p.espera > 0) p.espera -= dt;
       const lejos = p.g.position.distanceTo(ojo);
@@ -188,7 +200,19 @@ export class PersonasPolo {
       }
       const estorba = !!e && Math.hypot(p.g.position.x - e.x, p.g.position.z - e.z) < 1.3 && Math.abs(p.g.position.y + dy - e.y) < 1.5;
       p.g.visible = ve && !estorba;
-      if (ve) p.f.update(dt);
+      if (!p.g.visible) return;
+      if (deCerca.has(i)) {
+        p.ligera.entera(p.g.position.distanceTo(ojo));
+        // (Out of a light pose, back in their own.)
+        if (p.posada) p.f.pose(p.alfombra.visible ? "lotus" : p.at.pose);
+        p.posada = false;
+        p.f.update(dt);
+        return;
+      }
+      const paso = Math.floor(p.zancada / (Math.PI / 2)) % 4;
+      const corre = !!p.camino && !p.alfombra.visible;
+      const pose = p.alfombra.visible ? "lotus" : p.at.pose;
+      if (p.ligera.ligera(corre ? `correr ${paso}` : pose, p.g.position.distanceTo(ojo), () => (corre ? p.f.run((paso * Math.PI) / 2) : p.f.pose(pose)))) p.posada = true;
     });
   }
 

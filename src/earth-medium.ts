@@ -352,7 +352,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       cielo.visible = tirano.root.visible = !sumergida;
       arboles.update(c);
       const g = malla.suelo(c.x, c.z);
-      hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 36);
+      hierba.update(c.x, c.z, g === undefined ? undefined : c.y - g);
     },
     linea() {
       const { x, z } = paseo;

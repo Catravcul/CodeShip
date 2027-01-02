@@ -52,6 +52,17 @@ const MAESTROS_DEL_MAPA: readonly MaestroGuerra[] = [
   { id: "gamba-cueva", humana: { altura: 1.76, piel: 0xf6e6e0, ropa: 0xd88a7a, pantalon: 0x4a3a3e } },
   { id: "isopodo-cueva", humana: { altura: 1.8, piel: 0xf0e8da, ropa: 0x8a8478, pantalon: 0x3a362e } },
   { id: "anfipodo-cueva", humana: { altura: 1.72, piel: 0xf4eee4, ropa: 0x5a8a7a, pantalon: 0x2e3a36 } },
+  // Hell Creek (earth medio).
+  { id: "triceratops", humana: { altura: 2.02, piel: 0x8a7458, ropa: 0xc07a4a, pantalon: 0x54402e } },
+  { id: "edmontosaurio", humana: { altura: 1.98, piel: 0xa08050, ropa: 0xb86038, pantalon: 0x4e4032 } },
+  { id: "anquilosaurio", humana: { altura: 1.7, piel: 0x7a5e42, ropa: 0xe0cc9c, pantalon: 0x54402c } },
+  { id: "paquicefalosaurio", humana: { altura: 1.84, piel: 0x7c7a4a, ropa: 0xc86a3a, pantalon: 0x4a4a2a } },
+  { id: "tiranosaurio", humana: { altura: 2.1, piel: 0x8a5a38, ropa: 0xa8442a, pantalon: 0x33201a } },
+  { id: "anzu", humana: { altura: 1.9, piel: 0x9a5230, ropa: 0x3a6a9a, pantalon: 0x3c2a24 } },
+  { id: "aquerorraptor", humana: { altura: 1.72, piel: 0x8c6a4a, ropa: 0x4a78a0, pantalon: 0x33281f } },
+  { id: "ornitomimo", humana: { altura: 1.94, piel: 0xb89a6a, ropa: 0xf4ecd8, pantalon: 0x7a5a38 } },
+  { id: "tescelosaurio", humana: { altura: 1.76, piel: 0x6a8a4a, ropa: 0xd8c890, pantalon: 0x34502c } },
+  { id: "campsosaurio", humana: { altura: 1.78, piel: 0x5e7050, ropa: 0xd8a020, pantalon: 0x34422e } },
 ];
 export const MAESTROS_GUERRA: readonly MaestroGuerra[] = [...MAESTROS_SABANA, ...MAESTROS_POLO, ...MAESTROS_REINO, ...MAESTROS_NUBES, ...MAESTROS_FONDO, ...MAESTROS_OASIS, ...MAESTROS_DEL_MAPA];
 /** A species with no look of its own yet (a habitat's new animal before its entry is written): plain, so it still shows. */

@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2027-01-02
 - **Guerras: la Terminal de Vuelo y los vehículos de los turistas** (Berón): el edificio 11 está desde el principio junto al Edificio maestro. Los turistas llegan en vuelos, el transporte público de las Residencias los reparte y la ambulancia los lleva al Hospital. Sin Terminal no llega nadie ni nada de fuera. Forma y números provisionales, hasta tener lámina ([macrocosmos §3.3](docs/design/macrocosmos.md)).
+- **Los animales de Hell Creek, para earth medio** (Berón): diez figuras nuevas en el catálogo de animales, del tricerátops al tiranosaurio, con sus medidas reales y sus conductas. Aún no salen en ningún mapa ([macrocosmos.md](docs/design/macrocosmos.md) §7.6b).
 
 ## 2027-01-01
 - **Alfombras entre las islas de las nubes** (Berón): una estación ante cada edificio y otra en la pradera. Con «Volar» eliges destino y la alfombra te lleva sola ([nubes-abierto.md](docs/design/nubes-abierto.md)).

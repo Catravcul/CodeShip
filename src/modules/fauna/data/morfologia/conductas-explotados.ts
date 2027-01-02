@@ -19,6 +19,8 @@ export interface EspecieTierra {
   readonly come: { readonly forma: Forma; readonly mide: number; readonly nombre: string; readonly presa?: boolean };
   /** Su cría (largos del adulto). */
   readonly cria: { readonly mide: number; readonly nombre: string };
+  /** False when its young do not suckle (it is no mammal): the mother stands by them instead. */
+  readonly mama?: false;
   /** Su refugio, para la conducta de nido. */
   readonly refugio?: { readonly forma: "madriguera" | "nido-hierba" | "nido-palos" | "cueva" | "piedra"; readonly nombre: string };
   readonly cs: readonly C[];
@@ -26,7 +28,8 @@ export interface EspecieTierra {
 
 export function conductaTierra(e: EspecieTierra, [categoria, id, nombre, describe, fuente]: C): Conducta {
   const base = { id, especie: e.id, categoria, nombre, describe, fuente: real(fuente), medio: e.medio, duracion: 10 };
-  const cria = (n = 0) => actor(`cria-${n}`, "cria", [p(0, "andar", [0.4 + n * 0.2, 0, 0.5], PI), p(3, categoria === "crianza" ? "mamar" : "calma", [0.25 + n * 0.12, 0, 0.1], -PI / 2)], { mide: e.cria.mide, nombre: e.cria.nombre });
+  const mama = categoria === "crianza" && e.mama !== false;
+  const cria = (n = 0) => actor(`cria-${n}`, "cria", [p(0, "andar", [0.4 + n * 0.2, 0, 0.5], PI), p(3, mama ? "mamar" : "calma", [0.25 + n * 0.12, 0, 0.1], -PI / 2)], { mide: e.cria.mide, nombre: e.cria.nombre });
   switch (categoria) {
     case "alimentacion":
     case "caza":
@@ -34,7 +37,7 @@ export function conductaTierra(e: EspecieTierra, [categoria, id, nombre, describ
     case "crianza":
     case "nacimiento":
     case "reproduccion":
-      return { ...base, reparto: [actor("madre", "madre", [p(0, "calma", [0, 0, 0], PI / 2), p(2, categoria === "crianza" ? "tumbado" : "calma")]), cria(0), cria(1)], momentos: momentos([[0, "La madre"], [3, "Sus crías"]]) };
+      return { ...base, reparto: [actor("madre", "madre", [p(0, "calma", [0, 0, 0], PI / 2), p(2, mama ? "tumbado" : "calma")]), cria(0), cria(1)], momentos: momentos([[0, "La madre"], [3, "Sus crías"]]) };
     case "social":
       return { ...base, reparto: [actor("uno", "adulto", [p(0, "andar", [-0.8, 0, 0], PI / 2), p(3, "calma", [-0.3, 0, 0], PI / 2)]), actor("otro", "grupo", [p(0, "andar", [0.8, 0, 0.2], -PI / 2), p(3, "calma", [0.3, 0, 0], -PI / 2)])], momentos: momentos([[0, "Se encuentran"], [3, "Juntos"]]) };
     case "sueno":

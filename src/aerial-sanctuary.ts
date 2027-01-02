@@ -80,7 +80,9 @@ import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, rutaVuelo, type Field } fr
 import { ESCALA_VUELO } from "@modules/aerial-sanctuary/data/tallas-nave";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
-import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import type { Floor, Solid, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import { TURISMO } from "@modules/transporte/data/santuarios";
+import { TurismoAbierto } from "./turismo-abierto";
 import { ENTRADA_S2, FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
@@ -554,6 +556,14 @@ const WORLD_MARCO: WalkWorld = GIRA ? { ...WORLD, waters: WORLD.waters.map((w) =
 const WORLD_MUNDO: WalkWorld = GIRA
   ? { ...WORLD, floors: WORLD.floors.filter((f) => !aboardBox(f, f.y + 0.1)), solids: WORLD.solids.filter((q) => !aboardBox(q, (q.y0 + q.y1) / 2)), waters: WORLD.waters.filter((w) => isHallLake(w.id) || !aboardBox(w, (w.yBottom + w.yTop) / 2)) }
   : WORLD;
+/** The terminal of this zone of the 3, its vehicles and the tourists (turismo-abierto.ts): its boxes, in the walk world before it is indexed. */
+const turismo = ZONA && new TurismoAbierto(TURISMO[ZONA], (x, z) => SUELO_ISLA(x, z) ?? -9, { tonos: REINO_Z ? { claro: 0xf6f4ff, madera: 0xc79a62, vidrio: 0xa9c8ec, piedra: 0xe6e2ee } : { claro: 0xf1ece0, madera: 0xa27546, vidrio: 0x8fc4cf, piedra: 0xd8cbb0 } });
+if (turismo) {
+  outside.add(turismo.root);
+  const { floors, solids } = turismo.cajas("turismo");
+  (WORLD.floors as Floor[]).push(...floors);
+  (WORLD.solids as Solid[]).push(...solids);
+}
 const walkIndex = new WalkIndex(WORLD_MARCO);
 const walkIndexMundo = GIRA ? new WalkIndex(WORLD_MUNDO) : walkIndex;
 /**
@@ -998,6 +1008,7 @@ function areaMap(): AreaMap {
       nodes.unshift({ id: `zona:${z}`, label: z === "reino" ? "Reino de las nubes (40 km)" : "La isla (bajo las nubes)", desc: z === "reino" ? `Los pisos y el nacimiento de la abeja a ~40 km, sobre el mar de nubes${ZONA === z ? " · aquí" : ": se llega volando en la isla por encima de todo y de la cumbre"}` : `La isla de Galápagos al nivel del mar, bajo la capa de nubes${ZONA === z ? " · aquí" : ": se llega volando en el reino por debajo de todos los pisos"}`, goal: LLEGADA[z], fixture: LLEGADA[z], centre: { x: p.x, y: p.y, z: p.z }, half: { x: 40, y: 10, z: 40 }, category: "Zona", scope: { zona: z } });
     }
   }
+  for (const q of turismo?.sitios() ?? []) nodes.push({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, centre: { x: q.x, y: turismo!.ante(q.id)!.y, z: q.z }, half: { x: q.r, y: 2, z: q.r }, category: q.cat, scope: { isla: "entrenamiento", zona: ZONA! } });
   // T108 (D138): the 2's hierarchy starts with its three scenes: the ship, the nuclear plant and the trench floor.
   const scopes: AreaScope[] = [...(NIVEL === 2 ? [ESCENAS_S2] : []), ...byKind.values()];
   wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
@@ -1028,6 +1039,21 @@ const areasWindow = new AreasWindow(root, {
 function irAlNodo(n: AreaNode): void {
   siguiendo.parar();
   dejarDuelo();
+  const parada = turismo?.ante(n.id);
+  if (parada) {
+    if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+    const b = placeAt(worldAt(parada.x, parada.z, parada.y), parada.x, parada.y, parada.z);
+    if (!b) return;
+    fade();
+    endFlight();
+    walk.moved();
+    mode = { kind: "libre" };
+    body = b;
+    yaw = walk.facing = Math.atan2(-(parada.mira.x - b.x), -(parada.mira.z - b.z));
+    pitch = 0;
+    refreshPad();
+    return say(n.label);
+  }
   // T117 (D154): behind a gate, a place of the same scene is reached there; any other, back through the gate first.
   const abierta = compuertaHost.gate;
   if (abierta) {
@@ -3781,6 +3807,7 @@ function frame(now: number): void {
   tallaRig.scale.setScalar(grimorio.talla);
   crowd.update(dt, hour());
   gente.frame(dt, hour(), dia(), GIRA ? camEnMarco() : camera.position);
+  turismo?.frame(dt, camera.position);
   gente.root.visible = NIVEL === 2 ? place === "dentro" : place === "fuera";
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
@@ -3934,6 +3961,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   dejarDeSeguir() {
     siguiendo.parar();
   },
+  turismo,
+  irAlNodo,
   nidoPaloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.

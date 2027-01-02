@@ -1,3 +1,4 @@
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import { EMPLAZAMIENTOS, LLEGADA, SAB_MAP } from "../data/sab-map";
 import { ESPECIES, type Arboles, type Especie } from "./flora";
 import { HABITATS } from "./habitats";
@@ -137,7 +138,7 @@ export function despejado(x: number, z: number, r: number): boolean {
   if (Math.hypot(x - LLEGADA.x, z - LLEGADA.z) < LLEGADA_M + r) return true;
   for (const e of EMPLAZAMIENTOS) if (Math.hypot(x - e.x, z - e.z) < e.claro + r) return true;
   for (const q of HABITATS) if (Math.hypot(x - q.x, z - q.z) < HOGAR_M + r) return true;
-  return false;
+  return ocupado(TURISMO.sabana, x, z, r);
 }
 
 /**

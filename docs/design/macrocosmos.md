@@ -142,6 +142,8 @@ ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. 
   (160 de energía y 120 de materia técnica). Pide a alguien dentro, que recibe los vuelos.
 - **Los vuelos**: uno cada 2 horas con 16 plazas, más al ampliarla. Nunca trae a más gente de la que cabe en los edificios
   atendidos, contando a quien va de camino.
+- **Se les ve** (`domain/turistas-guerra.ts`): hasta seis esperan el bus ante la Terminal y hasta tres pasean ante cada edificio que
+  visitan, con sombrero y mochila, veinte como mucho en todo el campo. Bajo el agua, en su burbuja.
 - **La revisión**: media hora en la Terminal antes de entrar. Después cada vehículo los reparte:
   - el **transporte público**, uno por cada Residencias de la base: 16 plazas y 4 paradas como mucho;
   - la **ambulancia**, una por Hospital: 4 plazas, y es la única que lleva gente al Hospital.

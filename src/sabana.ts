@@ -1,5 +1,7 @@
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { companerasDe, descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
+import { TurismoAbierto } from "./turismo-abierto";
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import * as THREE from "three";
 import { nombreHumano } from "./gente-propia";
 import { figuraJugadora } from "./adapters/three/jugadora";
@@ -136,7 +138,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const agua = new AguaSabana(hid, H, tex, cascada());
   hecho("agua");
   const domo = new CieloSabana(tex.ruido);
-  const arb = sembrar(H, (x, z, s) => hid.agua(x, z, s));
+  // (Nor on the terminal and its stops.)
+  const arb = sembrar(H, (x, z, s) => (ocupado(TURISMO.sabana, x, z, 5) ? s : hid.agua(x, z, s)));
   hecho("siembra");
   if (detalle().sombras) terreno.comunes.uSombra!.value = sombrasSabana(arb);
   hecho("sombras");
@@ -154,7 +157,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   // The scree: where she can walk, out of the water and of the buildings' clearings.
   // (And the rock of the leopardess's cave, stepped on like the kopjes'.)
   const cueva = cuevaLeoparda(suelo);
-  const piedras = ponerRocas([...bloquesKopjes(), ...pedregal(H, (x, z) => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && !enClaro(x, z)), ...cueva.bloques], suelo);
+  const piedras = ponerRocas([...bloquesKopjes(), ...pedregal(H, (x, z) => enMapa(x, z) && hid.agua(x, z, suelo(x, z)) === undefined && !enClaro(x, z) && !ocupado(TURISMO.sabana, x, z, 3)), ...cueva.bloques], suelo);
   const rocas = rocasSabana(piedras);
   hecho("rocas");
   // The termite mounds of the pasture and the trunks the elephants fell: clear of the water, the clearings and the rocks.
@@ -346,7 +349,11 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
     const m = colosal?.madera?.techo(x - COLOSAL.x, paseo.y - COLOSAL.y, z - COLOSAL.z);
     return m === undefined ? undefined : m + COLOSAL.y;
   };
-  const paseo: Paseo = new Paseo(o.camera, { suelo: pisa, agua: aguaEn, techo, sueloCamara: suelo, buceo: true }, avatar);
+  // --- The terminal, its vehicles and the tourists (turismo-abierto.ts). ---
+  const turismo = new TurismoAbierto(TURISMO.sabana, suelo, { tonos: { claro: 0xefe2c4, madera: 0x8a5a34, vidrio: 0x9cc4c0, piedra: 0xcdb083 } });
+  scene.add(turismo.root);
+  hecho("turismo");
+  const paseo: Paseo = new Paseo(o.camera, turismo.sobre({ suelo: pisa, agua: aguaEn, techo, sueloCamara: suelo, buceo: true }, () => paseo), avatar);
   // She starts in the plain south of SAB-002, its three trees ahead and the mesas behind them.
   paseo.poner(LLEGADA.x, LLEGADA.z, Math.atan2(LLEGADA.x - SITIO_SAB002.x, LLEGADA.z - SITIO_SAB002.z));
 
@@ -806,6 +813,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       agua.frame(t, solAhora.dir, cielo.dia, domo.horizonte, domo.cenit, domo.solColor);
       arboles.frame(cam, luz, t);
       hierba.frame(cam, t, luz);
+      turismo.frame(dt, cam);
       carrizos.frame(t);
       if (luego.length) seguirLuego(5);
       bruma.frame(t, cielo.dia);
@@ -888,6 +896,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       ...edificios.flatMap((e) => e.cat.salas.map((s) => ({ id: `sala:${s.id}`, label: `${e.sitio.id} · ${s.nombre}`, desc: `${s.edificio}: ${s.desc}`, x: e.sitio.x, z: e.sitio.z, r: 2, cat: "Interiores" }))),
       // Each family's home (Ir: beside it, at its kind's safe distance); who is where, in the Fauna window.
       ...HABITATS.map((h) => ({ id: `fauna:${h.especie}`, label: `${nombreFauna(h.especie)}: ${h.nombre}`, desc: `${h.codigo}. ${h.desc}`, x: h.x, z: h.z, r: h.vistaM, cat: "Fauna" })),
+      ...turismo.sitios(),
       ...jefes.sitios(),
       ...maestros.sitios(),
       // Each human, where they are now (Ir: beside them).
@@ -919,6 +928,16 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       salirDe(); // anywhere else is outside
       siguiendo.parar();
+      const parada = turismo.ante(id);
+      if (parada) {
+        llegada = undefined;
+        if (paseo.volando) paseo.posar();
+        paseo.y = parada.y;
+        paseo.poner(parada.x, parada.z, Math.atan2(parada.x - parada.mira.x, parada.z - parada.mira.z));
+        paseo.pitch = 0;
+        antes = { x: paseo.x, z: paseo.z };
+        return;
+      }
       if (id === "lugar:bajo-comandante") {
         // In the water before the great womb, by the widest gap of its cage of roots.
         paseo.poner(COLOSAL.x + Math.sin(HUECO) * 23, COLOSAL.z + Math.cos(HUECO) * 23, HUECO);
@@ -1069,6 +1088,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       },
       cortejo,
       personas,
+      turismo,
       maestros,
       jefes,
       /** Moves the scene's clock on (the guardian's round with it). */

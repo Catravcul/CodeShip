@@ -1,4 +1,5 @@
 import type { DepsDuelo } from "./duelo-escena";
+import type { Sitio } from "./escena-propia";
 import type * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
@@ -99,6 +100,8 @@ export interface EscenaCompuerta {
   ir?(sitio: string): boolean;
   /** Its people now (gente-escena.ts): the Mapa's «Personajes». */
   personas?(): readonly { readonly id: string; readonly label: string; readonly desc: string; readonly x: number; readonly z: number; readonly r: number }[];
+  /** Its places that are not in the ship's Mapa (the terminal and its stops: turismo-abierto.ts). */
+  sitios?(): readonly Sitio[];
   /** A5/A6: its guide, shown on top of the ship's Mapa (no button of its own on the HUD). */
   guia?(): { readonly titulo: string; readonly html: string };
   /** Para las pruebas en vivo. */

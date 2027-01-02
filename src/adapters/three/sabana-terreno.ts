@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { ANDEN, TURISMO } from "@modules/transporte/data/santuarios";
+import { PLANTA } from "@modules/transporte/data/terminal";
 import { EMPLAZAMIENTOS } from "@modules/sabana/data/sab-map";
 import type { Hidro } from "@modules/sabana/domain/hidro";
 import { REJILLA_SUELTOS } from "@modules/sabana/domain/sueltos";
@@ -329,7 +331,8 @@ export function texturasSabana(h: Horneado): TexturasSabana {
 export function glslSuelo(h: Horneado): string {
   const f = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
   // The clearing of each building that stands: its grass is kept short (its door's ring is on the ground).
-  const claros = EMPLAZAMIENTOS.filter((e) => e.hecho && !e.enLago)
+  const T = TURISMO.sabana.terminal;
+  const claros = [...EMPLAZAMIENTOS.filter((e) => e.hecho && !e.enLago), { x: T.x, z: T.z, claro: PLANTA.r * T.k * 1.5 }, ...TURISMO.sabana.paradas.map((p) => ({ x: p.x, z: p.z, claro: (ANDEN.r + 2.5) / 0.7 }))]
     .map((e) => `  claro = max(claro, 1.0 - smoothstep(${f(e.claro * 0.7)}, ${f(e.claro)}, distance(p, vec2(${f(e.x)}, ${f(e.z)}))));`)
     .join("\n");
   return /* glsl */ `

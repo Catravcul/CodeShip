@@ -3,6 +3,7 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
 import { bloquesMundo, marcos } from "@modules/fauna/data/morfologia/insecto-humano";
 import { CASAS_HADAL, FIJOS_HADAL, FOSA, LIBRES_FONDO, XENOFIOFOROS, largoDibujoHadal, type CasaHadal, type SitioFondo } from "../data/fondo-hadal";
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import { sueloFondo, tipoTerreno } from "../domain/terreno-fosa";
 
 /**
@@ -15,7 +16,8 @@ import { sueloFondo, tipoTerreno } from "../domain/terreno-fosa";
 /** El orden de las casas (para sembrar distinto en cada una). */
 const ORDEN_CASAS = Object.keys(CASAS_HADAL) as CasaHadal[];
 
-const libre = (x: number, z: number, margen = 0): boolean => LIBRES_FONDO.every((l) => Math.hypot(x - l.x, z - l.z) >= l.r + margen);
+/** (Nor on the terminal and its stops: transporte/data/santuarios.ts.) */
+const libre = (x: number, z: number, margen = 0): boolean => !ocupado(TURISMO.fondo, x, z, margen) && LIBRES_FONDO.every((l) => Math.hypot(x - l.x, z - l.z) >= l.r + margen);
 
 /** Un punto de la casa `c` para el `i`-ésimo (sembrado), fuera de lo que se deja libre. */
 export function puntoEnCasa(c: CasaHadal, s: number): { x: number; z: number } {

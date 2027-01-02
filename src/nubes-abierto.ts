@@ -1,3 +1,5 @@
+import { TurismoAbierto } from "./turismo-abierto";
+import { TURISMO, paradasNubes } from "@modules/transporte/data/santuarios";
 import * as THREE from "three";
 import { BajoAgua } from "./adapters/three/bajo-agua";
 import { figuraJugadora } from "./adapters/three/jugadora";
@@ -28,7 +30,7 @@ import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { FAUNA_NUBES, TRATOS_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { LIMITE_NUBES } from "@modules/protecciones/data/protecciones";
 import { Seguimiento } from "@modules/tasks/application/seguir";
-import { HABITATS_NUBES, JEFES_NUBES, LLEGADA, MANTA_COLOSAL, MAR_DE_NUBES_Y, NODOS } from "@modules/nubes-abierto/data/nubes-abierto";
+import { HABITATS_NUBES, JEFES_NUBES, LLEGADA, MANTA_COLOSAL, MAR_DE_NUBES_Y, NODOS, giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Troncos, plantado } from "@modules/nubes-abierto/domain/plantado";
 import { CORTEJO_NUBES, cabezaVuelo, enVuelo } from "@modules/nubes-abierto/domain/dragon";
 import { agua, habitatEn, orilla, vientre } from "@modules/nubes-abierto/domain/terreno";
@@ -148,6 +150,9 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     const v = vientre(x, z);
     return paseo.y + 1.7 < v ? { que: "nada", techo: v } : { que: "tierra", y: g };
   }
+  // --- The terminal on its own island, its vehicles and the tourists (turismo-abierto.ts). ---
+  const turismo = new TurismoAbierto(TURISMO.nubes, (x, z) => malla.suelo(x, z) ?? MAR_DE_NUBES_Y, { tonos: { claro: 0xf6f4ff, madera: 0xc79a62, vidrio: 0xa9c8ec, piedra: 0xdcd6e6 }, paradas: paradasNubes(NODOS, giroDe) });
+  scene.add(turismo.root);
   const vacio = (): number | undefined => (paseo.volando ? MAR_DE_NUBES_Y : undefined);
   function suelo(x: number, z: number): number | undefined {
     const b = bajo(x, z);
@@ -184,7 +189,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   }
   const paseo: PaseoNubes = new PaseoNubes(
     o.camera,
-    {
+    turismo.sobre({
       suelo,
       agua: aguaEn,
       // Only the lagoon is deep enough to go under.
@@ -202,7 +207,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
         const b = bajo(x, z);
         return b.que === "tierra" ? b.y : undefined;
       },
-    },
+    }, () => paseo),
     avatar,
   );
   const mirando = (x: number, z: number, a: { readonly x: number; readonly z: number }): number => Math.atan2(-(a.x - x), -(a.z - z));
@@ -385,9 +390,10 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const cabeza = cabezaVuelo(t, MEDIDAS.mantas.dragon.hastaX);
       cortejo.update(t, cabezaNivelada(cabeza.en, cabeza.rumbo));
       gente.pasa(dt, o.camera.position);
+      turismo.frame(dt, o.camera.position);
       maestros.frame(dt, t, gente.hora, { x: paseo.x, z: paseo.z });
       // (Whatever left her with nothing under her: she flies.)
-      if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada") {
+      if (!paseo.volando && paseo.derribada <= 0 && !paseo.bucea && bajo(paseo.x, paseo.z).que === "nada" && turismo.pisa(paseo.x, paseo.z, paseo) === undefined) {
         paseo.despegar();
         paseo.prestada = true;
       }
@@ -410,7 +416,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       const donde = interiores.linea(paseo) ?? (isla ? `${paseo.y < isla.nodo.y - 20 ? "Bajo la isla: " : ""}${isla.nodo.nombre}` : malla.suelo(paseo.x, paseo.z) === undefined ? "Cielo abierto" : bajo(paseo.x, paseo.z).que === "nada" ? "Bajo el territorio" : HABITATS_NUBES.find((h) => h.id === habitatEn(paseo.x, paseo.z))!.nombre);
       return `Las nubes · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, ...interiores.sitios(), ...alfombras.sitios(), { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
+    sitios: () => [...SITIOS, ...turismo.sitios(), ...interiores.sitios(), ...alfombras.sitios(), { id: "comandante", label: "El Comandante del Gas, colosal", desc: "El guardián de las nubes: un dragón de gas que da vueltas sobre las diez islas; se llega volando", x: enVuelo(t).x, z: enVuelo(t).z, r: 200, cat: "Comandantes" },
       ...gente.lista().map((p) => ({ id: `persona:${p.nombre}`, label: nombreHumano(p.nombre), desc: `Ahora ${p.que}`, x: p.x, z: p.z, r: 2, cat: "Personajes" }))],
     ir(id: string) {
       siguiendo.parar();
@@ -420,6 +426,8 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       else interiores.cierra();
       if (alfombras.ir(id)) return;
       alfombras.baja();
+      const parada = turismo.ante(id);
+      if (parada) return poner(parada.x, parada.z, parada.y + 0.3, mirando(parada.x, parada.z, parada.mira));
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) return irIsla(isla);
       const persona = id.startsWith("persona:") ? gente.lista().find((q) => q.nombre === id.slice(8)) : undefined;
@@ -475,6 +483,6 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, interiores, alfombras, gente, jefes, maestros, cortejo, fauna, islas, malla, volarA, poner, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, alfombras, gente, jefes, maestros, cortejo, fauna, islas, malla, turismo, volarA, poner, reloj: (s: number) => void (t = s) },
   };
 }

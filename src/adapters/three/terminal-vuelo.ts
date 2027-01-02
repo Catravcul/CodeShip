@@ -1,21 +1,27 @@
 import * as THREE from "three";
-import { APEADEROS, PISTA } from "@modules/earth-medium/data/earth-medium";
+import { PISTA, PLANTA, SALA, SITIOS_VEHICULO } from "@modules/transporte/data/terminal";
+import { ANDEN, type Base } from "@modules/transporte/data/santuarios";
 import { aro, bola, caja, pieza, tubo, une } from "./guerra-modelos";
 
 /**
- * LA TERMINAL DE VUELO DE EARTH MEDIO (docs/design/earth-medium.md «La Terminal y sus vehículos»), provisional: los documentos de
- * Berón dejan su forma abierta y no hay lámina. Con la madera, el vidrio y los pétalos blancos de sus vecinos: la sala de
- * llegadas bajo una bóveda de costillas, la pista delante, la torre de control y los sitios de los tres vehículos. En los
- * metros de su isla, que mira a +z. Se anda por dentro.
+ * LA TERMINAL DE VUELO PROVISIONAL (docs/design/turismo-abierto.md), la de earth medio y la de los demás mundos abiertos: los
+ * documentos de Berón dejan su forma abierta y no hay lámina. La sala de llegadas bajo una bóveda de costillas, la pista
+ * delante, la torre de control y los sitios de los tres vehículos (transporte/data/terminal.ts), con los tonos de sus
+ * vecinos. Mira a +z. Se anda por dentro.
  */
-const [BLANCO, MADERA, VIDRIO, PIEDRA] = [0xf1ece0, 0xa27546, 0x8fc4cf, 0xd8cbb0];
+export interface TonosTerminal {
+  readonly claro: number;
+  readonly madera: number;
+  readonly vidrio: number;
+  readonly piedra: number;
+}
+/** Earth medio's: the wood, the glass and the white petals of its neighbours. */
+const TIERRA: TonosTerminal = { claro: 0xf1ece0, madera: 0xa27546, vidrio: 0x8fc4cf, piedra: 0xd8cbb0 };
 const [ASFALTO, ORO, LUZ] = [0x3d4650, 0xffd257, 0x9ffbf0];
-/** The arrivals' hall: its middle, half its length, and the half width and height of its vault, m. */
-const SALA = { x: 2, z: -26, largo: 36, rz: 15, alto: 15 } as const;
 const TORRE = { x: 58, z: -24, alto: 40 } as const;
 
 /** The vault, glass between white ribs, open in front between x = −9 and 9 (from its middle). */
-function sala(): THREE.BufferGeometry[] {
+function sala({ claro: BLANCO, madera: MADERA, vidrio: VIDRIO, piedra: PIEDRA }: TonosTerminal): THREE.BufferGeometry[] {
   const { x, z, largo, rz, alto } = SALA;
   const n = 12;
   const en = (a: number): readonly [number, number] => [z + Math.cos(a) * rz, Math.sin(a) * alto];
@@ -41,7 +47,7 @@ function sala(): THREE.BufferGeometry[] {
   return out;
 }
 /** The pad: dark, its ring, its H and its lights. */
-function pista(): THREE.BufferGeometry[] {
+function pista({ claro: BLANCO }: TonosTerminal): THREE.BufferGeometry[] {
   const { x, y, z, r } = PISTA;
   const q = y + 0.02;
   return [
@@ -58,12 +64,12 @@ function pista(): THREE.BufferGeometry[] {
 /** Where the bus, the ambulance and the fire engine stand, each with its colour. */
 function sitios(): THREE.BufferGeometry[] {
   return ([["bus", 0x2f6a46], ["ambulancia", 0x1fae72], ["bomberos", 0xc8281e]] as const).flatMap(([id, color]) => {
-    const { x, z } = APEADEROS[`terminal-${id}`]!;
+    const { x, z } = SITIOS_VEHICULO[id];
     return [pieza(caja(7.5, 0.2, 12.5), ASFALTO, [x, -0.06, z]), ...[1, -1].map((s) => pieza(new THREE.PlaneGeometry(0.4, 12.5), color, [x + s * 3.5, 0.07, z], [-Math.PI / 2, 0, 0])), pieza(new THREE.PlaneGeometry(7.4, 0.5), color, [x, 0.07, z - 6], [-Math.PI / 2, 0, 0])];
   });
 }
 /** The control tower: a trunk that opens, its ring of glass and its petals. */
-function torre(): THREE.BufferGeometry[] {
+function torre({ claro: BLANCO, madera: MADERA, vidrio: VIDRIO }: TonosTerminal): THREE.BufferGeometry[] {
   const { x, z, alto } = TORRE;
   return [
     pieza(tubo(2.6, 5, alto, 12), MADERA, [x, alto / 2 - 0.5, z]),
@@ -77,4 +83,54 @@ function torre(): THREE.BufferGeometry[] {
     pieza(bola(0.5), 0xff5a4a, [x, alto + 15.6, z]),
   ];
 }
-export const terminalTierra = (): THREE.BufferGeometry => une([...sala(), ...pista(), ...sitios(), ...torre()]);
+const edificio = (t: TonosTerminal): THREE.BufferGeometry[] => [...sala(t), ...pista(t), ...sitios(), ...torre(t)];
+export const terminalTierra = (t: TonosTerminal = TIERRA): THREE.BufferGeometry => une(edificio(t));
+
+/** What holds the terminal up where it has no island of its own, its top on y = 0: an apron that slopes to the ground, a pontoon, a cloud or a rock that floats. */
+function base(b: Base, { piedra, claro }: TonosTerminal): THREE.BufferGeometry[] {
+  const { x, z, r } = PLANTA;
+  // (Just under the pad, the places and the hall, that have their own floor.)
+  const Y = -0.02;
+  if (b === "tierra") return [pieza(tubo(r, r + 14, 4, 40), piedra, [x, Y - 2, z])];
+  if (b === "agua")
+    return [
+      pieza(tubo(r, r + 2, 1.5, 40), piedra, [x, Y - 0.75, z]),
+      pieza(aro(r, 0.5), claro, [x, Y - 0.35, z], [Math.PI / 2, 0, 0]),
+      ...Array.from({ length: 10 }, (_, i) => (i / 10) * Math.PI * 2).map((a) => pieza(tubo(4, 4, 3.5, 10), claro, [x + Math.cos(a) * (r - 5), Y - 3, z + Math.sin(a) * (r - 5)])),
+    ];
+  const losa = pieza(tubo(r, r, 1.6, 40), piedra, [x, Y - 0.8, z]);
+  const n = 11;
+  const vuelta = Array.from({ length: n }, (_, i) => (i / n) * Math.PI * 2);
+  if (b === "nube")
+    return [
+      losa,
+      pieza(bola(1, 2), 0xffffff, [x, -15, z], [0, 0, 0], [r * 0.95, 14, r * 0.95]),
+      ...vuelta.map((a, i) => pieza(bola(1, 2), i % 2 ? 0xffffff : 0xeef3fb, [x + Math.cos(a) * r * 0.82, -13 - (i % 3) * 4, z + Math.sin(a) * r * 0.82], [0, a, 0], [20 + (i % 3) * 5, 11, 18 + (i % 4) * 3])),
+    ];
+  return [
+    losa,
+    pieza(tubo(r, r * 0.72, 12, 15), 0x9a7350, [x, -7.5, z]),
+    pieza(tubo(r * 0.72, r * 0.3, 20, 11), 0x84706a, [x, -23.5, z], [0, 0.3, 0]),
+    pieza(tubo(r * 0.3, 2, 22, 7), 0x84706a, [x, -44.5, z], [0, 0.7, 0]),
+  ];
+}
+/** The terminal with its own ground, `k` times its plan: in its own metres, its floor on y = 0. */
+export const terminalEn = (k: number, b: Base, t: TonosTerminal = TIERRA): THREE.BufferGeometry => une([...edificio(t), ...base(b, t)]).scale(k, k, k);
+
+let suelto: THREE.BufferGeometry | undefined;
+/** A stop of the lines: a low deck with its ring, its sign and its lights, over whatever is under it. */
+export function anden(p: { readonly x: number; readonly y: number; readonly z: number }, mat: THREE.Material): THREE.Mesh {
+  const { r } = ANDEN;
+  suelto ??= une([
+    pieza(tubo(r, r + 2.5, 1.2, 28), 0xcfc4ad, [0, -0.6, 0]),
+    pieza(new THREE.RingGeometry(r * 0.9, r * 0.96, 28), 0x2f6a46, [0, 0.02, 0], [-Math.PI / 2, 0, 0]),
+    ...Array.from({ length: 6 }, (_, i) => (i / 6) * Math.PI * 2 + 0.5).map((a) => pieza(bola(0.16), LUZ, [Math.cos(a) * (r - 0.4), 0.1, Math.sin(a) * (r - 0.4)])),
+    pieza(tubo(0.08, 0.1, 3.4, 6), 0xf1ece0, [r - 0.8, 1.7, 0]),
+    pieza(caja(1.3, 0.9, 0.1), 0x2f6a46, [r - 0.8, 3.3, 0]),
+    pieza(caja(0.9, 0.4, 0.13), 0xf1ece0, [r - 0.8, 3.35, 0]),
+  ]);
+  const m = new THREE.Mesh(suelto, mat);
+  m.name = "parada";
+  m.position.set(p.x, p.y, p.z);
+  return m;
+}

@@ -30,6 +30,8 @@ import { Completos } from "./guerra-completos";
 import { GenteLigera, pielPorInstancia } from "./guerra-gente";
 import { marcaRol } from "./guerra-roles";
 import { nave, vehiculo, type FormaVehiculo, type Marcha } from "./guerra-vehiculos";
+import { CuerposTuristas, pasoDe } from "./turistas-vista";
+import { TURISTAS_VISTOS, fila, paseo, type TuristaVisto } from "@modules/macrocosmos/domain/turistas-guerra";
 import { INCENDIO, TERMINAL } from "@modules/macrocosmos/data/turismo";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe, uniformeDeFaena } from "@modules/macrocosmos/domain/jornada-guerra";
@@ -136,6 +138,8 @@ const KRILL_CLAVE = { largoM: 10, fuera: { n: 9, r: 37, y: 22 }, dentro: { n: 5,
 
 /** How far up and aside the terminal's craft is first seen (m),. */
 const VIENE_M = { alto: 46, lado: 62 } as const;
+/** Someone with their hat, as tall as the game's figure stands, m; and their two steps on the field. */
+const TURISTA_M = { alto: 1.85, zancada: 4.6 } as const;
 /** How soon a vehicle drawn catches up with where the match, by tenths of a second, has it. */
 const SIGUE = 11;
 
@@ -258,6 +262,9 @@ export class GuerraVista {
   /** The materials of those who wear a picture, by it. */
   private readonly conMapa = new Map<THREE.Texture, THREE.Material>();
   private readonly gente = new Map<string, Tanda>();
+  /** The tourists (turistas-vista.ts), by their shape in each pose. */
+  private readonly cuerposTuristas = new CuerposTuristas();
+  private readonly turistas = new Map<THREE.BufferGeometry, Tanda>();
   private readonly criaturas = new Map<string, Tanda>();
   /** Each hero in this match, by `<who>|<pose>` (guerra-modelos.ts `heroe`); until theirs arrives, one more of the people. */
   private readonly heroes = new Map<string, Tanda>();
@@ -830,6 +837,7 @@ export class GuerraVista {
     this.completos?.olvida((id) => p.unidades.some((u) => u.id === id));
     this.animales(elegidas.size > 0, dt);
     this.viajes(dt);
+    this.paseantes(dt);
     if (this.solares.length) {
       const late = 1 + 0.06 * Math.sin(this.t * 5);
       for (const i of this.solares) {
@@ -902,6 +910,41 @@ export class GuerraVista {
       }
     }
     for (const id of this.rodando.keys()) if (!fuera.has(id)) this.rodando.delete(id);
+  }
+  /** The tourists: before the terminal, those who wait, and before each building, those who visit it (domain/turistas-guerra.ts); this side's first. */
+  private paseantes(dt: number): void {
+    const { p } = this;
+    this.cuerposTuristas.pasa(dt);
+    let quedan: number = TURISTAS_VISTOS.todos;
+    const suyos = [...p.bandos].filter((b) => !b.fuera).sort((a, b) => Number(b.id === this.yo) - Number(a.id === this.yo));
+    for (const b of suyos) {
+      const mio = p.aliados(b.id, this.yo);
+      const van = (e: EdificioGuerra, ts: readonly TuristaVisto[]): void => {
+        if (!mio && !this.veo(e.x, e.z)) return;
+        ts.forEach((q, i) => {
+          if (quedan-- > 0) this.turista(q, e.id + i);
+        });
+      };
+      const e = p.terminal(b);
+      const esperan = p.turismo[b.id]!.enTerminal;
+      if (e && esperan) van(e, fila(e, b, radioDe(e.tipo), esperan));
+      for (const q of p.edificios) if (q.bando === b.id && q.visitas > 0 && q.obra >= 1 && q !== e) van(q, paseo(q, b, radioDe(q.tipo), q.visitas, this.t));
+    }
+    for (const t of this.turistas.values()) t.acaba();
+  }
+  /** One of them; under water, in a bubble, as everyone who wears no wetsuit. */
+  private turista(q: TuristaVisto, n: number): void {
+    const [i, k] = [n % this.cuerposTuristas.cuantos, pasoDe(q.anda, q.m, TURISTA_M.zancada)];
+    const g = this.cuerposTuristas.en(i, k);
+    if (!g) return;
+    let t = this.turistas.get(g);
+    if (!t) this.turistas.set(g, (t = this.nueva(new Tanda(g, this.mat, TURISTAS_VISTOS.todos))));
+    const agua = !!this.pompas && this.p.terreno.bajoAgua(q.x, q.z);
+    const r = TALLA_UNIDAD.gente * BURBUJA_PERSONA;
+    const y = agua ? r - TALLA_UNIDAD.gente * 0.5 + 0.5 + Math.sin(this.t * 1.5 + n * 1.7) * 0.25 : 0;
+    t.pon(q.x, y, q.z, q.yaw, GENTE_ALTO / TURISTA_M.alto);
+    if (agua) this.pompas!.pon(q.x, y + TALLA_UNIDAD.gente * 0.5, q.z, 0, r);
+    else this.sombras.pon(q.x, 0.09, q.z, 0, 1.3);
   }
   /** The smoke of a building that burns: puffs that climb from its top, swell and go. */
   private humea(id: number, x: number, z: number, y: number, r: number): void {

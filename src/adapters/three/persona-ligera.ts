@@ -81,7 +81,7 @@ function paleta(t: THREE.Texture): Uint8ClampedArray | null {
 }
 
 /** Todo lo que se ve de una figura, en su postura de ahora, en una malla del espacio de `g`. */
-function enUnaMalla(root: THREE.Object3D, g: THREE.Object3D): THREE.BufferGeometry | undefined {
+export function enUnaMalla(root: THREE.Object3D, g: THREE.Object3D): THREE.BufferGeometry | undefined {
   g.updateWorldMatrix(true, false);
   g.updateMatrixWorld(true); // (this one, and not the other, refreshes the skinned meshes)
   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();

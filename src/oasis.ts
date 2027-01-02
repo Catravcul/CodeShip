@@ -1,3 +1,5 @@
+import { TurismoAbierto } from "./turismo-abierto";
+import { TURISMO } from "@modules/transporte/data/santuarios";
 import * as THREE from "three";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { BajoAgua } from "./adapters/three/bajo-agua";
@@ -64,7 +66,10 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
   scene.add(avatar.g);
-  const paseo = new Paseo(o.camera, { suelo, agua, buceo, techo }, avatar);
+  // --- The terminal, its vehicles and the tourists, that come up from the lake (turismo-abierto.ts). ---
+  const turismo = new TurismoAbierto(TURISMO.oasis, (x, z) => suelo(x, z) ?? 0, { tonos: { claro: 0xd9cdf2, madera: 0x7a5a8a, vidrio: 0x8fe0e6, piedra: 0x8c83a6 }, luz: 0x3a3550 });
+  scene.add(turismo.root);
+  const paseo: Paseo = new Paseo(o.camera, turismo.sobre({ suelo, agua, buceo, techo }, () => paseo), avatar);
   const mirando = (x: number, z: number, a: { readonly x: number; readonly z: number }): number => Math.atan2(-(a.x - x), -(a.z - z));
   paseo.poner(LLEGADA_OASIS.x, LLEGADA_OASIS.z, mirando(LLEGADA_OASIS.x, LLEGADA_OASIS.z, ARBOL));
 
@@ -220,14 +225,22 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, jefes.guarda(paseo));
       jefes.frame(dt, { x: paseo.x, z: paseo.z }, fauna.amenaza);
       gente.pasa(dt, o.camera.position);
+      turismo.frame(dt, o.camera.position);
     },
     linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,
-    sitios: () => [...SITIOS, ...gente.sitios()],
+    sitios: () => [...SITIOS, ...turismo.sitios(), ...gente.sitios()],
     ir(id: string) {
       const persona = gente.ante(id);
       if (persona) {
         posar();
         return paseo.poner(persona.x, persona.z, persona.yaw);
+      }
+      const parada = turismo.ante(id);
+      if (parada) {
+        posar();
+        paseo.posar();
+        paseo.y = parada.y;
+        return paseo.poner(parada.x, parada.z, mirando(parada.x, parada.z, parada.mira));
       }
       const s = SITIOS.find((q) => q.id === id);
       if (!s) return;
@@ -276,6 +289,6 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       },
     }),
     // Live checks (dev / ?prueba).
-    prueba: { construido: construido.listo, dragon, cortejo, jefes, fauna, gente, reloj: (s: number) => void (t = s) },
+    prueba: { construido: construido.listo, dragon, cortejo, jefes, fauna, gente, turismo, reloj: (s: number) => void (t = s) },
   };
 }

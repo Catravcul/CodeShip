@@ -84,11 +84,11 @@ export const CUERPO_OASIS_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "o
 export const CUERPO_TIERRA_EL: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "tierra-liberado", altoEsculpido: 3.69, brillo: 0xa0f060 };
 export const CUERPO_TIERRA_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "tierra-liberada", base: "mujer", altoEsculpido: 4.09, brillo: 0xffd050 };
 /** The water ship's (tools/blender/nave_liberados.py; provisional and ours): the oasis's two in kelp and nacre, with the skulls of the dolphin (his) and the coelacanth (hers). */
-export const CUERPO_NAVE_EL: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "nave-liberado", brillo: 0x40f0ea };
-export const CUERPO_NAVE_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_ELLA, modelo: "nave-liberada", brillo: 0x9470ff };
+export const CUERPO_NAVE_EL: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "nave-liberado", altoEsculpido: 3.7, brillo: 0x40f0ea };
+export const CUERPO_NAVE_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_ELLA, modelo: "nave-liberada", altoEsculpido: 4.09, brillo: 0x9470ff };
 /** The island's (tools/blender/isla_liberados.py; provisional and ours): those in prickly pear and lava, with the skulls of the giant tortoise (his) and the marine iguana (hers). */
-export const CUERPO_ISLA_EL: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "isla-liberado", brillo: 0xffcc38 };
-export const CUERPO_ISLA_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_ELLA, modelo: "isla-liberada", brillo: 0xff6624 };
+export const CUERPO_ISLA_EL: CuerpoWendigo = { ...CUERPO_OASIS_EL, modelo: "isla-liberado", altoEsculpido: 3.65, brillo: 0xffcc38 };
+export const CUERPO_ISLA_ELLA: CuerpoWendigo = { ...CUERPO_OASIS_ELLA, modelo: "isla-liberada", altoEsculpido: 4.09, brillo: 0xff6624 };
 /** Where each wing hangs from the trunk, and its wrist from there (the same numbers as nubes_liberados.py `ENGANCHE` and `MUN`). */
 const ALA = { raiz: [0.15, 0.98, -0.2], muneca: [0.56, 0.58, -0.08] } as const;
 /** The beast of each final boss whose freed form is one (jefes/data/jefes.ts, by its id). */

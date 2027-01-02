@@ -159,7 +159,8 @@ No hay lámina de ellos: **el diseño es nuestro**, hasta que Berón dibuje el s
 - **Dónde se ven:** en el mundo abierto de earth medio, ante el Comandante de la Tierra, y en Catálogos, Guardianes, Wendigos
   (`?guardianes=earth-medium-hombre`, `earth-medium-mujer`).
 - **Modelos:** `tools/blender/lamina_tierra.py` y `tierra_liberados.py` (`el`, `ella`), sobre los del oasis, con sus piezas en
-  `tierra_piezas.py`; los espíritus, en `espiritus.py`.
+  `tierra_piezas.py`; los espíritus, en `espiritus.py`. Los ligeros de guerra, `tools/guerra/ligeros.mjs wendigo-tierra wendigo-tierra-ella`
+  y `heroes.mjs jefes wendigo-tierra wendigo-tierra-ella`.
 
 ## En el fondo marino (provisionales)
 

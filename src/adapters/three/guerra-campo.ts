@@ -35,7 +35,7 @@ export const BIOMAS: Readonly<Record<string, Bioma>> = {
   // The oasis inside the earth, of Berón's plates: golden moss on brown rock, turquoise glow and patches of violet mycelium; walls of dark rock with gold in them.
   oasis: { suelo: [0xb98a4a, 0x3f7f7a, 0x8a5fa0], claro: 0xc79a5c, bosque: 0x4a3a62, monte: [0x43344e, 0x6d5468, 0xc79a5a], muro: 0x2c2038, estratos: [0x43344e, 0x5c465c, 0x8a6a58, 0x54405e, 0xb08850, 0x6a5068] },
   // Hell Creek (the terrain's plate of earth medio): fern green with pink in flower, hills banded in ochre, rose and cream.
-  "earth-medium": { suelo: [0x6f9440, 0x87a84e, 0xa88a58], claro: 0xa98d5c, bosque: 0x456f34, monte: [0x9a6a4a, 0xc49468, 0xe6cfa4], muro: 0xb9c4bd, estratos: [0x9a6248, 0xd0a070, 0xb87858, 0xe4c898, 0xc08a84, 0xa87452] },
+  "earth-medium": { suelo: [0x6f9440, 0x87a84e, 0xa88a58], claro: 0xa98d5c, bosque: 0x456f34, monte: [0x9a6a4a, 0xc49468, 0xd8bc90], muro: 0xb9c4bd, estratos: [0x8f5546, 0xe2c698, 0xb0664e, 0xd8b078, 0xcc9690, 0x9c5f4a] },
   // The flooded forest of Mamirauá: dark wet green, red earth of the cut banks.
   selva: { suelo: [0x4f7f36, 0x3f6a2e, 0x7a6a40], claro: 0x94784a, bosque: 0x2c5a2c, monte: [0x8a5a3c, 0x5f7a3a, 0x3f7a34], muro: 0xa9b8a8 },
 };

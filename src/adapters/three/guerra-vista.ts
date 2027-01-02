@@ -1017,6 +1017,7 @@ export class GuerraVista {
       const zancada = Math.sin(this.t * 3.6 + u.id) > 0 ? "paso1" : "paso2";
       const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(anda ? `4|${s}|${lanza ? "hechizo" : u.andando ? zancada : "quieto"}` : enAire ? `4|${s}` : `${claseDe(u)}|${s}|${u.jefe ?? 0}`);
       const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
+      if (anda) alto = (this.alturas.get(u.id) ?? 0) + 19 * crece;
       const y = anda ? this.sube(u, dt) : enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
       if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, (u.secundario ? TALLA_UNIDAD.jefe : 4) * k, k);
@@ -1233,6 +1234,7 @@ export class GuerraVista {
   }
   /** The same for a unit; one in the air, by its body or by its ring on the ground, not by the way between. */
   private hastaUnidad(u: UnidadGuerra, x: number, z: number): number {
+    if (vuela(u) && !u.forma && santuarioGuerra(this.p.bandos[u.bando]!.santuario)!.guardian.anda) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - (8 + (this.alturas.get(u.id) ?? 0)) * CAMARA_FUGA }, 0, x, z));
     if (vuela(u) && !u.forma) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - GUARDIAN_ALTO * CAMARA_FUGA }, 0, x, z));
     return this.hasta(u, u.forma ? 20 : altoBarra(u, talla(u)), x, z);
   }

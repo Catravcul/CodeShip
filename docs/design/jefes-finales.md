@@ -7,6 +7,7 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 |---|---|---|
 | Polo del dragón | el Wendigo (1,92 m; liberado, 3,50 m en su lámina) | la Wendigo (1,92 m; liberada, 3,50 m: las de él, «sus tamaños son similares en las dos formas», Berón 2026-12-27) |
 | Sabana | el Wendigo de la Sabana (1,92 m; 3,20 m) | la Wendigo de la Sabana (1,92 m; 3,20 m) |
+| Earth medio (**provisionales**) | el Wendigo de la Tierra (1,92 m; 3,50 m) | la Wendigo de la Tierra (1,92 m; 3,50 m) |
 | El reino de las nubes (**provisionales**) | el Wendigo de las Nubes (1,92 m; 3,50 m) | la Wendigo de las Nubes (1,92 m; 3,50 m) |
 
 **Su nombre** (Berón, 2026-12-27): «de momento todos se llamarán wendigo», uno solo para los jefes finales de todos los
@@ -140,6 +141,25 @@ representarían esta unión que enriquece». No hay lámina de ellos: **el dise�
   el colosal de Agua y ella ante el de Fuego; en las guerras entran con su mapa (`jefes` de `santuarios-guerra.ts`), y sus modelos ligeros y hechizos ya están.
 - **Modelos:** `tools/blender/lamina_oasis.py` y `oasis_liberados.py` (`el`, `ella`), con piezas comunes en `oasis_piezas.py`; los
   espíritus, en `espiritus.py`. El ligero de guerra, `tools/guerra/ligeros.mjs wendigo-oasis wendigo-oasis-ella`.
+
+## En el santuario de la Tierra, earth medio (provisionales)
+
+No hay lámina de ellos: **el diseño es nuestro**, hasta que Berón dibuje el suyo. Son los mismos en el mundo abierto y en las guerras.
+
+- **Quiénes son:** un hombre y una mujer sin pueblo concreto (*de dónde son, por decidir con Berón*). Llevan encima la tierra de
+  hace 66 millones de años, no la de ningún pueblo de hoy: nada de lo que visten es de una cultura viva.
+- **Él:** casco de cráneo de tiranosaurio con una cresta de frondes de helecho, hojas verdes que caen de la espalda con gotas de luz
+  de musgo, y ámbar. **Ella:** la gola y los tres cuernos del tricerátops, magnolias en las sienes, pétalos que suben, y amonita,
+  la gema de las conchas de amonites. Helechos y magnolias son de la flora del santuario (`earth-medium/data/cretacico.ts`).
+- **Los dos:** el cuerpo, la ropa corta, el hueso calado, los grilletes rotos, el medio disco y la cola de los del oasis, en los
+  tonos de la tierra. El cinturón es de fibra de corteza: entonces casi no había hierba.
+- **Liberados:** la figura encorvada de los del oasis, con sus cráneos (`CUERPO_TIERRA_EL`, `CUERPO_TIERRA_ELLA`).
+- **Espíritus:** tiranosaurio, tricerátops, anquilosaurio y edmontosaurio, los cuatro con los dos. No los extinguimos nosotros: se los
+  llevó el asteroide, y el santuario les da el sitio que perdieron (ficción).
+- **Dónde se ven:** en el mundo abierto de earth medio, ante el Comandante de la Tierra, y en Catálogos, Guardianes, Wendigos
+  (`?guardianes=earth-medium-hombre`, `earth-medium-mujer`).
+- **Modelos:** `tools/blender/lamina_tierra.py` y `tierra_liberados.py` (`el`, `ella`), sobre los del oasis, con sus piezas en
+  `tierra_piezas.py`; los espíritus, en `espiritus.py`.
 
 ## En el fondo marino (provisionales)
 

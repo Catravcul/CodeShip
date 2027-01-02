@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { CAUCES, LAGUNAS, TERRENO_TIERRA, nivelLaguna, valle } from "@modules/earth-medium/data/earth-medium";
+import { CAUCES, LAGUNAS, TERRENO_TIERRA, valle } from "@modules/earth-medium/data/earth-medium";
 import { MallaTierra, agua, curso, hacia, laguna, mezcla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import { SOL, materialSuelo } from "./nubes-abierto-luz";
@@ -200,22 +200,19 @@ function aguas(): THREE.Mesh {
     return pos!.length / 3 - 1;
   };
   const P = 8;
-  for (const l of LAGUNAS) {
-    const y = nivelLaguna(l);
-    const fila = new Map<string, number>();
-    const [a, b] = [Math.ceil((l.rx * 1.3) / P), Math.ceil((l.rz * 1.3) / P)];
-    for (let i = -a; i <= a; i++)
-      for (let j = -b; j <= b; j++) {
-        const [x, z] = [l.x + i * P, l.z + j * P];
+  // (One grid for all: two that touch share their squares, with no gap between them.)
+  const fila = new Map<string, number>();
+  for (const l of LAGUNAS)
+    for (let i = Math.floor((l.x - l.rx * 1.3) / P); i <= (l.x + l.rx * 1.3) / P; i++)
+      for (let j = Math.floor((l.z - l.rz * 1.3) / P); j <= (l.z + l.rz * 1.3) / P; j++) {
+        const [x, z] = [i * P, j * P];
         const e = laguna(x, z);
-        // (Two that touch: each its own part.)
-        if (e.e < 1.15 && Math.abs(e.y - y) < 1e-6) fila.set(`${i},${j}`, pon(x, y, z, Math.max(0, l.hondo * suave(0, 0.6, 1 - e.e)), 0, 0));
+        if (e.e < 1.15 && !fila.has(`${i},${j}`)) fila.set(`${i},${j}`, pon(x, e.y, z, Math.max(0, e.hondo * suave(0, 0.6, 1 - e.e)), 0, 0));
       }
-    for (const k of fila.keys()) {
-      const [i, j] = k.split(",").map(Number) as [number, number];
-      const c = [k, `${i},${j + 1}`, `${i + 1},${j}`, `${i + 1},${j + 1}`].map((w) => fila.get(w));
-      if (c.every((w) => w !== undefined)) idx.push(c[0]!, c[1]!, c[2]!, c[2]!, c[1]!, c[3]!);
-    }
+  for (const k of fila.keys()) {
+    const [i, j] = k.split(",").map(Number) as [number, number];
+    const c = [k, `${i},${j + 1}`, `${i + 1},${j}`, `${i + 1},${j + 1}`].map((w) => fila.get(w));
+    if (c.every((w) => w !== undefined)) idx.push(c[0]!, c[1]!, c[2]!, c[2]!, c[1]!, c[3]!);
   }
   for (const r of CAUCES) {
     const ps = curso(r.p).filter(([x, z]) => Math.max(Math.abs(x), Math.abs(z)) < TERRENO_TIERRA.lado);

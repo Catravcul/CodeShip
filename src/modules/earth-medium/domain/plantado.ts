@@ -41,7 +41,8 @@ export function despejado(x: number, z: number): boolean {
   );
 }
 
-export function plantadoTierra(): readonly PlantaTierra[] {
+/** What grows, on `suelo`: the ground as it is drawn, which cuts the steepest ledges. */
+export function plantadoTierra(suelo: (x: number, z: number) => number = altura): readonly PlantaTierra[] {
   const out: PlantaTierra[] = [];
   const borde = TERRENO_TIERRA.lado;
   // The trees: an open forest in the west, thicker along the edge; by the water, the broad ones; few on the plain.
@@ -52,7 +53,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const junta = ruido(x / 90 + 40, z / 90);
     const cinta = e > 0.86 ? 0.9 : 0.58 * (0.5 + junta);
     if (q > m.bosque * cinta + m.humedal * 0.34 * junta + m.lomas * 0.05 + m.llanura * (junta > 0.72 ? 0.26 : 0.012)) continue;
-    const y = altura(x, z);
+    const y = suelo(x, z);
     if (agua(x, z, y) !== undefined || cauce(x, z).fuera < 5 || laguna(x, z).e < 1.12 || cuesta(x, z, y) > 0.6) continue;
     const t = azar(x, z, 9);
     const porte: PorteTierra = m.bosque > 0.5 ? (k < 0.66 ? "conifera" : k < 0.76 ? "paraguas" : k < 0.82 ? "frondoso" : k < 0.86 ? "ginkgo" : k < 0.94 ? "magnolia" : "palma") : k < 0.2 ? "conifera" : k < 0.45 ? "frondoso" : k < 0.74 ? "magnolia" : "palma";
@@ -61,7 +62,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
   // Outside, the hills of today and their own forest: only to be seen.
   for (const { x, z, k, q } of sueltos(46, 30, borde - 20)) {
     if (hacia(x, z) < 1.05 || q > 0.45 + 0.5 * ruido(x / 210, z / 210 + 9) || cauce(x, z).fuera < 16) continue;
-    out.push({ porte: "lejana", x, y: altura(x, z), z, t: 22 + 24 * k, k: q });
+    out.push({ porte: "lejana", x, y: suelo(x, z), z, t: 22 + 24 * k, k: q });
   }
   // The ferns: the whole plain in companies, and the forest's floor.
   for (const { x, z, k, q } of sueltos(12, 50, 1100)) {
@@ -69,7 +70,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const m = mezcla(x, z);
     const junta = ruido(x / 44 + 12, z / 44);
     if (q > m.llanura * (junta > 0.46 ? 0.62 : 0.16) + m.bosque * 0.24 + m.humedal * 0.3 * junta + m.lomas * 0.05) continue;
-    const y = altura(x, z);
+    const y = suelo(x, z);
     if (agua(x, z, y) !== undefined || cuesta(x, z, y) > 0.7) continue;
     if (CLAROS_TIERRA.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 2) || Math.hypot(x - LLEGADA_TIERRA.x, z - LLEGADA_TIERRA.z) < 7 || Math.hypot(x - PARADA_LLANURA.x, z - PARADA_LLANURA.z) < 6) continue;
     const cicada = azar(x, z, 6) > 0.94;
@@ -80,7 +81,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
     const [l, c] = [laguna(x, z).e, cauce(x, z).fuera];
     const cerca = (l > 0.84 && l < 1.3) || (c > -5 && c < 13);
     if (!cerca || q > 0.5 * (0.35 + ruido(x / 50, z / 50 + 3)) || hacia(x, z) > 0.99) continue;
-    const y = altura(x, z);
+    const y = suelo(x, z);
     const w = agua(x, z, y);
     if ((w !== undefined && w - y > 1.1) || CLAROS_TIERRA.some((d) => Math.hypot(x - d.x, z - d.z) < d.r)) continue;
     out.push({ porte: "cola", x, y: y - 0.1, z, t: adultaTierra("cola") * (0.6 + 0.5 * k * k), k: azar(x, z, 9) });
@@ -89,7 +90,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
   for (const { x, z, k, q } of sueltos(29, 90, 1100)) {
     if (hacia(x, z) > 0.97 || despejado(x, z)) continue;
     const m = mezcla(x, z);
-    const y = altura(x, z);
+    const y = suelo(x, z);
     if (agua(x, z, y) !== undefined) continue;
     if (q < m.lomas * 0.5 + 0.012) out.push({ porte: "roca", x, y: y - 0.3, z, t: 1.2 + 5 * k ** 2.4, k });
     else if (q < 0.1 * m.bosque + 0.14 * m.humedal && cuesta(x, z, y) < 0.16) out.push({ porte: "tronco", x, y: y + 0.1, z, t: 9 + 15 * k, k });
@@ -99,7 +100,7 @@ export function plantadoTierra(): readonly PlantaTierra[] {
       const a = azar(i, l.x, 60) * Math.PI * 2;
       const r = Math.sqrt(azar(i, l.x, 61)) * 0.98;
       const [x, z] = [l.x + Math.cos(a) * r * l.rx, l.z + Math.sin(a) * r * l.rz];
-      const y = altura(x, z);
+      const y = suelo(x, z);
       const w = agua(x, z, y);
       if (w === undefined || w - y < 0.5 || w - y > 4 || ruido(x / 24, z / 24 + 60) < 0.46) continue;
       out.push({ porte: "loto", x, y: w + 0.05, z, t: 1 + 2 * azar(i, 3, 62) ** 2, k: azar(i, 5, 63) });

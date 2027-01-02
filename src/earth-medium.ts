@@ -27,7 +27,8 @@ import { HABITATS_TIERRA, ISLA_TIERRA, LLEGADA_TIERRA, LOMAS, NODOS_TIERRA } fro
 import { SUBE_TIERRA, paradasTierra } from "@modules/earth-medium/application/alfombras";
 import { CORROS_TIERRA, pisaTierra } from "@modules/earth-medium/application/gente";
 import { TRONCO_TIERRA, plantadoTierra } from "@modules/earth-medium/domain/plantado";
-import { agua, hacia, habitatEn } from "@modules/earth-medium/domain/terreno";
+import { enPilar } from "@modules/earth-medium/application/habita";
+import { agua, altura, hacia, habitatEn } from "@modules/earth-medium/domain/terreno";
 import { descEnMapa, insigniaPorId, insigniasDe, nombreEnMapa } from "@modules/insignias/data/insignias";
 import { Troncos } from "@modules/nubes-abierto/domain/plantado";
 
@@ -50,9 +51,9 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   sol.position.copy(SOL).multiplyScalar(1000);
   scene.add(new THREE.HemisphereLight(0xd6e6f2, 0x8f8f68, 1.5), sol);
 
-  const plantas = plantadoTierra();
   const terreno = terrenoTierra();
   const { malla } = terreno;
+  const plantas = plantadoTierra((x, z) => malla.suelo(x, z) ?? altura(x, z));
   for (const p of plantas) if (TRONCO_TIERRA[p.porte] && p.porte !== "roca" && p.porte !== "lejana") terreno.sombrea(p.x, p.z, p.t * (p.porte === "conifera" ? 0.2 : 0.38), 0.4);
   const islas = islasTierra();
   for (const { nodo } of islas.islas) terreno.sombrea(nodo.x - 24, nodo.z - 20, ISLA_TIERRA.rx * 1.25, 0.5);
@@ -108,6 +109,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const w = islas.en(x, z);
     return w && paseo.y > w.nodo.y - EN_ISLA_M ? w : undefined;
   }
+  /** The island whose ground is under her feet: not the one over her head. */
+  const encima = (x: number, z: number): IslaVista | undefined => {
+    const w = sobre(x, z);
+    return w && paseo.y > w.nodo.y - 1.5 ? w : undefined;
+  };
   function suelo(x: number, z: number): number | undefined {
     const g = malla.suelo(x, z);
     if (g === undefined) return undefined;
@@ -144,7 +150,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
         const t = w.solidos.techo(p.x, p.z, paseo.y - w.nodo.y);
         return t === undefined ? undefined : w.nodo.y + t;
       },
-      sueloCamara: (x, z) => sobre(x, z)?.nodo.y ?? malla.suelo(x, z),
+      // (Only from over its ground: from below, the camera stays below with her.)
+      sueloCamara: (x, z) => encima(x, z)?.nodo.y ?? malla.suelo(x, z),
     },
     avatar,
   );
@@ -160,7 +167,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     for (let k = 0; k < 80; k++) {
       const [px, pz] = [x + Math.cos(k * 2.4) * k * 1.6, z + Math.sin(k * 2.4) * k * 1.6];
       const g = malla.suelo(px, pz);
-      if (g === undefined || agua(px, pz, g) !== undefined || troncos.cima(px, pz) !== undefined) continue;
+      if (g === undefined || agua(px, pz, g) !== undefined || !seco(px, pz) || enPilar(px, pz, 2)) continue;
       if (k < 60 && [[4, 0], [-4, 0], [0, 4], [0, -4]].some(([i, j]) => Math.abs((malla.suelo(px + i!, pz + j!) ?? 999) - g) > 1.4)) continue;
       return poner(px, pz, g + 0.2, mirando(px, pz, a));
     }
@@ -230,7 +237,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const lado = Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).find((a) => {
       const [c, n] = [Math.cos(a), Math.sin(a)];
       const g = malla.suelo(p.x + c * d, p.z + n * d);
-      return g !== undefined && agua(p.x + c * d, p.z + n * d, g) === undefined && Math.abs(g - p.y) < d * 0.25 && [0.25, 0.5, 0.75, 1].every((k) => seco(p.x + c * d * k, p.z + n * d * k));
+      return g !== undefined && agua(p.x + c * d, p.z + n * d, g) === undefined && Math.abs(g - p.y) < d * 0.25 && [0.25, 0.5, 0.75, 1].every((k) => seco(p.x + c * d * k, p.z + n * d * k) && !enPilar(p.x + c * d * k, p.z + n * d * k, 2));
     });
     const [x, z] = [p.x + Math.cos(lado ?? 0) * d, p.z + Math.sin(lado ?? 0) * d];
     if (lado === undefined) junto(x, z, p);
@@ -275,7 +282,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     linea() {
       const { x, z } = paseo;
       const isla = islas.en(x, z);
-      const donde = isla ? `${sobre(x, z) ? "" : "Bajo la isla: "}${isla.nodo.nombre}` : hacia(x, z) > 1.02 ? "Fuera del borde, en la niebla" : HABITATS_TIERRA.find((h) => h.id === habitatEn(x, z))!.nombre;
+      const donde = isla ? `${encima(x, z) ? "" : "Bajo la isla: "}${isla.nodo.nombre}` : hacia(x, z) > 1.02 ? "Fuera del borde, en la niebla" : HABITATS_TIERRA.find((h) => h.id === habitatEn(x, z))!.nombre;
       return `Earth medio · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
     sitios: () => [...SITIOS, ...alfombras.sitios(), ...maestros.sitios(), ...gente.sitios()],
@@ -301,6 +308,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       const quien = gente.ante(id);
       if (quien) {
         const p = gente.en(id.slice(8))!;
+        // (On their carpet: beside them in the air.)
+        if (p.vuela) return volarA(p.x + 7, p.y + 1, p.z + 4, p);
         return poner(quien.x, quien.z, p.y + 0.3, quien.yaw);
       }
       const insignia = insigniaPorId(id);

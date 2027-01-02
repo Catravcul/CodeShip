@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { NODOS_TIERRA } from "../data/earth-medium";
 import { FLORA_CRETACICA } from "../data/cretacico";
 import { ES_TIERRA, TRONCO_TIERRA, adultaTierra, despejado, plantadoTierra } from "./plantado";
-import { agua, hacia, habitatEn } from "./terreno";
+import { MallaTierra, agua, altura, hacia, habitatEn } from "./terreno";
 
 describe("lo que crece en earth medio", () => {
   const ps = plantadoTierra();
@@ -33,5 +33,9 @@ describe("lo que crece en earth medio", () => {
       expect(ps.some((q) => q.porte === p), p).toBe(true);
     }
     for (const p of ps) if (ES_TIERRA[p.porte] && p.porte !== "loto") expect(p.t / adultaTierra(p.porte), p.porte).toBeLessThan(1.4);
+  });
+  it("sobre el terreno que se dibuja, nada queda en el aire ni enterrado", () => {
+    const malla = new MallaTierra();
+    for (const p of plantadoTierra((x, z) => malla.suelo(x, z) ?? altura(x, z))) if (p.porte === "roca" || p.porte === "mata") expect(Math.abs(p.y - malla.suelo(p.x, p.z)!), `${p.porte} ${p.x} ${p.z}`).toBeLessThan(0.5);
   });
 });

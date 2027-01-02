@@ -6,7 +6,7 @@
 Un escenario del santuario 1: id `earth-medium`, carga `s1-earth-medium` (`src/escena-suelta.ts`, `src/earth-medium.ts`). Sale de su
 carpeta `Santuario-de-la-tierra`: la cuenca de la formación de Hell Creek, al final del Cretácico, con once edificios alrededor.
 Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la fauna, la flora y los modelos. La
-[selva](selva-amazonica.md) sigue en el menú del mundo abierto hasta que este esté completo; después queda solo en las guerras.
+[selva](selva-amazonica.md) ya no está en el menú del mundo abierto y queda como mapa de las guerras; una partida guardada en ella se abre igual.
 
 ## Qué hay
 
@@ -92,5 +92,4 @@ vehículos vuelan, ruedan y nadan. Dejan abiertas la forma, las rutas y las cifr
 
 ## Falta
 
-En [pendientes.md](../pendientes.md) «EM»: la lámina de la Terminal y de sus vehículos, la lámina de los jefes finales y quitar la selva
-del menú del mundo abierto.
+En [pendientes.md](../pendientes.md) «EM»: la lámina de la Terminal y de sus vehículos, y la de los jefes finales.

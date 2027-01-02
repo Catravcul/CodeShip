@@ -18,7 +18,7 @@
 - [x] EM3. El guardián (el tiranosaurio colosal, el mismo que en la guerra), el Comandante de la Tierra colosal de pie en el bosque y los dos jefes finales
 - [ ] EM3b. De Berón: la lámina de los dos jefes finales (los de ahora son provisionales, diseño nuestro) y el visto bueno al guardián
 - [x] EM4. Los interiores de los diez edificios con lámina: 45 salas. El de la Terminal, cuando tenga lámina
-- [ ] EM5. Con todo eso, quitar la selva del menú del mundo abierto; se queda en las guerras
+- [x] EM5. La selva, fuera del menú del mundo abierto (`soloGuerras`, `levels/data/escenarios.ts`); se queda en las guerras, y una partida guardada en ella se abre igual
 
 ## NU. Las nubes en mundo abierto (Berón 2027-01-01, [design/nubes-abierto.md](design/nubes-abierto.md))
 

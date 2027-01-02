@@ -16,7 +16,7 @@ import { Historia } from "./ui/historia";
 import { Guerras } from "./ui/guerras";
 import type { Level } from "@modules/levels/domain/level";
 import { withMagnate } from "./ui/settings-magnate";
-import { ESCENARIOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
+import { ESCENARIOS_ABIERTOS, escenario, type Escenario } from "@modules/levels/data/escenarios";
 import { ESCENARIO_KEY, fijarEscenaSuelta, fijarHistoria, type SaltoEscenario } from "./escena-suelta-estado";
 
 /**
@@ -270,7 +270,7 @@ function jugar(level: Level, choice: StartChoice): void {
   const z = level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined;
   // Sanctuary 1's kept game says which escenario its place is in (saves/domain/terrestre-state.ts `escenario`).
   const suyo = choice.kind === "continuar" && isRecord(choice.slot.state) && typeof choice.slot.state.escenario === "string" ? escenario(choice.slot.state.escenario) : undefined;
-  const e = choice.escenario ?? suyo ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS.find((x) => x.nivel === level.id));
+  const e = choice.escenario ?? suyo ?? (level.id === "aereo" ? escenario(z ?? "reino") : ESCENARIOS_ABIERTOS.find((x) => x.nivel === level.id));
   // Continuing in the zone of the 3 her game is in: where she was (no arrival of the door); a new game in the kingdom
   // starts at its own start (the campus), not at the Mapa's arrival.
   if (e) cargarEscenario(e, { seguir: level.id === "aereo" && e.id === (z ?? "reino") });

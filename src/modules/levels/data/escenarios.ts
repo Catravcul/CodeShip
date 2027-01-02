@@ -29,6 +29,8 @@ export interface Escenario {
   readonly lema?: string;
   readonly geo: { readonly lat: number; readonly lon: number; readonly r: number };
   readonly carga: CargaEscenario;
+  /** Another has taken its place in the open world: on no menu there, but a game kept in it still opens, and the wars have it. */
+  readonly soloGuerras?: true;
 }
 
 export const ESCENARIOS: readonly Escenario[] = [
@@ -78,9 +80,11 @@ export const ESCENARIOS: readonly Escenario[] = [
     clima: "Cálido y húmedo",
     geo: { lat: -2.27, lon: -65.68, r: 1 },
     carga: "s1-selva",
+    // (Berón 2027-01-02: «earth nivel medio… va a reemplazar a amazonas, amazonas queda como mapa en guerras».)
+    soloGuerras: true,
   },
   {
-    // The sanctuary of the folder «Santuario-de-la-tierra» (docs/design/earth-medium.md): it will take the selva's place in the open world.
+    // The sanctuary of the folder «Santuario-de-la-tierra» (docs/design/earth-medium.md): it took the selva's place in the open world.
     id: "earth-medium",
     nivel: "terrestre",
     nombre: "Earth medio (el santuario del Cretácico)",
@@ -203,6 +207,9 @@ export const ESCENARIOS: readonly Escenario[] = [
     carga: "edificio-ring",
   },
 ];
+/** Those of the world map: where one can go in the open world. */
+export const ESCENARIOS_ABIERTOS: readonly Escenario[] = ESCENARIOS.filter((e) => !e.soloGuerras);
+
 
 /** Every escenario by name. */
 export const nombreEscenario = (id: string): string => ESCENARIOS.find((e) => e.id === id)?.nombre ?? id;

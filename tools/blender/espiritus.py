@@ -685,11 +685,84 @@ def murcielago():
     return U(.012, U(.03, cab, cuerpo), hoja, lengua, oreja, patas, ESP(U(.010, *piel, *hueso, pulgar))), [ojo(.098, -.500, .255, .020)], lineas, .80
 
 
+# The four of Hell Creek (the Earth sanctuary's): what went with the asteroid. Their shapes, from the game's own fauna (docs/design/earth-medium.md).
+
+def escudo(P, paso=.060, k=.55):
+    """Scales: a net of cells over the hide."""
+    r = np.random.default_rng(11)
+    lo, hi = P.min(0), P.max(0)
+    S = r.uniform(lo, hi, (int(min(9000, np.prod((hi - lo) / paso) * 1.6)), 3))
+    d, _ = cKDTree(S).query(P, 2)
+    return np.clip(1 - (d[:, 1] - d[:, 0]) / .016, 0, 1) * k
+
+
+def tiranosaurio():
+    """The tyrannosaur mid-stride: the deep head low and ahead, the tail out behind it, and its two small arms."""
+    cab = U(.04, EL((0, -.56, .36), (.150, .19, .155)), B([(0, -.62, .36), (0, -.80, .335), (0, -.97, .315), (0, -1.07, .295)], [.125, .096, .080, .050], [.120, .100, .086, .055], (0, 0, 1)),
+            ESP(B([(.075, -.72, .435), (.110, -.63, .480), (.118, -.52, .470)], [.026, .034, .022])))
+    quijada = U(.02, ESP(B([(.105, -.50, .24), (.088, -.72, .165), (.060, -.90, .145), (.018, -1.00, .155)], [.040, .036, .032, .030], [.050, .044, .038, .032], (1, 0, 0))), B([(0, -.60, .20), (0, -.92, .155)], [.060, .035], [.020, .016], (0, 0, 1)))
+    dientes = ESP(U(.002, *[B([(x, y, .235), (x, y + .004, .235 - l)], [.014, .002]) for x, y, l in ((.094, -.76, .050), (.088, -.82, .062), (.080, -.88, .056), (.072, -.94, .060), (.056, -1.00, .046), (.030, -1.04, .036))]))
+    cuerpo = B([(0, -.46, .32), (0, -.26, .22), (0, .04, .10), (0, .42, .08), (0, .78, .10), (0, 1.22, .12), (0, 1.70, .16), (0, 2.20, .26)], [.140, .165, .235, .255, .175, .105, .060, .018], [.165, .200, .290, .300, .215, .130, .075, .022], (0, 0, 1))
+    brazo = ESP(B([(.17, -.10, -.06), (.205, -.10, -.19), (.190, -.20, -.25), (.180, -.25, -.30)], [.045, .032, .022, .006]))
+
+    def pierna(s, y, yp, z):
+        return U(.03, B([(s * .12, y - .02, .12), (s * .20, y - .10, -.16), (s * .19, y + .12, -.50), (s * .185, yp - .02, -.82 + z)], [.15, .130, .070, .046], [.20, .170, .080, .050], (0, 1, 0)),
+                 *[B([(s * .185, yp, -.82 + z), (s * .185 + k * .070, yp - .14, -.90 + z), (s * .185 + k * .095, yp - .25, -.915 + z)], [.046, .036, .008]) for k in (-1, 0, 1)])
+    return U(.012, U(.06, cab, cuerpo, brazo, pierna(1, .40, .16, .0), pierna(-1, .44, .62, .06)), quijada, dientes), [ojo(.122, -.625, .425, .026)], lambda P: escudo(P, .070, .5), .72
+
+
+def triceratops():
+    """The triceratops: the frill, the three horns, the beak near the ground."""
+    c = np.array((0, -.50, .26))
+    p = lambda *q: tuple(c + np.array(q))
+    gola = E.resta(.03, EL(p(0, .16, .26), (.42, .050, .36), E.eje((0, .45, 1))), EL(p(0, .04, .30), (.33, .040, .26), E.eje((0, .45, 1))))
+    picos = [EL(p(.42 * math.sin(t), .18 + .155 * math.cos(t), .26 + .33 * math.cos(t)), (.034, .026, .040)) for t in np.linspace(-2.0, 2.0, 15)]
+    cab = U(.05, EL(p(0, .02, 0), (.165, .20, .165)), B([p(0, -.08, -.01), p(0, -.26, -.08), p(0, -.38, -.15), p(0, -.42, -.23)], [.130, .085, .045, .010], [.125, .095, .060, .014], (0, 0, 1)), ESP(B([p(.12, -.06, -.08), p(.22, .06, -.08), p(.27, .12, -.14)], [.05, .045, .012])))
+    cuernos = U(.005, ESP(B([p(.085, -.06, .12), p(.125, -.18, .25), p(.150, -.36, .34), p(.135, -.56, .38)], [.052, .044, .030, .004])), B([p(0, -.28, .02), p(0, -.33, .09), p(0, -.37, .15)], [.036, .024, .004]))
+    cuerpo = B([(0, -.42, .22), (0, -.14, .12), (0, .30, .12), (0, .78, .14), (0, 1.06, .02), (0, 1.36, -.20), (0, 1.58, -.40)], [.17, .29, .37, .33, .18, .085, .018], [.20, .32, .38, .34, .21, .095, .020], (0, 0, 1))
+    patas = [ESP(pata(.25, -.02, -.02, .64, .115, .105, (.06, .0))), ESP(pata(.24, .80, -.02, .66, .135, .110, (-.06, .05)))]
+
+    def lineas(P):
+        q = P - c
+        a = np.arctan2(q[:, 0], q[:, 2] - .10)
+        d = np.hypot(q[:, 0], q[:, 2] - .10)
+        en = ss(.20, .27, d) * (q[:, 1] < .30) * (q[:, 2] > -.06)
+        return np.maximum(escudo(P, .075, .5) * (1 - en), en * np.clip(-.1 + .8 * np.cos(a * 15 + 2 * R.noise3(P, 4, 2)), 0, 1) * .8)
+    return U(.02, U(.08, cab, cuerpo, *patas), gola, *picos, cuernos), [ojo(.140, -.575, .295, .026)], lineas, .86
+
+
+def anquilosaurio():
+    """The ankylosaur: low and wide, its rows of plates, the four horns of its head and the club of its tail."""
+    cab = U(.03, EL((0, -.62, .10), (.170, .19, .115)), B([(0, -.68, .10), (0, -.86, .055)], [.135, .095], [.095, .065], (0, 0, 1)), ESP(B([(.12, -.50, .16), (.20, -.44, .21), (.25, -.40, .25)], [.050, .034, .004])), ESP(B([(.13, -.52, .05), (.21, -.46, .0), (.25, -.43, -.05)], [.045, .032, .004])))
+    cuerpo = B([(0, -.50, .08), (0, -.24, .06), (0, .22, .06), (0, .74, .07), (0, 1.02, .03), (0, 1.40, -.05), (0, 1.86, -.06)], [.16, .34, .47, .42, .19, .085, .055], [.13, .22, .29, .27, .15, .075, .050], (0, 0, 1))
+    maza = U(.03, ESP(EL((.085, 1.96, -.06), (.105, .13, .075))), EL((0, 2.05, -.06), (.085, .085, .065)))
+    placas = []
+    for fila, (x, e) in enumerate(((.085, .060), (.240, .068), (.375, .064))):
+        for k, y in enumerate(np.linspace(-.28, .92, 8)):
+            m = float(np.interp(y, (-.3, .2, .75, 1.0), (.62, 1, .93, .5)))
+            z = .06 + .285 * m * math.sqrt(max(.05, 1 - (x / .49) ** 2))
+            placas.append(B([(x * m, y, z - .03), (x * m * 1.05, y + .03, z + .035), (x * m * 1.10, y + .07, z + .070)], [e * .9, e * .55, .004], [e * 1.2, e * .8, .006], (1, 0, 0)))
+    pinchos = [B([(.40 * m, y, .06), (.52 * m, y + .03, .055), (.62 * m, y + .09, .06)], [.060, .036, .004]) for y, m in ((-.20, .85), (.0, 1.0), (.20, 1.06), (.42, 1.05), (.64, .98), (.84, .78))]
+    patas = [ESP(pata(.28, -.06, -.06, .44, .100, .100, (.05, .0))), ESP(pata(.27, .80, -.06, .46, .115, .100, (-.05, .04)))]
+    return U(.018, U(.05, cab, cuerpo, maza, *patas), *[ESP(q) for q in placas + pinchos]), [ojo(.140, -.690, .135, .022)], lambda P: escudo(P, .060, .6), .86
+
+
+def edmontosaurio():
+    """The edmontosaur: the duck's bill, the fleshy comb over its head, and the long level back."""
+    cab = U(.035, EL((0, -.52, .62), (.095, .14, .115)), B([(0, -.58, .60), (0, -.74, .545), (0, -.86, .505)], [.080, .058, .074], [.085, .060, .034], (0, 0, 1)), B([(0, -.50, .53), (0, -.70, .485), (0, -.82, .470)], [.060, .046, .050], [.040, .030, .020], (0, 0, 1)))
+    cresta = B([(0, -.56, .70), (0, -.50, .775), (0, -.42, .760), (0, -.37, .69)], [.020, .030, .028, .018], [.020, .040, .040, .020], (0, 0, 1))
+    cuerpo = B([(0, -.48, .58), (0, -.34, .42), (0, -.16, .18), (0, .18, .06), (0, .60, .10), (0, 1.00, .10), (0, 1.50, .08), (0, 2.05, .10)], [.080, .095, .165, .255, .255, .145, .070, .016], [.105, .125, .215, .310, .310, .205, .110, .022], (0, 0, 1))
+    lomo = B([(0, -.14, .36), (0, .04, .385), (0, .30, .395), (0, .80, .36), (0, 1.30, .23), (0, 1.80, .17)], [.012] * 6, [.030, .040, .045, .045, .035, .015], (0, 0, 1))
+    patas = [ESP(pata(.17, -.02, -.02, .72, .062, .055, (.06, .0))), ESP(pata(.20, .66, -.02, .82, .120, .085, (-.10, .08)))]
+    return U(.02, U(.06, cab, cuerpo, *patas), cresta, lomo), [ojo(.085, -.565, .650, .024)], lambda P: escudo(P, .070, .5), .82
+
+
 ANIMALES = {"elefante": elefante, "jirafa": jirafa, "leon": leon, "rinoceronte": rinoceronte, "guepardo": guepardo, "chacal": chacal,
             "oso-polar": oso_polar, "reno": reno, "lobo": lobo, "cuervo": cuervo, "ballena": ballena, "pinguino": pinguino, "foca": foca_gris, "morsa": morsa,
             "chiru": chiru, "almizclero": almizclero, "leopardo-nieves": leopardo_nieves, "yak": yak, "grulla": grulla, "quebrantahuesos": quebrantahuesos,
             "martillo": martillo, "pez-sierra": pez_sierra, "vaquita": vaquita, "carey": carey, "dugongo": dugongo, "manta": manta,
-            "boto": boto, "yacare": yacare, "tatu-canastra": tatu_canastra, "oso-hormiguero": oso_hormiguero, "jaguar": jaguar, "murcielago": murcielago}
+            "boto": boto, "yacare": yacare, "tatu-canastra": tatu_canastra, "oso-hormiguero": oso_hormiguero, "jaguar": jaguar, "murcielago": murcielago,
+            "tiranosaurio": tiranosaurio, "triceratops": triceratops, "anquilosaurio": anquilosaurio, "edmontosaurio": edmontosaurio}
 
 
 def a_lo_largo(P, F, cabeza):

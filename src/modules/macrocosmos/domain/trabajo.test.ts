@@ -38,9 +38,10 @@ describe("el trabajo dentro de los edificios (Berón 2026-12-30 17:05)", () => {
     expect(atendido(2, 0)).toBe(false);
     expect(atendido(PASO_MAXIMO, 0)).toBe(true);
     // What whoever attends each one does: every building has something to attend. Its classes do not stop with nobody.
-    expect(PARA_SIN_NADIE).toEqual(["investiga", "llama gente"]);
+    expect(PARA_SIN_NADIE).toEqual(["investiga", "llama gente", "recibe los vuelos"]);
     for (const e of EDIFICIOS) expect(atencionDe(e.id).length, e.id).toBeGreaterThan(0);
-    expect(atencionDe("principal")).toEqual(ATENCION);
+    expect(atencionDe("principal")).toEqual(ATENCION.filter((x) => x !== "recibe los vuelos"));
+    expect(atencionDe("terminal")).toEqual(["recibe los vuelos"]);
     expect(atencionDe("gimnasio")).toEqual(["investiga", "da clases"]);
     expect(atencionDe("comandante")).toContain("llama gente");
     expect(atencionDe("residencias")).not.toContain("llama gente");

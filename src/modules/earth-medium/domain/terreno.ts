@@ -1,5 +1,5 @@
 import { ruido, suave } from "@modules/oasis/domain/caverna";
-import { ALTO_ISLA, CAUCES, CONTORNO, LAGUNAS, LOMAS, NODOS_TIERRA, TERRENO_TIERRA, nivelLaguna, valle, type HabitatTierra, type NodoTierra } from "../data/earth-medium";
+import { ALTO_ISLA, CAUCES, COMANDANTE_TIERRA, CONTORNO, LAGUNAS, LOMAS, NODOS_TIERRA, TERRENO_TIERRA, nivelLaguna, valle, type HabitatTierra, type NodoTierra } from "../data/earth-medium";
 
 /**
  * LA FORMA DEL TERRENO DE EARTH MEDIO (docs/design/earth-medium.md), pura: cuánto sube el suelo, dónde hay agua y qué hábitat
@@ -113,6 +113,8 @@ export function habitatEn(x: number, z: number): HabitatTierra {
 /** Under an island the land is level, this much over the valley, m; and how far it is so. */
 const CLARO = { sobre: 6, hasta: 92, acaba: 165 } as const;
 export const sueloNodo = (n: NodoTierra): number => valle(n.z) + CLARO.sobre;
+/** The level ground the colossal commander stands on, and its bosses before it (134 m round). */
+export const sueloComandante = (): number => valle(COMANDANTE_TIERRA.z) + CLARO.sobre;
 /** The height of an island's ground. */
 export const alturaIsla = (n: NodoTierra): number => sueloNodo(n) + ALTO_ISLA;
 const crestas = (x: number, z: number): number => 1 - Math.abs(2 * ruido(x, z) - 1);
@@ -141,6 +143,8 @@ function tierra(x: number, z: number): number {
     const d = Math.hypot(x - n.x, z - n.z);
     if (d < CLARO.acaba) y = mezclar(sueloNodo(n) + 0.5 * (ruido(x / 9, z / 9) - 0.5), y, suave(CLARO.hasta, CLARO.acaba, d));
   }
+  const d = Math.hypot(x - COMANDANTE_TIERRA.x, z - COMANDANTE_TIERRA.z);
+  if (d < 190) y = mezclar(sueloComandante() + 0.4 * (ruido(x / 9, z / 9) - 0.5), y, suave(134, 190, d));
   return y;
 }
 

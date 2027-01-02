@@ -13,7 +13,7 @@ import { vestirAnimal } from "./s1-maestros";
 import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { LARGO_POR_ALTO, LIBERADA, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { NIVEL_TITAN } from "@modules/macrocosmos/data/titanes";
-import { obrasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { islaHecha, obrasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -135,6 +135,17 @@ const SENAS: Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>> = {
     pieza(tubo(8, 8.4, 0.8, 16), 0xc9573f, [0, 0.6, 0]),
     ...ronda(4, 5.6, (a, x, z) => [pieza(caja(0.5, 6, 0.5), t.tronco, [x, 3.6, z]), pieza(caja(6, 0.4, 0.4), 0xeadfca, [x * 0.8, 6.4, z * 0.8], [0, a, 0])]),
   ],
+  // The flight terminal, without a plate yet (building 11): its hall of glass and, on top, the pad the craft comes down on, with its ring and its lights.
+  terminal: (t) => [
+    pieza(tubo(5.2, 5.8, 4.2, 14), 0x4f9fc0, [0, 2.3, 0]),
+    ...ronda(7, 5.9, (_a, x, z) => [pieza(tubo(0.4, 0.6, 5, 6), t.tronco, [x, 2.7, z])]),
+    pieza(tubo(9, 7.2, 1, 24), t.suelo, [0, 5.4, 0]),
+    pieza(tubo(8.5, 8.5, 0.2, 24), 0x3d4650, [0, 6, 0]),
+    pieza(aro(6.4, 0.22), 0xffd257, [0, 6.1, 0], [Math.PI / 2, 0, 0]),
+    ...[1, -1].map((s) => pieza(caja(0.9, 0.12, 5.6), 0xf6f8f6, [s * 1.9, 6.14, 0])),
+    pieza(caja(3, 0.12, 0.9), 0xf6f8f6, [0, 6.14, 0]),
+    ...ronda(8, 8.5, (a, x, z) => [pieza(bola(0.4), a % 1.6 < 0.7 ? 0x6ee06a : 0xffe07a, [x, 6.2, z])]),
+  ],
   campos: (t) => [
     ...[0, 1, 2].flatMap((i) => [pieza(tubo(8 - i * 2.2, 8 - i * 2.2, 0.8, 14), t.suelo, [0, 1 + i * 3, 0]), pieza(tubo(7.6 - i * 2.2, 7.6 - i * 2.2, 0.9, 14), i % 2 ? 0xe2c044 : 0x6fae3f, [0, 1.7 + i * 3, 0])]),
     pieza(tubo(0.8, 1.4, 9, 7), t.tronco, [0, 4.5, 0]),
@@ -185,6 +196,7 @@ const DENTRO: Readonly<Record<string, () => THREE.BufferGeometry[]>> = {
   biblioteca: () => [...ronda(6, 3.4, (a, x, z) => [pieza(caja(2.2, 3.6, 0.8), [0x9a4f3f, 0x3f6f9a, 0xc79a45][Math.round(a) % 3]!, [x, 6, z], [0, a, 0])]), pieza(tubo(0.5, 0.8, 5, 8), 0xd9a441, [0, 8.8, 0.6], [0.7, 0, 0])],
   hospital: () => [pieza(caja(5, 1.4, 1.4), 0x1fae72, [0, 8, 1.6]), pieza(caja(1.4, 5, 1.4), 0x1fae72, [0, 8, 1.6]), pieza(tubo(3.6, 3.8, 1, 14), 0xf6fbfa, [0, 4.4, 0])],
   gimnasio: () => [pieza(tubo(4.6, 4.8, 0.6, 16), 0xc9573f, [0, 4.4, 0]), ...ronda(4, 3, (a, x, z) => [pieza(caja(0.4, 4.4, 0.4), 0x6b4a3a, [x, 6.4, z]), pieza(caja(4, 0.35, 0.35), 0xeadfca, [x * 0.7, 8.6, z * 0.7], [0, a, 0])])],
+  terminal: () => [pieza(tubo(4.4, 4.6, 0.7, 16), 0x3d4650, [0, 5, 0]), pieza(aro(3.2, 0.2), 0xffd257, [0, 5.4, 0], [Math.PI / 2, 0, 0]), pieza(bola(1, 2), 0xf6f8f6, [0, 7, 0], [0, 0.6, 0], [1.1, 1, 2.8]), ...ronda(6, 4, (_a, x, z) => [pieza(bola(0.35), 0x9ffbf0, [x, 5.6, z])])],
   campos: () => [...[0, 1, 2].map((i) => pieza(tubo(4.4 - i * 1.2, 4.4 - i * 1.2, 0.7, 14), i % 2 ? 0xe2c044 : 0x4fae6f, [0, 4.6 + i * 1.9, 0])), pieza(tubo(0.5, 0.8, 5, 7), 0xd9a08c, [0, 6.6, 0])],
 };
 const enBurbujas = (tipo: string): THREE.BufferGeometry[] => [...camaras(tipo).flatMap(coral), ...(DENTRO[tipo]?.() ?? [])];
@@ -198,6 +210,15 @@ const nido = (x: number, z: number, y: number, r: number, piel = 0x9a62c4): THRE
 /** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
 const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
   reino: {
+    // A flying island as its others, on the back of its gas manta (data/santuarios-guerra.ts `islaHecha`): the terminal's pad on its meadow.
+    terminal: (t) => [
+      pieza(bola(1, 2), 0x8fc4e6, [0, 1.9, 0], [0, 0, 0], [6.4, 1.7, 5.2]),
+      ...[1, -1].flatMap((s) => [pieza(new THREE.ConeGeometry(3.6, 6, 4), 0xa9d4f0, [s * 6, 2.3, 0], [0, 0, -s * 1.45], [1, 1, 0.9]), pieza(bola(0.55), 0xfff2b0, [s * 4.6, 2.9, 2.4]), pieza(bola(0.45), 0xfff2b0, [s * 6.4, 2.7, 0.9])]),
+      pieza(new THREE.ConeGeometry(8.4, 4.6, 11), 0xa79a94, [0, 4.6, 0], [Math.PI, 0, 0]),
+      pieza(tubo(9.5, 8.6, 1, 18), t.copa, [0, 7.2, 0]),
+      ...ronda(6, 8.2, (a, x, z) => [pieza(bola(1.1), a % 2 < 1 ? t.copa2 : 0xb78af0, [x, 8.3, z])]),
+      ...SENAS.terminal!(t).map((g) => g.scale(0.8, 0.8, 0.8).translate(0, 7.4, 0)),
+    ],
     principal: (t) => [...ronda(5, 6.6, (a, x, z) => (Math.round(a * 10) % 2 ? arbol(t, x, z, 2.6, 2.6) : pabellon(x, z, 0.4, 1.9, 3))), pieza(tubo(5, 5.6, 2.4, 16), 0xf6f3ea, [0, 1.2, 0]), ...pabellon(0, 0, 2.2, 3.7, 5)],
     residencias: (t) => [...ronda(5, 5.8, (_a, x, z) => pabellon(x, z, 0.3, 1.8, 2.2)), ...arbol(t, 0, 0, 4.5, 4)],
   },
@@ -225,6 +246,8 @@ export function edificioHecho(tipo: string, de: string, alto = 0): THREE.BufferG
   const santuario = obrasDe(de);
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
+  // (An island stands on nothing, nor is raised on a trunk.)
+  if (santuario === "reino" && islaHecha(tipo)) return une(senas(t));
   const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
   g.computeBoundingBox();
   const falta = alto - g.boundingBox!.max.y;

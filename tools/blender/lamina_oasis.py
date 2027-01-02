@@ -37,6 +37,7 @@ from ropa_lamina import ss
 
 LADO = A.LADO
 TELA = {True: 0x4a1030, False: 0x16304f}
+ID, PELO, EMITE = "oasis", {True: (0x1c0e08, 0x6b3214), False: (0x0d0907, 0x24160f)}, {True: 0xff6a10, False: 0x18a8d8}      # whose faces, the roots and the locks of their hair, and their light (lamina_tierra.py has its own)
 TOP = {True: 1.386, False: 1.400}                                      # how high the top comes
 
 
@@ -151,8 +152,8 @@ def melena(r, mujer):
     for i in range(34):                                                # over the brow, under the skull
         th = r.uniform(-62, 62)
         rizo(th, r.uniform(48, 70), r.uniform(.008, .020), r.uniform(1.700, 1.722) if abs(th) < 34 else r.uniform(1.60, 1.69), .007, .030, r.uniform(.007, .010))
-    base = R.scalp(lambda a: np.interp(abs(a), (0, 30, 50, 62, 80, 100, 180), (42, 40, 32, 10, -10, -18, -50)), R.material("pelo-raiz", 0x1c0e08 if mujer else 0x0d0907, .9), .004)
-    pelo = [base, hair("pelo", K, 0x6b3214 if mujer else 0x24160f, .58, 5, 4.2, 4.0)]
+    base = R.scalp(lambda a: np.interp(abs(a), (0, 30, 50, 62, 80, 100, 180), (42, 40, 32, 10, -10, -18, -50)), R.material("pelo-raiz", PELO[mujer][0], .9), .004)
+    pelo = [base, hair("pelo", K, PELO[mujer][1], .58, 5, 4.2, 4.0)]
     for o in pelo:
         g = o.vertex_groups.new(name="Head")
         g.add(list(range(len(o.data.vertices))), 1, "REPLACE")
@@ -451,9 +452,9 @@ def patas(P, B, J, bv, r, mujer):
 def persona(mujer):
     """The whole figure on the game's skeleton. Needs persona_realista's base bundle open."""
     import persona_realista as Q
-    ID = "oasis-ella" if mujer else "oasis-el"
-    Q.PERSONAS[ID] = L.CARAS[ID]
-    body, eyes, teeth = L.desnudo(ID)
+    quien = ID + ("-ella" if mujer else "-el")
+    Q.PERSONAS[quien] = L.CARAS[quien]
+    body, eyes, teeth = L.desnudo(quien)
     T, P, r, J = W.Torso(body), W.Percha(body, Q), np.random.default_rng(43 if mujer else 29), Piezas(mujer)
     B = W.Percha.__new__(W.Percha)                                     # what glows, in a mesh of its own
     B.__dict__.update(P.__dict__, V=[], F=[], C=[], P=[], cuenta={})
@@ -469,7 +470,7 @@ def persona(mujer):
     print("PIEZAS", P.cuenta, B.cuenta)
     traje, luz = P.malla("traje", E.material("traje", .5, 0, .35)), B.malla("luz", E.material("luz", .5, 0, .2))
     n = luz.data.materials[0].node_tree.nodes["Principled BSDF"]
-    n.inputs["Emission Color"].default_value = (*E.rgb(0xff6a10 if mujer else 0x18a8d8), 1)
+    n.inputs["Emission Color"].default_value = (*E.rgb(EMITE[mujer]), 1)
     n.inputs["Emission Strength"].default_value = .8
     R.apply_mod(body, "DECIMATE", ratio=.25)
     L.luz_suave(body, eyes)
@@ -479,9 +480,8 @@ def persona(mujer):
     return todo
 
 
-if __name__ == "__main__":
+def main(a):
     os.environ["PERSONA_SIN_MAIN"] = "1"
-    a = sys.argv[1:]
     bpy.ops.wm.open_mainfile(filepath=a[0])
     import persona_realista as Q
     for p in persona(a[2] == "ella"):
@@ -490,3 +490,7 @@ if __name__ == "__main__":
         Q.export(a[1])
     else:
         bpy.ops.wm.save_as_mainfile(filepath=a[1])
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

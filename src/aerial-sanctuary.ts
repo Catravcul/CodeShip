@@ -2353,7 +2353,7 @@ function offerDueloFauna(dt: number, libre: boolean): boolean {
   const k = a?.label ?? "";
   if (k !== retoFaunaOfrecido) {
     retoFaunaOfrecido = k;
-    RootMenu.interact(a ? { icon: a.icon ?? ICON.reto, label: a.label, word: a.word, onClick: () => a.run() } : undefined);
+    RootMenu.interact(a ? { icon: a.icon ?? "", label: a.label, word: a.word, onClick: () => a.run() } : undefined);
   }
   return !!a;
 }

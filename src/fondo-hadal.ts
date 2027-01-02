@@ -1178,7 +1178,7 @@ class FondoHadal implements EscenaCompuerta {
     const boton = jefe?.label ?? (enDuelo ? "" : cerca && !this.jefes.junto(ella) ? "compuerta" : (animal?.label ?? ""));
     if (boton !== this.boton) {
       this.boton = boton;
-      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : animal ? { icon: animal.icon ?? ICON.reto, label: animal.label, word: animal.word, onClick: () => animal.run() } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : animal ? { icon: animal.icon ?? "", label: animal.label, word: animal.word, onClick: () => animal.run() } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
     }
     if (this.esquinaS > 0) {
       this.esquinaS -= dt;

@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { Sitio } from "./escena-propia";
 import { GentePropia, nombreHumano, type PuestoGente } from "./gente-propia";
+import type { Activity, Waypoint } from "@modules/sanctuary-one/domain/motion";
 import { repartir, salvo, type Corro, type Pisa } from "@modules/personajes/domain/corros";
 import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 
@@ -17,6 +18,14 @@ export interface Reunion {
   readonly llega: { readonly x: number; readonly z: number };
   /** Who is somewhere else in the scene now, with a workday of their own: not here. */
   ausente?(nombre: string): boolean;
+  /** The building she is in, if its rooms are open (`zona`: the id of its corro, if it has one): these many people are in it, each at their spot, and they go by its doors. */
+  dentro?(): EdificioAbierto | undefined;
+}
+export interface EdificioAbierto {
+  readonly zona: string;
+  readonly puestos: readonly PuestoGente[];
+  /** By its doors, between two of its spots; with one missing, from or to outside. */
+  ruta(de: PuestoGente | undefined, a: PuestoGente | undefined): readonly Waypoint[];
 }
 /** How far before someone one appears going to them from the Mapa, m. */
 const ANTE_M = 2.4;
@@ -29,6 +38,16 @@ export class GenteEscena extends GentePropia {
     const pisa = salvo(r.pisa, r.llega);
     let dia = NaN;
     let plan: ReturnType<typeof repartir> | undefined;
+    /** Who is in the open building at an hour, and at which spot: those whose corro it is, and others up to fill it; by night, no one. */
+    let lista: { readonly b: EdificioAbierto; readonly act: Activity; readonly plan: unknown; readonly en: ReadonlyMap<string, PuestoGente> } | undefined;
+    const enEdificio = (b: EdificioAbierto, act: Activity): ReadonlyMap<string, PuestoGente> => {
+      if (lista?.b !== b || lista.act !== act || lista.plan !== plan) {
+        const suyo = (n: string): boolean => plan!.get(n)![act].corro.id === b.zona;
+        const quienes = act === "dormir" ? [] : r.quienes.filter((n) => !r.ausente?.(n)).sort((p, q) => Number(suyo(q)) - Number(suyo(p)));
+        lista = { b, act, plan, en: new Map(quienes.slice(0, b.puestos.length).map((n, k) => [n, b.puestos[(k + dia) % b.puestos.length]!])) };
+      }
+      return lista.en;
+    };
     /** The corro someone at that point is in. */
     const corroEn = (x: number, z: number, y: number): Corro | undefined => r.corros.find((c) => Math.hypot(x - c.x, z - c.z) < c.r + 1 && (c.y === undefined || Math.abs(c.y - y) < 1.5));
     super(
@@ -38,12 +57,24 @@ export class GenteEscena extends GentePropia {
           if (r.ausente?.(nombre)) return undefined;
           if (d !== dia || !plan) [dia, plan] = [d, repartir(r.quienes, r.corros, pisa, d)];
           const p = plan.get(nombre)![act];
+          const b = r.dentro?.();
+          if (b) {
+            const q = enEdificio(b, act).get(nombre);
+            // (Its plaza is under its rooms now.)
+            if (q || p.corro.id === b.zona) return q;
+          }
           return { zona: p.corro.id, sitio: p.corro.sitio, x: p.x, y: p.y, z: p.z, yaw: p.yaw, hace: p.hace === "laboratorio" ? "trabajar" : p.hace };
         },
         // (Where nobody could stand they do not walk either: they take the carpet.)
         suelo(x, z, y) {
           const c = corroEn(x, z, y);
           return c && pisa(x, z, c);
+        },
+        ruta(de, a) {
+          const b = r.dentro?.();
+          // (Who comes or goes does it by its entrance, never over its domes.)
+          const [p, q] = [de, a].map((o) => (b && o.zona === b.zona && o.dentro ? o : undefined));
+          return b && (p || q) ? b.ruta(p, q) : undefined;
         },
       },
       r.quienes,
@@ -59,6 +90,10 @@ export class GenteEscena extends GentePropia {
   /** The hour here (also her masters'). */
   get horaAqui(): number {
     return this.hora;
+  }
+  /** A building has just been opened or closed: everyone to their place at once (she does not see them go through its walls). */
+  recolocarTodos(zona: string): void {
+    for (const z of new Set([zona, ...this.r.corros.map((c) => c.id)])) this.recolocar(z);
   }
   /** Live checks: to an hour. */
   ponerHora(h: number): void {

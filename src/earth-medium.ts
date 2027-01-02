@@ -4,19 +4,21 @@ import { ComandanteTierra } from "./adapters/three/earth-medium-comandante";
 import { TiranosaurioColosal } from "./adapters/three/tiranosaurio-colosal";
 import { cieloTierra } from "./adapters/three/earth-medium-cielo";
 import { creceTierra, formasTierra } from "./adapters/three/earth-medium-flora";
-import { islasTierra } from "./adapters/three/earth-medium-islas";
+import { islasTierra, salasTierra } from "./adapters/three/earth-medium-islas";
 import { CALIMA_TIERRA, DENSIDAD_TIERRA, terrenoTierra } from "./adapters/three/earth-medium-terreno";
 import { TransporteTierra } from "./adapters/three/earth-medium-transporte";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
-import { enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
+import { SALAS_SUBE_M, enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
 import { RELOJ, SOL } from "./adapters/three/nubes-abierto-luz";
 import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { CortejoVista } from "./adapters/three/cortejo-vista";
 import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type VistaFauna } from "./escena-propia";
 import { FaunaTierra } from "./earth-medium-fauna";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
-import { GenteEscena } from "./gente-escena";
+import { GenteEscena, type EdificioAbierto } from "./gente-escena";
+import type { HaceGente } from "./gente-propia";
+import { InterioresNubes } from "./nubes-interior";
 import { JefesEscena } from "./jefes-escena";
 import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
 import { AlfombrasNubes } from "./nubes-alfombras";
@@ -32,6 +34,9 @@ import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import { CORTEJO_TIERRA, centroTierra } from "@modules/earth-medium/data/cortejo";
 import { COMANDANTE_TIERRA, HABITATS_TIERRA, ISLA_TIERRA, LLEGADA_TIERRA, LOMAS, MIRA_COMANDANTE, NODOS_TIERRA, puestoJefeTierra } from "@modules/earth-medium/data/earth-medium";
+import { GENTE_DENTRO, INTERIORES_TIERRA, PUERTA_TIERRA, PUESTOS_TIERRA } from "@modules/earth-medium/data/interiores";
+import { giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
+import { caminoSalas, type PuestoSala } from "@modules/nubes-abierto/domain/interiores";
 import { SUBE_TIERRA, paradasTierra } from "@modules/earth-medium/application/alfombras";
 import { GUARDIAN_TIERRA } from "@modules/earth-medium/application/personajes";
 import { CORROS_TIERRA, pisaTierra } from "@modules/earth-medium/application/gente";
@@ -76,6 +81,17 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   const cielo = cieloTierra((x, z) => malla.suelo(x, z));
   scene.add(terreno.root, arboles.root, hierba.mesh, islas.root, transporte.root, cielo);
 
+  /** The building she is in: its people's spots, in the world. */
+  let edificio: EdificioAbierto | undefined;
+  const abierto = (w: IslaVista): EdificioAbierto => {
+    const id = w.nodo.id;
+    const sitio = /^(Residencias|Gestión)/.test(w.nodo.nombre) ? `${id === "residencias" ? "las" : "la"} ${w.nodo.nombre}` : `el ${w.nodo.nombre}`;
+    return {
+      zona: id,
+      puestos: PUESTOS_TIERRA[id]!.slice(0, GENTE_DENTRO).map((p) => ({ zona: id, sitio, ...w.fuera(p.x, p.z), y: w.nodo.y + SALAS_SUBE_M + p.y, yaw: giroDe(w.nodo) + (p.a * Math.PI) / 180, hace: p.hace as HaceGente, dentro: p })),
+      ruta: (de, a) => caminoSalas(INTERIORES_TIERRA[id]!, de?.dentro as PuestoSala | undefined, a?.dentro as PuestoSala | undefined).map((q) => ({ ...w.fuera(q.x, q.z), y: w.nodo.y + SALAS_SUBE_M + q.y })),
+    };
+  };
   // --- Its people: every human we have (reglas.md §6.6), in its clearings and on its plazas. ---
   const gente = new GenteEscena({
     quienes: HUMANOS,
@@ -83,6 +99,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     // (On the drawn ground, so that their feet are on it.)
     pisa: (x, z, c) => (c.y !== undefined ? pisaTierra(x, z, c) : pisaTierra(x, z, c) === undefined ? undefined : malla.suelo(x, z)),
     llega: LLEGADA_TIERRA,
+    dentro: () => edificio,
   });
   // --- Its animals, those of Hell Creek (modules/earth-medium/data/fauna.ts), and their masters, one per kind, by the home of their own nearest the arrival. ---
   const seco = (x: number, z: number): boolean => troncos.cima(x, z) === undefined;
@@ -229,14 +246,37 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     paseo.pitch = Math.atan2(a.y - y - 1.6, Math.hypot(a.x - x, a.z - z));
   }
 
+  // --- Its buildings from inside (nubes-interior.ts; docs/design/earth-medium.md «Los interiores»). ---
+  const interiores = new InterioresNubes(
+    islas,
+    {
+      say: o.say,
+      poner: (x, z, y, a) => {
+        alfombras.baja();
+        poner(x, z, y, mirando(x, z, a));
+      },
+      recolocar: (zona) => {
+        const w = interiores.abierto;
+        edificio = w && abierto(w);
+        gente.recolocarTodos(zona);
+      },
+    },
+    { interiores: INTERIORES_TIERRA, puertas: PUERTA_TIERRA, salas: salasTierra },
+  );
+  scene.add(interiores.root);
+
   // --- Its carpets: a stop on each island and another on the plain. ---
   const alfombras: AlfombrasNubes = new AlfombrasNubes({
     root: o.root,
     suelo: (x, z) => malla.suelo(x, z),
     say: o.say,
-    hay: () => true,
+    // (Its ground is its rooms' garden while a building is open.)
+    hay: (id) => interiores.abierto?.nodo.id !== id,
     lista: () => true,
-    sale: () => siguiendo.parar(),
+    sale: () => {
+      siguiendo.parar();
+      interiores.cierra();
+    },
     llega: (p) => poner(p.x, p.z, p.y + 0.3, Math.atan2(p.sale.x, p.sale.z)),
     otras: { id: "earth-medium", nombre: "Earth medio", paradas: paradasTierra((x, z) => malla.suelo(x, z)), sube: SUBE_TIERRA },
   });
@@ -301,6 +341,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     const p = s && fauna.posDe(s.id);
     if (!e || !s || !p) return;
     siguiendo.parar();
+    interiores.cancela();
     alfombras.baja();
     fauna.tranquilo = s.id;
     const largo = morfologia(e.id)!.largo.valor * FUERA_TIERRA;
@@ -335,7 +376,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       alfombras.lleva(dt, paseo);
       paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
       alfombras.frame(dt, t, paseo);
-      transporte.frame(t, o.camera.position);
+      const abre = interiores.abierto;
+      transporte.frame(t, o.camera.position, abre && { x: abre.nodo.x, z: abre.nodo.z, r: abre.r });
       cortejo.update(t, centroTierra(t));
       tirano.update(t);
       gente.pasa(dt, o.camera.position);
@@ -343,6 +385,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, fauna.amenaza);
       maestros.frame(dt, t, gente.horaAqui, { x: paseo.x, z: paseo.z });
       if (!alfombras.viaja) barrera(dt);
+      interiores.frame(t, paseo);
       const c = o.camera.position;
       const w = agua(c.x, c.z, malla.suelo(c.x, c.z));
       const sumergida = bajoAgua.frame(t, c, paseo.bucea && w !== undefined ? w - c.y : 0, 1);
@@ -357,12 +400,16 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     linea() {
       const { x, z } = paseo;
       const isla = islas.en(x, z);
-      const donde = isla ? `${encima(x, z) ? "" : "Bajo la isla: "}${isla.nodo.nombre}` : hacia(x, z) > 1.02 ? "Fuera del borde, en la niebla" : HABITATS_TIERRA.find((h) => h.id === habitatEn(x, z))!.nombre;
+      const donde = interiores.linea(paseo) ?? (isla ? `${encima(x, z) ? "" : "Bajo la isla: "}${isla.nodo.nombre}` : hacia(x, z) > 1.02 ? "Fuera del borde, en la niebla" : HABITATS_TIERRA.find((h) => h.id === habitatEn(x, z))!.nombre);
       return `Earth medio · ${donde}${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : alfombras.viaja ? " · en alfombra" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`;
     },
-    sitios: () => [...SITIOS, ...alfombras.sitios(), ...maestros.sitios(), ...gente.sitios()],
+    sitios: () => [...SITIOS, ...interiores.sitios(), ...alfombras.sitios(), ...maestros.sitios(), ...gente.sitios()],
     ir(id: string) {
       siguiendo.parar();
+      if (interiores.ir(id)) return;
+      // (To someone who may be in it: it stays open.)
+      if (id.startsWith("persona:") && interiores.abierto) interiores.cancela();
+      else interiores.cierra();
       if (alfombras.ir(id)) return;
       alfombras.baja();
       if (id === LLEGA.id) return junto(LLEGADA_TIERRA.x, LLEGADA_TIERRA.z, MIRA_LLEGADA);
@@ -449,12 +496,12 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
         seguir(id);
       },
     }),
-    aqui: () => (alfombras.viaja || paseo.volando ? undefined : (alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
-    retar: { fauna, ahora: () => !alfombras.viaja },
+    aqui: () => (alfombras.viaja ? undefined : interiores.aqui(paseo) ?? (paseo.volando ? undefined : alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
+    retar: { fauna, ahora: () => !alfombras.viaja && !interiores.abierto },
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, transporte, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, transporte, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
   };
 }

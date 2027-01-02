@@ -5,7 +5,7 @@ import { TRONCOS_ISLA } from "@modules/earth-medium/data/troncos";
 import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import MEDIDAS from "@modules/earth-medium/data/medidas.json";
-import { IslaVista, mallas, visteIsla } from "./nubes-abierto-islas";
+import { IslaVista, mallas, salasEn, visteIsla, type SalasVista } from "./nubes-abierto-islas";
 import { terminalTierra } from "./earth-medium-terminal";
 import { azar, materialSuelo } from "./nubes-abierto-luz";
 
@@ -128,6 +128,16 @@ export interface IslasTierra {
 /** The banners' cloth of each building on the plates. */
 const TELA: Readonly<Record<string, number>> = { maestro: 0x2f6a46, residencias: 0x2f6a46 };
 const TELA_COMUN = 0x1f5a3c;
+/** The rooms of a building, in a garden of the island's own ground on its trees. */
+export const salasTierra = (id: string, radio: number): Promise<SalasVista> => {
+  const i = NODOS_TIERRA.findIndex((n) => n.id === id);
+  return salasEn(id, "tierra", radio, {
+    jardin: () => mergeGeometries([suelo(i * 1.9 + 1), arboles(i)])!,
+    material: () => materialSuelo({ caras: THREE.DoubleSide, fuerza: 0.55 }),
+    tierra: { rx: ISLA_TIERRA.rx * 0.88, rz: ISLA_TIERRA.rz * 0.88 },
+    tela: TELA[id] ?? TELA_COMUN,
+  });
+};
 export const nodoIsla = (n: NodoTierra): NodoTierra & { readonly y: number } => ({ ...n, y: alturaIsla(n) });
 export function islasTierra(): IslasTierra {
   const root = new THREE.Group();

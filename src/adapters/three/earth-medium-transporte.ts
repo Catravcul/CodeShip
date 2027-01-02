@@ -54,11 +54,11 @@ export class TransporteTierra {
       return { quien, malla, w: max.x, l: max.z, h: max.y };
     });
   }
-  /** `t`: the seconds of its timetable; `ojo`: from where it is seen. */
-  frame(t: number, ojo: { readonly x: number; readonly z: number }): void {
+  /** `t`: the seconds of its timetable; `ojo`: from where it is seen; `salas`: an island whose building's rooms are open, where they would stand in them. */
+  frame(t: number, ojo: { readonly x: number; readonly z: number }, salas?: { readonly x: number; readonly z: number; readonly r: number }): void {
     for (const { quien, malla } of this.todos) {
       const p = dondeVa(quien, t);
-      malla.visible = !!p && Math.hypot(p.x - ojo.x, p.z - ojo.z) < LEJOS_M;
+      malla.visible = !!p && Math.hypot(p.x - ojo.x, p.z - ojo.z) < LEJOS_M && !(salas && Math.hypot(p.x - salas.x, p.z - salas.z) < salas.r);
       if (!p) continue;
       const mece = p.flota ? Math.sin(t * 1.4) * 0.12 : p.vuela ? Math.sin(t * 1.9) * 0.08 : 0;
       malla.position.set(p.x, p.y + mece, p.z);

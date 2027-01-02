@@ -125,4 +125,4 @@ const ESPECIES: readonly EspecieTierra[] = [
   },
 ];
 
-export const CONDUCTAS_CRETACICOS: readonly Conducta[] = ESPECIES.flatMap((e) => e.cs.map((c) => conductaTierra(e, c)));
+export const CONDUCTAS_CRETACICOS: readonly Conducta[] = ESPECIES.flatMap((e) => e.cs.map((c) => conductaTierra({ ...e, mama: false }, c)));

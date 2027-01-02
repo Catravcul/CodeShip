@@ -15,6 +15,8 @@ const LEJOS_M = 420;
 export class ComandanteTierra {
   readonly root = new THREE.Group();
   readonly y = sueloComandante();
+  /** Told as its body comes: she may be standing in it. */
+  alVestir?: () => void;
   private solidos: Solidos | undefined;
   private cargando: Promise<void> | undefined;
 
@@ -25,7 +27,11 @@ export class ComandanteTierra {
   }
   /** Its model, fetched once: after the islands', or as soon as someone goes to see it. */
   carga(): Promise<void> {
-    return (this.cargando ??= this.trae().catch((e) => console.warn("earth medio: el Comandante de la Tierra", e)));
+    return (this.cargando ??= this.trae().catch((e) => {
+      // (The next one who goes to see it asks for it again.)
+      this.cargando = undefined;
+      console.warn("earth medio: el Comandante de la Tierra", e);
+    }));
   }
   private async trae(): Promise<void> {
     const g = (await mallas(NOMBRE, "tierra")).get(NOMBRE)!;
@@ -34,6 +40,13 @@ export class ComandanteTierra {
     lod.addLevel(new THREE.Mesh(g, m), 0).addLevel(new THREE.Mesh(deLejos(g), m), LEJOS_M, 0.06);
     this.root.add(lod);
     this.solidos = new Solidos(g.attributes.position!.array, g.index?.array, COMANDANTE_TIERRA.r);
+    this.alVestir?.();
+  }
+  /** Over all of it at a point: the top of what stands there. */
+  cima(x: number, z: number): number | undefined {
+    const p = this.solidos && this.dentro(x, z);
+    const ts = p ? this.solidos!.tramos(p.x, p.z) : [];
+    return ts.length ? this.y + ts[ts.length - 1]! : undefined;
   }
   /** A point in its own metres, if it is within its reach. */
   private dentro(x: number, z: number): { readonly x: number; readonly z: number } | undefined {

@@ -247,6 +247,15 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     paseo.y = w.nodo.y + ts[ts.length - 1]! + 0.05;
   };
 
+  // The same with the colossal commander: to its edge, before it, if she was where its body or the hollow under it is.
+  comandante.alVestir = () => {
+    const c = comandante.cima(paseo.x, paseo.z);
+    if (c === undefined || paseo.y > c) return;
+    const d = COMANDANTE_TIERRA.r + 8;
+    const [x, z] = [COMANDANTE_TIERRA.x + Math.sin(MIRA_COMANDANTE) * d, COMANDANTE_TIERRA.z + Math.cos(MIRA_COMANDANTE) * d];
+    poner(x, z, (malla.suelo(x, z) ?? 0) + 0.2, paseo.yaw);
+  };
+
   const bajoAgua = new BajoAgua(260, new THREE.Color(0x5a9a86), new THREE.Color(0x1c4a48), true);
   scene.add(bajoAgua.root);
 
@@ -323,8 +332,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       cortejo.update(t, centroTierra(t));
       tirano.update(t);
       gente.pasa(dt, o.camera.position);
-      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
-      jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, false);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, jefes.guarda(paseo));
+      jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, fauna.amenaza);
       maestros.frame(dt, t, gente.horaAqui, { x: paseo.x, z: paseo.z });
       if (!alfombras.viaja) barrera(dt);
       const c = o.camera.position;
@@ -333,7 +342,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       niebla.color.copy(sumergida ? bajoAgua.color : AIRE);
       niebla.density = sumergida ? bajoAgua.densidad * 2 : DENSIDAD_TIERRA;
       scene.background = sumergida ? bajoAgua.color : null;
-      cielo.visible = !sumergida;
+      cielo.visible = tirano.root.visible = !sumergida;
       arboles.update(c);
       const g = malla.suelo(c.x, c.z);
       hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 36);

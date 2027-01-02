@@ -1181,7 +1181,8 @@ el juego es `earth-medium`.
 - **Sus criaturas**: la quimera (tricerátops, tiranosaurio, anquilosaurio y anzu), la abominación y el titán de la Luna. Su
   catástrofe, «El muro de niebla», con el gigante de la selva.
 - **Sus insignias** son las seis de la selva, a la que reemplaza. Les falta la gestación, como a las del reino, la fosa y el oasis.
-- **Falta**: sus dos jefes finales. Sin ellos nadie juega el nivel 5 en una guerra con earth medio.
+- **Sus dos jefes finales** (nivel 5): el Wendigo y la Wendigo de la Tierra, los mismos del mundo abierto y provisionales
+  ([jefes-finales.md](jefes-finales.md)). Comparten el temblor de raíces; de él son las fauces del tirano, y de ella, la cornada.
 - **El Amazonas sigue como mapa** («La selva amazónica», fácil, en `TIERRAS_ANTERIORES`): se elige como tierra, pero nadie
   viene de ella; cada bando levanta los edificios de su santuario,
   y el colosal y los mini son los del Agua. Sus hábitats son los de Mamirauá (el lago de várzea, la

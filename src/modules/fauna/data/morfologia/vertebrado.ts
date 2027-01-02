@@ -14,7 +14,7 @@ import { LADO, type Dato, type Hueso, type Medida, type Morfologia, type Movimie
  * salen por ±x y baten en z; el eje del cuerpo va por z. La raíz es la columna torácica (`columna-0`).
  */
 
-interface Base {
+export interface Base {
   readonly id: string;
   readonly nombre: string;
   readonly latin: string;
@@ -117,6 +117,8 @@ export interface CuadrupedoSpec extends Base {
   readonly saltadora?: boolean;
   /** El giro de reposo del primer tramo de la cola (rad; + arriba): 0,5 si no se da; el lobo y el zorro, caída. */
   readonly colaReposo?: number;
+  /** How much each further joint of the tail lifts (0.2: a mammal's curl); a dinosaur's, straight. */
+  readonly colaCurva?: number;
 }
 
 export interface AveSpec extends Base {
@@ -137,20 +139,20 @@ export interface AveSpec extends Base {
   readonly grosorPata: number;
 }
 
-type Add = (h: Omit<Hueso, "lado" | "reposo" | "centro"> & Partial<Pick<Hueso, "lado" | "reposo" | "centro">>) => void;
-type R = readonly [V3, V3];
-const rg = (min: V3, max: V3): R => [min, max];
+export type Add = (h: Omit<Hueso, "lado" | "reposo" | "centro"> & Partial<Pick<Hueso, "lado" | "reposo" | "centro">>) => void;
+export type R = readonly [V3, V3];
+export const rg = (min: V3, max: V3): R => [min, max];
 /** El ala plegada del ave (rad, alrededor del eje vertical): el húmero atrás, el antebrazo adelante, la mano atrás. */
 const ALA_PLEGADA = [1.5, -2.95, 2.85] as const;
 /** Lo que giran las secundarias plegadas: lo que el antebrazo plegado apunta hacia delante. */
 const SECUNDARIAS_PLEGADAS = -(ALA_PLEGADA[0] + ALA_PLEGADA[1]);
 
-function lista(): { hs: Hueso[]; add: Add } {
+export function lista(): { hs: Hueso[]; add: Add } {
   const hs: Hueso[] = [];
   return { hs, add: (h) => hs.push({ lado: 0, reposo: [0, 0, 0], centro: [0, 0, 0], ...h }) };
 }
 
-function terminar(b: Base, plan: Plan, hs: Hueso[], add: Add, santuario: 1 | 3 = 1): Morfologia {
+export function terminar(b: Base, plan: Plan, hs: Hueso[], add: Add, santuario: 1 | 3 = 1): Morfologia {
   for (const p of b.piezas ?? [])
     for (const s of p.espejo ? ([-1, 1] as const) : ([0] as const)) {
       const k = s === 0 ? 1 : s;
@@ -169,7 +171,7 @@ function terminar(b: Base, plan: Plan, hs: Hueso[], add: Add, santuario: 1 | 3 =
 }
 
 /** Cráneo, mandíbula y la cara (ojos con brillo y párpado, orejas, nariz). El cráneo cuelga de `padre` en `en`. */
-function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 0], mandibulaRol: Rol = "mandibula"): void {
+export function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 0], mandibulaRol: Rol = "mandibula"): void {
   const K = c.craneo;
   add({ id: "craneo", padre, rol: "craneo", en, reposo, centro: [0, 0, K.l / 2], tam: [K.w, K.h, K.l], color: "cabeza", rango: rg([-0.6, -0.6, -0.3], [0.7, 0.6, 0.3]) });
   const M = c.mandibula;
@@ -206,7 +208,7 @@ function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 
 }
 
 /** Una pata que baja (−y) desde `padre`: sus segmentos con su ángulo absoluto desde la vertical (+ = pie atrás). */
-function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id: string; rol: Rol; l: number; abs: number; g: number; color: string; plano?: boolean; r?: R }[]): void {
+export function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id: string; rol: Rol; l: number; abs: number; g: number; color: string; plano?: boolean; r?: R }[]): void {
   let prev = padre;
   let prevAbs = 0;
   let prevL = 0;
@@ -223,7 +225,7 @@ function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id:
   });
 }
 
-const caida = (hs: readonly { l: number; abs: number }[]): number => hs.reduce((y, h) => y + h.l * Math.cos(h.abs), 0);
+export const caida = (hs: readonly { l: number; abs: number }[]): number => hs.reduce((y, h) => y + h.l * Math.cos(h.abs), 0);
 
 // ── Cetáceos ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -338,7 +340,7 @@ export function cuadrupedo(sp: CuadrupedoSpec): Morfologia {
   let prev = "pelvis";
   let pl = P.l;
   sp.cola.forEach((B, i) => {
-    add({ id: `cola-${i}`, padre: prev, rol: "cola", indice: i, en: [0, i ? 0 : P.h * 0.2, -pl], reposo: [i ? 0.2 : (sp.colaReposo ?? 0.5), 0, 0], centro: [0, 0, -B.l / 2], tam: [B.w, B.h, B.l], color: "pelo", rango: rg([-0.5, -0.5, 0], [0.4, 0.5, 0]) });
+    add({ id: `cola-${i}`, padre: prev, rol: "cola", indice: i, en: [0, i ? 0 : P.h * 0.2, -pl], reposo: [i ? (sp.colaCurva ?? 0.2) : (sp.colaReposo ?? 0.5), 0, 0], centro: [0, 0, -B.l / 2], tam: [B.w, B.h, B.l], color: "pelo", rango: rg([-0.5, -0.5, 0], [0.4, 0.5, 0]) });
     prev = `cola-${i}`;
     pl = B.l;
   });

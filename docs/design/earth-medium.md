@@ -1,0 +1,43 @@
+# Earth medio en mundo abierto: el santuario de tierra de dificultad media
+
+> Berón 2027-01-02: «Se ha agregado la carpeta para diseño de santuario earth nivel medio que va a reemplazar a amazonas,
+> amazonas queda como mapa en guerras, earth-medium se crea en mundo abierto y en las guerras».
+
+Un escenario del santuario 1: id `earth-medium`, carga `s1-earth-medium` (`src/escena-suelta.ts`, `src/earth-medium.ts`). Sale de su
+carpeta `Santuario-de-la-tierra`: la cuenca de la formación de Hell Creek, al final del Cretácico, con once edificios alrededor.
+Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la fauna, la flora y los modelos. La
+[selva](selva-amazonica.md) sigue en el menú del mundo abierto hasta que este esté completo; después queda solo en las guerras.
+
+## Qué hay
+
+| Parte | Qué es | Código |
+| --- | --- | --- |
+| El terreno | 2,9 km de lado con el santuario en medio, y más allá la niebla; el valle baja de norte a sur | `modules/earth-medium/domain/terreno.ts`, `adapters/three/earth-medium-terreno.ts` |
+| Cuatro hábitats | E01 bosque abierto al oeste, E02 llanura de helechos, E03 río y lagunas, E04 lomas de capas de colores al nordeste | `HABITATS_TIERRA` |
+| El agua | el río con sus brazos y las lagunas: se nada y se bucea | `CAUCES`, `LAGUNAS` |
+| Once islas | tierra gruesa a 45 m sobre árboles colosales, una por edificio y todas en el perímetro: por debajo pasan los animales | `NODOS_TIERRA`, `earth-medium-islas.ts` |
+| El borde | un talud y una niebla densa; la tormenta es la de todos los santuarios | `earth-medium-cielo.ts`, `LIMITE_EARTH_MEDIUM` |
+| Las plantas | las doce de Hell Creek menos la glicina, al doble de su alto real | `domain/plantado.ts` (`ES_TIERRA`), `earth-medium-flora.ts` |
+| Los animales | los diez de Hell Creek, al doble, 195 en total: cinco por persona y más | `data/fauna.ts`, `src/earth-medium-fauna.ts` |
+| Sus maestros | diez, uno por especie, con su lección y su hechizo | `modules/maestros/data/earth-medium.ts` |
+| Su gente | los 33 humanos que tenemos, en corros y en las islas, con su jornada | `application/gente.ts`, `src/gente-escena.ts` |
+| Las alfombras | una parada por isla, una en la plaza del centro y otra en la llanura donde se llega | `application/alfombras.ts` |
+
+## Lo que se decidió aquí
+
+- **Las medidas son nuestras**: las láminas no dan ninguna. Una isla mide 160 × 124 m, como las de las nubes, y deja 45 m libres
+  debajo: pasa el mayor de sus animales al doble.
+- **Once edificios, no doce**: la lámina del terreno dibuja doce nodos y el texto habla de once; se montaron los once con nombre.
+  El Maestro y la Terminal son vecinos, como pide el texto.
+- **Sin hierba**: en Hell Creek no había praderas de hierba; el suelo abierto es de helechos.
+- **Las insignias** son las seis de la selva, porque este santuario ocupa su lugar y ninguna especie es insignia de dos
+  santuarios (`heredaInsignias` en `ley-santuarios.ts`). Van en corro sobre el centro.
+- **Los edificios** son los diez modelos de las láminas (`tools/blender/rts_tierra.py` → `public/modelos/tierra/`, medidas en
+  `data/medidas.json`), con su isla y sus troncos. Llegan uno tras otro; mientras tanto, y en la Terminal, que aún no tiene
+  modelo, hay torres provisionales nuestras. Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
+  leyó del modelo: `application/islas.test.ts` comprueba que es suelo llano y libre y que ningún vuelo toca un edificio.
+
+## Falta
+
+En [pendientes.md](../pendientes.md) «EM»: la Terminal, los interiores, el guardián, los dos jefes finales y quitar la selva
+del menú del mundo abierto.

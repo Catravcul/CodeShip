@@ -90,6 +90,16 @@ const CORTO: Readonly<Record<string, string>> = {
   myriacantherpestes: "M. espinas",
   hibbertopterus: "Acorazado",
   pulmonoscorpius: "Escorpión",
+  // Los de Hell Creek, de earth medio (2027-01-02).
+  triceratops: "Tricerátops",
+  edmontosaurio: "Edmonto.",
+  anquilosaurio: "Anquilo.",
+  paquicefalosaurio: "Paquicef.",
+  tiranosaurio: "T. rex",
+  aquerorraptor: "Aqueror.",
+  ornitomimo: "Ornitom.",
+  tescelosaurio: "Tescelo.",
+  campsosaurio: "Campso.",
   // T81: las dos iguanas de Galápagos se llamarían igual.
   "iguana-terrestre": "Iguana",
   "iguana-marina": "Ig. marina",

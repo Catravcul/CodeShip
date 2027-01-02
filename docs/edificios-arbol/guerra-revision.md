@@ -147,6 +147,22 @@ Para comparar: `python3 tools/guerra/comparar.py <carpeta de clouds> <salida> nu
 - **Sin lámina**: ninguno.
 - El mini de gas va en la malla del edificio, no en la de los minis: sostiene la isla en cualquier mapa. Lo que se cambia con el mapa es el mini de encima.
 
+## Earth medio: las islas-árbol y el colosal de raíz (carpeta `Santuario-de-la-tierra` de Berón, 2027-01-02)
+
+Las funciones están en `tools/blender/rts_tierra.py`: una isla por edificio (`ISLAS`), sobre seis árboles anchos (`ANCHOS`) o doce rectos (`RECTOS`),
+con su elemental de raíz y roca (`mini_tierra`). Para rehacer uno de la guerra, `python3 tools/blender/rts_edificios.py tierra-<id>`; los finos del mundo
+abierto (`public/modelos/tierra/`) y sus medidas (`src/modules/earth-medium/data/medidas.json`), `python3 tools/blender/rts_tierra.py [<id> …]`.
+
+| Modelo | De dónde sale | Aún difiere de su lámina |
+|---|---|---|
+| Los diez edificios | `Propuesta-…-Earth_v01` (convivencia y hospital, v02) | Menos plantas y más grandes; los interiores, sin muebles. La bandera roja de Entrenamiento lleva el color del bando. |
+| `tierra-maestro` | Propuesta del edificio maestro | Su terminal la hace el hilo de los turistas. |
+| `tierra-convivencia`, `tierra-hospital` | Sus v02 | En la guerra, sobre árboles más altos (`ALTOS`), para que no se vean bajos junto a los demás. |
+| `tierra-comandante` | «Comandantes y simbiosis» de la plantilla v03 | La roca del cuerpo casi no se ve entre la madera. |
+| `tierra-mini` | Los dos pequeños de la misma lámina | Sin diferencias grandes. |
+
+`medidas.test.ts` vigila que por debajo de cada isla quepan los gigantes: 25 m de alto y 20 entre troncos.
+
 ## Lo aprendido
 
 Va a [lecciones.md](lecciones.md) «Modelos de guerra».

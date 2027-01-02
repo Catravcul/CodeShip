@@ -19,6 +19,8 @@ export interface Planta {
   /** 0–1, its own, for its turn and its tint. */
   readonly k: number;
 }
+/** A planted one of any place, whatever it calls its kinds. */
+export type Plantada = Omit<Planta, "porte"> & { readonly porte: string };
 /** Which plant of the Carboniferous each kind is (Berón 2027-01-01: the flora, twice its size too, prehistorico.ts). */
 export const ES: Readonly<Partial<Record<Porte, string>>> = { helecho: "psaronius", escama: "lepidodendron", torre: "sigillaria", calamites: "calamites" };
 /** How high a grown one stands here, m: twice the real one. */
@@ -107,10 +109,14 @@ export const TRONCO: Readonly<Partial<Record<Porte, number>>> = { helecho: 0.062
 
 /** What is solid and loose: trunks and rocks, found by squares of 12 m. */
 export class Troncos {
-  private readonly q = new Map<string, Planta[]>();
-  constructor(ps: readonly Planta[]) {
+  private readonly q = new Map<string, Plantada[]>();
+  /** @param grueso how thick each kind is at the foot, as a part of its height */
+  constructor(
+    ps: readonly Plantada[],
+    private readonly grueso: Readonly<Record<string, number | undefined>> = TRONCO,
+  ) {
     for (const p of ps) {
-      if (!TRONCO[p.porte]) continue;
+      if (!grueso[p.porte]) continue;
       const k = `${Math.floor(p.x / 12)},${Math.floor(p.z / 12)}`;
       const l = this.q.get(k);
       if (l) l.push(p);
@@ -125,7 +131,7 @@ export class Troncos {
       for (let b = j - 1; b <= j + 1; b++)
         for (const p of this.q.get(`${a},${b}`) ?? []) {
           const alto = p.porte === "roca" ? p.t * 0.62 : p.porte === "cristal" || p.porte === "cola" ? p.t : p.t * 0.6;
-          if (Math.hypot(x - p.x, z - p.z) < p.t * TRONCO[p.porte]! + 0.3) c = Math.max(c ?? -Infinity, p.y + alto);
+          if (Math.hypot(x - p.x, z - p.z) < p.t * this.grueso[p.porte]! + 0.3) c = Math.max(c ?? -Infinity, p.y + alto);
         }
     return c;
   }

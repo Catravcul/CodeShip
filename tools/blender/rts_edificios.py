@@ -20,6 +20,7 @@ from rts_piezas import TAU, Malla, V, lin, mezcla, uni  # noqa: E402
 from rts_abismo import EDIFICIOS_ABISMO  # noqa: E402
 from rts_abismo_ciudad import EDIFICIOS_CIUDAD  # noqa: E402
 from rts_nubes import EDIFICIOS_NUBES  # noqa: E402
+from rts_tierra import EDIFICIOS_TIERRA  # noqa: E402
 from rts_oasis import EDIFICIOS_OASIS  # noqa: E402
 from rts_polo import EDIFICIOS_POLO  # noqa: E402
 from rts_polo_solar import EDIFICIOS_POLO_SOLAR  # noqa: E402
@@ -752,7 +753,7 @@ ELEVA = {
     "sab-006": (4, 14, 11, 1.06),
 }
 
-EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO, **EDIFICIOS_POLO_SOLAR, **EDIFICIOS_ABISMO, **EDIFICIOS_CIUDAD, **EDIFICIOS_OASIS, **EDIFICIOS_NUBES}
+EDIFICIOS = {"sab-001": sab001, "sab-002": sab002, "sab-003": sab003, "sab-004": sab004, "sab-005": sab005, "sab-006": sab006, "bio-001": bio001, "bio-001-mini": bio001_mini, **EDIFICIOS_POLO, **EDIFICIOS_POLO_SOLAR, **EDIFICIOS_ABISMO, **EDIFICIOS_CIUDAD, **EDIFICIOS_OASIS, **EDIFICIOS_NUBES, **EDIFICIOS_TIERRA}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

@@ -19,6 +19,7 @@ export const HUMANOS_EN: Readonly<Record<string, { readonly estan: string } | { 
   "terreno-polar": { estan: "polo/application/gente-polares.ts: en los seis edificios, el témpano y la banquisa" },
   sabana: { estan: "src/sabana-personas.ts: su jornada en los edificios" },
   selva: { estan: "selva/application/gente.ts: en la restinga, la sumaúma, la playa y el lago" },
+  "earth-medium": { estan: "earth-medium/application/gente.ts: en los claros del terreno y las plazas de cuatro edificios" },
   nave: { estan: "las 16 entrenadoras en su jornada (s3-trainers.ts) y, cuando las lleva fuera, en los pisos con los demás (aerial-sanctuary/application/gente.ts)" },
   fondo: { estan: "aerial-sanctuary/application/gente.ts: junto a la compuerta, los xenofióforos y las chimeneas" },
   reino: { estan: "las 16 entrenadoras en su jornada (s3-trainers.ts) y, cuando las lleva fuera, en los pisos con los demás (aerial-sanctuary/application/gente.ts)" },

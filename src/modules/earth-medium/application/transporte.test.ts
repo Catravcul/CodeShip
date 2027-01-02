@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { corners } from "@modules/nubes-abierto/domain/modelo.test-util";
 import { giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 import { Solidos } from "@modules/nubes-abierto/domain/solidos";
-import { APEADEROS, NODOS_TIERRA, POZAS_ISLA, SUELO_ISLA } from "../data/earth-medium";
+import { APEADEROS, COMANDANTE_TIERRA, NODOS_TIERRA, POZAS_ISLA, SUELO_ISLA } from "../data/earth-medium";
 import { agua, altura, alturaIsla } from "../domain/terreno";
 import { ENLAGUNA, HORARIO_S, LINEAS, NAVE_S, apeadero, dondeVa, type QuienVa } from "./transporte";
 
@@ -35,6 +35,12 @@ describe("la Terminal de Vuelo de earth medio y sus vehículos (Berón 2027-01-0
     expect(Array.from({ length: HORARIO_S }, (_, t) => dondeVa("bomberos", t)!).some((p) => p.flota)).toBe(true);
     const y = altura(ENLAGUNA.x, ENLAGUNA.z);
     expect(agua(ENLAGUNA.x, ENLAGUNA.z, y)! - y).toBeGreaterThan(2);
+  });
+  it("ninguno roza al Comandante de la Tierra colosal", () => {
+    for (const q of QUIENES) for (let t = 0; t < HORARIO_S; t += 0.5) {
+      const p = dondeVa(q, t);
+      if (p) expect(Math.hypot(p.x - COMANDANTE_TIERRA.x, p.z - COMANDANTE_TIERRA.z), `${q} a los ${t} s`).toBeGreaterThan(COMANDANTE_TIERRA.r + 10);
+    }
   });
   const POSES = QUIENES.flatMap((q) => Array.from({ length: HORARIO_S * 4 }, (_, i) => ({ q, t: i / 4, p: dondeVa(q, i / 4) })));
   for (const n of NODOS_TIERRA.filter((q) => q.id !== "terminal"))

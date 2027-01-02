@@ -51,6 +51,20 @@ export const NODOS_TIERRA: readonly NodoTierra[] = [
   { n: 11, id: "terminal", nombre: "Terminal de Vuelo", x: 800, z: 420, desc: "Por aquí llegan viajeros y carga; es vecina del Maestro, sin ser parte de él" },
 ];
 
+/**
+ * The colossal Commander of Earth (its sheet, in the folder), on foot in the north of the forest, where neither the river,
+ * the herds nor the islands pass, looking to the middle. The model of the wars, at its own size: how far it reaches and how tall it is, m.
+ */
+export const COMANDANTE_TIERRA = { x: -100, z: -480, r: 101, alto: 173.5 } as const;
+/** The way it looks, and where the two final bosses stand before it: a pair of steps `aparte` from each other, m. */
+export const MIRA_COMANDANTE = Math.atan2(-COMANDANTE_TIERRA.x, -COMANDANTE_TIERRA.z);
+export const JEFES_TIERRA = { lejos: 122, aparte: 14 } as const;
+export function puestoJefeTierra(i: number): { readonly x: number; readonly z: number; readonly yaw: number } {
+  const [s, c] = [Math.sin(MIRA_COMANDANTE), Math.cos(MIRA_COMANDANTE)];
+  const l = (i - 0.5) * JEFES_TIERRA.aparte;
+  return { x: COMANDANTE_TIERRA.x + s * JEFES_TIERRA.lejos + c * l, z: COMANDANTE_TIERRA.z + c * JEFES_TIERRA.lejos - s * l, yaw: MIRA_COMANDANTE };
+}
+
 /** The valley's level at a point, m: it falls from the north, where the river comes in, to the south. */
 export const valle = (z: number): number => 6.5 - 0.0078 * z;
 /** The running water: points [x, z] (its height, the valley's) and half its width, m. */

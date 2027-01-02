@@ -21,6 +21,9 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
 | Los animales | los diez de Hell Creek, al doble, 195 en total: cinco por persona y más | `data/fauna.ts`, `src/earth-medium-fauna.ts` |
 | Sus maestros | diez, uno por especie, con su lección y su hechizo | `modules/maestros/data/earth-medium.ts` |
 | Su gente | los 33 humanos que tenemos, en corros y en las islas, con su jornada | `application/gente.ts`, `src/gente-escena.ts` |
+| Su guardián | el tiranosaurio colosal, el mismo que en las guerras: 3,6 km, a zancadas por las colinas de fuera de la niebla | `domain/guardian.ts`, `adapters/three/tiranosaurio-colosal.ts` |
+| El Comandante de la Tierra | el colosal de la lámina, de 173 m, de pie al norte del bosque; se anda entre sus raíces y se posa uno en él | `COMANDANTE_TIERRA`, `adapters/three/earth-medium-comandante.ts` |
+| Sus dos jefes finales | el Wendigo y la Wendigo de la Tierra, ante el Comandante; provisionales | `puestoJefeTierra`, [jefes-finales.md](jefes-finales.md) |
 | Las alfombras | una parada por isla, una en la plaza del centro y otra en la llanura donde se llega | `application/alfombras.ts` |
 
 ## Lo que se decidió aquí
@@ -31,7 +34,11 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
   El Maestro y la Terminal son vecinos, como pide el texto.
 - **Sin hierba**: en Hell Creek no había praderas de hierba; el suelo abierto es de helechos.
 - **Las insignias** son las seis de la selva, porque este santuario ocupa su lugar y ninguna especie es insignia de dos
-  santuarios (`heredaInsignias` en `ley-santuarios.ts`). Van en corro sobre el centro.
+  santuarios (`heredaInsignias` en `ley-santuarios.ts`). Van en corro sobre el centro: junto a la cabeza de su guardián,
+  que anda a kilómetros, no se verían.
+- **El guardián es el tiranosaurio colosal**, y no el Comandante de la Tierra: en las guerras el Comandante es el núcleo del que
+  nacen las unidades, y en el oasis y las nubes también hay un colosal además del guardián. Elección nuestra, a falta de la
+  de Berón. Su ronda (radio 4,3 km) nunca entra: `domain/guardian.test.ts`.
 - **Los edificios** son los diez modelos de las láminas (`tools/blender/rts_tierra.py` → `public/modelos/tierra/`, medidas en
   `data/medidas.json`), con su isla y sus troncos. Llegan uno tras otro; mientras tanto hay torres provisionales
   nuestras. La Terminal, sin lámina aún, se hace aquí (abajo). Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
@@ -54,5 +61,5 @@ vehículos vuelan, ruedan y nadan. Dejan abiertas la forma, las rutas y las cifr
 
 ## Falta
 
-En [pendientes.md](../pendientes.md) «EM»: la lámina de la Terminal y de sus vehículos, los interiores, el guardián, los dos jefes finales y quitar la selva
+En [pendientes.md](../pendientes.md) «EM»: la lámina de la Terminal y de sus vehículos, los interiores, la lámina de los jefes finales y quitar la selva
 del menú del mundo abierto.

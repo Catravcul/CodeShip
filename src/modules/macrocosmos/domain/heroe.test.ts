@@ -319,14 +319,15 @@ describe("Nevaeh, escondida, enseña a cualquiera hasta el nivel 8 (Berón 2026-
     h.heroe!.experiencia = HEROE.niveles[6]!;
     h.nivel = 7;
     h.energia = p.lleno(h);
-    // (Past level 7 only she teaches: a lesson begun is hers. Whether she hides elsewhere halfway through it is chance.)
-    while (p.tiempo < 900 && !h.heroe!.dentro && p.ganador === undefined) {
+    // (No waves meanwhile: they take the hero along, and when one goes by where she hides is chance.)
+    const sinOla = r as unknown as { ultima: number };
+    while (p.tiempo < 900 && h.nivel < 8 && p.ganador === undefined) {
+      sinOla.ultima = p.tiempo;
       Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
       p.avanza(0.5);
       r.piensa();
     }
-    expect(h.heroe!.dentro).toBeTruthy();
-    expect(Math.hypot(h.x - p.nevaeh.x, h.z - p.nevaeh.z)).toBeLessThan(NEVAEH.cercaM * 2);
+    expect(h.nivel).toBe(8);
   }, 60000);
 });
 

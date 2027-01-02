@@ -5,7 +5,7 @@ import { HORARIO } from "../data/horario";
 import { ANILLOS, PARTIDA, RADIO } from "../data/partida";
 import { AVENIDA, TERMINAL, VEHICULOS } from "../data/turismo";
 import { Rival } from "./rival";
-import { OBRAS, Partida, radioDe, type EdificioGuerra } from "./partida";
+import { OBRAS, Partida, esNucleo, radioDe, type EdificioGuerra } from "./partida";
 import { rutaA, subidos } from "./visitas";
 
 const una = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false, nacidos: true });
@@ -42,7 +42,7 @@ describe("la Terminal de Vuelo, el edificio 11 (Berón 2027-01-02)", () => {
       expect(t.obra, s).toBe(1);
       expect(p.atiende(t)).toBe(true);
       expect(Math.hypot(t.x - p.bandos[0]!.x, t.z - p.bandos[0]!.z)).toBeCloseTo(ANILLOS[0][1]);
-      expect(p.esNucleo(t)).toBe(false);
+      expect(esNucleo(t.tipo)).toBe(false);
     }
     expect(OBRAS).toContain(TERMINAL.edificio);
   });

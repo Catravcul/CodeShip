@@ -84,6 +84,7 @@ export const SANTUARIOS_CATALOGO: readonly SantuarioCatalogo[] = [
   { id: "reino", nombre: "Nubes", suelo: 0x8fa6bd, cielo: 0x8fb8e4 },
   { id: "fondo", nombre: "Fondo marino", suelo: 0x6f7f80, cielo: 0x2c6480 },
   { id: "oasis", nombre: "Oasis", suelo: 0x6e5a6c, cielo: 0x4a3f66 },
+  { id: "earth-medium", nombre: "Earth medio", suelo: 0x6f9440, cielo: 0xa8c8d8 },
   { id: "ring", nombre: "Casa Santuario", suelo: 0x8a9a78, cielo: 0xbfd8ea },
 ];
 export const santuarioCatalogo = (id: string): SantuarioCatalogo => SANTUARIOS_CATALOGO.find((s) => s.id === id)!;
@@ -384,8 +385,8 @@ const INGENIERIA: FichaEdificio = {
   vistas: [{ id: "guerra", desc: "Modelado desde su lámina; el Taller, con la torre de la raya tejedora, ocupó su sitio en la guerra.", donde: "Solo en el catálogo", puertas: [], crea: () => conLigero("abismo-ingenieria", { talla: tallaEdificio("taller", "fondo") }) }],
 };
 
-/** Those the clouds had before their plates (Berón 2027-01-01: «mantén la existencia de los anteriores»), drawn by code on their cloud: with the land they stood on, `TIERRAS_ANTERIORES`. */
-const ANTERIORES: readonly FichaEdificio[] = TIERRAS_ANTERIORES.flatMap((t) => {
+/** Those the clouds had before their plates (Berón 2027-01-01: «mantén la existencia de los anteriores»), drawn by code on their cloud: with the land they stood on, `TIERRAS_ANTERIORES` (the Amazon never had any in a war). */
+const ANTERIORES: readonly FichaEdificio[] = TIERRAS_ANTERIORES.filter((t) => t.escenario !== "selva").flatMap((t) => {
   const s = santuarioGuerra(t.antes!)!;
   return deGuerra(s)
     .filter((tipo) => s.modelos[tipo])

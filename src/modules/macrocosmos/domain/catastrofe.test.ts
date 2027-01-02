@@ -42,7 +42,9 @@ describe("el guardián catástrofe natural y su cambio de forma", () => {
     expect(formaMejor(0, 0)).toBe("catastrofe");
   });
   it("cada santuario tiene la suya, con su modelo hecho, y las guerras usan esa", () => {
-    expect(new Set(CATASTROFES.map((c) => c.modelo)).size).toBe(CATASTROFES.length);
+    // (Earth medio takes the Amazon's place, and its giant with it, until it has a plate of its own.)
+    const propias = CATASTROFES.filter((c) => c.escenario !== "earth-medium");
+    expect(new Set(propias.map((c) => c.modelo)).size).toBe(propias.length);
     for (const c of CATASTROFES) expect(existsSync(`public/modelos/guerra/${c.modelo}.glb.gz`), c.modelo).toBe(true);
     for (const s of SANTUARIOS_GUERRA) expect(s.catastrofe, s.escenario).toMatchObject({ nombre: CATASTROFES.find((c) => c.escenario === s.escenario)?.nombre, modelo: CATASTROFES.find((c) => c.escenario === s.escenario)?.modelo });
   });

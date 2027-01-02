@@ -3,7 +3,7 @@ import { HABITATS, MAPA } from "@modules/macrocosmos/data/mapa";
 import { ANILLOS } from "@modules/macrocosmos/data/partida";
 import { santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { AGUA, BOSQUE, COMANDANTE_AGUA, LIBRE, MONTANA, SECO, azar, ruido, type HabitatCampo, type Terreno } from "@modules/macrocosmos/domain/terreno";
-import { abanico, aguja, arbolEscamas, arbolSellos, colaCaballo, conosPardos, cristales, flores, helecho, helechoArboreo, helechoBajo, islote, junta, mata, nubeBaja, pino, pintada, seta, tronco } from "./guerra-formas";
+import { abanico, acai, aguja, araucaria, arbolEscamas, arbolSellos, ceiba, cicada, colaCaballo, conosPardos, cristales, flores, heliconia, helecho, helechoArboreo, helechoBajo, islote, junta, magnolia, mata, nubeBaja, pino, pintada, secuoya, seta, tronco, victoriaRegia } from "./guerra-formas";
 import { GUARIDAS, baobab, lirio } from "./guerra-guaridas";
 import type { NieblaVista } from "./guerra-niebla";
 
@@ -34,6 +34,10 @@ export const BIOMAS: Readonly<Record<string, Bioma>> = {
   fondo: { suelo: [0x9c9a86, 0x827f74, 0x6f8584], claro: 0xb3ad96, bosque: 0x5a6f70, monte: [0x3c4450, 0x566470, 0xb98a86], muro: 0x14405a },
   // The oasis inside the earth, of Berón's plates: golden moss on brown rock, turquoise glow and patches of violet mycelium; walls of dark rock with gold in them.
   oasis: { suelo: [0xb98a4a, 0x3f7f7a, 0x8a5fa0], claro: 0xc79a5c, bosque: 0x4a3a62, monte: [0x43344e, 0x6d5468, 0xc79a5a], muro: 0x2c2038, estratos: [0x43344e, 0x5c465c, 0x8a6a58, 0x54405e, 0xb08850, 0x6a5068] },
+  // Hell Creek (the terrain's plate of earth medio): fern green with pink in flower, hills banded in ochre, rose and cream.
+  "earth-medium": { suelo: [0x6f9440, 0x87a84e, 0xa88a58], claro: 0xa98d5c, bosque: 0x456f34, monte: [0x9a6a4a, 0xc49468, 0xd8bc90], muro: 0xb9c4bd, estratos: [0x8f5546, 0xe2c698, 0xb0664e, 0xd8b078, 0xcc9690, 0x9c5f4a] },
+  // The flooded forest of Mamirauá: dark wet green, red earth of the cut banks.
+  selva: { suelo: [0x4f7f36, 0x3f6a2e, 0x7a6a40], claro: 0x94784a, bosque: 0x2c5a2c, monte: [0x8a5a3c, 0x5f7a3a, 0x3f7a34], muro: 0xa9b8a8 },
 };
 const bioma = (id: string): Bioma => BIOMAS[id] ?? BIOMAS.sabana!;
 
@@ -85,6 +89,20 @@ export const PAISAJES: Readonly<Record<string, Paisaje>> = {
   percha: { suelo: 0x7a6474, orilla: 0x5a4a60 },
   "jardin-cristal": { suelo: 0x6a5a92 },
   "hongo-madre": { suelo: 0x4f2f7a, orilla: 0x7d49b8 },
+  // Hell Creek (earth-medium/data/cretacico.ts, E01–E04): the lagoon, the plain of ferns, the conifer wood's needles, the banded hills, the magnolias, the mother redwood.
+  "laguna-cretacica": { suelo: 0x7f9c4c, orilla: 0xa08c5e, agua: 0x3f8f8a },
+  "llanura-helechos": { suelo: 0x8fb848 },
+  "bosque-coniferas": { suelo: 0x6a6a3c },
+  "colinas-franjas": { suelo: 0xcaa070, orilla: 0xb07a5c, pelado: true },
+  "claro-magnolias": { suelo: 0x94b058 },
+  "secuoya-madre": { suelo: 0x5f5a34, orilla: 0x5a3626 },
+  // The Amazon's (selva/domain/secciones.ts): the black water, the levee's grass, the wood's floor, the beach under the cut bank, the swamp, the mother kapok.
+  "lago-varzea": { suelo: 0x5f8a3c, orilla: 0x6a5a38, agua: 0x1f3a34 },
+  restinga: { suelo: 0x86a848 },
+  sumauma: { suelo: 0x4a5f2e },
+  "playa-charapa": { suelo: 0xdcc894, orilla: 0xb0704a, pelado: true },
+  chavascal: { suelo: 0x4a5a38 },
+  "ceiba-madre": { suelo: 0x3f5a2c, orilla: 0x4a4028 },
 };
 
 /**
@@ -237,6 +255,63 @@ const COSAS: Readonly<Record<string, readonly Cosa[]>> = {
     { en: LIBRE, habitat: "tronco-hueco", por: 0.1, min: 0.7, max: 1.2, forma: () => helechoBajo(3.4) },
     { en: LIBRE, habitat: "tronco-hueco", por: 0.05, min: 0.6, max: 1, forma: () => colaCaballo(7, 0x5f9a4a) },
   ],
+  "earth-medium": [
+    // The open conifer forest of Hell Creek, with a broadleaf or a magnolia here and there.
+    { en: BOSQUE, por: 0.2, min: 0.9, max: 1.5, forma: () => secuoya(15) },
+    { en: BOSQUE, por: 0.08, min: 0.9, max: 1.3, forma: () => araucaria(14) },
+    { en: BOSQUE, por: 0.06, min: 0.9, max: 1.4, forma: () => magnolia(6) },
+    { en: BOSQUE, por: 0.14, min: 0.8, max: 1.4, forma: () => cicada(3) },
+    // On the banded hills, the conifers that hold on and blocks fallen from the ledges.
+    { en: MONTANA, por: 0.03, min: 0.5, max: 0.9, forma: () => araucaria(11) },
+    { en: MONTANA, por: 0.05, min: 0.9, max: 2.2, forma: () => pintada(new THREE.BoxGeometry(1.8, 1.2, 1.5).rotateY(0.5).translate(0, 0.4, 0), 0xc89a74) },
+    // Ferns, spikes in flower and low cycads on the open ground.
+    { en: LIBRE, por: 0.1, min: 1.1, max: 2.1, forma: helecho },
+    { en: LIBRE, por: 0.045, min: 0.7, max: 1.3, forma: () => flores(0xe08ab8, 0xa878d8) },
+    { en: LIBRE, por: 0.012, min: 0.7, max: 1.1, forma: () => cicada(2.4) },
+    // Horsetails, floating leaves and wet stones by the lagoon.
+    { en: LIBRE, habitat: "laguna-cretacica", cerca: 9, por: 0.3, min: 0.7, max: 1.3, forma: () => colaCaballo(4.6, 0x5f9a44) },
+    { en: LIBRE, habitat: "laguna-cretacica", por: 0.05, min: 0.8, max: 1.3, forma: () => magnolia(5) },
+    { en: LIBRE, habitat: "llanura-helechos", por: 0.42, min: 1.2, max: 2.4, forma: helecho },
+    { en: LIBRE, habitat: "llanura-helechos", por: 0.16, min: 0.8, max: 1.5, forma: () => flores(0xe08ab8, 0xf6e6a0) },
+    // One walks between the redwoods, over ferns and cycads.
+    { en: LIBRE, habitat: "bosque-coniferas", por: 0.045, min: 1, max: 1.5, forma: () => secuoya(16) },
+    { en: LIBRE, habitat: "bosque-coniferas", por: 0.07, min: 0.9, max: 1.5, forma: () => cicada(2.8) },
+    // The badlands: low banded knolls and blocks.
+    { en: LIBRE, habitat: "colinas-franjas", por: 0.05, min: 0.7, max: 1.6, forma: () => junta([0, 1, 2, 3].map((i) => pintada(new THREE.CylinderGeometry(1.5 - i * 0.4, 1.9 - i * 0.4, 0.75, 7).rotateY(i * 0.5).translate(0, 0.35 + i * 0.72, 0), [0xb87858, 0xe4c898, 0xc08a84, 0xd0a070][i]!))) },
+    { en: LIBRE, habitat: "colinas-franjas", cerca: 9, por: 0.22, min: 0.7, max: 1.8, forma: () => pintada(new THREE.IcosahedronGeometry(1, 0).scale(1.2, 0.8, 1), 0xb88a68) },
+    { en: LIBRE, habitat: "claro-magnolias", por: 0.06, min: 0.9, max: 1.4, forma: () => magnolia(6) },
+    { en: LIBRE, habitat: "claro-magnolias", por: 0.2, min: 0.8, max: 1.4, forma: () => flores(0xf6d8e4, 0xf6e6a0) },
+    // The lair of the abomination: young redwoods, cycads and a trunk fallen.
+    { en: LIBRE, habitat: "secuoya-madre", por: 0.05, min: 0.7, max: 1.1, forma: () => secuoya(9) },
+    { en: LIBRE, habitat: "secuoya-madre", por: 0.12, min: 0.8, max: 1.4, forma: () => cicada(2.4) },
+    { en: LIBRE, habitat: "secuoya-madre", por: 0.025, min: 0.7, max: 1.1, forma: () => tronco(0.7, 0.95, 6, 0x7a3f2a, 7).rotateZ(Math.PI / 2).translate(3, 0.6, 0) },
+  ],
+  selva: [
+    // The várzea: the canopy, a kapok over it, açaís and Cecropia, and heliconias under them.
+    { en: BOSQUE, por: 0.2, min: 0.9, max: 1.5, forma: () => junta([tronco(0.3, 0.5, 6.5, 0x7a6a50, 5), mata(2.9, 7.6, 0, 0, 0.6, 0x3f7a30), mata(2.3, 6.8, 2, 0.8, 0.6, 0x2f6428), mata(2.2, 7, -1.6, -1.2, 0.6, 0x58943a)]) },
+    { en: BOSQUE, por: 0.035, min: 0.9, max: 1.3, forma: () => ceiba(18) },
+    { en: BOSQUE, por: 0.12, min: 0.8, max: 1.3, forma: () => acai(8.5) },
+    { en: BOSQUE, por: 0.12, min: 1, max: 1.7, forma: heliconia },
+    { en: MONTANA, por: 0.16, min: 0.8, max: 1.5, forma: () => junta([tronco(0.25, 0.4, 3.6, 0x7a6a50), mata(2.4, 4.4, 0, 0, 0.65, 0x3f7a30), mata(1.8, 3.8, 1.5, 0.6, 0.65, 0x58943a)]) },
+    { en: MONTANA, por: 0.04, min: 0.8, max: 1.3, forma: () => acai(8) },
+    { en: LIBRE, por: 0.06, min: 0.7, max: 1.2, forma: heliconia },
+    { en: LIBRE, por: 0.08, min: 0.9, max: 1.7, forma: helecho },
+    // Giant waterlilies by the shore of the black lake, and Cecropia over it.
+    { en: LIBRE, habitat: "lago-varzea", cerca: 5, por: 0.4, min: 0.8, max: 1.3, forma: victoriaRegia },
+    { en: LIBRE, habitat: "lago-varzea", por: 0.04, min: 0.9, max: 1.3, forma: () => junta([tronco(0.16, 0.26, 6, 0xb8b4a4, 5), ...[0, 1, 2, 3].map((i) => mata(1.1, 6.2 + (i % 2) * 0.5, Math.sin(i * 1.6) * 1.1, Math.cos(i * 1.6) * 1.1, 0.25, i % 2 ? 0x8fb07a : 0x6f9a5a))]) },
+    // The levee's floating grass, high and bright.
+    { en: LIBRE, habitat: "restinga", por: 0.36, min: 0.8, max: 1.5, forma: () => junta(Array.from({ length: 5 }, (_, i) => pintada(new THREE.ConeGeometry(0.15, 1.9, 3, 1, true).rotateZ(0.3 * Math.sin(i * 2.2)).translate(Math.sin(i * 1.3) * 0.5, 0.9, Math.cos(i * 1.3) * 0.5), i % 2 ? 0xa6c850 : 0x7fae3e))) },
+    { en: LIBRE, habitat: "sumauma", por: 0.014, min: 1, max: 1.4, forma: () => ceiba(20) },
+    { en: LIBRE, habitat: "sumauma", por: 0.14, min: 0.9, max: 1.6, forma: heliconia },
+    // Driftwood the river leaves on the beach, and clods of the bank.
+    { en: LIBRE, habitat: "playa-charapa", por: 0.025, min: 0.8, max: 1.4, forma: () => tronco(0.22, 0.34, 5, 0xa89a84).rotateZ(Math.PI / 2).translate(0, 0.25, 0) },
+    { en: LIBRE, habitat: "playa-charapa", cerca: 6, por: 0.25, min: 0.6, max: 1.5, forma: () => pintada(new THREE.IcosahedronGeometry(0.9, 0).scale(1.2, 0.7, 1), 0xa0603e) },
+    { en: LIBRE, habitat: "chavascal", por: 0.07, min: 0.8, max: 1.3, forma: () => acai(8) },
+    { en: LIBRE, habitat: "chavascal", por: 0.05, min: 0.8, max: 1.4, forma: () => junta([pintada(new THREE.CylinderGeometry(1.7, 1.8, 0.12, 9).translate(0, 0.1, 0), 0x2f4a42), mata(0.5, 0.25, 0.6, 0.3, 0.4, 0x7fbf4a)]) },
+    // The lair of the abomination: heliconias in flower and lily pads in its pools.
+    { en: LIBRE, habitat: "ceiba-madre", por: 0.14, min: 0.9, max: 1.7, forma: heliconia },
+    { en: LIBRE, habitat: "ceiba-madre", por: 0.05, min: 0.8, max: 1.2, forma: victoriaRegia },
+  ],
   karakorum: [
     // Blue pine (Pinus wallichiana) and spruce, on the slopes that are not bare rock.
     { en: BOSQUE, por: 0.34, min: 0.9, max: 1.7, forma: () => pino(0x4f7050, 0x64855c) },
@@ -318,6 +393,13 @@ export class CampoGuerra {
   /** How far past the edge of the flying island a point is (m; the edge is not a round one). */
   private pasado(x: number, z: number): number {
     return Math.hypot(x, z) - this.t.radio - CANTO.lejosM - (ruido(x / 26 + 5, z / 26) - 0.5) * 22;
+  }
+  /** How high the ground is there (m), smoothed over the cells round it; never below the field's: where a colossal one sets its feet. */
+  altura(x: number, z: number): number {
+    const [i, j] = [Math.round(x / MAPA.celdaM + this.t.lado / 2 - 0.5) + FUERA, Math.round(z / MAPA.celdaM + this.t.lado / 2 - 0.5) + FUERA];
+    let s = 0;
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) s += Math.max(0, this.alturas[Math.min(this.lado - 1, Math.max(0, j + b)) * this.lado + Math.min(this.lado - 1, Math.max(0, i + a))]!);
+    return s / 25;
   }
   private tipo(i: number, j: number): number {
     const [a, b] = [i - FUERA, j - FUERA];

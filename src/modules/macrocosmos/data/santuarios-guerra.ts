@@ -104,7 +104,8 @@ export interface SantuarioGuerra {
    * ceilings, and on the surface there are none (Berón 2026-12-27).
    */
   readonly flotaFueraM?: number;
-  readonly guardian: { readonly nombre: string; readonly modelo: string };
+  /** `anda`: it has no wings, so it is drawn on the ground, striding over whatever there is (its model has the chimeras' poses). The rules are those of every guardian: nothing stops it. */
+  readonly guardian: { readonly nombre: string; readonly modelo: string; readonly anda?: true };
   /** Its other guardian: the natural catastrophe of its edges, who changes shape (data/catastrofe.ts); `modelo`, its giant. */
   readonly catastrofe: { readonly nombre: string; readonly modelo: string };
   /**
@@ -544,6 +545,82 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       { nombre: "La Wendigo del Oasis Subterráneo", modelo: "wendigo-oasis-ella", humano: "Oasis mujer", casa: "comandante-fuego" },
     ],
   },
+  {
+    // Berón 2027-01-02: «earth nivel medio que va a reemplazar a amazonas, amazonas queda como mapa en guerras, earth-medium se
+    // crea en mundo abierto y en las guerras»: cast-love/earth/Santuario-de-la-tierra. Hell Creek, Montana, 66 million years ago.
+    escenario: "earth-medium",
+    dificultad: "medio",
+    nombre: "Earth medio",
+    esfera: "tierra",
+    // All ten have their plate (tools/blender/rts_tierra.py): an islet of earth and roots on the trunks that hold it up.
+    modelos: { principal: "tierra-maestro", residencias: "tierra-residencias", campos: "tierra-alimentacion", invernadero: "tierra-energia", taller: "tierra-taller", depuradora: "tierra-hidrica", gimnasio: "tierra-entrenamiento", biblioteca: "tierra-ciencias", convivencia: "tierra-convivencia", hospital: "tierra-hospital", comandante: "tierra-comandante" },
+    // The colossal of its plates, in the middle of its land; its name is provisional.
+    colosal: {
+      nombre: "Comandante de la Tierra",
+      icono: "🌳",
+      mini: "tierra-mini",
+      da: "El colosal de tierra y raíces que sostiene el santuario: sus raíces sacan agua del subsuelo y la dan, se defiende solo y de él nacen las insignias (nivel 3) y los dos guardianes (nivel 4)",
+      simbiosis: { nombre: "Simbiosis con el Comandante de la Tierra", hace: "Entra entre sus raíces y coopera con el colosal" },
+    },
+    maestros: ["triceratops", "ornitomimo", "anzu"],
+    // Those of the Amazon, whose place it takes (levels/data/ley-santuarios.ts): none is known of an animal of Hell Creek that humans harmed.
+    insignias: insigniasDe("selva"),
+    // The four habitats of its terrain's plate (E01–E04, earth-medium/data/cretacico.ts) and its magnolias in flower. Who lives where and the sizes of the groups, ours within the real ones.
+    habitats: [
+      {
+        id: "laguna-cretacica",
+        nombre: "El río y sus lagunas",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E03 (lámina del terreno): los campsosaurios, que pescan en el agua, y los edmontosaurios y el anzu en la orilla; real: la Formación Hell Creek fue una llanura de ríos y humedales (https://en.wikipedia.org/wiki/Hell_Creek_Formation)",
+        fauna: [
+          { especie: "campsosaurio", n: 5, largoM: 1.5, donde: "agua" },
+          { especie: "edmontosaurio", n: 6, largoM: 11, crias: 2, donde: "orilla", con: "quimera" },
+        ],
+      },
+      {
+        id: "llanura-helechos",
+        nombre: "La llanura de helechos",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E02 (lámina del terreno; licencia: no hay pruebas de praderas de helechos en Hell Creek): los tricerátops pastan y los ornitomimos corren en manada",
+        fauna: [
+          { especie: "triceratops", n: 3, largoM: 8.5, crias: 1, visita: "laguna-cretacica", con: "quimera" },
+          { especie: "ornitomimo", n: 7, largoM: 3.8, crias: 1 },
+        ],
+      },
+      {
+        id: "bosque-coniferas",
+        nombre: "El bosque de coníferas",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E01 (lámina del terreno): coníferas altas con helechos y cícadas debajo; los paquicefalosaurios, los tescelosaurios y el anquilosaurio, que anda solo",
+        fauna: [
+          { especie: "paquicefalosaurio", n: 5, largoM: 4.5, crias: 1, con: "quimera" },
+          { especie: "tescelosaurio", n: 3, largoM: 3.5 },
+          { especie: "anquilosaurio", n: 1, largoM: 7 },
+        ],
+      },
+      {
+        id: "colinas-franjas",
+        nombre: "Las colinas de roca",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E04 (lámina del terreno; licencia: así son hoy los badlands de Montana): el tiranosaurio, al pie de los escarpes a franjas",
+        fauna: [{ especie: "tiranosaurio", n: 1, largoM: 12.3, donde: "orilla", caza: true }],
+      },
+      {
+        id: "claro-magnolias",
+        nombre: "El claro de las magnolias",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts (magnolia-k, lámina del terreno): árboles bajos en flor junto al bosque; los anzus, que comen de todo, y los tescelosaurios",
+        fauna: [
+          { especie: "anzu", n: 5, largoM: 3.5, crias: 1, visita: "laguna-cretacica", con: "quimera" },
+          { especie: "tescelosaurio", n: 2, largoM: 3.5 },
+        ],
+      },
+      {
+        id: "secuoya-madre",
+        nombre: "La secuoya madre",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): la conífera más vieja del valle, hueca por el rayo, con magnolias y cícadas entre las raíces; real: las secuoyas de hoy siguen vivas con el tronco hueco por el fuego (https://en.wikipedia.org/wiki/Sequoia_sempervirens)",
+        fauna: [{ especie: "aquerorraptor", n: 3, largoM: 3.3, donde: "orilla", caza: true, con: "abominacion" }],
+      },
+    ],
+    // Our proposal, for Berón to see: a colossal tyrannosaur with its land on its back (tools/blender/quimeras.py `guardian_tierra`). It walks.
+    guardian: { nombre: "El tiranosaurio colosal", modelo: "tiranosaurio-colosal", anda: true },
+    catastrofe: catastrofeDe("earth-medium"),
+  },
 ];
 
 /**
@@ -613,6 +690,70 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
     },
     NIDO_GIGANTE,
   ],
+  },
+  {
+    // Berón 2027-01-02: «amazonas queda como mapa en guerras». The várzea of Mamirauá (docs/design/selva-amazonica.md), easy as the
+    // other lands of before, with BIO-001's commander of Water.
+    ...SANTUARIOS_GUERRA.find((s) => s.escenario === "earth-medium")!,
+    escenario: "selva",
+    nombre: "La selva amazónica",
+    maestros: ["jaguar", "capibara", "hoatzin"],
+    antes: "earth-medium",
+    dificultad: "facil",
+    colosal: undefined,
+    modelos: { comandante: "bio-001" },
+    // The sections of its scene (selva/domain/secciones.ts), each with its own fauna.
+    habitats: [
+      {
+        id: "lago-varzea",
+        nombre: "El lago de várzea",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «lago»: agua negra con victorias regias; el pirarucú, que sube a respirar, y los caimanes; los botos entran desde el paraná",
+        fauna: [
+          { especie: "pirarucu", n: 6, largoM: 2.2, donde: "agua" },
+          { especie: "boto", n: 2, largoM: 2.3, donde: "agua" },
+          { especie: "caiman-negro", n: 4, largoM: 4, donde: "orilla", con: "quimera" },
+        ],
+      },
+      {
+        id: "restinga",
+        nombre: "La restinga",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «restinga»: el dique natural alto junto al paraná, seco incluso en la crecida; las capibaras",
+        fauna: [
+          { especie: "capibara", n: 10, largoM: 1.2, crias: 3, visita: "lago-varzea", con: "quimera" },
+          { especie: "hoatzin", n: 5, largoM: 0.65 },
+        ],
+      },
+      {
+        id: "sumauma",
+        nombre: "La sumaúma y el dosel",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «sumauma»: el bosque alto con su ceiba; los uacarís blancos",
+        fauna: [{ especie: "uacari-blanco", n: 9, largoM: 0.45, crias: 2, con: "quimera" }],
+      },
+      {
+        id: "playa-charapa",
+        nombre: "El barranco y la playa de la charapa",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «praia»: el banco de arena donde anidan las charapas, al pie de la tierra que corta el río; el jaguar, que las acecha; real: el jaguar caza tortugas (https://en.wikipedia.org/wiki/Jaguar)",
+        fauna: [
+          { especie: "jaguar", n: 1, largoM: 1.5, donde: "orilla", caza: true },
+          { especie: "charapa", n: 9, largoM: 0.7 },
+        ],
+      },
+      {
+        id: "chavascal",
+        nombre: "El chavascal",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «chavascal»: el bosque inundado bajo, de açaís; los hoatzines, y la anaconda",
+        fauna: [
+          { especie: "hoatzin", n: 7, largoM: 0.65, crias: 2, con: "quimera" },
+          { especie: "anaconda", n: 1, largoM: 4.6 },
+        ],
+      },
+      {
+        id: "ceiba-madre",
+        nombre: "La ceiba madre",
+        fuente: "macrocosmos.md §7.1b (ficción, propuesta nuestra): la ceiba más vieja de la várzea, con una puerta entre los contrafuertes; real: los contrafuertes de la ceiba miden varios metros (selva/domain/varzea.ts)",
+        fauna: [{ especie: "uacari-blanco", n: 6, largoM: 0.45, donde: "orilla", con: "abominacion" }],
+      },
+    ],
   },
 ];
 

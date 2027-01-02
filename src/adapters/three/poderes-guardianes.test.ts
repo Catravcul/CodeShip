@@ -17,7 +17,7 @@ import { PoderVista, porHuesos } from "./poder-guardian";
 describe("el poder de los guardianes, dibujado", () => {
   it("lo tiene el guardián de cada santuario y cada catástrofe natural", () => {
     const con = CATALOGO_GUARDIANES.filter((e) => e.parte === "guardianes");
-    expect(con.length).toBe(LEY_ESCENARIOS.filter((l) => l.guardian).length + CATASTROFES.length);
+    expect(con.length).toBe(LEY_ESCENARIOS.filter((l) => l.guardian || SANTUARIOS_GUERRA.some((s) => s.escenario === l.escenario)).length + CATASTROFES.length);
     for (const e of con) {
       expect(poderDe(e.id), e.id).toBeDefined();
       expect(e.modos[0]!.datos.map(([k]) => k), e.id).toContain("Su poder");

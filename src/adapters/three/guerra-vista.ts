@@ -248,6 +248,8 @@ export class GuerraVista {
   private readonly humanos = new Map<string, Tanda>();
   private readonly libres = new Map<number, number>();
   private readonly retratos = new Map<number, THREE.Sprite>();
+  /** How high each guardian that walks stands now (m). */
+  private readonly alturas = new Map<number, number>();
   /** The guardians that are a catastrophe, each drawn on its own (data/catastrofe.ts). */
   private readonly catastrofes = new Map<number, CatastrofeVista>();
   /** The energy of each guardian drawn with its light model: shrunk to fight here, its body no longer hides it. */
@@ -416,7 +418,9 @@ export class GuerraVista {
       const grande = (k: string, id: string, a: Parameters<typeof encaja>[1], suelo: boolean) =>
         pedidos.push(ligero(id).then((g) => void this.criaturas.set(k, this.nueva(new Tanda(encaja(g, a, suelo), this.mat, 24))), (err: unknown) => console.warn("guerra:", id, err)));
       pedidos.push(piezasGigante(sg.catastrofe.modelo).catch((err: unknown) => console.warn("guerra:", sg.catastrofe.modelo, err)));
-      grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
+      // One that walks has its poses, as the chimeras.
+      if (sg.guardian.anda) pedidos.push(quimeraCampo(sg.guardian.modelo).then((g) => POSES_GENTE.forEach((q) => this.criaturas.set(`4|${s}|${q}`, this.nueva(new Tanda(g[q].scale(TALLA_UNIDAD.guardianAncho, TALLA_UNIDAD.guardianAncho, TALLA_UNIDAD.guardianAncho), this.mat, 24)))), (err: unknown) => console.warn("guerra:", sg.guardian.modelo, err)));
+      else grande(`4|${s}`, sg.guardian.modelo, { ancho: TALLA_UNIDAD.guardianAncho }, false);
       sg.jefes?.forEach((j, i) => grande(`5|${s}|${i}`, j.modelo, { alto: TALLA_UNIDAD.jefe }, true));
       sg.jefes?.forEach((j, i) => pedidos.push(...this.enPoses(this.humanos, `${s}|${i}`, 12, j.modelo, jefeHumano, jefeHumanoAgua)));
     }
@@ -1082,9 +1086,13 @@ export class GuerraVista {
     } else {
       const buzo = n.nada && claseDe(u) === 2;
       const enAire = vuela(u);
-      const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(enAire ? `4|${s}` : `${claseDe(u)}|${s}|${u.jefe ?? 0}`);
+      // (A guardian with no wings strides over whatever there is: on the ground, or up the mountain it crosses.)
+      const anda = enAire && !!santuarioGuerra(s)!.guardian.anda;
+      const zancada = Math.sin(this.t * 3.6 + u.id) > 0 ? "paso1" : "paso2";
+      const t = buzo ? this.maestroBuzo(u, s, pose as PoseAgua) : claseDe(u) === 2 ? this.tandaMaestro(u, s) : this.criaturas.get(anda ? `4|${s}|${lanza ? "hechizo" : u.andando ? zancada : "quieto"}` : enAire ? `4|${s}` : `${claseDe(u)}|${s}|${u.jefe ?? 0}`);
       const alas = enAire && CON_ALAS.has(santuarioGuerra(s)!.guardian.modelo);
-      const y = enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
+      if (anda) alto = (this.alturas.get(u.id) ?? 0) + 19 * crece;
+      const y = anda ? this.sube(u, dt) : enAire ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.nada ? n.y : n.y + (u.andando ? Math.abs(Math.sin(ritmo * 0.6)) * 0.45 : 0);
       const k = (lanza ? 1.1 : 1) * crece;
       if (n.cabeceo && !buzo) t?.ponInclinado(u.x, y, u.z, u.yaw + (u.andando ? Math.sin(ritmo * 0.45) * 0.1 : 0), n.cabeceo, (u.secundario ? TALLA_UNIDAD.jefe : 4) * k, k);
       else t?.pon(u.x, y, u.z, u.yaw + (u.andando && !enAire ? Math.sin(ritmo * 0.6) * 0.08 : 0), k, alas ? k * (1 + 0.25 * Math.sin(this.t * 3.2)) : k, k);
@@ -1097,7 +1105,7 @@ export class GuerraVista {
     // A silver ring round a Wendigo's, so it is found among the others from its first level.
     if (u.secundario) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.3, 1, r * 1.3, _c.set(0xdfe7ef));
     if (!vuela(u)) alto += n.alza;
-    else if (!u.forma) this.impulsa(u, GUARDIAN_ALTO);
+    else if (!u.forma && !santuarioGuerra(s)!.guardian.anda) this.impulsa(u, GUARDIAN_ALTO);
     const cara = u.heroe && this.retratos.get(u.bando);
     if (cara) {
       cara.visible = true;
@@ -1147,6 +1155,14 @@ export class GuerraVista {
     if (alcance && elegida) this.aros.pon(u.x, 0.26, u.z, 0, alcance, 1, alcance, _c.set(COLOR_PROFESION[u.profesion]));
     for (const [i, q] of (["medico", "estratega"] as const).entries())
       if (ahora - (u.ayudada?.[q] ?? -99) < ROL.sigueS / 3) this.ayudas.pon(u.x, 0.34 + i * 0.08, u.z, 0, r * (1.15 + 0.22 * i + 0.08 * Math.sin(this.t * 6 + u.id)), 1, undefined, _c.set(COLOR_PROFESION[q]));
+  }
+
+  /** How high the ground a striding guardian treads is, followed without jolts. */
+  private sube(u: UnidadGuerra, dt: number): number {
+    const y = this.alturas.get(u.id) ?? 0;
+    const va = y + (this.campo.altura(u.x, u.z) - y) * Math.min(1, dt * 3);
+    this.alturas.set(u.id, va);
+    return va;
   }
 
   /** In flight: two rings of air going out, behind if it is on its way and under it if it is still, widening and dying away. */
@@ -1292,6 +1308,7 @@ export class GuerraVista {
   }
   /** The same for a unit; one in the air, by its body or by its ring on the ground, not by the way between. */
   private hastaUnidad(u: UnidadGuerra, x: number, z: number): number {
+    if (vuela(u) && !u.forma && santuarioGuerra(this.p.bandos[u.bando]!.santuario)!.guardian.anda) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - (8 + (this.alturas.get(u.id) ?? 0)) * CAMARA_FUGA }, 0, x, z));
     if (vuela(u) && !u.forma) return Math.min(this.hasta(u, 0, x, z), this.hasta({ x: u.x, z: u.z - GUARDIAN_ALTO * CAMARA_FUGA }, 0, x, z));
     return this.hasta(u, u.forma ? 20 : altoBarra(u, talla(u)), x, z);
   }

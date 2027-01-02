@@ -1170,6 +1170,22 @@ el juego es `earth-medium`.
   colinas de roca.
 - **Lo que es licencia**: los colores (no fosilizan), la glicina, las praderas de helechos (la formación no da pruebas de
   ellas) y las colinas, que son las de hoy.
+- **Su tierra** (`santuarios-guerra.ts`, dificultad media: los neutrales y el titán nacen un nivel más arriba): el río y sus
+  lagunas, la llanura de helechos, el bosque de coníferas, las colinas de franjas, el claro de las magnolias y la secuoya
+  madre, guarida de la abominación. Los cuatro primeros son los de la lámina; los otros dos, *propuesta nuestra*.
+- **Sus edificios y su colosal**: los de las láminas ([guerra-revision.md](../edificios-arbol/guerra-revision.md)). «Comandante
+  de la Tierra» es un nombre provisional; lleva las reglas del Comandante del Agua.
+- **Su guardián** (*propuesta nuestra*): el tiranosaurio colosal, de tierra, raíces y piedra, con un bosque en el lomo.
+  Tiene las reglas de los que vuelan, pero se dibuja andando: pasa a zancadas por encima de montañas y bosques
+  (`guardian.anda`; `CampoGuerra.altura`).
+- **Sus criaturas**: la quimera (tricerátops, tiranosaurio, anquilosaurio y anzu), la abominación y el titán de la Luna. Su
+  catástrofe, «El muro de niebla», con el gigante de la selva.
+- **Sus insignias** son las seis de la selva, a la que reemplaza. Les falta la gestación, como a las del reino, la fosa y el oasis.
+- **Falta**: sus dos jefes finales. Sin ellos nadie juega el nivel 5 en una guerra con earth medio.
+- **El Amazonas sigue como mapa** («La selva amazónica», fácil, en `TIERRAS_ANTERIORES`): se elige como tierra, pero nadie
+  viene de ella; cada bando levanta los edificios de su santuario,
+  y el colosal y los mini son los del Agua. Sus hábitats son los de Mamirauá (el lago de várzea, la
+  restinga, las sumaúmas, la playa de la charapa, el chavascal y la ceiba madre, su guarida), con su quimera y su abominación.
 
 ### 7.7 El fondo de la fosa: el agua, la barrera y las burbujas (Berón 2026-12-27 22:44)
 

@@ -15,6 +15,7 @@ export interface BiomaMapa {
 
 const BIOMAS: Readonly<Record<string, BiomaMapa>> = {
   sabana: { bajo: "#a98a48", alto: "#d8b878", mota: "#5f6b2c", espesura: 0.16, relieve: 1 },
+  "earth-medium": { bajo: "#5f8a3a", alto: "#d8a884", mota: "#2f5f2c", espesura: 0.3, relieve: 1.9 },
   selva: { bajo: "#2c5a2c", alto: "#5f8f3d", mota: "#1c4022", espesura: 0.5, relieve: 1.2 },
   "polo-dragon": { bajo: "#a9c5d6", alto: "#f6fbff", mota: "#7ba0bd", espesura: 0.08, relieve: 2.4 },
   nave: { bajo: "#1f5f78", alto: "#4aa3b0", mota: "#7de0d2", espesura: 0.12, relieve: 0.7 },

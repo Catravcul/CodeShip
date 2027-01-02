@@ -236,6 +236,66 @@ export const FORMAS_HUMANAS: readonly FormaHumana[] = [
       d("lago", "Lagos de lava", "un lago de lava en el pecho", 0xff7a1a, 0x1c1214),
     ],
   },
+  {
+    id: "quimera-earth-medium",
+    receta: el("t6", "atras", "castano-oscuro", "miel", "corta"),
+    ropa: { arriba: 0x66703a, abajo: 0x4a4028, cuero: 0x33281c, luz: 0xffc02a },
+    distintivos: [
+      d("colmillos", "tiranosaurio", "dos colmillos de tiranosaurio al cuello", 0xf3ead2),
+      d("cuernos", "triceratops", "los cuernos del tricerátops", 0xefe3c0, 0x8a7450),
+      d("placas", "anquilosaurio", "hombreras y peto de placas de hueso", 0xe0cc9c, 0x8a7450),
+      d("penacho", "anzu", "un penacho de plumas azules a la espalda", 0x1f5a78, 0x6ad0d8),
+      d("rayas", "edmontosaurio", "las franjas del edmontosaurio en brazos y piernas", 0xa08050, 0x2c3320),
+    ],
+  },
+  {
+    id: "quimera-selva",
+    receta: ella("t6", "liso", "negro", "verde"),
+    ropa: { arriba: 0xd89038, abajo: 0x2f3a30, cuero: 0x1f241c, luz: 0xb8e04a },
+    distintivos: [
+      d("rayas", "jaguar", "las rosetas del jaguar en brazos y piernas", 0xd89038, 0x1a1512),
+      d("placas", "caiman-negro", "hombreras y peto de escudos de caimán", 0x2f3a30, 0x59664a),
+      d("alas", "hoatzin", "las alas del hoatzin plegadas a la espalda", 0x6a3a1e, 0xe8c888),
+      d("faldon", "pirarucu", "un faldón de escamas rojas", 0xc43a2a, 0x2c3a34),
+    ],
+  },
+  {
+    id: "abominacion-earth-medium",
+    receta: el("t7", "corto", "gris", "miel", "candado"),
+    ropa: { arriba: 0x6a6a3c, abajo: 0x7a3a24, cuero: 0x3a2a1e, luz: 0xffb0d0 },
+    distintivos: [
+      d("gorguera", "paquicefalosaurio", "una gorguera de púas de hueso", 0xe8dcb8, 0xc86a3a),
+      d("placas", "anquilosaurio", "hombreras y peto de placas", 0xe0cc9c, 0x8a7450),
+      d("rayas", "aquerorraptor", "mangas y grebas de plumas azules", 0x2a5a78, 0xd8d0b8),
+      d("raices", "secuoya-k", "raíces rojas que le suben por las piernas", 0x8a4a30),
+      d("copa", "cicada-k", "una cícada que le crece en la espalda", 0x5f9f34, 0x5a4030),
+      d("flores", "magnolia-k", "una corona de magnolias", 0xf6d8e0, 0x3a6a30),
+    ],
+  },
+  {
+    id: "abominacion-selva",
+    receta: el("t5", "raya", "negro", "verde", "perilla"),
+    ropa: { arriba: 0x2f3a30, abajo: 0x6a6a50, cuero: 0x22281e, luz: 0xff9a3a },
+    distintivos: [
+      d("colmillos", "caiman-negro", "dos colmillos de caimán al cuello", 0xf3ead2),
+      d("rayas", "jaguar", "las rosetas del jaguar en brazos y piernas", 0xd89038, 0x1a1512),
+      d("raices", "ceiba", "raíces de ceiba que le suben por las piernas", 0xb8ae92),
+      d("manto", "victoria-regia", "un manto de hojas de victoria regia", 0x6fb83a, 0xb04a5a),
+      d("ramas", "heliconia", "hojas de heliconia en la espalda, con sus espigas naranjas", 0x3f9a34, 0xf08a2a),
+      d("faldon", "liana", "un faldón de lianas", 0x4f8a34, 0x86b84a),
+    ],
+  },
+  {
+    id: "titan-earth-medium",
+    receta: ella("t3", "atras", "gris", "azul"),
+    ropa: { arriba: 0xcfc9bc, abajo: 0x22264a, cuero: 0x181a34, luz: 0x9fe0ff },
+    distintivos: [
+      d("halo", "la Luna", "un halo de luz de la Tierra", 0x8fd0ff, 0xd8ecff),
+      d("mancha", "Tycho", "un cráter claro en el pecho, con sus rayos", 0x8a8478, 0xfffbf0),
+      d("capa", "Mares lunares", "una capa del color de los mares de la Luna", 0x4e4c50, 0x2a2a34),
+      d("lunas", "Cráteres", "dos rocas con cráteres a su lado", 0xcfc9bc, 0xa39e94),
+    ],
+  },
 ];
 
 export const formaHumana = (id: string): FormaHumana | undefined => FORMAS_HUMANAS.find((f) => f.id === id);

@@ -1024,7 +1024,7 @@ def en_guerra(f, bajo=44.0):
 
 
 #: The low and wide ones stand on taller trees in a war, where all share one height (`MEDIDAS`), as the Sabana's do (`ELEVA`).
-ALTOS = {"hospital": 56.0, "convivencia": 58.0}
+ALTOS = {"hospital": 60.0, "convivencia": 62.0}
 EDIFICIOS_TIERRA = {f"tierra-{k}": en_guerra(f, ALTOS.get(k, 44.0)) for k, f in ISLAS.items()}
 EDIFICIOS_TIERRA |= {"tierra-comandante": comandante, "tierra-mini": mini}
 

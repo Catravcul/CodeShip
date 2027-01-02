@@ -16,7 +16,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from quimeras import RAIZ, Cuerpo, celdas, suave, tinta  # noqa: E402
-from rts_piezas import TAU, V, curva, mezcla, uni  # noqa: E402
+from rts_piezas import TAU, V, curva, lin, mezcla, uni  # noqa: E402
 
 LADOS = ((1, "d"), (-1, "i"))
 
@@ -741,7 +741,236 @@ def oasis():
     return G, pasos(0.42, 0.38, 0.35, golpe=alza(2.0, 0.55, 0.4))
 
 
-HECHAS = {"abominacion-sabana": sabana, "abominacion-polo-dragon": polo, "abominacion-karakorum": karakorum, "abominacion-reino": reino, "abominacion-fondo": fondo, "abominacion-oasis": oasis}
+def tierra():
+    """Hell Creek's: a dome-head's brow, an ankylosaur's plates, a raptor's feathered arms and sickle claws, on the trunks of two redwoods, with a cycad's crown on its back and magnolias in flower."""
+    PIEL, ARENA, HUESO, CORTEZA, OSCURA = 0x8A7A4A, 0xD9C490, 0xEADCB4, 0x8A4A2A, 0x4A2418
+    G = Humano(71)
+    G.armazon((0, 1.95, 0), (0, 3.4, 0.12), (0, 3.68, 0.3))
+    G.cadena("raiz", [(-0.28, 1.95, 0), (0.28, 1.95, 0)], [0.46, 0.46], PIEL, "torso")
+    G.cadena("tronco", [(0, 2.05, 0.02), (0, 2.5, 0.08), (0, 3.1, 0.0)], [0.5, 0.56, 0.62], PIEL, "torso", chato=1.14)
+    G.cadena("tronco", [(-0.74, 3.22, 0), (0, 3.32, -0.05), (0.74, 3.22, 0)], [0.36, 0.42, 0.36], PIEL, "torso")
+    G.cadena("cuello", [(0, 3.35, 0.05), (0, 3.66, 0.26)], [0.33, 0.27], PIEL, "torso")
+    G.cadena("cabeza", [(0, 3.86, 0.3), (0, 3.84, 0.52)], [0.3, 0.26], PIEL, "cabeza")
+    G.cadena("cabeza", [(0, 4.08, 0.28), (0, 4.14, 0.4)], [0.33, 0.31], HUESO, "cupula")
+    G.cadena("cabeza", [(0, 3.72, 0.66), (0, 3.64, 0.9)], [0.17, 0.125], PIEL, "morro")
+    G.miembro("brazo", [(0.96, 3.2, 0), (1.22, 2.78, -0.02), (1.36, 2.32, 0.0), (1.42, 1.84, 0.22), (1.42, 1.48, 0.38)], [0.34, 0.26, 0.2, 0.19, 0.2], PIEL, "brazo")
+    G.miembro("pierna", [(0.4, 1.9, 0), (0.5, 1.45, 0.06), (0.52, 1.05, 0.08), (0.53, 0.6, 0.02), (0.54, 0.4, 0.04)], [0.44, 0.38, 0.33, 0.35, 0.39], CORTEZA, "tronco")
+
+    def pinta(p, n, c, z):
+        d, borde, i = celdas(p, 0.14, 7)
+        cuerpo = z["torso"] + z["brazo"] + z["cabeza"] + z["morro"]
+        c = tinta(c, 0x4F4A2C, cuerpo * suave(0.028, 0.0, borde) * 0.6)
+        c = tinta(c, ARENA, cuerpo * suave(0.1, 0.9, n[:, 2]) * suave(3.3, 2.9, p[:, 1]) * (1 - z["brazo"]) * 0.7)
+        c = tinta(c, 0xC2582C, (z["cabeza"] + z["morro"]) * 0.55)
+        c = tinta(c, 0xF8EED0, z["cupula"] * suave(0.2, 0.9, n[:, 1]) * 0.7)
+        # A redwood's bark: long furrows, red and soft.
+        a = np.arctan2(p[:, 2] - 0.05, np.abs(p[:, 0]) - 0.52)
+        veta = 0.5 + 0.5 * np.sin(a * 11 + 1.1 * np.sin(p[:, 1] * 5))
+        c = tinta(c, OSCURA, z["tronco"] * suave(0.4, 0.0, veta) * 0.9)
+        return tinta(c, 0xC07A4A, z["tronco"] * suave(0.7, 1.0, veta) * 0.7)
+
+    G.piel(pinta, 10000)
+    G.ojos(0.22, 3.9, 0.67, 0.055, 0xFFC02A)
+    G.fijo = "cabeza"
+    # The knobs round its dome and on its snout, its beak.
+    for i in range(13):
+        a = (i / 12 - 0.5) * 4.6 + math.pi
+        o = V(math.sin(a), 0, math.cos(a))
+        b = V(0, 3.98, 0.32) + o * 0.33
+        G.tubo([b, b + o * 0.11 + V(0, 0.03, 0)], [0.07, 0.01], HUESO, 5, 2, 0.8)
+    for s in (-1, 1):
+        for k in range(4):
+            b = V(s * (0.19 - 0.035 * k), 3.86 - 0.05 * k, 0.68 + 0.08 * k)
+            G.tubo([b, b + V(s * 0.03, 0.09, 0.02)], [0.04, 0.006], HUESO, 5, 2, 0.8)
+    G.bola((0, 3.6, 0.98), (0.1, 0.075, 0.085), 0x3A2A1A, 0x6A5030, 7, 5, 0.7)
+    # An ankylosaur's plates: two aprons of them on its breast and back, and one great one on each shoulder.
+    G.fijo = "tronco"
+    for f in (1, -1):
+        for k in range(5):
+            y = 3.32 - 0.27 * k
+            r = float(np.interp(y, [2.0, 2.5, 3.1, 3.4], [0.52, 0.58, 0.65, 0.52]))
+            for j in range(5 - k % 2):
+                a = (j - (4 - k % 2) / 2) * 0.47
+                o = V(math.sin(a) * 1.14, 0, math.cos(a) * f)
+                q = V(0, y, 0.05) + o * r
+                d, l = uni(V(o[0], 0.1, o[2])), uni(V(o[2], 0, -o[0]))
+                u = V(0, 1, 0)
+                aro = [q - d * 0.03 + (l * math.sin(b) * 0.155 + u * math.cos(b) * 0.15) for b in np.arange(6) / 6 * TAU]
+                G.pon([q + d * 0.13, *aro], [(0, 1 + b, 1 + (b + 1) % 6) for b in range(6)], np.array([lin(0xFAF0D2), *[lin(HUESO) * 0.66] * 6]), 0.9)
+    for s, l in LADOS:
+        G.fijo = f"brazo-{l}"
+        G.bola((s * 0.98, 3.4, 0), (0.36, 0.2, 0.36), 0xB89A62, HUESO, 9, 6, 0.8)
+        for a in range(6):
+            o = V(s * 0.55 * abs(math.cos(a)), 0, math.sin(a * TAU / 6))
+            b = V(s * 1.05, 3.44, 0) + V(s * 0.2 * abs(math.cos(a * TAU / 6)), 0, 0.28 * math.sin(a * TAU / 6))
+            G.tubo([b, b + uni(V(s * 0.7, 0.75, o[2] * 0.7)) * 0.34], [0.085, 0.008], HUESO, 6, 3, 0.8, 0xA08858)
+        # The raptor's feathers down its forearms, its long fingers.
+        G.fijo = f"brazo-{l}2"
+        for i in range(10):
+            k = i / 9
+            b = V(s * (1.4 + 0.04 * k), 2.32 - 0.78 * k, 0.02 + 0.32 * k)
+            G.pluma(b, V(s * 0.85, -0.55 - 0.35 * k, -0.7), 0.95 - 0.3 * k, 0.19, 0x2A3A4A, 0xE8D8B0 if i % 2 else 0x4A9AA8, V(s * 0.4, 0.5, 0.5), 0.15)
+        G.dedos((s * 1.42, 1.32, 0.44), l, 3, 0.36, 0.085, PIEL, 0x1E1612, 0.24, 0.3)
+        # The redwood's buttresses, and a raptor's sickle claw on each.
+        G.fijo = f"pierna-{l}2"
+        for i in range(8):
+            a = i / 8 * TAU + 0.2
+            o = V(math.sin(a), 0, math.cos(a))
+            b = V(s * 0.54, 0, 0.04)
+            G.tubo([b + o * 0.24 + V(0, 0.55, 0), b + o * 0.45 + V(0, 0.16, 0), b + o * 0.78 + V(0, 0.02, 0)], [0.13, 0.12, 0.015], CORTEZA, 6, 4, 0.8, OSCURA)
+        G.tubo([(s * 0.42, 0.25, 0.5), (s * 0.4, 0.55, 0.72), (s * 0.4, 0.5, 1.0), (s * 0.4, 0.24, 1.04)], [0.1, 0.085, 0.055, 0.005], 0x1E1612, 7, 8, 0.6, 0x5A4A3A)
+        # Young shoots of redwood on its thighs.
+        G.fijo = f"pierna-{l}"
+        for i in range(5):
+            b = V(s * (0.82 - 0.02 * i), 1.75 - 0.2 * i, -0.14 + 0.07 * i)
+            d = uni(V(s, 0.5, -0.2 + 0.15 * i))
+            for j in range(6):
+                for q in (-1, 1):
+                    G.hoja(b + d * 0.07 * j, V(q * 0.3, 0.35, q) + d * 0.5, 0.16 - 0.012 * j, 0.035, 0x2F6A2C, 0x86B84A, 0.05)
+    # The cycad on its back: a stout trunk of scales, its crown of stiff fronds, its cone.
+    G.hueso("copa", "tronco", (0, 3.2, -0.45))
+    G.fijo = "copa"
+    G.tubo([(0, 2.35, -0.2), (0, 2.8, -0.5), (0, 3.4, -0.7), (0, 4.0, -0.8)], [0.22, 0.3, 0.33, 0.26], 0x5A4030, 9, 8, 1.0, 0x7A5A40, 0.14)
+    b = V(0, 4.0, -0.8)
+    for i in range(15):
+        a = i / 15 * TAU + 0.2
+        o = V(math.sin(a), 0, math.cos(a))
+        l = 1.7 if o[2] < 0.3 else 0.62
+        P = curva([b, b + o * l * 0.45 + V(0, 0.75, 0), b + o * l * 0.95 + V(0, 0.8, 0), b + o * l * 1.3 + V(0, 0.35, 0)], 11)
+        G.tubo([P[0], P[4], P[8], P[11]], [0.045, 0.032, 0.02, 0.006], 0x7A8A34, 4, 7)
+        for j in range(2, 12):
+            t = uni(P[min(11, j + 1)] - P[j - 1])
+            w = uni(np.cross(t, V(0, 1, 0)))
+            for e in (-1, 1):
+                G.hoja(P[j], w * e + t * 0.7 + V(0, 0.15, 0), 0.34 * math.sin(min(1, 0.35 + (1 - j / 11)) * math.pi / 2) + 0.05, 0.075, 0x2F7A3A, 0x8CC84A if (i + j) % 2 else 0x5FA83C, 0.05, V(0, 1, 0))
+    G.bola(b + V(0, 0.3, 0), (0.17, 0.36, 0.17), 0xB8782A, 0xF0B85A, 9, 7, 0.7)
+    # Magnolias at its shoulders, its neck and its waist.
+    G.fijo = "tronco"
+    for p, n, r in (((-0.55, 3.68, 0.2), (-0.3, 0.7, 0.7), 0.3), ((0.5, 3.66, 0.26), (0.4, 0.6, 0.8), 0.26), ((-0.3, 3.56, 0.48), (-0.2, 0.3, 1), 0.2), ((0.34, 2.14, 0.58), (0.3, 0.1, 1), 0.24), ((-0.36, 2.06, 0.54), (-0.4, 0, 1), 0.2), ((0.05, 2.02, 0.6), (0, -0.1, 1), 0.17)):
+        for i in range(4):
+            a = i / 4 * TAU + 0.5
+            G.hoja(p, V(math.cos(a), math.sin(a), 0.1), r * 1.25, r * 0.5, 0x1F5A2A, 0x5A9A44, 0.1, V(0, 0, 1))
+        G.flor(p, n, r, 0xFFF4EC, 0xE8A0B8, 7)
+    for i in range(16):
+        a = i / 16 * TAU
+        o = V(math.sin(a) * 1.1, 0, math.cos(a))
+        G.hoja(V(0, 2.02, 0.0) + o * 0.46, o * 0.5 + V(0, -1, 0), G.az.uniform(0.5, 0.72), 0.17, 0x2F6A2C, 0x9AC84E, 0.05, o)
+    G.fijo = None
+    return G, pasos(0.36, 0.38, 0.38, golpe={**alza(2.0, 0.5, 0.5), "copa": (-0.15, 0, 0)}, extra=lambda s: {"copa": (0.03 * s, 0, 0.04 * s)})
+
+
+def selva():
+    """The flooded forest's: a black caiman's jaws and back, a jaguar's arms, on the buttresses of two kapoks, with giant lily pads for a mantle, heliconias and hanging vines."""
+    PIEL, VIENTRE, ORO, NEGRO, CORTEZA = 0x3A4638, 0xD8CC9A, 0xD89038, 0x1A1512, 0x9A9078
+    G = Humano(73)
+    G.armazon((0, 1.95, 0), (0, 3.35, 0.15), (0, 3.66, 0.4))
+    G.cadena("raiz", [(-0.27, 1.93, 0), (0.27, 1.93, 0)], [0.45, 0.45], PIEL, "torso")
+    G.cadena("tronco", [(0, 2.0, 0.02), (0, 2.5, 0.12), (0, 3.08, 0.0)], [0.5, 0.58, 0.6], PIEL, "torso", chato=1.16)
+    G.cadena("tronco", [(-0.74, 3.18, 0), (0, 3.28, -0.06), (0.74, 3.18, 0)], [0.35, 0.42, 0.35], PIEL, "torso")
+    G.cadena("cuello", [(0, 3.3, 0.06), (0, 3.64, 0.36)], [0.37, 0.31], PIEL, "torso")
+    G.cadena("cabeza", [(0, 3.82, 0.4), (0, 3.8, 0.72)], [0.28, 0.23], PIEL, "cabeza", chato=1.2)
+    G.cadena("cabeza", [(0, 3.76, 0.78), (0, 3.68, 1.15), (0, 3.66, 1.5)], [0.165, 0.14, 0.15], PIEL, "cabeza", chato=1.5)
+    G.hueso("quijada", "cabeza", (0, 3.6, 0.5))
+    G.cadena("quijada", [(0, 3.6, 0.5), (0, 3.38, 0.95), (0, 3.3, 1.38)], [0.17, 0.11, 0.1], VIENTRE, "quijada", chato=1.7)
+    for s, l in LADOS:
+        G.cadena("cabeza", [(s * 0.17, 4.0, 0.62), (s * 0.17, 4.02, 0.7)], [0.1, 0.09], PIEL, "cabeza")
+    G.miembro("brazo", [(0.95, 3.16, 0), (1.2, 2.72, -0.02), (1.34, 2.26, 0.0), (1.4, 1.74, 0.22), (1.4, 1.3, 0.4)], [0.35, 0.28, 0.22, 0.22, 0.24], ORO, "brazo")
+    G.miembro("pierna", [(0.4, 1.88, 0), (0.5, 1.42, 0.06), (0.52, 1.02, 0.08), (0.53, 0.55, 0.02), (0.54, 0.33, 0.04)], [0.43, 0.36, 0.3, 0.3, 0.32], CORTEZA, "tronco")
+
+    def pinta(p, n, c, z):
+        d, borde, i = celdas(p, 0.13, 7)
+        piel = z["torso"] + z["cabeza"]
+        c = tinta(c, 0x141A14, piel * suave(0.028, 0.0, borde) * 0.8)
+        c = tinta(c, VIENTRE, z["torso"] * suave(0.45, 0.9, n[:, 2]) * suave(3.35, 3.1, p[:, 1]) * 0.95)
+        c = tinta(c, 0x8A3A3C, z["quijada"] * suave(0.3, 0.8, n[:, 1]) + z["cabeza"] * suave(-0.4, -0.85, n[:, 1]) * suave(0.7, 0.85, p[:, 2]))
+        d, borde, i = celdas(p, 0.2, 11)
+        c = tinta(c, NEGRO, z["brazo"] * suave(0.04, 0.056, d) * suave(0.092, 0.076, d))
+        # The kapok's smooth grey bark, green with moss.
+        a = np.arctan2(p[:, 2] - 0.05, np.abs(p[:, 0]) - 0.52)
+        c = tinta(c, 0x6A6250, z["tronco"] * suave(0.4, 0.0, 0.5 + 0.5 * np.sin(a * 6 + np.sin(p[:, 1] * 3))) * 0.6)
+        return tinta(c, 0x6F9A3C, z["tronco"] * suave(0.1, 0.9, np.sin(p[:, 1] * 7 + a * 2)) * 0.5)
+
+    G.piel(pinta, 10000)
+    G.ojos(0.18, 4.04, 0.74, 0.06, 0xE8C02A)
+    for y, d, lista, hueso in ((3.6, -1, [(0.22, 3.62, 0.85), (0.19, 3.56, 1.2), (0.17, 3.54, 1.55)], "cabeza"), (3.4, 1, [(0.18, 3.48, 0.9), (0.15, 3.41, 1.2), (0.1, 3.4, 1.45)], "quijada")):
+        G.fijo = hueso
+        P = curva(lista, 9)
+        for s in (-1, 1):
+            for i, p in enumerate(P):
+                l_ = 0.15 if i % 2 else 0.1
+                o = V(s * p[0], p[1], p[2])
+                G.tubo([o, o + V(0, d * l_, 0)], [0.032, 0.004], 0xF6EFD8, 5, 2, 0.4)
+    # Its scutes, from its nape down its back.
+    G.fijo = "tronco"
+    for k in range(9):
+        y = 3.5 - 0.18 * k
+        z = -float(np.interp(y, [1.9, 2.5, 3.1, 3.6], [0.46, 0.46, 0.6, 0.3]))
+        for x in (-0.3, -0.1, 0.1, 0.3):
+            b = V(x, y, z + 0.5 * x * x)
+            G.pon([b + V(-0.08, 0.08, 0.05), b + V(0.08, 0.08, 0.05), b + V(0.08, -0.1, 0.05), b + V(-0.08, -0.1, 0.05), b + V(0, -0.04, -0.2)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], np.array([lin(PIEL)] * 4 + [lin(0x9AA874)]), 0.9)
+    # A mantle of giant lily pads, their red rims up, with a white flower.
+    def nenufar(p, n, r):
+        n = uni(V(*n))
+        a = uni(np.cross(n, V(0.31, 0.2, 0.93)))
+        b = np.cross(n, a)
+        m = 20
+        aro = lambda k, h: [V(*p) + (a * math.cos(j / m * TAU) + b * math.sin(j / m * TAU)) * r * k + n * h for j in range(m)]
+        G.malla([aro(0.02, 0.0), aro(0.5, -0.012), aro(0.96, 0.0), aro(1.0, 0.1), aro(1.03, 0.11), aro(1.0, -0.02), aro(0.5, -0.06), aro(0.02, -0.06)],
+                np.array([[mezcla(c, 0xB8DC6A, 0.35 if j % 4 == 0 and e < 3 else 0) for j in range(m)] for e, c in enumerate((0x9ACF4E, 0x5FA83C, 0x6FB844, 0xC0506A, 0xD87A8A, 0x8A2A4A, 0x8A2A4A, 0x8A2A4A))]), 0.7)
+    for p, n, r in (((-0.98, 3.66, -0.06), (-0.4, 1, 0.12), 0.58), ((0.98, 3.66, -0.06), (0.4, 1, 0.12), 0.58), ((0, 3.72, -0.52), (0, 1, -0.45), 0.62), ((-0.66, 3.42, -0.66), (-0.5, 0.8, -0.8), 0.42), ((0.66, 3.42, -0.66), (0.5, 0.8, -0.8), 0.42)):
+        nenufar(p, n, r)
+    G.flor((-1.0, 3.72, -0.02), (-0.3, 1, 0.3), 0.3, 0xFFF6F2, 0xF0B0C8, 9)
+    G.flor((-1.0, 3.78, -0.02), (-0.3, 1, 0.3), 0.19, 0xFFE8EE, 0xFFD84A, 7)
+    # Heliconias out of its back: a stalk, its red boats edged with yellow, and broad leaves.
+    G.hueso("copa", "tronco", (0, 3.2, -0.45))
+    G.fijo = "copa"
+    for x, alto, echa in ((-0.34, 1.5, -0.3), (0.36, 1.35, 0.32), (0.02, 1.85, 0.0)):
+        b = V(x, 3.25, -0.52)
+        d = uni(V(echa, 1, -0.25))
+        G.tubo([b, b + d * alto * 0.6, b + d * alto], [0.05, 0.04, 0.02], 0x5A8A34, 6, 6, 0.9, 0xC8323A)
+        t = uni(np.cross(d, V(0, 0, 1)))
+        for i in range(6):
+            q = b + d * alto * (0.48 + 0.1 * i)
+            e = t * (1 if i % 2 else -1)
+            l_ = 0.44 - 0.045 * i
+            G.hoja(q, e + d * 0.55, l_, 0.17, 0xD8242E, 0xFFC83A, -0.1, V(0, 0, 1), 0.5)
+            G.hoja(q - V(0, 0, 0.04), e + d * 0.55, l_, 0.17, 0xB01A28, 0xF0A030, -0.1, V(0, 0, -1), 0.5)
+        for i in range(4):
+            a = i / 4 * TAU + x * 3
+            o = V(math.sin(a), 1.1, math.cos(a) * 0.6 - 0.35)
+            G.hoja(b + V(0, 0.1, 0), o, 1.25, 0.34, 0x1F6A34, 0x7CC04A, 0.3, V(0, 0.4, 1))
+    for s, l in LADOS:
+        G.dedos((s * 1.4, 1.14, 0.46), l, 3, 0.3, 0.1, ORO, 0xF0E6D0, 0.2, 0.3)
+        # A kapok's buttresses: blades that flare out to the ground; and its thorns.
+        G.fijo = f"pierna-{l}2"
+        for i in range(7):
+            a = i / 7 * TAU + 0.2
+            o = V(math.sin(a), 0, math.cos(a))
+            w = V(o[2], 0, -o[0]) * 0.05
+            b = V(s * 0.54, 0, 0.04)
+            filas = [[b + o * r + V(0, y, 0) + w * q for q in (-1, 0, 1)] for r, y in ((0.28, 0.95), (0.4, 0.55), (0.6, 0.24), (0.92, 0.02))]
+            base = [[b + o * 0.2 + V(0, y, 0) + w * q for q in (-1, 0, 1)] for y in (0.95, 0.5, 0.2, 0.0)]
+            for lado in (0, 2):
+                G.malla([[f[lado], g[lado]] for f, g in zip(filas, base)], np.array([[lin(0xB8AC90), lin(CORTEZA) * 0.7]] * 4), 0.8, False)
+            G.malla(filas, 0xC4B89C, 0.8, False)
+        # Lianas with leaves that hang from its arms and its waist.
+        G.fijo = f"brazo-{l}"
+        for i in range(4):
+            b = V(s * (1.05 + 0.1 * i), 2.95 - 0.2 * i, -0.18)
+            largo = 0.9 - 0.12 * i
+            G.tubo([b, b + V(s * 0.05, -largo * 0.5, -0.06), b + V(0, -largo, 0)], [0.022, 0.018, 0.008], 0x4F6A2C, 4, 5)
+            for j in range(6):
+                G.hoja(b - V(0, largo * (j + 0.6) / 6, 0.02), V(s * (1 if j % 2 else -1), -0.5, 0.4), 0.2, 0.1, 0x2F7A2C, 0x9ACF4E, 0.1, V(0, 0, 1))
+    G.fijo = "tronco"
+    for i in range(18):
+        a = i / 18 * TAU
+        o = V(math.sin(a) * 1.12, 0, math.cos(a))
+        G.hoja(V(0, 2.02, 0.02) + o * 0.47, o * 0.5 + V(0, -1, 0), G.az.uniform(0.5, 0.8), 0.2, 0x1F6A34, 0x8CCB4E, 0.05, o)
+    G.fijo = None
+    return G, pasos(0.38, 0.38, 0.36, golpe={**alza(2.0, 0.5, 0.5), "quijada": (0.25, 0, 0)}, extra=lambda s: {"copa": (0.03 * s, 0, 0.05 * s)})
+
+
+HECHAS = {"abominacion-sabana": sabana, "abominacion-polo-dragon": polo, "abominacion-karakorum": karakorum, "abominacion-reino": reino, "abominacion-fondo": fondo, "abominacion-oasis": oasis, "abominacion-earth-medium": tierra, "abominacion-selva": selva}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or HECHAS:

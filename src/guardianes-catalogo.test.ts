@@ -10,6 +10,8 @@ import { LEY_ESCENARIOS } from "@modules/levels/data/ley-santuarios";
 import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES, FORMAS } from "@modules/macrocosmos/data/catastrofe";
 import { SANTUARIOS_GUERRA, TIERRAS_ANTERIORES } from "@modules/macrocosmos/data/santuarios-guerra";
+import { FLORA_CRETACICA } from "@modules/earth-medium/data/cretacico";
+import { ARBOLES } from "@modules/selva/data/mamiraua";
 import { FLORA_POLO } from "@modules/polo/data/hinlopen";
 import { ESPECIES } from "@modules/sabana/domain/flora";
 import { PERSONAS_CATALOGO } from "./adapters/three/personas-animaciones";
@@ -34,7 +36,7 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
   });
 
   it("tiene al guardián de cada santuario que lo tiene", () => {
-    for (const l of LEY_ESCENARIOS) expect(de("guardianes").filter((e) => e.escenario === l.escenario && e.clase === "Guardián").length, l.escenario).toBe(l.guardian ? 1 : 0);
+    for (const l of LEY_ESCENARIOS) expect(de("guardianes").filter((e) => e.escenario === l.escenario && e.clase === "Guardián").length, l.escenario).toBe(l.guardian || SANTUARIOS_GUERRA.some((s) => s.escenario === l.escenario) ? 1 : 0);
   });
 
   it("tiene al guardián catástrofe natural de cada santuario que lo tiene, esté o no en las guerras, con sus dos formas como modos", () => {
@@ -70,6 +72,9 @@ describe("catálogo de guardianes, insignias y Wendigos", () => {
       "polo-dragon": FLORA_POLO.map((f) => f.id),
       reino: FLORA_PREHISTORICA.map((f) => f.id),
       karakorum: KARAKORUM_SPECIES.filter((e) => e.kind === "planta").map((e) => e.id),
+      "earth-medium": FLORA_CRETACICA.map((f) => f.id),
+      // (The heliconias, the giant waterlilies and the lianas are drawn by src/selva.ts itself.)
+      selva: [...Object.keys(ARBOLES), "victoria-regia", "heliconia", "liana"],
       fondo: [...FLORA_HADAL, ...FIJOS_HADAL].map((e) => e.id),
     };
     for (const a of ABOMINACIONES) if (a.escenario !== "oasis") for (const m of a.mezcla) if (m.reino === "flora") expect(hay[a.escenario], a.id).toContain(m.especie);

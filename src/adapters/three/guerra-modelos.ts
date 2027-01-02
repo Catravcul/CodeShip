@@ -64,6 +64,7 @@ const TONOS: Readonly<Record<string, Tonos>> = {
   fondo: { tronco: 0xd9a08c, copa: 0x58c9c0, copa2: 0xe88aa0, suelo: 0xc9b9a0 },
   "polo-dragon": { tronco: 0x3f93b8, copa: 0xf2f8fc, copa2: 0xc4e2f0, suelo: 0xa9c4d2 },
   oasis: { tronco: 0xe6d8b8, copa: 0x9a62c4, copa2: 0x43b8b0, suelo: 0xc9a266 },
+  "earth-medium": { tronco: 0x7a5030, copa: 0x4f8a3a, copa2: 0x86b048, suelo: 0xa08658 },
 };
 
 /** A living tree: a flared trunk, its boughs and a crown of clumps. */

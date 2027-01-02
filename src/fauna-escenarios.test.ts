@@ -1,3 +1,4 @@
+import { FAUNA_TIERRA, TRATOS_TIERRA } from "@modules/earth-medium/data/fauna";
 import { FAUNA_NUBES, TRATOS_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { FAUNA_OASIS, TRATOS_OASIS } from "@modules/oasis/data/fauna";
 import { describe, expect, it } from "vitest";
@@ -33,6 +34,7 @@ const ESCENARIOS_FAUNA: Readonly<Record<string, FaunaEscenario>> = {
   selva: { especies: FAUNA_SELVA.map((f) => f.id), escena: "src/selva-fauna.ts", usa: "FAUNA_SELVA", tratos: TRATOS_SELVA },
   polo: { especies: FAUNA_POLO.map((f) => f.id), escena: "src/polo-fauna.ts", usa: "FAUNA_POLO", tratos: TRATOS_POLO },
   oasis: { especies: FAUNA_OASIS.map((f) => f.id), escena: "src/oasis-fauna.ts", usa: "FAUNA_OASIS", tratos: TRATOS_OASIS },
+  "earth-medium": { especies: FAUNA_TIERRA.map((f) => f.id), escena: "src/earth-medium-fauna.ts", usa: "FAUNA_TIERRA", tratos: TRATOS_TIERRA },
   nubes: { especies: FAUNA_NUBES.map((f) => f.id), escena: "src/nubes-fauna.ts", usa: "FAUNA_NUBES", tratos: TRATOS_NUBES },
   // The new savanna (SAB-MAP-001) is the escenario `sabana` now; the Serengeti's scene is kept, no longer opened.
   sabana: { especies: FAUNA_SAB_MAP.map((f) => f.id), escena: "src/sabana-fauna.ts", usa: "FAUNA_SAB_MAP", tratos: TRATOS_SAB_MAP },

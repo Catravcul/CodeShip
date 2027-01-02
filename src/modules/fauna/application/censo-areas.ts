@@ -5,6 +5,7 @@ import { ABISALES_POR_PERSONA, faunaS2Plan, personasS2 } from "@modules/aerial-s
 import { FIJOS_HADAL, faunaHadalPlan, nFijoHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { ANIMALS_PER_PERSON_S3, realPlan } from "@modules/aerial-sanctuary/data/bioma-real";
 import { jefesDe } from "@modules/jefes/data/jefes";
+import { FAUNA_TIERRA } from "@modules/earth-medium/data/fauna";
 import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
 import { FAUNA_OASIS } from "@modules/oasis/data/fauna";
 import { animalesSelva } from "@modules/selva/data/cuantos";
@@ -42,6 +43,7 @@ export const CENSO_AREAS: Readonly<Record<string, (() => CensoArea) | { readonly
   "s1:polo": () => ({ personas: PERSONAS_SANTUARIO, k: K_MIN, animales: familias(hogaresPolo()) }),
   "s1:sabana-map": () => ({ personas: PERSONAS_SANTUARIO, k: K_MIN, animales: familias(HABITATS) }),
   "s1:selva": () => ({ personas: PERSONAS_SANTUARIO, k: K_MIN, animales: animalesSelva() }),
+  "s1:earth-medium": () => ({ personas: PERSONAS_SANTUARIO, k: K_MIN, animales: FAUNA_TIERRA.reduce((a, e) => a + e.grupo * e.sitios.length, 0) }),
   "s2:abisal": () => ({ personas: personasS2(), k: ABISALES_POR_PERSONA.value, animales: sum(faunaS2Plan()) }),
   // El fondo: los que se mueven (la cadena) y el bosque fijo (esponjas, lirios, plumas de mar y corales).
   "s2:fondo-fosa": () => ({ personas: PERSONAS_SANTUARIO, k: ABISALES_POR_PERSONA.value, animales: sum(faunaHadalPlan()) + FIJOS_HADAL.reduce((a, f) => a + nFijoHadal(f), 0) }),

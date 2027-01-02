@@ -444,6 +444,28 @@ const S1_SELVA = `
   <ellipse cx="258" cy="288" rx="6" ry="3.5" fill="#3a4a1e"/><circle cx="260" cy="286.5" r="1" fill="#e8d040"/>
 </svg>`;
 
+/** Earth medio (src/earth-medium.ts): an island on its trees with its petal towers, the way under it, the fern plain and the banded badlands. */
+const S1_EARTH_MEDIUM = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, earth medio: el Cretácico de Hell Creek al amanecer, con las lomas de capas de colores, el río entre helechos en flor, las coníferas oscuras y una isla de tierra sostenida por árboles enormes con las torres de pétalos blancos de un edificio encima">
+  <defs>
+    <linearGradient id="em-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb0cf"/><stop offset="1" stop-color="#f3ead2"/></linearGradient>
+    <linearGradient id="em-rio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe0dc"/><stop offset="1" stop-color="#3f8f96"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#em-cielo)"/>
+  <circle cx="60" cy="46" r="18" fill="#fff4cf"/>
+  <path d="M0 150 Q 60 128 120 142 T 240 134 T 360 146 V190 H0 Z" fill="#8fa99a" opacity="0.7"/>
+  <g>${["#cdb592", "#a98d72", "#d9c8a8", "#8a6f62", "#b99a78"].map((c, i) => `<path d="M${14 + i * 3} ${150 + i * 8} L${36 + i} ${146 + i * 8} L${52} ${152 + i * 8} L${78} ${144 + i * 8} L${104 - i} ${150 + i * 8} L${126 + i * 4} ${158 + i * 8} V${170 + i * 8} H${8 + i * 2} Z" fill="${c}"/>`).join("")}</g>
+  <path d="M0 190 Q 90 178 180 188 T 360 184 V300 H0 Z" fill="#8ea648"/>
+  <path d="M150 188 Q 120 206 150 224 T 130 300 H 214 Q 236 250 196 226 T 172 188 Z" fill="url(#em-rio)"/>
+  <g fill="#6b4c34">${[[232, 12], [268, 15], [306, 12], [334, 9]].map(([x, w]) => `<path d="M${x! - w! * 0.9} 232 Q ${x! - w! * 0.35} 200 ${x! - w! * 0.4} 150 L${x! - w!} 128 H${x! + w!} L${x! + w! * 0.4} 150 Q ${x! + w! * 0.35} 200 ${x! + w! * 0.9} 232 Z"/>`).join("")}</g>
+  <path d="M206 122 Q 280 112 354 122 Q 346 142 280 144 Q 216 142 206 122 Z" fill="#7a5a3a"/>
+  <ellipse cx="280" cy="121" rx="74" ry="8" fill="#7fa043"/>
+  <g fill="#f4efe2" stroke="#a87c4a" stroke-width="1.4">${[[280, 20, 96], [250, 14, 60], [311, 14, 64]].map(([x, w, h]) => [-1, 1, 0].map((k) => `<path d="M${x! + k * w! * 0.5} 121 Q ${x! + k * w! * 0.5 - w! * 0.75} ${121 - h! * 0.4} ${x! + k * 3} ${121 - h! * (k ? 0.82 : 1)} Q ${x! + k * w! * 0.5 + w! * 0.75} ${121 - h! * 0.4} ${x! + k * w! * 0.5} 121 Z"/>`).join("")).join("")}</g>
+  <g>${[[12, 262, 96], [36, 246, 78], [66, 238, 56], [94, 230, 40], [352, 268, 84]].map(([x, y, h]) => `<path d="M${x! - 1.5} ${y} h3 v${-h!} h-3 Z" fill="#4d3a28"/>${[0, 1, 2, 3, 4].map((i) => `<path d="M${x} ${y! - h! * (1.02 - i * 0.03) + i * h! * 0.12} l${h! * (0.07 + i * 0.035)} ${h! * 0.2} h${-h! * (0.14 + i * 0.07)} Z" fill="${i % 2 ? "#2c4f2a" : "#3a6233"}"/>`).join("")}`).join("")}</g>
+  <g fill="none" stroke-linecap="round" stroke-width="2.4">${Array.from({ length: 13 }, (_, i) => [8 + i * 28, 290 - ((i * 37) % 16)] as const).filter(([x]) => x < 126 || x > 224).map(([x, y], i) => [-2, -1, 0, 1, 2].map((k) => `<path d="M${x} ${y} q ${k * 5} -16 ${k * 11} ${-12 + Math.abs(k) * 5}" stroke="${i % 2 ? "#5d8a35" : "#759f3d"}"/>`).join("")).join("")}</g>
+  <g fill="#dd86ac">${[[52, 276], [112, 268], [238, 274], [290, 262], [330, 282]].map(([x, y]) => [0, 1, 2, 3].map((k) => `<circle cx="${x! + (k % 2)}" cy="${y! - k * 4}" r="${2.6 - k * 0.45}"/>`).join("")).join("")}</g>
+</svg>`;
+
 /** Berón 2026-12-17: the Casa Santuario (src/casa-santuario.ts): the glass tower with its gardened terraces. */
 const S8_CASA = `
 <svg viewBox="0 0 360 300" role="img" aria-label="La Casa Santuario: una torre de cristal de diez plantas (el ring en su sótano) con terrazas voladas llenas de plantas y árboles, núcleo de piedra, cubierta con toldo y paneles, sobre una plaza con árboles">
@@ -609,6 +631,8 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
     { area: "terreno-polar", nombre: "El Terreno Polar", guardian: "dragon-hielo", svg: S1_TERRENO_POLAR },
     { area: "sabana", nombre: "La Sabana (Santuario 01)", guardian: "deinoterio", svg: S1_SABANA },
     { area: "selva", nombre: "La selva amazónica (Mamirauá)", guardian: "anaconda", svg: S1_SELVA },
+    // (The anaconda, the selva's, whose place it takes, until the Commander of Earth is drawn.)
+    { area: "earth-medium", nombre: "Earth medio (el Cretácico)", guardian: "anaconda", svg: S1_EARTH_MEDIUM },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

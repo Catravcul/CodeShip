@@ -528,6 +528,97 @@ que aquí se cruza por sus especies.
 | --- | --- | --- | --- |
 | La Isla de las alturas (Santa Cruz, Galápagos) | real | https://en.wikipedia.org/wiki/Galápagos_Islands (la corriente de Cromwell aflora al oeste del archipiélago y trae nutrientes: el mar de Galápagos es muy productivo); Jackson 1993, «Galápagos: A Natural History» (Univers… | <https://en.wikipedia.org/wiki/Galápagos_Islands> |
 
+## Santuario 1: earth medio, en mundo abierto (`s1-earth-medium`, 74)
+
+### Especies (26)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Tricerátops (Triceratops horridus) | real | Wikipedia, https://en.wikipedia.org/wiki/Triceratops: 8–9 m, unos 3 m de alto y de 5 a 13,5 t | <https://en.wikipedia.org/wiki/Triceratops> |
+| Edmontosaurio (Edmontosaurus annectens) | real | Wikipedia, https://en.wikipedia.org/wiki/Edmontosaurus_annectens: hasta 11–12 m; 5,6 t de media | <https://en.wikipedia.org/wiki/Edmontosaurus_annectens> |
+| Anquilosaurio (Ankylosaurus magniventris) | real | Wikipedia, https://en.wikipedia.org/wiki/Ankylosaurus: 6–8 m, 1,4–1,7 m de alto en la cadera y 4,8–8 t | <https://en.wikipedia.org/wiki/Ankylosaurus> |
+| Paquicefalosaurio (Pachycephalosaurus wyomingensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Pachycephalosaurus: unos 4,5 m y 370–450 kg | <https://en.wikipedia.org/wiki/Pachycephalosaurus> |
+| Tiranosaurio (Tyrannosaurus rex) | real | Wikipedia, https://en.wikipedia.org/wiki/Tyrannosaurus: Sue mide 12,3–12,4 m; 3,7–4 m de alto en la cadera y 8,4–9,2 t los mayores | <https://en.wikipedia.org/wiki/Tyrannosaurus> |
+| Anzu (Anzu wyliei) | real | Wikipedia, https://en.wikipedia.org/wiki/Anzu_wyliei: 3,5–3,75 m, hasta 1,5 m de alto en la cadera y 200–300 kg | <https://en.wikipedia.org/wiki/Anzu_wyliei> |
+| Aquerorraptor (Acheroraptor temertyorum) | real | Wikipedia, https://en.wikipedia.org/wiki/Acheroraptor: del tamaño de Deinonychus, unos 3,3–3,4 m; de él solo hay un maxilar y una mandíbula | <https://en.wikipedia.org/wiki/Acheroraptor> |
+| Ornitomimo (Ornithomimus) | real | Wikipedia, https://en.wikipedia.org/wiki/Ornithomimus: O. edmontonicus, 3,8 m y 170 kg; en Hell Creek hay ornitomímidos, el 5 % de sus dinosaurios (Wikipedia, https://en.wikipedia.org/wiki/Hell_Creek_Formation) | <https://en.wikipedia.org/wiki/Ornithomimus> |
+| Tescelosaurio (Thescelosaurus neglectus) | real | Wikipedia, https://en.wikipedia.org/wiki/Thescelosaurus: 3–4 m y 200–300 kg | <https://en.wikipedia.org/wiki/Thescelosaurus> |
+| Campsosaurio (Champsosaurus) | real | Wikipedia, https://en.wikipedia.org/wiki/Champsosaurus: la mayoría, 1,5 m; el mayor, 3–3,5 m | <https://en.wikipedia.org/wiki/Champsosaurus> |
+| Manatí amazónico (Trichechus inunguis) | real | Wikipedia, https://en.wikipedia.org/wiki/Amazonian_manatee: los adultos libres miden 1,62–2,30 m y pesan 120–270 kg; el más pequeño de los manatíes | <https://en.wikipedia.org/wiki/Amazonian_manatee> |
+| Caimán negro (Melanosuchus niger) | real | Wikipedia, https://en.wikipedia.org/wiki/Black_caiman: la mayoría de los adultos, 2,2–2,9 m de largo total; machos viejos de más de 5 m y 400–500 kg; aquí uno de ~4 m (la mitad, la cola) | <https://en.wikipedia.org/wiki/Black_caiman> |
+| Pirarucú (Arapaima gigas) | real | Wikipedia, https://en.wikipedia.org/wiki/Arapaima_gigas: normalmente ~2 m, hasta 4,5 m citados; adultos de hasta 200 kg | <https://en.wikipedia.org/wiki/Arapaima_gigas> |
+| Jaguar (Panthera onca) | real | Wikipedia, https://en.wikipedia.org/wiki/Jaguar: 1,12–1,85 m de cabeza y cuerpo, cola de 45–75 cm, 68–75 cm a la cruz; Ramalho, Main, Alvarenga y Oliveira-Santos 2021, «Walking on water: the unexpected evolution of arbo… | <https://en.wikipedia.org/wiki/Jaguar> |
+| Charapa (tortuga arrau) (Podocnemis expansa) | real | Wikipedia, https://en.wikipedia.org/wiki/Arrau_turtle: caparazón de hasta 1,07 m; las hembras adultas, 64–71 cm de media; los machos, 40–50 cm; hasta 90 kg | <https://en.wikipedia.org/wiki/Arrau_turtle> |
+| Boto (delfín rosado) (Inia geoffrensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Amazon_river_dolphin: los machos, hasta 2,55 m y 185 kg; las hembras, hasta 2,15 m y 150 kg | <https://en.wikipedia.org/wiki/Amazon_river_dolphin> |
+| Conífera de tronco rojo (Sequoiaxylon / Taxodioxylon) | real | de su pariente de hoy, la metasecuoya, hasta 50 m (Wikipedia, https://en.wikipedia.org/wiki/Metasequoia_glyptostroboides) | [earth-medium.md](../design/earth-medium.md) |
+| Conífera de paraguas (Elatides y araucarias) | real | de su pariente de hoy, la araucaria de Chile, hasta 40 m (Wikipedia, https://en.wikipedia.org/wiki/Araucaria_araucana) | [earth-medium.md](../design/earth-medium.md) |
+| Plátano de sombra (Platanites) | real | de su pariente de hoy, el plátano occidental, 30–40 m (Wikipedia, https://en.wikipedia.org/wiki/Platanus_occidentalis) | [earth-medium.md](../design/earth-medium.md) |
+| Ginkgo (Ginkgo) | real | de su pariente de hoy, el ginkgo, 20–35 m (Wikipedia, https://en.wikipedia.org/wiki/Ginkgo_biloba) | [earth-medium.md](../design/earth-medium.md) |
+| Magnolia (Magnolia) | real | de su pariente de hoy, las magnolias pequeñas, de 5 a 12 m (Wikipedia, https://en.wikipedia.org/wiki/Magnolia_virginiana) | [earth-medium.md](../design/earth-medium.md) |
+| Palmera de abanico (Sabalites) | real | de su pariente de hoy, el palmito sabal, hasta 20 m (Wikipedia, https://en.wikipedia.org/wiki/Sabal_palmetto) | [earth-medium.md](../design/earth-medium.md) |
+| Cicadeoidea (Nilssoniocladus) | real | de su pariente de hoy, las cícadas bajas, de 1 a 3 m (Wikipedia, https://en.wikipedia.org/wiki/Cycas_revoluta) | [earth-medium.md](../design/earth-medium.md) |
+| Helecho (Polypodiopsida) | real | de su pariente de hoy, el helecho real, 0,6–1,6 m (Wikipedia, https://en.wikipedia.org/wiki/Osmunda_regalis) | [earth-medium.md](../design/earth-medium.md) |
+| Cola de caballo (Equisetum) | real | de su pariente de hoy, la cola de caballo de invierno, 0,9–1,5 m (Wikipedia, https://en.wikipedia.org/wiki/Equisetum_hyemale) | [earth-medium.md](../design/earth-medium.md) |
+| Hojas flotantes (Nymphaeales) | real | nuestro: la hoja va sobre el agua y la flor asoma un palmo | [earth-medium.md](../design/earth-medium.md) |
+
+### Personajes (33)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Linduarda | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Lizmibet | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Goluis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Panterilia | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Gohageneis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Irosene | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Tote | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Andrea | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Nesvitor | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Amykhuz | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Karen | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Alicita | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Ducristin | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Josedrilo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Maite | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Shalva | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Adaguchi | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Gallarle | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Julian | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Fausto | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| David | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Adonis | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Yulo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Lale | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Ivelyna | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Luciana | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Malena | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Consol | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Fernando | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Kushal | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Nevaeh | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Sadhguru | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+| Neo | ficción | Berón (2027-01-01): los humanos que tenemos, en todos los santuarios | [earth-medium.md](../design/earth-medium.md) |
+
+### Sitios (15)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Bosque abierto de coníferas y helechos | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Llanura de helechos | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Río, humedal y lagunas | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Lomas rocosas y escarpes | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Edificio Maestro | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Residencias | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Centro de Alimentación | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Centro Energético | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Taller | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Gestión Hídrica | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Centro de Entrenamiento | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Centro de Ciencias | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Centro de Convivencia, Artes y Cultura | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Hospital | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+| Terminal de Vuelo | ficción | CastLove, las láminas de Berón de Santuario-de-la-tierra (2027-01-02) | [earth-medium.md](../design/earth-medium.md) |
+
 ## Santuario 3: las nubes en mundo abierto (`s3-nubes`, 65)
 
 ### Especies (16)

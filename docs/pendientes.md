@@ -4,6 +4,14 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## EM. Earth medio en mundo abierto (Berón 2027-01-02, [design/earth-medium.md](design/earth-medium.md))
+
+- [x] EM1. El escenario `earth-medium`: terreno, río y lagunas, niebla del borde, once islas sobre árboles, plantas, 195 animales, diez maestros, 33 humanos y alfombras
+- [ ] EM2. Los once edificios de las láminas en sus islas, en lugar de las torres provisionales (los modelos los hace el hilo de las guerras)
+- [ ] EM3. El guardián (el Comandante de la Tierra, colosal) y los dos jefes finales, los mismos que en la guerra
+- [ ] EM4. Los interiores de los once edificios
+- [ ] EM5. Con todo eso, quitar la selva del menú del mundo abierto; se queda en las guerras
+
 ## NU. Las nubes en mundo abierto (Berón 2027-01-01, [design/nubes-abierto.md](design/nubes-abierto.md))
 
 - [x] NU1. El escenario `nubes`: el territorio con sus cinco hábitats, las diez islas, los ocho edificios con lámina, los minis y el colosal

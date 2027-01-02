@@ -29,6 +29,8 @@ export interface LeyEscenario {
   readonly guardian?: string;
   /** Its natural catastrophe on the map's limits (the protecciones entry), if built. */
   readonly catastrofe?: string;
+  /** The escenario whose six it takes over, when it replaces that one in the open world and both still exist. */
+  readonly heredaInsignias?: string;
   readonly insignias: readonly Insignia[];
   /** Its two final bosses, by name (jefes/data/jefes.ts). */
   readonly jefesFinales: { readonly hombre?: string; readonly mujer?: string };

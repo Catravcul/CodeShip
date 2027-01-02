@@ -29,7 +29,7 @@ import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, talla
 import { Completos } from "./guerra-completos";
 import { marcaRol } from "./guerra-roles";
 import { nave, vehiculo, type FormaVehiculo, type Marcha } from "./guerra-vehiculos";
-import { TERMINAL } from "@modules/macrocosmos/data/turismo";
+import { INCENDIO, TERMINAL } from "@modules/macrocosmos/data/turismo";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
 import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
@@ -214,6 +214,8 @@ export class GuerraVista {
   private readonly enteros = new Map<string, THREE.BufferGeometry>();
   /** The banks of cloud the floating buildings stand on, and their shade on the ground. */
   private readonly nubes: Tanda;
+  /** The smoke of what burns and the water that puts it out. */
+  private readonly humos: Tanda;
   private readonly pozas: Tanda;
   private readonly sombrasNube: Tanda;
   /** The water of the field, where some side is of water; the bubbles of who builds in the other's medium; and in which each one was last seen. */
@@ -346,6 +348,7 @@ export class GuerraVista {
     this.charcos = this.nueva(new Tanda(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), plano({ opacity: 0.24 }), 24, true));
     this.aros = this.nueva(new Tanda(new THREE.RingGeometry(0.955, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.9 }), 120 + CAP_GENTE + p.fauna.animales.length, true));
     this.halos = this.nueva(new Tanda(new THREE.RingGeometry(0.975, 1, 56).rotateX(-Math.PI / 2), plano({ opacity: 0.45 }), 160, true));
+    this.humos = this.nueva(new Tanda(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), 240, true));
     this.sombras = this.nueva(new Tanda(new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2), plano({ color: 0x10181c, opacity: 0.24 }), p.fauna.animales.length + p.bandos.length + CAP_MODELO));
     this.sitios = this.nueva(new Tanda(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), plano({ color: 0xffd76a, opacity: 0.55, depthTest: false }), 17 + p.terreno.puntos.length * COMANDANTE.solares));
     for (const c of this.mar ? [...this.mar.cortinas, ...(this.mar.colmillos ? [this.mar.colmillos] : [])] : []) {
@@ -746,6 +749,7 @@ export class GuerraVista {
       s.position.set(e.x, alto + libre, e.z);
       s.material.opacity = b.fuera ? 0.25 : e.recuerdo ? 0.5 : 1;
       const queda = e.obra < 1 ? e.obra : e.solidez / solidezDe(e);
+      if (e.obra >= 1 && queda < INCENDIO.bajo && !b.fuera && !e.recuerdo) this.humea(e.id, e.x, e.z, y + this.altoDe(k) * crece, r);
       if (queda < 0.999 && !b.fuera && !e.recuerdo) this.barra(e.x, alto - (e.tipo === "principal" ? 4.6 : 3.4), e.z, r * 1.2, queda, e.obra < 1 ? 0xffd257 : undefined);
     }
     for (const [id, s] of this.emblemas) if (!vistos.has(id)) {
@@ -802,7 +806,7 @@ export class GuerraVista {
     this.hechizos();
     this.luces(dt);
     for (const m of [this.comandantes, this.edificios, this.telas, this.vidrios, this.rocas, this.adornos, this.obras, this.gente, this.cargas, this.criaturas, this.heroes, this.humanos, this.manadas, this.grandes, this.humanas]) for (const t of m.values()) t.acaba();
-    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
+    for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.humos, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     for (const ts of this.transportes.values()) for (const t of ts) t.acaba();
     this.minis.acaba();
@@ -856,11 +860,28 @@ export class GuerraVista {
           const m = this.marcha(b.tierra, q.x, q.z);
           const y = m === "submarino" ? 1.2 + Math.sin(this.t * 1.5 + v.de) * 0.25 : m === "colchon" ? 0.5 + Math.sin(this.t * 2 + v.de) * 0.12 : 0;
           this.ponTransporte(`${v.tipo}|${m}`, () => vehiculo(v.tipo, m), q.x, y, q.z, q.yaw, q.k, color);
-          this.sombras.pon(q.x, 0.09, q.z, q.yaw, 2.8 * q.k, 1, (v.tipo === "bus" ? 6.6 : 5) * q.k);
+          this.sombras.pon(q.x, 0.09, q.z, q.yaw, 2.8 * q.k, 1, (v.tipo === "bus" ? 6.6 : v.tipo === "bomberos" ? 5.8 : 5) * q.k);
+          const arde = v.fuego?.echa && p.edificios.find((x) => x.id === v.fuego!.en);
+          if (arde) this.chorro(q.x, y, q.z, arde);
         }
       }
     }
     for (const id of this.rodando.keys()) if (!fuera.has(id)) this.rodando.delete(id);
+  }
+  /** The smoke of a building that burns: puffs that climb from its top, swell and go. */
+  private humea(id: number, x: number, z: number, y: number, r: number): void {
+    for (let i = 0; i < 5; i++) {
+      const k = (this.t * 0.28 + i / 5 + id * 0.37) % 1;
+      const a = i * 2.4 + id;
+      this.humos.pon(x + Math.sin(a) * r * 0.35 + k * 3, y * 0.75 + k * 11, z + Math.cos(a) * r * 0.35, a, (0.7 + 2 * k) * Math.min(1, (1 - k) * 3), undefined, undefined, _c.set(k < 0.12 ? 0xff8a2a : 0x5b5f66));
+    }
+  }
+  /** The water the fire engine throws on a building, from the cannon over its cab. */
+  private chorro(x: number, y: number, z: number, e: { readonly x: number; readonly z: number }): void {
+    for (let i = 0; i < 9; i++) {
+      const k = (this.t * 1.3 + i / 9) % 1;
+      this.humos.pon(x + (e.x - x) * k, y + 5 + Math.sin(k * Math.PI) * 5 + k * 2, z + (e.z - z) * k, i, 0.3 + 0.5 * k, undefined, undefined, _c.set(0xa9dcf5));
+    }
   }
   /** What a vehicle goes on there. */
   private marcha(tierra: string, x: number, z: number): Marcha {

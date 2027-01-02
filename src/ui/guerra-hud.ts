@@ -31,8 +31,7 @@ import "./guerra.css";
 
 import { RESTAURANTES } from "@modules/macrocosmos/data/despensa";
 import { ECONOMIA, SERVICIOS } from "@modules/macrocosmos/data/economia";
-import { TERMINAL } from "@modules/macrocosmos/data/turismo";
-import { DINERO, conDinero, ponDinero, htmlEconomia, htmlExternos, htmlVisitas } from "./economia-guerra";
+import { DINERO, conDinero, cuentaVisitas, ponDinero, htmlEconomia, htmlExternos, htmlVisitas } from "./economia-guerra";
 
 /**
  * THE WAR'S CONTROLS (docs/design/macrocosmos.md §7), phone first: what one has, above; the field's map, which takes the
@@ -669,7 +668,7 @@ export class GuerraHud {
         : dentro ? releva || "Un puesto: quien lo atiende. Sin relevo." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
       return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${dice}</p>
       <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length || relevo ? "" : " disabled"}>Sale uno</button></div>
-      <p class="gu-texto">${pie}</p>${htmlExternos(p, suyo)}${SERVICIOS[e.tipo] || e.tipo === TERMINAL.edificio ? `<p class="gu-texto" data-p="visitas"></p>` : ""}</div>`;
+      <p class="gu-texto">${pie}</p>${htmlExternos(p, suyo)}${cuentaVisitas(e.tipo) ? `<p class="gu-texto" data-p="visitas"></p>` : ""}</div>`;
     }
     const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
     const viene = t.vienen ? ` · ${t.vienen > 1 ? `vienen ${t.vienen}` : "viene 1"}` : "";
@@ -703,12 +702,12 @@ export class GuerraHud {
     const van = mio && p.pideManos(mio) ? p.obreros(mio) : [];
     const estan = van.filter((u) => !u.andando && !u.cansada).length;
     const trabajan = mio?.cuadrilla !== undefined ? ` · la levanta una cuadrilla de fuera (${DINERO}${ECONOMIA.cuadrilla * ECONOMIA.salarioH}/h)` : !van.length ? "" : estan ? ` · ${estan === 1 ? "trabaja 1" : `trabajan ${estan}`}` : van.every((u) => u.cansada) ? " · sin aliento: descansan y siguen" : " · van de camino";
-    if (mio && mio.obra >= 1 && (SERVICIOS[mio.tipo] || mio.tipo === TERMINAL.edificio) && this.hoja?.tipo === "edificio") this.pon("visitas", htmlVisitas(p, b, mio));
+    if (mio && mio.obra >= 1 && cuentaVisitas(mio.tipo) && this.hoja?.tipo === "edificio") this.pon("visitas", htmlVisitas(p, b, mio));
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";
     const estado = r === "si" ? ` · ${falta} · se está reparando${trabajan}` : r === "falta" ? ` · ${falta} · no puede repararse: faltan recursos` : r === "manos" ? ` · ${falta}${trabajan || " · nadie lo repara"}` : falta ? ` · ${falta} · se podrá reparar cuando lo dejen en paz` : "";
-    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${(e.dureza ?? 1) > 1 ? ` · dureza ${e.dureza}` : ""}${estado}`);
+    this.pon("estado-edificio", e.obra < 1 ? `En obras: ${Math.round(e.obra * 100)} %${mio ? trabajan || " · parada: nadie trabaja en ella" : ""}` : `Solidez ${Math.ceil(e.solidez)} de ${total}${(e.dureza ?? 1) > 1 ? ` · dureza ${e.dureza}` : ""}${mio && p.arde(mio) ? " · 🔥 arde" : ""}${estado}`);
     if (e.bando !== b.id || e.obra < 1) return;
     this.el.querySelector(".gu-llamar")?.classList.toggle("pide", !!mio && p.pideManos(mio));
     const cargas: string[] = [];

@@ -1,6 +1,6 @@
 import { HORARIO } from "../data/horario";
 import { ECONOMIA } from "../data/economia";
-import { TERMINAL } from "../data/turismo";
+import { TERMINAL, VEHICULOS } from "../data/turismo";
 import { endurecimiento } from "./ejercito";
 import { POBLACION, GASTABLES, MULTIESPECIE, edificio, llegaCon, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
@@ -110,16 +110,17 @@ export class Rival {
     // Its main building first: with nobody there to receive them, nobody else can join (Berón 2026-12-31 14:03). Then what
     // gives it an income, and last whoever attends the rest.
     const antes = (e: EdificioGuerra) => (edificio(e.tipo)?.papel === "principal" ? 0 : conPuestos(e.tipo) ? 1 : 2);
+    const arde = p.edificios.some((e) => e.bando === b.id && p.arde(e));
     for (const e of p.edificios.filter((x) => x.bando === b.id && x.obra >= 1).sort((x, y) => antes(x) - antes(y) || lejos(x) - lejos(y))) {
       const t = p.trabajo(e);
-      // One that makes nothing is attended only when it wants something of it (`sinNadie`) or, the hospital, when its insurance pays for it; and one of each kind is enough:
+      // One that makes nothing is attended only when it wants something of it (`sinNadie`) or, the hospital, when its insurance pays for it, or, the one with the fire engine, while something burns; and one of each kind is enough:
       // each one inside is one fewer on the field, and one more to pay for.
       if (antes(e) === 2) {
         if (p.edificios.some((x) => x !== e && x.bando === b.id && x.tipo === e.tipo && (p.atiende(x) || p.trabajo(x).vienen))) {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga && e.tipo !== TERMINAL.edificio && !p.compensaHospital(b, e)) {
+        if (!this.sinNadie.has(e.tipo) && !e.investiga && e.tipo !== TERMINAL.edificio && !(arde && e.tipo === VEHICULOS.bomberos.de) && !p.compensaHospital(b, e)) {
           // (Nothing more to do there: no more hours are paid.)
           while (p.despedirExterno(b, e.id));
           continue;

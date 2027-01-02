@@ -17,6 +17,10 @@ export interface Destino {
   /** Visitors there now, and how many it takes (0: nobody attends it). */
   visitas: number;
   readonly plazas: number;
+  /** Someone attends it. */
+  readonly atendido?: boolean;
+  /** It burns (INCENDIO), and nobody strikes it now: the fire engine can come. */
+  readonly arde?: boolean;
 }
 export interface Base {
   readonly centro: Punto;
@@ -31,7 +35,7 @@ export interface Vehiculo {
   readonly tipo: TipoVehiculo;
   /** The building it belongs to, where it is kept: on no road while `fase` is «casa». */
   readonly de: number;
-  fase: "casa" | "recoge" | "reparte" | "vuelve";
+  fase: "casa" | "recoge" | "reparte" | "vuelve" | "apaga";
   x: number;
   z: number;
   yaw: number;
@@ -40,6 +44,8 @@ export interface Vehiculo {
   para: number;
   /** Who is in it: how many for each building, in the order it goes to them. */
   lleva: { readonly a: number; readonly n: number }[];
+  /** The fire engine's: the building it goes to, and whether it is at it already. */
+  fuego?: { readonly en: number; echa: boolean };
 }
 /** The craft over the terminal: how far into its visit it is (s), and who it brings. */
 export interface Vuelo {
@@ -172,7 +178,7 @@ export class Turismo {
     if ((this.horas += dt / HORARIO.horaS) < TERMINAL.vuelo.cadaH || this.vuelo || b.peligro || !b.terminal?.atendida) return;
     // No more than there is a place for: the sanctuary takes in only whom it can look after.
     // (Nor for where no vehicle goes.)
-    const van = (e: Destino): boolean => this.vehiculos.some((v) => (v.tipo === "ambulancia") === (e.tipo === VEHICULOS.ambulancia.de));
+    const van = (e: Destino): boolean => this.vehiculos.some((v) => VEHICULOS[v.tipo].plazas > 0 && (v.tipo === "ambulancia") === (e.tipo === VEHICULOS.ambulancia.de));
     const sitio = b.edificios.reduce((s, e) => s + (van(e) ? Math.max(0, e.plazas - e.visitas) : 0), 0) - this.enCamino;
     const trae = Math.min(Math.round(TERMINAL.vuelo.plazas * rinde(b.terminal.paso)), sitio);
     if (trae <= 0) return;
@@ -200,7 +206,30 @@ export class Turismo {
     return van.filter((x) => x.n).map(({ a, n }) => ({ a, n }));
   }
 
+  /** The fire engine: out to the nearest building that burns and no other goes to, at it until it is out, and on to the next or home. */
+  private bomberos(b: Base, v: Vehiculo): void {
+    const suya = b.edificios.find((e) => e.id === v.de)!;
+    const arde = (id: number | undefined): Destino | undefined => b.edificios.find((e) => e.id === id && e.arde);
+    if (v.fuego && arde(v.fuego.en) && !b.peligro) {
+      if (!v.via.length) v.fuego.echa = true;
+      return;
+    }
+    const [sig] = b.peligro || !suya.atendido ? [] : b.edificios
+      .filter((e) => e.arde && !this.vehiculos.some((o) => o !== v && o.fuego?.en === e.id))
+      .sort((x, y) => lejosDe(x, v) - lejosDe(y, v) || x.id - y.id);
+    const estaba = !!v.fuego;
+    v.fuego = sig && { en: sig.id, echa: false };
+    if (sig) {
+      if (v.fase === "casa") Object.assign(v, this.puerta(b, suya));
+      this.va(b, v, "apaga", sig);
+    } else if (estaba) this.va(b, v, "vuelve", suya);
+  }
+
   private conduce(b: Base, v: Vehiculo, dt: number): void {
+    if (v.tipo === "bomberos") {
+      this.bomberos(b, v);
+      if (v.fase === "casa") return;
+    }
     if (v.fase === "casa") {
       if (!b.terminal || b.peligro || !this.reparto(b, v.tipo).length) return;
       // (Not two for those one alone can take.)
@@ -231,7 +260,7 @@ export class Turismo {
     }
     if (v.via.length) return;
     if (v.fase === "vuelve") v.fase = "casa";
-    else v.para = PARADA.s;
+    else if (v.fase !== "apaga") v.para = PARADA.s;
   }
 
   /** Done with its stop: whoever is for there gets off, or those who wait get on; and on to the next. */

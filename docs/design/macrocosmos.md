@@ -1118,6 +1118,22 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
 - **Falta**: sus dos jefes finales, por diseñar con Berón: sin ellos nadie juega el nivel 5 en una guerra con el
   reino. Su catástrofe es la tormenta eléctrica ([catastrofe-guardian.md](catastrofe-guardian.md)).
 
+### 7.6b Earth medio, el santuario de tierra de dificultad media (Berón 2027-01-02)
+
+> «Se ha agregado la carpeta para diseño de santuario earth nivel medio que va a reemplazar a amazonas, amazonas queda como
+> mapa en guerras, earth-medium se crea en mundo abierto y en las guerras».
+
+Sale de su carpeta «Santuario-de-la-tierra»: el mundo de la formación de Hell Creek, al final del Cretácico. Su id en todo
+el juego es `earth-medium`.
+
+- **Fauna y flora** (`earth-medium/data/cretacico.ts`, con fuente; las comparten la guerra y el mundo abierto): diez
+  animales de Hell Creek a su tamaño real (`fauna/data/morfologia/cretacicos.ts`: tricerátops, edmontosaurio,
+  anquilosaurio, paquicefalosaurio, tiranosaurio, anzu, aquerorraptor, ornitomimo, tescelosaurio y campsosaurio) y doce
+  plantas, cada una en los hábitats de su terreno: E01 bosque de coníferas, E02 llanura de helechos, E03 río y lagunas, E04
+  colinas de roca.
+- **Lo que es licencia**: los colores (no fosilizan), la glicina, las praderas de helechos (la formación no da pruebas de
+  ellas) y las colinas, que son las de hoy.
+
 ### 7.7 El fondo de la fosa: el agua, la barrera y las burbujas (Berón 2026-12-27 22:44)
 
 > «agrega el fondo-marino a las guerras […] crear una barrera natural entre el mapa de agua y los demás en caso que no

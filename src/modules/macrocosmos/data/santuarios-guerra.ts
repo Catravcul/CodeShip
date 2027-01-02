@@ -569,7 +569,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "laguna-cretacica",
         nombre: "El río y sus lagunas",
-        fuente: "earth-medium/data/cretacico.ts E03 (lámina del terreno): los campsosaurios, que pescan en el agua, y los edmontosaurios y el anzu en la orilla; real: la Formación Hell Creek fue una llanura de ríos y humedales (https://en.wikipedia.org/wiki/Hell_Creek_Formation)",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E03 (lámina del terreno): los campsosaurios, que pescan en el agua, y los edmontosaurios y el anzu en la orilla; real: la Formación Hell Creek fue una llanura de ríos y humedales (https://en.wikipedia.org/wiki/Hell_Creek_Formation)",
         fauna: [
           { especie: "campsosaurio", n: 5, largoM: 1.5, donde: "agua" },
           { especie: "edmontosaurio", n: 6, largoM: 11, crias: 2, donde: "orilla", con: "quimera" },
@@ -578,7 +578,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "llanura-helechos",
         nombre: "La llanura de helechos",
-        fuente: "earth-medium/data/cretacico.ts E02 (lámina del terreno; licencia: no hay pruebas de praderas de helechos en Hell Creek): los tricerátops pastan y los ornitomimos corren en manada",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E02 (lámina del terreno; licencia: no hay pruebas de praderas de helechos en Hell Creek): los tricerátops pastan y los ornitomimos corren en manada",
         fauna: [
           { especie: "triceratops", n: 3, largoM: 8.5, crias: 1, visita: "laguna-cretacica", con: "quimera" },
           { especie: "ornitomimo", n: 7, largoM: 3.8, crias: 1 },
@@ -587,7 +587,7 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "bosque-coniferas",
         nombre: "El bosque de coníferas",
-        fuente: "earth-medium/data/cretacico.ts E01 (lámina del terreno): coníferas altas con helechos y cícadas debajo; los paquicefalosaurios, los tescelosaurios y el anquilosaurio, que anda solo",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E01 (lámina del terreno): coníferas altas con helechos y cícadas debajo; los paquicefalosaurios, los tescelosaurios y el anquilosaurio, que anda solo",
         fauna: [
           { especie: "paquicefalosaurio", n: 5, largoM: 4.5, crias: 1, con: "quimera" },
           { especie: "tescelosaurio", n: 3, largoM: 3.5 },
@@ -597,13 +597,13 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
       {
         id: "colinas-franjas",
         nombre: "Las colinas de roca",
-        fuente: "earth-medium/data/cretacico.ts E04 (lámina del terreno; licencia: así son hoy los badlands de Montana): el tiranosaurio, al pie de los escarpes a franjas",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts E04 (lámina del terreno; licencia: así son hoy los badlands de Montana): el tiranosaurio, al pie de los escarpes a franjas",
         fauna: [{ especie: "tiranosaurio", n: 1, largoM: 12.3, donde: "orilla", caza: true }],
       },
       {
         id: "claro-magnolias",
         nombre: "El claro de las magnolias",
-        fuente: "earth-medium/data/cretacico.ts (magnolia-k, lámina del terreno): árboles bajos en flor junto al bosque; los anzus, que comen de todo, y los tescelosaurios",
+        fuente: "macrocosmos.md §7.6b, earth-medium/data/cretacico.ts (magnolia-k, lámina del terreno): árboles bajos en flor junto al bosque; los anzus, que comen de todo, y los tescelosaurios",
         fauna: [
           { especie: "anzu", n: 5, largoM: 3.5, crias: 1, visita: "laguna-cretacica", con: "quimera" },
           { especie: "tescelosaurio", n: 2, largoM: 3.5 },
@@ -706,7 +706,7 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
       {
         id: "lago-varzea",
         nombre: "El lago de várzea",
-        fuente: "selva/domain/secciones.ts «lago»: agua negra con victorias regias; el pirarucú, que sube a respirar, y los caimanes; los botos entran desde el paraná",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «lago»: agua negra con victorias regias; el pirarucú, que sube a respirar, y los caimanes; los botos entran desde el paraná",
         fauna: [
           { especie: "pirarucu", n: 6, largoM: 2.2, donde: "agua" },
           { especie: "boto", n: 2, largoM: 2.3, donde: "agua" },
@@ -716,7 +716,7 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
       {
         id: "restinga",
         nombre: "La restinga",
-        fuente: "selva/domain/secciones.ts «restinga»: el dique natural alto junto al paraná, seco incluso en la crecida; las capibaras",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «restinga»: el dique natural alto junto al paraná, seco incluso en la crecida; las capibaras",
         fauna: [
           { especie: "capibara", n: 10, largoM: 1.2, crias: 3, visita: "lago-varzea", con: "quimera" },
           { especie: "hoatzin", n: 5, largoM: 0.65 },
@@ -725,13 +725,13 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
       {
         id: "sumauma",
         nombre: "La sumaúma y el dosel",
-        fuente: "selva/domain/secciones.ts «sumauma»: el bosque alto con su ceiba; los uacarís blancos",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «sumauma»: el bosque alto con su ceiba; los uacarís blancos",
         fauna: [{ especie: "uacari-blanco", n: 9, largoM: 0.45, crias: 2, con: "quimera" }],
       },
       {
         id: "playa-charapa",
         nombre: "El barranco y la playa de la charapa",
-        fuente: "selva/domain/secciones.ts «praia»: el banco de arena donde anidan las charapas, al pie de la tierra que corta el río; el jaguar, que las acecha; real: el jaguar caza tortugas (https://en.wikipedia.org/wiki/Jaguar)",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «praia»: el banco de arena donde anidan las charapas, al pie de la tierra que corta el río; el jaguar, que las acecha; real: el jaguar caza tortugas (https://en.wikipedia.org/wiki/Jaguar)",
         fauna: [
           { especie: "jaguar", n: 1, largoM: 1.5, donde: "orilla", caza: true },
           { especie: "charapa", n: 9, largoM: 0.7 },
@@ -740,7 +740,7 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
       {
         id: "chavascal",
         nombre: "El chavascal",
-        fuente: "selva/domain/secciones.ts «chavascal»: el bosque inundado bajo, de açaís; los hoatzines, y la anaconda",
+        fuente: "selva-amazonica.md, selva/domain/secciones.ts «chavascal»: el bosque inundado bajo, de açaís; los hoatzines, y la anaconda",
         fauna: [
           { especie: "hoatzin", n: 7, largoM: 0.65, crias: 2, con: "quimera" },
           { especie: "anaconda", n: 1, largoM: 4.6 },

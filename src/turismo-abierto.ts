@@ -16,8 +16,10 @@ import { SALIR_AGUA_M, type Sitio, type Terreno } from "./escena-propia";
  * deben aplicar a todos los santuarios… se pueden usar edificios provisionales»): una escena da su sitio (transporte/data/santuarios.ts)
  * y su suelo, añade `root`, llama a `frame` y anda sobre `sobre(su terreno)`.
  */
-/** How far from her feet up she climbs: on foot, and out of the water, m. */
-const SUBE_M = { anda: 0.45, sale: SALIR_AGUA_M + 1 } as const;
+/** How far from her feet up she climbs on foot, and under the water, m. */
+const SUBE_M = { anda: 0.45, bucea: 1 } as const;
+/** What is lower than this over the water is a raft's rim, no floor: one swims by it, up to the deck, m. */
+const BORDA_M = 0.4;
 /** Lower than this, in boxes, it is its floor. */
 const ESCALON_M = 0.7;
 export const CAT_TURISMO = "Turismo";
@@ -28,6 +30,7 @@ interface Quien {
   readonly z: number;
   readonly nada: boolean;
   readonly volando: boolean;
+  readonly bucea?: boolean;
 }
 export class TurismoAbierto {
   readonly root = new THREE.Group();
@@ -82,9 +85,12 @@ export class TurismoAbierto {
     const [c, s] = [Math.cos(T.yaw), Math.sin(T.yaw)];
     return { x: a * c - b * s, z: a * s + b * c };
   }
-  /** What of it holds her there: a height, "pared", or undefined where there is none of it. */
-  pisa(x: number, z: number, q: Quien): number | "pared" | undefined {
-    const sube = q.nada && !q.volando ? SUBE_M.sale : SUBE_M.anda;
+  /** What of it holds her there: a height, "pared", or undefined where there is none of it. `agua`: the water's top there; from it she hauls herself out. */
+  pisa(x: number, z: number, q: Quien, agua?: number): number | "pared" | undefined {
+    const s = this.toca(x, z, q, q.bucea ? SUBE_M.bucea : !q.volando && agua !== undefined ? Math.max(SUBE_M.anda, agua - q.y + SALIR_AGUA_M) : SUBE_M.anda);
+    return typeof s === "number" && agua !== undefined && !q.bucea && s < agua + BORDA_M ? undefined : s;
+  }
+  private toca(x: number, z: number, q: Quien, sube: number): number | "pared" | undefined {
     const l = this.dentro(x, z);
     const s = l && this.solidos.suelo(l.x, l.z, q.y - this.plan.y, sube);
     if (s === "pared") return s;
@@ -141,7 +147,7 @@ export class TurismoAbierto {
   sobre(base: Terreno, quien: () => Quien): Terreno {
     return {
       suelo: (x, z) => {
-        const s = this.pisa(x, z, quien());
+        const s = this.pisa(x, z, quien(), base.agua?.(x, z));
         if (s === "pared") return undefined;
         const b = base.suelo(x, z);
         return s === undefined ? b : Math.max(s, b ?? -Infinity);

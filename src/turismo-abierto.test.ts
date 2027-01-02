@@ -1,3 +1,4 @@
+import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { Solidos } from "@modules/nubes-abierto/domain/solidos";
 import { TURISMO, type SitioTurismo } from "@modules/transporte/data/santuarios";
@@ -5,6 +6,7 @@ import { PISTA, PLANTA, SALA } from "@modules/transporte/data/terminal";
 import { enTerminal } from "@modules/transporte/application/plan";
 import { floorAt } from "@modules/aerial-sanctuary/domain/walk";
 import { terminalEn } from "./adapters/three/terminal-vuelo";
+import { Paseo } from "./escena-propia";
 import { TurismoAbierto } from "./turismo-abierto";
 
 const A_PIE = { nada: false, volando: false } as const;
@@ -50,5 +52,18 @@ describe("la Terminal de los mundos abiertos, pisable (docs/design/turismo-abier
     const muro = en(SALA.x + 20, SALA.z + SALA.rz - 0.2);
     expect(solids.some((s) => muro.x > s.x0 && muro.x < s.x1 && muro.z > s.z0 && muro.z < s.z1 && s.y0 < muro.y + 1.6)).toBe(true);
     expect(solids.length).toBeLessThan(6000);
+  });
+  it.each(["polo-dragon", "terreno-polar"] as const)("%s: del agua se sube al pontón de la Terminal y a cada parada, por cualquier lado", (id) => {
+    const P = new TurismoAbierto(TURISMO[id] as SitioTurismo, () => 0);
+    const c = enTerminal(P.sitio.terminal, 0, { ...PLANTA, y: 0 });
+    for (const [que, o, r, n] of [["la Terminal", c, PLANTA.r * P.sitio.terminal.k, 24] as const, ...P.plan.paradas.map((q) => [q.nombre, q, 8, 8] as const)]) for (let a = 0; a < n; a++) for (const v of [1.5, 6]) {
+      const [s, e] = [Math.sin((a / n) * 2 * Math.PI), Math.cos((a / n) * 2 * Math.PI)];
+      const camara = new THREE.PerspectiveCamera();
+      const paseo: Paseo = new Paseo(camara, P.sobre({ suelo: () => -40, agua: () => 0 }, () => paseo));
+      paseo.y = -1.3;
+      paseo.poner(o.x + s * (r + 9), o.z + e * (r + 9), Math.atan2(s, e));
+      for (let i = 0; i < (13 / v) * 110 && (paseo.nada || i < 9 || paseo.y < 0.5); i++) paseo.frame(1 / 30, { forward: 1, right: 0, yaw: 0, pitch: 0, velocidad: v, tercera: true });
+      expect(paseo.y, `${que}, desde ${a}/${n} a ${v} m/s`).toBeGreaterThan(0.4);
+    }
   });
 });

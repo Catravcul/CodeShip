@@ -24,6 +24,7 @@ export const PERSONAS_MODELADAS = [
   "panterilia", "nesvitor", "amykhuz", "karen", "alicita", "ducristin", "josedrilo", "maite", "shalva", "adaguchi", "lale",
   "ivelyna", "malena", "julian", "neo", "gallarle", "luciana", "wendigo",
   "sabanamujer", "sabanahombre", "wendigomujer", "nubeshombre", "nubesmujer", "marhombre", "marmujer", "oasishombre", "oasismujer", "tierrahombre", "tierramujer",
+  "navehombre", "navemujer", "islahombre", "islamujer",
 ] as const;
 export type PersonaModelada = (typeof PERSONAS_MODELADAS)[number];
 

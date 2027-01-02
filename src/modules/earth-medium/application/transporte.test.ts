@@ -44,6 +44,12 @@ describe("la Terminal de Vuelo de earth medio y sus vehículos (Berón 2027-01-0
       expect(Array.from({ length: g.cuantos }, (_, j) => g.en(j, e.sale + 5)).filter((w) => w && Math.hypot(w.x - e.parada.x, w.z - e.parada.z) < 5)).toHaveLength(POR_PARADA);
     }
   });
+  it("ningún vehículo pasa por donde está otro", () => {
+    for (let t = 0; t < HORARIO_S; t += 0.25) {
+      const en = QUIENES.flatMap((q) => dondeVa(q, t) ?? []);
+      en.forEach((a, i) => en.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `a los ${t} s`).toBeGreaterThan(8)));
+    }
+  });
   it("los bomberos llenan el depósito en la gran laguna, flotando donde hay fondo", () => {
     expect(Array.from({ length: HORARIO_S }, (_, t) => dondeVa("bomberos", t)!).some((p) => p.flota)).toBe(true);
     const y = altura(ENLAGUNA.x, ENLAGUNA.z);

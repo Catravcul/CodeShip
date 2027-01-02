@@ -64,6 +64,25 @@ function sobre(suelo: (x: number, z: number) => number, x: number, z: number, r:
 }
 const fin = (ws: readonly Tramo[]): number => ws.at(-1)!.desde + ws.at(-1)!.dura;
 
+/** How near one vehicle passes by another at the least, from middle to middle, m. */
+export const SEPARA_M = 9;
+/** Where one is, in a round of its own. */
+const enRonda = (ws: readonly Tramo[], t: number): P3 => dondeVaEn({ cada: 1e6, nave: { llega: 0, sale: 0 }, lineas: { bus: ws, ambulancia: ws, bomberos: ws, nave: ws } }, "bus", Math.max(ws[0]!.desde, t))!;
+/** The first round from `desde` on that keeps clear of `otros`. */
+function libre(ronda: (sale: number) => readonly Tramo[], desde: number, otros: readonly (readonly Tramo[])[]): readonly Tramo[] {
+  for (let s = desde; s < desde + 240; s += 2) {
+    const ws = ronda(s);
+    const choca = (t: number): boolean => otros.some((o) => {
+      const [a, b] = [enRonda(ws, t), enRonda(o, t)];
+      return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < SEPARA_M;
+    });
+    let t = desde;
+    while (t < fin(ws) && !choca(t)) t += 0.25;
+    if (t >= fin(ws)) return ws;
+  }
+  throw new Error("no clear round");
+}
+
 /** When the craft lands, when it leaves, when those it brought are all in the bus; and how long a vehicle stands at a stop, s. */
 const LLEGA_S = 40;
 const NAVE_SALE_S = 88;
@@ -86,7 +105,10 @@ export function planTurismo(sitio: SitioTurismo, suelo: (x: number, z: number) =
     return out;
   };
   // (Those who stood by for the craft leave once it is gone, and are back before the next one.)
-  const [bus, ambulancia, bomberos] = [ronda("bus", BUS_SALE_S), ronda("ambulancia", NAVE_SALE_S + 12), ronda("bomberos", NAVE_SALE_S + 20)];
+  // (And none where another is: each waits for its turn until its whole round is clear of those before it.)
+  const bus = ronda("bus", BUS_SALE_S);
+  const ambulancia = libre((s) => ronda("ambulancia", s), NAVE_SALE_S + 12, [bus]);
+  const bomberos = libre((s) => ronda("bomberos", s), NAVE_SALE_S + 20, [bus, ambulancia]);
   const cada = Math.ceil((Math.max(fin(bus) - 6, fin(ambulancia) - LLEGA_S + 8, fin(bomberos) - LLEGA_S + 8) + 1) / 10) * 10;
   // The craft's: from where it comes, over the pad and down.
   const pista = enTerminal(T, y, PISTA);

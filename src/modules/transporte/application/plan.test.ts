@@ -65,6 +65,13 @@ describe("la Terminal, los vehículos y los turistas en cada mundo abierto (Ber�
       }
     }
   });
+  it.each(PLANES)("%s: ningún vehículo pasa por donde está otro", (_, p) => {
+    const qs = Object.keys(p.horario.lineas) as QuienVa[];
+    for (let t = 0; t < p.horario.cada; t += 0.25) {
+      const en = qs.flatMap((q) => dondeVaEn(p.horario, q, t) ?? []);
+      en.forEach((a, i) => en.slice(i + 1).forEach((b) => expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z), `a los ${t} s`).toBeGreaterThan(8)));
+    }
+  });
   it.each(PLANES)("%s: los turistas suben al bus antes de que salga y a la nave antes de que despegue, y se les ve en las paradas", (_, p) => {
     const g = new Turistas({ terminal: p.sitio.terminal, y: p.y, cada: p.horario.cada, nave: p.horario.nave, bus: p.bus, corro: ANDEN.r - 2 });
     expect(g.suben).toBeLessThan(p.bus[0]!.sale);

@@ -57,7 +57,7 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
     escenario: "nave", santuario: 2, humanos: conHumanos("nave"), retos: conRetos("nave"), guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),
     insignias: insignias("nave"),
-    faltaConocida: ["catástrofe natural en los límites", ...SIN_JEFES, "lista de especies de su fauna"],
+    faltaConocida: ["catástrofe natural en los límites", "lista de especies de su fauna"],
   },
   {
     escenario: "fondo", santuario: 2, humanos: conHumanos("fondo"), retos: conRetos("fondo"), guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [], jefesFinales: jefes("fondo"),
@@ -72,7 +72,7 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
     escenario: "isla", santuario: 3, humanos: conHumanos("isla"), retos: conRetos("isla"), guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),
     insignias: insignias("isla"),
-    faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
+    faltaConocida: ["lista de especies de su fauna"],
   },
   {
     escenario: "oasis", santuario: 4, humanos: conHumanos("oasis"), retos: conRetos("oasis"), guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),

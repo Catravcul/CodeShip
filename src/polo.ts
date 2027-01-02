@@ -756,6 +756,8 @@ export function crearPolo(o: {
       const maestro = maestros.anteEl(id);
       const parada = turismo.ante(id);
       if (parada) {
+        viaje = undefined;
+        alfombra.visible = false;
         paseo.posar();
         paseo.y = parada.y;
         paseo.poner(parada.x, parada.z, Math.atan2(parada.x - parada.mira.x, parada.z - parada.mira.z));

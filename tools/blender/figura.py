@@ -44,6 +44,8 @@ def fichas():
     import lamina_nubes  # noqa: F401
     import lamina_mar  # noqa: F401
     import lamina_tierra  # noqa: F401  (first: it dresses the oasis' pieces; the faces, which is all that is measured here, stay)
+    import lamina_nave  # noqa: F401
+    import lamina_isla  # noqa: F401
     import lamina_oasis  # noqa: F401
     import lamina_wendigo_ella  # noqa: F401
     L = SL.L
@@ -52,7 +54,8 @@ def fichas():
     out.update(wendigo=L.CARAS["wendigo"], wendigomujer=L.CARAS["wendigo-ella"],
                sabanamujer=L.CARAS["sabana-ella"], sabanahombre=L.CARAS["sabana-el"], nubeshombre=L.CARAS["nubes-el"], nubesmujer=L.CARAS["nubes-ella"], marhombre=L.CARAS["mar-el"], marmujer=L.CARAS["mar-ella"],
                oasishombre=L.CARAS["oasis-el"], oasismujer=L.CARAS["oasis-ella"],
-               tierrahombre=L.CARAS["tierra-el"], tierramujer=L.CARAS["tierra-ella"])
+               tierrahombre=L.CARAS["tierra-el"], tierramujer=L.CARAS["tierra-ella"],
+               navehombre=L.CARAS["nave-el"], navemujer=L.CARAS["nave-ella"], islahombre=L.CARAS["isla-el"], islamujer=L.CARAS["isla-ella"])
     return out
 
 

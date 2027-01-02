@@ -151,6 +151,8 @@ interface Duelo {
   /** The camera has looked for a side with nothing in the way. */
   visto: boolean;
   readonly scene: THREE.Object3D;
+  /** Where the scenery is, if not in `scene`. */
+  readonly paisaje?: THREE.Object3D;
   readonly rig: THREE.Object3D;
   readonly avatar: AvatarDuelo;
 }
@@ -175,7 +177,7 @@ export class DueloEscena {
   }
 
   /** Face to face. */
-  start(p: PlanDuelo, en: { readonly scene: THREE.Object3D; readonly rig: THREE.Object3D; readonly avatar: AvatarDuelo }): void {
+  start(p: PlanDuelo, en: { readonly scene: THREE.Object3D; readonly paisaje?: THREE.Object3D; readonly rig: THREE.Object3D; readonly avatar: AvatarDuelo }): void {
     if (this.duelo) this.end();
     const k = p.actores.length;
     let lejos = 0;
@@ -427,7 +429,7 @@ export class DueloEscena {
       if ((o as THREE.Mesh).isMesh && mat && !Array.isArray(mat) && !(mat.transparent && mat.opacity < 0.35) && !mat.alphaTest && mat.side !== THREE.BackSide) cosas.push(o);
       o.children.forEach(mira);
     };
-    mira(m.scene);
+    mira(m.paisaje ?? m.scene);
     const j = m.js[0]!;
     const rayo = new THREE.Raycaster();
     // An instanced mesh keeps the sphere of its first frame (often empty): the ray would skip every trunk.

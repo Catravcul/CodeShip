@@ -57,6 +57,8 @@ export const deNombre = (n: string): { readonly nombre: string; readonly una: bo
 /** Where she is, and how she is put in the duel. */
 export interface LugarDuelo {
   readonly scene: THREE.Object3D;
+  /** Where the trees and rocks are, when it is not `scene`: what may stand before the camera. */
+  readonly paisaje?: THREE.Object3D;
   readonly rig: THREE.Object3D;
   readonly avatar: AvatarDuelo;
   ella(): { readonly x: number; readonly y: number; readonly z: number; readonly nada: boolean; readonly bucea: boolean; readonly volando: boolean };
@@ -159,8 +161,10 @@ export class DuelosFauna {
     // In the air over an animal of the ground, she comes down beside it.
     const baja = ella.volando && !aire;
     const her = baja ? this.junto(a, D, nada) : { x: ella.x, y: ella.y, z: ella.z };
-    if (!her) return this.deps.say(`Aquí no hay sitio para jugar con ${r.el}: acércate por otro lado`, 4), false;
+    const sinSitio = (): false => (this.deps.say(`Aquí no hay sitio para jugar con ${r.el}: acércate por otro lado`, 4), false);
+    if (!her) return sinSitio();
     const hacia = this.hueco(her, Math.atan2(a.x - her.x, a.z - her.z), arco, D, aire ? undefined : nada);
+    if (hacia === undefined) return sinSitio();
     const top = nada ? this.lugar.agua(her.x, her.z) : undefined;
     const agua = top === undefined ? undefined : { top, bottom: this.lugar.suelo(her.x, her.z) ?? top - 20 };
     const actores = juntos.map((q, i): ActorDuelo => {
@@ -173,7 +177,7 @@ export class DuelosFauna {
       const [x, z] = [her.x + Math.sin(ang) * D, her.z + Math.cos(ang) * D];
       // Swimming as she does, its back just out; under the water, before her; the small ones, at her feet (the card of their attack covers her waist); those that fly, at her chest.
       const y = agua
-        ? forma.pie * largo + Math.max(agua.bottom + 0.1, ella.bucea || alto < 1 ? Math.min(agua.top - alto, her.y + (L < 2 ? 0.1 : 0.8 - alto / 2)) : enElAgua(agua.top, alto))
+        ? forma.pie * largo + Math.max((this.lugar.suelo(x, z) ?? agua.bottom) + 0.1, ella.bucea || alto < 1 ? Math.min(agua.top - alto, her.y + (L < 2 ? 0.1 : 0.8 - alto / 2)) : enElAgua(agua.top, alto))
         : q.medio === "aire"
           ? her.y + forma.pie * largo + Math.max(0.3, 1.1 - alto / 2)
           : (this.lugar.suelo(x, z) ?? her.y);
@@ -231,22 +235,24 @@ export class DuelosFauna {
     return `${E} se frustró y se va: déjale atinar alguna vez (A, recibir) y alábale`;
   }
 
-  /** Whether one can be there: on the ground near `y`, in water deep enough, or (`nada` undefined) in the air. */
-  private cabe(x: number, z: number, y: number, nada: boolean | undefined): boolean {
+  /** Whether one can be there: on the ground near `y` (`mas`, how near), in water deep enough, or (`nada` undefined) in the air. */
+  private cabe(x: number, z: number, y: number, nada: boolean | undefined, mas = 1.5): boolean {
     const s = this.lugar.suelo(x, z);
     if (nada === undefined) return s === undefined || s < y + 1;
     if (s === undefined) return false;
     const w = this.lugar.agua(x, z);
-    return nada ? w !== undefined && w - s > HONDO_M : (w === undefined || w - s < HONDO_M) && Math.abs(s - y) < 1.5;
+    return nada ? w !== undefined && w - s > HONDO_M && s < y + 1 : (w === undefined || w - s < HONDO_M) && Math.abs(s - y) < mas;
   }
 
-  /** The way they stand before her: where the animal was, or the nearest to it with room for all. */
-  private hueco(her: { x: number; y: number; z: number }, a0: number, arco: readonly number[], D: number, nada: boolean | undefined): number {
-    for (let i = 0; i < 16; i++) {
+  /** The way they stand before her: where the animal was, or the nearest to it with room for all; on a slope, higher
+   *  or lower the farther they stand. Undefined with no room. */
+  private hueco(her: { x: number; y: number; z: number }, a0: number, arco: readonly number[], D: number, nada: boolean | undefined): number | undefined {
+    for (let j = 0; j < 32; j++) {
+      const i = j % 16;
       const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 8);
-      if (arco.every((q) => this.cabe(her.x + Math.sin(a + q) * D, her.z + Math.cos(a + q) * D, her.y, nada))) return a;
+      if (arco.every((q) => this.cabe(her.x + Math.sin(a + q) * D, her.z + Math.cos(a + q) * D, her.y, nada, j < 16 ? 1.5 : Math.max(2.5, 0.6 * D)))) return a;
     }
-    return a0;
+    return undefined;
   }
 
   /** Beside an animal, on the side she comes from. */

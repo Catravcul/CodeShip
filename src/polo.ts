@@ -343,6 +343,8 @@ export function crearPolo(o: {
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     blanco = ventisca.frame(dt, p).tapa;
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = ventisca.empujar(p, dt);
     // Carried by the wind, but not into a wall (an iceberg, the cliff): there the wall holds her, and the wind still
     // stops her going on outwards (she stays where she was), so walking along a wall never takes her past it.

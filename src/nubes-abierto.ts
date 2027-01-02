@@ -261,6 +261,8 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     tormenta.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = tormenta.empujar(p, dt);
     paseo.x = q.x;
     paseo.z = q.z;

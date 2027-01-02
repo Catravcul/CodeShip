@@ -445,6 +445,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     calima = polvo.frame(dt, p).tapa;
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = polvo.empujar(p, dt);
     // Carried by the wind, but not into a wall (a trunk, a cliff): there the wall holds her and she goes no further out.
     const g = pisa(q.x, q.z);

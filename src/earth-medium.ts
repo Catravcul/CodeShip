@@ -264,6 +264,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     muro.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const e = muro.empujar(p, dt);
     paseo.x = e.x;
     paseo.z = e.z;

@@ -897,6 +897,7 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   private duelos?: DuelosFauna;
+  private retoAhora: ReturnType<DuelosFauna["aqui"]>;
   private readonly retables = new FaunaEnLista(
     () =>
       this.vida.nadadores().map((q) => ({ id: q.id, especie: q.especie, ...deNombre(especieHadal(q.especie)!.nombre), medio: "agua" as const, grupo: q.especie, cria: q.talla < 0.6, largo: largoDibujoHadal(q.especie) * q.talla, x: q.x, y: q.y + sueloFondo(q.x, q.z), z: q.z })),
@@ -1175,10 +1176,11 @@ class FondoHadal implements EscenaCompuerta {
     // (Within reach of one of them, never the hatch's, whose button reaches this far too: a second tap would take her out.)
     const jefe = enDuelo ? undefined : this.jefes.aqui(ella);
     const animal = jefe || enDuelo || cerca ? undefined : this.duelos?.aqui(dt);
+    this.retoAhora = animal;
     const boton = jefe?.label ?? (enDuelo ? "" : cerca && !this.jefes.junto(ella) ? "compuerta" : (animal?.label ?? ""));
     if (boton !== this.boton) {
       this.boton = boton;
-      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : animal ? { icon: animal.icon ?? "", label: animal.label, word: animal.word, onClick: () => animal.run() } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : animal ? { icon: animal.icon ?? "", label: animal.label, word: animal.word, onClick: () => this.retoAhora?.run() } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
     }
     if (this.esquinaS > 0) {
       this.esquinaS -= dt;

@@ -440,6 +440,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   let nivelAntes: NivelCirculos = 0;
   let antes = { x: paseo.x, z: paseo.z };
   function barrera(dt: number): void {
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     const anduvo = Math.hypot(p.x - antes.x, p.z - antes.z) > 0.005;
     // Her heading bends while she goes (she does not notice it: she walks a circle).

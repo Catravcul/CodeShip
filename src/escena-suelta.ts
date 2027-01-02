@@ -344,7 +344,8 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
       // (The pole of the dragon's powerful ones have their own duels, in their order.)
       santuario ? new Set(PODEROSOS.map((p) => p.morf)) : undefined,
     );
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipDuelos: unknown }).codeshipDuelos = duelos;
+    if (santuario) santuario.alDejarDuelo = () => duelos?.dejar();
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window, { codeshipDuelos: duelos, codeshipSantuario: santuario });
   frameEscena = (dt) => {
     if (santuario?.dentro(dt)) return grimorio.pasaElTiempo(dt);
     const mv = walker.move();

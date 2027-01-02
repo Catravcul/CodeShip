@@ -2308,6 +2308,7 @@ const lugarDuelo: LugarDuelo = {
   get scene() {
     return rig.parent!;
   },
+  paisaje: scene,
   rig,
   avatar,
   ella: () => ({ x: body.x, y: body.y, z: body.z, nada: body.motion === "agua", bucea: body.motion === "agua", volando: vuelo.flying }),
@@ -2347,13 +2348,16 @@ const duelosFauna = faunaRetable
   : undefined;
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipDuelos: unknown }).codeshipDuelos = duelosFauna;
 let retoFaunaOfrecido = "";
+let retoFauna: ReturnType<DuelosFauna["aqui"]>;
 /** The orange button near an animal, when nothing else is at hand. */
 function offerDueloFauna(dt: number, libre: boolean): boolean {
-  const a = libre && mode.kind === "libre" && !duel.visible && !near ? duelosFauna?.aqui(dt) : undefined;
+  // (Aboard the ship's spheres there are none: they are in the water outside.)
+  const a = libre && !enMarco && mode.kind === "libre" && !duel.visible && !near ? duelosFauna?.aqui(dt) : undefined;
+  retoFauna = a;
   const k = a?.label ?? "";
   if (k !== retoFaunaOfrecido) {
     retoFaunaOfrecido = k;
-    RootMenu.interact(a ? { icon: a.icon ?? "", label: a.label, word: a.word, onClick: () => a.run() } : undefined);
+    RootMenu.interact(a ? { icon: a.icon ?? "", label: a.label, word: a.word, onClick: () => retoFauna?.run() } : undefined);
   }
   return !!a;
 }
@@ -3078,6 +3082,8 @@ function muestraMarchas(): void {
  */
 let flyPadKey = "";
 function refreshPad(): void {
+  // (In a friendly duel the pad is the duel's: its keys come back with `backToPad`.)
+  if (mode.kind === "duelo" || mode.kind === "duelo-fauna") return;
   const flying = vuelo.flying;
   const enPuerta = enElVacio();
   const k = `${flying}|${aterrizando}|${vuelo.gear}|${marchas.i.suelo}|${marchas.i.agua}|${body.motion}|${grimorio.vuela}|${enPuerta}`;
@@ -3726,7 +3732,7 @@ function frame(now: number): void {
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
   // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
-  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && vuelo.flying) endFlight();
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && mode.kind !== "duelo-fauna" && vuelo.flying) endFlight();
   refreshPad();
   domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
   const m = mode;

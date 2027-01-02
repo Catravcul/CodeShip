@@ -79,6 +79,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     terremoto.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = terremoto.empujar(p, dt);
     // Pushed, but not into the rock: there it holds her and she goes no further out.
     const g = suelo(q.x, q.z);

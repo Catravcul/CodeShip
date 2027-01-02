@@ -1087,6 +1087,15 @@ marcas, hasta el 8. *El reparto es propuesta nuestra* (`HEROE.secundario`, `APRE
 - Código: `adapters/three/guerra-completos.ts` (quién lleva qué), `multitud.ts` (mucha gente con el mismo esqueleto, de una
   vez), `guerra-modelos.ts` `TALLA_UNIDAD` (las tallas, comunes a los dos modos). Lo que pesa: creador-personajes.md §4.
 
+- **En el modo ligero, los mismos humanos** (Berón 2027-01-02: «los humanos random se estaban mostrando muy diferentes de los
+  humanos del santuario»): los residentes al azar eran muñecos de bloques. Ahora llevan las cabezas, el pelo y los uniformes del
+  modo completo, aligerados: unos 2.000 triángulos en vez de 105.000, con su foto de frente y de espalda como textura, que es
+  lo que conserva correas, bolsillos y cara. Un cuerpo por uniforme y base, que comparten todos con la piel de cada uno, y una
+  cabeza por cara: dos llamadas de dibujo por cada uno, haya los que haya. Con la cámara a más de 70 m, o con más de 150 a la vista, la malla
+  baja a un tercio. Medido con 300 a la vista: 0,45 M de triángulos en toda la escena (con los bloques, 0,34 M) y las mismas llamadas.
+  Código: `adapters/three/guerra-gente.ts`; se hacen con `tools/guerra/gente.mjs`, y los personajes, con `tools/guerra/heroes.mjs`.
+  Los bloques solo se ven si no llegan sus piezas. Ya no llevan capa del color del bando: lo dice el aro del suelo.
+
 ### 7.5 El agujero negro que se traga un edificio (Berón 2026-12-27)
 
 > «Debería ser pequeño como un punto imagino y lo impactante es la animación de como ese punto se traga todo el edificio».
@@ -1480,7 +1489,14 @@ el juego es `earth-medium`.
   entrenamiento; adepto (el «mago», *lectura nuestra*), la bata de informática, porque ninguna lámina se llama «científico» y
   la blanca es la del médico; médico, médico; estratega, guardias, y explorador, huerto (*decisión nuestra*). Los llevan los
   residentes y los maestros, en los modelos completos y en los ligeros (`gente` de `guerra-modelos.ts`, con los colores de
-  `prendaDe`). El héroe y los jefes conservan su ropa, para que se les reconozca.
+  `prendaDe`). Los jefes conservan su ropa, para que se les reconozca.
+- **Y el del trabajo que hace en ese momento** (Berón 2027-01-02: «los humanos/personajes no estaban usando los uniformes de sus
+  trabajos»): `uniformeDeFaena` de `domain/jornada-guerra.ts`. En la obra, todos el de obra; de camino a un puesto, el de ese
+  edificio (`ROPA_EDIFICIO`: cocina en Alimentación, electricista en el Huerto solar, mecánico en el Taller, Gestión hídrica y la
+  Terminal, camarero en Residencias y Convivencia…, *reparto nuestro*); con los animales, el de guardias y cuidadores; en lo demás,
+  el de su rol. También lo llevan los personajes y el héroe (al que distinguen su cara, su retrato y el aro dorado), y se ve en el
+  marco. **En su tiempo libre** los personajes van con su ropa (*lectura nuestra*); los residentes al azar, que no tienen otra,
+  siguen con la de su rol, y el héroe, que no tiene jornada, va siempre de uniforme. Bajo el agua, el guerrero lleva el traje de nado.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
   nivel; al elegir a alguien solo se dice su rol (§7.14). En el campo, cada uno lleva la marca de su rol, que late cuando
@@ -1683,7 +1699,7 @@ Los números son *decisión nuestra* (`data/neutrales.ts`), ajustados jugando m�
 
 - **Los personajes** (`HUMANOS_HEROE`) que nadie juega nacen de residentes, en orden al azar y **una sola vez por partida**, sea cual sea el
   santuario (*lectura nuestra*). Los del principio se reparten por turnos, para que ninguno se los quede todos. Se les ve con su figura y su cara,
-  sin el uniforme del rol, como al héroe: su puesto lo dice la señal de encima.
+  y con el uniforme de lo que hacen (§7.11); en su tiempo libre, con su ropa.
 - **Empiezan en el nivel 1**, como todos y como el héroe (*lectura nuestra*: Linduarda no llega en el 4 ni Irosene en el 2).
 - **Cuando se acaban**, nacen los de siempre (las caras y uniformes de su santuario) con un nombre al azar, acorde con su cuerpo: uno de cada país
   por vuelta, sin repetir ninguno en toda la partida.

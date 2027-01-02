@@ -27,15 +27,19 @@ import { CampoGuerra, HONDO } from "./guerra-campo";
 import { NieblaVista } from "./guerra-niebla";
 import { FLOTA_BURBUJA, MarGuerra, formaBurbuja, inclina, materialBurbuja, tallaBurbuja } from "./mar-guerra";
 import { Completos } from "./guerra-completos";
+import { GenteLigera, pielPorInstancia } from "./guerra-gente";
 import { marcaRol } from "./guerra-roles";
 import { nave, vehiculo, type FormaVehiculo, type Marcha } from "./guerra-vehiculos";
 import { CuerposTuristas, pasoDe } from "./turistas-vista";
 import { TURISTAS_VISTOS, fila, paseo, type TuristaVisto } from "@modules/macrocosmos/domain/turistas-guerra";
 import { INCENDIO, TERMINAL } from "@modules/macrocosmos/data/turismo";
 import { CARGAS, EN_MANOS, formaCarga } from "./guerra-cargas";
-import { cargaDe } from "@modules/macrocosmos/domain/jornada-guerra";
+import { cargaDe, uniformeDeFaena } from "@modules/macrocosmos/domain/jornada-guerra";
+import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
-import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, heroeVestido, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, mapaDe, materialConMapa, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { modeloDePersona } from "./persona-modelo";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -155,6 +159,13 @@ class Tanda {
     if (color) this.mesh.setColorAt(this.n, color);
     this.n++;
   }
+  /** One wherever that matrix says. */
+  ponM(m: THREE.Matrix4, color?: THREE.Color): void {
+    if (this.n >= this.cap) return;
+    this.mesh.setMatrixAt(this.n, m);
+    if (color) this.mesh.setColorAt(this.n, color);
+    this.n++;
+  }
   /** One that opens towards `hacia` (unit): its own +Y goes there. */
   ponHacia(x: number, y: number, z: number, hacia: THREE.Vector3, s: number, color: THREE.Color): void {
     if (this.n >= this.cap) return;
@@ -246,6 +257,10 @@ export class GuerraVista {
   /** The pairs of water and fire: a light of their own, of no colour. */
   private readonly matPareja = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide, emissive: 0x1c1c1c });
   private readonly matObra = new THREE.MeshLambertMaterial({ color: 0xffe6a8, transparent: true, opacity: 0.3, flatShading: true });
+  /** The people of chance, in their uniforms (guerra-gente.ts); and, until their pieces come or if they cannot, the boxes of guerra-modelos.ts `gente`. */
+  private readonly ligera: GenteLigera;
+  /** The materials of those who wear a picture, by it. */
+  private readonly conMapa = new Map<THREE.Texture, THREE.Material>();
   private readonly gente = new Map<string, Tanda>();
   /** The tourists (turistas-vista.ts), by their shape in each pose. */
   private readonly cuerposTuristas = new CuerposTuristas();
@@ -315,6 +330,7 @@ export class GuerraVista {
     this.niebla.viste(this.mat);
     this.niebla.viste(this.matTela);
     this.niebla.viste(this.matObra);
+    this.ligera = new GenteLigera((g, piel) => this.nueva(new Tanda(g, this.matDe(g, piel), CAP_GENTE, piel)));
     this.niebla.viste(this.matVidrio);
     this.niebla.viste(this.matFuego, true);
     this.niebla.viste(this.matPareja, true);
@@ -435,6 +451,11 @@ export class GuerraVista {
       sg.jefes?.forEach((j, i) => pedidos.push(...this.enPoses(this.humanos, `${s}|${i}`, 12, j.modelo, jefeHumano, jefeHumanoAgua)));
     }
     // (one the player made has no light model: they are drawn whole, `entero`)
+    // What is seen from the first moment; the uniforms of the other trades, when somebody wears them.
+    if (!modelos.todos) {
+      for (const r of new Set([...ROLES.map((q) => ROPA_OFICIO[q]!), ...(this.mar?.agua ? (["buceo"] as const) : [])])) pedidos.push(this.ligera.trae(r));
+      for (const s of new Set(p.bandos.map((b) => b.santuario))) pedidos.push(this.ligera.traeCaras(s));
+    }
     for (const id of new Set(p.unidades.flatMap((u) => (u.heroe && !modelos.propios?.has(u.heroe.id) ? [u.heroe.id] : []))))
       pedidos.push(...this.enPoses(this.heroes, id, 8, id, heroe, heroeAgua));
     pedidos.push(...this.enPoses(this.heroes, NEVAEH.id, 1, NEVAEH.id, heroe, heroeAgua));
@@ -446,8 +467,20 @@ export class GuerraVista {
   /** Someone's body in each pose of the field, into `m` as `<k>|<pose>`; where there is sea, also those of under water. */
   private enPoses(m: Map<string, Tanda>, k: string, cap: number, id: string, seco: (id: string) => Promise<Readonly<Record<string, THREE.BufferGeometry>>>, agua?: typeof seco): Promise<void>[] {
     return [seco, ...(this.mar?.agua && agua ? [agua] : [])].map((f) =>
-      f(id).then((gs) => Object.entries(gs).forEach(([pose, g]) => m.set(`${k}|${pose}`, this.nueva(new Tanda(g, this.mat, cap)))), (err: unknown) => console.warn("guerra:", id, err)),
+      f(id).then((gs) => Object.entries(gs).forEach(([pose, g]) => m.set(`${k}|${pose}`, this.nueva(new Tanda(g, this.matDe(g), cap)))), (err: unknown) => console.warn("guerra:", id, err)),
     );
+  }
+
+  /** What a light shape is painted with: its corners' colours, or its picture; `piel`: its bare skin in each one's tone. */
+  private matDe(g: THREE.BufferGeometry, piel = false): THREE.Material {
+    const mapa = mapaDe(g);
+    if (!mapa) return this.mat;
+    let m = this.conMapa.get(mapa);
+    if (!m) {
+      m = this.niebla.viste(materialConMapa(mapa));
+      this.conMapa.set(mapa, piel ? pielPorInstancia(m) : m);
+    }
+    return m;
   }
 
   /** A face in a round frame of its side's colour, always in front. */
@@ -686,6 +719,7 @@ export class GuerraVista {
   frame(dt: number, elegidas: ReadonlySet<number>, edificioElegido?: number, camara?: THREE.Camera, mirado?: number): void {
     this.t += dt;
     this.completos?.empieza(dt, camara);
+    this.ligera.empieza(camara?.position.y ?? 0);
     this.campo.frame(this.t);
     this.mar?.frame(this.t);
     this.niebla.frame(dt);
@@ -817,6 +851,7 @@ export class GuerraVista {
     for (const t of [this.discos, this.elegidos, this.barras, this.bolas, this.ondas, this.impulsos, this.charcos, this.aros, this.halos, this.sitios, this.sombras, this.humos, this.nubes, this.pozas, this.sombrasNube, this.ayudas, ...this.marcas.values(), ...Object.values(this.burbujas ?? {}), ...(this.pompas ? [this.pompas] : [])]) t.acaba();
     for (const a of this.ajenos.values()) for (const t of [a.t, a.vidrio]) t?.acaba();
     for (const ts of this.transportes.values()) for (const t of ts) t.acaba();
+    this.ligera.acaba();
     this.minis.acaba();
     this.krillClave.acaba();
   }
@@ -1027,10 +1062,16 @@ export class GuerraVista {
   }
 
   /** A character's own figure, asked for the first time one sees them: each is once in the match. */
-  private pidePersona(id: string): void {
-    if (this.pedidos.has(id)) return;
-    this.pedidos.add(id);
-    void Promise.all(this.enPoses(this.heroes, id, 1, id, heroe, heroeAgua));
+  private pidePersona(id: string, ropa?: UniformeId): void {
+    const k = ropa ? `${id}~${ropa}` : id;
+    if (this.pedidos.has(k)) return;
+    this.pedidos.add(k);
+    // (A hero may be on several sides.)
+    void Promise.all(ropa ? this.enPoses(this.heroes, k, 8, id, (x) => heroeVestido(x, ropa)) : this.enPoses(this.heroes, id, 1, id, heroe, heroeAgua));
+  }
+  /** The uniform of what someone is at now; none, in their free time. */
+  private faena(u: UnidadGuerra): UniformeId | undefined {
+    return uniformeDeFaena(u, (e) => this.p.blanco(e)?.e?.tipo);
   }
 
   private barra(x: number, y: number, z: number, ancho: number, k: number, color?: number): void {
@@ -1068,10 +1109,10 @@ export class GuerraVista {
 
   /** Someone with their whole model, `k` times their size; false: draw the light one. */
   private entero(u: UnidadGuerra, santuario: string, lanza: boolean, k: number, humano: boolean, n: Nado): boolean {
-    const receta = u.heroe && this.modelos.propios?.get(u.heroe.id);
+    const receta = (u.heroe && this.modelos.propios?.get(u.heroe.id)) || undefined;
     if (!this.completos || !(this.modelos.todos || receta)) return false;
     return this.completos.pon(
-      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id ?? u.persona, receta },
+      { id: u.id, nivel: claseDe(u), profesion: u.profesion, jefe: u.jefe, especie: u.especie, santuario, humano, heroe: u.heroe?.id ?? u.persona, receta, ropa: this.faena(u) },
       { x: u.x, y: vuela(u) ? GUARDIAN_ALTO + Math.sin(this.t * 1.6 + u.id) * 1.4 : n.y, z: u.z, yaw: u.yaw, k, gesto: lanza ? "hechizo" : n.nada ? (u.andando ? "nada" : "flota") : u.andando ? "anda" : "quieto", agua: n.nada, cabeceo: n.cabeceo },
     );
   }
@@ -1127,7 +1168,11 @@ export class GuerraVista {
     const jefe = humano ? suya(this.humanos, `${s}|${u.jefe ?? 0}`) : undefined;
     if (u.persona) this.pidePersona(u.persona);
     const quien = u.heroe?.id ?? u.persona;
-    const heroe = quien && suya(this.heroes, quien);
+    const ropa = this.faena(u);
+    // (A hero the player made is drawn whole, in their own pieces.)
+    // (With whole models on, only whoever has none.)
+    if (quien && ropa && !(this.modelos.todos && modeloDePersona(quien)) && !this.modelos.propios?.has(quien)) this.pidePersona(quien, ropa);
+    const heroe = quien && ((!n.nada && ropa && this.heroes.get(`${quien}~${ropa}|${pose}`)) || suya(this.heroes, quien));
     const y = u.andando && !n.nada ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {
       this.catastrofe(u, s, dt);
@@ -1145,8 +1190,11 @@ export class GuerraVista {
       if (u.heroe) this.discos.pon(u.x, 0.16, u.z, 0, r * 1.35, 1, r * 1.35, _c.set(0xffd257));
     } else if (claseDe(u) === 1 || humano) {
       const k = humano ? (TALLA_UNIDAD.jefeHumano / TALLA_UNIDAD.gente) * crece : crece;
-      this.gente.get(`${u.profesion}|${pose}|cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
-      this.gente.get(`${u.profesion}|${pose}|ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
+      const rol = ROPA_OFICIO[u.profesion]!;
+      if (humano || !this.ligera.pon({ id: u.id, santuario: s }, n.nada ? "buceo" : (ropa ?? rol), n.nada ? "buceo" : rol, pose, u.x, n.y + y * k, u.z, u.yaw, k)) {
+        this.gente.get(`${u.profesion}|${pose}|cuerpo`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k);
+        this.gente.get(`${u.profesion}|${pose}|ropa`)!.pon(u.x, n.y + y * k, u.z, u.yaw, k, k, k, c);
+      }
     } else {
       const buzo = n.nada && claseDe(u) === 2;
       const enAire = vuela(u);

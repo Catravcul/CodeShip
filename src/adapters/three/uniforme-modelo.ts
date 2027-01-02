@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { JointId } from "@modules/body/domain/skeleton";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
+import { lookOf } from "@modules/sanctuary-one/data/looks";
 import type { Figuras } from "./figura";
 import { cargarPartes, estrechar, montarPartes, TALLE, urlModeloPersona, type Cargado, type PersonaModelada } from "./persona-modelo";
 
@@ -19,6 +20,11 @@ import { cargarPartes, estrechar, montarPartes, TALLE, urlModeloPersona, type Ca
  * Only the realistic models (fase 3) can wear one; the older ones keep the sculpted figure's outfit.
  */
 export type Base = "hombre" | "mujer";
+
+/** The tone the mannequins' skin was painted at (componentes.py `TONO_BASE`). */
+const TONO_BASE = new THREE.Color(0xe8bfa0);
+/** What multiplies that painted skin to give it this colour. */
+export const tinteDe = (c: THREE.Color): THREE.Color => c.setRGB(c.r / TONO_BASE.r, c.g / TONO_BASE.g, c.b / TONO_BASE.b);
 
 /** The uniforms that cover the hair (a hard hat, a surgeon's cap, the nuclear helmet): the person's hair hides under them. */
 export const CUBRE_PELO: ReadonlySet<UniformeId> = new Set<UniformeId>(["obra", "quirofano", "electricista", "nuclear"]);
@@ -113,12 +119,29 @@ export async function uniformeSobre(
   }
 }
 
+/**
+ * The uniform on someone whose model is an older one, all of a piece (Gohageneis): what hangs from their head, over the
+ * uniform on the mannequin of their base, its skin in their tone.
+ */
+async function sobreAntiguo(persona: PersonaModelada, suyas: Cargado, id: UniformeId): Promise<Cargado> {
+  const look = lookOf(persona);
+  const prenda = await cargarPartes(urlUniforme(id, look.feminine ? "mujer" : "hombre")).catch(() => undefined);
+  if (!prenda) return suyas;
+  const cabeza = suyas.map((p) => ({ ...p, geometry: soloCabeza(p.geometry, p.huesos) })).filter((p) => p.geometry.getIndex()!.count > 0);
+  return [...cabeza, ...prenda.map((p) => {
+    if (p.nombre !== "piel") return p;
+    const m = (p.material as THREE.MeshStandardMaterial).clone();
+    m.color.copy(tinteDe(new THREE.Color(look.skin)));
+    return { ...p, geometry: sinCabeza(p.geometry, p.huesos), material: m };
+  })];
+}
+
 /** A person's model in the uniform `id`, as parts for a crowd (multitud.ts); one who cannot wear it, as they are. */
 export async function partesConUniforme(persona: PersonaModelada, id: UniformeId, articulaciones: Readonly<Record<JointId, THREE.Object3D>>): Promise<Cargado> {
   const suyas = await cargarPartes(urlModeloPersona(persona));
   const modelo = montarPartes(persona, suyas, articulaciones, undefined, persona);
   const uniforme = await uniformeSobre(modelo, id, articulaciones);
-  if (!uniforme) return suyas;
+  if (!uniforme) return cuerpoDe(modelo) ? suyas : sobreAntiguo(persona, suyas, id);
   vestirModelo(modelo, id);
   return [...modelo.children, ...uniforme.children]
     .filter((o) => o.visible)

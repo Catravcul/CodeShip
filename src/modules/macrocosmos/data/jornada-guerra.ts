@@ -1,3 +1,4 @@
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import type { Rol } from "./ejercito";
 import { HORARIO } from "./horario";
 import { ROL } from "./roles";
@@ -71,3 +72,15 @@ export const JORNADA_GUERRA = {
   /** Those building or mending: so long at it (s) between two loads, brought from no further than this (m); and how far out of their way they go for the first (m). */
   obra: { entreS: 7, lejosM: 75, rodeoM: 45 },
 } as const;
+
+/**
+ * What is worn at work in each building (Berón 2027-01-02: «los humanos/personajes no estaban usando los uniformes de sus
+ * trabajos»): the uniform of its own trade, whatever the role of who works there. Which goes where is our choice.
+ */
+export const ROPA_EDIFICIO: Readonly<Record<string, UniformeId>> = {
+  principal: "guardias", residencias: "camarero", campos: "cocina", invernadero: "electricista", taller: "mecanico", depuradora: "mecanico",
+  gimnasio: "entrenamiento", biblioteca: "informatica", convivencia: "camarero", hospital: "medico", terminal: "mecanico", comandante: "huerto", "comandante-fuego": "electricista",
+};
+/** Building or mending, and with the animals: the same for everyone. */
+export const ROPA_OBRA: UniformeId = "obra";
+export const ROPA_ANIMALES: UniformeId = "guardias";

@@ -4,7 +4,7 @@ import { BARBAS, CEJAS, COLORES_OJOS, COLORES_PELO, CUERPOS, LABIOS, PELOS, RASG
 import { normaliza, type Receta } from "@modules/personajes/domain/receta";
 import type { Figura } from "./figura";
 import { cargarPartes, estrechar, type Cargado, type Parte } from "./persona-modelo";
-import { CUBRE_PELO, cargarFiguras, sinCabeza, urlUniforme } from "./uniforme-modelo";
+import { CUBRE_PELO, cargarFiguras, sinCabeza, tinteDe, urlUniforme } from "./uniforme-modelo";
 
 /**
  * A PERSON BUILT FROM THEIR RECIPE (docs/design/creador-personajes.md): the head of their base with its features moved,
@@ -15,16 +15,12 @@ const DIR = `${import.meta.env.BASE_URL}modelos/piezas/`;
 export const urlCabeza = (base: BaseCuerpo): string => `${DIR}cabeza-${base}.glb`;
 export const urlPelo = (base: BaseCuerpo, id: string): string => `${DIR}pelo-${base}-${id}.glb`;
 
-/** The tone the skin was painted at and the grey the hair was (componentes.py `TONO_BASE`, `GRIS_PELO`). */
-const TONO_BASE = new THREE.Color(0xe8bfa0);
+/** The grey the hair was painted (componentes.py `GRIS_PELO`). */
 const GRIS_PELO = new THREE.Color(0xb4b4b4);
 const colorDe = (xs: readonly { readonly id: string; readonly color: number }[], id: string): THREE.Color => new THREE.Color((xs.find((x) => x.id === id) ?? xs[0]!).color);
 
 /** What multiplies the painted skin to give it a tone. */
-export function tinteTono(tono: string): THREE.Color {
-  const c = colorDe(TONOS, tono);
-  return c.setRGB(c.r / TONO_BASE.r, c.g / TONO_BASE.g, c.b / TONO_BASE.b);
-}
+export const tinteTono = (tono: string): THREE.Color => tinteDe(colorDe(TONOS, tono));
 
 const pinturas = new Map<string, Promise<ImageData>>();
 function pintura(archivo: string): Promise<ImageData> {

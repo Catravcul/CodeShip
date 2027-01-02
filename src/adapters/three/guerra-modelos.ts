@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { figuraDeEspecie } from "@modules/fauna/data/morfologia";
 import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
-import { BUCEO, prendaDe, type Outfit } from "@modules/sanctuary-one/domain/ropa";
+import { BUCEO, prendaDe, type Outfit, type UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { maestroGuerra } from "@modules/macrocosmos/data/maestros-guerra";
 import { descomprimir } from "./centro-entrenamiento";
 import { descargar, montarGlb } from "./descarga";
@@ -340,15 +340,29 @@ export function sitiosPuestos(ss: readonly SitioMini[], g: THREE.BufferGeometry,
   return ss.map((s) => ({ x: (s.x - (min.x + max.x) / 2) * k, y: (s.y - min.y) * k, z: (s.z - (min.z + max.z) / 2) * k, alto: s.alto * k, ancho: s.ancho * k }));
 }
 
+/** The normals of a thin shape: where the two sides of a fold cancel out, upwards (with none, it would be drawn black). */
+function normales(g: THREE.BufferGeometry): void {
+  g.computeVertexNormals();
+  const n = g.attributes.normal!;
+  for (let i = 0; i < n.count; i++) if (Math.hypot(n.getX(i), n.getY(i), n.getZ(i)) < 0.5) n.setXYZ(i, 0, 1, 0);
+}
+
 /** A light model's meshes, by their names. */
-function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
+export function mallas(id: string): Promise<ReadonlyMap<string, THREE.BufferGeometry>> {
   let c = cargas.get(id);
   if (!c) {
     // (`descargar`: whoever waits for it on screen sees how far it is, and whether it failed.)
     c = descargar(urlLigero(id), async (datos, texturas) => {
       const { scene } = await montarGlb(await descomprimir(datos), texturas);
       const ms = new Map<string, THREE.BufferGeometry>();
-      scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        // (The people's wear their picture: tools/guerra/heroes-pagina.ts `retrata`.)
+        const { map } = m.material as THREE.MeshStandardMaterial;
+        if (map) (m.geometry.userData.mapa = map), normales(m.geometry);
+        ms.set(o.name, m.geometry);
+      });
       if (!ms.size) throw new Error(`${id}: sin malla`);
       const ss: SitioMini[] = [];
       scene.traverse(({ name, position: p, scale: e }) => void (name.startsWith(`${id}-sitio-`) && ss.push({ x: p.x, y: p.y, z: p.z, alto: e.y, ancho: e.x })));
@@ -491,6 +505,14 @@ export const GENTE_ALTO = (TALLA_UNIDAD.gente * 3.7) / GENTE_HECHA_M;
 export const JEFE_HUMANO_ALTO = (TALLA_UNIDAD.jefeHumano * GENTE_ALTO) / TALLA_UNIDAD.gente;
 /** A hero as themself, in each pose (public/modelos/guerra/heroe-<id>.glb.gz, tools/guerra/heroes.mjs), as tall as the others. */
 export const heroe = (id: string): Promise<EnPoses<PoseGente>> => enPoses(`heroe-${id}`, GENTE_ALTO, POSES_GENTE);
+/** The same at work, in a uniform (`heroe-<id>-<uniform>`), to the scale of their own clothes: a hard hat makes nobody shorter. */
+export async function heroeVestido(id: string, ropa: UniformeId): Promise<EnPoses<PoseGente>> {
+  const [suya, ms] = await Promise.all([mallas(`heroe-${id}`), mallas(`heroe-${id}-${ropa}`)]);
+  const quieto = suya.get("quieto")!;
+  quieto.computeBoundingBox();
+  const k = GENTE_ALTO / quieto.boundingBox!.max.y;
+  return Object.fromEntries(POSES_GENTE.map((p) => [p, ms.get(p)!.clone().scale(k, k, k)])) as unknown as EnPoses<PoseGente>;
+}
 /** A final boss in its human form, in each pose (public/modelos/guerra/<modelo>-humano.glb.gz, tools/guerra/heroes.mjs jefes). */
 export const jefeHumano = (modelo: string): Promise<EnPoses<PoseGente>> => enPoses(`${modelo}-humano`, JEFE_HUMANO_ALTO, POSES_GENTE);
 /** The same two under water, in the wetsuit (the same files, `-agua`; tools/guerra/heroes.mjs agua). */
@@ -668,6 +690,11 @@ export function insignia(especie: string): THREE.BufferGeometry {
 /** The glass of the buildings that have it: what is behind it, a little paler and bluer (it writes no depth: the order of its panes does not show). */
 export const materialVidrio = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.2, depthWrite: false });
 export const materialGuerra = (): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+
+/** The picture a light shape wears, if it does (`mallas`). */
+export const mapaDe = (g: THREE.BufferGeometry): THREE.Texture | undefined => g.userData.mapa as THREE.Texture | undefined;
+/** The material of those who wear a picture: smooth, as the whole ones. */
+export const materialConMapa = (map: THREE.Texture): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ vertexColors: true, map, side: THREE.DoubleSide });
 
 /** An animal of the field, in a box one unit long and as tall as one of its level stands for that length: its length on the field (`Animal.campoM`) is its scale. */
 export function animalCampo(especie: string): THREE.BufferGeometry {

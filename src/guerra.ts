@@ -129,7 +129,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       retratado = { sitio, animo: animo ?? "paz" };
       if (retrato) {
         if (retrato.canvas.parentElement !== sitio) sitio.append(retrato.canvas);
-        retrato.muestra(JSON.stringify(q), () => caras!.bustoDe(q));
+        retrato.muestra(JSON.stringify(q), () => caras!.bustoDe(q), JSON.stringify(q, (k, v: unknown) => (k === "ropa" || k === "agua" ? undefined : v)));
       } else trae ??= import("./retratos-guerra").then((m) => {
         if (vivo) (caras = m), (retrato = new m.RetratoGuerra());
       }, (err: unknown) => {

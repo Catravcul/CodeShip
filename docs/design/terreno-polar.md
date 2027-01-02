@@ -72,7 +72,7 @@ cuyo sitio queda entre el Maestro, Ciencias y Cultivo, nada su círculo entero f
 ## Los modelos
 
 `tools/blender/polar_abierto.py` → `public/modelos/polar/<id>.glb.gz` y las medidas de sus pisos
-(`modules/polo/data/polares-pisos.ts`, escrito por la herramienta). Lo que se hace dentro de `Lujo.real` (muebles, aparatos, gente) va en su
+(`modules/polo/data/polares-pisos.ts`, escrito por la herramienta). Lo que se hace dentro de `Lujo.real` (muebles, aparatos, gente), menos lo que está al aire (`al_aire`: el muelle, la cubierta, sombrillas, flores), va en su
 propia malla, `<id>-dentro`, que el ajuste «Interiores unidos» deja de dibujar en los edificios en los que no se está
 ([rendimiento-mundo.md](rendimiento-mundo.md)).
 

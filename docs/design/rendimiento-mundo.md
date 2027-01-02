@@ -18,7 +18,7 @@ de Gohageneis, 270 000). Un corro visto desde fuera se dibujaba entero, y en la 
 | Selva | 1,92 M | 0,89 M | 1 630 000 → 597 000 |
 | Oasis | 2,10 M | 1,62 M | 977 000 → 455 000 |
 | Nubes | 1,29 M | 1,08 M | 557 000 → 319 000 |
-| Terreno Polar | 2,73 M | 2,41 M (2,06 sin interiores) | 916 000 → 597 000 |
+| Terreno Polar | 2,73 M | 2,41 M (2,08 sin interiores) | 916 000 → 597 000 |
 | Polo del dragón | 1,86 M | 1,86 M (1,58 sin interiores) | no hay gente cerca de donde se llega |
 
 ## Los ajustes
@@ -40,7 +40,9 @@ En el engranaje de la portada y en «Ajustes» del mando. Se guardan en el naveg
 - Los `enteras` más cercanos (`enteros`), enteros; a unos metros de la cámara, con el pelo en menos triángulos (`menosTriangulos`, celdas
   de 1 cm, las mismas esquinas y huesos). Los demás, en una sola malla de 2 000 a 7 000 triángulos en su postura
   (celdas de 4 cm; la ropa manda sobre la piel que tapa). Corriendo, en cuatro zancadas.
-- Cada malla se hace una vez, de una en una, cada 120 ms. Hasta tenerla, a más de 60 m no se dibuja.
+- Cada malla se hace una vez, de una en una, cada 120 ms, primero la de quien está más cerca. Hasta tenerla, se ven enteros como
+  mucho otros tantos como `enteras`, a menos de 60 m; los demás aparecen al tenerla. Al cambiar de ropa se ve la de antes hasta entonces.
+- Solo se aligera el pelo: la ropa la recorta `vestirModelo` y no puede cambiar de geometría a la vez.
 
 ## Las plantas
 

@@ -15,14 +15,27 @@ const CELDA_M = 0.04;
 const PELO_M = 0.01;
 /** Lo que se aligera antes de ponerlo en su postura (lo que luego se junta en celdas de CELDA_M no se nota), m. */
 const ANTES_M = 0.02;
-/** Una pieza con más triángulos que esto, que no sea el cuerpo, es una melena. */
+/** Su pelo, por el nombre de la pieza (como `vestirModelo`, que lo oculta entero o nada: lo demás lo recorta él y aquí no se
+ * toca), si tiene más triángulos que `MELENA`. */
+const PELO = /pelo|hair|rizo|mech|barba/i;
 const MELENA = 15000;
-const esCuerpo = (o: THREE.Object3D): boolean => o.name.includes("GEO-body");
+const esPelo = (o: THREE.Object3D): boolean => PELO.test(String(o.userData.parte ?? ""));
+const esCuerpo = (o: THREE.Mesh): boolean => !Array.isArray(o.material) && /^piel/i.test(o.material.name);
 /** Entre hacer una y la siguiente, de quien sea, ms. */
 const DESCANSO_MS = 120;
 /** Más lejos que esto, quien aún no tiene su malla ligera no se dibuja hasta tenerla, m. */
 const ESPERA_M = 60;
 let libreEn = 0;
+/** Quien espera turno más cerca de la cámara: la siguiente malla es la suya (`t`: cuándo lo pidió). */
+let primera: { readonly de: PersonaLigera; readonly d: number; readonly t: number } | undefined;
+/** Quiénes se dibujan enteros mientras esperan su malla, y desde cuándo lo piden: no más que `enteras` del ajuste. */
+const esperan = new Map<PersonaLigera, number>();
+function esperaEntera(p: PersonaLigera, t: number): boolean {
+  for (const [q, desde] of esperan) if (t - desde > 1000) esperan.delete(q);
+  if (!esperan.has(p) && esperan.size >= detalle().enteras) return false;
+  esperan.set(p, t);
+  return true;
+}
 
 const hechos = new WeakMap<THREE.BufferGeometry, Map<number, THREE.BufferGeometry>>();
 /** La misma geometría (sus mismas esquinas, sin copiarlas) con menos triángulos. */
@@ -125,6 +138,8 @@ function enUnaMalla(root: THREE.Object3D, g: THREE.Object3D): THREE.BufferGeomet
 export class PersonaLigera {
   private readonly hechas = new Map<string, THREE.BufferGeometry>();
   private malla?: THREE.Mesh;
+  /** Las posturas hechas con la ropa de antes: se ven hasta tener las nuevas. */
+  private readonly viejas = new Set<string>();
 
   /** `f`: la figura entera; `g`: lo que la mueve (la malla ligera va en él, en su sitio). */
   constructor(
@@ -132,21 +147,24 @@ export class PersonaLigera {
     private readonly g: THREE.Object3D,
   ) {}
 
-  /** Ha cambiado (su ropa): las posturas hechas ya no valen. */
+  /** Ha cambiado (su ropa): las posturas hechas se vuelven a hacer, cada una en su turno. */
   olvida(): void {
-    for (const q of this.hechas.values()) q.dispose();
-    this.hechas.clear();
+    for (const k of this.hechas.keys()) this.viejas.add(k);
   }
 
   /** Entera, a `d` m de la cámara: su pelo, con todos sus mechones solo de cerca. */
   entera(d: number): void {
     this.f.root.visible = true;
     if (this.malla) this.malla.visible = false;
+    this.aligeraPelo(d);
+  }
+
+  private aligeraPelo(d: number): void {
     const lejos = d > detalle().pelo * (this.pelado ? 0.9 : 1);
     this.pelado = lejos;
     this.f.root.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
-      if (!m.isSkinnedMesh) return;
+      if (!m.isSkinnedMesh || !esPelo(m)) return;
       const suya = m.userData.entera as THREE.BufferGeometry | undefined;
       if (!lejos) {
         if (suya) {
@@ -155,7 +173,7 @@ export class PersonaLigera {
         }
         return;
       }
-      if (suya || !m.geometry.index || m.geometry.index.count < MELENA * 3 || esCuerpo(m) || Object.keys(m.geometry.morphAttributes).length) return;
+      if (suya || !m.geometry.index || m.geometry.index.count < MELENA * 3 || Object.keys(m.geometry.morphAttributes).length) return;
       const ya = hechos.get(m.geometry)?.has(PELO_M);
       const t = performance.now();
       if (!ya && t < libreEn) return;
@@ -173,24 +191,35 @@ export class PersonaLigera {
   ligera(postura: string, d: number, posa: () => void): boolean {
     let hecha = this.hechas.get(postura);
     let posada = false;
+    const t = performance.now();
     // (Su modelo o su uniforme tardan en llegar: hasta entonces aún no es ella.)
-    if (!hecha && performance.now() >= libreEn && !this.f.esperando) {
+    const pide = (!hecha || this.viejas.has(postura)) && !this.f.esperando;
+    if (pide && (!primera || primera.de === this || d < primera.d || t - primera.t > 500)) primera = { de: this, d, t };
+    if (pide && t >= libreEn && primera?.de === this) {
+      primera = undefined;
       this.f.root.visible = true;
       posa();
       posada = true;
       this.f.update(10);
       hecha = enUnaMalla(this.f.root, this.g);
-      if (hecha) this.hechas.set(postura, hecha);
+      if (hecha) {
+        this.hechas.get(postura)?.dispose();
+        this.hechas.set(postura, hecha);
+      }
+      this.viejas.delete(postura);
       libreEn = performance.now() + DESCANSO_MS;
     }
     if (hecha) {
       if (!this.malla) this.g.add((this.malla = new THREE.Mesh(hecha, figureFarMaterial())));
       this.malla.geometry = hecha;
     }
-    // (Until its turn comes, as it was: whole, or in the pose it had; far off, not yet: a whole crowd weighs too much.)
+    // (Until its turn comes, as it was: whole, or in the pose it had. Far off, or with as many
+    // waiting whole as the setting allows, not yet: a whole crowd weighs too much.)
     const hay = !!this.malla && (!!hecha || this.hechas.size > 0);
     if (this.malla) this.malla.visible = hay;
-    this.f.root.visible = !hay && d < ESPERA_M;
+    this.f.root.visible = !hay && d < ESPERA_M && esperaEntera(this, t);
+    if (this.f.root.visible) this.aligeraPelo(d);
+    else if (hay) esperan.delete(this);
     return posada;
   }
 }

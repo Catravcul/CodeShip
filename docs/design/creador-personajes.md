@@ -59,8 +59,8 @@ partida empezada con otro.
 ## 3. Las tropas
 
 `carasDe(santuario)` reparte seis caras, siempre las mismas para ese santuario: tres mujeres y tres hombres, sin repetir
-peinado y con tonos de piel separados. Con los siete oficios dan 42 personas distintas. Solo salen en la guerra sin
-optimizar ([macrocosmos.md](macrocosmos.md) §7.4).
+peinado y con tonos de piel separados. Con los siete oficios dan 42 personas distintas. Salen en los dos
+modos de la guerra: enteras en el completo y aligeradas en el normal ([macrocosmos.md](macrocosmos.md) §7.4).
 
 ## 4. Cuánto pesa
 
@@ -68,7 +68,7 @@ Medido el 2026-12-27 en Chromium sin tarjeta gráfica. **Los fotogramas por segu
 
 | | Ligeros | Completos |
 | --- | --- | --- |
-| Una persona de nivel 1 | unos 150 triángulos | unos 105.000 |
+| Una persona de nivel 1 | unos 2.000 triángulos (desde el 2027-01-02; antes, 150) | unos 105.000 |
 | 120 personas a la vista | 0,24 M de triángulos, 65 llamadas | 12,6 M, 325 llamadas |
 | Descarga | la de siempre | hasta 18 MB de piezas y 28 MB de uniformes, según lo que salga |
 

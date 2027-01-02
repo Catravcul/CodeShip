@@ -50,7 +50,7 @@ describe("catálogo de edificios de todos los santuarios", () => {
 
   it("no deja fuera ningún modelo de edificio que esté en public/modelos/guerra", () => {
     const usados = new Set([...SANTUARIOS_GUERRA.flatMap((s) => Object.values(s.modelos)), ...FICHAS_EDIFICIOS.map((e) => e.id)]);
-    const otros = /^(heroe|wendigo|gigante|quimera|abominacion|titan-|tiranosaurio-colosal|dragon|ichthyotitan)|mini/;
+    const otros = /^(heroe|gente-|wendigo|gigante|quimera|abominacion|titan-|tiranosaurio-colosal|dragon|ichthyotitan)|mini/;
     const modelos = (readdirSync("public/modelos/guerra") as string[]).filter((f) => f.endsWith(".glb.gz")).map((f) => f.replace(".glb.gz", ""));
     expect(modelos.filter((m) => !otros.test(m) && !usados.has(m))).toEqual([]);
     for (const s of SITIOS_POLARES) expect(existsSync(`public/modelos/polar/${s.modelo}.glb.gz`), s.id).toBe(true);

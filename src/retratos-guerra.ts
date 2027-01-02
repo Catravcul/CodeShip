@@ -32,7 +32,8 @@ export async function bustoDe(q: Exclude<Retratado, { tipo: "foto" }>): Promise<
     case "persona": {
       const id = modeloDePersona(q.nombre);
       if (!id) throw new Error(`${q.nombre}: sin modelo`);
-      return bustoPersona(q.agua ? await partesConUniforme(id, "buceo", new CubeFigure().articulaciones) : await cargarPartes(urlModeloPersona(id)), id);
+      const puesta = q.agua ? "buceo" : q.ropa;
+      return bustoPersona(puesta ? await partesConUniforme(id, puesta, new CubeFigure().articulaciones) : await cargarPartes(urlModeloPersona(id)), id);
     }
     case "maestro":
       return bustoMaestro(q.especie, q.rol, q.esfera, q.agua);

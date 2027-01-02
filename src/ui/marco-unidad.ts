@@ -14,8 +14,10 @@ import type { Animal } from "@modules/macrocosmos/domain/fauna-campo";
 import { fichaAnimal, fichaDe, type Ficha } from "@modules/macrocosmos/domain/ficha";
 import { energiaLlena } from "@modules/macrocosmos/domain/duelos-fauna";
 import { claseDe, type Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
+import { uniformeDeFaena } from "@modules/macrocosmos/domain/jornada-guerra";
 import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { quienCrece, type OpcionHeroe } from "./heroe-guerra";
 import { nombreRol } from "./roles-guerra";
 
@@ -32,7 +34,7 @@ const PORTADA = `${import.meta.env.BASE_URL}portada/`;
 /** Whose face it is: what tells it from any other. */
 export type Retratado =
   | { readonly tipo: "receta"; readonly receta: Receta; readonly agua: boolean }
-  | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean }
+  | { readonly tipo: "persona"; readonly nombre: string; readonly agua: boolean; /** At work, its uniform. */ readonly ropa?: UniformeId }
   | { /** Someone with no whole model yet: their picture stays (`SOLO_FOTO`). */ readonly tipo: "foto"; readonly id: string }
   | { readonly tipo: "maestro"; readonly especie: string; readonly rol: Rol; readonly esfera: number; readonly agua: boolean }
   | { readonly tipo: "animal"; readonly especie: string }
@@ -44,7 +46,7 @@ export type Retratado =
 /** Each side's hero as it was chosen in the room, by the side's place. */
 export type Heroes = readonly (OpcionHeroe | undefined)[];
 
-const personaje = (id: string, agua: boolean): Retratado => (SOLO_FOTO.includes(id) ? { tipo: "foto", id } : { tipo: "persona", nombre: id, agua });
+const personaje = (id: string, agua: boolean, ropa?: UniformeId): Retratado => (SOLO_FOTO.includes(id) ? { tipo: "foto", id } : { tipo: "persona", nombre: id, agua, ...(ropa ? { ropa } : {}) });
 
 /** Who a unit is to look at: the same face and clothes it has on the field (adapters/three/guerra-completos.ts). */
 export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retratado {
@@ -54,9 +56,10 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   const agua = u.profesion === "guerrero" && p.terreno.bajoAgua(u.x, u.z);
   const clase = claseDe(u);
   const i = u.jefe ?? 0;
+  const ropa = uniformeDeFaena(u, (e) => p.blanco(e)?.e?.tipo);
   if (u.heroe) {
     const receta = heroes[u.bando]?.receta;
-    return receta ? { tipo: "receta", receta, agua } : personaje(u.heroe.id, agua);
+    return receta ? { tipo: "receta", receta: { ...receta, ropa: ropa ?? receta.ropa }, agua } : personaje(u.heroe.id, agua, ropa);
   }
   if (u.secundario) return u.liberado ? { tipo: "liberado", modelo: s.jefes![i]!.modelo } : { tipo: "persona", nombre: s.jefes![i]!.humano, agua };
   if (u.forma) return { tipo: "catastrofe", escenario: santuario, forma: u.forma };
@@ -64,9 +67,9 @@ export function retratadoDe(p: Partida, u: UnidadGuerra, heroes: Heroes): Retrat
   if (clase === 3) return { tipo: "animal", especie: s.insignias[i]!.especie };
   if (u.animal) return { tipo: "animal", especie: especieMaestro(u, s.maestros) };
   if (clase === 2) return { tipo: "maestro", especie: especieMaestro(u, s.maestros), rol: u.profesion, esfera: hechizo(`esfera-${s.esfera}`)!.color, agua };
-  if (u.persona) return personaje(u.persona, agua);
+  if (u.persona) return personaje(u.persona, agua, ropa);
   const caras = carasDe(santuario);
-  return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
+  return { tipo: "receta", receta: { ...caras[u.id % caras.length]!, ropa: ropa ?? ROPA_OFICIO[u.profesion] ?? "entrenamiento" }, agua };
 }
 /** The animal a master is, as the field draws it (guerra-modelos.ts `especieMaestro`). */
 const especieMaestro = (u: UnidadGuerra, suyos: readonly string[]): string => u.especie ?? suyos[u.id % suyos.length]!;

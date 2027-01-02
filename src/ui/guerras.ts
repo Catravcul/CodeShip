@@ -87,7 +87,7 @@ export const cuentaPlazas = (plazas: number, n: number): string =>
 
 /** Why this room cannot start yet; none when it can. */
 export function faltaSala(bandos: readonly { readonly nombre: string; readonly tipo: "humano" | "ia"; readonly escenario: string; /** When the war is by groups. */ readonly grupo?: string }[]): string | undefined {
-  const sin = bandos.find((b) => !santuarioGuerra(b.escenario));
+  const sin = bandos.find((b) => !SANTUARIOS_GUERRA.some((s) => s.escenario === b.escenario));
   if (sin) return `«${nombreEscenario(sin.escenario)}» aún no tiene su versión de guerra: elige ${SANTUARIOS_GUERRA.map((s) => `«${nombreEscenario(s.escenario)}»`).join(" o ")}`;
   const humanos = bandos.filter((b) => b.tipo === "humano").length;
   if (humanos !== 1) return humanos ? "Por ahora juega un humano contra la IA: pon a los demás como «IA»" : "Falta quien juegue: pon a un jugador como «Humano»";

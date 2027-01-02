@@ -250,7 +250,7 @@ export const FORMAS_HUMANAS: readonly FormaHumana[] = [
   },
   {
     id: "quimera-selva",
-    receta: ella("t6", "rizado", "negro", "verde"),
+    receta: ella("t6", "liso", "negro", "verde"),
     ropa: { arriba: 0xd89038, abajo: 0x2f3a30, cuero: 0x1f241c, luz: 0xb8e04a },
     distintivos: [
       d("rayas", "jaguar", "las rosetas del jaguar en brazos y piernas", 0xd89038, 0x1a1512),

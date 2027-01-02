@@ -89,8 +89,8 @@ export const GUARIDAS: Readonly<Record<string, () => THREE.BufferGeometry>> = {
     junta([
       ...[0, 1, 2, 3, 4, 5].map((i) => pintada(new THREE.CylinderGeometry(5.1 - i * 0.42, 5.6 - i * 0.42 + (i ? 0 : 0.9), 3.1, 11, 1, true).rotateY(i * 0.29).translate(0, 1.5 + i * 3.05, 0), i % 2 ? 0x8f4f34 : 0x7a3f2a)),
       ...corro(10, 2.6, (a, x, z, i) => [pintada(new THREE.ConeGeometry(1, 3 + (i % 3) * 1.8, 4).rotateY(a).translate(x, 19.3 + (i % 3) * 0.7, z), i % 2 ? 0x6a3624 : 0xa8643f)]),
-      secuoya(12).translate(1.2, 17, -0.8),
-      secuoya(8, 0x3f7a3e, 0x6aa04c).translate(-1.5, 17.4, 0.6),
+      secuoya(8.4).translate(1.2, 17, -0.8),
+      secuoya(6, 0x3f7a3e, 0x6aa04c).translate(-1.5, 17.4, 0.6),
       ...corro(9, 7.8, (_a, x, z, i) => (Math.abs(x) < 3 && z > 0 ? [] : [barra([x * 0.6, 3.6, z * 0.6], [x * 1.04, 0, z * 1.04], 1.4, 0.4, i % 2 ? 0x6f3a28 : 0x8f4f34)])),
       pintada(new THREE.SphereGeometry(2.8, 8, 6).scale(1, 1.7, 0.5).translate(0, 3.4, 4.7), 0x170c0a),
       pintada(new THREE.SphereGeometry(1.1, 7, 5).scale(1, 1.5, 0.4).translate(0, 2.6, 5.9), 0xff8ab8),

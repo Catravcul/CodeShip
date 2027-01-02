@@ -5,7 +5,7 @@ import { ABOMINACIONES } from "@modules/macrocosmos/data/abominaciones";
 import { CATASTROFES } from "@modules/macrocosmos/data/catastrofe";
 import { HUMANOS_HEROE, NEVAEH, SOLO_FOTO } from "@modules/macrocosmos/data/heroes";
 import { QUIMERAS } from "@modules/macrocosmos/data/quimeras";
-import { SANTUARIOS_GUERRA } from "@modules/macrocosmos/data/santuarios-guerra";
+import { SANTUARIOS_GUERRA, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 import { TITANES } from "@modules/macrocosmos/data/titanes";
 import { Partida, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
 import { ROSTROS } from "../adapters/three/bustos";
@@ -43,7 +43,8 @@ describe("el marco de una unidad (Berón 2026-12-30 17:05)", () => {
     const todas = [
       ...p.unidades, ...[2, 3].flatMap((c) => Array.from({ length: 6 }, (_, i) => otra({ id: 100 + i, clase: c as 2 | 3, jefe: i }))),
       otra({ clase: 4, jefe: 0 }), otra({ clase: 4, jefe: 1, forma: "gigante" }), otra({ clase: 4, jefe: 1, forma: "catastrofe" }),
-      ...[0, 1].flatMap((i) => [otra({ ...jefe, jefe: i }), otra({ ...jefe, jefe: i, liberado: true })]),
+      // (Nobody plays level 5 with a side whose final bosses are not chosen yet.)
+      ...(santuarioGuerra(s)!.jefes ?? []).flatMap((_, i) => [otra({ ...jefe, jefe: i }), otra({ ...jefe, jefe: i, liberado: true })]),
     ];
     for (const u of todas) expect(hayCara(retratadoDe(p, u, [])), JSON.stringify(retratadoDe(p, u, []))).toBe(true);
     expect(modeloDePersona(NEVAEH.id)).toBeDefined();

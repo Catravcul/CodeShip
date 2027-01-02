@@ -42,6 +42,11 @@ import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import { DueloView } from "./ui/duelo-view";
+import { DuelosFauna, FaunaEnLista, deNombre, type LugarDuelo } from "./duelos-fauna";
+import { ESPECIES_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
+import { REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import { ROUTINES } from "@modules/aerial-sanctuary/data/bioma-rutinas";
+import { morfologia } from "@modules/fauna/data/morfologia";
 import type { Fuera, SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
@@ -672,7 +677,9 @@ type Mode =
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
   | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void; mover?: (t: number) => void; alParar?: () => void; dist?: number; mira?: { x: number; y: number; z: number } }
   /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
-  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean };
+  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean }
+  /** A friendly duel with any animal of the island or of the ship's water (reglas.md §6.7; src/duelos-fauna.ts). */
+  | { kind: "duelo-fauna" };
 let mode: Mode = { kind: "libre" };
 
 // --- The door between the kingdom and the island (D112, T88; D156, T118: flying, with the whole pad) ----------------------
@@ -1329,7 +1336,7 @@ biome.wire(openChallenge, say);
 const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L);
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
-if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo" && mode.kind !== "duelo-fauna";
 // O1 (below, once the dragon is): the bees in the dragon's wake, on its clock.
 let relojDragon = 0;
 // D135 (T104): the 3's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all and rests
@@ -1472,7 +1479,7 @@ biome.maestros.vida.puestoEn = sitioPuesto;
 const emblemaS2 = NIVEL === 2 ? new S2Emblema(inside, ui, L) : undefined;
 // T120 (D158): and out (the emblem first: its kraken) of the kraken's body (its covering balls, s2-emblema.ts krakenBolas).
 const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => emblemaS2?.aireConKraken(L.hollow.aire) ?? L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
-if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo" && mode.kind !== "duelo-fauna";
 /**
  * D8 (T131): a way in the turning frame (`delMarco`: aboard, hers; the masters', always) or in the ship's coordinates, bent
  * round the kraken where it is now (the ship's), back in its own coordinates.
@@ -1925,6 +1932,7 @@ const compuertaHost = new CompuertaHost({
   },
   // T117 (D154): and what the ship's pad shares: the spells, Misiones, the Mapa (inside, to the scene's places).
   naveMando: () => padSetup,
+  padDuelo: (aplicar) => grimorio.padDuelo(aplicar),
   back: (c, aNado) => {
     GamePad.use(root, "santuario-3", padSetup);
     // T119: the gears she changed behind the gate go on with her, and the pad's moves are set again for her state.
@@ -2185,6 +2193,7 @@ function startDuelo(m: MachineDef): void {
 /** «Ir» (the Mapa, Tareas) during a friendly duel: it ends first, cleanly, as when she leaves it with its ×. */
 function dejarDuelo(): void {
   if (mode.kind === "duelo") endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
+  duelosFauna?.dejar();
 }
 /** T31: a spell in the duel (duelo-amistoso/domain/duelo.ts `hechizo`): its effect, and her dodge if it dodged for her. */
 function duelSpell(ef: EfectoDuelo, nombre: string): void {
@@ -2275,6 +2284,78 @@ function frameDuelo(dt: number, m: Extract<Mode, { kind: "duelo" }>): void {
   m.fig.update(dt);
   avatar.update(dt);
   if (!m.done) dueloView.pintar(m.e.nombre, m.d.estado, m.d.criatura.tension, m.d.umbral, m.d.ataque, m.d.ultimo);
+}
+
+/**
+ * Every animal can be challenged (reglas.md §6.7): on the island, Galápagos's; in the ship, the abyssal ones of its
+ * water, swimming. (The kingdom's only ones are its insects in charge, above.)
+ */
+const faunaRetable = ISLA_Z
+  ? new FaunaEnLista(
+      () => biome.real.retables().map((a) => ({ ...a, medio: ROUTINES[a.especie]?.how === "vuela" ? "aire" : "tierra", una: /^(Tortuga|Iguana|Lagartija|Fragata)/.test(a.nombre) })),
+      () => REAL_BIOME.species.flatMap((s) => (s.kind === "animal" && !s.visitor ? [s.id] : [])),
+    )
+  : faunaAbisal
+    ? new FaunaEnLista(
+        () => faunaAbisal.last.map((q) => ({ id: q.id, especie: q.especie, ...deNombre(ESPECIES_S2.find((e) => e.id === q.especie)!.nombre), medio: "agua", grupo: q.especie, cria: q.talla < 0.6, largo: morfologia(q.especie)!.largo.valor * escalaS2(q.especie) * q.talla, x: q.x, y: q.y, z: q.z })),
+        () => ESPECIES_S2.map((e) => e.id),
+      )
+    : undefined;
+if (faunaRetable && ISLA_Z) biome.ocultos = () => faunaRetable.ocultos;
+if (faunaRetable && faunaAbisal) faunaAbisal.ocultos = () => faunaRetable.ocultos;
+const esferaAgua = L.hollow.recinto;
+const lugarDuelo: LugarDuelo = {
+  get scene() {
+    return rig.parent!;
+  },
+  rig,
+  avatar,
+  ella: () => ({ x: body.x, y: body.y, z: body.z, nada: body.motion === "agua", bucea: body.motion === "agua", volando: vuelo.flying }),
+  suelo: (x, z) => {
+    if (ISLA_Z) return esferaAgua.suelo?.(x, z);
+    const d2 = esferaAgua.r ** 2 - (x - esferaAgua.c.x) ** 2 - (z - esferaAgua.c.z) ** 2;
+    return d2 > 0 ? esferaAgua.c.y - Math.sqrt(d2) : undefined;
+  },
+  agua: (x, z) => {
+    if (ISLA_Z) return undefined;
+    const d2 = esferaAgua.r ** 2 - (x - esferaAgua.c.x) ** 2 - (z - esferaAgua.c.z) ** 2;
+    return d2 > 0 ? esferaAgua.c.y + Math.sqrt(d2) : undefined;
+  },
+  pon: (q) => {
+    endFlight();
+    body = { ...body, x: q.x, y: q.y, z: q.z, motion: q.nada ? "agua" : "gravedad" };
+    walk.moved();
+  },
+  toma: (en) => {
+    mode = en ? { kind: "duelo-fauna" } : { kind: "libre" };
+    rig.rotation.set(0, 0, 0);
+  },
+};
+const duelosFauna = faunaRetable
+  ? new DuelosFauna(root, { fauna: faunaRetable }, lugarDuelo, {
+      say,
+      zoom: (dir) => walker.holdZoom(dir),
+      backToPad: () => {
+        cardKey = "";
+        GamePad.use(root, "santuario-3", padSetup);
+        flyPadKey = "";
+        refreshPad();
+      },
+      grimorio: (aplicar) => grimorio.padDuelo(aplicar),
+      globales: { plus: { label: "Tareas", open: () => openTareas() }, areas: () => areasWindow.open(), home: () => padSetup.home?.(), marcha: (dir) => shiftGear(dir), muestraMarchas: () => muestraMarchas() },
+    })
+  : undefined;
+if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipDuelos: unknown }).codeshipDuelos = duelosFauna;
+let retoFaunaOfrecido = "";
+/** The orange button near an animal, when nothing else is at hand. */
+function offerDueloFauna(dt: number, libre: boolean): boolean {
+  const a = libre && mode.kind === "libre" && !duel.visible && !near ? duelosFauna?.aqui(dt) : undefined;
+  const k = a?.label ?? "";
+  if (k !== retoFaunaOfrecido) {
+    retoFaunaOfrecido = k;
+    RootMenu.interact(a ? { icon: a.icon ?? ICON.reto, label: a.label, word: a.word, onClick: () => a.run() } : undefined);
+  }
+  return !!a;
 }
 
 /** What the card says of the friendly duel at a post now. */
@@ -2980,7 +3061,7 @@ function shiftGear(dir: 1 | -1): void {
   }
   flyPadKey = "";
   // In a duel only L and R are the gears' (its A, X and ZR are its own).
-  if (mode.kind === "duelo") muestraMarchas();
+  if (mode.kind === "duelo" || mode.kind === "duelo-fauna") muestraMarchas();
   else refreshPad();
 }
 /** The gear now on L and R and over the stick (flying, the flight's). */
@@ -3369,6 +3450,10 @@ function updateCamera(dt: number): void {
     serviceSteps.frame(dt, camera, rig, avatar);
     return;
   }
+  if (mode.kind === "duelo-fauna") {
+    duelosFauna?.frame(dt, camera, look);
+    return;
+  }
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   if (mode.kind === "duelo") {
@@ -3735,7 +3820,8 @@ function frame(now: number): void {
   updateBar();
   near = nearestMachine();
   renderCard();
-  if (!offerPuerta() && !biome.offer() && !abeja?.offer() && !offerMicro() && !offerJefes() && !offerCarpets()) machinePanel.tick();
+  const aMano = offerPuerta() || biome.offer() || abeja?.offer() || offerMicro() || offerJefes() || offerCarpets();
+  if (!offerDueloFauna(dt, !aMano) && !aMano) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   // E1 (pendientes.md): past the door's threshold she is in no area of the zone any more: say where she is.

@@ -1,5 +1,5 @@
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
-import { ACCIONES, DueloAmistoso, REGLAS, type Accion, type AtaqueDef, type CriaturaDuelo, type Defensa, type EstadoDuelo, type Evento, type Reserva, type Resolucion, type Resultado } from "./duelo";
+import { ACCIONES, DueloAmistoso, REGLAS, type Accion, type AtaqueDef, type CriaturaDuelo, type Defensa, type EstadoDuelo, type Evento, type Lado, type Reserva, type Resolucion, type Resultado } from "./duelo";
 
 /**
  * EL DUELO AMISTOSO CON UN GRUPO (T22; Berón 2026-12-07 18:02: «no es posible retar a un individuo sino que entra toda
@@ -200,4 +200,39 @@ export class DueloGrupo {
     else if (rs.every((r) => r !== undefined)) this.resultado = rs.every((r) => r === "vinculada") ? "vinculada" : "cansada";
     return this.resultado;
   }
+}
+
+/**
+ * En un grupo, cada miembro lleva esta parte de la tensión del individuo, golpea con esta parte de su fuerza (tu energía
+ * es una para todos) y ataca `n / CADENCIA` veces más despacio (nuestro: que un grupo dure de uno a tres minutos).
+ */
+export const REPARTO = 0.65;
+export const FUERZA_GRUPO = 0.4;
+export const CADENCIA = 1.8;
+
+/**
+ * El duelo con `n` de una criatura: uno, como es; varios, cada uno con parte de su tensión, más despacio y con los lados
+ * al revés uno de cada dos (vienen por los dos lados).
+ */
+export function grupoDe(id: string, nombre: string, c: CriaturaDuelo, n: number): GrupoDuelo {
+  const k = Math.max(1, Math.round(n));
+  if (k === 1) return { id, nombre, miembros: [c] };
+  const espejo = (l: Lado): Lado => (l === "izquierda" ? "derecha" : l === "derecha" ? "izquierda" : l);
+  const miembro = (i: number): CriaturaDuelo => ({
+    ...c,
+    id: `${c.id}-${i + 1}`,
+    nombre: `${c.nombre} ${i + 1}`,
+    tension: Math.round(c.tension * REPARTO * 100) / 100,
+    ritmo: Math.round(((c.ritmo * k) / CADENCIA) * 100) / 100,
+    ataques: c.ataques.map((a) => ({ ...a, fuerza: Math.round(a.fuerza * FUERZA_GRUPO * 1000) / 1000, ...(i % 2 ? { lado: espejo(a.lado) } : {}) })),
+  });
+  return { id, nombre, miembros: Array.from({ length: k }, (_, i) => miembro(i)) };
+}
+
+/** El vínculo tras un duelo: vinculado, entero; cansado, algo más; frustrado, algo menos; agotándote, igual. */
+export function trasDuelo(r: Resultado, vinculo: number): number {
+  if (r === "vinculada") return 1;
+  if (r === "cansada") return Math.min(1, vinculo + 0.2);
+  if (r === "frustrada") return Math.max(0, vinculo - 0.15);
+  return vinculo;
 }

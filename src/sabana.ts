@@ -765,7 +765,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.03 - NIEBLA) * calima;
       if (calima > 0) f.color.lerp(POLVO, calima);
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0 || paseo.ajeno, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;
@@ -996,6 +996,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
     },
+    retar: { fauna, ahora: () => !dentro },
     ocupada: () => false,
     paseo,
     seres: () => (dentro ? [] : [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()]),

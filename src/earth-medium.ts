@@ -277,7 +277,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       t += dt;
       RELOJ.value = t;
       // Following one from the Fauna window: at the same distance, until she moves.
-      const movida = m.forward !== 0 || m.right !== 0;
+      const movida = m.forward !== 0 || m.right !== 0 || paseo.ajeno;
       if (movida) fauna.tranquilo = undefined;
       const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en && (paseo.volando || suelo(sigo.en.x, sigo.en.z) !== undefined)) {
@@ -382,6 +382,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       },
     }),
     aqui: () => (alfombras.viaja || paseo.volando ? undefined : (alfombras.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
+    retar: { fauna, ahora: () => !alfombras.viaja },
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,

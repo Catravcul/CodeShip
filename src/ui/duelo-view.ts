@@ -124,7 +124,7 @@ export class DueloView {
     if (this.cuerpo.innerHTML !== html) this.cuerpo.innerHTML = html;
     // Its own box, redrawn only when they change (a button redrawn under the finger loses the tap).
     const bot =
-      `<button type="button" data-act="premio" <button type="button" data-act="premio" aria-label="Darle un premio comestible (G): te quedan ${s.premios}"${s.premios > 0 ? "" : ' disabled=""'}>Premio (${s.premios})</button>` +
+      `<button type="button" data-act="premio" aria-label="Darle un premio comestible (G): te quedan ${s.premios}"${s.premios > 0 ? "" : ' disabled=""'}>Premio (${s.premios})</button>` +
       (foco !== undefined ? `<button type="button" data-act="foco" aria-label="Elegir a quién van tus respuestas amistosas en el grupo (Z): ahora, ${esc(foco)}">A quién: ${esc(foco)}</button>` : "");
     if (this.botonesHtml !== bot) this.botones.innerHTML = this.botonesHtml = bot;
     this.aviso.classList.toggle("hidden", !ataque);

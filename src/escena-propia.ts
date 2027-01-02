@@ -3,6 +3,7 @@ import { rumboDe } from "@modules/magia/domain/impulso";
 import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
 import type { CubeFigure } from "./adapters/three/interior/figure";
 import type { SerEnEscena } from "./grimorio-jugadora";
+import type { Retar } from "./duelos-fauna";
 import { BUCEO_MS, FLOTA_M, bucear } from "@modules/sabana/domain/buceo";
 
 /**
@@ -58,6 +59,11 @@ export interface EscenaPropia {
   pies(): { x: number; y: number; z: number };
   /** Her walk (and flight: the grimorio's «Volar», Berón 2026-12-17 «no puedo volar en la selva ni dentro del edificio»). */
   readonly paseo: Paseo;
+  /**
+   * Every animal of an escenario can be challenged to a friendly duel (reglas.md §6.7; Berón 2027-01-02): its fauna, or
+   * why it has none to challenge. Required, so that no new escenario is left without it.
+   */
+  readonly retar: Retar;
   /** The beings about her (the revealing spells, the echo). */
   seres?(): readonly SerEnEscena[];
   /** Its fauna's own window (the polo, Berón 2026-12-17 15:44): homes and animals on a map, to go to or follow. */
@@ -134,6 +140,8 @@ export class Paseo {
   bucea = false;
   /** Carried (a carpet's trip moves her): she stands on it and gives no impulse. */
   llevada = false;
+  /** Something else moves her, her figure and the camera now (a friendly duel: src/duelos-fauna.ts). */
+  ajeno = false;
   subir = false;
   bajar = false;
   protected posando = false;
@@ -154,7 +162,8 @@ export class Paseo {
   constructor(
     private readonly camera: THREE.PerspectiveCamera,
     public terreno: Terreno,
-    private readonly figura?: { readonly g: THREE.Object3D; readonly f: CubeFigure },
+    /** Her figure, for whoever moves her meanwhile (a duel). */
+    readonly figura?: { readonly g: THREE.Object3D; readonly f: CubeFigure },
   ) {}
 
   poner(x: number, z: number, yaw = this.yaw): void {
@@ -184,6 +193,11 @@ export class Paseo {
     this.posando = true;
     return undefined;
   }
+  /** Out of the air (and the water) at once: whoever calls puts her where she is to be. */
+  posar(): void {
+    this.volando = this.posando = this.bucea = false;
+    this.subir = this.bajar = false;
+  }
   /** Taken straight under the water (the Mapa), out of the air if she was in it. */
   sumergir(y: number): void {
     this.volando = this.posando = false;
@@ -197,6 +211,7 @@ export class Paseo {
   }
 
   frame(dt: number, m0: Mando): void {
+    if (this.ajeno) return this.ajena(dt);
     const caida = this.derribada > 0;
     if (caida) this.derribada = Math.max(0, this.derribada - dt);
     // On the ground she only looks round (the stick does not walk her).

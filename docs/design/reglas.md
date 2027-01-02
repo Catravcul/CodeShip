@@ -150,6 +150,7 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
    allí la gente nace y se recluta. Lo vigilan `personajes/data/humanos.test.ts` (cada escenario tiene su fila: un
    escenario nuevo no pasa sin ella), `src/gente-santuarios.test.ts` (caben todos, sin pisarse y a la vista al llegar) y la ley de los
    santuarios (`levels/data/ley-santuarios.ts`).
+7. **A toda la fauna se la puede retar**, en todos los santuarios que hay y en los que se creen (Berón 2027-01-02: «la regla de que toda la fauna se debe poder retar»): cerca de cualquier animal, el botón naranja «Duelo» ofrece un duelo amistoso ([duelo-amistoso.md](duelo-amistoso.md) «Toda la fauna»), también con los insectos. Cada especie sale de su catálogo con sus golpes y lo que le gusta, y ningún escenario pasa las pruebas sin su fila en `RETAR_EN` (`duelo-amistoso/data/retar.ts`). Adaptaciones: los que nadan se retan nadando y los de tierra desde la orilla; las crías no juegan, el botón lleva a un adulto; los cinco animales fijos del bosque de la fosa (esponja, corales, lirio y pluma de mar) no se mueven ni atacan, no se retan; donde no hay fauna (planta, espacio, fotosfera, los interiores), nada.
 
 | Santuario | Cadena | Por persona | Al doble | Prueba |
 | --- | --- | --- | --- | --- |

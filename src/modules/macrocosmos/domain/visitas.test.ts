@@ -3,9 +3,9 @@ import { ECONOMIA, SERVICIOS } from "../data/economia";
 import { edificio } from "../data/ejercito";
 import { HORARIO } from "../data/horario";
 import { ANILLOS, PARTIDA, RADIO } from "../data/partida";
-import { AVENIDA, TERMINAL, VEHICULOS } from "../data/turismo";
+import { AVENIDA, INCENDIO, TERMINAL, VEHICULOS } from "../data/turismo";
 import { Rival } from "./rival";
-import { OBRAS, Partida, esNucleo, radioDe, type EdificioGuerra } from "./partida";
+import { OBRAS, Partida, esNucleo, radioDe, solidezDe, type EdificioGuerra } from "./partida";
 import { rutaA, subidos } from "./visitas";
 
 const una = (santuario = "sabana") => new Partida({ bandos: [0, 1].map((i) => ({ nombre: `B${i}`, santuario, ia: false })), conJefes: false, nacidos: true });
@@ -30,6 +30,7 @@ const conTodo = (p: Partida, tipo: string): EdificioGuerra => {
   expect(p.construir(b, tipo).ok).toBe(true);
   const e = p.edificios.filter((x) => x.bando === 0 && x.tipo === tipo).at(-1)!;
   e.obra = 1;
+  e.solidez = solidezDe(e);
   expect(p.contratar(b, e.id).ok).toBe(true);
   return e;
 };
@@ -204,6 +205,53 @@ describe("el rival, sin Terminal ni Taller", () => {
     const r = new Rival(p, b);
     while (p.tiempo < 300 && !p.terminal(b)) (r.piensa(), p.avanza(0.5));
     expect(p.terminal(b)).toBeDefined();
+  });
+});
+
+describe("el camión de bomberos, de Gestión hídrica", () => {
+  const quema = (p: Partida, e: EdificioGuerra): void => {
+    (p as unknown as { gasta(e: EdificioGuerra, f: number): void }).gasta(e, e.solidez * 0.8);
+  };
+  const camion = (p: Partida) => p.turismo[0]!.vehiculos.find((v) => v.tipo === "bomberos");
+
+  it("un edificio que arde queda a media solidez; y el camión vuelve a casa", () => {
+    const p = una();
+    expect(camion(p)).toBeUndefined();
+    conTodo(p, "depuradora");
+    const e = conTodo(p, "biblioteca");
+    p.avanza(0.1);
+    quema(p, e);
+    expect(p.arde(e)).toBe(true);
+    // Not while it is being struck.
+    p.avanza(1);
+    expect(camion(p)!.fase).toBe("casa");
+    expect(hasta(p, () => !!camion(p)!.fuego?.echa)).toBeLessThan(60);
+    expect(Math.hypot(camion(p)!.x - e.x, camion(p)!.z - e.z)).toBeLessThan(40);
+    const antes = e.solidez;
+    p.avanza(1);
+    expect(e.solidez - antes).toBeGreaterThanOrEqual(INCENDIO.apagaS * 0.99);
+    expect(hasta(p, () => !p.arde(e))).toBeLessThan(60);
+    expect(hasta(p, () => camion(p)!.fase === "casa")).toBeLessThan(60);
+    expect(camion(p)!.fuego).toBeUndefined();
+  });
+
+  it("mientras golpean el santuario no sale, y sin nadie en Gestión hídrica tampoco", () => {
+    const p = una();
+    const d = conTodo(p, "depuradora");
+    const e = conTodo(p, "biblioteca");
+    p.avanza(0.1);
+    quema(p, e);
+    for (let i = 0; i < 300; i++) {
+      el(p, "principal").calma = 0;
+      p.avanza(0.1);
+      expect(camion(p)!.fase).toBe("casa");
+    }
+    d.contratados = 0;
+    expect(p.atiende(d)).toBe(false);
+    for (let i = 0; i < 200; i++) {
+      p.avanza(0.1);
+      expect(camion(p)!.fase).toBe("casa");
+    }
   });
 });
 

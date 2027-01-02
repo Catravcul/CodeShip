@@ -33,11 +33,26 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
 - **Las insignias** son las seis de la selva, porque este santuario ocupa su lugar y ninguna especie es insignia de dos
   santuarios (`heredaInsignias` en `ley-santuarios.ts`). Van en corro sobre el centro.
 - **Los edificios** son los diez modelos de las láminas (`tools/blender/rts_tierra.py` → `public/modelos/tierra/`, medidas en
-  `data/medidas.json`), con su isla y sus troncos. Llegan uno tras otro; mientras tanto, y en la Terminal, que aún no tiene
-  modelo, hay torres provisionales nuestras. Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
+  `data/medidas.json`), con su isla y sus troncos. Llegan uno tras otro; mientras tanto hay torres provisionales
+  nuestras. La Terminal, sin lámina aún, se hace aquí (abajo). Dónde paran las alfombras y dónde se reúne la gente en cada isla (`SUELO_ISLA`) se
   leyó del modelo: `application/islas.test.ts` comprueba que es suelo llano y libre y que ningún vuelo toca un edificio.
+
+## La Terminal y sus vehículos
+
+De los documentos de Berón (cast-love: `11-Terminal-de-vuelo` y la base común de las nubes): la Terminal es vecina del Maestro; el
+transporte público es de las Residencias, la ambulancia del Hospital y el camión de bomberos de Gestión Hídrica, y todos los
+vehículos vuelan, ruedan y nadan. Dejan abiertas la forma, las rutas y las cifras: **todo esto es nuestro y provisional**.
+
+- **La Terminal** (`adapters/three/earth-medium-terminal.ts`): una pista con su H, una sala de llegadas por la que se entra, con
+  mostradores y bancos, una torre de control y un sitio para cada vehículo.
+- **El horario** (`application/transporte.ts`) se repite cada 5 minutos y medio, y todo sale de la hora: la nave baja, para 45 s y se va. El
+  bus, la ambulancia y los bomberos la esperan en la Terminal. Después el bus va al Maestro, Alimentación, Convivencia y Residencias; la
+  ambulancia, al Hospital y al Taller. Los bomberos llenan antes el depósito en la gran laguna, flotando.
+- **Dónde se paran** (`APEADEROS`): suelo llano y a cielo abierto de cada isla, lejos de las alfombras, las plazas y las pozas.
+- **Son ligeros**: cuatro mallas en total, las formas de las guerras (`guerra-vehiculos.ts`). Parados, no se atraviesan.
+- Vigilan: `application/transporte.test.ts` y `adapters/three/earth-medium-terminal.test.ts` (nadie atraviesa un edificio, ni da saltos).
 
 ## Falta
 
-En [pendientes.md](../pendientes.md) «EM»: la Terminal, los interiores, el guardián, los dos jefes finales y quitar la selva
+En [pendientes.md](../pendientes.md) «EM»: la lámina de la Terminal y de sus vehículos, los interiores, el guardián, los dos jefes finales y quitar la selva
 del menú del mundo abierto.

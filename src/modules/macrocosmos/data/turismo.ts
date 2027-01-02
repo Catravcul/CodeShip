@@ -18,7 +18,7 @@ export const TERMINAL = {
   revisionH: 0.5,
 } as const;
 
-export type TipoVehiculo = "bus" | "ambulancia";
+export type TipoVehiculo = "bus" | "ambulancia" | "bomberos";
 export interface VehiculoDef {
   readonly nombre: string;
   /** The building it belongs to: each one of its base that stands has one. */
@@ -29,7 +29,14 @@ export interface VehiculoDef {
 export const VEHICULOS: Readonly<Record<TipoVehiculo, VehiculoDef>> = {
   bus: { nombre: "Transporte público", de: "residencias", plazas: 16, pasoMs: 17 },
   ambulancia: { nombre: "Ambulancia", de: "hospital", plazas: 4, pasoMs: 21 },
+  // His documents (the clouds' «Propuesta de protección y respuesta a emergencias»): kept at the water building, by its reserves. It takes no tourists.
+  bomberos: { nombre: "Camión de bomberos", de: "depuradora", plazas: 0, pasoMs: 21 },
 };
+/**
+ * A building worn below that share of its solidity burns; left in peace, the fire engine puts it out: it gives it back so much
+ * solidity a second, for nothing, up to there. The rest is for hands. Ours, provisional: his documents leave it open.
+ */
+export const INCENDIO = { bajo: 0.5, apagaS: 25 } as const;
 /** How long one stands at each stop (s), and how many stops a bus makes at most in one round. */
 export const PARADA = { s: 1.2, maximo: 4 } as const;
 /** The avenue the vehicles go round the base by, between its two rings of plots (m from the main building): one lane each way. */

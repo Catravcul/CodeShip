@@ -153,12 +153,16 @@ ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. 
 - **El rival** la mantiene atendida y, si cae, la levanta lo primero: mientras no le alcanza, ahorra solo para ella.
 - **El rival aprende a cazar**: si un grupo fácil echa a los suyos sin que venzan a nadie, la próxima vez va uno más (hasta 4, `RIVAL.caza.refuerzo`).
 - **Cómo se ven** (`adapters/three/guerra-vehiculos.ts`): con ruedas; con orugas en la nieve del polo; sobre un colchón de aire en
-  las nubes; con flotadores y hélice bajo el mar. La nave baja a la pista de la Terminal. Llevan una franja del color de su bando.
+  las nubes; con flotadores y hélice bajo el mar; en mundo abierto, con ruedas, flotadores y cuatro anillos para volar (`todo`). La nave baja a la pista de la Terminal. Llevan una franja del color de su bando.
 - **En la hoja** de la Terminal: el próximo vuelo, los turistas y, aparte, los trabajadores de fuera; en la de las Residencias y la
   del Hospital, dónde está su vehículo.
 - Medido IA contra IA, antes → después: sabana 878 → 961 s, polo 685 → 605 s, nubes 881 → 1170 s (ya con el maestro multiespecie, §5.0b); sin hambre y con ganador. La
   Terminal faltó como mucho el 3 % del tiempo. Con 8 plazas por vuelo el rival no reunía sus seis insignias.
-- Fuera por ahora: el vehículo de bomberos (sus documentos lo ponen en Gestión hídrica, sin función decidida) y el mundo abierto.
+- **El camión de bomberos** es de Gestión hídrica: así lo piden los documentos de las nubes («Propuesta de protección y respuesta a
+  emergencias»), sin decir qué hace. Lo que hace es *nuestro* (`INCENDIO`): un edificio por debajo de la mitad de su solidez **arde**
+  y echa humo; cuando dejan de golpearlo, el camión va al más cercano, le echa agua y le devuelve 25 de solidez por segundo,
+  gratis, hasta esa mitad. El resto se repara a mano, pagando. Pide a alguien en Gestión hídrica, y no sale mientras atacan el santuario.
+- En mundo abierto, en earth medio: [earth-medium.md](earth-medium.md) «La Terminal y sus vehículos».
 - Vigilan: `domain/visitas.test.ts` y `adapters/three/guerra-vehiculos.test.ts`.
 
 ## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)

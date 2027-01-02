@@ -13,7 +13,7 @@ import { haVencido } from "../data/grupos-fauna";
 import { TRABAJO, conPuestos } from "../data/trabajo";
 import { COCINA, RESTAURANTES } from "../data/despensa";
 import { ECONOMIA, HOSPITAL, PLAZA } from "../data/economia";
-import { TERMINAL } from "../data/turismo";
+import { INCENDIO, TERMINAL } from "../data/turismo";
 import { animo, cocina, come, cosecha, nuevaDespensa, type Despensa } from "./despensa";
 import { pagan, plazasDe, suple } from "./economia";
 import { ALIMENTA, PACK, TITAN, comidaDe, vecesTitan, type Ser } from "../data/neutrales";
@@ -1245,6 +1245,11 @@ export class Partida {
     return this.edificios.some((e) => e.bando === b.id && e.obra >= 1 && e.calma < ECONOMIA.calmaS);
   }
 
+  /** Whether a building burns: standing, and worn below `INCENDIO.bajo`. */
+  arde(e: EdificioGuerra): boolean {
+    return e.obra >= 1 && e.solidez < solidezDe(e) * INCENDIO.bajo;
+  }
+
   private pasoDinero(b: BandoGuerra, dt: number): void {
     const peligro = this.enPeligro(b);
     const seguro = this.seguro(b);
@@ -1253,10 +1258,14 @@ export class Partida {
     // Who has room for how many: nobody attending, or nothing to eat where they come to eat or sleep, none; whoever is over goes.
     const destinos = suyos.map((e) => {
       const plazas = peligro || !this.atiende(e) || (b.recursos.alimentos <= 0 && (e.tipo === "residencias" || RESTAURANTES.includes(e.tipo))) ? 0 : this.plazasVisita(b, e, turistas);
-      return { id: e.id, tipo: e.tipo, x: e.x, z: e.z, visitas: Math.min(e.visitas, plazas), plazas };
+      return { id: e.id, tipo: e.tipo, x: e.x, z: e.z, visitas: Math.min(e.visitas, plazas), plazas, atendido: this.atiende(e), arde: this.arde(e) && e.calma > PARTIDA.calmaS };
     });
     const t = this.terminal(b);
     this.turismo[b.id]!.paso({ centro: b, edificios: destinos, peligro, ...(t ? { terminal: { x: t.x, z: t.z, atendida: this.atiende(t), paso: t.paso } } : {}) }, dt);
+    for (const v of this.turismo[b.id]!.vehiculos) {
+      const e = v.fuego?.echa && suyos.find((x) => x.id === v.fuego!.en);
+      if (e) e.solidez = Math.max(e.solidez, Math.min(solidezDe(e) * INCENDIO.bajo, e.solidez + INCENDIO.apagaS * dt));
+    }
     suyos.forEach((e, i) => {
       e.visitas = destinos[i]!.visitas;
       b.dinero += ((pagan(e.tipo, e.visitas) + e.visitas * seguro) * dt) / HORARIO.horaS;

@@ -4,7 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2027-01-02
-- **Earth medio en mundo abierto** (Berón): un santuario nuevo en el menú del 1, la cuenca de Hell Creek en el Cretácico, con 195 dinosaurios y otros animales, diez maestros, río y lagunas donde se nada, y once islas sobre árboles unidas por alfombras. Los edificios son aún provisionales ([earth-medium.md](docs/design/earth-medium.md)).
+- **Earth medio en mundo abierto** (Berón): un santuario nuevo en el menú del 1, la cuenca de Hell Creek en el Cretácico, con 195 dinosaurios y otros animales, diez maestros, río y lagunas donde se nada, y once islas sobre árboles unidas por alfombras. Sus diez edificios son los de las láminas; la Terminal de Vuelo es aún provisional ([earth-medium.md](docs/design/earth-medium.md)).
 - **Los edificios de earth medio, modelados** (Berón): los diez sobre sus islas-árbol, el Comandante colosal de raíz y su mini. Aún no salen en ningún mapa ([guerra-revision.md](docs/edificios-arbol/guerra-revision.md)).
 - **Los animales de Hell Creek, para earth medio** (Berón): diez figuras nuevas en el catálogo de animales, del tricerátops al tiranosaurio, con sus medidas reales y sus conductas. Aún no salen en ningún mapa ([macrocosmos.md](docs/design/macrocosmos.md) §7.6b).
 

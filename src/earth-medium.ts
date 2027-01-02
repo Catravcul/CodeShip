@@ -314,8 +314,10 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       const isla = islas.islas.find((w) => w.nodo.id === id);
       if (isla) {
         // In the air before it, the whole building and the trees that hold it.
-        const q = isla.fuera(34, 165);
-        return volarA(q.x, isla.nodo.y + 26, q.z, { x: isla.nodo.x, y: isla.nodo.y + 14, z: isla.nodo.z });
+        // (From the first side where no crown is before her eyes.)
+        const y = isla.nodo.y + 26;
+        const q = [34, -34, 58, -58, 8].map((x) => isla.fuera(x, 165 - Math.abs(x) * 0.2)).find((v) => !plantas.some((a) => a.t > 15 && a.y + a.t > y - 12 && Math.hypot(a.x - v.x, a.z - v.z) < a.t * 0.35 + 4)) ?? isla.fuera(34, 165);
+        return volarA(q.x, y, q.z, { x: isla.nodo.x, y: isla.nodo.y + 14, z: isla.nodo.z });
       }
       if (id.startsWith("bajo:")) {
         const w = islas.islas.find((q) => q.nodo.id === id.slice(5));

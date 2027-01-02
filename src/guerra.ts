@@ -7,6 +7,7 @@ import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
 import { HEROE } from "@modules/macrocosmos/data/heroes";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { investigacion } from "@modules/macrocosmos/data/investigaciones";
+import { MULTIESPECIE } from "@modules/macrocosmos/data/ejercito";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { conPuestos } from "@modules/macrocosmos/data/trabajo";
 import { PRIMER_SOLAR_PUNTO, Partida, claseDe, enCampo, vivencia, type BandoGuerra, type Suceso, type UnidadGuerra } from "@modules/macrocosmos/domain/partida";
@@ -145,7 +146,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       if (!tipo) return hud.pista("");
       hud.hoja = undefined;
       // By a key place already in view, the camera stays there.
-      const aqui = partida.libres(mio, tipo).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
+      const aqui = partida.libres(mio).some((i) => i >= PRIMER_SOLAR_PUNTO && Math.hypot(partida.solar(mio, i).x - mira.x, partida.solar(mio, i).z - mira.z) < 70);
       Object.assign(mira, { ...(aqui ? {} : { x: mio.x, z: mio.z }), alto: Math.max(mira.alto, 130) });
       const n = obreros().length;
       hud.pista(`${edificioDe(tipo, mio.tierra)!.nombre}: toca un solar amarillo. ${n ? (n === 1 ? "Lo levanta quien has elegido" : `Lo levantan tus ${n} elegidos`) : "Lo empieza el más cercano"}`, true);
@@ -458,10 +459,6 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
         caido = partida.bandos[s.bando]!;
         hud.aviso(`${caido.nombre} pierde su ${edificioDe(s.por, caido.tierra)!.nombre.toLowerCase()} y queda fuera`, partida.aliados(s.bando, mio.id) ? "mal" : "bien");
       }
-      if (s.tipo === "fusion") {
-        hud.aviso(s.bando === mio.id ? "Tu Centro de convivencia es el nuevo maestro: la humanidad y las demás formas de vida ya son una sola raza" : `El Centro de convivencia de ${partida.bandos[s.bando]!.nombre} es su nuevo maestro: ahora es su núcleo`, partida.aliados(s.bando, mio.id) ? "bien" : "", s.bando === mio.id ? s : undefined);
-        continue;
-      }
       const aliado = s.bando !== mio.id && partida.aliados(s.bando, mio.id) ? partida.bandos[s.bando] : undefined;
       if (aliado && s.tipo === "ataque" && Math.hypot(s.x - aliado.x, s.z - aliado.z) < PARTIDA.casaM + 20) hud.aviso(`${aliado.nombre}, de tu grupo, tiene visita`, "mal", s);
       if (s.bando !== mio.id) continue;
@@ -475,7 +472,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       else if (s.tipo === "hecho") hud.aviso(`${edificioDe(s.edificio, mio.tierra)!.nombre}: en pie. Mete a alguien dentro para que funcione`, "bien");
       else if (s.tipo === "absorbido") hud.aviso(`Un agujero negro se lleva: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
       else if (s.tipo === "nevaeh") hud.aviso(s.esta ? `Has encontrado a Nevaeh: enseña a cualquiera, hasta el nivel ${TOPE}` : "Nevaeh se ha ido a otro escondite", s.esta ? "bien" : "", s.esta ? s : undefined);
-      else if (s.tipo === "mejora") hud.aviso(`Tu santuario ya es de grado ${s.n}`, "bien");
+      else if (s.tipo === "mejora") hud.aviso(s.n === MULTIESPECIE.grado ? "Tu Edificio maestro ya es de grado 2 y multiespecie: a quien llames desde ahora será un maestro" : "Tu Edificio maestro ya es de grado 3: la simbiosis une a tus residentes y maestros en una nueva raza", "bien");
       else if (s.tipo === "investigada") hud.aviso(`Investigación terminada: ${investigacion(s.id)!.nombre}`, "bien");
       else if (s.tipo === "cuadrilla") hud.aviso(`Nadie libre: una cuadrilla de fuera levanta tu ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "", s);
       else if (s.tipo === "externos-se-van") hud.aviso(`Sin dinero, ${s.cuantos === 1 ? "se va quien trabajaba" : `se van ${s.cuantos} que trabajaban`} en: ${edificioDe(s.edificio, mio.tierra)!.nombre}`, "mal", s);
@@ -533,7 +530,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
       for (const r of rivales) r.piensa();
     }
     // What one sees changes where one may build.
-    vista.solares = obra ? partida.libres(mio, obra) : [];
+    vista.solares = obra ? partida.libres(mio) : [];
     const ss = partida.sucesos.splice(0);
     vista.sucede(ss);
     cuenta(ss);

@@ -1,7 +1,7 @@
 import { HORARIO } from "../data/horario";
 import { ECONOMIA } from "../data/economia";
 import { endurecimiento } from "./ejercito";
-import { POBLACION, GASTABLES, NUEVO_MAESTRO, edificio, nivel, type Nivel, type Rol } from "../data/ejercito";
+import { POBLACION, GASTABLES, MULTIESPECIE, edificio, llegaCon, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
 import { investigacion } from "../data/investigaciones";
 import { QUIMERA } from "../data/quimeras";
@@ -83,7 +83,7 @@ export class Rival {
     const { p, b } = this;
     const [e] = p.edificios
       .filter((x) => x.bando === b.id && x.obra >= 1 && !x.endurece && (endurecimiento(x.tipo, x.dureza)?.grado ?? 9) <= b.grado)
-      .sort((x, y) => x.dureza - y.dureza || Number(p.esNucleo(y)) - Number(p.esNucleo(x)));
+      .sort((x, y) => x.dureza - y.dureza || Number(esNucleo(y.tipo)) - Number(esNucleo(x.tipo)));
     const pide = e && endurecimiento(e.tipo, e.dureza)!.coste;
     if (e && pide && !GASTABLES.some((k) => b.recursos[k] < (pide[k] ?? 0) * RIVAL.duroCon)) p.endurecer(b, e.id);
   }
@@ -97,7 +97,7 @@ export class Rival {
   private trabajo(): void {
     const { p, b } = this;
     const lejos = (q: Punto) => Math.hypot(q.x - b.x, q.z - b.z);
-    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && enCampo(u) && u.plantilla === undefined);
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) <= 2 && !u.heroe && enCampo(u) && u.plantilla === undefined);
     // (Whoever is in their free time takes on no post: `Partida.trabajar`.)
     const sobran = () => suyos.filter((u) => p.turno(u) !== "libre" && u.orden.tipo === "quieto" && u.rival === undefined && u.profesion !== "explorador" && !this.guardia.includes(u.id) && !this.cazan.includes(u.id) && !this.conLaOla.has(u.id) && lejos(u) < PARTIDA.casaM * 1.5);
     let quedan = suyos.length - PARTIDA.inicio.gente.length;
@@ -137,17 +137,17 @@ export class Rival {
       const quien = maestro && !sobran().length ? [...suyos].sort((x, y) => Math.hypot(x.x - e.x, x.z - e.z) - Math.hypot(y.x - e.x, y.z - e.z)) : sobran();
       const van = quedan > 0 || maestro ? p.trabajar(b, (maestro ? quien : quien.slice(0, Math.min(faltan, quedan))).map((u) => u.id), e.id) : [];
       quedan -= van.length;
-      // Nobody to spare: one more of the first level joins for it, one at a time. Not through `une`, whose limit is for
+      // Nobody to spare: one more joins for it, one at a time. Not through `une`, whose limit is for
       // those of the field: whoever arrives for a post goes straight into it (this runs first), so at most one per post.
       // (Or an outsider, with money to spare for some hours.)
       if (van.length < faltan && b.dinero >= ECONOMIA.salarioH * RIVAL.horasExternos && p.contratar(b, e.id).ok) continue;
-      if (van.length < faltan && !b.colas.some((c) => c.nivel === 1)) p.reclutar(b, 1, "guerrero");
+      if (van.length < faltan && !b.colas.some((c) => c.nivel <= 2) && !(b.grado >= MULTIESPECIE.grado && this.bastanMaestros())) p.reclutar(b, llegaCon(b.grado), "guerrero");
       if (van.length < faltan) return;
     }
   }
 
   /** The rivals' buildings it has seen (and those sides still in). */
-  private conocidos(): readonly { readonly bando: number; readonly tipo: string; readonly paso?: number; readonly x: number; readonly z: number }[] {
+  private conocidos(): readonly { readonly tipo: string; readonly x: number; readonly z: number }[] {
     return [...this.p.niebla.recuerdos[this.b.id]!.values()].filter((r) => !this.p.bandos[r.bando]!.fuera);
   }
 
@@ -162,7 +162,7 @@ export class Rival {
   /** Whoever scouts goes to the nearest thing not seen; all seen, round the key places again. */
   private explora(): void {
     const { p, b } = this;
-    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) === 1 && !u.heroe && u.plantilla === undefined);
+    const suyos = p.unidades.filter((u) => u.bando === b.id && claseDe(u) <= 2 && !u.heroe && u.plantilla === undefined);
     // Nobody at it: one of its people with nothing else to do takes the role.
     if (!suyos.some((u) => u.profesion === "explorador")) {
       const libre = suyos.find((u) => u.profesion === "guerrero" && enCampo(u) && u.orden.tipo === "quieto" && u.rival === undefined && !this.guardia.includes(u.id) && !this.cazan.includes(u.id));
@@ -217,7 +217,7 @@ export class Rival {
   private grandeQueToca(): Animal | undefined {
     const { p, b } = this;
     const cual = ([3, 4] as const).map((n) => nivel(n)).find((v) => v.vence && !haVencido(b.vencidos, v.vence));
-    if (!cual || b.vencidos.length < nivel(2).animales! || b.grado < cual.grado - 1) return undefined;
+    if (!cual || b.vencidos.length < RIVAL.caza.antes || b.grado < cual.grado - 1) return undefined;
     const [m] = p.fauna.manadas
       .filter((g) => g.casa.lado === b.lado && g.grupo.some((a) => a.grande === cual.vence && a.ataca === undefined && p.duelos.puede(a)))
       .sort((x, y) => p.duelos.energiaGrupo(x) - p.duelos.energiaGrupo(y));
@@ -240,7 +240,9 @@ export class Rival {
     nuevos.sort((x, y) => y.energia - x.energia);
     const listos = [...ya, ...nuevos].filter(sano);
     // By their energy, not by heads: one of level 2 is worth three of level 1, and animals of a harder map are born with more.
-    const falta = pide ? pide(presa.manada) : (p.duelos.energiaGrupo(presa.manada) * nivel(1).energia) / RIVAL.caza.porCada;
+    // Its first species, on which its second tier waits, without risking it: with more of them.
+    const aTiro = p.domesticadas(b).length ? 1 : RIVAL.caza.primera;
+    const falta = pide ? pide(presa.manada) : (aTiro * p.duelos.energiaGrupo(presa.manada) * nivel(1).energia) / RIVAL.caza.porCada;
     const bastan = listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
     const hacen = bastan && !pide ? Math.max(RIVAL.caza.van, bastan) : bastan;
     // (Far from enough, as against the animals of a harder map, they had better train meanwhile than wait.)
@@ -420,6 +422,7 @@ export class Rival {
     for (const t of PARTIDA.inicio.edificios) tiene.set(t, (tiene.get(t) ?? 0) - 1);
     const crecidos = new Map<string, number>();
     let ahorra = false;
+    let corto: string | undefined;
     let espera = false;
     let queda = false;
     for (const t of RIVAL.plan) {
@@ -464,17 +467,22 @@ export class Rival {
       if (r.ok || !ESPERA.has(r.motivo)) continue;
       espera = r.motivo === "grado";
       ahorra = !espera;
+      corto = r.motivo;
       queda = true;
       break;
     }
     if (!queda) this.aloja(punto);
     // A tier up when its plan asks for it; what it wants next, it saves for.
     const r = espera ? p.mejorar(b) : undefined;
-    if (r && !r.ok && r.motivo !== "ocupado" && r.motivo !== "maximo") ahorra = true;
+    if (r && !r.ok && !["ocupado", "maximo", "domestica"].includes(r.motivo)) (ahorra = true), (corto = r.motivo);
     // People: the highest level it can; saving, only while it is short of them.
     const ensenan = p.unidades.filter((u) => u.bando === b.id && u.orden.tipo === "ensenar").length;
-    const pocos = this.libres().length + this.cazan.length + ensenan < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
-    if (ahorra && !pocos) return;
+    // (Each worth the room they take: a master, three beginners. By heads, with masters alone it would be short of people for ever, and never save.)
+    const valen = [...this.libres(), ...this.cazan.flatMap((id) => p.blanco(id)?.u ?? [])].reduce((n, u) => n + (u.heroe ? 1 : nivel(claseDe(u)).coste.poblacion), 0);
+    const pocos = valen + ensenan < Math.min(RIVAL.gente[2], RIVAL.gente[0] + p.tiempo / RIVAL.gente[1]);
+    // (Saving, one of its insignias still joins if it has all their price and that takes nothing of what it is short of.)
+    const { coste: pide } = nivel(3);
+    if (ahorra && !pocos) return void (corto && !(corto in pide) && GASTABLES.every((k) => b.recursos[k] >= (pide[k] ?? 0)) && this.une(3));
     // Its first insignia comes after its first one of more power (a final boss, or a guardian): a short match would end without any.
     const suyos = (n: Nivel) => p.unidades.filter((u) => u.bando === b.id && claseDe(u) === n && !u.heroe).length + b.colas.filter((c) => c.nivel === n).length;
     const primero = suyos(5) + suyos(4) > 0 && suyos(3) === 0;
@@ -486,9 +494,16 @@ export class Rival {
     }
   }
 
+  /** Whether its masters, who are all that join from the second tier on, and its beginners take all the room it gives them: the rest is for those of more power. */
+  private bastanMaestros(): boolean {
+    const suyos = this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) <= 2 && !u.heroe && u.plantilla === undefined);
+    return suyos.reduce((k, u) => k + nivel(claseDe(u)).coste.poblacion, 0) >= this.p.limite * RIVAL.maestros;
+  }
+
   private une(n: Nivel): boolean {
     // The first ones are many and small: past these, room is kept for those of more power.
     if (n === 1 && this.p.unidades.filter((u) => u.bando === this.b.id && claseDe(u) === 1 && !u.heroe && u.plantilla === undefined).length >= RIVAL.iniciados * this.holgura) return false;
+    if (n === 2 && this.bastanMaestros()) return false;
     const oficio: Rol = n <= 2 ? RIVAL.oficios[this.oficio % RIVAL.oficios.length]! : "guerrero";
     // Which insignia: one it lacks, starting at another one in each match and on each side.
     const r = this.p.reclutar(this.b, n, oficio, n === 3 ? this.p.jefeQueFalta(this.b, 3, this.suerte + this.b.id) : undefined);
@@ -611,10 +626,7 @@ export class Rival {
     const { terreno } = this.p;
     const d = (q: Punto) => terreno.distancia(q.x, q.z, this.b);
     const sabe = this.conocidos();
-    // Everyone is told when a living-together centre becomes the core, so what it remembers of its step does not count; not
-    // knowing where that centre is, it goes for the first main building, which is in the same base.
-    const nuevo = (bando: number) => !!this.p.nuevoMaestro(bando) && sabe.some((e) => e.bando === bando && e.tipo === NUEVO_MAESTRO.edificio);
-    const casas = sabe.filter((e) => e.tipo === (nuevo(e.bando) ? NUEVO_MAESTRO.edificio : "principal"));
+    const casas = sabe.filter((e) => e.tipo === "principal");
     const [r] = [...(casas.length ? casas : sabe)].sort((x, y) => d(x) - d(y));
     return r && { x: r.x, z: r.z };
   }

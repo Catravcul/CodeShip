@@ -136,7 +136,7 @@ números: todo lo de abajo es nuestro.
 | Nivel | Quiénes | Poder | De dónde sale | Pide | Tope |
 |---|---|---|---|---|---|
 | 1 | **Recién iniciados**: humanos normales que han llegado al santuario | un humano normal | Edificio maestro (SAB-003) | grado 1 | población |
-| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Centro de convivencia (SAB-005) | ciencia («Cuidado de animales», su refugio, y 250 de conocimiento), combate («Fuerza» o «Yoga») y 3 especies de animales del santuario vencidas; grado 2 (§4.3) | población |
+| 2 | **Maestros**: humanos capaces de vencer al animal normal más poderoso, y los animales (o microorganismos) que han aprendido la transformación (en humano y en otros animales) con ese poder | ×1 | Edificio maestro (SAB-003), desde que es multiespecie | grado 2, y desde entonces son los únicos que se unen (§5.0b) | población |
 | 3 | **Insignias** (los emblemas, nacen de su esfera, en forma animal) | ×1 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 700 de conocimiento + haber vencido a una quimera (§7.8) | 6, una de cada |
 | 4 | **Guardianes**: el dragón y la catástrofe natural que cubre los límites del mapa | ×1 000 000 | Comandante del Agua colosal (BIO-001) | grado 3 + 1300 de conocimiento + haber vencido a una abominación (§7.8) | 2, uno de cada |
 | 5 | **Jefes finales** (los Wendigos), héroes secundarios: **llegan en el nivel 1** y suben hasta aquí (§7.3.1) | ×1 sexdecillón (10^96, escala larga del español; 10^51 en la corta) al llegar al 5 | Edificio maestro (SAB-003) | la investigación «Salón del grimorio»; 1.º grado 1 (solo población), 2.º grado 2, 200 de energía y 50 de materia técnica | 2, uno de cada |
@@ -147,7 +147,7 @@ números: todo lo de abajo es nuestro.
 
 > Berón, 2026-12-27: «todas las unidades siguen saliendo de residencia… los maestros puedes hacer que nazcan del centro de
 > convivencia… los insignia y guardianes podrían salir del colosal comandante de agua; quizás los wendigos deberían salir
-> del edificio maestro?». Así queda (*propuesta nuestra donde él lo dejó abierto; se cambia en una línea de `NIVELES`*).
+> del edificio maestro?». Los maestros, desde el 2027-01-02, del Edificio maestro (§5.0b); lo demás queda así (*propuesta nuestra donde él lo dejó abierto; se cambia en una línea de `NIVELES`*).
 
 Es el nivel con que llega cada uno: desde el 2026-12-30 **todos suben** (§7.3.2). «Fila» es la de esta tabla (`UnidadGuerra.clase`); `nivel`, el
 que tiene ahora.
@@ -327,25 +327,22 @@ y en la guerra la lleva `Partida.liberacion` con `FORMA_LIBERADA` (`data/hechizo
 > grandes y visibles que las unidades nivel1 no? en warcraft eso permitía visualizar fácilmente a las unidades por su
 > tamaño y diseño, lo mismo tendría que pasar con lo insignia y los wendigos pues los dragones si que están grandes».
 
-- **Tres requisitos** (`NIVELES[2]`, `puedeReclutar`), cada uno con su marca en la carta del maestro:
-  **ciencia** (la investigación «Cuidado de animales» y 250 de conocimiento), **combate** (una investigación del Centro
-  de entrenamiento: «Fuerza» o «Yoga», cualquiera de las dos, porque un maestro cubre cualquier rol; `combateDe`) y **animales** (3 especies **del mapa** vencidas en duelo, sean del bioma que sean, §7.2).
-  *Qué investigación de combate y cuántas especies, propuesta nuestra; se cambian en `NIVELES`.* El rival las cumple
-  hacia el minuto 5 a 8.
+- **Qué piden** (Berón 2027-01-02, en lugar de los tres requisitos de ciencia, combate y animales): solo su precio y que el
+  Edificio maestro sea multiespecie. Lo que costaba desbloquearlos lo pide ahora el edificio para subir (§5.0b).
 - **De qué animal nace cada maestro** (Berón 2026-12-30 11:24: «los maestros nacen de los animales
   vencidos/domesticados, por lo cual son locales y no dependen del santuario, de momento los maestros nacen random con
   las especies conquistadas, de modo que se puede tener mucha variedad de maestros en un mapa que tenga varios biomas»):
   al unirse, cada maestro toma **al azar una de las especies que su bando ha vencido en ese mapa** (`especieDeMaestro`,
   `UnidadGuerra.especie`) y la conserva; no depende del santuario del bando. Vale igual para el rival, que caza en su
-  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació («Maestro (oso polar)»).
-  *Nuestro:* una quimera o una abominación vencidas cuentan para el requisito pero no son especie de la que nacer; el azar se repite (sale
+  lado. La carta del maestro dice de cuáles puede nacer y su panel, de cuál nació y de qué tipo es («Maestro animal (oso polar)»).
+  *Nuestro:* una quimera o una abominación vencidas no son especie de la que nacer; el azar se repite (sale
   del número de la unidad), así que la misma partida da los mismos maestros.
 - **Cómo se ve cada uno**: figura humana con la cabeza y la cola de su animal (`vestirAnimal`) y los colores de su
   especie (`data/maestros-guerra.ts`: **todas** las especies de todos los hábitats tienen los suyos; lo vigila
   `santuarios-guerra.test.ts`). El cuerpo mide lo mismo en todos: los cuernos del markhor o las astas del reno se alzan
   por encima en vez de encogerlo, y la capa y el bastón van por los brazos, no por las antenas (`cuerpoMaestro`). Los
   maestros de `SantuarioGuerra.maestros` quedan para quien no tenga especie (uno puesto a mano en una prueba).
-- **Nombres**: «Maestro» y su animal; lo que hace en cada momento lo dice su rol (§7.11).
+- **Nombres**: «Maestro animal» o «Maestro humano» (§5.0b) y su animal; lo que hace en cada momento lo dice su rol (§7.11).
 - **Tallas en el campo** (`guerra-vista.ts`, `guerra-modelos.ts`): un iniciado mide 5,6; un maestro, 8,6 (la mitad más);
   una insignia, 13,5 de largo; un Wendigo, 14 de alto; el dragón, 31 de envergadura. El aro del suelo crece igual. Por qué
   son así frente a los edificios, en §5.2b (`TALLA_UNIDAD` de `data/partida.ts`).
@@ -391,20 +388,20 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 
 | Edificio | Código | Papel | Da | De él sale |
 |---|---|---|---|---|
-| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua | exploradores y los Wendigos |
+| Edificio maestro | SAB-003 | principal | grados 1→2→3, población, algo de agua; multiespecie en el 2 (§5.0b) | residentes, luego maestros; y los Wendigos |
 | Residencias | SAB-004 | población | +12 de población | nadie |
 | Centro de alimentación | SAB-006 | recurso | alimentos y biomasa | nadie |
 | Huerto solar | SAB-011 | recurso | energía | — |
 | Taller | SAB-009 | recurso | materia técnica | — |
 | Gestión hídrica | SAB-012 | recurso | agua | — |
-| Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros |
+| Centro de entrenamiento | SAB-001 | tropa | sus salas: mejoras de combate | guerreros y estrategas |
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
-| Centro de convivencia | SAB-005 | apoyo | +6 de población (habitaciones para seres de toda especie), mejoras de apoyo y el refugio de animales; en su último paso, **el nuevo maestro** (§5.0b) | estrategas y los maestros |
+| Centro de convivencia | SAB-005 | apoyo | artes, cultura y campeonatos; sus salas: mejoras de apoyo | nadie |
 | Hospital | SAB-017 | apoyo | cura a turistas y animales y vive del seguro de vida; los rendidos descansan la mitad (§5.0c; 150 de conocimiento, grado 2) | médicos |
 | Comandante del Agua colosal | BIO-001 | defensa, **núcleo** | +60 de agua, se defiende solo. Ya está al empezar y no se construye (§5.0) | las insignias y los dos guardianes (con el grado 3) |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
-de maestros (el refugio del Centro de convivencia), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
+de maestros (los da el Edificio maestro), vivero de esferas y núcleo del guardián (el Comandante del Agua) y
 salón del grimorio (una sala del Edificio maestro). Una prueba lo vigila (`ejercito.test.ts`).
 
 En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua, 30 de alimento (sus fresas) y 4 de energía por edificio, hasta 10 ([comandante-solar.md](comandante-solar.md) «En la guerra»).
@@ -431,31 +428,37 @@ En el Polo, el comandante es el **Solar**: las mismas reglas, pero da 20 de agua
 - **Lo que cambia en la economía:** el agua (o la luz del Solar) del comandante corre desde el primer minuto. Una base
   recién empezada tiene 80 de agua para 24 que pide; la Gestión hídrica hace falta más tarde, al crecer.
 
-### 5.0b El centro de convivencia, edificio maestro 2.0, y la nueva raza (Berón 2027-01-01)
+### 5.0b El Edificio maestro, multiespecie, y los dos tipos de maestro (Berón 2027-01-02)
 
-> «El centro de convivencia sirve para la simbiosis, allí llegan seres de todo tipo y se realizan actividades como campeonatos
-> o actividades multiespecie […] habitaciones especiales para los animales que iban llegando en su forma animal o humanoide,
-> igualmente se les ofrecía habitaciones especiales para estudiar y entrenar […] es el edificio maestro 2.0, cuando llega a su
-> máximo nivel el maestro deja de ser el núcleo y el de convivencia se vuelve el nuevo maestro por estar habituado para seres
-> de toda especie, es el punto en que la humanidad y otras formas de vida se fusionan y forman una nueva raza».
+> «el edificio de convivencia ha vuelto a ser de artes y cultura y campeonatos, el maestro en nivel2 se vuelve multiespecie y las
+> nuevas unidades generadas son todas maestros pero se distingue dos tipos de maestro, los que son animales que se pueden
+> transformar en humanos y los que son humanos que se pueden transformar en animales, además de recursos ahora el edificio pedirá
+> que se haya domesticado a una especie del santuario para poder pasar a nivel2, queda por definir las unidades que creará en
+> nivel3 y si tiene algún requisito».
 
-- **Mientras crece**: acoge a 6 (con la mitad más por paso, como las Residencias). Dos salas nuevas: **Habitaciones para cada especie**
-  (+6) y **Salas de estudio y entrenamiento multiespecie** (las formaciones tardan un 20 % menos en todo el santuario; grado 2).
-  Dos formaciones: **Estudio multiespecie** y **Campeonato multiespecie** (grado 2).
-- **Su máximo nivel** es «Avanzado» (★★, pide el grado 3; *lectura nuestra*: la dureza va aparte y no cuenta). Al acabar la
-  obra es el **nuevo maestro** (`NUEVO_MAESTRO`, `Partida.nuevoMaestro`): el núcleo es él y no el Edificio maestro, que puede caer sin
-  que acabe la partida. Si cae convivencia, sí acaba. El comandante colosal sigue siendo núcleo.
-- **Hace todo lo que hacía el primero** (`haceDe`): llama a los residentes y a los jefes que nacían en él, allí vuelven los
-  rendidos, tiene el salón del grimorio y la acogida, se defiende solo, ve igual de lejos y aguanta como mínimo lo mismo (3 000, por
-  su dureza, que **hereda la del Edificio maestro** si era mayor). Conserva dos filas de espera, la suya y la del primero
-  (`Partida.colaDe`): no se llama a menos gente a la vez que antes. Con el primero caído, se mantienen también su población y su agua.
-- **La nueva raza** (Berón eligió «Toda tu gente, al completarse»): en ese momento todos los residentes y maestros, y los que
-  lleguen después, tienen un 15 % más de energía y de fuerza (`NUEVA_RAZA`, *números nuestros*) y el hechizo **Transformación** 🐾: toman
-  la forma de su animal y vuelven a la humana. Un aro verde los señala. Insignias, guardianes, Wendigos y el héroe siguen igual.
-- **Solo se construye en la base**, no en los puntos clave (*lectura nuestra*): será el núcleo, y el hogar está donde el núcleo.
-- **Todos se enteran** con un aviso, porque el núcleo que hay que derribar cambia. El rival automático también lo amplía, al
-  final de su plan, y ataca el núcleo que lo sea en ese momento; si aún no ha visto ese centro, va al Edificio maestro.
-- Pruebas: `domain/nuevo-maestro.test.ts`.
+Sustituye a lo del 2027-01-01 (convivencia como «maestro 2.0» y nuevo núcleo). El nivel del Edificio maestro es el grado del santuario
+(*lectura nuestra*). Datos en `MULTIESPECIE`, `data/ejercito.ts`.
+
+- **Para subir al 2** hace falta, además de los recursos, una especie **domesticada**: un animal **de su tierra** vencido en un duelo
+  (`Partida.domesticadas`; Berón ya usó «vencidos/domesticados» como lo mismo, §4.3). No valen ni los de otra tierra ni una quimera.
+- **Desde el 2, quien se une es un maestro** (`llegaCon`): ya no salen residentes, y los relevos de los puestos llegan también de maestros.
+  Los residentes que había siguen igual,
+  y los que ya estaban en la fila al subir llegan como lo que se pagó: residentes. Los maestros cubren los puestos vacíos cuando no queda un residente libre.
+- **Dos tipos** (`UnidadGuerra.origen`): el **maestro animal** llega con su forma de animal y se transforma en humano; el **maestro
+  humano**, al revés. Los dos con el hechizo Transformación 🐾 (§7.8d). Llegan por turnos, tantos de uno como de otro, y son iguales
+  en energía y fuerza (*las dos cosas, nuestras*).
+- **En el 3, la simbiosis**: todos los residentes y maestros, y los que lleguen, son la **nueva raza** (las fichas de `cast-love`, «Roster base
+  11»: «en nivel 3 alcanza la simbiosis de todos sus integrantes»; y «Toda tu gente, al completarse», Berón 2027-01-01): un 15 % más de
+  energía y de fuerza (`NUEVA_RAZA`, *nuestro*), las dos formas y un aro verde. **Por definir** (Berón): qué unidades
+  crea y si pide algo más. Mientras, siguen llegando los dos tipos de maestro y solo pide recursos.
+- **El Edificio maestro es siempre el núcleo**, con el comandante colosal (§5.0).
+- **Convivencia** es de artes, cultura y campeonatos: formaciones Asamblea, Taller de artes y Campeonato. Sin población propia ni gente que nazca en
+  ella. El cuidado de los animales pasa al Edificio maestro, y el rol de estratega se aprende en el Centro de entrenamiento (las fichas: «preparación
+  estratégica y de combate»). Conserva sus tres mejoras de apoyo: las fichas dejan pendiente qué pasa con ellas.
+- **El rival** sigue llamando gente si le falta la especie, y a por la primera manda a más gente de la justa (`RIVAL.caza.primera`).
+  Cuenta a los suyos por el sitio que ocupan, guarda la mitad de su población para los de más poder (`RIVAL.maestros`) y, mientras
+  ahorra, llama a las insignias que puede pagar sin gastar lo que le falta. Medido (rival contra rival) en sabana, reino, fondo y polo: grado 2 antes del minuto 5.
+- Pruebas: `domain/multiespecie.test.ts`.
 
 ### 5.0c El hospital: turistas, animales y el seguro de vida (Berón 2027-01-01)
 
@@ -494,7 +497,7 @@ la vez. Reglas: `puedeInvestigar` (`domain/ejercito.ts`) e `investigar`, `enCola
 |---|---|
 | Centro de ciencias | **10 paquetes de conocimiento**, en orden (INV-01…10): +100, +100, +120, +130 (grado 1), +150 ×3 (grado 2), +200 ×3 (grado 3): 1 500 en total. Se pagan en energía y alimentos (los investigadores trabajan dentro) y, los últimos, también en materia técnica y biomasa: del primero (80 ⚡, 40 🍎) al último (360 ⚡, 280 🍎, 200 🔩, 130 🌿) · Investigación médica (recuperan ×1,25; grado 2) |
 | Centro de entrenamiento | Fuerza (cuerpo ×1,15) · Yoga (invocaciones ×1,15) · Técnicas de combate (todo ×1,10; tras Fuerza) · Resistencia (energía ×1,2; grado 2) · Agilidad (andar ×1,15; grado 2) · Recuperación física (recuperan el doble de rápido; tras Yoga) |
-| Centro de convivencia | **Cuidado de animales** (abre el refugio: los maestros) · Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) · Habitaciones para cada especie (+6 de población) · Salas de estudio y entrenamiento multiespecie (formaciones ×0,8 de tiempo; grado 2) |
+| Centro de convivencia | Coordinación colectiva (todo ×1,05) · Recuperación mental (descansos ×0,75) · Cooperación en la reconstrucción (obras y reparaciones ×1,5; grado 2) |
 | Hospital | Diagnóstico multiespecie (seguro ×1,5) · Quirófanos (descansos ×0,8, también los de los animales; tras Diagnóstico) · Partos, pediatría y guardería (visitas ×1,25 en todo el santuario) · Morgue y anatomía (investigar ×0,9 de tiempo) |
 | Edificio maestro | **Salón del grimorio** (abre los Wendigos; solo si todos los santuarios de la guerra tienen jefe final) |
 | Residencias | Ampliación residencial (+4 de población cada una) |
@@ -591,8 +594,8 @@ Datos en `DUREZA` (`data/ejercito.ts`), precio en `endurecimiento` (`domain/ejer
 - **Sin nadie dentro, el edificio** (`Partida.atiende(e)`, la pregunta única; `atencionDe(tipo)` dice qué hace en cada
   uno quien lo atiende, y `PARA_SIN_NADIE`, qué se para):
   - **no investiga**: no se puede pedir (motivo `nadie`) y lo que estaba en marcha se para donde iba;
-  - **no llama gente**: quien llega pasa su iniciación con quien atiende el edificio del que sale (el residente, en el
-    edificio maestro; los maestros, en convivencia; insignias y guardianes, en el comandante). No se puede pedir y quien
+  - **no llama gente**: quien llega pasa su iniciación con quien atiende el edificio del que sale (residentes y maestros, en el
+    edificio maestro; insignias y guardianes, en el comandante). No se puede pedir y quien
     venía espera;
   Nada se pierde ni se devuelve: al entrar alguien, todo sigue.
 - **Las clases** (la acogida, el yoga, la cocina y las demás formaciones) las da primero quien atiende el edificio, si
@@ -1375,7 +1378,7 @@ Lo que sigue describe esa garganta, y las reglas de siempre de los edificios que
 > rol; entonces ahora solo se generan humanos generales y se puede ver sus casillas con una opción por rol, de ese modo el
 > jugador decide si hacerles rotar o dejar a uno siempre de medico… todos tienen el rol».
 
-- **Residentes generales**: del Edificio maestro sale «Residente», y del Centro de convivencia, «Maestro»; ya no se elige
+- **Residentes generales**: del Edificio maestro sale «Residente» y, desde el grado 2, «Maestro»; ya no se elige
   oficio al llamarlos. Llegan al puesto que más falta (`siguienteRol`, `ROL.reparto`) y rotan.
 - **Rotar o fijo**: quien rota cambia de rol cada **jornada** (90 s), nunca en plena pelea ni al mismo; darle un rol a mano
   lo deja fijo (`Partida.ponRol`, `Partida.rotar`). Insignias, guardianes y Wendigos rotan igual (Berón 2026-12-31: «las

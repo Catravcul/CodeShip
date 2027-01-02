@@ -1,4 +1,4 @@
-import { haceDe, type Grado, type Precio, type Recurso } from "./ejercito";
+import type { Grado, Precio, Recurso } from "./ejercito";
 
 /**
  * LAS INVESTIGACIONES DE CADA EDIFICIO (Berón 2026-12-27; docs/design/macrocosmos.md §7, docs/design/guerra-paquetes-rts.md).
@@ -25,10 +25,6 @@ export interface Efecto {
   readonly obra?: number;
   /** Population each Residencias adds. */
   readonly poblacionResidencia?: number;
-  /** Population the living-together centre adds. */
-  readonly poblacionConvivencia?: number;
-  /** Times a training takes. */
-  readonly formacion?: number;
   /** Times each resource its buildings produce. */
   readonly produce?: Readonly<Partial<Record<Recurso, number>>>;
   /** Times a research takes. */
@@ -85,10 +81,6 @@ export const INVESTIGACIONES: readonly Investigacion[] = [
   { id: "agilidad", edificio: "gimnasio", nombre: "Agilidad y coordinación", sala: "Artes marciales · SAB-001 I04", da: "Tu gente anda un 15 % más rápido", coste: { energia: 160, biomasa: 60 }, s: 18, grado: 2, efecto: { paso: 1.15 } },
   { id: "recuperacion", edificio: "gimnasio", nombre: "Recuperación física", sala: "Yoga · SAB-001 I05", da: "Fuera de la pelea recuperan la energía el doble de rápido", coste: { energia: 180, alimentos: 80, biomasa: 40 }, s: 18, requiere: "yoga", efecto: { recupera: 2 } },
   // The living-together centre's rooms (SAB-005 I01–I07; the animal shelter was a building of its own).
-  { id: "cuidado-animales", edificio: "convivencia", nombre: "Cuidado de animales", sala: "Refugio de animales · SAB-005 I01", da: "Abre el refugio: los animales que aprenden la transformación se unen como maestros (nivel 2)", coste: { energia: 160, biomasa: 80, alimentos: 60 }, s: 18, efecto: {} },
-  // (Berón 2027-01-01: «habitaciones especiales para los animales que iban llegando en su forma animal o humanoide, igualmente se les ofrecía habitaciones especiales para estudiar y entrenar».)
-  { id: "habitaciones-especies", edificio: "convivencia", nombre: "Habitaciones para cada especie", sala: "Habitaciones especiales", da: "Cuartos a la medida de cada ser, en su forma animal o humana: el centro acoge a 6 más", coste: { energia: 140, biomasa: 100 }, s: 18, efecto: { poblacionConvivencia: 6 } },
-  { id: "estudio-especies", edificio: "convivencia", nombre: "Salas de estudio y entrenamiento multiespecie", sala: "Salas especiales", da: "Cada ser aprende a su manera: las formaciones tardan un 20 % menos en todo el santuario", coste: { energia: 180, biomasa: 60, materiaTecnica: 60 }, s: 20, grado: 2, efecto: { formacion: 0.8 } },
   { id: "coordinacion", edificio: "convivencia", nombre: "Coordinación colectiva", sala: "Anfiteatro · SAB-005 I02", da: "Todos los golpes gastan un 5 % más", coste: { energia: 150, biomasa: 50 }, s: 16, efecto: { fuerza: 1.05 } },
   { id: "recuperacion-mental", edificio: "convivencia", nombre: "Recuperación mental", sala: "Sala de calma · SAB-005 I03", da: "Los rendidos descansan un 25 % menos", coste: { energia: 180, alimentos: 80 }, s: 18, efecto: { reposo: 0.75 } },
   { id: "reconstruccion", edificio: "convivencia", nombre: "Cooperación en la reconstrucción", sala: "Talleres · SAB-005 I07", da: "Los edificios se levantan y se reparan un 50 % más rápido", coste: { energia: 200, materiaTecnica: 80, biomasa: 60 }, s: 20, grado: 2, efecto: { obra: 1.5 } },
@@ -108,8 +100,6 @@ export const INVESTIGACIONES: readonly Investigacion[] = [
 ];
 
 export const investigacion = (id: string): Investigacion | undefined => INVESTIGACIONES.find((i) => i.id === id);
-/** Those bought in that building: its kind's, and in the new main one, also the first one's. */
-export const investigacionesEn = (e: { readonly tipo: string; readonly paso?: number }): readonly Investigacion[] => INVESTIGACIONES.filter((i) => haceDe(e, i.edificio));
 export const investigacionesDe = (edificio: string): readonly Investigacion[] => INVESTIGACIONES.filter((i) => i.edificio === edificio);
 /** All the conocimiento the science centre sells. */
 export const SABER_TOTAL = INVESTIGACIONES.reduce((s, i) => s + (i.efecto.conocimiento ?? 0), 0);

@@ -151,7 +151,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
   });
   it("solo están los edificios con lámina: las salas inventadas son ahora investigaciones de su edificio (Berón 2026-12-27)", () => {
     for (const id of ["yoga", "escuela", "acogida", "vivero", "nucleo", "salon"]) expect(EDIFICIOS.some((e) => e.id === id), id).toBe(false);
-    for (const e of EDIFICIOS) expect(e.sab, e.id).toBeTruthy();
+    // (Building 11 is documented by Berón, 2027-01-02, and waits for its plate.)
+    for (const e of EDIFICIOS) if (e.id !== "terminal") expect(e.sab, e.id).toBeTruthy();
     for (const i of INVESTIGACIONES) {
       expect(EDIFICIOS.some((e) => e.id === i.edificio), i.id).toBe(true);
       expect(Object.values(i.coste).reduce((s, v) => s + v, 0), i.id).toBeGreaterThan(0);

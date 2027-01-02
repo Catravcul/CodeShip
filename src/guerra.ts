@@ -190,7 +190,7 @@ export function empezarGuerra(bandos: readonly BandoSala[], volver: () => void, 
     },
     contratar(id) {
       const r = partida.contratar(mio, id);
-      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", dinero: "No hay dinero para su primera hora: lo dejan las visitas" }[r.motivo], "mal");
+      if (!r.ok) hud.aviso({ edificio: "Aquí no se trabaja", automatico: "Ya funciona solo", lleno: "Sus puestos ya están tomados", dinero: "No hay dinero para su primera hora: lo dejan las visitas", terminal: "Sin Terminal de Vuelo no llega nadie de fuera: vuelve a levantarla" }[r.motivo], "mal");
     },
     despedirExterno(id) {
       partida.despedirExterno(mio, id);

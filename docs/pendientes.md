@@ -133,6 +133,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS38. Guerras: todas las unidades llegan al nivel 8 y se distinguen por sus hechizos especiales, activos o pasivos (insignias 1, guardianes 2, Wendigos 3, héroes 4; Berón 2026-12-30 15:34, [design/macrocosmos.md](design/macrocosmos.md) §4.2).
 - [x] LS45. Guerras: el Edificio maestro multiespecie en el nivel 2, los dos tipos de maestro, y convivencia de artes y cultura (Berón 2027-01-02, cambia lo del 2027-01-01; [design/macrocosmos.md](design/macrocosmos.md) §5.0b).
 - [x] LS46. Guerras: el hospital, para turistas y animales: seguro de vida, cuatro áreas y formación médica (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §5.0c).
+- [x] LS48. Guerras: la Terminal de Vuelo (edificio 11), sus vuelos, el transporte público y la ambulancia (Berón 2027-01-02, [design/macrocosmos.md](design/macrocosmos.md) §3.3).
+- [ ] LS49. De la Terminal, queda: su lámina y la de los vehículos (de Berón), sus cifras, el vehículo de bomberos de Gestión hídrica y llevarla al mundo abierto.
 - [ ] LS47. Del hospital, queda: que Berón confirme dónde se estudia la medicina, y su lámina, con una o varias torres.
 - [ ] LS49. Guerras, de Berón: qué unidades crea el Edificio maestro en el nivel 3 y si pide algo; y qué pasa con las tres mejoras de apoyo de convivencia.
 - [x] LS44. Guerras: la hoja de formaciones, con selector de edificio y una fila por residente con su siguiente formación y su compra (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.14).

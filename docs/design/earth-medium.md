@@ -17,7 +17,7 @@ Su versión de guerra, en [macrocosmos.md](macrocosmos.md) §7.6b, comparte la f
 | El agua | el río con sus brazos y las lagunas: se nada y se bucea | `CAUCES`, `LAGUNAS` |
 | Once islas | tierra gruesa a 45 m sobre árboles colosales, una por edificio y todas en el perímetro: por debajo pasan los animales | `NODOS_TIERRA`, `earth-medium-islas.ts` |
 | El borde | un talud y una niebla densa; la tormenta es la de todos los santuarios | `earth-medium-cielo.ts`, `LIMITE_EARTH_MEDIUM` |
-| Las plantas | diez de las doce de Hell Creek, al doble de su alto real, y las espigas violetas de la lámina | `domain/plantado.ts` (`ES_TIERRA`), `earth-medium-flora.ts` |
+| Las plantas | las doce de Hell Creek menos la glicina, al doble de su alto real | `domain/plantado.ts` (`ES_TIERRA`), `earth-medium-flora.ts` |
 | Los animales | los diez de Hell Creek, al doble, 195 en total: cinco por persona y más | `data/fauna.ts`, `src/earth-medium-fauna.ts` |
 | Sus maestros | diez, uno por especie, con su lección y su hechizo | `modules/maestros/data/earth-medium.ts` |
 | Su gente | los 33 humanos que tenemos, en corros y en las islas, con su jornada | `application/gente.ts`, `src/gente-escena.ts` |

@@ -277,9 +277,11 @@ export class Completos {
     const i = u.id % caras.length;
     const r = caras[i]!;
     const deRopa = (q: Receta["ropa"]) => `ropa|${q}|${r.base}`;
-    // Until the wetsuit comes, they swim in their role's clothes.
-    if (d.agua) this.pideGente(deRopa("buceo"), () => this.traje("buceo", r.base));
-    const ropa = d.agua && this.cabe(deRopa("buceo")) ? "buceo" : (u.ropa ?? ROPA_OFICIO[u.profesion] ?? "entrenamiento");
+    // Until the wetsuit or their work's uniform comes (or if it fails), they stay in their role's clothes.
+    const rol = ROPA_OFICIO[u.profesion] ?? "entrenamiento";
+    const toca = d.agua ? "buceo" : (u.ropa ?? rol);
+    if (toca !== rol) this.pideGente(deRopa(toca), () => this.traje(toca, r.base));
+    const ropa = this.cabe(deRopa(toca)) ? toca : rol;
     const cara = `cara|${u.santuario}|${i}`;
     const pelo = tapaPelo(ropa) ? undefined : `pelo|${u.santuario}|${i}`;
     const traje = deRopa(ropa);
@@ -323,12 +325,18 @@ export class Completos {
     });
   }
 
-  /** A model on the game's joints, `alto` metres tall. `suyas`: in their own clothes, which say how tall they are whatever hat their work puts on them. */
-  /** `mide`: how tall the figure counts as, when that is not its parts' top (a master's body, whatever horns its animal's head has). */
+  /**
+   * A model on the game's joints, `alto` metres tall. `mide`: how tall the figure counts as, when that is not its parts' top
+   * (a master's body, whatever horns its animal's head has). `suyas`: in their own clothes, which say how tall they are
+   * whatever hat their work puts on them, and which they wear until its uniform comes.
+   */
   private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number, mide?: number, suyas?: () => Promise<Cargado>): boolean {
     this.pidePersona(k, partes, cap, mide, suyas);
-    // Until their wetsuit comes (or if it fails), they swim in their own clothes.
-    if (k.includes(CAMBIADA) && !this.cabe(k)) k = k.slice(0, k.lastIndexOf(CAMBIADA));
+    // Until their wetsuit or uniform comes (or if it fails), they go in their own clothes.
+    if (k.includes(CAMBIADA) && !this.cabe(k)) {
+      k = k.slice(0, k.lastIndexOf(CAMBIADA));
+      if (suyas) this.pidePersona(k, suyas, cap);
+    }
     return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
   }
 

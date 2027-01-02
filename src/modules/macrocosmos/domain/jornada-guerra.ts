@@ -64,7 +64,7 @@ export interface EnFaena {
 /**
  * The uniform of the work someone is at now: in a fight or with any other order, their role's; at the works, the builder's; on
  * their way to a post or in it, its building's (`tipoDe`); with the animals, the keepers'. None in their free time: whoever
- * has clothes of their own wears them.
+ * has clothes of their own wears them (not the player's hero, who has no free time: always at hand, always in uniform).
  */
 export function uniformeDeFaena(u: EnFaena, tipoDe: (edificio: number) => string | undefined): UniformeId | undefined {
   const rol = ROPA_OFICIO[u.profesion] ?? "entrenamiento";

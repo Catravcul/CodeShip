@@ -21,6 +21,9 @@ export class RetratoGuerra {
   private readonly camara = new THREE.PerspectiveCamera(FOV, 1, 0.01, 100);
   private readonly bustos = new Map<string, Promise<Busto | undefined>>();
   private clave = "";
+  /** The key of the bust on show, and the person it is of whatever they wear. */
+  private puesta = "";
+  private persona = "";
   private busto?: Busto;
   private antes = 0;
   private t = 0;
@@ -42,27 +45,32 @@ export class RetratoGuerra {
 
   /** Whose face is on show; "" while it comes. */
   get quien(): string {
-    return this.busto ? this.clave : "";
+    return this.busto && this.puesta === this.clave ? this.clave : "";
   }
 
-  /** Shows this one, made by `crea` if it is not among the last ones seen. It answers with a nod. */
-  muestra(clave: string, crea: () => Promise<Busto>): void {
+  /**
+   * Shows this one, made by `crea` if it is not among the last ones seen. It answers with a nod. `persona`: who it is
+   * whatever they wear; if only the clothes change, the face stays until the new ones are ready.
+   */
+  muestra(clave: string, crea: () => Promise<Busto>, persona = clave): void {
     if (clave === this.clave) return;
     this.clave = clave;
-    this.quita();
+    if (persona !== this.persona) this.quita();
+    this.persona = persona;
     let b = this.bustos.get(clave);
     if (!b) {
       b = crea().catch((err: unknown) => {
         console.warn("retrato:", clave, err);
         this.bustos.delete(clave);
         // Still looked at, it is asked for again, but not at each redraw.
-        setTimeout(() => this.clave === clave && !this.busto && (this.clave = ""), REINTENTA_MS);
+        setTimeout(() => this.clave === clave && this.puesta !== clave && (this.clave = ""), REINTENTA_MS);
         return undefined;
       });
     } else this.bustos.delete(clave);
     this.bustos.set(clave, b);
     while (this.bustos.size > GUARDA) {
-      const [vieja, x] = this.bustos.entries().next().value!;
+      // (The one on show stays.)
+      const [vieja, x] = [...this.bustos].find(([c]) => c !== this.puesta)!;
       this.bustos.delete(vieja);
       void x.then((y) => y && libera(y));
     }
@@ -81,8 +89,12 @@ export class RetratoGuerra {
     // Its programs, before it is put on show: the war does not stop for them.
     await r.compileAsync(x.root, this.camara, this.escena).catch(() => undefined);
     if (!this.viva || this.clave !== clave) return;
+    const cambiada = !!this.busto;
+    this.busto?.root.removeFromParent();
     this.busto = x;
+    this.puesta = clave;
     this.escena.add(x.root);
+    if (cambiada) return;
     this.alto = 0;
     this.saluda();
   }
@@ -90,6 +102,7 @@ export class RetratoGuerra {
   private quita(): void {
     this.busto?.root.removeFromParent();
     this.busto = undefined;
+    this.puesta = "";
     this.canvas.classList.remove("viva");
   }
 

@@ -37,6 +37,7 @@ import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
 import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import type { Carga } from "@modules/macrocosmos/data/jornada-guerra";
 import { GENTE_ALTO, JEFE_HUMANO_ALTO, POSES_AGUA, POSES_GENTE, TALLA_UNIDAD, abominacionCampo, animalCampo, quimeraCampo, titanCampo, criaturaHumana, aparte, cristalPuesto, edificioPuesto, encaja, gente, genteAgua, heroe, heroeAgua, heroeVestido, insignia, jefeHumano, jefeHumanoAgua, ligero, maestro, maestroAgua, mapaDe, materialConMapa, materialGuerra, materialVidrio, nubeSuelo, pozaHielo, sitiosDe, sitiosPuestos, tallaEdificio, type PoseAgua, type SitioMini, especieMaestro, avioDe } from "./guerra-modelos";
+import { modeloDePersona } from "./persona-modelo";
 
 /**
  * A MATCH DRAWN (modules/macrocosmos/domain/partida.ts): it reads the match each frame and draws it, instanced: one call
@@ -1126,7 +1127,8 @@ export class GuerraVista {
     const quien = u.heroe?.id ?? u.persona;
     const ropa = this.faena(u);
     // (A hero the player made is drawn whole, in their own pieces.)
-    if (quien && ropa && !this.modelos.todos && !this.modelos.propios?.has(quien)) this.pidePersona(quien, ropa);
+    // (With whole models on, only whoever has none.)
+    if (quien && ropa && !(this.modelos.todos && modeloDePersona(quien)) && !this.modelos.propios?.has(quien)) this.pidePersona(quien, ropa);
     const heroe = quien && ((!n.nada && ropa && this.heroes.get(`${quien}~${ropa}|${pose}`)) || suya(this.heroes, quien));
     const y = u.andando && !n.nada ? Math.abs(Math.cos(ritmo)) * 0.18 : 0;
     if (u.forma) {

@@ -1494,7 +1494,7 @@ el juego es `earth-medium`.
   Terminal, camarero en Residencias y Convivencia…, *reparto nuestro*); con los animales, el de guardias y cuidadores; en lo demás,
   el de su rol. También lo llevan los personajes y el héroe (al que distinguen su cara, su retrato y el aro dorado), y se ve en el
   marco. **En su tiempo libre** los personajes van con su ropa (*lectura nuestra*); los residentes al azar, que no tienen otra,
-  siguen con la de su rol. Bajo el agua, el guerrero lleva el traje de nado.
+  siguen con la de su rol, y el héroe, que no tiene jornada, va siempre de uniforme. Bajo el agua, el guerrero lleva el traje de nado.
 - **Varios del mismo rol suman**: el mejor entero y cada uno de los demás, la mitad que el anterior, con un tope (`suma`).
 - **En pantalla**: el tablero «Roles» (arriba, junto a la población) tiene una fila por persona y una casilla por rol con su
   nivel; al elegir a alguien solo se dice su rol (§7.14). En el campo, cada uno lleva la marca de su rol, que late cuando

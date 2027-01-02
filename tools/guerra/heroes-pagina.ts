@@ -133,7 +133,7 @@ const FOTO = { px: 256, m: 2.05 } as const;
 /** Where the picture looks at: the middle of a figure, or of a head. */
 export interface Encuadre { readonly x: number; readonly y: number; readonly m: number; readonly px: number }
 /** A head, with the arms apart: from this height up and this near the middle (m), and its share of the triangles. */
-const CABEZA = { desdeM: 1.5, anchoM: 0.2, parte: 0.34 } as const;
+const CABEZA = { desdeM: 1.5, cuelloM: 1.38, anchoM: 0.2, parte: 0.34 } as const;
 const ENTERO: Encuadre = { x: 0, y: 0.95, m: FOTO.m, px: FOTO.px };
 
 let pintor: THREE.WebGLRenderer | undefined;
@@ -242,6 +242,8 @@ export async function adelgazada(f: CubeFigure, visibles: readonly THREE.Mesh[],
     const tres = entero.slice(t, t + 3);
     (tres.every((j) => base[j * 3 + 1]! > CABEZA.desdeM && Math.abs(base[j * 3]!) < CABEZA.anchoM) ? cabeza : resto).push(...tres);
   }
+  // Half way through the head: in front of it, the face.
+  const nuca = cabeza.reduce((z, j) => z + base[j * 3 + 2]!, 0) / (cabeza.length || 1);
   const grupo = new THREE.Group();
   const mapa = new THREE.CanvasTexture(foto);
   mapa.flipY = false;
@@ -265,7 +267,10 @@ export async function adelgazada(f: CubeFigure, visibles: readonly THREE.Mesh[],
       const tres = todos.slice(t, t + 3);
       [A, B, C].forEach((v, k) => v.fromArray(base, tres[k]! * 3));
       // (What looks aside takes the front: from behind, a cheek would be hair.)
-      const detras = B.sub(A).cross(C.sub(A)).normalize().z < -0.25 ? 1 : 0;
+      // (On the head, where it is says it: thinning turns some over, and a chin would be the nape's hair.)
+      const medio = A.clone().add(B).add(C).divideScalar(3);
+      const enCara = humano && medio.y > CABEZA.cuelloM && Math.abs(medio.x) < CABEZA.anchoM && medio.z > nuca;
+      const detras = !enCara && B.sub(A).cross(C.sub(A)).normalize().z < -0.25 ? 1 : 0;
       for (const j of tres) {
         const k = j * 2 + detras;
         indice.push(nuevo.get(k) ?? (nuevo.set(k, nuevo.size), nuevo.size - 1));

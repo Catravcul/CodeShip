@@ -235,6 +235,33 @@ describe("el camión de bomberos, de Gestión hídrica", () => {
     expect(camion(p)!.fuego).toBeUndefined();
   });
 
+  it("uno endurecido se apaga en lo mismo", () => {
+    const p = una();
+    conTodo(p, "depuradora");
+    const e = conTodo(p, "biblioteca");
+    e.dureza = 5;
+    e.solidez = solidezDe(e);
+    p.avanza(0.1);
+    quema(p, e);
+    hasta(p, () => !!camion(p)!.fuego?.echa);
+    expect(hasta(p, () => !p.arde(e))).toBeLessThan(60);
+  });
+
+  it("el rival mete a alguien en Gestión hídrica mientras algo suyo arde, y su camión sale", () => {
+    const p = una();
+    conTodo(p, "depuradora").contratados = 0;
+    const e = conTodo(p, "biblioteca");
+    const r = new Rival(p, p.bandos[0]!);
+    p.avanza(0.1);
+    quema(p, e);
+    // (Nothing to mend it by hand with.)
+    expect(hasta(p, () => {
+      Object.assign(p.bandos[0]!.recursos, { energia: 0, materiaTecnica: 0, biomasa: 0 });
+      r.piensa();
+      return !!camion(p)?.fuego;
+    })).toBeLessThan(60);
+  });
+
   it("mientras golpean el santuario no sale, y sin nadie en Gestión hídrica tampoco", () => {
     const p = una();
     const d = conTodo(p, "depuradora");

@@ -1264,7 +1264,8 @@ export class Partida {
     this.turismo[b.id]!.paso({ centro: b, edificios: destinos, peligro, ...(t ? { terminal: { x: t.x, z: t.z, atendida: this.atiende(t), paso: t.paso } } : {}) }, dt);
     for (const v of this.turismo[b.id]!.vehiculos) {
       const e = v.fuego?.echa && suyos.find((x) => x.id === v.fuego!.en);
-      if (e) e.solidez = Math.max(e.solidez, Math.min(solidezDe(e) * INCENDIO.bajo, e.solidez + INCENDIO.apagaS * dt));
+      // (The harder and the bigger it is, the more it gives back: the same share of it a second.)
+      if (e) e.solidez = Math.max(e.solidez, Math.min(solidezDe(e) * INCENDIO.bajo, e.solidez + INCENDIO.apagaS * aguanta(e.dureza) * rinde(e.paso) * dt));
     }
     suyos.forEach((e, i) => {
       e.visitas = destinos[i]!.visitas;

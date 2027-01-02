@@ -160,8 +160,9 @@ ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. 
   Terminal faltó como mucho el 3 % del tiempo. Con 8 plazas por vuelo el rival no reunía sus seis insignias.
 - **El camión de bomberos** es de Gestión hídrica: así lo piden los documentos de las nubes («Propuesta de protección y respuesta a
   emergencias»), sin decir qué hace. Lo que hace es *nuestro* (`INCENDIO`): un edificio por debajo de la mitad de su solidez **arde**
-  y echa humo; cuando dejan de golpearlo, el camión va al más cercano, le echa agua y le devuelve 25 de solidez por segundo,
-  gratis, hasta esa mitad. El resto se repara a mano, pagando. Pide a alguien en Gestión hídrica, y no sale mientras atacan el santuario.
+  y echa humo; cuando dejan de golpearlo, el camión va al más cercano, le echa agua y le devuelve 25 de solidez por segundo (más si está ampliado o endurecido),
+  gratis, hasta esa mitad. El resto se repara a mano, pagando. Pide a alguien en Gestión hídrica, y no sale mientras atacan el santuario. El rival
+  mete a alguien allí mientras algo suyo arde.
 - En mundo abierto, en earth medio: [earth-medium.md](earth-medium.md) «La Terminal y sus vehículos».
 - Vigilan: `domain/visitas.test.ts` y `adapters/three/guerra-vehiculos.test.ts`.
 

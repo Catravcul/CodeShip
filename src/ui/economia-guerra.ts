@@ -48,8 +48,10 @@ export const cuentaVisitas = (tipo: string): boolean => !!SERVICIOS[tipo] || tip
 /** What the fire engine is at. */
 function htmlBomberos(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
   const v = p.turismo[b.id]!.vehiculos.find((x) => x.de === e.id);
-  const a = v?.fuego && p.edificios.find((x) => x.id === v.fuego!.en);
-  const que = a ? `${v!.fuego!.echa ? "apaga" : "va a"} ${edificio(a.tipo)!.nombre}` : v?.fase === "vuelve" ? "de vuelta" : !p.atiende(e) ? "sin nadie dentro no sale" : p.enPeligro(b) ? "sale cuando os dejen en paz" : "en casa";
+  // (None for one out of the base while there is one in it.)
+  if (!v) return "Su camión de bomberos es el de la base";
+  const a = v.fuego && p.edificios.find((x) => x.id === v.fuego!.en);
+  const que = a ? `${v.fuego!.echa ? "apaga" : "va a"} ${edificio(a.tipo)!.nombre}` : v.fase === "vuelve" ? "de vuelta" : !p.atiende(e) ? "sin nadie dentro no sale" : p.enPeligro(b) ? "sale cuando os dejen en paz" : "en casa";
   return `<b>${VEHICULO.bomberos} ${VEHICULOS.bomberos.nombre}</b> · ${que}<br>Deja lo que arde a media solidez, gratis`;
 }
 

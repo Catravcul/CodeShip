@@ -34,7 +34,7 @@ export const VEHICULOS: Readonly<Record<TipoVehiculo, VehiculoDef>> = {
 };
 /**
  * A building worn below that share of its solidity burns; left in peace, the fire engine puts it out: it gives it back so much
- * solidity a second, for nothing, up to there. The rest is for hands. Ours, provisional: his documents leave it open.
+ * solidity a second (more as it is enlarged or hardened), for nothing, up to there. The rest is for hands. Ours, provisional: his documents leave it open.
  */
 export const INCENDIO = { bajo: 0.5, apagaS: 25 } as const;
 /** How long one stands at each stop (s), and how many stops a bus makes at most in one round. */

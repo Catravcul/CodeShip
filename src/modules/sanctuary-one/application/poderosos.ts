@@ -1,5 +1,5 @@
-import type { CriaturaDuelo, Lado, Resultado } from "@modules/duelo-amistoso/domain/duelo";
-import type { GrupoDuelo } from "@modules/duelo-amistoso/domain/grupo";
+import { grupoDe, type GrupoDuelo } from "@modules/duelo-amistoso/domain/grupo";
+export { trasDuelo } from "@modules/duelo-amistoso/domain/grupo";
 import { PODEROSOS, JEFE_S1, type Poderoso } from "../data/poderosos";
 
 /**
@@ -76,41 +76,8 @@ export function puedeJugar(p: Poderoso, s: Situacion): Puerta {
 /** Cuidarle con su premio comestible fuera del duelo: el vínculo sube. */
 export const cuidar = (vinculo: number): number => Math.min(1, Math.round((vinculo + CUIDADO) * 100) / 100);
 
-/** El vínculo tras un duelo: vinculado, entero; cansado, algo más; frustrado, algo menos; agotándote, igual. */
-export function trasDuelo(r: Resultado, vinculo: number): number {
-  if (r === "vinculada") return 1;
-  if (r === "cansada") return Math.min(1, vinculo + 0.2);
-  if (r === "frustrada") return Math.max(0, vinculo - 0.15);
-  return vinculo;
-}
-
-/**
- * En un grupo, cada miembro lleva esta parte de la tensión del individuo, golpea con esta parte de su fuerza (tu energía
- * es una para todos) y ataca `n / CADENCIA` veces más despacio (nuestro: que un grupo dure de uno a tres minutos).
- */
-export const REPARTO = 0.65;
-export const FUERZA_GRUPO = 0.4;
-export const CADENCIA = 1.8;
-
-/**
- * El duelo con el reto: el individuo solo, o el grupo de `n` (los de su familia que juegan; sin grupo, 1). En el grupo
- * cada uno es el individuo con parte de su tensión, más despacio y con los lados al revés uno de cada dos (vienen por
- * los dos lados).
- */
-export function dueloDe(p: Poderoso, n = p.grupo?.n ?? 1): GrupoDuelo {
-  const k = Math.max(1, Math.round(n));
-  if (k === 1) return { id: p.id, nombre: p.el, miembros: [p.duelo] };
-  const espejo = (l: Lado): Lado => (l === "izquierda" ? "derecha" : l === "derecha" ? "izquierda" : l);
-  const miembro = (i: number): CriaturaDuelo => ({
-    ...p.duelo,
-    id: `${p.duelo.id}-${i + 1}`,
-    nombre: `${p.duelo.nombre} ${i + 1}`,
-    tension: Math.round(p.duelo.tension * REPARTO * 100) / 100,
-    ritmo: Math.round(((p.duelo.ritmo * k) / CADENCIA) * 100) / 100,
-    ataques: p.duelo.ataques.map((a) => ({ ...a, fuerza: Math.round(a.fuerza * FUERZA_GRUPO * 1000) / 1000, ...(i % 2 ? { lado: espejo(a.lado) } : {}) })),
-  });
-  return { id: p.id, nombre: p.el, miembros: Array.from({ length: k }, (_, i) => miembro(i)) };
-}
+/** El duelo con el reto: el individuo solo, o el grupo de `n` (los de su familia que juegan; sin grupo, 1), repartido (duelo-amistoso/domain/grupo.ts). */
+export const dueloDe = (p: Poderoso, n = p.grupo?.n ?? 1): GrupoDuelo => grupoDe(p.id, p.el, p.duelo, n);
 
 /** «Poderosos superados n/5», el siguiente por superar y si ya se abre el santuario siguiente (el 2, el Marino). */
 export function progresoPoderosos(superados: ReadonlySet<string>): { n: number; de: number; texto: string; abierto: boolean; abre: number; siguiente: Poderoso | undefined } {

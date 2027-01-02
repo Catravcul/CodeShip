@@ -1049,6 +1049,8 @@ Pendientes que solo estaban en relevos ya terminados (ahora en [relevos-archivo.
 - [ ] Probar la profundidad en el iPhone de Berón (`?prueba`, `?profundidad=log`) (T17, T32).
 - [ ] Los brazos de luz miran hacia `walk.facing`, no a la criatura; las entrenadoras no usan Volar (T48).
 - [ ] Los hechizos no ayudan en el reto de su puesto y un elemental no toca nada (T21, T31).
+- [x] Poder retar a toda la fauna, en todos los santuarios (Berón 2027-01-02; reglas.md §6.7).
+- [ ] Guardar el vínculo con la fauna al salir: hoy dura mientras no se salga del escenario.
 - [ ] En el duelo del hielo, el aviso del ataque tapa el cuerpo de Doménica (T34).
 - [ ] `tools/rendimiento-nave.mjs` entra por el 3 (`data-pick="aereo"`), que ya no construye la nave: debe entrar por el 2; el agua (T60) y el giro (T131) están sin medir.
 - [ ] `src/escena-suelta.ts` y `src/santuario-sol.ts` no ponen `window.__codeshipFrame` (sin llamadas ni triángulos en sus recorridos).

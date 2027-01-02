@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { FaunaRetable } from "./duelos-fauna";
+import type { MedioReto, Retable } from "@modules/duelo-amistoso/application/fauna";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
@@ -35,6 +37,12 @@ export interface FichaAnimal {
 }
 const TRATOS_S = 0.25;
 
+/** Where the friendly duel with each is played (those of the cliff come down to her). */
+const MEDIO: Readonly<Record<MedioPolo, MedioReto>> = { agua: "agua", anfibio: "ambos", hielo: "tierra", tierra: "tierra", acantilado: "tierra", aire: "aire" };
+/** Said with «la». */
+const UNA: ReadonlySet<string> = new Set(["foca-anillada", "orca", "ballena", "morsa", "beluga", "gaviota-marfil"]);
+const CRIA = /cría|osezn|cachorr|pollo|pollit|ternero/i;
+
 interface Animal {
   /** Stable while it lives: `<kind>:<n>` for the family at home, `<kind>:padre` for the father away. */
   readonly id: string;
@@ -58,12 +66,12 @@ interface Animal {
   gesto?: GestoId;
 }
 
-export class FaunaPolo {
+export class FaunaPolo implements FaunaRetable {
   readonly root = new THREE.Group();
   private animales: Animal[] = [];
   private readonly tratos = new TratosHumano(
     TRATOS_POLO,
-    Object.fromEntries(FAUNA_POLO.map((f) => [f.id, `${f.id === "foca-anillada" || f.id === "orca" || f.id === "ballena" || f.id === "morsa" || f.id === "beluga" || f.id === "gaviota-marfil" ? "una" : "un"} ${f.nombre.toLowerCase().replace(/ de svalbard$/, "")}`])),
+    Object.fromEntries(FAUNA_POLO.map((f) => [f.id, `${UNA.has(f.id) ? "una" : "un"} ${f.nombre.toLowerCase().replace(/ de svalbard$/, "")}`])),
     () => undefined,
     (sp, p) => this.habitat(sp, p.x, p.z),
   );
@@ -254,6 +262,16 @@ export class FaunaPolo {
   ahora(id: string): { x: number; y: number; z: number; yaw: number; largo: number; gesto: GestoId } | undefined {
     const a = this.animales.find((q) => q.id === id);
     return a && { x: a.p.x, y: a.f.root.position.y, z: a.p.z, yaw: a.f.root.rotation.y, largo: a.largo, gesto: a.gesto ?? "calma" };
+  }
+
+  retables(): Retable[] {
+    return this.animales.map((a) => ({ id: a.id, especie: a.especie, nombre: FAUNA_POLO.find((f) => f.id === a.especie)?.nombre ?? a.especie, una: UNA.has(a.especie), medio: MEDIO[a.medio], grupo: a.id.slice(0, a.id.lastIndexOf(":")), cria: CRIA.test(a.rol.split(",")[0]!), largo: a.largo, x: a.p.x, y: a.f.root.position.y, z: a.p.z }));
+  }
+  especiesRetables(): string[] {
+    return [...new Set(hogaresPolo().map((h) => h.especie))].filter((sp) => morfologia(sp));
+  }
+  avisa(especie: string): number {
+    return (TRATOS_POLO[especie]?.avisoM ?? 0) * FUERA;
   }
 
   /** Where one of them is now (following it), drawn or not. */

@@ -343,6 +343,8 @@ export function crearPolo(o: {
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     blanco = ventisca.frame(dt, p).tapa;
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = ventisca.empujar(p, dt);
     // Carried by the wind, but not into a wall (an iceberg, the cliff): there the wall holds her, and the wind still
     // stops her going on outwards (she stays where she was), so walking along a wall never takes her past it.
@@ -640,7 +642,7 @@ export function crearPolo(o: {
       }
       // Following one from the Fauna window (tasks/application/seguir.ts): with it, the same gap, until she moves (her
       // walk then sets her height: on the ice, swimming in the sea).
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0 || paseo.ajeno, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;
@@ -847,6 +849,7 @@ export function crearPolo(o: {
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
+    retar: { fauna, ahora: () => !viaje && !pisoAhora() },
     ocupada: () => alfombras.window.visible || !!yoga?.abierta,
     paseo,
     seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()],

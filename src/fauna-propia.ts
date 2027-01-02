@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { bakeFigure, figureFarMaterial } from "./adapters/three/figura-lejana";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
+import type { FaunaRetable } from "./duelos-fauna";
+import { MEDIO_RETO, type Retable } from "@modules/duelo-amistoso/application/fauna";
 import type { SerEnEscena } from "./grimorio-jugadora";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
@@ -59,7 +61,7 @@ interface Animal {
   cuerpo?: THREE.Object3D;
 }
 
-export class FaunaPropia {
+export class FaunaPropia implements FaunaRetable {
   readonly root = new THREE.Group();
   private readonly animales: Animal[] = [];
   private readonly tratos: TratosHumano;
@@ -70,6 +72,10 @@ export class FaunaPropia {
   /** The one she came to see from the Fauna window: at ease with her (it neither flees nor warns) until she moves. */
   tranquilo: string | undefined;
   private t = 0;
+  /** The friendly duels (src/duelos-fauna.ts): her bond with each kind, nobody minds her while she is in one, and those it draws. */
+  vinculo: (especie: string) => number = () => 0;
+  quieto = false;
+  ocultos: ReadonlySet<string> = new Set();
   /** Those that have threatened her or come at her, while they are still near her. */
   private readonly amenazan = new Set<Animal>();
   /** Whether some animal threatens her: also while someone guards her (`guardada`) and it is still there. */
@@ -119,8 +125,8 @@ export class FaunaPropia {
     this.t += dt;
     this.tratosT += dt;
     for (const a of this.amenazan) if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > AMENAZA_M) this.amenazan.delete(a);
-    if (guardada) {
-      // One of the two bosses guards her: they leave her be.
+    if (guardada || this.quieto) {
+      // One of the two bosses guards her, or she is in a friendly duel: they leave her be.
       if (this.ultimas.size || this.aviso) {
         this.tratos.calma();
         this.ultimas = new Map();
@@ -133,7 +139,7 @@ export class FaunaPropia {
         if (a.id === this.tranquilo) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.e.id, this.l.fuera)) return;
         if (Math.abs(a.p.y - ella.y) > 4 || !alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.p.y, largoM: a.largo, animalVuela: a.e.medio === "aire", escala: this.l.fuera })) return;
-        near.push({ id, especie: a.e.id, x: a.p.x, z: a.p.z, escala: this.l.fuera, vinculo: 0, hambre: 0, radio: a.largo / 2 });
+        near.push({ id, especie: a.e.id, x: a.p.x, z: a.p.z, escala: this.l.fuera, vinculo: this.vinculo(a.e.id), hambre: 0, radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
@@ -146,7 +152,7 @@ export class FaunaPropia {
     }
     this.animales.forEach((a, id) => {
       const d = Math.hypot(a.p.x - ella.x, a.p.y - ella.y, a.p.z - ella.z);
-      const ve = d < a.e.verM;
+      const ve = d < a.e.verM && !this.ocultos.has(a.id);
       // (A little farther to go back to the single mesh, so that it does not flicker between the two.)
       const cerca = ve && d < cercaDe(a.largo) * (a.cuerpo && a.cuerpo === a.f?.root ? 1.15 : 1);
       if (a.f) a.f.root.visible = cerca;
@@ -211,6 +217,22 @@ export class FaunaPropia {
       const { gestos } = a.f!.m.movimiento;
       a.f!.animar(gestos.includes(gesto) ? gesto : gestos.includes(GESTO[a.e.medio]) ? GESTO[a.e.medio] : gestos[0]!, this.t + id * 0.37);
     });
+  }
+
+  retables(): Retable[] {
+    return this.animales.flatMap((a): Retable[] => (a.cuerpo ? [{ id: a.id, especie: a.e.id, nombre: a.e.nombre, una: !!a.e.femenino, medio: MEDIO_RETO[a.e.medio], grupo: a.id.slice(0, a.id.lastIndexOf(":")), cria: false, largo: a.largo, ...a.p }] : []));
+  }
+  especiesRetables(): string[] {
+    return this.l.especies.map((e) => e.id);
+  }
+  avisa(especie: string): number {
+    return (this.l.tratos[especie]?.avisoM ?? 0) * this.l.fuera;
+  }
+  deja(id: string, x: number, z: number): void {
+    const a = this.animales.find((q) => q.id === id);
+    if (!a || !this.l.habita(a.e.medio, x, z)) return;
+    a.p = { ...a.p, x, z };
+    a.c = { x: x - a.r * Math.cos(a.a), z: z - a.r * Math.sin(a.a) };
   }
 
   seres(): SerEnEscena[] {

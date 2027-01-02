@@ -195,6 +195,15 @@ pantalla y fuera de ellos; de la manada, al menos tres; la morsa cerca, sin que 
 (Playwright, iPhone 13): la ballena, la morsa nadando y las orcas, en calma, con el ataque en el aire, esquivando y con
 la cámara girada; el oso en el hielo, como antes.
 
+## Toda la fauna (Berón 2027-01-02; reglas.md §6.7)
+
+- **Dónde:** el polo del dragón y el Terreno Polar, la sabana, la selva (con la anaconda del lago), earth medio, las nubes, el oasis, la nave, el fondo de la fosa (a nado) y la isla. En el reino, sus 17 insectos siguen en sus puestos.
+- **Quién es cada uno** (`application/fauna.ts`, `data/fauna.ts`): los golpes salen de los gestos de su figura (`fauna/data/morfologia`) y lo que le gusta, de su plan de cuerpo; `PROPIO` da los suyos a quien los merece y `EN_MANADA` dice quién juega en grupo. Una especie nueva entra sola.
+- **A quién ofrece el botón** (`aQuienReta`): al adulto más cercano, más lejos cuanto más huye y mayor es. Los del agua piden estar nadando y los de tierra, estar en la orilla; volando sobre uno de tierra, ella baja a su lado. Los de menos de 45 cm se ven agrandados mientras juegan.
+- **El escenario** (`src/duelos-fauna.ts`, `src/duelo-escena.ts`, común con los seis poderosos del 1): los demás animales se quedan quietos, la cámara elige un lado sin nada en medio y el animal vuelve a su vida al acabar.
+- **Un escenario nuevo** hecho con `EscenaPropia` no compila sin su `retar`; su fila va en `RETAR_EN`.
+- **Por hacer:** el vínculo dura mientras no se salga del escenario (docs/pendientes.md).
+
 ## Fuera del duelo: el vínculo calma a los salvajes (K4)
 
 El vínculo que da este juego (cuidarle +0,32, vinculada 1) vale también fuera: un animal salvaje de esa especie que

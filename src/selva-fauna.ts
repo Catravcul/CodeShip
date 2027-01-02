@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { FaunaRetable } from "./duelos-fauna";
+import type { MedioReto, Retable } from "@modules/duelo-amistoso/application/fauna";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
@@ -33,6 +35,11 @@ function alturaPercha(sp: string, alto: number, r: number): number {
   return Math.min(real * FUERA, alto * 0.55);
 }
 
+/** Said with «la». */
+const UNA: ReadonlySet<string> = new Set(["anaconda", "charapa"]);
+/** Where the friendly duel with each is played (those of the crowns come down to her). */
+const MEDIO: Readonly<Record<MedioSelva, MedioReto>> = { agua: "agua", tierra: "tierra", anfibio: "ambos", arboreo: "tierra" };
+
 /** Where an animal of a section starts, before it is drawn. */
 interface Puesto {
   /** `<kind>:<section>:<n>`. */
@@ -64,7 +71,7 @@ const h01 = (a: number, b: number) => {
   return s - Math.floor(s);
 };
 
-export class FaunaSelva {
+export class FaunaSelva implements FaunaRetable {
   readonly root = new THREE.Group();
   private animales: Animal[] = [];
   private readonly tratos = new TratosHumano(
@@ -78,9 +85,15 @@ export class FaunaSelva {
   aviso: string | undefined;
   /** The one she came to see from the «Fauna» window: its kind neither flees nor warns her until she moves. */
   tranquilo: string | undefined;
+  /** The one the scene moves itself (the small anaconda of the lake): it can be challenged as any other. */
+  suelto: (() => Retable) | undefined;
   private seccion: Seccion | undefined;
   private readonly planes = new Map<string, readonly Puesto[]>();
   private t = 0;
+  /** The friendly duels (src/duelos-fauna.ts): her bond with each kind, nobody minds her while she is in one, and those it draws. */
+  vinculo: (especie: string) => number = () => 0;
+  quieto = false;
+  ocultos: ReadonlySet<string> = new Set();
 
   constructor(private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void }) {
     this.root.name = "fauna-selva";
@@ -218,6 +231,23 @@ export class FaunaSelva {
     return a && { x: a.p.x, y: a.alto ?? Math.max(alturaSuelo(a.p.x, a.p.z), 0), z: a.p.z, largo: a.largo, medio: a.medio };
   }
 
+  retables(): Retable[] {
+    return [...(this.suelto ? [this.suelto()] : []), ...this.animales.map((a) => ({ id: a.id, especie: a.especie, nombre: nombreDe(a.especie), una: UNA.has(a.especie), medio: MEDIO[a.medio], grupo: a.especie, cria: false, largo: a.largo, x: a.p.x, y: a.f.root.position.y, z: a.p.z }))];
+  }
+  especiesRetables(): string[] {
+    return [...new Set(SECCIONES.flatMap((s) => s.fauna))].filter((sp) => morfologia(sp));
+  }
+  avisa(especie: string): number {
+    return (TRATOS_SELVA[especie]?.avisoM ?? 0) * FUERA;
+  }
+  deja(id: string, x: number, z: number): void {
+    const a = this.animales.find((q) => q.id === id);
+    // (Those of the crowns go back up to theirs.)
+    if (!a || a.alto !== undefined || !this.habitat(a.especie, x, z)) return;
+    a.p = { x, z };
+    a.c = { x: x - a.r * Math.cos(a.a), z: z - a.r * Math.sin(a.a) };
+  }
+
   /** Who is here (the grimorio's revealing spells and the echo). */
   seres(): { nombre: string; clase: "animal"; especie: string; x: number; y: number; z: number; objeto: THREE.Object3D; largoM: number }[] {
     return this.animales.map((a) => ({ nombre: FAUNA_SELVA.find((f) => f.id === a.especie)?.nombre ?? a.especie, clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
@@ -226,7 +256,12 @@ export class FaunaSelva {
   frame(dt: number, ella: { x: number; y: number; z: number; nada: boolean; volando: boolean }, seDefiende = false): void {
     this.t += dt;
     this.tratosT += dt;
-    if (this.tratosT >= TRATOS_S) {
+    if (this.quieto) {
+      this.tratos.calma();
+      this.ultimas = new Map();
+      this.aviso = undefined;
+      this.tratosT = 0;
+    } else if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       const calma = this.tranquilo?.split(":")[0];
       this.animales.forEach((a, id) => {
@@ -235,7 +270,7 @@ export class FaunaSelva {
         // Flying over its reach, it cannot touch her (nor threaten to): tratos-humano.ts alcanzaEnAltura.
         if (!alcanzaEnAltura({ ellaY: ella.y, ellaVuela: ella.volando, animalY: a.f.root.position.y, largoM: a.largo, animalVuela: a.medio === "arboreo", escala: FUERA })) return;
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
-        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: this.vinculo(a.especie), hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
@@ -287,6 +322,7 @@ export class FaunaSelva {
         if (gestos.includes("nadar")) gesto = gesto === "alerta" || gesto === "comer" ? gesto : "nadar";
       }
       g.position.set(a.p.x, y, a.p.z);
+      g.visible = !this.ocultos.has(a.id);
       a.f.animar(gesto, this.t);
     });
   }

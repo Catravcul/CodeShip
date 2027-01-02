@@ -259,6 +259,11 @@ export class BiomeLife {
     return [...this.bodies.values()].map((b) => b.pose);
   }
 
+  /** Those in sight, for the friendly duel (src/duelos-fauna.ts): what they are, how long as drawn and whether they are young. */
+  retables(): { id: string; especie: string; nombre: string; grupo: string; cria: boolean; largo: number; x: number; y: number; z: number }[] {
+    return this.poses().filter((p) => !p.hidden).map((p) => ({ id: String(p.id), especie: p.species, nombre: this.specOf.get(p.species)!.name, grupo: p.species, cria: p.stage === "cria", largo: this.specOf.get(p.species)!.size.z * this.drawScale * p.scale, x: p.x, y: p.y, z: p.z }));
+  }
+
   pose(id: number): Pose | undefined {
     return this.bodies.get(id)?.pose;
   }

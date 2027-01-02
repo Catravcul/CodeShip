@@ -35,6 +35,7 @@ import type { EfectoMundo } from "@modules/magia/domain/efectos";
 import { ECOVISION, LUZ } from "@modules/magia/data/hechizos";
 import { ECO } from "@modules/magia/domain/eco";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
+import { DuelosFauna, FaunaEnLista, deNombre } from "./duelos-fauna";
 import { RootMenu } from "./ui/root-menu";
 import { GenteEscena } from "./gente-escena";
 import { corrosFondo, pisaFondo } from "@modules/aerial-sanctuary/application/gente";
@@ -406,6 +407,8 @@ class FondoHadal implements EscenaCompuerta {
         { letter: LETRAS_NADO_FONDO[1], label: "Bajar", hold: true, key: "KeyC", run: (on: boolean) => void (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
       ],
     });
+    // Every animal that swims or walks there, challenged to a friendly duel, swimming (reglas.md §6.7).
+    if (host.aNado && host.duelo) this.duelos = this.crearDuelos(host.duelo((t, n) => this.say(t, n)));
     host.walker.camera = host.camera;
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» sale de tus ojos y «Ecovisión» ve por eco (en los hechizos, con sus ranges). Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
@@ -893,16 +896,56 @@ class FondoHadal implements EscenaCompuerta {
     (this.scene.background as THREE.Color).setHex(on ? 0x0b2236 : 0x000000);
   }
 
+  private duelos?: DuelosFauna;
+  private retoAhora: ReturnType<DuelosFauna["aqui"]>;
+  private readonly retables = new FaunaEnLista(
+    () =>
+      this.vida.nadadores().map((q) => ({ id: q.id, especie: q.especie, ...deNombre(especieHadal(q.especie)!.nombre), medio: "agua" as const, grupo: q.especie, cria: q.talla < 0.6, largo: largoDibujoHadal(q.especie) * q.talla, x: q.x, y: q.y + sueloFondo(q.x, q.z), z: q.z })),
+    () => ESPECIES_HADAL.map((e) => e.id),
+  );
+  private crearDuelos(deps: ConstructorParameters<typeof DuelosFauna>[3]): DuelosFauna {
+    const luz = new THREE.PointLight(0xdfeaff, 0, 30, 1);
+    this.scene.add(luz);
+    const d = new DuelosFauna(
+      this.host.root,
+      { fauna: this.retables },
+      {
+        scene: this.scene,
+        rig: this.nadadora,
+        avatar: this.yo,
+        ella: () => ({ x: this.nadadora.position.x, y: this.nadadora.position.y, z: this.nadadora.position.z, nada: true, bucea: true, volando: false }),
+        suelo: (x, z) => sueloFondo(x, z),
+        agua: (x, z) => sueloFondo(x, z) + 1000,
+        pon: () => {},
+        toma: (en, hacia = 0) => {
+          this.hacia = undefined;
+          this.sube = 0;
+          this.yo.root.visible = true;
+          // (In the dark of the bottom, a light over the two of them: license, as the spells'.)
+          luz.intensity = en ? 12 : 0;
+          const p = this.nadadora.position;
+          luz.position.set(p.x + Math.sin(hacia), p.y + 2.5, p.z + Math.cos(hacia));
+          if (en) this.yaw = hacia + Math.PI;
+        },
+      },
+      deps,
+    );
+    if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipDuelos: unknown }).codeshipDuelos = d;
+    return d;
+  }
+
   frame(dt: number): void {
+    const enDuelo = !!this.duelos?.active;
     this.iluminar(settings.value.fondoIluminado);
     this.t += dt;
     const w = this.host.walker;
-    const look = w.look(dt);
+    const gira = w.look(dt);
+    const look = enDuelo ? { yaw: 0, pitch: 0 } : gira;
     this.yaw += look.yaw;
     this.pitch = Math.max(-1.1, Math.min(0.9, this.pitch + look.pitch));
-    const mv = w.move();
+    const mv = enDuelo ? { forward: 0, right: 0 } : w.move();
     // A1, O16 (tasks/application/seguir.ts): with whom she follows (the blobfish, the guardian) until she moves the stick.
-    const sigo = this.siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!this.sube, this.yoAhora());
+    const sigo = this.siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!this.sube || enDuelo, this.yoAhora());
     if (sigo?.en) this.poner(sigo.en.x, sigo.en.y, sigo.en.z);
     w.sigue(this.siguiendo.activo);
     const nado = !!this.host.aNado;
@@ -972,7 +1015,7 @@ class FondoHadal implements EscenaCompuerta {
     sub.rotation.y = nado ? this.yaw + Math.PI : this.yaw;
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
     this.prev.copy(sub.position);
-    if (nado) {
+    if (nado && !enDuelo) {
       // D3 (pendientes.md: «nadando, la figura va casi vertical»): the crawl from 0,3 m/s and treading water only under
       // 0,1 m/s (no flicker between the two, which left her half upright), eased as fast as on board (k 16).
       this.nadando = vel > 0.3 || (this.nadando && vel > 0.1);
@@ -1023,7 +1066,8 @@ class FondoHadal implements EscenaCompuerta {
       cam.position.y += v.arriba;
       cam.rotateZ(v.giro);
     }
-    if (nado) this.nadadora.rotation.z = 0.25 * this.mece * Math.sin(this.t * 1.3);
+    this.duelos?.frame(dt, cam as THREE.PerspectiveCamera, gira);
+    if (nado && !enDuelo) this.nadadora.rotation.z = 0.25 * this.mece * Math.sin(this.t * 1.3);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
     const pa = this.plancton.geometry.getAttribute("position") as THREE.BufferAttribute;
     const ca = this.plancton.geometry.getAttribute("color") as THREE.BufferAttribute;
@@ -1108,6 +1152,7 @@ class FondoHadal implements EscenaCompuerta {
     this.pool.empezar(cam.position, 0);
     const nadadores = this.vida.nadadores();
     for (const q of nadadores) {
+      if (this.retables.ocultos.has(q.id)) continue;
       // K10: solo los que están a la vista (lejos, la oscuridad y la niebla los tapan; así caben los 180).
       if (Math.hypot(q.x - cam.position.x, q.z - cam.position.z) > VER_FAUNA_M + 40 * largoDibujoHadal(q.especie)) continue;
       const m = this.morf.get(q.especie)!;
@@ -1129,11 +1174,13 @@ class FondoHadal implements EscenaCompuerta {
     const ella = { x: sub.position.x, y: Math.max(sueloFondo(sub.position.x, sub.position.z), sub.position.y - 2), z: sub.position.z };
     this.jefes.frame(dt, ella, false);
     // (Within reach of one of them, never the hatch's, whose button reaches this far too: a second tap would take her out.)
-    const jefe = this.jefes.aqui(ella);
-    const boton = jefe?.label ?? (cerca && !this.jefes.junto(ella) ? "compuerta" : "");
+    const jefe = enDuelo ? undefined : this.jefes.aqui(ella);
+    const animal = jefe || enDuelo || cerca ? undefined : this.duelos?.aqui(dt);
+    this.retoAhora = animal;
+    const boton = jefe?.label ?? (enDuelo ? "" : cerca && !this.jefes.junto(ella) ? "compuerta" : (animal?.label ?? ""));
     if (boton !== this.boton) {
       this.boton = boton;
-      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+      RootMenu.interact(jefe ? { icon: ICON.eye, label: jefe.label, word: jefe.word, onClick: jefe.run } : animal ? { icon: animal.icon ?? "", label: animal.label, word: animal.word, onClick: () => this.retoAhora?.run() } : boton ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
     }
     if (this.esquinaS > 0) {
       this.esquinaS -= dt;
@@ -1234,6 +1281,7 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   dispose(): void {
+    this.duelos?.dejar();
     RootMenu.interact(undefined);
     this.host.walker.moveTag(undefined);
     this.host.walker.sigue(false);
@@ -1255,6 +1303,7 @@ class FondoHadal implements EscenaCompuerta {
 
   /** T117 (D154): el Mapa, dentro del fondo: hacia uno de sus sitios (la compuerta incluida), como al llegar. */
   ir(sitio: string): boolean {
+    this.duelos?.dejar();
     // One of the guardian's escort: beside it, wherever it goes now, and with it until she moves the stick.
     const i = insigniaPorId(sitio);
     const c = this.cortejo.en(sitio);

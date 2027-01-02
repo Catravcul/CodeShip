@@ -1,3 +1,4 @@
+import type { DepsDuelo } from "./duelo-escena";
 import type * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
@@ -68,6 +69,8 @@ export interface CompuertaEscenaHost {
   ritmo(m: MedioMarcha): number;
   /** The ship's gears (the same L/R change them), for a scene with its own swimming physics (application/nado-fondo.ts). */
   readonly marchas: Marchas;
+  /** A friendly duel there (src/duelos-fauna.ts): her spells in it, the ship's controls on its pad, and back to the scene's own. */
+  duelo?(say: (t: string, s?: number) => void): DepsDuelo;
 }
 
 /** T119: what a scene puts on the pad itself: its moves, its medium; its «+» and «−» if the ship shares none. */
@@ -112,9 +115,11 @@ export const ESCENAS_COMPUERTA: Partial<Record<DestinoCompuerta, () => Promise<M
   "planta-nuclear": () => import("./planta-nuclear"),
 };
 
-export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo" | "marchas"> {
+export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo" | "marchas" | "duelo"> {
   /** T117 (D154): what the ship's pad shares with the scene (the spells, Misiones, the Mapa); none in the tests. */
   naveMando?(): PadSetup;
+  /** T31: her spells on the pad of a friendly duel behind the gate. */
+  readonly padDuelo?: DepsDuelo["grimorio"];
   /** T119: the ship's pad. */
   readonly pad: PadPort;
   /** T119: the ship's Vista (1.ª ↔ 3.ª persona). */
@@ -167,7 +172,7 @@ export class CompuertaHost {
     this.cerrarAbierta();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), ...(o.salto !== undefined ? { salto: o.salto } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), ...(o.salto !== undefined ? { salto: o.salto } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas, duelo: (say) => this.duelo(say) }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     s.cargado?.();
@@ -209,6 +214,24 @@ export class CompuertaHost {
     };
     s.pad.use(s.root, quien, { ...escena, ...mandoDeEscena(nave, {} as PadSetup) });
     s.walker.moveTag(s.marchas.etiqueta(propio.medio));
+  }
+
+  private duelo(say: (t: string, s?: number) => void): DepsDuelo {
+    const s = this.setup;
+    const nave = (): Partial<PadSetup> => s.naveMando?.() ?? {};
+    return {
+      say,
+      zoom: (dir) => s.walker.holdZoom(dir),
+      backToPad: () => this.conMando && this.mando(this.conMando.quien, this.conMando.propio),
+      ...(s.padDuelo ? { grimorio: s.padDuelo } : {}),
+      globales: {
+        plus: { label: "Tareas", open: () => nave().plus?.open() },
+        areas: () => nave().areas?.(),
+        home: () => s.openSettings(),
+        marcha: (dir) => this.marcha(dir),
+        muestraMarchas: () => this.conMando && s.walker.moveTag(s.marchas.etiqueta(this.conMando.propio.medio)),
+      },
+    };
   }
 
   private marcha(dir: 1 | -1): void {

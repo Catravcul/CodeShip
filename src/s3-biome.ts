@@ -201,6 +201,9 @@ export class S3Biome {
     return true;
   }
 
+  /** Those someone else draws now (the one in a friendly duel). */
+  ocultos: () => ReadonlySet<string> = () => new Set();
+
   /** Game days of the island now. */
   days(boardDays: number): number {
     return boardDays + this.offset;
@@ -226,7 +229,8 @@ export class S3Biome {
       const rows = census(this.real.state);
       const cover: Record<string, number> = {};
       for (const r of rows) if (r.cover !== undefined) cover[r.id] = r.cover;
-      this.view.update(t, this.real.poses(), cover, undefined, camera.position);
+      const fuera = this.ocultos();
+      this.view.update(t, fuera.size ? this.real.poses().map((p) => (fuera.has(String(p.id)) ? { ...p, hidden: true } : p)) : this.real.poses(), cover, undefined, camera.position);
     }
     // The maestros, the hall's only giant insects (D7): their day goes on wherever she is; drawn where she is.
     // The maestros are drawn with the scene she sees: the hall also from its tunnels (not only over its floor).

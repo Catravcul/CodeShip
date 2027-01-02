@@ -261,6 +261,8 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     tormenta.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = tormenta.empujar(p, dt);
     paseo.x = q.x;
     paseo.z = q.z;
@@ -366,7 +368,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       t += dt;
       RELOJ.value = t;
       // Following one from the Fauna window: at the same distance, until she moves.
-      const movida = m.forward !== 0 || m.right !== 0;
+      const movida = m.forward !== 0 || m.right !== 0 || paseo.ajeno;
       if (movida) fauna.tranquilo = undefined;
       const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       // (Not into a trunk or a rock: she waits, and goes on once it has passed.)
@@ -468,6 +470,7 @@ export function crearNubesAbierto(o: { readonly camera: THREE.PerspectiveCamera;
       },
     }),
     aqui: () => (alfombras.viaja ? undefined : interiores.aqui(paseo) ?? (paseo.volando ? undefined : alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.hora))),
+    retar: { fauna, ahora: () => !alfombras.viaja && !interiores.abierto },
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,

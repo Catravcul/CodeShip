@@ -295,7 +295,7 @@ function casaFlotante(x: number, z: number): THREE.Group {
 }
 
 /** The anaconda as a chain of segments along her way (head first), olive with black blotches, a little under the water. */
-function anacondaVista(): { readonly g: THREE.Group; frame(t: number, en: (k: number) => { x: number; z: number }): void } {
+function anacondaVista(): { readonly g: THREE.Group; readonly cabeza: THREE.Object3D; frame(t: number, en: (k: number) => { x: number; z: number }): void } {
   const LARGO = 9.2;
   const GROSOR = 0.42;
   const N = 46;
@@ -318,6 +318,7 @@ function anacondaVista(): { readonly g: THREE.Group; frame(t: number, en: (k: nu
   const sc = new THREE.Vector3();
   return {
     g,
+    cabeza,
     frame(t, en) {
       const vel = 0.32; // m/s, a slow swim
       const k0 = (t * vel) / (SELVA.lago.r * 0.55);
@@ -423,6 +424,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   // fauna/data/morfologia/anaconda.ts), swimming round the lake with her back and eyes just out (Rivas 2015).
   const anaconda = anacondaVista();
   scene.add(anaconda.g);
+  const ANACONDA_LAGO = "anaconda:lago";
   // And the 1's guardian at her own size, flying over the Amazon (the magnate grimorio: adapters/three/anaconda-voladora.ts).
   // She swims the Solimões (widened so she fits) and rises over the várzea (modules/selva/domain/guardiana.ts).
   const guardiana = new AnacondaVoladora(undefined, { en: rutaGuardiana, velocidadMs: RONDA_GUARDIANA.velocidadMs, inicioS: PERIMETRO_GUARDIANA * 0.38 });
@@ -438,6 +440,8 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   let nivelAntes: NivelCirculos = 0;
   let antes = { x: paseo.x, z: paseo.z };
   function barrera(dt: number): void {
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     const anduvo = Math.hypot(p.x - antes.x, p.z - antes.z) > 0.005;
     // Her heading bends while she goes (she does not notice it: she walks a circle).
@@ -511,7 +515,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     frame(dt: number, m: Mando) {
       t += dt;
       // Following one from the «Fauna» window: at the same distance, until she moves.
-      const movida = m.forward !== 0 || m.right !== 0;
+      const movida = m.forward !== 0 || m.right !== 0 || paseo.ajeno;
       if (movida) fauna.tranquilo = undefined;
       const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) [paseo.x, paseo.z] = [sigo.en.x, sigo.en.z];
@@ -519,6 +523,11 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       if (hora >= 24) [hora, dia] = [hora % 24, dia + 1];
       cielo.update(hora, o.camera);
       anaconda.frame(t, anacondaEn);
+      fauna.suelto ??= () => {
+        const c = anaconda.cabeza.position;
+        return { id: ANACONDA_LAGO, especie: "anaconda", nombre: "Anaconda verde", una: true, medio: "ambos", grupo: ANACONDA_LAGO, cria: false, largo: 9.2, x: c.x, y: c.y, z: c.z };
+      };
+      anaconda.g.visible = !fauna.ocultos.has(ANACONDA_LAGO);
       guardiana.frame(dt);
       poder.acompana(guardiana.reloj, dt, false);
       cortejo.update(guardiana.reloj);
@@ -576,6 +585,7 @@ export function crearSelva(o: { readonly camera: THREE.PerspectiveCamera; say(t:
     },
     aqui: () => undefined,
     ocupada: () => false,
+    retar: { fauna },
     paseo,
     seres: () => [...fauna.seres(), ...gente.seres()],
     siguiendo: () => siguiendo.activo,

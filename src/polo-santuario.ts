@@ -852,8 +852,11 @@ export class PoloSantuario {
       globales: { plus: { label: "Tareas", open: () => this.tareas() }, areas: () => o.areas(), home: () => o.ajustes(), marcha: (dir) => o.marcha(dir), muestraMarchas: () => o.muestraMarchas() },
     });
   }
+  /** The duel with any other animal (src/duelos-fauna.ts), which ends with these. */
+  alDejarDuelo: () => void = () => {};
   /** «Ir» during a friendly duel: it ends first, cleanly. */
   dejarDuelo(): void {
+    this.alDejarDuelo();
     if (this.poderosos.active) this.poderosos.end("Duelo dejado: se puede volver a jugar cuando quieras");
   }
   /** Next to one of the powerful ones: on the ice by the land ones, swimming by the sea ones. */

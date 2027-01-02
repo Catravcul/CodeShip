@@ -79,6 +79,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     terremoto.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = terremoto.empujar(p, dt);
     // Pushed, but not into the rock: there it holds her and she goes no further out.
     const g = suelo(q.x, q.z);
@@ -204,7 +206,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       poder.acompana(t, dt, despierto(t) < 0.5);
       cortejo.update(t);
       // Following one from the Fauna window: at the same distance, until she moves.
-      const movida = m.forward !== 0 || m.right !== 0;
+      const movida = m.forward !== 0 || m.right !== 0 || paseo.ajeno;
       if (movida) fauna.tranquilo = undefined;
       const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
@@ -253,6 +255,7 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       junto(s, s.r + 14);
     },
     aqui: () => (paseo.volando ? undefined : jefes.aqui(paseo)),
+    retar: { fauna },
     ocupada: () => false,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,

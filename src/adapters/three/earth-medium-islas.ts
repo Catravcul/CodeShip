@@ -6,12 +6,14 @@ import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
 import MEDIDAS from "@modules/earth-medium/data/medidas.json";
 import { IslaVista, mallas, visteIsla } from "./nubes-abierto-islas";
+import { terminalTierra } from "./earth-medium-terminal";
 import { azar, materialSuelo } from "./nubes-abierto-luz";
 
 /**
  * LAS ONCE ISLAS DE EARTH MEDIO (docs/design/earth-medium.md «Las islas»): suelo de tierra gruesa sostenido por árboles enormes,
  * con la fauna pasando por debajo, y encima su edificio, los modelos de las láminas (tools/blender/rts_tierra.py). Mientras
- * llega cada uno, y en la Terminal, que aún no lo tiene, un volumen de aquí: torres de pétalos blancos con nervios de madera.
+ * llega cada uno, un volumen de aquí: torres de pétalos blancos con nervios de madera. La Terminal, que aún no tiene lámina, es
+ * la de `earth-medium-terminal.ts`.
  */
 const TAU = Math.PI * 2;
 function colorea(g: THREE.BufferGeometry, de: (x: number, y: number, z: number, o: THREE.Color) => void): THREE.BufferGeometry {
@@ -87,7 +89,6 @@ interface Torre { readonly x: number; readonly z: number; readonly r: number; re
 /** What stands on each island until its model comes: its towers. */
 const TORRES: Readonly<Record<string, readonly Torre[]>> = {
   maestro: [{ x: 0, z: -12, r: 15, h: 92 }, { x: -25, z: -6, r: 10, h: 56 }, { x: 25, z: -6, r: 10, h: 62 }, { x: -13, z: -33, r: 9, h: 44 }, { x: 14, z: -33, r: 9, h: 48 }],
-  terminal: [{ x: 0, z: -16, r: 9, h: 70 }, { x: -34, z: -8, r: 15, h: 20 }, { x: 34, z: -8, r: 15, h: 20 }],
   residencias: [{ x: -24, z: -8, r: 12, h: 46 }, { x: 4, z: -18, r: 13, h: 60 }, { x: 30, z: -6, r: 11, h: 42 }],
 };
 const COMUN: readonly Torre[] = [{ x: 0, z: -12, r: 17, h: 52 }, { x: -29, z: -4, r: 11, h: 28 }, { x: 29, z: -4, r: 11, h: 32 }];
@@ -135,7 +136,7 @@ export function islasTierra(): IslasTierra {
   const liso = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x38342e });
   const islas = NODOS_TIERRA.map((n, i) => {
     const [tierra, troncos] = [suelo(i * 1.9 + 1), arboles(i)];
-    const casa = mergeGeometries((TORRES[n.id] ?? COMUN).map(torre))!;
+    const casa = n.id === "terminal" ? terminalTierra() : mergeGeometries((TORRES[n.id] ?? COMUN).map(torre))!;
     const w = new IslaVista(nodoIsla(n), [tierra, troncos, casa]);
     w.r = ISLA_TIERRA.rx + 4;
     w.tierra = { rx: ISLA_TIERRA.rx * 0.88, rz: ISLA_TIERRA.rz * 0.88 };

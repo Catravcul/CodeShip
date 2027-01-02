@@ -4,13 +4,13 @@ import { bola, caja, aro, pieza, tubo, une } from "./guerra-modelos";
 
 /**
  * WHAT BRINGS THE TOURISTS AND TAKES THEM ABOUT (macrocosmos/data/turismo.ts; docs/design/macrocosmos.md §3.3): the craft of
- * the terminal, the bus of the Residencias and the hospital's ambulance. Made here, provisional: there is no plate of them
+ * the terminal, the bus of the Residencias, the hospital's ambulance and the fire engine of the water building. Made here, provisional: there is no plate of them
  * yet. In the scale of the field, where people stand 5.6 m tall. All face +z, the vehicles with their feet on y = 0.
  * `tela` is white: its side's colour is laid on it.
  */
 export interface FormaVehiculo { readonly cuerpo: THREE.BufferGeometry; readonly tela: THREE.BufferGeometry }
-/** What a vehicle goes on, by the land it is in: wheels; tracks, on the snow; a cushion of air, over the clouds; and under the sea, its floats and a screw. */
-export const MARCHAS = ["ruedas", "orugas", "colchon", "submarino"] as const;
+/** What a vehicle goes on, by the land it is in: wheels; tracks, on the snow; a cushion of air, over the clouds; under the sea, its floats and a screw; and in the open world, where his documents have them all fly, drive and swim, wheels, floats and four rings that lift it. */
+export const MARCHAS = ["ruedas", "orugas", "colchon", "submarino", "todo"] as const;
 export type Marcha = (typeof MARCHAS)[number];
 
 const VIDRIO = 0x24485c;
@@ -33,6 +33,12 @@ function marcha(m: Marcha, w: number, l: number): THREE.BufferGeometry[] {
       ]);
     case "colchon":
       return [pieza(tubo(1, 0.86, 0.7, 16), 0xdfe9f4, [0, 0.95, 0], [0, 0, 0], [w * 0.55, 1, l * 0.54]), pieza(tubo(0.8, 0.5, 0.35, 16), 0x8fe0ff, [0, 0.45, 0], [0, 0, 0], [w * 0.55, 1, l * 0.54])];
+    case "todo":
+      return [
+        ...marcha("ruedas", w, l),
+        ...lados.map((s) => pieza(tubo(0.5, 0.5, l * 0.4, 8), 0xe9e2d0, [s * (w / 2 + 0.1), 1.1, 0], [Math.PI / 2, 0, 0])),
+        ...lados.flatMap((s) => [1, -1].flatMap((k) => [pieza(aro(0.95, 0.2), 0xa27546, [s * (w / 2 - 0.1), 5.5, k * l * 0.36], [Math.PI / 2, 0, 0]), pieza(tubo(0.85, 0.85, 0.08, 10), 0xbfe6f5, [s * (w / 2 - 0.1), 5.5, k * l * 0.36]), pieza(caja(0.25, 1.2, 0.25), 0xa27546, [s * (w / 2 - 0.7), 4.9, k * l * 0.36])])),
+      ];
     case "submarino":
       return [
         ...lados.flatMap((s) => [pieza(tubo(0.65, 0.65, l * 0.7, 10), 0xf0a878, [s * (w / 2 - 0.45), 0.8, 0], [Math.PI / 2, 0, 0]), ...[1, -1].map((k) => pieza(bola(0.65), 0xf0a878, [s * (w / 2 - 0.45), 0.8, k * l * 0.35]))]),
@@ -76,7 +82,29 @@ function ambulancia(m: Marcha): FormaVehiculo {
     tela: une([pieza(caja(w + 0.12, 0.5, l + 0.1), 0xffffff, [0, BAJOS + 1.1, 0])]),
   };
 }
-export const vehiculo = (t: TipoVehiculo, m: Marcha): FormaVehiculo => (t === "bus" ? bus(m) : ambulancia(m));
+/** The water building's fire engine: red, its tank, its ladder and the cannon over its cab. */
+function bomberos(m: Marcha): FormaVehiculo {
+  const [w, l] = [4.2, 10];
+  const ROJO = 0xc8281e;
+  const METAL = 0xc9ced2;
+  return {
+    cuerpo: une([
+      ...marcha(m, w, l),
+      pieza(caja(w, 1.4, l), ROJO, [0, BAJOS + 0.8, 0]),
+      pieza(caja(w, 2.1, l * 0.3), ROJO, [0, BAJOS + 2.5, l * 0.33]),
+      pieza(caja(w + 0.06, 1, l * 0.22), VIDRIO, [0, BAJOS + 2.7, l * 0.37]),
+      pieza(tubo(1.45, 1.45, l * 0.58, 10), 0x3f9cc4, [0, BAJOS + 2.3, -l * 0.17], [Math.PI / 2, 0, 0]),
+      ...[1, -1].map((s) => pieza(caja(0.16, 0.16, l * 0.72), METAL, [s * 0.65, BAJOS + 3.95, -l * 0.1])),
+      ...[-0.4, -0.25, -0.1, 0.05, 0.2].map((k) => pieza(caja(1.3, 0.12, 0.16), METAL, [0, BAJOS + 3.95, k * l])),
+      pieza(tubo(0.22, 0.3, 1.9, 7), METAL, [0, BAJOS + 4, l * 0.42], [1.1, 0, 0]),
+      pieza(caja(w * 0.7, 0.4, 0.6), 0x3f8cff, [0, BAJOS + 3.7, l * 0.28]),
+      ...[1, -1].map((s) => pieza(caja(0.7, 0.45, 0.2), LUZ, [s * 1.5, BAJOS + 0.7, l / 2 + 0.05])),
+    ]),
+    tela: une([pieza(caja(w + 0.12, 0.45, l + 0.12), 0xffffff, [0, BAJOS + 1.1, 0])]),
+  };
+}
+const FORMAS: Readonly<Record<TipoVehiculo, (m: Marcha) => FormaVehiculo>> = { bus, ambulancia, bomberos };
+export const vehiculo = (t: TipoVehiculo, m: Marcha): FormaVehiculo => FORMAS[t](m);
 
 /** The craft that brings them, its skids on y = 0: it comes down straight, held by four rings; under the sea, by its fins and two screws. */
 export function nave(agua: boolean): FormaVehiculo {

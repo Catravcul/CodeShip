@@ -14,6 +14,7 @@ import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
 import { insigniasDe } from "../../insignias/data/insignias";
 import { jefesDe } from "../../jefes/data/jefes";
 import { conHumanos } from "../../personajes/data/humanos";
+import { conRetos } from "../../duelo-amistoso/data/retar";
 import { FALTA, type LeyEscenario } from "../domain/ley-santuarios";
 
 /**
@@ -40,41 +41,41 @@ const TODO = [FALTA.guardian, ...SIN_JEFES, "maestros"];
 
 export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
   {
-    escenario: "sabana", santuario: 1, humanos: conHumanos("sabana"), guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
+    escenario: "sabana", santuario: 1, humanos: conHumanos("sabana"), retos: conRetos("sabana"), guardian: GUARDIAN_SABANA.nombre, catastrofe: catastrofe("sab-map"),
     insignias: insignias("sabana"),
     especies: [...new Set(HABITATS.map((h) => h.especie))], maestros: maestros(MAESTROS_SABANA), faltaConocida: [],
     jefesFinales: jefes("sabana"),
   },
-  { escenario: "selva", santuario: 1, humanos: conHumanos("selva"), catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
+  { escenario: "selva", santuario: 1, humanos: conHumanos("selva"), retos: conRetos("selva"), catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
   // (Its insignias, the selva's: it takes its place. Its guardian, the wars' too, and its bosses are provisional: docs/pendientes.md.)
-  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), guardian: GUARDIAN_TIERRA.nombre, catastrofe: catastrofe("earth-medium"), heredaInsignias: "selva", insignias: insignias("selva"), especies: ids(FAUNA_TIERRA), maestros: maestros(MAESTROS_TIERRA), jefesFinales: jefes("earth-medium"), faltaConocida: [] },
+  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), retos: conRetos("earth-medium"), guardian: GUARDIAN_TIERRA.nombre, catastrofe: catastrofe("earth-medium"), heredaInsignias: "selva", insignias: insignias("selva"), especies: ids(FAUNA_TIERRA), maestros: maestros(MAESTROS_TIERRA), jefesFinales: jefes("earth-medium"), faltaConocida: [] },
   {
-    escenario: "polo-dragon", santuario: 1, humanos: conHumanos("polo-dragon"), guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
+    escenario: "polo-dragon", santuario: 1, humanos: conHumanos("polo-dragon"), retos: conRetos("polo-dragon"), guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: insignias("polo-dragon"),
     jefesFinales: jefes("polo-dragon"), especies: ids(FAUNA_POLO), maestros: maestros(MAESTROS_POLO), faltaConocida: [],
   },
   {
-    escenario: "nave", santuario: 2, humanos: conHumanos("nave"), guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),
+    escenario: "nave", santuario: 2, humanos: conHumanos("nave"), retos: conRetos("nave"), guardian: "el kraken", catastrofe: catastrofe("nave"), maestros: [], jefesFinales: jefes("nave"),
     insignias: insignias("nave"),
     faltaConocida: ["catástrofe natural en los límites", ...SIN_JEFES, "lista de especies de su fauna"],
   },
   {
-    escenario: "fondo", santuario: 2, humanos: conHumanos("fondo"), guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [], jefesFinales: jefes("fondo"),
+    escenario: "fondo", santuario: 2, humanos: conHumanos("fondo"), retos: conRetos("fondo"), guardian: "el Ichthyotitan", catastrofe: catastrofe("fondo"), maestros: [], jefesFinales: jefes("fondo"),
     insignias: insignias("fondo"),
     faltaConocida: ["lista de especies de su fauna"],
   },
   {
-    escenario: "reino", santuario: 3, humanos: conHumanos("reino"), guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [], jefesFinales: jefes("reino"),
+    escenario: "reino", santuario: 3, humanos: conHumanos("reino"), retos: conRetos("reino"), guardian: "el dragón", catastrofe: catastrofe("reino"), maestros: [], jefesFinales: jefes("reino"),
     insignias: insignias("reino"),
     faltaConocida: ["lista de especies de su fauna"],
   },
   {
-    escenario: "isla", santuario: 3, humanos: conHumanos("isla"), guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),
+    escenario: "isla", santuario: 3, humanos: conHumanos("isla"), retos: conRetos("isla"), guardian: "el Quetzalcoatlus", catastrofe: catastrofe("isla"), maestros: [], jefesFinales: jefes("isla"),
     insignias: insignias("isla"),
     faltaConocida: [...SIN_JEFES, "lista de especies de su fauna"],
   },
   {
-    escenario: "oasis", santuario: 4, humanos: conHumanos("oasis"), guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
+    escenario: "oasis", santuario: 4, humanos: conHumanos("oasis"), retos: conRetos("oasis"), guardian: GUARDIAN_OASIS.nombre, catastrofe: catastrofe("oasis"), maestros: [], jefesFinales: jefes("oasis"),
     insignias: insignias("oasis"), especies: ids(FAUNA_OASIS),
     faltaConocida: ["maestros"],
   },

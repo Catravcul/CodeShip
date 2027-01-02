@@ -1,7 +1,7 @@
 import { CARTA, COCINA, GRUPOS, INGREDIENTES, MICROS, RESTAURANTES, ingrediente, type Grupo } from "@modules/macrocosmos/data/despensa";
 import { ECONOMIA, HOSPITAL, PLAZA, SERVICIOS } from "@modules/macrocosmos/data/economia";
 import { HORARIO } from "@modules/macrocosmos/data/horario";
-import { rinde, type Precio } from "@modules/macrocosmos/data/ejercito";
+import { edificio, rinde, type Precio } from "@modules/macrocosmos/data/ejercito";
 import { dieta, leFalta } from "@modules/macrocosmos/domain/despensa";
 import { subidos } from "@modules/macrocosmos/domain/visitas";
 import { TERMINAL, VEHICULOS } from "@modules/macrocosmos/data/turismo";
@@ -29,6 +29,7 @@ export function ponDinero(hoja: Element, p: Partida, b: BandoGuerra): void {
 /** How many visit that building now and what they leave (by the second: a part of its own). */
 export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
   if (e.tipo === TERMINAL.edificio) return htmlVuelos(p, b, e);
+  if (e.tipo === VEHICULOS.bomberos.de) return htmlBomberos(p, b, e);
   const s = SERVICIOS[e.tipo];
   if (!s) return "";
   // (The hospital's patients pay no more than their insurance, which all the visitors pay: that is what it earns.)
@@ -39,7 +40,20 @@ export function htmlVisitas(p: Partida, b: BandoGuerra, e: EdificioGuerra): stri
   const lleva = v ? `<br>${VEHICULO[v.tipo]} <b>${VEHICULOS[v.tipo].nombre}</b> · ${v.fase === "casa" ? "en casa" : v.fase === "recoge" ? "va a la Terminal" : v.fase === "vuelve" ? "de vuelta" : `lleva a ${subidos(v)}`}` : "";
   return `<b>${s.icono} Visitas ${e.visitas} de ${p.plazasVisita(b, e)}</b> · ${por}${plaza}${lleva}`;
 }
-const VEHICULO = { bus: "🚌", ambulancia: "🚑" } as const;
+const VEHICULO = { bus: "🚌", ambulancia: "🚑", bomberos: "🚒" } as const;
+
+/** Whether that building has something of who comes and goes to tell (`htmlVisitas`). */
+export const cuentaVisitas = (tipo: string): boolean => !!SERVICIOS[tipo] || tipo === TERMINAL.edificio || tipo === VEHICULOS.bomberos.de;
+
+/** What the fire engine is at. */
+function htmlBomberos(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {
+  const v = p.turismo[b.id]!.vehiculos.find((x) => x.de === e.id);
+  // (None for one out of the base while there is one in it.)
+  if (!v) return "Su camión de bomberos es el de la base";
+  const a = v.fuego && p.edificios.find((x) => x.id === v.fuego!.en);
+  const que = a ? `${v.fuego!.echa ? "apaga" : "va a"} ${edificio(a.tipo)!.nombre}` : v.fase === "vuelve" ? "de vuelta" : !p.atiende(e) ? "sin nadie dentro no sale" : p.enPeligro(b) ? "sale cuando os dejen en paz" : "en casa";
+  return `<b>${VEHICULO.bomberos} ${VEHICULOS.bomberos.nombre}</b> · ${que}<br>Deja lo que arde a media solidez, gratis`;
+}
 
 /** What the terminal has on: its flights, the tourists on their way and, counted apart, who works here from outside. Always as many lines. */
 function htmlVuelos(p: Partida, b: BandoGuerra, e: EdificioGuerra): string {

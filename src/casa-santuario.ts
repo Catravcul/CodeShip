@@ -310,6 +310,7 @@ export function crearCasa(o: CasaOpciones): EscenaPropia & { readonly prueba: un
         }
       return undefined;
     },
+    retar: { porQue: "Un edificio en la ciudad: los perros y los gatos de la acogida se cuidan, no se retan" },
     ocupada: () => !!viaje || (actual === "ring" && ring.ocupada()),
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,

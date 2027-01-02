@@ -87,6 +87,19 @@ const JEFE_OASIS = {
 const DEL_OASIS_EL = ["boto", "yacare", "tatu-canastra", "oso-hormiguero"] as const;
 const DEL_OASIS_ELLA = ["jaguar", "murcielago", "oso-hormiguero", "tatu-canastra"] as const;
 
+/**
+ * The Earth sanctuary's, level 1 (earth medio): no sheet of them yet. Provisional and ours: a tyrannosaur's skull for him,
+ * a triceratops' for her, and the spirits of the beasts of Hell Creek that went with the asteroid.
+ */
+const DE_LA_TIERRA = ["tiranosaurio", "triceratops", "anquilosaurio", "edmontosaurio"] as const;
+const JEFE_TIERRA = {
+  escenario: "earth-medium",
+  alto: { humana: 1.92, liberada: 3.5 },
+  espiritus: { humana: DE_LA_TIERRA, liberada: DE_LA_TIERRA },
+  poses: { humana: "firme", liberada: "acechante" },
+  fuente: "Diseño nuestro, provisional (sin lámina todavía, 2027-01-02)",
+} as const;
+
 export const JEFES: readonly JefeFinal[] = [
   {
     id: "wendigo",
@@ -126,6 +139,8 @@ export const JEFES: readonly JefeFinal[] = [
   { ...JEFE_MAR, id: "mar-mujer", nombre: "La Wendigo del Fondo Marino", sexo: "mujer", espiritus: { humana: DEL_MAR_ELLA, liberada: DEL_MAR_ELLA }, figuras: { humana: "Mar mujer" } },
   { ...JEFE_OASIS, id: "oasis-hombre", nombre: "El Wendigo del Oasis Subterráneo", sexo: "hombre", luz: { borde: 0xb4ecff, dentro: 0x2a78c8 }, espiritus: { humana: DEL_OASIS_EL, liberada: DEL_OASIS_EL }, figuras: { humana: "Oasis hombre" } },
   { ...JEFE_OASIS, id: "oasis-mujer", nombre: "La Wendigo del Oasis Subterráneo", sexo: "mujer", luz: { borde: 0xffc890, dentro: 0xc83c2a }, espiritus: { humana: DEL_OASIS_ELLA, liberada: DEL_OASIS_ELLA }, figuras: { humana: "Oasis mujer" } },
+  { ...JEFE_TIERRA, id: "earth-medium-hombre", nombre: "El Wendigo de la Tierra", sexo: "hombre", luz: { borde: 0xd8ffb0, dentro: 0x3f8a2a }, figuras: { humana: "Tierra hombre" } },
+  { ...JEFE_TIERRA, id: "earth-medium-mujer", nombre: "La Wendigo de la Tierra", sexo: "mujer", luz: { borde: 0xfff0b8, dentro: 0xb07a1c }, figuras: { humana: "Tierra mujer" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

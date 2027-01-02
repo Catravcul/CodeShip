@@ -9,7 +9,8 @@
 - [x] EM1. El escenario `earth-medium`: terreno, río y lagunas, niebla del borde, once islas sobre árboles, plantas, 195 animales, diez maestros, 33 humanos y alfombras
 - [x] EM2. Los diez edificios de las láminas en sus islas
 - [ ] EM2b. La Terminal de Vuelo, el edificio 11, en lugar de sus torres provisionales (el modelo lo hace el hilo de los turistas)
-- [ ] EM3. El guardián (el Comandante de la Tierra, colosal) y los dos jefes finales, los mismos que en la guerra
+- [x] EM3. El guardián (el tiranosaurio colosal, el mismo que en la guerra), el Comandante de la Tierra colosal de pie en el bosque y los dos jefes finales
+- [ ] EM3b. De Berón: la lámina de los dos jefes finales (los de ahora son provisionales, diseño nuestro) y el visto bueno al guardián
 - [ ] EM4. Los interiores de los once edificios
 - [ ] EM5. Con todo eso, quitar la selva del menú del mundo abierto; se queda en las guerras
 

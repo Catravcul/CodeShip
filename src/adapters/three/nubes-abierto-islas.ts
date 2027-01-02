@@ -238,7 +238,7 @@ export function visteIsla(w: IslaVista, ms: Mallas, nombre: string, p: PinturaIs
 /** From how far an island is drawn light, m, and its cells. */
 const LEJOS_M = 420;
 const CELDA_LEJOS = 2.6;
-function deLejos(g: THREE.BufferGeometry): THREE.BufferGeometry {
+export function deLejos(g: THREE.BufferGeometry): THREE.BufferGeometry {
   const c = g.attributes.color!;
   const rgb = new Float32Array(c.count * 3);
   for (let i = 0; i < c.count; i++) rgb.set([c.getX(i), c.getY(i), c.getZ(i)], i * 3);

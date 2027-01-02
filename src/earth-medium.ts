@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { BajoAgua } from "./adapters/three/bajo-agua";
+import { ComandanteTierra } from "./adapters/three/earth-medium-comandante";
+import { TiranosaurioColosal } from "./adapters/three/tiranosaurio-colosal";
 import { cieloTierra } from "./adapters/three/earth-medium-cielo";
 import { creceTierra, formasTierra } from "./adapters/three/earth-medium-flora";
 import { islasTierra } from "./adapters/three/earth-medium-islas";
@@ -14,6 +16,8 @@ import { Paseo, SALIR_AGUA_M, type EscenaPropia, type Mando, type Sitio, type Vi
 import { FaunaTierra } from "./earth-medium-fauna";
 import { MaestrosEscena, type AulaMaestros } from "./maestros-escena";
 import { GenteEscena } from "./gente-escena";
+import { JefesEscena } from "./jefes-escena";
+import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
 import { AlfombrasNubes } from "./nubes-alfombras";
 import type { Golpe } from "@modules/fauna/application/tratos-humano";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -21,10 +25,14 @@ import { FAUNA_TIERRA, FUERA_TIERRA, TRATOS_TIERRA } from "@modules/earth-medium
 import { MAESTROS_TIERRA } from "@modules/maestros/data/earth-medium";
 import { LIMITE_EARTH_MEDIUM } from "@modules/protecciones/data/protecciones";
 import { Seguimiento } from "@modules/tasks/application/seguir";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { HUMANOS } from "@modules/personajes/data/humanos";
 import { CORTEJO_TIERRA, centroTierra } from "@modules/earth-medium/data/cortejo";
-import { HABITATS_TIERRA, ISLA_TIERRA, LLEGADA_TIERRA, LOMAS, NODOS_TIERRA } from "@modules/earth-medium/data/earth-medium";
+import { COMANDANTE_TIERRA, HABITATS_TIERRA, ISLA_TIERRA, LLEGADA_TIERRA, LOMAS, MIRA_COMANDANTE, NODOS_TIERRA, puestoJefeTierra } from "@modules/earth-medium/data/earth-medium";
 import { SUBE_TIERRA, paradasTierra } from "@modules/earth-medium/application/alfombras";
+import { GUARDIAN_TIERRA } from "@modules/earth-medium/application/personajes";
 import { CORROS_TIERRA, pisaTierra } from "@modules/earth-medium/application/gente";
 import { TRONCO_TIERRA, plantadoTierra } from "@modules/earth-medium/domain/plantado";
 import { enPilar } from "@modules/earth-medium/application/habita";
@@ -100,7 +108,25 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   });
   // --- The six insignias of the Amazon, whose place it takes, in a ring over the middle. ---
   const cortejo = new CortejoVista("selva", 0.18, CORTEJO_TIERRA);
-  scene.add(gente.root, cortejo.root, fauna.root, maestros.root);
+  // --- The colossal Commander of Earth, and before it the two final bosses (jefes-escena.ts). ---
+  const comandante = new ComandanteTierra();
+  const jefes = new JefesEscena({
+    jefes: jefesDe("earth-medium"),
+    sitio: puestoJefeTierra,
+    libre: (x, z) => malla.suelo(x, z) !== undefined && seco(x, z),
+    suelo: (x, z) => malla.suelo(x, z) ?? 0,
+    say: (tx, s) => o.say(tx, s),
+    bestia: (j) => {
+      const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, BESTIAS[j.id]);
+      b.quieta = b.enTierra = true;
+      return b;
+    },
+  });
+  scene.add(gente.root, cortejo.root, fauna.root, maestros.root, comandante.root, jefes.root);
+  // --- Its guardian, past the fog (domain/guardian.ts). ---
+  const tirano = new TiranosaurioColosal(AIRE);
+  scene.add(tirano.root);
+  void islas.listo.then(() => comandante.carga()).then(() => tirano.carga());
 
   const avatar = { g: new THREE.Group(), f: figuraJugadora(0.94) };
   avatar.g.add(avatar.f.root);
@@ -139,6 +165,9 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       // (On foot no one steps off the edge: one goes down flying or by carpet.)
       if (arriba && !paseo.volando) return undefined;
     }
+    const q = comandante.suelo(x, z, paseo.y, paseo.volando ? 0.05 : 0.6);
+    if (q === "pared") return undefined;
+    if (q !== undefined && q > g) return q;
     const c = troncos.cima(x, z);
     return c === undefined || c < g ? g : paseo.y > c - 0.5 ? c : undefined;
   }
@@ -161,7 +190,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       },
       techo(x, z) {
         const w = islas.en(x, z);
-        if (!w) return undefined;
+        if (!w) return comandante.techo(x, z, paseo.y);
         const p = w.dentro(x, z);
         const t = w.solidos.techo(p.x, p.z, paseo.y - w.nodo.y);
         return t === undefined ? undefined : w.nodo.y + t;
@@ -218,6 +247,15 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     paseo.y = w.nodo.y + ts[ts.length - 1]! + 0.05;
   };
 
+  // The same with the colossal commander: to its edge, before it, if she was where its body or the hollow under it is.
+  comandante.alVestir = () => {
+    const c = comandante.cima(paseo.x, paseo.z);
+    if (c === undefined || paseo.y > c) return;
+    const d = COMANDANTE_TIERRA.r + 8;
+    const [x, z] = [COMANDANTE_TIERRA.x + Math.sin(MIRA_COMANDANTE) * d, COMANDANTE_TIERRA.z + Math.cos(MIRA_COMANDANTE) * d];
+    poner(x, z, (malla.suelo(x, z) ?? 0) + 0.2, paseo.yaw);
+  };
+
   const bajoAgua = new BajoAgua(260, new THREE.Color(0x5a9a86), new THREE.Color(0x1c4a48), true);
   scene.add(bajoAgua.root);
 
@@ -239,6 +277,9 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
     ...HABITATS_TIERRA.map((h) => ({ id: h.id, label: h.nombre, desc: h.desc, x: h.x, z: h.z, r: h.r * 0.5, cat: "Hábitats" })),
     ...NODOS_TIERRA.map((n) => ({ id: n.id, label: n.nombre, desc: n.desc, x: n.x, z: n.z, r: ISLA_TIERRA.rx, cat: "Edificios" })),
     ...NODOS_TIERRA.slice(0, 1).map((n) => ({ id: `bajo:${n.id}`, label: "Debajo de la isla del Maestro", desc: "Por donde pasa la fauna, entre los árboles que la sostienen", x: n.x, z: n.z, r: 40, cat: "Edificios" })),
+    { id: GUARDIAN_TIERRA.especie, label: GUARDIAN_TIERRA.nombre, desc: "Da la vuelta al santuario a zancadas, por las colinas de fuera de la niebla; nunca entra. De la talla de los protectores: 3,6 km del morro a la cola", x: 0, z: 0, r: 1, cat: "Personajes" },
+    { id: "comandante", label: "El Comandante de la Tierra, colosal", desc: "De pie en el norte del bosque, mirando al centro; ante él, los dos jefes finales", x: COMANDANTE_TIERRA.x, z: COMANDANTE_TIERRA.z, r: COMANDANTE_TIERRA.r, cat: "Comandantes" },
+    ...jefes.sitios(),
     ...insigniasDe("selva").map((i) => ({ id: i.id, label: nombreEnMapa(i), desc: descEnMapa(i, "el centro del santuario"), x: 0, z: 0, r: 1, cat: "Personajes" })),
   ];
   junto(LLEGADA_TIERRA.x, LLEGADA_TIERRA.z, MIRA_LLEGADA);
@@ -289,8 +330,10 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
       alfombras.frame(dt, t, paseo);
       cortejo.update(t, centroTierra(t));
+      tirano.update(t);
       gente.pasa(dt, o.camera.position);
-      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, jefes.guarda(paseo));
+      jefes.frame(dt, { x: paseo.x, z: paseo.z, y: paseo.y }, fauna.amenaza);
       maestros.frame(dt, t, gente.horaAqui, { x: paseo.x, z: paseo.z });
       if (!alfombras.viaja) barrera(dt);
       const c = o.camera.position;
@@ -299,7 +342,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       niebla.color.copy(sumergida ? bajoAgua.color : AIRE);
       niebla.density = sumergida ? bajoAgua.densidad * 2 : DENSIDAD_TIERRA;
       scene.background = sumergida ? bajoAgua.color : null;
-      cielo.visible = !sumergida;
+      cielo.visible = tirano.root.visible = !sumergida;
       arboles.update(c);
       const g = malla.suelo(c.x, c.z);
       hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 36);
@@ -330,6 +373,24 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
         const q = w.fuera(26, 92);
         return junto(q.x, q.z, w.nodo);
       }
+      if (id === GUARDIAN_TIERRA.especie) {
+        // From inside the fog, on its side, looking up at it.
+        const p = tirano.root.position;
+        const k = 760 / Math.hypot(p.x, p.z);
+        return volarA(p.x * k, 190, p.z * k, { x: p.x, y: 1050, z: p.z });
+      }
+      if (id === "comandante") {
+        void comandante.carga();
+        // Before it, over its bosses' heads: all of it, from its roots to its crown.
+        // (From the first side with no crown in between.)
+        const y = comandante.y + 58;
+        const desde = [0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45].map((g) => ({ x: COMANDANTE_TIERRA.x + Math.sin(MIRA_COMANDANTE + g) * 240, z: COMANDANTE_TIERRA.z + Math.cos(MIRA_COMANDANTE + g) * 240 }));
+        const estorba = (q: { readonly x: number; readonly z: number }): boolean => plantas.some((a) => a.t > 20 && a.y + a.t > y - 25 && Math.hypot(a.x - COMANDANTE_TIERRA.x, a.z - COMANDANTE_TIERRA.z) < 250 && Math.abs((a.x - q.x) * (COMANDANTE_TIERRA.z - q.z) - (a.z - q.z) * (COMANDANTE_TIERRA.x - q.x)) / 240 < 70 && Math.hypot(a.x - q.x, a.z - q.z) < 110);
+        const q = desde.find((v) => !estorba(v)) ?? desde[0]!;
+        return volarA(q.x, y, q.z, { x: COMANDANTE_TIERRA.x, y: comandante.y + COMANDANTE_TIERRA.alto * 0.47, z: COMANDANTE_TIERRA.z });
+      }
+      const jefe = jefes.anteEl(id);
+      if (jefe) return poner(jefe.x, jefe.z, (malla.suelo(jefe.x, jefe.z) ?? 0) + 0.3, jefe.yaw);
       const maestro = maestros.anteEl(id);
       if (maestro) return poner(maestro.x, maestro.z, (malla.suelo(maestro.x, maestro.z) ?? 0) + 0.3, maestro.yaw);
       const quien = gente.ante(id);
@@ -363,7 +424,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       else if (h?.id === "humedal") junto(470, 372, { x: 480, z: 200 });
       else if (h) junto(h.x, h.z, { x: 0, z: 0 });
     },
-    seres: () => [...fauna.seres(), ...gente.seres(), ...maestros.seres()],
+    seres: () => [...fauna.seres(), ...gente.seres(), ...maestros.seres(), ...jefes.seres()],
     siguiendo: () => siguiendo.activo,
     vistaFauna: (): VistaFauna => ({
       titulo: "Earth medio: los animales de Hell Creek y sus hogares",
@@ -381,11 +442,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
         seguir(id);
       },
     }),
-    aqui: () => (alfombras.viaja || paseo.volando ? undefined : (alfombras.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
+    aqui: () => (alfombras.viaja || paseo.volando ? undefined : (alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, alfombras, fauna, maestros, irAnimal, gente, cortejo, islas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
   };
 }

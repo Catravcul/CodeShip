@@ -38,6 +38,7 @@ W.VIEJO = (0x140d0a, 0x5e4d3e, 0xb49c80)
 W.PECHO = False
 ENGANCHE, MUN = (.15, .98, -.20), np.array((.56, .08, .58))             # where each leaf hangs from the trunk (the game's space), and its second piece from there (the game's `ALA`)
 ALAS = (.06, .04)                                                       # how far they open, standing (the game's `alas`)
+BRILLO, CUERO = None, None                                              # another light, and another hide for each (tierra_liberados.py has its own)
 HOJAS, LUZ, PIEDRA = O.HOJA, O.AGUA, O.TURMALINA                         # his (hers: `main`)
 torso_polo, antebrazo_polo, pierna_polo, cola_polo, de_pie_sin_hojas = W.torso, W.antebrazo, W.pierna, W.cola, W.de_pie
 
@@ -335,6 +336,10 @@ def main(a):
     else:
         W.TENDON, W.ESCAMA, W.GARRA, W.TELA = (0x04080f, 0x142840, 0x3a5c80), (0x070d16, 0x2a4666, 0x92b4cf), (0x04060a, 0x1a2430, 0x5e7488), (0x0a1026, 0x263a70)
         W.AZUL = np.array((.10, .66, .95))
+    if BRILLO:
+        W.AZUL = np.array(BRILLO)
+    if CUERO:
+        W.TENDON, W.ESCAMA, W.GARRA, W.TELA = CUERO[ELLA]
     W.de_pie = de_pie
     W.PIEZAS.update(cabeza=cabeza_ella if ELLA else cabeza_el, mandibula=mandibula, cuello=cuello, torso=torso, pelvis=pelvis, antebrazo=antebrazo, pierna=pierna,
                     cola0=lambda r: cola(r, 0), cola1=lambda r: cola(r, 1), cola2=lambda r: cola(r, 2), **{"cola-punta": punta_cola}, ala0=hojas0, ala1=hojas1)

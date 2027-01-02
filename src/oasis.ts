@@ -215,8 +215,8 @@ export function crearOasis(o: { readonly camera: THREE.PerspectiveCamera; say(t:
       barrera(dt);
       aire();
       flora.update(o.camera.position);
-      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false);
-      jefes.frame(dt, { x: paseo.x, z: paseo.z }, false);
+      fauna.frame(dt, { x: paseo.x, y: paseo.y, z: paseo.z, nada: paseo.nada, volando: paseo.volando }, o.seDefiende?.() ?? false, jefes.guarda(paseo));
+      jefes.frame(dt, { x: paseo.x, z: paseo.z }, fauna.amenaza);
       gente.pasa(dt, o.camera.position);
     },
     linea: () => `Oasis subterráneo${paseo.bucea ? " · buceando" : paseo.nada ? " · nadando" : paseo.volando ? " · volando" : ""}${fauna.aviso ? `\n⚠ ${fauna.aviso}` : ""}`,

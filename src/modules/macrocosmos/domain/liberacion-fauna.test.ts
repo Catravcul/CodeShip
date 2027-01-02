@@ -94,6 +94,8 @@ describe("la transformación de los maestros (Berón 2027-01-01)", () => {
     const p = guerra();
     const b = p.bandos[0]!;
     const nace = (p as unknown as { nace(b: unknown, n: number, para: unknown, i: number): UnidadGuerra }).nace;
+    // (The second one is born human: the kinds take turns, multiespecie.test.ts.)
+    nace.call(p, b, 2, "medico", 0);
     const m = nace.call(p, b, 2, "medico", 0);
     for (const u of p.unidades) if (u !== m) u.descansa = 9999;
     m.energia = nivel(2).energia * 0.3;

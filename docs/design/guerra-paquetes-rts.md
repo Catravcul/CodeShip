@@ -64,10 +64,10 @@ Berón lo resolvió el 2026-12-27 ([macrocosmos.md](macrocosmos.md) §4, §5 y �
 1. **El conocimiento.** Sigue sin gastarse, pero su producción cuesta: se compra por paquetes en el Centro de ciencias
    (sus INV-01…10). Las demás investigaciones son mejoras con precio que se compran en su edificio, una a la vez.
 2. **De dónde sale cada unidad.** Cada una, de su edificio: guerreros de SAB-001, adeptos de SAB-002, constructores y
-   exploradores de SAB-003, médicos, estrategas y maestros de SAB-005; SAB-004 y SAB-006, sin unidades. Solo salen
+   exploradores de SAB-003, médicos y estrategas de SAB-005 (los maestros, de SAB-003 desde el 2027-01-02); SAB-004 y SAB-006, sin unidades. Solo salen
    unidades de guerra: los civiles de los paquetes (músico, mediador, ciudadano fundador…) trabajan dentro.
-3. **SAB-005** es el Centro de convivencia; el refugio de animales es una de sus salas (la investigación «Cuidado de
-   animales», que abre a los maestros).
+3. **SAB-005** es el Centro de convivencia, de artes, cultura y campeonatos; el cuidado de los animales es del SAB-003
+   ([macrocosmos.md](macrocosmos.md) §5.0b).
 4. **SAB-006** es el Centro de alimentación y da alimentos y biomasa hasta que SAB-007 tenga lámina. Su tienda de
    consumibles sigue sin equivalente.
 5. **De cara o de espaldas.** Todos los edificios dan el frente a la cámara.

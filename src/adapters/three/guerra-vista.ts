@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { EDIFICIOS, edificio, haceDe, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
+import { EDIFICIOS, edificio, nivel, type Profesion, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { NEVAEH } from "@modules/macrocosmos/data/heroes";
 import { hechizo } from "@modules/macrocosmos/data/hechizos";
 import { colosalesDe, comandanteDe, mismosMinis, origenDe, santuarioGuerra, sobreNube } from "@modules/macrocosmos/data/santuarios-guerra";
@@ -649,7 +649,7 @@ export class GuerraVista {
     }
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, fog: false }));
     s.renderOrder = 5;
-    s.scale.setScalar(haceDe(e, "principal") ? 7 : 4.8);
+    s.scale.setScalar(e.tipo === "principal" ? 7 : 4.8);
     s.userData.paso = paso;
     this.escena.add(s);
     return s;

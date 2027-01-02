@@ -139,11 +139,7 @@ describe("los roles (Berón 2026-12-30 15:34)", () => {
     const u = suya(p).find((x) => !antes.has(x))!;
     expect(u).toMatchObject({ rota: true, nombre: expect.any(String) });
     b.grado = 2;
-    b.investigadas.push("cuidado-animales", "yoga");
     b.vencidos.push("leon", "cebra", "nu");
-    p.construir(b, "convivencia");
-    p.avanza(20);
-    atendidos(p);
     expect(p.reclutar(b, 2)).toEqual({ ok: true });
     p.avanza(13);
     const m = suya(p).find((x) => x.clase === 2)!;

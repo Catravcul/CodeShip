@@ -1,4 +1,4 @@
-import { haceDe, type Grado, type Nivel, type Precio } from "./ejercito";
+import type { Grado, Nivel, Precio } from "./ejercito";
 
 /**
  * EL HÉROE DE CADA BANDO (Berón 2026-12-27; docs/design/macrocosmos.md §7.3): «podemos agregar a cada santuario un héroe que
@@ -116,9 +116,9 @@ export const FORMACION: readonly Actividad[] = [
   { id: "laboratorio", edificio: "biblioteca", nombre: "Prácticas de laboratorio", hace: "Experimenta con física, química y biología", s: 18, da: 50 },
   { id: "estrellas", edificio: "biblioteca", grado: 2, nombre: "Observación de las estrellas", hace: "Pasa la noche en el observatorio", s: 22, da: 60 },
   { id: "asamblea", edificio: "convivencia", nombre: "Asamblea en el anfiteatro", hace: "Aprende a escuchar y a coordinar", s: 15, da: 40 },
-  { id: "refugio", edificio: "convivencia", nombre: "Cuidar a los animales del refugio", hace: "Gana la confianza de los animales", s: 15, da: 40 },
-  { id: "multiespecie", edificio: "convivencia", nombre: "Estudio multiespecie", hace: "Aprende de otras especies cómo ven, oyen y piensan", s: 15, da: 40 },
-  { id: "campeonato", edificio: "convivencia", grado: 2, nombre: "Campeonato multiespecie", hace: "Compite y juega en equipo con seres de todas las especies", s: 22, da: 60 },
+  { id: "arte", edificio: "convivencia", nombre: "Taller de artes", hace: "Pinta, baila, actúa y hace música con los demás", s: 15, da: 40 },
+  { id: "campeonato", edificio: "convivencia", grado: 2, nombre: "Campeonato", hace: "Compite y juega en equipo con seres de todas las especies", s: 22, da: 60 },
+  { id: "refugio", edificio: "principal", nombre: "Cuidar a los animales del refugio", hace: "Gana la confianza de los animales", s: 15, da: 40 },
   { id: "auxilios", edificio: "hospital", nombre: "Primeros auxilios", hace: "Aprende a devolver la energía a otros", s: 18, da: 40 },
   { id: "partos", edificio: "hospital", nombre: "Partos y pediatría", hace: "Ayuda a nacer y cuida a las crías de toda especie", s: 18, da: 50 },
   { id: "cirugia", edificio: "hospital", grado: 3, nombre: "Prácticas de cirugía", hace: "Aprende a operar cuerpos de cualquier forma y tamaño", s: 25, da: 70 },
@@ -132,5 +132,3 @@ export const LECCIONES: readonly Actividad[] = [
 const TODAS = [...FORMACION, ...LECCIONES];
 export const actividad = (id: string): Actividad | undefined => TODAS.find((a) => a.id === id);
 export const formacionDe = (edificio: string): readonly Actividad[] => TODAS.filter((a) => a.edificio === edificio);
-/** Those given in that building: its kind's, and in the new main one, also the first one's. */
-export const formacionEn = (e: { readonly tipo: string; readonly paso?: number }): readonly Actividad[] => TODAS.filter((a) => haceDe(e, a.edificio));

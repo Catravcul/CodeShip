@@ -1,5 +1,6 @@
 import { HORARIO } from "../data/horario";
 import { ECONOMIA } from "../data/economia";
+import { TERMINAL } from "../data/turismo";
 import { endurecimiento } from "./ejercito";
 import { POBLACION, GASTABLES, MULTIESPECIE, edificio, llegaCon, nivel, type Nivel, type Rol } from "../data/ejercito";
 import { FORMACION, LECCIONES, NEVAEH } from "../data/heroes";
@@ -34,6 +35,11 @@ export class Rival {
   private presa: Manada | undefined;
   /** The next hunt (an easy one) is short of people. */
   private faltan = false;
+  /** It is saving for its fallen terminal: nothing else is paid for meanwhile. */
+  private junta = false;
+  /** The easy group it is on now, and how many times each one has sent its people home. */
+  private atacada: Manada | undefined;
+  private readonly perdidas = new Map<Manada, number>();
   /** The key places, from the nearest to its base. */
   private readonly puntos: readonly number[];
   private vuelta = 0;
@@ -113,7 +119,7 @@ export class Rival {
           this.sinNadie.delete(e.tipo);
           continue;
         }
-        if (!this.sinNadie.has(e.tipo) && !e.investiga && !p.compensaHospital(b, e)) {
+        if (!this.sinNadie.has(e.tipo) && !e.investiga && e.tipo !== TERMINAL.edificio && !p.compensaHospital(b, e)) {
           // (Nothing more to do there: no more hours are paid.)
           while (p.despedirExterno(b, e.id));
           continue;
@@ -183,6 +189,11 @@ export class Rival {
     // At it already: with that group until one of the two gives up, whatever species has fallen; whoever is worn out, home.
     const enElla = this.cazan.map((id) => suyo(id)!).filter((u) => enCampo(u) && u.orden.tipo === "atacar");
     if (this.presa?.grupo.some((a) => a.duelo && !a.duelo.descansa) && enElla.length) return this.aCasa(enElla.filter((u) => !entero(u, 0.3)));
+    // Its people came back from it with nothing: one more goes the next time.
+    if (this.atacada && !enElla.length) {
+      if (!this.atacada.grupo.some((a) => b.vencidos.includes(a.especie))) this.perdidas.set(this.atacada, (this.perdidas.get(this.atacada) ?? 0) + 1);
+      this.atacada = undefined;
+    }
     // Beaten, they feed them before anything else.
     if (this.cazan.some((id) => suyo(id)!.orden.tipo === "alimentar")) return;
     if (p.tiempo < RIVAL.caza.desdeS || this.marcha) return this.dejaCaza();
@@ -244,7 +255,7 @@ export class Rival {
     const aTiro = p.domesticadas(b).length ? 1 : RIVAL.caza.primera;
     const falta = pide ? pide(presa.manada) : (aTiro * p.duelos.energiaGrupo(presa.manada) * nivel(1).energia) / RIVAL.caza.porCada;
     const bastan = listos.findIndex((_, i) => suma(listos.slice(0, i + 1)) >= falta) + 1;
-    const hacen = bastan && !pide ? Math.max(RIVAL.caza.van, bastan) : bastan;
+    const hacen = bastan && !pide ? Math.max(RIVAL.caza.van, bastan) + Math.min(RIVAL.caza.refuerzo, this.perdidas.get(presa.manada) ?? 0) : bastan;
     // (Far from enough, as against the animals of a harder map, they had better train meanwhile than wait.)
     this.faltan = !pide && (!hacen || listos.length < hacen) && suma(listos) >= falta * RIVAL.caza.casi;
     if (!hacen || listos.length < hacen) return this.dejaCaza(), false;
@@ -253,6 +264,7 @@ export class Rival {
     // Out of sight, to where that animal lives (its own land it knows), and there they wait for the last ones; all there, at it.
     const casa = presa.manada.viaje === "casa" ? presa.manada : presa.manada.casa;
     const juntos = van.every((u) => Math.hypot(u.x - presa.x, u.z - presa.z) < RIVAL.caza.juntosM);
+    if (juntos && !pide && p.niebla.ve(b.id, presa.x, presa.z)) this.atacada = presa.manada;
     if (juntos && p.niebla.ve(b.id, presa.x, presa.z)) return p.mandar(b, this.cazan, { id: presa.id }), true;
     const parados = van.filter((u) => u.orden.tipo !== "ir" && Math.hypot(u.x - casa.x, u.z - casa.z) > RIVAL.caza.juntosM / 2);
     if (parados.length) p.mandar(b, parados.map((u) => u.id), casa);
@@ -313,6 +325,7 @@ export class Rival {
   /** To the shortest training left for that one (Nevaeh's lessons first, if she is in sight), if its side can pay for it and still keep something for the rest (its hero's and its Wendigos' come first: they are paid with whatever there is). */
   private aprende(u: UnidadGuerra): boolean {
     const { p, b } = this;
+    if (this.junta) return false;
     const lejos = (q: Punto) => Math.hypot(q.x - u.x, q.z - u.z);
     const guarda = esHeroe(u) ? 0 : RIVAL.guarda;
     // (Who comes from outside costs more, above all once one knows something: only when there is plenty; its heroes of the last level but one look for Nevaeh, who asks for nothing more and teaches more.)
@@ -420,12 +433,17 @@ export class Rival {
     for (const e of p.edificios) if (e.bando === b.id) tiene.set(e.tipo, (tiene.get(e.tipo) ?? 0) + 1);
     // What it began with is not in the plan.
     for (const t of PARTIDA.inicio.edificios) tiene.set(t, (tiene.get(t) ?? 0) - 1);
+    // Its terminal fallen, that first: nothing comes from outside without it.
+    const cae = (tiene.get(TERMINAL.edificio) ?? 0) < 0 ? p.construir(b, TERMINAL.edificio) : undefined;
+    if (cae?.ok) return;
+    // (Short of its price, which there is nowhere to buy now: it saves for it, and for nothing else but what gives it an income, if that fell too.)
+    this.junta = !!cae && !cae.ok && ESPERA.has(cae.motivo);
     const crecidos = new Map<string, number>();
-    let ahorra = false;
+    let ahorra = this.junta;
     let corto: string | undefined;
     let espera = false;
-    let queda = false;
-    for (const t of RIVAL.plan) {
+    let queda = this.junta;
+    for (const t of this.junta ? PARTIDA.inicio.edificios.filter((x) => conPuestos(x) && tiene.get(x)! < 0) : RIVAL.plan) {
       let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
       if (t.startsWith("grado:")) {
         if (b.grado >= Number(t.slice(6))) continue;

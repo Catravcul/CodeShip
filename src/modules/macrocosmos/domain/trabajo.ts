@@ -1,6 +1,7 @@
 import { NIVELES, edificio } from "../data/ejercito";
 import { formacionDe } from "../data/heroes";
 import { INVESTIGACIONES } from "../data/investigaciones";
+import { TERMINAL } from "../data/turismo";
 import { ATENCION, PASO_MAXIMO, TRABAJO, conPuestos } from "../data/trabajo";
 
 /**
@@ -25,7 +26,7 @@ export const atendido = (paso: number | undefined, dentro: number): boolean => a
 
 /** Which of those things (`ATENCION`) whoever attends that building does: its researches, receiving who is called from it, its classes. */
 export function atencionDe(tipo: string): readonly (typeof ATENCION)[number][] {
-  const hace = [INVESTIGACIONES.some((i) => i.edificio === tipo), NIVELES.some((n) => n.edificio === tipo) || !!edificio(tipo)?.nucleo, formacionDe(tipo).length > 0];
+  const hace = [INVESTIGACIONES.some((i) => i.edificio === tipo), NIVELES.some((n) => n.edificio === tipo) || !!edificio(tipo)?.nucleo, tipo === TERMINAL.edificio, formacionDe(tipo).length > 0];
   return ATENCION.filter((_, i) => hace[i]);
 }
 

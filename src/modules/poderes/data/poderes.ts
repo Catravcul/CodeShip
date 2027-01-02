@@ -23,6 +23,7 @@ export const PODERES = {
   dragon: { luz: NUBES, rayos: 8, ondas: 0, grueso: 0.07, fantasmas: ["arcoiris", "nube", "montana", "nube"] },
   quetzalcoatlus: { luz: ISLA, rayos: 0, ondas: 3, grueso: 0.06, fantasmas: ["volcan", "ola", "arbol", "tornado", "laguna"] },
   "dragon-oasis": { luz: OASIS, rayos: 0, ondas: 4, grueso: 0.05, fantasmas: ["arbol", "cristales", "cascada", "laguna", "estalactitas"] },
+  "tiranosaurio-colosal": { luz: SELVA, rayos: 0, ondas: 4, grueso: 0.07, fantasmas: ["arbol", "montana", "rio", "volcan", "laguna"] },
   /** (Of the 1, seen over the Amazon: she is not in the catalogue of guardians.) */
   anaconda: { luz: SELVA, rayos: 0, ondas: 2, grueso: 0.035, fantasmas: ["arbol", "rio", "nube", "arcoiris", "laguna"] },
   "catastrofe-sabana": { luz: AMBAR, rayos: 3, ondas: 0, grueso: 0.3, fantasmas: ["tornado", "kopje", "acacia", "volcan"] },
@@ -30,9 +31,10 @@ export const PODERES = {
   "catastrofe-reino": { luz: NUBES, rayos: 5, ondas: 0, grueso: 0.3, fantasmas: ["nube", "arcoiris", "montana"] },
   "catastrofe-fondo": { luz: PLANCTON, rayos: 0, ondas: 3, grueso: 0.3, fantasmas: ["corriente", "chimeneas", "remolino", "volcan"] },
   "catastrofe-oasis": { luz: OASIS, rayos: 0, ondas: 2, grueso: 0.3, fantasmas: ["cristales", "estalactitas", "arbol", "cascada"] },
+  "catastrofe-earth-medium": { luz: SELVA, rayos: 0, ondas: 2, grueso: 0.3, fantasmas: ["nube", "arbol", "montana", "rio"] },
   "catastrofe-selva": { luz: SELVA, rayos: 0, ondas: 2, grueso: 0.3, fantasmas: ["arbol", "nube", "rio", "laguna"] },
 } as const satisfies Readonly<Record<string, PoderGuardian>>;
 export type PoderId = keyof typeof PODERES;
 /** Whose power the guardian of each sanctuary shows in a war, where another's body may stand for it. */
-export const PODER_EN_GUERRA: Readonly<Record<string, PoderId>> = { sabana: "dragon-sabana", "polo-dragon": "dragon-hielo", nave: "kraken", fondo: "ichthyotitan", reino: "dragon", isla: "quetzalcoatlus", oasis: "dragon-oasis", selva: "anaconda" };
+export const PODER_EN_GUERRA: Readonly<Record<string, PoderId>> = { sabana: "dragon-sabana", "polo-dragon": "dragon-hielo", nave: "kraken", fondo: "ichthyotitan", reino: "dragon", isla: "quetzalcoatlus", oasis: "dragon-oasis", selva: "anaconda", "earth-medium": "tiranosaurio-colosal" };
 export const poderDe = (id: string): PoderGuardian | undefined => (PODERES as Readonly<Record<string, PoderGuardian>>)[id];

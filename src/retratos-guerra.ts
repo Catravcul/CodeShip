@@ -50,20 +50,21 @@ export async function bustoDe(q: Exclude<Retratado, { tipo: "foto" }>): Promise<
 }
 
 /** How much of each guardian the frame takes in and how far over its head's bone it looks (in the catalogue's metres), by eye on each. */
-const GUARDIAN: Readonly<Record<string, { readonly alto: number; readonly sube: number; readonly lado: number; readonly luz?: number }>> = {
+const GUARDIAN: Readonly<Record<string, { readonly alto: number; readonly sube: number; readonly lado: number; readonly luz?: number; /** With no bones, where its head is. */ readonly en?: readonly [number, number, number] }>> = {
   "dragon-sabana": { alto: 0.9, sube: 0, lado: 0.6 },
   "dragon-hielo": { alto: 0.95, sube: -0.05, lado: 0.7 },
   // (White as it is, with less light its shapes show.)
   dragon: { alto: 0.8, sube: -0.1, lado: 1.2, luz: 0.62 },
   ichthyotitan: { alto: 1.5, sube: 0, lado: 0.75 },
   "dragon-oasis": { alto: 0.6, sube: 0, lado: 0.8 },
+  "tiranosaurio-colosal": { alto: 2.1, sube: 0, lado: 0.8, en: [0, 0.42, 0.34] },
 };
 
 /** The dragons and the Ichthyotitan, as in their catalogue: they fly their round, and the camera stays with their head. */
 async function guardian(escenario: string): Promise<Busto> {
   const e = CATALOGO_GUARDIANES.find((x) => x.escenario === escenario && x.parte === "guardianes" && !x.id.startsWith("catastrofe-"))!;
-  const s = e.crea("ronda");
-  const { alto, sube, lado, luz } = GUARDIAN[e.id] ?? { alto: 1, sube: 0, lado: 0.6 };
+  const s = e.crea(GUARDIAN[e.id]?.en ? "descanso" : "ronda");
+  const { alto, sube, lado, luz, en } = GUARDIAN[e.id] ?? { alto: 1, sube: 0, lado: 0.6 };
   await espera(() => !s.esperando);
   s.frame(0);
   const cabeza = s.root.getObjectByName("craneo") ?? s.root.getObjectByName("cabeza") ?? s.root;
@@ -72,7 +73,8 @@ async function guardian(escenario: string): Promise<Busto> {
     lado,
     ...(luz ? { luz } : {}),
     mira(out) {
-      cabeza.getWorldPosition(out).y += sube;
+      if (en) s.root.localToWorld(out.set(...en));
+      else cabeza.getWorldPosition(out).y += sube;
       return alto;
     },
     frame: (_t, dt, animo) => s.frame(dt * (animo === "cansada" ? 0.5 : animo === "pelea" ? 1.4 : 1)),

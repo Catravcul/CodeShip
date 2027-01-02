@@ -110,5 +110,45 @@ export const colaCaballo = (alto: number, verde = 0x6fb04a) =>
     ...[0.22, 0.38, 0.53, 0.67, 0.79, 0.9].map((k, i) => pintada(new THREE.ConeGeometry(alto * (0.13 - i * 0.016), alto * 0.07, 7, 1, true).rotateX(Math.PI).translate(0, alto * k, 0), i % 2 ? 0x8fcf5a : 0x5f9f3c)),
     mata(alto * 0.03, alto * 0.97, 0, 0, 2, 0xb08a4a),
   ]);
+
+// ── Hell Creek and the Amazon (earth-medium/data/cretacico.ts, docs/design/selva-amazonica.md) ──
+/** A redwood of the Cretaceous, so tall: a red pole with a flared foot and a narrow crown in tiers. */
+export const secuoya = (alto: number, c = 0x2f6a3a, c2 = 0x4f8a48) =>
+  junta([
+    tronco(alto * 0.022, alto * 0.06, alto * 0.55, 0x8a4a30, 7),
+    ...[0, 1, 2, 3].map((i) => pintada(new THREE.ConeGeometry(alto * (0.15 - i * 0.028), alto * 0.27, 7, 1, true).rotateY(i * 0.7).translate(0, alto * (0.46 + i * 0.15), 0), i % 2 ? c2 : c)),
+  ]);
+/** An umbrella conifer (Araucaria): a bare pole and flat tiers of boughs at its top. */
+export const araucaria = (alto: number) =>
+  junta([tronco(alto * 0.025, alto * 0.045, alto * 0.86, 0x6a5444, 6), ...[0, 1, 2].map((i) => pintada(new THREE.CylinderGeometry(alto * (0.2 - i * 0.045), alto * (0.1 - i * 0.02), alto * 0.075, 8).rotateY(i).translate(0, alto * (0.72 + i * 0.1), 0), i % 2 ? 0x5f8a44 : 0x3f6a3a))]);
+/** A magnolia in flower: a low forked tree, its dark leaves and its big pale flowers. */
+export const magnolia = (alto: number, flor = 0xf9dfe8, flor2 = 0xe89ab8) =>
+  junta([
+    tronco(alto * 0.04, alto * 0.07, alto * 0.5, 0x6b5648, 5),
+    ...[0, 1, 2].map((i) => mata(alto * 0.25, alto * (0.6 + i * 0.1), Math.sin(i * 2.1) * alto * 0.19, Math.cos(i * 2.1) * alto * 0.19, 0.72, i % 2 ? 0x4f8a3e : 0x3a7038)),
+    ...Array.from({ length: 11 }, (_, i) => mata(alto * 0.065, alto * (0.6 + (i % 4) * 0.095), Math.sin(i * 2.4) * alto * (0.34 - (i % 4) * 0.045), Math.cos(i * 2.4) * alto * (0.34 - (i % 4) * 0.045), 0.7, i % 3 ? flor : flor2)),
+  ]);
+/** A cycad: a stout foot in scales and a crown of stiff fronds, with its cone. */
+export const cicada = (alto: number) => junta([helechoArboreo(alto, 8, 0x3f7f34, 0x6faa40), tronco(alto * 0.13, alto * 0.17, alto * 0.72, 0x5a4634, 7), mata(alto * 0.07, alto * 0.98, 0, 0, 1.8, 0xd8943a)]);
+/** A kapok (Ceiba pentandra): its pale trunk on buttresses and its wide flat crown over the others. */
+export const ceiba = (alto: number) =>
+  junta([
+    tronco(alto * 0.035, alto * 0.05, alto * 0.8, 0xb8ae92, 7),
+    ...Array.from({ length: 6 }, (_, i) => pintada(new THREE.ConeGeometry(alto * 0.1, alto * 0.24, 3, 1, true).scale(0.22, 1, 1).translate(0, alto * 0.12, alto * 0.04).rotateY(i * 1.047), i % 2 ? 0xa89c80 : 0xc4baa0)),
+    mata(alto * 0.25, alto * 0.9, 0, 0, 0.34, 0x4f8a34),
+    ...[0, 1, 2, 3].map((i) => mata(alto * 0.19, alto * (0.82 + (i % 2) * 0.05), Math.sin(i * 1.571) * alto * 0.24, Math.cos(i * 1.571) * alto * 0.24, 0.36, i % 2 ? 0x3a7030 : 0x62a03c)),
+  ]);
+/** A feather palm of several stems (açaí). */
+export const acai = (alto: number) => junta([0, 1, 2].map((i) => helechoArboreo(alto * (1 - i * 0.16), 6, 0x3a8a34, 0x6fb044).rotateZ((i - 1) * 0.12).rotateY(i * 2.1)));
+/** A heliconia: broad leaves straight from the ground and a hanging spike of orange bracts. */
+export const heliconia = () =>
+  junta([
+    ...[0, 1, 2, 3, 4].map((i) => pintada(new THREE.ConeGeometry(0.42, 2.6, 4, 1, true).scale(1, 1, 0.25).translate(0, 1.3, 0).rotateX(0.5).rotateY(i * 1.257), i % 2 ? 0x3f9a34 : 0x63b544)),
+    ...[0, 1, 2].map((i) => mata(0.24, 1.3 + i * 0.42, i % 2 ? 0.14 : -0.14, 0.2, 0.9, i % 2 ? 0xe8442a : 0xf5952c)),
+  ]);
+/** A pad of the giant waterlily (Victoria amazonica): its upturned red rim, and a flower now and then. */
+export const victoriaRegia = () =>
+  junta([pintada(new THREE.CylinderGeometry(1.5, 1.35, 0.26, 12).translate(0, 0.14, 0), 0xa8505a), pintada(new THREE.CylinderGeometry(1.4, 1.4, 0.04, 12).translate(0, 0.26, 0), 0x6fbf3e), mata(0.36, 0.42, 1.9, 0.5, 0.7, 0xfbeef2)]);
+
 /** The brown cones of the meadow: spikes that come straight out of the ground. */
 export const conosPardos = () => junta([0, 1, 2].flatMap((i) => [tronco(0.09, 0.13, 1 + i * 0.35, 0x8a9a4a).translate(Math.sin(i * 2.1) * 0.6, 0, Math.cos(i * 2.1) * 0.6), mata(0.26, 1.35 + i * 0.35, Math.sin(i * 2.1) * 0.6, Math.cos(i * 2.1) * 0.6, 2.1, i % 2 ? 0xa8703a : 0xc08a4a)]));

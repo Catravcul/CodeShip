@@ -492,7 +492,92 @@ def oasis():
     return G, pasos(0.38, 0.32, 0.3)
 
 
-HECHOS = {"titan-sabana": sabana, "titan-polo-dragon": polo, "titan-reino": reino, "titan-fondo": fondo, "titan-oasis": oasis}
+def tierra():
+    """The Moon: pale highlands and dark seas, Tycho with its rays on its brow and on its breast, and the thread of the Earth's light round it."""
+    CLARA, GRIS, MAR, RAYO = 0xCFC9BC, 0xA39E94, 0x4E4C50, 0xFFFBF0
+    az = np.random.default_rng(5)
+    D = az.normal(size=(34, 3))
+    D /= np.linalg.norm(D, axis=1, keepdims=True)
+    T = np.where(az.random(34) < 0.35, 0.4, 0.24) * az.uniform(0.8, 1.15, 34)
+
+    def luna(d, p):
+        d = np.asarray(d, float)
+        u = d / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+        c = tinta(np.tile(lin(CLARA), (len(d), 1)), GRIS, suave(-0.2, 0.6, ruido(d, 5)))
+        c = tinta(c, MAR, suave(0.12, 0.3, ruido(u, 1.9, 2.4)) * 0.92)
+        h = 0.006 * ruido(d, 4, 3)
+        for q, t in zip(D, T):  # its craters: a floor, and a bright rim
+            k = np.linalg.norm(u - q, axis=1) / t
+            h = h - 0.05 * t / 0.3 * suave(1.0, 0.65, k) + 0.03 * t / 0.3 * np.exp(-(((k - 1.05) / 0.16) ** 2))
+            c = tinta(c, 0x6A665F, suave(0.95, 0.7, k) * 0.75)
+            c = tinta(c, 0xECE6D8, np.exp(-(((k - 1.08) / 0.14) ** 2)) * 0.95)
+        return c, h
+
+    G = Titan(59, luna)
+    G.cielo(0x2E4A8C, 0x6A5A9A)
+    G.armadura(0.56)
+    G.mirada(0x9FE0FF, 0xFFFFFF)
+    G.manos(0x22264A, CLARA)
+
+    def tycho(o, n, r, hueso, rayos=11):
+        """A young crater with its rays."""
+        G.fijo = hueso
+        n = uni(V(*n))
+        a = uni(np.cross(n, V(0.2, 1, 0.1)))
+        b = np.cross(n, a)
+        o = V(*o)
+        disco = lambda k, h: [o + (a * math.cos(j / 16 * TAU) + b * math.sin(j / 16 * TAU)) * r * k + n * h for j in range(16)]
+        G.malla([disco(1.25, -0.03), disco(1.0, 0.05), disco(0.78, 0.03), disco(0.6, -0.005), disco(0.15, -0.005), disco(0.02, 0.05)], np.array([lin(CLARA), lin(RAYO), lin(0xB8B2A6), lin(0x6A665F), lin(0x6A665F), lin(RAYO)]), 0.35)
+        return a, b, n
+    # On its breast, with rays that cross the whole plate; on its brow, smaller.
+    o = V(0, 3.16, 0.86)
+    a, b, n = tycho(o, (0, 0.05, 1), 0.2, "tronco")
+    for i in range(13):
+        t = i / 13 * TAU + 0.2
+        l = G.az.uniform(0.42, 0.72)
+        e = a * math.cos(t) + b * math.sin(t)
+        w = np.cross(e, n) * 0.035
+        fila = lambda k, q: o + e * l * k + w * q * (1.3 - k) + n * 0.02 - V(0, 0, 1) * 0.5 * ((e * l * k)[0] ** 2)
+        G.malla([[fila(k, -1), fila(k, 1)] for k in (0.3, 0.55, 0.8, 1.0)], RAYO, 0.0, False)
+    # A diadem: the Earth's shine, a thin crescent of blue behind its head, and the Earth itself, small, over its shoulder.
+    G.fijo = "cabeza"
+    m = 30
+    filas = []
+    for e in (0, 1):
+        filas.append([CABEZA + V(math.sin(q) * (0.98 + 0.2 * e * math.cos(q / 2.3) ** 2), math.cos(q) * (0.98 + 0.2 * e * math.cos(q / 2.3) ** 2), -0.2) for q in np.linspace(-2.4, 2.4, m)])
+    for f in (filas, filas[::-1]):
+        G.malla(f, 0x8FD0FF, 0.0, False)
+    G.fijo = "tronco"
+
+    def azul(d, p):
+        c = tinta(np.tile(lin(0x2468C8), (len(d), 1)), 0x4F9A3C, suave(0.1, 0.25, ruido(d, 2.6, 7)))
+        return tinta(c, 0xFFFFFF, suave(0.25, 0.5, ruido(d * V(1, 2.2, 1), 3.3, 1)) * 0.9), np.zeros(len(d))
+
+    G.mundo((-1.7, 4.75, 0.25), 0.27, azul, 22, 14)
+    # Breccia that floats round its forearms: what the blows that made its seas threw up.
+    for s, l in LADOS:
+        G.fijo = f"brazo-{l}2"
+        for i in range(9):
+            q = i / 9 * TAU
+            d = uni(V(s * 0.1, -0.8, 0.23))
+            x = uni(np.cross(d, V(0, 0, 1)))
+            y = np.cross(d, x)
+            p = V(s * 1.61, 1.98, 0.155) + (x * math.cos(q) + y * math.sin(q)) * (0.58 + 0.06 * (i % 2)) + d * 0.1 * math.sin(i * 2.3)
+            G.bola(p, [0.05 + 0.03 * ((i * 7) % 3) * 0.5] * 3, 0x77736C, 0xE0DACC, 5, 3, 0.6)
+    # A mantle of its night side, edged with light.
+    G.fijo = "tronco"
+    filas, col = [], []
+    for i in range(13):
+        k = i / 12
+        filas.append([(u * (0.95 + 0.35 * k), 3.62 - 2.9 * k - 0.1 * abs(math.sin(j * 1.7)) * k, -0.64 - 0.5 * k + 0.35 * u * u + 0.06 * math.sin(u * 8 + k * 4)) for j in range(17) for u in [j / 8 - 1]])
+        col.append([mezcla(0x23243A, 0xCFC9BC, 1.0 if j in (0, 16) or i == 12 else 0.0) for j in range(17)])
+    G.malla(filas, np.array(col), 0.7, False)
+    G.malla([[V(*p) - V(0, 0, 0.03) for p in f] for f in filas], np.array(col), 0.7, False)
+    G.fijo = None
+    return G, pasos(0.36, 0.3, 0.3)
+
+
+HECHOS = {"titan-sabana": sabana, "titan-polo-dragon": polo, "titan-reino": reino, "titan-fondo": fondo, "titan-oasis": oasis, "titan-earth-medium": tierra}
 
 if __name__ == "__main__":
     for k in sys.argv[1:] or HECHOS:

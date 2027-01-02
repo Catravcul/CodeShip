@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { arbolEscamas, cristales, helechoArboreo, helechoBajo, junta, mata, pintada, seta, tronco } from "./guerra-formas";
+import { arbolEscamas, ceiba, cicada, cristales, helechoArboreo, helechoBajo, junta, magnolia, mata, pintada, secuoya, seta, tronco, victoriaRegia } from "./guerra-formas";
 
 /**
  * THE LANDMARK OF EACH ABOMINATION'S LAIR (Berón 2026-12-31: «se crean hábitats especiales para las abominaciones en los
@@ -83,6 +83,33 @@ export const GUARIDAS: Readonly<Record<string, () => THREE.BufferGeometry>> = {
       helechoBajo(3.2).translate(-6, 0, 3.4),
       helechoBajo(2.6).translate(5.8, 0, 4),
       arbolEscamas(17).rotateZ(0.05).translate(5.6, 0, -4),
+    ]),
+  // The mother redwood: a colossal red trunk broken by lightning, hollow, green again at its top, magnolias and cycads between its roots.
+  "secuoya-madre": () =>
+    junta([
+      ...[0, 1, 2, 3, 4, 5].map((i) => pintada(new THREE.CylinderGeometry(5.1 - i * 0.42, 5.6 - i * 0.42 + (i ? 0 : 0.9), 3.1, 11, 1, true).rotateY(i * 0.29).translate(0, 1.5 + i * 3.05, 0), i % 2 ? 0x8f4f34 : 0x7a3f2a)),
+      ...corro(10, 2.6, (a, x, z, i) => [pintada(new THREE.ConeGeometry(1, 3 + (i % 3) * 1.8, 4).rotateY(a).translate(x, 19.3 + (i % 3) * 0.7, z), i % 2 ? 0x6a3624 : 0xa8643f)]),
+      secuoya(8.4).translate(1.2, 17, -0.8),
+      secuoya(6, 0x3f7a3e, 0x6aa04c).translate(-1.5, 17.4, 0.6),
+      ...corro(9, 7.8, (_a, x, z, i) => (Math.abs(x) < 3 && z > 0 ? [] : [barra([x * 0.6, 3.6, z * 0.6], [x * 1.04, 0, z * 1.04], 1.4, 0.4, i % 2 ? 0x6f3a28 : 0x8f4f34)])),
+      pintada(new THREE.SphereGeometry(2.8, 8, 6).scale(1, 1.7, 0.5).translate(0, 3.4, 4.7), 0x170c0a),
+      pintada(new THREE.SphereGeometry(1.1, 7, 5).scale(1, 1.5, 0.4).translate(0, 2.6, 5.9), 0xff8ab8),
+      magnolia(6.5).translate(-6.2, 0, 2.6),
+      magnolia(5).translate(6.2, 0, 3.2),
+      cicada(3).translate(5, 0, 5.4),
+      cicada(2.6).translate(-4.6, 0, 6),
+    ]),
+  // The mother kapok: buttresses like walls, its dark door between two of them, and lily pads in the pools at its foot.
+  "ceiba-madre": () =>
+    junta([
+      pintada(new THREE.CylinderGeometry(3, 4.2, 17, 11, 1, true).translate(0, 8.5, 0), 0xb8ae92),
+      ...corro(8, 8.4, (a, x, z, i) => (Math.abs(x) < 2.5 && z > 0 ? [] : [pintada(new THREE.ConeGeometry(4.6, 10 + (i % 3) * 1.6, 3, 1, true).scale(0.16, 1, 1).translate(0, 5, 3.2).rotateY(a), i % 2 ? 0xa89c80 : 0xc8bea4), barra([x * 0.5, 1.6, z * 0.5], [x, 0, z], 1, 0.3, 0xa89c80)])),
+      ceiba(30).scale(0.9, 0.62, 0.9).translate(0, 7, 0),
+      ...corro(9, 5.5, (_a, x, z, i) => [barra([x, 21 - (i % 3), z], [x * 1.05, 9 + (i % 4) * 2, z * 1.05], 0.12, 0.08, 0x5f8a34, 3)]),
+      pintada(new THREE.SphereGeometry(2.4, 8, 6).scale(1, 1.7, 0.5).translate(0, 3.2, 3.5), 0x14120c),
+      pintada(new THREE.SphereGeometry(1, 7, 5).scale(1, 1.5, 0.4).translate(0, 2.6, 4.6), 0xffb040),
+      victoriaRegia().scale(1.3, 1.3, 1.3).translate(-5.4, 0, 5.2),
+      victoriaRegia().translate(5.4, 0, 5.6),
     ]),
   // The giant sea lily, with others at its foot.
   "lirios-gigantes": () =>

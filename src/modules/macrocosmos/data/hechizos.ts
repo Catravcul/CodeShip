@@ -132,7 +132,7 @@ export const HECHIZOS: readonly HechizoGuerra[] = [
   { id: "limpieza", nombre: "Limpieza del campo", icono: "🦅", da: "Pasivo. Evita enfermedades: los tuyos a su alrededor recobran un 1 % de su energía cada segundo", donde: "pasivo", radioM: 18, cadaS: 1, enfriaS: 0, coste: {}, efecto: { cura: 0.01 }, color: 0xc9d8a0, forma: "onda" },
   { id: "alarma", nombre: "Grito de alarma", icono: "📣", da: "Pasivo. Avisa a los tuyos a su alrededor: andan un 10 % más rápido y sienten un 10 % menos cada golpe", donde: "pasivo", radioM: 16, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, paso: 1.1 }, abriga: { s: 1.2, siente: 0.9 } }, color: 0xe6b878, forma: "onda" },
   { id: "llamarada", nombre: "Llamarada", icono: "🔥", da: "Su aliento deja el suelo ardiendo 4 s: gasta cada segundo a quien lo pisa", donde: "lugar", alcanceM: 26, radioM: 9, duraS: 4, cadaS: 1, enfriaS: 20, coste: { energia: 45 }, efecto: { fuerza: 0.6 }, color: 0xff7a2e, forma: "ventisca" },
-  { id: "presencia", nombre: "Presencia del dragón", icono: "🐉", da: "Pasivo. Los tuyos a su alrededor golpean un 10 % más fuerte y sienten un 10 % menos", donde: "pasivo", radioM: 20, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, fuerza: 1.1 }, abriga: { s: 1.2, siente: 0.9 } }, color: 0xffb45a, forma: "onda" },
+  { id: "presencia", nombre: "Presencia del guardián", icono: "🐉", da: "Pasivo. Los tuyos a su alrededor golpean un 10 % más fuerte y sienten un 10 % menos", donde: "pasivo", radioM: 20, cadaS: 1, enfriaS: 0, coste: {}, efecto: { anima: { s: 1.2, fuerza: 1.1 }, abriga: { s: 1.2, siente: 0.9 } }, color: 0xffb45a, forma: "onda" },
   { id: "rayo", nombre: "Rayo", icono: "⚡", da: "Un rayo cae sobre un sitio: gasta muchísimo a quien pilla y lo aturde", donde: "lugar", alcanceM: 30, radioM: 5, enfriaS: 18, coste: { energia: 45 }, efecto: { fuerza: 2, calla: 1.5 }, color: 0xdfe6ff, forma: "esfera" },
 ];
 
@@ -153,6 +153,7 @@ export const HECHIZO_DE_INSIGNIA: Readonly<Record<string, string>> = {
   morsa: "piel-dura", "oso-polar": "frio-polar", ballena: "canto-ballena", beluga: "ultrasonido", reno: "paso-manada", "zorro-artico": "carrera",
   "pez-borron": "peso-abismo", keratoisis: "bandada", bathypathes: "regenera", "hirondellea-dubia": "enjambre", "gamba-hidrotermal": "vapor", "tiburon-duende": "dentellada",
   abeja: "aguijon", "paloma-migratoria": "bandada", abejorro: "zumbido", mariposa: "polen", "buitre-dorsiblanco": "limpieza", saltamontes: "enjambre",
+  "manati-amazonico": "canto-ballena", "caiman-negro": "dentellada", pirarucu: "piel-dura", jaguar: "zarpazo-jaguar", charapa: "caparazon-carey", boto: "ultrasonido",
   proteo: "arbol-agua", ajolote: "regenera", "murcielago-moreno": "ultrasonido", salangana: "bandada", "perrito-pradera": "alarma", conejo: "carrera",
 };
 
@@ -162,10 +163,12 @@ export const HECHIZOS_DE_GUARDIAN: Readonly<Record<string, readonly string[]>> =
   "dragon-hielo": ["ventisca", "presencia"],
   "dragon-oasis": ["llamarada", "arbol-agua"],
   ichthyotitan: ["corriente", "presencia"],
+  "tiranosaurio-colosal": ["temblor-raices", "presencia"],
   "gigante-sabana": ["rayo", "piel-dura"],
   "gigante-polo": ["frio-polar", "piel-dura"],
   "gigante-aire": ["rayo", "regenera"],
   "gigante-agua": ["peso-abismo", "piel-dura"],
+  "gigante-selva": ["cadenas-espinas", "regenera"],
   "gigante-oasis": ["temblor-raices", "piel-dura"],
 };
 
@@ -189,6 +192,7 @@ export const HECHIZOS_DE_HEROE: Readonly<Record<string, readonly string[]>> = {
   reino: ["esfera-aire", "polen", "ventisca", "cuatro-elementos"],
   "polo-dragon": ["esfera-agua", "manto-escarcha", "ventisca", "cuatro-elementos"],
   fondo: ["esfera-agua", "manto-escarcha", "corriente", "cuatro-elementos"],
+  "earth-medium": ["esfera-tierra", "corteza", "temblor-raices", "cuatro-elementos"],
   oasis: ["esfera-fuego", "savia", "vapor", "cuatro-elementos"],
 };
 

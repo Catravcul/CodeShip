@@ -151,7 +151,8 @@ export function staffPlaces(L: S1Layout, dia = 0): Map<string, Record<Activity, 
     const a = byFurnish.get(furnish)!;
     return spotAt(things.get(a.id) ?? [], n, a, pose);
   };
-  const hub = L.areas.find((a) => a.id === "hielo:Centro")!;
+  // (The pole's trees have no hub: there all spend their free time in the Residencia.)
+  const hub = L.areas.find((a) => a.id === "hielo:Centro");
   const out = new Map<string, Record<Activity, Place>>();
   STAFF.forEach((name, i) => {
     // Their room: the one whose owners include them (Tote is JefeConstruccion), else a free one.
@@ -164,7 +165,7 @@ export function staffPlaces(L: S1Layout, dia = 0): Map<string, Record<Activity, 
     const train = hoy.entrenamiento?.area ?? TRAINING_FLOORS[i % TRAINING_FLOORS.length]!;
     const work = hoy.tareas?.area ?? WORK_FLOORS[i % WORK_FLOORS.length]!;
     const k = (p: { hueco: number } | undefined, j: number) => (p && p.hueco >= 0 ? p.hueco : j);
-    const free: Place = i % 2 ? at("residencia-cima", i, "stand") : { area: hub.id, x: hub.x + Math.cos(i) * 10, y: 0, z: hub.z + Math.sin(i) * 10, yaw: -i, pose: "stand" };
+    const free: Place = i % 2 || !hub ? at("residencia-cima", i, "stand") : { area: hub.id, x: hub.x + Math.cos(i) * 10, y: 0, z: hub.z + Math.sin(i) * 10, yaw: -i, pose: "stand" };
     out.set(name, {
       dormir: bed,
       desayuno: at("restaurante", 1000 + i * 3, "stand"),

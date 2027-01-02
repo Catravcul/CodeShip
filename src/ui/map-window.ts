@@ -45,6 +45,8 @@ export interface MapWindowOptions {
   readonly limits: MapLimits;
   /** More tool buttons, before the gear (Navigation's «Misiones»). */
   readonly tools?: string;
+  /** Tool buttons after the gear (the start screen's «Partidas guardadas», under it). */
+  readonly toolsAfter?: string;
   /** The gear that swaps the list for the window's settings (reglas.md §5.8); only when it has any. */
   readonly gear?: { readonly className?: string; readonly label: string; readonly backLabel: string; readonly settingsClass?: string };
   /** Its ×'s name (none on the start screen: it closes by choosing). */
@@ -91,7 +93,7 @@ export class MapWindow {
     const close = o.closeLabel ? `<button class="x" data-act="close" data-close aria-label="${esc(o.closeLabel)}">×</button>` : "";
     const title = o.title ? `<h1 class="mw-title">${esc(o.title)}</h1>` : "";
     this.el.innerHTML = `
-      <div class="nav-head">${title}<div class="nav-tools">${o.tools ?? ""}${gear}${close}</div></div>
+      <div class="nav-head">${title}<div class="nav-tools">${o.tools ?? ""}${gear}${o.toolsAfter ?? ""}${close}</div></div>
       <div class="nav-body"><div class="nav-canvas"><canvas${o.canvasLabel ? ` aria-label="${esc(o.canvasLabel)}"` : ""}></canvas><div class="nav-hint">${esc(o.hint)}</div></div>
         <div class="nav-side">${o.side}</div></div>${o.gear ? `<div class="mw-settings ${o.gear.settingsClass ?? ""} hidden"></div>` : ""}`;
     root.appendChild(this.el);

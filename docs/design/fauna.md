@@ -32,6 +32,11 @@ los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo
 En el santuario 1 un sitio vacío (muerto de viejo o cazado) solo se llena en la época de partos si una hembra de su
 especie se apareó y lleva la cría; si no, espera otra temporada.
 
+## El grupo de cada especie (N2, 2026-12-16)
+
+Solitario, familia, manada, rebaño, banco o colonia, de cuántos: el real de cada especie de base, con fuente, y cómo lo
+pone su escena, especie por especie, en [fauna-grupos.md](fauna-grupos.md) (guarda `fauna/application/grupos-escena.test.ts`).
+
 ## Las madres defienden a sus crías (T28, 2026-12-08)
 
 Berón (D10): «que las madres defiendan a sus crías». `domain/defensa.ts` y, opcional, el último argumento de
@@ -141,6 +146,39 @@ el vínculo (jugar + cuidar, [bond-activity-system.md](../cold-sanctuary/sistema
   figuras hacen las acciones de la galería (`conductas-escena.ts`: `amenazar-humano`, `jugar-humano`, `carino-humano`).
 
 ![El oso polar carga contra Doménica; con vínculo 1 se acerca y se tumba a su lado](../screenshots/k4-oso-carga-y-carino.jpg)
+
+### El ataque sigue al alcanzarla, y los depredadores cazan a los otros (2026-12-16)
+
+> Berón: «me atacaron dos leones y un búfalo, me atacaron y se fueron, imagino que en la vida real sería diferente no?»;
+> «¿por qué los osos no me han atacado? Entiendo que lo suelen hacer en la realidad»; los animales «pueden cazarse entre
+> ellos»; y «la revisión de comportamiento se debe aplicar sobre todos los animales».
+
+- **El acoso** (`Acoso` en `domain/ataque-humano.ts`, dato de cada especie con su fuente): el primer golpe ya no acaba
+  en «se va». Fase **`ataca`**: la escena lo pega a ella y da `golpes` golpes cada `cadenciaS` s (cada uno al 40 % del
+  primero, `SIGUE_K`; sin gore). Acaba si **ella planta cara** a un depredador (un elemental lanzado en los últimos 3 s:
+  `GrimorioJugadora.defendiendo`; real: el león y el oso polar sueltan a la presa que se defiende, Packer 2005, PBI),
+  si **se queda quieta** ante una defensora (no la ve ya como amenaza: el consejo real ante una madre), si **se zafa**
+  (el depredador con hambre vuelve a cargar) o con sus golpes dados. Después, **`vigila`** (se queda cerca encarándola;
+  si vuelve a acercarse sin estar quieta, carga sin farol; al rato o lejos, se va) o se marcha. La esquina dice qué
+  hacer (`textoAtaque`: «¡Defiéndete!» o «quédate quieta y protégete la nuca»).
+- **Por especie** (`sanctuary-one/data/tratos-humano.ts`, `sabana-serengeti.ts`): la leona sujeta el cuello y se queda
+  junto a su presa (Schaller 1972); el búfalo vuelve, cornea y pisotea a quien está en el suelo (Sinclair 1977); el
+  elefante pisotea y se queda con su cría; el cocodrilo sujeta, arrastra y gira (Pooley y Gans 1976); el hipopótamo
+  muerde varias veces; la jirafa cocea sobre su cría; hiena, cebra, buey almizclero, morsa, lobo, ballena, pingüino,
+  petrel y gaviota, cada uno a su manera.
+- **El oso polar** (`hambrePresa` 0,35 e `invadido`): caza personas sin estar famélico (en el verano sin hielo
+  adelgazan, Pagano et al. 2018) y ataca si se le sorprende de cerca (Wilder 2017); la sujeta y la muerde en la cabeza
+  y el cuello, y se queda con su presa.
+- **La caza entre animales** (`domain/caza.ts` `pasoCaza`, puro y con pruebas; dato `Caza` de cada depredador): con
+  hambre busca su presa a la vista, la **acecha** (león, guepardo, hiena al trote) o la **espera** (el cocodrilo en el
+  vado), arranca a su distancia, la persigue un tiempo limitado y la derriba con su éxito real (león ~26 %, Scheel
+  1993; guepardo ~50 %, Caro 1994; hiena ~35 %, Holekamp 1997) o falla y descansa; tras cazar, come junto a la presa
+  (que queda tumbada y luego se va; su manada la recupera a los 400 s: licencia). En la sabana
+  (`s1-segunda-area.ts` `cazas`; `BiomaS1.caza`). En el hielo del 1 ya cazaba el ecosistema común (`application/ecosystem.ts`).
+- **La guarda** (`fauna/data/tratos-realistas.test.ts`): en todas las áreas con tratos, cada especie tiene fuente y
+  etiqueta; si puede atacar, su aviso, su golpe y **cómo sigue el ataque** (≥ 2 golpes), y el depredador acecha y se
+  queda con su presa; cada especie que amenaza en el 1 tiene su gesto de atacar (`atacar-humano` en `conductas-escena.ts`).
+  Un catálogo nuevo de tratos (la isla del 3, el 2) entra en su lista `AREAS`.
 
 **Pendiente (K4):** pasarlo a la isla del 3 (los lobos marinos machos defienden su playa, Galápagos) y al 2; las madres
 con vínculo aún «bufan» delante de sus crías (la defensa del ecosistema contra el observador, T28, no mira el vínculo);

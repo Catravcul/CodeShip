@@ -124,10 +124,10 @@ export function buildWater(waters: readonly Water[]): THREE.Group {
   return g;
 }
 
-export function buildSea(holes: readonly { x0: number; x1: number; z0: number; z1: number }[] = []): THREE.Mesh {
+export function buildSea(holes: readonly { x0: number; x1: number; z0: number; z1: number }[] = [], half = 4500): THREE.Mesh {
   // The pools on the islands go below the sea's level: the sea has a hole over each, or it would hide their bottoms
   // (the NBL's mock-ups 12 m down). The shape is drawn in (x, −z) and laid flat, so −z on the plane is +z in the world.
-  const shape = new THREE.Shape([new THREE.Vector2(-4500, -4500), new THREE.Vector2(4500, -4500), new THREE.Vector2(4500, 4500), new THREE.Vector2(-4500, 4500)]);
+  const shape = new THREE.Shape([new THREE.Vector2(-half, -half), new THREE.Vector2(half, -half), new THREE.Vector2(half, half), new THREE.Vector2(-half, half)]);
   for (const h of holes) shape.holes.push(new THREE.Path([new THREE.Vector2(h.x0, -h.z0), new THREE.Vector2(h.x0, -h.z1), new THREE.Vector2(h.x1, -h.z1), new THREE.Vector2(h.x1, -h.z0)]));
   const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat(0x1f5f80, { roughness: 0.35, metalness: 0.1 }));
   m.rotation.x = -Math.PI / 2;

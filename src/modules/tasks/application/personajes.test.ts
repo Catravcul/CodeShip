@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FORMA_HUMANA_EMBLEMAS } from "@modules/fauna/domain/emblema";
 import { WORLD_SCALE } from "@core/scale";
 import { claseDe, faltanEnPersonajes, personajesDe, type Personaje } from "./personajes";
 import { STAFF } from "@modules/sanctuary-one/data/site";
@@ -68,7 +69,8 @@ describe("D153 (T116): humanos, maestros, emblemas y protectores, siempre en «P
 
       it("tiene su emblema (en forma animal y humana) y un protector por parte (D163: dos partes, un guardián en cada una)", () => {
         expect(S.censo.some((p) => p.clase === "emblema" && p.forma === "animal")).toBe(true);
-        expect(S.censo.some((p) => p.clase === "emblema" && p.forma === "humana")).toBe(true);
+        // O4 (Berón 2026-12-16): no human form for now (FORMA_HUMANA_EMBLEMAS); with it back, each sanctuary has its emblem's.
+        if (FORMA_HUMANA_EMBLEMAS) expect(S.censo.some((p) => p.clase === "emblema" && p.forma === "humana")).toBe(true);
         expect(S.censo.filter((p) => p.clase === "protector").length).toBe(S.partes);
         expect(S.censo.some((p) => p.clase === "humano")).toBe(S.n !== 2 || PERSONAL_PN.quienes.length > 0);
         expect(S.censo.some((p) => p.clase === "maestro")).toBe(true);

@@ -11,7 +11,7 @@ const ADW = "Animal Diversity Web, University of Michigan";
 export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
   Bear: {
     sinMotivo: "huye",
-    motivos: ["crias", "presa"],
+    motivos: ["crias", "presa", "invadido"],
     medios: ["tierra", "agua"],
     avisoM: 100,
     ataqueM: 30,
@@ -24,8 +24,13 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     dano: { kind: "herida", severidad: 0.55, mordedura: true },
     juego: "se alza sobre las patas y te empuja jugando a luchar",
     carino: "se tumba a tu lado y te olfatea la cara",
+    // 2026-12-16 (Berón: «¿por qué los osos no me han atacado? Entiendo que lo suelen hacer»): the polar bear is the bear
+    // that most takes people as prey, and not only when starving: in the ice-free season many lose weight (Pagano et al.
+    // 2018) and a hungry, curious one tests what it meets; a surprised one at close range attacks too (Wilder 2017).
+    hambrePresa: 0.35,
+    acoso: { golpes: 6, cadenciaS: 2.5, como: "te sujeta con las zarpas y te muerde la cabeza y el cuello", despues: "vigila", vigilaS: 60 },
     fuente:
-      "Wilder et al. 2017, Wildlife Society Bulletin 41:537 (73 ataques de oso polar a personas, 1870-2014; los depredadores, sobre todo machos adultos flacos; las hembras con oseznos, defensivas): https://pubs.usgs.gov/publication/70193125; Polar Bears International, «Understanding polar bear attacks» (el defensivo bufa y chasquea las mandíbulas; el depredador acecha): https://polarbearsinternational.org/news-media/articles/understanding-polar-bear-attacks; distancias, licencia",
+      "Wilder et al. 2017, Wildlife Society Bulletin 41:537 (73 ataques de oso polar a personas, 1870-2014; los depredadores, sobre todo machos adultos flacos; las hembras con oseznos, defensivas): https://pubs.usgs.gov/publication/70193125; Polar Bears International, «Understanding polar bear attacks» (el defensivo bufa y chasquea las mandíbulas; el depredador acecha): https://polarbearsinternational.org/news-media/articles/understanding-polar-bear-attacks; Pagano et al. 2018, Science 359:568 (en el verano sin hielo 4 de 9 osas perdieron peso: hambre de verdad); la secuencia (sujeta y muerde cabeza y cuello, se queda junto a su presa; suelta a quien le planta cara): Wilder 2017 y PBI; distancias, licencia",
     reality: "real",
   },
   MuskOx: {
@@ -41,6 +46,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     ataque: "baja los cuernos y embiste",
     dano: { kind: "contusion", severidad: 0.45 },
     carino: "se acerca a rumiar a tu lado",
+    acoso: { golpes: 3, cadenciaS: 3, como: "retrocede y vuelve a embestirte con la frente, y te pisotea", despues: "vigila", vigilaS: 30 },
     fuente:
       "NPS, Cape Krusenstern, «Muskox Safety» (avisos: deja de comer, mira, resopla, se frota la glándula, escarba; luego carga): https://www.nps.gov/cakr/planyourvisit/muskox-safety.htm; Statsforvalteren i Trøndelag, Dovrefjell (guardar 200 m): https://www.statsforvalteren.no/trondelag/miljo-og-klima/naturmangfold/moskus/undersider-moskus/hvordan-ferdes-i-omrader-med-moskus/; distancias de aviso y carga, licencia",
     reality: "real",
@@ -58,6 +64,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     ataque: "se lanza contra ti con los colmillos",
     dano: { kind: "herida", severidad: 0.45 },
     carino: "se tumba piel con piel contigo",
+    acoso: { golpes: 2, cadenciaS: 3, como: "te golpea otra vez con los colmillos", despues: "se-marcha" },
     fuente: `Fay 1982, Ecology and biology of the Pacific walrus, North American Fauna 74 (las hembras con cría atacan botes y a quien se acerca); ${ADW} (Odobenus rosmarus); distancias, licencia`,
     reality: "real",
   },
@@ -75,6 +82,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     dano: { kind: "herida", severidad: 0.3, mordedura: true },
     juego: "te hace la reverencia de juego y corre a tu alrededor",
     carino: "se acerca moviendo la cola y te lame la mano",
+    acoso: { golpes: 2, cadenciaS: 2, como: "te muerde otra vez y tira", despues: "vigila", vigilaS: 25 },
     fuente:
       "Mech 1988, The Arctic Wolf: Living with the Pack (los lobos de Ellesmere no temen a la gente y defienden la guarida ladrando); Linnell et al. 2002, The fear of wolves, NINA Oppdragsmelding 731 (los ataques a personas son rarísimos); Bekoff 1995 (la reverencia de juego); distancias, licencia",
     reality: "real",
@@ -93,6 +101,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     dano: { kind: "contusion", severidad: 0.35 },
     juego: "nada a tu alrededor y salta cerca, sin tocarte",
     carino: "se queda flotando a tu lado y te mira con un ojo",
+    acoso: { golpes: 2, cadenciaS: 5, como: "vuelve a dar un coletazo junto a ti", despues: "vigila", vigilaS: 40 },
     fuente:
       "NOAA Fisheries, normas de acercamiento a las jorobadas (100 yardas = 91 m; 50 CFR 224.103): https://www.fisheries.noaa.gov/species/humpback-whale; Pitman et al. 2017, Marine Mammal Science 33:7 (la madre se interpone y da coletazos); carga, licencia",
     reality: "real",
@@ -109,6 +118,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     aviso: "eriza las plumas de la cabeza, abre el pico y gruñe",
     ataque: "te pica y te da aletazos en las piernas",
     dano: { kind: "contusion", severidad: 0.05 },
+    acoso: { golpes: 4, cadenciaS: 1, como: "sigue picándote y dándote aletazos", despues: "vigila", vigilaS: 15 },
     fuente:
       "Ainley 2002, The Adélie Penguin: Bellwether of Climate Change (defiende el nido a picotazos y aletazos); IAATO, guía de visitantes (5 m de los pingüinos): https://iaato.org/visiting-antarctica/visitor-guidelines/",
     reality: "real",
@@ -126,6 +136,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     aviso: "se agacha en la grieta y abre el pico",
     ataque: "te escupe su aceite de estómago, que huele días",
     dano: { kind: "contusion", severidad: 0 },
+    acoso: { golpes: 2, cadenciaS: 2, como: "te escupe más aceite", despues: "vigila", vigilaS: 10 },
     fuente: `Warham 1990, The Petrels (los petreles escupen aceite a quien se acerca al nido); ${ADW} (Pagodroma nivea); IAATO (5 m)`,
     reality: "real",
   },
@@ -148,6 +159,7 @@ export const TRATOS_S1: Readonly<Record<string, TratoHumano>> = {
     aviso: "chilla y vuela en círculos sobre ti",
     ataque: "se tira en picado y te da con las patas en la cabeza",
     dano: { kind: "contusion", severidad: 0.02 },
+    acoso: { golpes: 4, cadenciaS: 3, como: "vuelve a tirarse en picado sobre tu cabeza", despues: "vigila", vigilaS: 30 },
     fuente: "Mallory et al. 2008, Ivory Gull, The Birds of North America (muy confiada con la gente; ataca en picado a quien se acerca a la colonia)",
     reality: "real",
   },

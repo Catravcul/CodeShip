@@ -17,7 +17,7 @@ const HULL_SIZE = new Vec3(3, 2, 5);
  */
 export function explorerDesign(): ShipDesign {
   return {
-    hull: { name: "Codeship Explorer", size: HULL_SIZE },
+    hull: { name: "CastLove Explorer", size: HULL_SIZE },
     tanks: [
       { spec: PAIR_80433, fillKg: PAIR_80433.capacityKg },
       { spec: N2H4_80274, fillKg: N2H4_80274.capacityKg },

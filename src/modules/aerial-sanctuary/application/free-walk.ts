@@ -118,6 +118,11 @@ export class FreeWalk {
     this.jumpT = -1;
     this.landT = -1;
   }
+  /** Taken somewhere else at once (the Mapa's «Ir»): no fall, jump nor climb carries on from where she was. */
+  moved(): void {
+    this.stopFall();
+    this.climb = undefined;
+  }
   /** Absorbing a landing now (after a fall). */
   get landing(): boolean {
     return this.landT >= 0;

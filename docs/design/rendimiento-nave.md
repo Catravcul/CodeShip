@@ -14,7 +14,7 @@ salen de `renderer.info` y son los del teléfono aunque se dibuje sin GPU:
 | Escena | Llamadas | Triángulos | Se comprueba con |
 | --- | --- | --- | --- |
 | Cualquiera (cada recorrido PX) | ≤ 600 | ≤ 2 000 k | `tools/experiencia/presupuestos.mjs` ([testing.md](../testing.md) §Rendimiento) |
-| Santuario 1 | ≤ 500 | ≤ 550 k | `node tools/rendimiento-s1.mjs`; recuentos en `src/modules/sanctuary-one/data/rendimiento.test.ts` ([santuario1.md](santuario1.md) §Rendimiento) |
+| Santuario 1 | ≤ 500 | ≤ 550 k | (la herramienta se fue con el glaciar, 2026-12-26) recuentos en `src/modules/sanctuary-one/data/rendimiento.test.ts` ([santuario1.md](santuario1.md) §Rendimiento) |
 | La nave (santuario 2) | ≤ 400 | ≤ 1 000 k | `node tools/rendimiento-nave.mjs`; recuentos en `src/adapters/three/rendimiento-nave.test.ts` (abajo) |
 
 Con GPU real, además: fotograma p95 ≤ 33 ms, ≤ 10 % de fotogramas de más de 33 ms, carga hasta el primer fotograma

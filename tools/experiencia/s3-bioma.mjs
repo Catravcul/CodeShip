@@ -15,6 +15,7 @@
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
 // docs/screenshots/s3b-<sitio>-movil.png.
+import { entrarEscenario } from "./lib.mjs";
 import { mkdirSync } from "node:fs";
 import { lookAt, tilt, walkTo } from "./s3-detalle.mjs";
 
@@ -88,8 +89,7 @@ const around = (p, r, life = "life") =>
 
 export async function s3Bioma(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  await entrarEscenario(j.page, "reino"); // Entrar: el reino de las nubes (la portada, Simulación, su elemento y su punto: lib.mjs)
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();
@@ -111,8 +111,9 @@ export async function s3Bioma(j) {
   // ── D64 (T65): the bee is born of her cloud, by the crown of the summit (since D62 there is no hall, no gates, no
   // black hole in the 3). «Ir» from the Map takes her to its lookout; from there she sees the cloud with the brood cell.
   let went = await goArea(j, "entrenamiento:pupa", "La abeja: nace en su nube");
-  const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
-  j.check("«Ir» la lleva al mirador de la nube de la abeja (D64)", went && !!mirador.pt && Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2 && mirador.body.motion !== "agua", JSON.stringify(mirador));
+  const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, sigue: window.codeshipS3.siguiendo, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
+  // O16: the bee's place is the bee (before she is born, her sphere), and she keeps by her; else its lookout.
+  j.check("«Ir» la lleva junto a la abeja en su esfera (O16) o al mirador de su nube (D64)", went && !!mirador.pt && (!!mirador.sigue || Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2) && mirador.body.motion !== "agua", JSON.stringify(mirador));
   // The young larva curled on the cell's bottom (day ~4 of 19).
   await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
   const cuna = await p.evaluate(() => {
@@ -154,9 +155,10 @@ export async function s3Bioma(j) {
   j.check("la etiqueta sigue la etapa de la abeja", /La abeja, (dentro de su nube|en su esfera) · \S|Su nube · otra abeja|Abeja n\.º \d+: \S/.test(tag), tag);
   await capture(j, "pupa", "La nube de la abeja con la pupa");
 
-  // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
-  // with no lessons; she does a member's jornada: at a post (they rotate), in her human form, 1,85 m like the maestros (D41; the maestros' spell
-  // of human form). Near her, the orange button shows her card with her grimorio.
+  // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3.
+  // O1/O4 (Berón 2026-12-16 17:37: «retira [la forma humana y las jornadas], de momento pasarán en su forma animal jugando
+  // con el guardián de su área»): no jornada nor human form; she flies in the dragon's wake, playing. Near her, the orange
+  // button shows her card with her grimorio (she flies fast: the run keeps her beside her while it opens it).
   await p.evaluate(() => {
     const c = window.codeshipS3;
     c.abeja.abejas = [{ n: 1, nacido: 0 }];
@@ -164,26 +166,23 @@ export async function s3Bioma(j) {
   });
   await p.waitForTimeout(1500);
   const ab = await p.evaluate(() => window.codeshipS3.abeja.vivas.last[0]);
-  j.check("D34, D41: la abeja, hechicera de nivel 3, cumple su jornada sin lecciones: en su puesto, en su forma humana, a 1,85 m como los maestros", ab?.forma === "humana" && ab.que === "puesto" && Math.abs(ab.talla - 1.85) < 1e-6 && /puesto \d+/.test(ab.label), JSON.stringify(ab));
-  await p.evaluate(() => {
-    const c = window.codeshipS3;
-    const s = c.abeja.vivas.last[0];
-    // D119: her post 13 is the suits' room, whose machine also takes the orange button: stand on her far side from it.
-    const m = c.layout.machines.find((q) => q.id === "trajes-puesto");
-    const dx = m ? s.x - m.x : Math.sin(s.yaw);
-    const dz = m ? s.z - m.z : Math.cos(s.yaw);
-    const L = Math.hypot(dx, dz) || 1;
-    c.putAt(s.x + (dx / L) * 2, s.y + 0.05, s.z + (dz / L) * 2);
-    c.look(Math.atan2(dx, dz), -0.2);
+  j.check("O1, O4: la abeja, hechicera de nivel 3, en su forma de abeja, vuela en la estela del dragón jugando (sin jornada ni forma humana)", ab?.forma === "abeja" && ab.que === "bailar" && ab.vuela && /dragón/.test(ab.label), JSON.stringify(ab));
+  // O16: as a player, «Personajes» → the bee: beside her, and with her (the same gap) until the stick moves.
+  const sigo = await p.evaluate(() => {
+    window.codeshipS3.goToTrainer("abeja:1");
+    return window.codeshipS3.siguiendo;
   });
-  await p.waitForTimeout(1200);
+  j.check("O16: «Personajes» la deja junto a la abeja y va con ella", /Abeja/.test(sigo ?? ""), String(sigo));
+  await p.waitForTimeout(300);
   await j.showPanel(".s3-abeja-card");
   const ac = await p.evaluate(() => {
     const el = document.querySelector(".s3-abeja-card");
     return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
   });
+  // Done with her: let go of her (as the stick does), or following her up to the kingdom would reload the page (CI).
+  await p.evaluate(() => window.codeshipS3.dejarDeSeguir());
   j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con sus hechizos enteros (el cambio de forma incluido, T54; T56: 10, Rastrear y el Elemental con todas sus opciones)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 10 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("elemental") && ac.spells.includes("rastrear"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
-  await capture(j, "abeja-hechicera", "La abeja hechicera en su puesto, con su grimorio");
+  await capture(j, "abeja-hechicera", "La abeja hechicera con el dragón, con su grimorio");
   await j.tapInteraction("Cerrar la tarjeta de la abeja");
   const foot = "entrenamiento:pupa";
 

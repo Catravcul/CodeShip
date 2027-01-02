@@ -309,7 +309,7 @@ export const INICIACION: readonly PasoInicio[] = [
         "V4 en el 5.º espacio, en la línea medioclavicular; V3 entre V2 y V4",
         "V5 y V6 a la misma altura que V4, hacia el costado",
         "cuatro electrodos en las muñecas y los tobillos",
-        "quieta {10|60|2} segundos: el registro",
+        "sin moverte {10|60|2} segundos: el registro",
       ], ["V1 en el ombligo", "hablas durante el registro"], "ACT Ambulance Service, colocación de las 12 derivaciones del ECG"),
       "hospital-camilla",
       ["pedir", "palpar", "electrodos", "electrodos-lado", "electrodos-miembros", "tablet"],

@@ -7,7 +7,7 @@ import { mundoDeZona, zonaDeArea, areaRetirada, LLEGADA } from "./reino-nubes";
 import { esferaAbeja } from "./pupa-abeja";
 import type { Molinos } from "./molinos-arbol";
 import { LARGO_PROTECTOR, escalaProtector } from "@modules/fauna/domain/protector";
-import { RHO_MAR, aleteoPennycuick, areaAlar, cargaAlar, froude, planRonda, velocidadMinima, type Obstaculo, type RondaDragon } from "../domain/dragon";
+import { baileDe, RHO_MAR, aleteoPennycuick, areaAlar, cargaAlar, froude, planRonda, velocidadMinima, type Obstaculo, type RondaDragon } from "../domain/dragon";
 
 /**
  * THE DRAGON, PROTECTOR OF THE 3 (D134, D135, T104; docs/design/dragon.md). A dragon of flesh, scales, horns, four legs
@@ -170,6 +170,8 @@ export function rondaDragon(L: S3Layout, molinos: Molinos): RondaDragon {
     descansoS: R.descansoS,
     transicionS: R.transicionS,
     alabeoMax: R.alabeoMax,
+    // O2/O10: its guard, a dance (domain/dragon.ts BaileRonda): waves of 12 % of its length, sweeps, rolls and bursts.
+    baile: baileDe(TALLA_DRAGON.largo, { alto: 0.12 * TALLA_DRAGON.largo }),
     donde: "de las hélices de los molinos",
   });
 }

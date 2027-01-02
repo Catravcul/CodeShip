@@ -13,9 +13,20 @@ export function pasoActual<T extends PasoIniciacion>(pasos: readonly T[], hechos
   return pasos.find((p) => !hechos.has(p.id));
 }
 
-/** A step done: only the current one counts (they go in order). */
-export function hacer<T extends PasoIniciacion>(pasos: readonly T[], hechos: ReadonlySet<string>, id: string): ReadonlySet<string> {
-  return pasoActual(pasos, hechos)?.id === id ? new Set([...hechos, id]) : hechos;
+/**
+ * A step done: only the current one counts (they go in order); with `libre` («Misiones libres», Berón 2026-12-17: «no
+ * existe orden y se puede probar/resolver cualquiera») any step not done yet.
+ */
+export function hacer<T extends PasoIniciacion>(pasos: readonly T[], hechos: ReadonlySet<string>, id: string, libre = false): ReadonlySet<string> {
+  const ok = libre ? pasos.some((p) => p.id === id) && !hechos.has(id) : pasoActual(pasos, hechos)?.id === id;
+  return ok ? new Set([...hechos, id]) : hechos;
+}
+
+/** The steps that can be done now: the current one, or with `libre` every one not done yet. */
+export function pasosAbiertos<T extends PasoIniciacion>(pasos: readonly T[], hechos: ReadonlySet<string>, libre = false): readonly T[] {
+  if (libre) return pasos.filter((p) => !hechos.has(p.id));
+  const cur = pasoActual(pasos, hechos);
+  return cur ? [cur] : [];
 }
 
 export const iniciada = (pasos: readonly PasoIniciacion[], hechos: ReadonlySet<string>): boolean => !pasoActual(pasos, hechos);

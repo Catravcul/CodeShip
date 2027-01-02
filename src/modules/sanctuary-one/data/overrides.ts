@@ -60,7 +60,7 @@ export const OVERRIDES: Overrides = {
   // D82 (Berón 2026-12-11 08:24: «puedes duplicar el tamaño de todos los animales, pues ahora mismo están todos a escala
   // no? Y lo mismo con la flora»): outside, every animal and every living plant twice its real size.
   // D175 (Berón 2026-12-15 14:53): no cap (until then, 20 m): the humpback whale, 15 m real, swims with 30 m.
-  fuera: { animales: 2, flora: 2, floraModelos: ["liquen-viento", "tundra-musgo", "tundra-sauce", "tundra-dryas", "tundra-saxifraga", "tundra-algodon"] },
+  fuera: { animales: 2, flora: 2, floraModelos: ["liquen-viento", "tundra-musgo", "tundra-sauce", "tundra-dryas", "tundra-saxifraga", "tundra-algodon", "tundra-amapola"] },
 };
 
 /**

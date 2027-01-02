@@ -6,7 +6,12 @@ después las misiones de jornada ([misiones-y-jornada.md](misiones-y-jornada.md)
 tareas y luego lo veo en conjunto y envío una larga lista de arreglos… que involucren a todos los pisos, o los muebles de
 todos los pisos o a todos los humanos».
 
-Se entra desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`boot.ts` carga `src/sanctuary-one.ts`).
+> **2026-12-26: el glaciar se retiró** (Berón: «borra los polos antiguos»). Su vida (iniciación, jornada, retos, duelos,
+> partida) está en el polo del dragón ([polo.md](polo.md) «La vida del santuario»), con los mismos edificios-árbol y los
+> mismos datos (`src/modules/sanctuary-one/`). Lo que aquí se dice de su hielo, su laguna, el cerdo y los maestros de
+> granja es historia: la última versión con su página, `src/sanctuary-one.ts`, es el commit `aa9a4d4b`.
+
+Se entraba desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`src/sanctuary-one.ts`).
 
 **Su segunda área (K7, B6; nuestro, propuesto a Berón; sustituye a la tundra de K5):** la sabana del Serengeti, con el
 deinoterio de guardián y el pangolín terrestre de emblema: [santuario1-sabana.md](santuario1-sabana.md).
@@ -69,7 +74,7 @@ salud.
 | 24 | Troncos de agua conectados al mar; animales marinos y submarino suben; entrar a un piso desde cualquier punto; pisos sin barandilla | Hecho: los troncos bajan a −12 m y son agua abierta (`Water.open`: ningún suelo dentro); se sale a un piso desde 2,4 m por encima; focas y pingüinos suben y bajan por cada tronco; sin barandillas, caída por el borde (`dropTo`) |
 | 25 | Nado y vista bajo el agua | Hecho: `CubeFigure.swim`, máscara, niebla azul bajo el agua (no blanca) |
 | 26 | El botón de menú no abre el menú árbol antiguo | Hecho: inicio abre los ajustes generales, con una fila para volver a la pantalla de inicio |
-| 27 | Parqueaderos de alfombras en la copa y el pie de cada árbol-edificio | Hecho: `parqueadero-alfombras` (ficción) en ambos sitios. Desde la séptima lista, una `estacion-alfombras` como la de los pisos (#56) |
+| 27 | Parqueaderos de alfombras en la copa y el pie de cada árbol-edificio | Hecho: `parqueadero-alfombras` (ficción) en ambos sitios. Desde la séptima lista, una `estacion-alfombras` como la de los pisos (#56); el `parqueadero-alfombras`, sin uso, salió del catálogo el 2026-12-16 |
 | 28 | Ciclos de vida reales, a escala | Hecho: `data/ciclos-de-vida.ts` (etapas y gestación de Cold Sanctuary donde tiene la especie; el resto, AnAge y ADW) y `domain/life-cycle.ts`: cada familia tiene crías, jóvenes y adultos a su tamaño por la curva de crecimiento, con su nombre («Foca, cría de 1 mes»). Los adultos ya estaban a tamaño real con fuente. En vivo (`application/wildlife.ts`): crecen cada día del juego por la curva real, mueren de viejos y su sitio espera a la próxima época de partos de su especie (calendario real: el día 0 del juego es la fecha de hoy), donde nace una cría junto a su madre |
 | 30 | Animales inteligentes con lógica de Cold Sanctuary | Hecho, en el módulo compartido [fauna](fauna.md): etograma (`data/etograma.ts`), deseos (hambre, cansancio, miedo), cadena alimenticia por stats (`data/rasgos.ts`, con fuente: velocidades, masas, éxito de caza): los lobos en manada cazan bueyes almizcleros, renos y liebres; el oso, focas y morsas jóvenes; las orcas, focas y pingüinos en el agua; el zorro, lebratos. Las presas huyen y la cazada deja su sitio hasta la próxima época de partos. Los tímidos (liebres) huyen de Doménica. El nombre dice qué hace cada uno. En su época real entran en celo, buscan pareja y cortejan como su especie («el macho trina bajo el hielo y la ronda en el agua», con fuente en `data/etograma.ts` CORTEJOS); solo nace una cría donde una hembra se apareó; dos machos junto a una hembra se la disputan como su especie (`RIVALIDADES`) y el perdedor se va. Pendiente: cuidar a otros |
 | 31 | El submarino sube por los troncos | Hecho: el submarino de obra sale de su bahía por la puerta del tronco, baja hasta la raíz y va bajo el hielo a la laguna, a 1,5 m/s; espera y vuelve (`layout.ts submarineDive`, `motion.ts shuttle`) |
@@ -718,7 +723,96 @@ de la lengua (vuelve solo a la costa, K8) y los 6 abedules (`abedul-isla`).
 
 ![El área polar del 1 en el Ártico (K8, iPhone 13): la costa libre de hielo con su tundra, el glaciar detrás](../screenshots/k8-polo-artico-s1.jpg)
 
+## El Ártico al detalle (K9)
+
+Berón (2026-12-16 04:17): «Se puede recrear el ártico a detalle, el globo de agua se retira y en su lugar se deja una
+esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer, imagino que con eso se puede
+decrecer mucho su tamaño y tenemos más área para que el ártico quede a detalle».
+
+**La esfera** (`data/globo.ts`; el cálculo, en [cerdo-gigante.md](cerdo-gigante.md)): r 203 m (406 m; el globo, 560 m
+con su base, que llenaba 6/10 del mar del medio), que **flota en el aire** sobre la polinia, con el fondo 48 m sobre el agua
+(Berón 2026-12-16: «flota»; antes, posada con el fondo 16 m bajo el agua): el lechón baja nadando por el eje, sale por el
+fondo y cae al mar, donde lo espera la anaconda; a la esfera se llega volando. No ocupa nada del mar: todo es del Ártico.
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| La polinia | Agua abierta rodeada de hielo, como el North Water (Pikialasorsuaq) al sur del estrecho (Barber et al. 2001, *Atmos.-Ocean* 39:343) | El mar del medio, 97 m alrededor del eje de la esfera, sin hielo (`BANQUISA.polinia`); en su borde, **hielo en panqueques** (discos de 0,3–3 m con el borde alzado, WMO) |
+| La banquisa | Hielo marino a la deriva; en el estrecho de Nares, de un año (0,3–2 m) y plurianual del mar de Lincoln (3 m o más, montículos redondeados, charcos drenados azules) (WMO; Kwok 2005, *GRL* 32:L24502) | `data/banquisa.ts`: témpanos pequeños de un año (20–40 m) y plurianuales (~34 m), placas de menos de 20 m (*ice cakes*), todos pisables (sus losas son suelos a ras del agua: ~0,2 m fuera, 0,4 los plurianuales) |
+| Crestas de presión | El hielo que choca se rompe y se apila en una vela de 1–2 m (Timco y Burden 1997, *Cold Reg. Sci. Technol.* 26:65) | Una cresta de bloques rotos en dos filas sobre cada témpano de un año (hasta 1,5–1,9 m) |
+| Leads | Aberturas en la banquisa; al helarse, **nilas** (costra oscura de hasta 10 cm); entre los témpanos, **brash** (fragmentos de menos de 2 m) (WMO) | El agua entre los témpanos; nilas en algunas, brash junto a otras. La **grieta de costa** (*flaw lead*, 26 m) junto al hielo fijo y las orillas, y un lead abierto por cada canal hasta el anillo (la anaconda entra por uno a recibir al cerdo; los marinos salen por ellos) |
+| Charcos de fusión | En verano, sobre el hielo de un año (NSIDC, «melt ponds») | Azul claro sobre los témpanos |
+| Ríos y lagos de fusión de Petermann | Ríos que corren a lo largo del flujo y lagos que se llenan cada verano en la lengua flotante (Macdonald, Banwell y MacAyeal 2018, *Ann. Glaciol.* 59(76):56) | `rio-supraglacial` en tramos a lo largo del flujo y un `lago-supraglacial` por lóbulo, menos en el frente |
+| Rift | La fractura que cruza la lengua antes de soltar una isla de hielo (2010: 253 km²; 2012; Falkner et al. 2011; Münchow et al. 2014) | `grieta-rift` de través en el lóbulo «Frente» |
+| Morrenas laterales | Derrubios de las laderas que el glaciar lleva por su borde (Benn y Evans 2010) | `morrena-lateral` donde la lengua toca la costa |
+| Flora de Ellesmere | Sauce ártico, saxífraga púrpura, dríada, algodón, musgos y **amapola ártica** (*Papaver radicatum*) (Parks Canada, Quttinirpaaq) | La amapola ocupa uno de cada tres sitios de la dríada (al doble, como la flora de base) |
+| Rocas y líquenes | Bloques erráticos con *Xanthoria elegans* (naranja) y *Rhizocarpon geographicum* (Parks Canada) | `roca-liquen`, tres por lóbulo de costa |
+| Laderas | Canchales al pie de las laderas de los fiordos (French 2007) | `canchal` en «Ladera» y «Lomas», mirando al mar |
+| Ríos de deshielo | Ríos trenzados sobre llanuras de grava (sandur) | `rio-fusion`: cinco tramos por el «Delta» hasta el mar |
+| Suelo poligonal | Polígonos de cuñas de hielo en el permafrost (French 2007) | `suelo-poligonal`, uno por lóbulo |
+| Icebergs | Las islas de hielo de Petermann: ~5 m fuera del agua, 30–50 m de grosor, superficie en costillas (WMO, «ice island»); se rompen en trozos al bajar por Nares (Crawford et al. 2018) | Los dos icebergs: 5,5 m (varado, toca el fondo de 40 m) y 5 m (a la deriva), con sus costillas azules cada 14 m; antes, tabulares antárticos de 30–32 m |
+
+**Simplificaciones**: la banquisa es abierta (~3/10 del mar libre; en verano real, 0–10/10 según el viento); los
+témpanos no derivan; las ballenas y la anaconda pasan bajo ellos donde no hay lead (las reales respiran en los leads);
+los tamaños de las islas de hielo son los de un trozo, no los de una entera (kilómetros). Coste: +15 llamadas de dibujo y
+los mismos triángulos (`tools/rendimiento-s1.mjs`, 2026-12-16: 345 llamadas y 444 000 triángulos en el mapa alto);
+3 392 instancias del presupuesto de 3 500 (+122: 74 del hielo marino, el resto de la lengua y la costa; `rendimiento.test.ts`). Pruebas: `globo.test.ts`, `banquisa.test.ts`,
+`glaciar.test.ts`, `iceberg.test.ts`, `mapa.test.ts`.
+
+![K9 (iPhone 13): la esfera de agua con el cerdo a punto de nacer, sobre la polinia y su banquisa; a la izquierda, la lengua de Petermann y la costa](../screenshots/k9-esfera-banquisa-s1.jpg)
+
+![K9 (iPhone 13): témpanos de un año con sus crestas de presión y charcos de fusión](../screenshots/k9-tempanos-s1.jpg)
+
 ![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
+
+## El hielo como se ve (2026-12-17)
+
+Berón (2026-12-17): «parece que el glacial no es realista, estoy buscando fotos y son muy diferentes, puedes
+recrearlas?», con cinco fotos del Ártico. Datos en `data/hielo-glaciar.ts` (prueba `hielo-glaciar.test.ts`); dibujo en
+`adapters/three/s1-hielo.ts` (prueba `s1-hielo.test.ts`), una llamada desde `src/sanctuary-one.ts`.
+
+| Foto | Real (fuente) | En el juego |
+| --- | --- | --- |
+| 1. Iceberg gastado en agua quieta | Estrías verticales del agua de fusión, facetas en escalones, muesca de las olas en la línea del agua (Wikipedia, «Iceberg»); blanco donde hay burbujas, azul el hielo sin ellas (ECCC; NOAA) | Paredes estriadas y escalonadas, muesca azul oscura, nieve en lo que mira arriba, azul más hondo en los surcos; el mar refleja el cielo a lo lejos (Fresnel) |
+| 2. Icebergs con arcos, turquesa alrededor | Formas de ECCC: dique seco (la ola corta una U) y otros; el hielo bajo el agua se ve turquesa | `dique`: dos cuernos con su ranura y, en los impares, un arco; un halo turquesa sobre el agua alrededor de cada iceberg, témpano e isla |
+| 3. Banquisa con charcos y montes de cima plana | Charcos de fusión turquesa (NSIDC); Svalbard: rocas sedimentarias horizontales, montes de cima plana con repisas (Norwegian Polar Institute) | Témpanos con bordes rotos y charcos turquesa; montes oscuros con nieve en cada repisa |
+| 4. Icebergs angulosos, brash y growlers | Clases de tamaño y forma de ECCC (growler < 1 m, bergy bit 1–5 m, pequeño 5–15 m, mediano 16–45 m; pináculo, cuña, cúpula, bloque, tabular) | 14 icebergs de 9–42 m en el mar abierto (540–1 150 m del centro), cada uno con 20–50 trozos de brash, growlers y bergy bits; el calado por la relación de ECCC, hasta el fondo de 40 m |
+| 5. Fiordo con picos nevados | Spitsbergen, «montañas puntiagudas» (Barentsz, 1596) | Anillo de montes a 2,9–3,5 km: mesetas y picos de 300–560 m, y el campo de hielo blanco hacia donde viene el glaciar |
+
+También: las islas de hielo (varada y a la deriva) con paredes estriadas y su muesca (solo hacia dentro: sus cubiertas
+y sólidos no cambian), y los seracs, bergy bits y growlers del frente esculpidos. **Nuestro**: dónde está cada iceberg,
+sus medidas dentro de su clase, los colores exactos y la altura de los montes (los reales miden 500–1 700 m y están a
+10–20 km). **Simplificaciones**: los icebergs no se derriten ni vuelcan; un solo sólido por iceberg (se rodean nadando y
+se llega volando); no hay reflejos de los objetos en el agua (solo el del cielo); la niebla se abre a 500–2 600 m (antes
+250–1 400) para verlos. Coste (iPhone 13): +5 llamadas de dibujo y unos 120 000 triángulos (icebergs fundidos en una
+malla, trozos y halos instanciados, montes en una malla); sin sombras ni render targets.
+
+Capturas (iPhone 13): `docs/screenshots/hielo-*.jpg` (1 bloque, 2 arco, 3 banquisa, 4 pináculo, 5 frente del glaciar).
+
+## La protección del santuario (O7b)
+
+Berón (2026-12-16 17:37): «cada sanctuary debe tener su protección natural/artificial… van en escalada de modo que
+alguien que se acerque va sintiendo el movimiento y evita acercarse más, de ese modo ningún animal es afectado». La del
+1 es **natural**, con el límite escalonado común de todos los santuarios (`modules/protecciones`, el mismo del fondo
+del 2):
+
+| Área | Protección | Real (fuente) | Nuestro |
+| --- | --- | --- | --- |
+| El hielo (estrecho de Nares) | **El piteraq**: la nieve empieza a correr y a girar en remolinos de nieve; luego la ventisca empuja de vuelta, en tierra, en el agua y en el aire | El piteraq, viento catabático que baja del casquete de Groenlandia, 50–80 m/s (Tasiilaq 1970, ~90 m/s; Wikipedia, Piteraq); el viento encauzado por Nares (Samelson y Barbour 2008, *Mon. Wea. Rev.* 136:4746); remolinos de nieve (Wikipedia, Dust devil) | Su anillo y su fuerza (hasta 80 m/s) |
+| La sabana | **Remolinos de polvo y el haboob**: tolvaneras cada vez más grandes y, detrás, el muro de polvo; sustituye a la pared invisible de su borde | Remolinos de polvo de hasta 90 m de ancho y más de 1 km de alto (Wikipedia, Dust devil); el haboob (Wikipedia, Haboob). Un río habría cortado la migración | Su anillo (un cuadrado de esquinas redondas, forma 6, para que quepan los kopjes de Moru) y su fuerza |
+
+- **En escalada** (`ProteccionViva`): pasada la calma, una banda de **aviso** (300 m en el hielo, 250 en la sabana) que
+  la mece (la cámara se balancea) y la empuja hasta 0,6 m/s (menos que andar, 1,6: se nota y se sigue); luego una banda
+  (500 m) que empuja cada vez más y la devuelve (80 m/s al 90 % de la banda y, O17, sin tope después: nunca se llega al límite). Cada paso, un **mensaje en la
+  esquina** («es el piteraq, la protección del santuario… Los animales no pasan de aquí»). Empuja por el mundo andable
+  (nunca dentro de un sólido) y, volando, su vuelo.
+- **Se ve** (O17, la tormenta del borde: ver
+  [emblemas-y-protectores.md](emblemas-y-protectores.md#o17-2026-12-16-la-tormenta-del-borde-filtro-de-cámara-y-empuje-que-nunca-deja-llegar)):
+  la pantalla se llena de ventisca (nieve en el hielo) o del polvo del haboob (la sabana), y la corriente de motas
+  alrededor de ella; las columnas que giraban, fuera («se ve irreal»).
+- **Ningún animal entra** (`protecciones/data/protecciones.test.ts`): la calma del hielo llega a 1 400 m (la anaconda en
+  su recorrido, lo más lejano, a ~1 210 m con la S de su baile, O10; la fauna en una hora de vida con sus viajes, todo lo construido); la de la
+  sabana, a 6 650 m (el deinoterio, 5 576; Moru, 6 555; todos los sitios y la migración); el tope de la sabana, dentro de
+  su terreno.
 
 ## Casquetes
 
@@ -756,7 +850,7 @@ Ahora (`data/iceberg.ts`, con pruebas en `iceberg.test.ts`):
 | Forma | Cima casi plana, paredes verticales, bandas horizontales, largo/alto > 5:1 ([SSEC](https://www.ssec.wisc.edu/sose/tutor/iceberg/define.html)) | 15 bloques partidos con el borde dentado, tres bandas por bloque que buzan un poco, casquete de neviza de 3–6 m, 6 grietas en la cima |
 | Color | Blanco por la nieve con burbujas; azul el hielo sin ellas, en la línea del agua y bajo ella ([NOAA](https://oceanservice.noaa.gov/facts/iceberg-color.html)) | Nieve blanca arriba, pared blanco-azulada, bandas azules, franja azul de ola, azul hondo bajo el agua, grietas azul oscuro |
 | Camino arriba | Los emperadores suben a la barrera por «una rampa de hielo poco empinada», arroyos de hielo que entallan el acantilado y ventisqueros pegados a él ([Fretwell et al. 2014](https://doi.org/10.1371/journal.pone.0085285)) | Pie de hielo junto al agua (25 cm fuera: se sale nadando) y una rampa de nieve de ~17° por un arroyo de 18–20 m de ancho hasta la cima |
-| Fauna (K8) | Los araos de Brünnich y las gaviotas marfil se posan en el hielo y bucean en su borde (AECO; Gaston y Hipfner 2000); las focas anilladas descansan en el hielo (Smith y Stirling 1975); los icebergs atraen aves y kril (Smith et al. 2007, *Science*) | Por iceberg: colonias de araos en la cima (10 + 4), 6 gaviotas marfil posadas, araos en la rampa y el pie, focas anilladas en el pie y en el agua (las cuentas son nuestras). Las medidas siguen siendo las de un tabular antártico (simplificación: las islas de hielo de Petermann tienen ~50 m de grosor) |
+| Fauna (K8) | Los araos de Brünnich y las gaviotas marfil se posan en el hielo y bucean en su borde (AECO; Gaston y Hipfner 2000); las focas anilladas descansan en el hielo (Smith y Stirling 1975); los icebergs atraen aves y kril (Smith et al. 2007, *Science*) | Por iceberg: colonias de araos en la cima (10 + 4), 6 gaviotas marfil posadas, araos en la rampa y el pie, focas anilladas en el pie y en el agua (las cuentas son nuestras). Desde K9 son islas de hielo de Petermann: 5,5 y 5 m fuera del agua, con sus costillas ([El Ártico al detalle](#el-ártico-al-detalle-k9)); lo de arriba sobre 30–50 m de francobordo es de antes |
 
 El **varado** se recorre: sus cubiertas son suelos (`decks` del modelo) y sus paredes sólidos con el arroyo abierto;
 Doménica sale del agua al pie de hielo y sube andando (lo prueba `iceberg.test.ts`). Sus colonias merodean por la cima y
@@ -864,3 +958,58 @@ los edificios de `TOWERS` desplazados al centro de su nave y dos edificios más 
 (`TowerSpec.square`: un piso crece a la medida de su sala); `adapters/three/s1-models.ts` `buildS1Scene` los dibuja allí
 sin globo y con el lago como mar (`{ globe: false, sea }`). `carpetStations(w, skyWay)` acepta el cielo de la nave.
 [montana-hueca.md](montana-hueca.md).
+
+## El Wendigo, guardián del glaciar (Berón 2026-12-17 10:20)
+
+> **Retirado como gigante (Berón 2026-12-17 21:03)**: ahora es un **héroe de 3 m** que anda por el casquete de los osos
+> ([macrocosmos.md](macrocosmos.md) §6); la anaconda vuelve a recibir al cerdo (`GUARDIAN_DE_EMBLEMA_S1 = "anaconda"`).
+> Lo de abajo describe la opción `wendigo` del cambio (el gigante), que queda en el código sin usarse.
+
+«Wendigo será el guardián… respetar la escala de la anaconda… puede también volar… agrégale una cola». Ficción (el
+folclore algonquino y la imagen de Berón): cráneo de ciervo con astas anchas, melena negra, piel rojiza y demacrada con
+costillas, brazos larguísimos con cuatro garras, patas digitígradas, taparrabos raído y una cola larga con mechón. Mide
+4,6 m (el largo de una anaconda adulta) × la escala de la anaconda guardiana (≈776) ≈ 3,6 km
+(`modules/sanctuary-one/data/wendigo.ts`, `adapters/three/wendigo.ts`). Anda por el mar alrededor del santuario (radio
+2,7 km) y cada 150 s vuela 90 s con el grimorio. Desde R9 (abajo) es quien recoge al cerdo: anda el anillo de la anaconda (950 m).
+
+### R9: el Wendigo recoge al emblema (Berón 2026-12-17 11:25)
+
+«En el glacial el nuevo guardián sería quien recoge al emblema, se supone que debemos poder hacer cambios fáciles entre
+emblemas y guardianes». **Un solo dato** decide quién recibe al cerdo: `GUARDIAN_DE_EMBLEMA_S1` en
+`modules/sanctuary-one/data/guardian-emblema.ts` (`"wendigo"`; `"anaconda"` la devuelve). Lo siguen solos: el censo
+(`PROTECTOR_S1`), la guardia común y la pareja K2 (`fauna/application/guardias.ts`: `GUARDIAS_S1`), el guardián de la
+escena (`adapters/three/guardian-s1.ts`: la interfaz `GuardianS1` —cabeza, `enGuardia`, `recibe`, `pisos`, `lleva`,
+`update`, `que`, `linea`— que cumplen la anaconda y el Wendigo), la portada de carga, los catálogos y las pruebas. El que
+no se elige no está en el glaciar (la anaconda vive en la selva).
+
+| Qué | Cómo (nuestro, ficción) |
+| --- | --- |
+| Su guardia | `domain/wendigo.ts`: anda el anillo de la anaconda (950 m, dentro de la calma del piteraq) a 40 m/s (Froude: un gigante anda más rápido, al acecho), una vuelta cada ~149 s; su cuerpo en el mar, la huella de sus pies (una zancada, 0,45 × 3,6 km); los cerdos nadan tras sus talones |
+| Recibir | Cuando el cerdo va a nacer (`vaARecibir`), sigue andando hasta su sitio más cercano a la esfera (`recepcionDe`, el de la prueba común) y espera de rodillas, la mano tendida bajo ella (sus brazos miden ~1 km); el cerdo nace solo con él esperando; luego sigue su ronda. No vuela mientras recibe |
+| Su figura de la librería | `fauna/data/morfologia/wendigo.ts` (el retrato de «Personajes»), seis conductas (`conductas-wendigo.ts`) y su comida (en el cuento, un hambre que no se sacia; aquí, come lo de todos) |
+
+Prueba: `domain/wendigo.test.ts`; la guardia y la pareja, `fauna/application/guardias.test.ts` (sin nombrar al guardián).
+
+## El polo de nuevo (2026-12-17 11:25)
+
+Berón: «en el glacial pedí que se reconstruyera de 0, pero parece que se han conservado casquetes y se ven planos o
+irreales en comparación a las nuevas estructuras… se puede proceder a poner en el centro las estructuras de las
+imágenes como las montañas… primero se recrea el polo y luego se posicionan los edificios-casa y globo de agua».
+Primer paso (R12): recrear el polo. Segundo (R13): las montañas mayores y como las fotos, con todo alrededor.
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| **Las montañas del centro** (`data/macizo.ts`, dibujo `adapters/three/s1-polo.ts`; R13 rehízo el «monte de tarta» de R12) | Spitsbergen, «montañas puntiagudas» (Barentsz 1596): picos y crestas tallados por glaciares; capas sedimentarias horizontales que dejan repisas con nieve (Norwegian Polar Institute, «Geology of Svalbard»); llano costero al pie (strandflat: Larsen y Holtedahl 1985); el glaciar que baja por un lecho empinado se rompe en seracs y acaba en un frente que se desprende (Cuffey y Paterson 2010) | Seis picos de alturas distintas (≈65–125 m) con crestas de ruido «ridged», sin anillos ni simetría, al oeste y suroeste de la esfera: tres islas de montaña (suroeste, oeste, noroeste) con estrechos entre ellas, ~40 000 m² y ~400 m de punta a punta. Roca oscura en bandas, nieve en repisas, cumbres y corredores; llano costero nevado con pie de hielo; un glaciar desde el circo entre los dos picos del suroeste, en seracs, hasta un frente azul de ~15 m sobre la polinia. Su altura se calcula una vez en una rejilla de 3 m (`rejillaMacizo`) y de ella salen el dibujo, el suelo (`sueloMacizo`) y las cajas (`solidosMacizo`): se anda donde se ve. **Se pisa** su llano y sus repisas (≤ 30°); a las cumbres se sube volando. Área del Mapa `hielo:Macizo`, «Las montañas del centro» (se llega al llano junto al frente) |
+| **Dónde caben** (`espacio`) | — | Dejan libres: la polinia (+8 m), las vías abiertas de los canales (`data/canales.ts`, sacadas de `banquisa.ts`: 30 m a cada lado; cierran solo la entrada del canal oeste, 169°, que es su estrecho; la de la anaconda, 122,5°, queda abierta y lo vigila `s1-anaconda.test.ts`), las orillas de dentro por donde nadan los marinos (46 m medidos como `viajes.ts`), sus casas y las belugas (su radio + 20 m), lo que suelta el frente del glaciar y los casquetes (28 m). Bajo la esfera, a 20 m o más de ella (`techo`). Al este, la banquisa y el agua abierta (asimetría) |
+| **Los edificios-árbol y la esfera** (R13) | — | Se quedan donde estaban: ya rodean a las montañas (anillo de casquetes, anillo de los marinos, árboles en el borde con su base negra, Berón 2026-11-21) y la esfera sigue sobre la polinia (la recepción del Wendigo, la anaconda si vuelve, la calma del piteraq no cambian). Comprobado: ninguna cosa del santuario cae en las montañas, ningún viaje de animal las cruza ni el agua de un marino las toca (`macizo.test.ts`) |
+| **Los casquetes, por su contorno real** | El hielo fijo y la banquisa tienen bordes rotos, una muesca de las olas en la línea del agua y el pie azul bajo ella; en el borde, crestas de hielo roto (WMO Sea-Ice Nomenclature) | Fuera las cajas de 5 m con borde en escalera: el contorno de sus lóbulos (marching squares), con cornisa de nieve, muesca, pie azul que asoma bajo el agua y montones de hielo roto en el borde; la costa, con su talud de grava y roca y cantos. Los suelos que se pisan son los mismos (a 0 m) |
+| **Hummocks y sastrugi** | Bloques de hielo roto apilados; crestas de nieve talladas por el viento (Filhol y Sturm 2015) | Esculpidos (antes, cajas) |
+
+**Nuestro**: el sitio, los picos y las alturas de las montañas (los reales miden 500–1 100 m); la forma de las crestas.
+**Simplificaciones**: caben bajo la esfera (que flota a 160 m) y en el agua que dejan los demás, así que son bajas para
+Spitsbergen; la banquisa se queda con el norte y el este del mar del medio (menos témpanos: `banquisa.test.ts`); los
+casquetes siguen asomando 25 cm. Coste: +5 llamadas de dibujo (−3 de las cajas), ~9 400 triángulos de montaña, ~400
+cajas de choque, ~0,2 s de carga (la rejilla, una vez).
+
+Capturas (iPhone 13): `docs/screenshots/polo-macizo.jpg` (desde el sureste), `polo-glaciar.jpg` (el frente sobre la
+polinia, desde el este), `polo-noche.jpg`; de R12, `polo-casquete.jpg`, `polo-wendigo-recibe.jpg`.

@@ -6,6 +6,7 @@ import { JORNADA_S1_ENTRENO, JORNADA_S1_TAREAS } from "@modules/sanctuary-one/da
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { PERSONAL_PN } from "@modules/aerial-sanctuary/data/planta-nuclear";
+import { JORNADA_SABANA_ENTRENO, JORNADA_SABANA_LIBRE, JORNADA_SABANA_TAREAS } from "@modules/lengai/domain/jornada-sabana";
 import { ABEJAS_EN_ROTACION, JORNADA_S2, JORNADA_S3, idAbeja } from "@modules/aerial-sanctuary/application/rotacion";
 
 /**
@@ -22,6 +23,8 @@ const CENSO: readonly { readonly santuario: number; readonly modelos: readonly M
     // Los cerdos (el emblema del 1, en su forma humana) nacen en el globo y llevan su propia jornada (data/jornada.ts cerdoPlaces).
     fuera: {},
   },
+  // Los humanos del 1 en la sabana recreada (Berón 2026-12-20): entrenan en su centro y trabajan en su escuela.
+  { santuario: 1, modelos: [JORNADA_SABANA_ENTRENO, JORNADA_SABANA_TAREAS, JORNADA_SABANA_LIBRE], censo: [...STAFF], fuera: {} },
   { santuario: 2, modelos: [JORNADA_S2], censo: [...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id, ...PERSONAL_PN.quienes], fuera: {} },
   {
     santuario: 3,

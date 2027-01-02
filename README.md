@@ -18,7 +18,7 @@ La **estación espacial** Nueva Polana (se entra acoplando el módulo de aterriz
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173 (en Windows, doble clic en web-local.cmd: docs/web-local.md)
 npm test           # tests del dominio (Vitest)
 npm run lint:arch  # comprueba que el dominio no dependa de Three.js ni del DOM
 npm run qa:check   # casos de QA, registro y tests cuadran (docs/qa/README.md)

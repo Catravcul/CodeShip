@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { PlacedFixture } from "@modules/aerial-sanctuary/data/fixtures";
 import { REALITY_NAME } from "@core/reality";
+import { model as modeloS1 } from "@modules/sanctuary-one/data/catalog";
 import { textSign } from "./interior/sign";
 
 /**
@@ -120,6 +121,12 @@ function fixtureParts(f: PlacedFixture): Part[] {
   const { w, d, h } = f;
   const p: Part[] = [];
   switch (f.kind) {
+    case "modelo-s1": {
+      // Sanctuary 1's model, drawn from its catalogue's pieces (the hall's trees' floors, aerial layout.ts muebleArbol).
+      const m = modeloS1(f.text!);
+      const ps = m.parts ?? [[0, m.size.y / 2, 0, m.size.x, m.size.y, m.size.z, m.color] as const];
+      return ps.map(([cx, cy, cz, sx, sy, sz, c]) => B(sx, sy, sz, cx, cy, cz, C(c ?? m.color)));
+    }
     case "caja":
       return [B(w, h, d, 0, h / 2, 0, C(f.color ?? 0xd9dde2))];
     case "vidrio": {

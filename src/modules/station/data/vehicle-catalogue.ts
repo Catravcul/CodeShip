@@ -152,7 +152,7 @@ const ENTRIES: readonly VehicleEntry[] = [
   },
   {
     id: "codeship-nodriza",
-    name: "Nodriza de Codeship (la del juego)",
+    name: "Nodriza de CastLove (la del juego)",
     kind: "nave",
     status: "inventado",
     statusNote: "Diseñada en el juego con piezas reales o estudiadas: anillos de 1 g inventados, reactor de 2 MWe de un estudio, X3 probado solo en tierra",
@@ -256,7 +256,7 @@ const ENTRIES: readonly VehicleEntry[] = [
   },
   {
     id: "codeship-explorer",
-    name: "Explorer de Codeship (el módulo del juego)",
+    name: "Explorer de CastLove (el módulo del juego)",
     kind: "aterrizador",
     status: "inventado",
     statusNote: "Montada en el juego con piezas reales (cabina, HiPAT, MR-106L, tanques de Northrop Grumman); ningún vehículo así ha volado",

@@ -35,9 +35,30 @@ export function puntosJunto(q: Punto3): (Punto3 & { readonly yaw: number })[] {
   });
 }
 
-/** A quién sigue ahora (si a alguien) y cuándo vuelve a ponerse a su lado. */
+/** O16: la palabra del centro del joystick de moverse mientras lo sigue (se suelta moviéndolo). */
+export const PALABRA_SEGUIR = "Siguiendo";
+/** O16: la línea bajo ella: qué hacer para soltarlo. */
+export const AYUDA_SEGUIR = "mueve para soltar";
+
+/**
+ * Un fotograma del seguimiento: dónde está el personaje (`q`); dónde va ella, a su lado (`en`: `q` más el hueco que
+ * tenía con él al empezar o al reaparecer; sin él, nada), y si se ha quedado lejos (`lejos`: más de `SEGUIR_LEJOS_M`
+ * más allá de ese hueco: la escena la vuelve a poner a su lado, `aparecerJunto`, y `fijar`).
+ */
+export interface PasoSeguir {
+  readonly q: Punto3;
+  readonly en: Punto3 | undefined;
+  readonly lejos: boolean;
+}
+
+/**
+ * A quién sigue ahora (si a alguien). O16 (Berón 2026-12-16 21:41: «se teletransporta cerca del personaje y lo SIGUE
+ * hasta que el jugador use el stick… para detectar si el fallo era porque se movía muy rápido»): antes solo volvía a
+ * aparecer a su lado al alejarse 20 m (a 300–600 m/s, el dragón y la paloma ya estaban lejos al aparecer); ahora va con
+ * él cada fotograma, con el mismo hueco, hasta que ella mueva el joystick (que lo dice: `PALABRA_SEGUIR`).
+ */
 export class Seguimiento {
-  private s: { readonly label: string; readonly donde: () => Punto3 | undefined; t: number } | undefined;
+  private s: { readonly label: string; readonly donde: () => Punto3 | undefined; t: number; hueco?: Punto3 } | undefined;
 
   get activo(): boolean {
     return !!this.s;
@@ -47,8 +68,16 @@ export class Seguimiento {
     return this.s?.label;
   }
 
-  empezar(label: string, donde: () => Punto3 | undefined): void {
+  /** Empieza a seguirlo; `yo`, dónde ha aparecido ella (su hueco con él), si ya está a su lado. */
+  empezar(label: string, donde: () => Punto3 | undefined, yo?: Punto3): void {
     this.s = { label, donde, t: 0 };
+    if (yo) this.fijar(yo);
+  }
+
+  /** Ella está ahora a su lado en `yo` (tras aparecer o reaparecer): el hueco que mantiene con él. */
+  fijar(yo: Punto3): void {
+    const q = this.s?.donde();
+    if (this.s && q) this.s.hueco = { x: yo.x - q.x, y: yo.y - q.y, z: yo.z - q.z };
   }
 
   parar(): void {
@@ -56,15 +85,18 @@ export class Seguimiento {
   }
 
   /**
-   * Cada fotograma: `movido` si ella se ha movido (joystick, o la escena la ha sacado del paseo libre). Da el punto del
-   * personaje cuando hay que volver a aparecer a su lado (se ha alejado); deja de seguirlo si se mueve o si se pierde.
+   * Cada fotograma: `movido` si ella se ha movido (joystick, o la escena la ha sacado del paseo libre): deja de seguirlo;
+   * también si se pierde. Si no, dónde está él y dónde va ella (`PasoSeguir`).
    */
-  frame(dt: number, movido: boolean, yo: Punto3): Punto3 | undefined {
+  frame(dt: number, movido: boolean, yo: Punto3): PasoSeguir | undefined {
     if (!this.s) return undefined;
     if (movido) return void this.parar();
     this.s.t += dt;
     const q = this.s.donde();
     if (!q) return void this.parar();
-    return Math.hypot(q.x - yo.x, q.y - yo.y, q.z - yo.z) > SEGUIR_LEJOS_M ? q : undefined;
+    const h = this.s.hueco;
+    const en = h ? { x: q.x + h.x, y: q.y + h.y, z: q.z + h.z } : undefined;
+    const lejos = Math.hypot(q.x - yo.x, q.y - yo.y, q.z - yo.z) > (h ? Math.hypot(h.x, h.y, h.z) : 0) + SEGUIR_LEJOS_M;
+    return { q, en, lejos };
   }
 }

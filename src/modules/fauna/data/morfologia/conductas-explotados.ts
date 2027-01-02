@@ -1,4 +1,4 @@
-import { actor, cosa, fijo, momentos, p, type Categoria, type Conducta, type Medio } from "./conductas";
+import { actor, cosa, fijo, momentos, p, type Categoria, type Conducta, type Forma, type Medio } from "./conductas";
 import { real } from "./tipos";
 
 /**
@@ -12,28 +12,32 @@ const PI = Math.PI;
 
 /** Una conducta: su categoría decide su reparto (la crianza con su cría, lo social con otro, la comida con lo que come…). */
 type C = readonly [categoria: Categoria, id: string, nombre: string, describe: string, fuente: string];
-interface Especie {
+export interface EspecieTierra {
   readonly id: string;
   readonly medio: Medio;
   /** Lo que come (una planta o una presa). */
-  readonly come: { readonly forma: "hierba" | "planta" | "fruta" | "pez"; readonly mide: number; readonly nombre: string };
+  readonly come: { readonly forma: Forma; readonly mide: number; readonly nombre: string; readonly presa?: boolean };
   /** Su cría (largos del adulto). */
   readonly cria: { readonly mide: number; readonly nombre: string };
+  /** False when its young do not suckle (it is no mammal): the mother stands by them instead. */
+  readonly mama?: false;
   /** Su refugio, para la conducta de nido. */
-  readonly refugio?: { readonly forma: "madriguera" | "nido-hierba" | "nido-palos"; readonly nombre: string };
+  readonly refugio?: { readonly forma: "madriguera" | "nido-hierba" | "nido-palos" | "cueva" | "piedra"; readonly nombre: string };
   readonly cs: readonly C[];
 }
 
-function conducta(e: Especie, [categoria, id, nombre, describe, fuente]: C): Conducta {
+export function conductaTierra(e: EspecieTierra, [categoria, id, nombre, describe, fuente]: C): Conducta {
   const base = { id, especie: e.id, categoria, nombre, describe, fuente: real(fuente), medio: e.medio, duracion: 10 };
-  const cria = (n = 0) => actor(`cria-${n}`, "cria", [p(0, "andar", [0.4 + n * 0.2, 0, 0.5], PI), p(3, categoria === "crianza" ? "mamar" : "calma", [0.25 + n * 0.12, 0, 0.1], -PI / 2)], { mide: e.cria.mide, nombre: e.cria.nombre });
+  const mama = categoria === "crianza" && e.mama !== false;
+  const cria = (n = 0) => actor(`cria-${n}`, "cria", [p(0, "andar", [0.4 + n * 0.2, 0, 0.5], PI), p(3, mama ? "mamar" : "calma", [0.25 + n * 0.12, 0, 0.1], -PI / 2)], { mide: e.cria.mide, nombre: e.cria.nombre });
   switch (categoria) {
     case "alimentacion":
-      return { ...base, reparto: [actor("adulto", "adulto", [p(0, "andar", [0.8, 0, 0.6], -2.2), p(3, "comer", [0.15, 0, 0.1], -2.2)]), cosa("comida", e.come.forma === "pez" ? "presa" : "planta", e.come.forma, e.come.mide, fijo([-0.2, 0, -0.1]), { nombre: e.come.nombre })], momentos: momentos([[0, "Busca"], [3, "Come"]]) };
+    case "caza":
+      return { ...base, reparto: [actor("adulto", "adulto", [p(0, "andar", [0.8, 0, 0.6], -2.2), p(3, "comer", [0.15, 0, 0.1], -2.2)]), cosa("comida", e.come.presa || e.come.forma === "pez" ? "presa" : "planta", e.come.forma, e.come.mide, fijo([-0.2, 0, -0.1]), { nombre: e.come.nombre })], momentos: momentos([[0, "Busca"], [3, "Come"]]) };
     case "crianza":
     case "nacimiento":
     case "reproduccion":
-      return { ...base, reparto: [actor("madre", "madre", [p(0, "calma", [0, 0, 0], PI / 2), p(2, categoria === "crianza" ? "tumbado" : "calma")]), cria(0), cria(1)], momentos: momentos([[0, "La madre"], [3, "Sus crías"]]) };
+      return { ...base, reparto: [actor("madre", "madre", [p(0, "calma", [0, 0, 0], PI / 2), p(2, mama ? "tumbado" : "calma")]), cria(0), cria(1)], momentos: momentos([[0, "La madre"], [3, "Sus crías"]]) };
     case "social":
       return { ...base, reparto: [actor("uno", "adulto", [p(0, "andar", [-0.8, 0, 0], PI / 2), p(3, "calma", [-0.3, 0, 0], PI / 2)]), actor("otro", "grupo", [p(0, "andar", [0.8, 0, 0.2], -PI / 2), p(3, "calma", [0.3, 0, 0], -PI / 2)])], momentos: momentos([[0, "Se encuentran"], [3, "Juntos"]]) };
     case "sueno":
@@ -46,7 +50,7 @@ function conducta(e: Especie, [categoria, id, nombre, describe, fuente]: C): Con
   }
 }
 
-const ESPECIES: readonly Especie[] = [
+const ESPECIES: readonly EspecieTierra[] = [
   {
     id: "vaca", medio: "tierra", come: { forma: "hierba", mide: 0.3, nombre: "hierba" }, cria: { mide: 0.38, nombre: "ternero" },
     cs: [
@@ -175,4 +179,4 @@ const ESPECIES: readonly Especie[] = [
   },
 ];
 
-export const CONDUCTAS_EXPLOTADOS: readonly Conducta[] = ESPECIES.flatMap((e) => e.cs.map((c) => conducta(e, c)));
+export const CONDUCTAS_EXPLOTADOS: readonly Conducta[] = ESPECIES.flatMap((e) => e.cs.map((c) => conductaTierra(e, c)));

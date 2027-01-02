@@ -1,0 +1,106 @@
+SAB-004
+Residencias Comunitarias
+DOSSIER TÉCNICO V2.0  |  Consolidación para modelado 3D
+Estado: concepto exterior aprobado; referencias técnicas generadas, geometría y capacidad pendientes de validación. Escala: 1 unidad de Blender = 1 metro.
+Referencia exterior original aprobada. Fuente: Documento maestro de la Sabana V4.2, capítulo 14. Esta imagen prevalece sobre las reinterpretaciones de las láminas.
+Alcance y autoridad
+Conservar la arquitectura asimétrica, los árboles vivos separados, plataformas elevadas, puentes funcionales, viviendas, huertos y captadores solares e hídricos. Sin cimentación común ni transformación del suelo en una plaza. Las decisiones explícitas del autor y los modelos 3D aprobados prevalecen.
+Fuentes verificadas: Documento maestro Sabana V4.2 (caps. 3, 6, 7, 10, 11, 13 y 14), Documento maestro Universo V1.0 (caps. 3, 5 y 7), plantilla general aportada y conversación SAB-004. El dossier V1.0 no pudo recuperarse; esta versión es una consolidación independiente, no una revisión textual verificada de aquel archivo.
+01 / Función y organización
+Dos modalidades de juego
+RTS: aumenta el límite de población, como las granjas de Warcraft III, y aporta recursos complementarios. Los edificios especializados conservan mayor capacidad productiva. No se fijan costes, tiempos, desbloqueos ni equivalencias entre habitantes y unidades RTS.
+Mundo abierto: descanso, convivencia, crianza, preparación de alimentos, cultivos, mantenimiento doméstico y aprendizaje práctico. Los ciudadanos humanos y no humanos son autónomos; los accesos y el mobiliario se adaptan a sus anatomías sin exigir forma humanoide.
+Implantación de trabajo: A01–A03
+* Hipótesis de distribución S12. No se ha comprobado el encaje ni se han aprobado las capacidades. Priorizar el diseño original frente al número de viviendas.
+Módulos de vivienda: hipótesis S04
+La superficie bruta de una planta circular ideal de Ø 9 m es 63,6 m²; con Ø interior 8,4 m son 55,4 m² antes de divisiones. No adoptar los 58 m² útiles de S04 como superficie verificada. Las variantes especiales requieren altura libre superior a la separación estándar entre pisos.
+Privacidad y accesibilidad
+Membranas de opacidad variable, aislamiento acústico, rutas accesibles, zonas privadas y mobiliario reconfigurable. Ofrecer accesos equivalentes para bípedos, cuadrúpedos, voladores y otras anatomías; comprobar tamaño, giro, altura y carga. Los módulos acuáticos solo cuando sean compatibles con el hábitat y necesidades del morador.
+02 / Geometría de referencia
+Cotas de trabajo provisionales. Origen local A01; X este, Y norte, Z altura. La orientación territorial definitiva no está fijada.
+Distancias y envolvente
+* Distancia entre centros menos los radios de raíces visibles. No mide toda la extensión subterránea. Envolvente objetivo 110 × 85 m; las copas idealizadas arrojan 96 × 86 m (X: −64 a 32; Y: −32 a 54). No forzar el modelo a ambas medidas.
+Cotas y reserva de espacio
+* Propuesta para completar la tabla incompleta S03. Superficie bruta circular teórica de los nueve discos: 4.929 m², antes de descontar troncos, huecos, estructuras y circulación. Las plataformas reales son orgánicas y pueden ser parciales; no utilizar los 9.700 m² de S12.
+Separación entre pavimentos: 8 m. Altura libre objetivo: ≥15 m en corredores de fauna, medida hasta cualquier elemento inferior, incluidos cultivos y soportes. Una rampa al 6 % requiere al menos 133,3 m de recorrido horizontal para salvar 8 m: comprobar alternativas, ascensores y rutas de evacuación.
+03 / Registro de láminas principales
+Todas son referencias visuales generadas, no proyecciones verificadas de un único modelo. Las cotas de este dossier y la imagen original se usan para resolver discrepancias.
+Sistema hídrico y BIO-001
+El Comandante del Agua es una ramificación de un mismo ser hídrico (Universo V1.0, cap. 5). Su integración residencial será asociada e independiente de los tres troncos estructurales. La versión biológica final debe validarse en su conversación propia; la esfera sumergida, hojas oscuras, flores y frutos-río de las láminas son referencias de trabajo, no geometría cerrada.
+Separar agua potable, riego, recirculación y flujo para fauna; evitar erosión, contaminación y obstrucciones. Captación, purificación, almacenamiento y distribución requieren balance de energía y materia. Los rendimientos numéricos generados no se validan.
+04 / Láminas complementarias
+Configuración y organización Blender
+Metric / Unit Scale 1.0 / Length Meters. Archivo sugerido: SAB-004_Residencias.blend. Colecciones S00_Referencias, S01–S11 para geometría por componente, Interiores, Materiales, COL (colisiones), NAV (navegación), DEC (decoración), VFX (agua y luz), LOD y Cámaras. Mantener S12–S20 como referencias auxiliares, no duplicar geometría.
+Orden de modelado y validación
+1. Bloqueo volumétrico A01–A03 y cámaras ortográficas. 2. Troncos, ramas y anclajes. 3. Plataformas y puentes con corredores libres. 4. Encaje de módulos e interiores. 5. Cultivos, energía e integración hídrica. 6. Materiales, colisiones, navegación y LOD. 7. Generar siete vistas desde el mismo modelo y cotejar con el original.
+Criterio de aceptación: silueta y proporciones del original, árboles separados, accesos funcionales, privacidad, ausencia de intersecciones no previstas, continuidad de recorridos y protección del ecosistema. Si el encaje exige cambiar el exterior, detener el modelado y consultar al autor.
+05 / Referencia maestra y cierre
+S20 V1.1, referencia conceptual de montaje. La tabla de coordenadas es más fiable que la planta ilustrada; la geometría se debe reconstruir desde el concepto aprobado.
+Estado y decisiones abiertas
+Siguiente hito: bloqueo volumétrico en Blender y revisión con el autor. No añadir nuevas láminas ni rediseñar SAB-004 hasta resolver el encaje. El documento maestro general no ha sido modificado.
+Anexo independiente: paquete de las veinte láminas PNG, más la imagen original y la plantilla general. Se excluyen los intentos fallidos de S09, S11 V1.0 y S20 anteriores a V1.1.
+---TABLE
+Árbol | Función predominante (propuesta) | Niveles | Viviendas*
+A01 | Residencias y servicios centrales | 4 | 12
+A02 | Residencias, producción local y apoyo | 3 | 8
+A03 | Residencias, crianza y convivencia | 2 | 4
+Total | Conjunto base | 9 | 24
+---TABLE
+Tipo | Ø exterior | Altura interior | Cantidad | Plazas hipotéticas
+Compacta | 6 m | 3,5 m | 6 | 6
+Estándar | 9 m | 4,5 m | 10 | 30
+Amplia | 12 m | 6 m | 6 | 24
+Especial | 15 m | 9 m | 2 | 4
+Total | — | — | 24 | 64
+---TABLE
+Parámetro | A01 | A02 | A03
+Centro (X, Y, Z), m | (0, 0, 0) | (−46, −14, 0) | (16, 38, 0)
+Altura total | 60 m | 48 m | 42 m
+Ø basal | 10 m | 8 m | 7 m
+Ø copa ideal | 46 m | 36 m | 32 m
+Radio raíces visibles | 12 m | 10 m | 9 m
+Ø plataforma máx. | 34 m | 28 m | 24 m
+Niveles Z (pavimento) | 19/27/35/43 | 19/27/35 | 19/27
+---TABLE
+Par de árboles | Centros | Separación de raíces*
+A01–A02 | 48,1 m | 26,1 m
+A01–A03 | 41,2 m | 20,2 m
+A02–A03 | 80,9 m | 61,9 m
+---TABLE
+Nivel | A01 Ø | A02 Ø | A03 Ø
+N01 / 19 m | 24 m | 20 m | 20 m
+N02 / 27 m | 28 m | 24 m | 24 m
+N03 / 35 m | 32 m | 28 m* | —
+N04 / 43 m | 34 m | — | —
+---TABLE
+Código | Contenido | Control de coherencia
+S01 | Árboles y raíces | Corregir A02 duplicado en vista lateral; conservar A03.
+S02 | Ramificaciones y anclajes | Ramas Ø 1–4 m; uniones y resistencias por validar.
+S03 | Plataformas | Nueve niveles; verificar diámetros y espesores 0,6–1,2 m.
+S04 | Viviendas multiespecie | Ø 6/9/12/15 m; corregir áreas útiles y comprobar privacidad.
+S05 | Comunidad y crianza | Ø 16 m de referencia; 7,5 m de altura solo donde encaje.
+S06 | Invernaderos y huertos | Rango de trabajo 8–16 m; 18/20 m de lámina no autorizados.
+S07 | Cultivos verticales | Separar longitud horizontal del módulo y caída vegetal; ≥15 m libres.
+S08 | Puentes y movilidad | Ancho 3–6 m; comprobar recorrido, pendiente y soporte vivo propio.
+S09 | Energía solar | Hojas fotovoltaicas 6–12 m; solo la lámina solar válida.
+S10 | Captación hídrica y cascada | Ø 6–10 m provisional; BIO-001 asociado sin sustituir troncos.
+S11 | Ensamblaje V1.1 | Usar revisión, corregir A02–A03 a 80,9 m; no usar V1.0.
+---TABLE
+Código | Contenido | Control de coherencia
+S12 | Distribución por plataforma | Usar 19/27/35/43 m; descartar cotas 31/43/55 y áreas incompatibles.
+S13 | Interiores multiespecie | Mantener envolventes de S04; distribuciones y mobiliario provisionales.
+S14 | Cocinas y convivencia | 78 m² es suma de tres zonas, no área total de módulo Ø 14 m interior.
+S15 | Crianza y desarrollo | S12 sitúa crianza principal en A03-N02; S15 propone A02-N02 y 480 m². No fijar sin verificar encaje.
+S16 | Redes internas | Recuperar cotas correctas; cifras de agua, energía y reciclaje no aprobadas.
+S17 | Materiales y PBR | Muestras ilustrativas, no mapas exportables. Parámetros BSDF de partida.
+S18 | Colisiones y navegación | Esquemas de proxies y navegación; no mallas exportables ni certificación.
+S19 | Ampliaciones RTS | A03 = 42 m, no 60 m. A04 es propuesta separada, no parte del conjunto base.
+S20 | Referencia maestra V1.1 | Usar tabla y secuencia; planta ilustrada no reproduce fielmente coordenadas.
+---TABLE
+Elemento | Estado
+Concepto exterior | Aprobado (V4.2, capítulo 14)
+Láminas S01–S20 | 20/20 generadas; pendientes de comprobación
+Dimensiones, 24 viviendas y 64 ciudadanos | Hipótesis de trabajo, no capacidad validada
+BIO-001 y localización exacta | Pendiente de diseño biológico definitivo
+Balance de recursos y costes RTS | Pendiente de cálculo y equilibrio
+Modelo Blender / vistas exactas | No realizado en esta fase

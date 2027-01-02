@@ -1,3 +1,4 @@
+import { cuclillas } from "./cuclillas";
 import { pose, gestoDe, type Pose } from "./gestos";
 import { posePulpo } from "./pulpo";
 import { accionSerpiente } from "./serpiente";
@@ -125,7 +126,15 @@ export function poseAccion(m: Morfologia, a: Accion, t: number): Pose {
           put("cuello", [0.6, 0, 0]);
           put("craneo", [0.3, 0, 0]);
           for (const h of rol("oreja")) put(h.id, [0.5, 0, 0]);
-          if (m.plan === "cuadrupedo") {
+          // El que se sienta en cuclillas (el babuino) duerme sentado, las manos en el suelo y la barbilla en el pecho.
+          const cuc = m.plan === "cuadrupedo" ? cuclillas(m.esqueleto, by, 1) : undefined;
+          if (cuc) {
+            cuerpo.y = cuc.cuerpo.y;
+            cuerpo.pitch = cuc.cuerpo.pitch;
+            for (const [id, g] of Object.entries({ ...cuc.giros, ...cuc.brazo("izq", 0), ...cuc.brazo("der", 0) })) put(id, [g, 0, 0]);
+            put("cuello", [0.75 + cuc.erguido, 0, 0]);
+            put("craneo", [0.55, 0, 0]);
+          } else if (m.plan === "cuadrupedo") {
             cuerpo.roll = 0.35;
             for (const l of ["izq", "der"]) {
               put(`escapula-${l}`, [-0.8, 0, 0]);

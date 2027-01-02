@@ -2,12 +2,12 @@
  * A7 (Berón 2026-12-14 21:44: «las imágenes de portada… a pantalla completa, con los guardianes dibujados fuera del
  * marco, envolviéndolo»): the frame of a sanctuary's cover and its guardian wrapped round it, drawn for the screen's
  * size (w × h px): the picture fills the frame; the guardian's body weaves over and under the frame's edge, out of it.
- * S1: the anaconda; S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
+ * S1: the Wendigo on the glacier (R9; the anaconda in the selva); S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
  * lightning; the second parts' guardians (D163; A7, Berón 2026-12-15: «imagen por área de sanctuary»): the island's
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
- * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
+ * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge; S4: the oasis's dragon, an eel of travertine and moss swimming in the air down the left side. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
+export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio" | "dragon-oasis" | "tiranosaurio";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -369,7 +369,239 @@ function deinoterio(f: F, w: number, h: number): string {
   return `<g class="ld-guardian-deinoterio">${s}</g>`;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, kraken, dragon, quetzalcoatlus, ichthyotitan, deinoterio };
+/**
+ * S1's glacier (R9), the Wendigo: gaunt and hunched, it stands in the right margin, taller than the picture; its
+ * deer's skull with the wide antlers leans over the top margin and one long clawed arm reaches down across the
+ * picture's corner; its tail curls in the bottom margin.
+ */
+function wendigo(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const piel = "#5b4444";
+  const oscuro = "#2e2626";
+  const hueso = "#e4dccd";
+  const asta = "#3b2e22";
+  const borde = "#00000066";
+  const x1 = f.x + f.w;
+  const g = Math.max(10, Math.min(w * 0.06, 46));
+  // Its spine, from the hips by the bottom right corner, hunched over the picture's right edge, up to the neck.
+  const cadera = { x: Math.min(w - g, x1 + g * 0.6), y: m.yb + m.abajo * 0.35 };
+  const hombro = { x: x1 - g * 0.4, y: f.y + f.h * 0.15 };
+  const cabeza = { x: x1 - g * 2.2, y: f.y - Math.max(m.arriba, 60) * 0.4 };
+  let s = "";
+  const linea = (pts: { x: number; y: number }[], grosor: number, color: string) => {
+    const c = curva(pts);
+    s += trazo(c, grosor * 0.7, grosor, color, oscuro);
+  };
+  // The legs: digitigrade, bent, down into the bottom margin.
+  for (const k of [-1, 1]) {
+    const pie = { x: cadera.x + k * g * 0.9, y: Math.min(h - g * 0.3, m.yb + m.abajo * 0.92) };
+    linea([cadera, { x: cadera.x + k * g * 0.5 - g * 0.8, y: (cadera.y + pie.y) / 2 }, { x: pie.x + g * 0.3, y: pie.y - g * 0.9 }, pie], g * 0.45, oscuro);
+  }
+  // The tail, long and thin, curling along the bottom margin, with its tuft.
+  const cola = [cadera, { x: cadera.x - g * 2, y: cadera.y + m.abajo * 0.3 }, { x: w * 0.45, y: m.yb + m.abajo * 0.7 }, { x: w * 0.2, y: m.yb + m.abajo * 0.5 }, { x: w * 0.1, y: m.yb + m.abajo * 0.75 }];
+  linea(cola, g * 0.18, piel);
+  const fin = cola[cola.length - 1]!;
+  for (let i = 0; i < 7; i++) s += `<path d="M${r1(fin.x)} ${r1(fin.y)} l${r1(-g * 0.6 + i * g * 0.15)} ${r1(g * 0.5 + (i % 2) * g * 0.2)}" stroke="#181515" stroke-width="${r1(g * 0.12)}" stroke-linecap="round"/>`;
+  // The trunk: the spine and the ribs showing through.
+  linea([cadera, { x: x1 + g * 1.1, y: f.y + f.h * 0.6 }, hombro], g * 0.9, piel);
+  for (let i = 0; i < 6; i++) {
+    const t = 0.35 + i * 0.09;
+    const y = cadera.y + (hombro.y - cadera.y) * t;
+    const x = cadera.x + (hombro.x - cadera.x) * t + g * 0.5;
+    s += `<path d="M${r1(x - g * 0.6)} ${r1(y)} q${r1(g * 0.45)} ${r1(g * 0.25)} ${r1(g * 0.9)} 0" stroke="#7a3a36" stroke-width="${r1(g * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  }
+  // The arms: very long; the near one reaches down over the picture's corner, four hooked claws.
+  const mano = { x: x1 - f.w * 0.28, y: f.y + f.h * 0.72 };
+  linea([hombro, { x: x1 - g * 0.2, y: f.y + f.h * 0.42 }, { x: x1 - f.w * 0.15, y: f.y + f.h * 0.6 }, mano], g * 0.3, oscuro);
+  for (let i = 0; i < 4; i++) s += `<path d="M${r1(mano.x)} ${r1(mano.y)} q${r1(-g * 0.3 + i * g * 0.2)} ${r1(g * 0.6)} ${r1(-g * 0.1 + i * g * 0.22)} ${r1(g * 0.95)}" stroke="#101010" stroke-width="${r1(g * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  linea([hombro, { x: x1 + g * 1.4, y: f.y + f.h * 0.35 }, { x: Math.min(w - g * 0.4, x1 + g * 1.6), y: f.y + f.h * 0.75 }], g * 0.26, oscuro);
+  // The black mane over the neck and shoulders.
+  for (let i = 0; i < 12; i++) {
+    const t = i / 11;
+    const x = hombro.x + (cabeza.x - hombro.x) * t * 0.8;
+    const y = hombro.y + (cabeza.y - hombro.y) * t * 0.8;
+    s += `<path d="M${r1(x)} ${r1(y)} l${r1(g * (0.2 + 0.4 * ((i * 7) % 3) / 2))} ${r1(g * 0.9)}" stroke="#181515" stroke-width="${r1(g * 0.22)}" stroke-linecap="round"/>`;
+  }
+  linea([hombro, { x: (hombro.x + cabeza.x) / 2 + g * 0.3, y: (hombro.y + cabeza.y) / 2 }, cabeza], g * 0.4, "#181515");
+  // The deer's skull, the dark sockets with their cold glint, the teeth; the wide antlers with their tines.
+  const H = g * 1.1;
+  let cab = `<path d="M${r1(-H * 0.5)} ${r1(-H * 0.45)} Q${r1(H * 0.2)} ${r1(-H * 0.7)} ${r1(H * 0.45)} ${r1(-H * 0.2)} L${r1(H * 0.15)} ${r1(H * 1.1)} Q0 ${r1(H * 1.25)} ${r1(-H * 0.15)} ${r1(H * 1.1)} Z" fill="${hueso}" stroke="${borde}" stroke-width="2"/>`;
+  cab += `<ellipse cx="${r1(-H * 0.2)}" cy="${r1(-H * 0.1)}" rx="${r1(H * 0.13)}" ry="${r1(H * 0.17)}" fill="#120c08"/><ellipse cx="${r1(H * 0.18)}" cy="${r1(-H * 0.1)}" rx="${r1(H * 0.13)}" ry="${r1(H * 0.17)}" fill="#120c08"/>`;
+  cab += `<circle cx="${r1(-H * 0.2)}" cy="${r1(-H * 0.12)}" r="${r1(H * 0.04)}" fill="#9ad8e8"/><circle cx="${r1(H * 0.18)}" cy="${r1(-H * 0.12)}" r="${r1(H * 0.04)}" fill="#9ad8e8"/>`;
+  for (let i = 0; i < 5; i++) cab += `<path d="M${r1(-H * 0.12 + i * H * 0.06)} ${r1(H * 0.95)} l0 ${r1(H * 0.14)}" stroke="#d8cfbe" stroke-width="${r1(H * 0.04)}"/>`;
+  for (const k of [-1, 1]) {
+    const bx = k * H * 0.3;
+    const by = -H * 0.45;
+    const tx = k * H * 2.1;
+    const ty = -H * 1.5;
+    cab += `<path d="M${r1(bx)} ${r1(by)} Q${r1(k * H * 1.2)} ${r1(-H * 0.6)} ${r1(tx)} ${r1(ty)}" stroke="${asta}" stroke-width="${r1(H * 0.14)}" fill="none" stroke-linecap="round"/>`;
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const px = bx + (tx - bx) * t;
+      const py = by + (ty - by) * t - H * 0.25 * Math.sin(Math.PI * t);
+      cab += `<path d="M${r1(px)} ${r1(py)} l${r1(k * H * 0.12)} ${r1(-H * (0.4 + 0.1 * i))}" stroke="${asta}" stroke-width="${r1(H * 0.08)}" stroke-linecap="round"/>`;
+    }
+  }
+  s += `<g transform="translate(${r1(cabeza.x)} ${r1(cabeza.y)}) rotate(-12)">${cab}</g>`;
+  return `<g class="ld-guardian-wendigo">${s}</g>`;
+}
+
+/**
+ * The pole of the dragon (Berón 2026-12-18, his photo): the ice dragon. Its white-blue body of frost coils in the bottom
+ * margin and climbs the picture's left side, a row of ice spikes down its back and tail, a blue see-through wing hung
+ * with icicles behind it; its head in the top margin with its crown of shards, its cyan eye and its breath of frost.
+ */
+function dragonHielo(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.11, Math.max(m.arriba, 60) * 0.3);
+  const x0 = f.x;
+  const c = curva([
+    { x: w * 0.92, y: m.yb + m.abajo * 0.8 },
+    { x: w * 0.62, y: m.yb + m.abajo * 0.55 },
+    { x: w * 0.3, y: m.yb + m.abajo * 0.8 },
+    { x: w * 0.08, y: m.yb + m.abajo * 0.4 },
+    { x: x0 - g * 0.1, y: m.yb - f.h * 0.1 },
+    { x: x0 + g * 0.3, y: f.y + f.h * 0.45 },
+    { x: x0 - g * 0.2, y: f.y + f.h * 0.08 },
+    { x: w * 0.24, y: f.y - m.arriba * 0.38 },
+    { x: w * 0.47, y: f.y - m.arriba * 0.5 },
+  ], 10);
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  // The wing behind: a membrane between three long fingers from the shoulder, icicles under its bones.
+  const sh = c[Math.floor(c.length * 0.62)]!;
+  const G = g * 2.6;
+  const dedos = [
+    { x: sh.x + G * 1.5, y: sh.y - G * 1.2 },
+    { x: sh.x + G * 1.9, y: sh.y - G * 0.4 },
+    { x: sh.x + G * 1.6, y: sh.y + G * 0.35 },
+  ];
+  let ala = `<path class="ld-guardian-ala" d="M${r1(sh.x)} ${r1(sh.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(sh.x + G * 0.8)} ${r1(sh.y + G * 0.3)} ${r1(sh.x)} ${r1(sh.y + g * 0.6)} Z" fill="#5aa2d6" fill-opacity="0.62" stroke="#dff5ff" stroke-width="3" stroke-linejoin="round"/>`;
+  for (const p of dedos) {
+    ala += `<path d="M${r1(sh.x)} ${r1(sh.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#e6f4fb" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
+    for (let k = 1; k < 6; k++) {
+      const q = { x: sh.x + ((p.x - sh.x) * k) / 6, y: sh.y + ((p.y - sh.y) * k) / 6 };
+      const L = g * (0.25 + 0.3 * Math.abs(Math.sin(k * 1.7)));
+      ala += `<path class="ld-guardian-carambano" d="M${r1(q.x - g * 0.05)} ${r1(q.y)} L${r1(q.x)} ${r1(q.y + L)} L${r1(q.x + g * 0.05)} ${r1(q.y)} Z" fill="#e8f8ff" fill-opacity="0.9"/>`;
+    }
+  }
+  let svg = `<g class="ld-guardian-dragon-hielo">${ala}`;
+  svg += cuerpo(c, (u) => g * (0.18 + 0.62 * u), "#cfe3f0", "#ffffff", "#7ff8ff");
+  // The spikes down its back and tail: ice points on its outer side.
+  for (let i = 2; i < c.length - 2; i += 2) {
+    const u = i / (c.length - 1);
+    const { n } = rumbo(c, i, o);
+    const p = c[i]!;
+    const r = g * (0.18 + 0.62 * u) * 0.5;
+    const L = g * (0.25 + 0.35 * u);
+    const b = { x: p.x + n.x * r, y: p.y + n.y * r };
+    svg += `<path d="M${r1(b.x - n.y * g * 0.09)} ${r1(b.y + n.x * g * 0.09)} L${r1(b.x + n.x * L)} ${r1(b.y + n.y * L)} L${r1(b.x + n.y * g * 0.09)} ${r1(b.y - n.x * g * 0.09)} Z" fill="#bfe8ff" stroke="#ffffff" stroke-width="1"/>`;
+  }
+  const hd = c[c.length - 1]!;
+  const H = g * 1.05;
+  // The head: a long wedge, a crown of shards swept back, the cyan eye, icicles under the jaw and the breath of frost.
+  const corona = [-0.9, -0.55, -0.2, 0.15, 0.5].map((a, k) => `<path d="M${r1(-H * 0.35)} ${r1(-H * 0.3)} L${r1(-H * (1.3 + 0.25 * Math.cos(k)))} ${r1(-H * (0.6 + a))} L${r1(-H * 0.15)} ${r1(-H * 0.05)} Z" fill="#bfe8ff" stroke="#ffffff" stroke-width="1"/>`).join("");
+  const barba = [0.1, 0.4, 0.7, 1.0].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.32)} l${r1(H * 0.05)} ${r1(H * (0.3 + 0.12 * k))} l${r1(H * 0.05)} ${r1(-H * (0.3 + 0.12 * k))} Z" fill="#e8f8ff"/>`).join("");
+  const aliento = [0, 1, 2, 3, 4, 5, 6].map((k) => `<circle cx="${r1(H * (2.0 + k * 0.32))}" cy="${r1(H * (0.12 + 0.05 * Math.sin(k * 2.1)))}" r="${r1(H * (0.1 + k * 0.05))}" fill="#9ff4ff" fill-opacity="${r1(0.55 - k * 0.06)}"/>`).join("");
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${corona}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.45)} Q${r1(H * 0.8)} ${r1(-H * 0.7)} ${r1(H * 1.9)} ${r1(-H * 0.05)} L${r1(H * 1.85)} ${r1(H * 0.12)} L${r1(-H * 0.4)} ${r1(H * 0.4)} Z" fill="#d8eaf4" stroke="#00000055" stroke-width="2"/><path class="ld-guardian-boca" d="M${r1(H * 0.2)} ${r1(H * 0.18)} L${r1(H * 1.85)} ${r1(H * 0.12)} L${r1(H * 1.7)} ${r1(H * 0.32)} L${r1(H * 0.25)} ${r1(H * 0.36)} Z" fill="#1a4c70"/>${barba}<circle cx="${r1(H * 0.6)}" cy="${r1(-H * 0.22)}" r="${r1(H * 0.13)}" fill="#7ff8ff"/><circle cx="${r1(H * 0.6)}" cy="${r1(-H * 0.22)}" r="${r1(H * 0.26)}" fill="#7ff8ff" fill-opacity="0.25"/>${aliento}</g></g>`;
+  return svg;
+}
+
+/**
+ * S4, the oasis's dragon (Berón's plate, docs/design/oasis.md): its long tail curls in the bottom margin, its body of
+ * travertine climbs the picture's left side with moss on its back and pale plates on its belly, and its head looks along
+ * the top margin with the olm's feathery gills, its tendrils and a small wing.
+ */
+function dragonOasis(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.12, Math.max(m.arriba, 60) * 0.32);
+  const c = curva([
+    { x: w * 0.7, y: m.yb + m.abajo * 0.42 },
+    { x: w * 0.88, y: m.yb + m.abajo * 0.62 },
+    { x: w * 0.68, y: m.yb + m.abajo * 0.84 },
+    { x: w * 0.38, y: m.yb + m.abajo * 0.62 },
+    { x: w * 0.1, y: m.yb + m.abajo * 0.48 },
+    { x: f.x - g * 0.05, y: m.yb - f.h * 0.12 },
+    { x: f.x + g * 0.35, y: f.y + f.h * 0.5 },
+    { x: f.x - g * 0.15, y: f.y + f.h * 0.12 },
+    { x: w * 0.2, y: f.y - m.arriba * 0.34 },
+    { x: w * 0.44, y: f.y - m.arriba * 0.5 },
+  ], 10);
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  const grueso = (u: number) => g * (0.12 + 0.72 * Math.sin(Math.min(1, u * 1.25) * Math.PI * 0.5));
+  // The little wing at its shoulder, rosy, between three fingers.
+  const s = c[Math.floor(c.length * 0.8)]!;
+  const A = g * 1.9;
+  const dedos = [[0.9, -1.25], [1.35, -0.75], [1.3, -0.1]].map(([x, y]) => ({ x: s.x + A * x!, y: s.y + A * y! }));
+  let svg = `<g class="ld-guardian-dragon-oasis"><path d="M${r1(s.x)} ${r1(s.y)} L${dedos.map((p) => `${r1(p.x)} ${r1(p.y)}`).join(" L")} Q${r1(s.x + A * 0.5)} ${r1(s.y + A * 0.2)} ${r1(s.x)} ${r1(s.y + g * 0.4)} Z" fill="#d8968c" fill-opacity="0.72" stroke="#7a4a48" stroke-width="2" stroke-linejoin="round"/>`;
+  for (const p of dedos) svg += `<path d="M${r1(s.x)} ${r1(s.y)} L${r1(p.x)} ${r1(p.y)}" stroke="#ecc4a0" stroke-width="${r1(Math.max(2, g * 0.12))}" stroke-linecap="round"/>`;
+  svg += cuerpo(c, grueso, "#a596a6", "#e6dcc0", "#efe6cc");
+  // The moss on its back (its outer side) and the pale plates of its belly.
+  for (let i = 3; i < c.length - 3; i++) {
+    const u = i / (c.length - 1);
+    const { n } = rumbo(c, i, o);
+    const p = c[i]!;
+    const r = grueso(u) * 0.46;
+    if (u > 0.3) svg += `<circle cx="${r1(p.x + n.x * r)}" cy="${r1(p.y + n.y * r)}" r="${r1(g * (0.09 + 0.07 * Math.abs(Math.sin(i * 1.9))))}" fill="${["#5f8a3a", "#7aa84a", "#4a7034"][i % 3]}"/>`;
+    if (i % 2) svg += `<ellipse cx="${r1(p.x - n.x * r * 0.85)}" cy="${r1(p.y - n.y * r * 0.85)}" rx="${r1(grueso(u) * 0.13)}" ry="${r1(grueso(u) * 0.09)}" fill="#f3ecd8" stroke="#00000033" stroke-width="1"/>`;
+  }
+  // The head: long and blunt, the gills of the olm in three pairs of rosy plumes behind it, tendrils, an amber eye.
+  const hd = c[c.length - 1]!;
+  const H = g * 1.1;
+  const branquias = [-1.05, -0.6, -0.15, 0.35].map((a, k) => {
+    const L = H * (1.35 - 0.12 * k);
+    const [x, y] = [-H * 0.2 - Math.cos(a) * L, Math.sin(a) * L - H * 0.15];
+    const barbas = [0.35, 0.55, 0.75, 0.95].map((q) => `M${r1(-H * 0.2 + (x + H * 0.2) * q)} ${r1(-H * 0.1 + (y + H * 0.1) * q)} l${r1(-H * 0.16)} ${r1(-H * 0.2)} m${r1(H * 0.16)} ${r1(H * 0.2)} l${r1(-H * 0.2)} ${r1(H * 0.14)}`).join(" ");
+    return `<path d="M${r1(-H * 0.2)} ${r1(-H * 0.1)} L${r1(x)} ${r1(y)} ${barbas}" stroke="#f2b496" stroke-width="${r1(H * 0.09)}" fill="none" stroke-linecap="round"/>`;
+  }).join("");
+  const hebras = [0.5, 0.95, 1.4].map((x, k) => `<path d="M${r1(H * x)} ${r1(H * 0.3)} q${r1(-H * 0.1)} ${r1(H * 0.4)} ${r1(H * 0.12)} ${r1(H * (0.7 - 0.12 * k))}" stroke="#f0c8a8" stroke-width="${r1(H * 0.08)}" fill="none" stroke-linecap="round"/>`).join("");
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})">${branquias}${hebras}<path d="M${r1(-H * 0.5)} ${r1(-H * 0.42)} Q${r1(H * 0.6)} ${r1(-H * 0.72)} ${r1(H * 1.7)} ${r1(-H * 0.28)} Q${r1(H * 2.05)} ${r1(-H * 0.02)} ${r1(H * 1.7)} ${r1(H * 0.16)} L${r1(-H * 0.4)} ${r1(H * 0.42)} Z" fill="#b9a4ac" stroke="#00000055" stroke-width="2"/><path d="M${r1(H * 0.25)} ${r1(H * 0.2)} Q${r1(H * 1)} ${r1(H * 0.12)} ${r1(H * 1.75)} ${r1(H * 0.02)}" stroke="#6a4a56" stroke-width="${r1(H * 0.07)}" fill="none"/><circle cx="${r1(H * 0.72)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.15)}" fill="#ffb84a"/><circle cx="${r1(H * 0.76)}" cy="${r1(-H * 0.28)}" r="${r1(H * 0.06)}" fill="#1a1208"/><circle cx="${r1(H * 1.68)}" cy="${r1(-H * 0.16)}" r="${r1(H * 0.05)}" fill="#5a4450"/></g></g>`;
+  return svg;
+}
+
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio, "dragon-oasis": dragonOasis, tiranosaurio };
+
+/**
+ * Earth medio, the colossal tyrannosaur: of earth, roots and stone, a wood of conifers on its back. It stands behind the
+ * picture, its head open over the top edge and its tail down the left side to the bottom margin.
+ */
+function tiranosaurio(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const A = Math.max(m.arriba, 80);
+  const [x0, x1] = [f.x, f.x + f.w];
+  const g = Math.min(A * 0.42, f.w * 0.2);
+  const [tierra, clara, oscura] = ["#6b4f35", "#a58558", "#3c2c1e"];
+  const lomo = curva([
+    { x: x1 - g * 1.5, y: f.y - A * 0.46 },
+    { x: x1 - f.w * 0.42, y: f.y - g * 0.42 },
+    { x: x0 + f.w * 0.3, y: f.y - g * 0.5 },
+    { x: x0 - g * 0.05, y: f.y + f.h * 0.1 },
+    { x: x0 - g * 0.1, y: f.y + f.h * 0.6 },
+    { x: x0 + g * 0.5, y: m.yb + m.abajo * 0.16 },
+    { x: w * 0.5, y: m.yb + Math.min(m.abajo * 0.24, g * 1.2) },
+    { x: x1 - g * 0.3, y: m.yb + Math.min(m.abajo * 0.16, g * 0.8) },
+  ]);
+  const grosor = (u: number): number => g * (u < 0.12 ? 0.72 + 3.2 * u : 1.1 * (1 - u) ** 1.15 + 0.08);
+  // The conifers along its back.
+  let pinos = "";
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  for (let k = 0; k < 15; k++) {
+    const i = Math.round(lomo.length * (0.12 + 0.036 * k));
+    const { n } = rumbo(lomo, i, o);
+    const p = lomo[i]!;
+    const q = { x: p.x + n.x * grosor(i / lomo.length) * 0.42, y: p.y + n.y * grosor(i / lomo.length) * 0.42 };
+    const a = g * (0.5 + 0.18 * Math.sin(k * 2.1)) * (k > 9 ? 0.6 : 1);
+    const giro = deg(Math.atan2(n.y, n.x) + Math.PI / 2);
+    pinos += `<g transform="translate(${r1(q.x)} ${r1(q.y)}) rotate(${giro})"><path d="M0 ${r1(a * 0.1)} L0 ${r1(-a * 0.3)}" stroke="#4a3322" stroke-width="${r1(a * 0.09)}"/>${[0, 1, 2].map((j) => `<path d="M${r1(-a * (0.25 - 0.06 * j))} ${r1(-a * (0.2 + 0.24 * j))} L0 ${r1(-a * (0.58 + 0.24 * j))} L${r1(a * (0.25 - 0.06 * j))} ${r1(-a * (0.2 + 0.24 * j))} Z" fill="${j % 2 ? "#4f7f3c" : "#3c6a30"}"/>`).join("")}</g>`;
+  }
+  // Its foot on the picture's edge, three claws over it.
+  const pie = (x: number, s: number): string => `<path d="M${r1(x - s * 0.5)} ${r1(f.y - s * 0.7)} Q${r1(x - s * 0.7)} ${r1(f.y + s * 0.1)} ${r1(x - s * 0.5)} ${r1(f.y + s * 0.16)} L${r1(x + s * 0.6)} ${r1(f.y + s * 0.16)} Q${r1(x + s * 0.5)} ${r1(f.y - s * 0.3)} ${r1(x + s * 0.35)} ${r1(f.y - s * 0.7)} Z" fill="${tierra}" stroke="#00000077" stroke-width="2"/>${[-0.35, 0.02, 0.4].map((d) => `<path d="M${r1(x + s * (d - 0.1))} ${r1(f.y + s * 0.08)} L${r1(x + s * d)} ${r1(f.y + s * 0.5)} L${r1(x + s * (d + 0.12))} ${r1(f.y + s * 0.08)} Z" fill="#e6dcc0" stroke="#00000055"/>`).join("")}`;
+  // The head: deep jaws open, teeth, a small eye under its brow.
+  const H = g * 0.62;
+  const hd = lomo[0]!;
+  const dientes = (y: number, s: 1 | -1, n: number, de: number, a: number): string => Array.from({ length: n }, (_, i) => `<path d="M${r1(H * (de + ((a - de) * i) / n))} ${r1(H * y)} l${r1(H * 0.07)} ${r1(s * H * (0.2 + 0.08 * (i % 2)))} l${r1(H * 0.07)} ${r1(-s * H * (0.2 + 0.08 * (i % 2)))}" fill="#fff6e0"/>`).join("");
+  const cabeza = `<g transform="translate(${r1(hd.x)} ${r1(hd.y)}) rotate(8)"><path d="M${r1(-H * 0.5)} ${r1(H * 0.1)} L${r1(H * 1.75)} ${r1(H * 0.62)} Q${r1(H * 1.9)} ${r1(H * 0.84)} ${r1(H * 1.6)} ${r1(H * 0.9)} L${r1(H * 0.1)} ${r1(H * 0.86)} Q${r1(-H * 0.5)} ${r1(H * 0.8)} ${r1(-H * 0.6)} ${r1(H * 0.3)} Z" fill="${oscura}" stroke="#00000077" stroke-width="2"/>${dientes(0.58, -1, 6, 0.5, 1.6)}<path d="M${r1(-H * 0.7)} ${r1(-H * 0.5)} Q${r1(-H * 0.1)} ${r1(-H * 1.0)} ${r1(H * 0.6)} ${r1(-H * 0.72)} L${r1(H * 1.9)} ${r1(-H * 0.4)} Q${r1(H * 2.15)} ${r1(-H * 0.2)} ${r1(H * 2.0)} ${r1(H * 0.12)} L${r1(H * 0.2)} ${r1(H * 0.2)} Q${r1(-H * 0.4)} ${r1(H * 0.5)} ${r1(-H * 0.7)} ${r1(H * 0.3)} Z" fill="${tierra}" stroke="#00000077" stroke-width="2"/>${dientes(0.12, 1, 8, 0.4, 1.95)}<path d="M${r1(H * 0.2)} ${r1(-H * 0.62)} Q${r1(H * 0.5)} ${r1(-H * 0.86)} ${r1(H * 0.84)} ${r1(-H * 0.56)}" stroke="${oscura}" stroke-width="${r1(H * 0.13)}" fill="none" stroke-linecap="round"/><circle cx="${r1(H * 0.56)}" cy="${r1(-H * 0.44)}" r="${r1(H * 0.12)}" fill="#ffc23a"/><circle cx="${r1(H * 0.59)}" cy="${r1(-H * 0.44)}" r="${r1(H * 0.05)}" fill="#140a04"/><ellipse cx="${r1(H * 1.8)}" cy="${r1(-H * 0.22)}" rx="${r1(H * 0.09)}" ry="${r1(H * 0.05)}" fill="#140a04"/><path d="M${r1(-H * 0.5)} ${r1(-H * 0.5)} q${r1(H * 0.5)} ${r1(-H * 0.3)} ${r1(H * 0.9)} ${r1(-H * 0.18)}" stroke="#6f9440" stroke-width="${r1(H * 0.16)}" fill="none" stroke-linecap="round"/></g>`;
+  return `<g class="ld-guardian-tiranosaurio">${pinos}${cuerpo(lomo, grosor, tierra, clara)}${pie(x0 + f.w * 0.3, g * 0.9)}${pie(x0 + f.w * 0.56, g * 0.7)}${cabeza}</g>`;
+}
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

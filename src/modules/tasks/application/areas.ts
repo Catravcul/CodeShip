@@ -43,9 +43,9 @@ export interface AreaNode {
 /**
  * H7 (Berón 2026-12-15): what a row of «Personajes» shows as its picture: a human's face (her look, by her name) or the
  * figure of a species of the morphology library (the first of `especies` that exists; the maestros, emblems and
- * protectors), else the face by `nombre`.
+ * protectors), else the face by `nombre`; or a picture already made (the final bosses', whose models are not drawn here).
  */
-export type RetratoRef = { readonly tipo: "humano"; readonly nombre: string } | { readonly tipo: "especie"; readonly especies: readonly string[]; readonly nombre: string };
+export type RetratoRef = { readonly tipo: "humano"; readonly nombre: string } | { readonly tipo: "especie"; readonly especies: readonly string[]; readonly nombre: string } | { readonly tipo: "imagen"; readonly url: string; readonly nombre: string };
 
 /**
  * One level of a place's hierarchy for the window's scope (Berón 2026-11-19, the same in every level): sanctuary 1's
@@ -181,6 +181,16 @@ export function withPeople(map: AreaMap, people: readonly AreaPerson[]): AreaMap
 /** The person a node is, or undefined for an area. */
 export function personOf(n: AreaNode): string | undefined {
   return n.id.startsWith(PERSON) ? n.id.slice(PERSON.length) : undefined;
+}
+
+/**
+ * «Ir» of a row: to the person where they are (`goPerson`), or to the place. A scene that lists its people among its own
+ * places (the savanna, the pole: «persona:» ids in its `sitios`) has no `goPerson`: its `go` takes her to them too.
+ */
+export function irAlNodo(n: AreaNode, map: AreaMap, d: { go(node: AreaNode, map: AreaMap): void; goPerson?(id: string): void }): void {
+  const who = personOf(n);
+  if (who !== undefined && d.goPerson) d.goPerson(who);
+  else d.go(n, map);
 }
 
 /** A6: the icon of a row of the Mapa, by its category (the same in every sanctuary). */

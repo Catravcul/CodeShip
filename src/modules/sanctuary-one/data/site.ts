@@ -627,7 +627,11 @@ export const BELUGAS: readonly { readonly deg: number; readonly off: number; rea
   { deg: 240, off: 32, n: 6, name: "Beluga de la orilla del glaciar" },
 ];
 export const NESTS: readonly Nest[] = [
+  // N2 (Berón 2026-12-16: «la revisión de cada animal y packs/rebaños»): the polar bear lives alone, the she-bear with
+  // her cubs (Polar_bear): three dens on the glacier tongue, apart, each a mother and her cub (were six in one).
   land("Bear", -180 + 19, -140, 12),
+  land("Bear", -100, -100, 12),
+  land("Bear", -140, -220, 12),
   // Whales: two families, by the shores of Norte and the glacier tongue (D82: out of reach of the globe's wider foot) (T41: none lives in
   // the globe any more). D175: at ×2 with no cap (30 m) they live a little farther off the ice (26 and 46 m; were 20 and 40).
   shore("Whale", 95, 26, 4),

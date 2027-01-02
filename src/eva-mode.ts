@@ -451,7 +451,11 @@ export class EvaMode {
       const wing = x < 5.9 && Math.abs(y) < 0.35 && Math.abs(z - 0.6) < 1.0;
       return hull || wing;
     };
-    const camAt = (d: number) => target.sub(this.camFwd.scale(d * Math.cos(this.elevation))).add(this.up.scale(d * Math.sin(this.elevation)));
+    // Turned round her by the finger on the free part of the screen (Walker.libre); her way ahead does not change.
+    const lb = this.walker.libre(1 / 60, -this.elevation, -1.35, 0.15);
+    const fwd = Quat.fromAxisAngle(this.up, lb.yaw).rotate(this.camFwd);
+    const elev = this.elevation - lb.pitch;
+    const camAt = (d: number) => target.sub(fwd.scale(d * Math.cos(elev))).add(this.up.scale(d * Math.sin(elev)));
     let d = CAM_DIST_M;
     while (d > 1.2 && inShip(camAt(d))) d -= 0.2;
     let camL = camAt(d);

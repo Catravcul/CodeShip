@@ -19,6 +19,12 @@ export interface Level {
    * the sea, the rock and the core), `x` and `z` spread the nodes so they do not hide each other.
    */
   readonly at: { readonly x: number; readonly y: number; readonly z: number };
+  /**
+   * Where it is on the world map of the start screen (Berón 2026-12-16: «el mapa del mundo con cada santuario»): its
+   * latitude and longitude in degrees, and `r` its distance from the Earth's centre in Earth radii (1 the surface; less,
+   * under it; more, above it, the heights exaggerated so they can be seen). `donde` says it in words.
+   */
+  readonly geo: { readonly lat: number; readonly lon: number; readonly r: number; readonly donde: string };
   /** `jugable`: it starts; `en-construccion`: it is being built (its card says what); `proximamente`: later. */
   readonly state: "jugable" | "en-construccion" | "proximamente";
   /** What its card says while it cannot be played. */

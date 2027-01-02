@@ -1,3 +1,5 @@
+import type { DepsDuelo } from "./duelo-escena";
+import type { Sitio } from "./escena-propia";
 import type * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
@@ -49,6 +51,11 @@ export interface CompuertaEscenaHost {
   readonly aNado?: boolean;
   /** T108 (D138): the place she was going to from the ship's Mapa (a room of the plant, a place of the trench floor). */
   readonly destino?: string;
+  /**
+   * Revisión O11: whether she goes to `destino` by teleport, as it was when she chose it (the world map's «Entrar» is by
+   * teleport only for that moment: the scene opens later, after its `import()`).
+   */
+  readonly salto?: boolean;
   /** T105: her state spells on now (id and name), for the scene's corner; D10: and their effect with their ranges now. */
   hechizosActivos?(): readonly { readonly id: string; readonly nombre: string; readonly efecto?: EfectoMundo }[];
   /**
@@ -63,6 +70,8 @@ export interface CompuertaEscenaHost {
   ritmo(m: MedioMarcha): number;
   /** The ship's gears (the same L/R change them), for a scene with its own swimming physics (application/nado-fondo.ts). */
   readonly marchas: Marchas;
+  /** A friendly duel there (src/duelos-fauna.ts): her spells in it, the ship's controls on its pad, and back to the scene's own. */
+  duelo?(say: (t: string, s?: number) => void): DepsDuelo;
 }
 
 /** T119: what a scene puts on the pad itself: its moves, its medium; its «+» and «−» if the ship shares none. */
@@ -89,6 +98,10 @@ export interface EscenaCompuerta {
   dispose(): void;
   /** T117 (D154): el Mapa lleva a un sitio de la escena (su id sin el prefijo); false si no lo tiene. */
   ir?(sitio: string): boolean;
+  /** Its people now (gente-escena.ts): the Mapa's «Personajes». */
+  personas?(): readonly { readonly id: string; readonly label: string; readonly desc: string; readonly x: number; readonly z: number; readonly r: number }[];
+  /** Its places that are not in the ship's Mapa (the terminal and its stops: turismo-abierto.ts). */
+  sitios?(): readonly Sitio[];
   /** A5/A6: its guide, shown on top of the ship's Mapa (no button of its own on the HUD). */
   guia?(): { readonly titulo: string; readonly html: string };
   /** Para las pruebas en vivo. */
@@ -105,9 +118,11 @@ export const ESCENAS_COMPUERTA: Partial<Record<DestinoCompuerta, () => Promise<M
   "planta-nuclear": () => import("./planta-nuclear"),
 };
 
-export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo" | "marchas"> {
+export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo" | "marchas" | "duelo"> {
   /** T117 (D154): what the ship's pad shares with the scene (the spells, Misiones, the Mapa); none in the tests. */
   naveMando?(): PadSetup;
+  /** T31: her spells on the pad of a friendly duel behind the gate. */
+  readonly padDuelo?: DepsDuelo["grimorio"];
   /** T119: the ship's pad. */
   readonly pad: PadPort;
   /** T119: the ship's Vista (1.ª ↔ 3.ª persona). */
@@ -149,7 +164,7 @@ export class CompuertaHost {
   }
 
   /** Cruza la compuerta `id`: abre su escena (T105: `aNado`, nadando en vez de en el submarino). */
-  async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string } = {}): Promise<boolean> {
+  async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string; readonly salto?: boolean } = {}): Promise<boolean> {
     const c = compuerta(id);
     if (c) this.setup.cargando?.(c);
     const m = c && (await this.load(id));
@@ -160,7 +175,7 @@ export class CompuertaHost {
     this.cerrarAbierta();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), ...(o.salto !== undefined ? { salto: o.salto } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas, duelo: (say) => this.duelo(say) }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     s.cargado?.();
@@ -202,6 +217,24 @@ export class CompuertaHost {
     };
     s.pad.use(s.root, quien, { ...escena, ...mandoDeEscena(nave, {} as PadSetup) });
     s.walker.moveTag(s.marchas.etiqueta(propio.medio));
+  }
+
+  private duelo(say: (t: string, s?: number) => void): DepsDuelo {
+    const s = this.setup;
+    const nave = (): Partial<PadSetup> => s.naveMando?.() ?? {};
+    return {
+      say,
+      zoom: (dir) => s.walker.holdZoom(dir),
+      backToPad: () => this.conMando && this.mando(this.conMando.quien, this.conMando.propio),
+      ...(s.padDuelo ? { grimorio: s.padDuelo } : {}),
+      globales: {
+        plus: { label: "Tareas", open: () => nave().plus?.open() },
+        areas: () => nave().areas?.(),
+        home: () => s.openSettings(),
+        marcha: (dir) => this.marcha(dir),
+        muestraMarchas: () => this.conMando && s.walker.moveTag(s.marchas.etiqueta(this.conMando.propio.medio)),
+      },
+    };
   }
 
   private marcha(dir: 1 | -1): void {

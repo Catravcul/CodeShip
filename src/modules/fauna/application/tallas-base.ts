@@ -3,8 +3,23 @@ import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { OVERRIDES, escalaFuera, resolve } from "@modules/sanctuary-one/data/overrides";
 import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
-import { ESPECIES_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FIJOS_HADAL, FLORA_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import { FAUNA_OASIS, FUERA_OASIS } from "@modules/oasis/data/fauna";
+import { FLORA_PREHISTORICA, FUERA_PREHISTORICO } from "@modules/aerial-sanctuary/data/prehistorico";
+import { FLORA_CRETACICA } from "@modules/earth-medium/data/cretacico";
+import { FAUNA_TIERRA, FUERA_TIERRA } from "@modules/earth-medium/data/fauna";
+import { ES_TIERRA, adultaTierra } from "@modules/earth-medium/domain/plantado";
+import { FAUNA_NUBES } from "@modules/nubes-abierto/data/fauna";
+import { ES, adulta } from "@modules/nubes-abierto/domain/plantado";
+import { FAUNA_POLO, FLORA_POLO, FUERA_POLO } from "@modules/polo/data/hinlopen";
+import { ARBOLES, FAUNA_SELVA, FUERA_SELVA } from "@modules/selva/data/mamiraua";
+import { bosque } from "@modules/selva/domain/varzea";
+import { SAB_MAP } from "@modules/sabana/data/sab-map";
+import { FAUNA_SAB_MAP } from "@modules/sabana/data/fauna";
+import { ESPECIES as FLORA_SABANA } from "@modules/sabana/domain/flora";
+import { ESCALA_FUERA } from "@modules/sabana/domain/habitats";
+import { morfologia } from "../data/morfologia";
 import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
 
 /** D173 (reglas.md §6.3, D87): la fauna y la flora de base, al menos el doble de su tamaño real. */
@@ -19,6 +34,8 @@ export interface TallaBase {
   /** Dibujo ÷ real. */
   readonly factor: number;
 }
+
+const deMorfologia = (id: string, factor: number): TallaBase => ({ id, reino: "animal", realM: morfologia(id)!.largo.valor, factor });
 
 /** Un área con fauna de base: sus especies, sacadas de las listas que usa su escena (una especie nueva entra sola). */
 export interface AreaFauna {
@@ -55,6 +72,49 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
         { id: "arboles", reino: "planta", factor: AREA2_S1.fuera },
       ],
     },
+    {
+      id: "s1:sabana-map",
+      nombre: "el 1, la Sabana de hoy (sabana-fauna.ts, sabana/domain/flora.ts)",
+      especies: () => [
+        ...FAUNA_SAB_MAP.map((f) => deMorfologia(f.id, ESCALA_FUERA)),
+        ...FLORA_SABANA.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.alto[1], factor: SAB_MAP.escalaVida })),
+      ],
+    },
+    {
+      id: "s1:polo",
+      nombre: "el 1, el polo del dragón y el Terreno Polar, la misma escena (polo-fauna.ts, polo-arte.ts)",
+      especies: () => [
+        ...FAUNA_POLO.map((f) => deMorfologia(f.id, FUERA_POLO)),
+        ...FLORA_POLO.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.altoM, factor: FUERA_POLO })),
+      ],
+    },
+    {
+      id: "s1:earth-medium",
+      nombre: "el 1, earth medio en mundo abierto (earth-medium-fauna.ts, earth-medium-flora.ts)",
+      especies: () => [
+        ...FAUNA_TIERRA.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_TIERRA })),
+        ...(Object.entries(ES_TIERRA) as [Parameters<typeof adultaTierra>[0], string][]).map(([porte, id]): TallaBase => {
+          const real = FLORA_CRETACICA.find((f) => f.id === id)!.alto.valor;
+          return { id, reino: "planta", realM: real, factor: adultaTierra(porte) / real };
+        }),
+      ],
+    },
+    {
+      id: "s1:selva",
+      nombre: "el 1, la selva amazónica (selva-fauna.ts, selva/domain/varzea.ts)",
+      especies: () => {
+        // (The middle height of each kind in the forest drawn: each tree varies ±20 %.)
+        const altos = new Map<string, number[]>();
+        for (const t of bosque()) altos.set(t.tipo, [...(altos.get(t.tipo) ?? []), t.alto]);
+        return [
+          ...FAUNA_SELVA.map((f) => deMorfologia(f.id, FUERA_SELVA)),
+          ...(Object.entries(ARBOLES) as [keyof typeof ARBOLES, { readonly altoM: number }][]).map(([id, a]): TallaBase => {
+            const v = altos.get(id)!;
+            return { id, reino: "planta", realM: a.altoM, factor: Math.round(((Math.min(...v) + Math.max(...v)) / 2 / a.altoM) * 20) / 20 };
+          }),
+        ];
+      },
+    },
   ],
   marino: [
     {
@@ -68,7 +128,11 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
     {
       id: "s2:fondo-fosa",
       nombre: "el 2, el fondo de la fosa (fondo-hadal.ts)",
-      especies: () => ESPECIES_HADAL.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaHadal(e.id) })),
+      especies: () => [
+        ...[...ESPECIES_HADAL, ...FIJOS_HADAL].map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaHadal(e.id) })),
+        // Berón 2026-12-16: «la regla de doble tamaño también se debe aplicar a la flora» (los xenofióforos).
+        ...FLORA_HADAL.map((f): TallaBase => ({ id: f.id, reino: "planta", realM: f.largo.value, factor: escalaHadal(f.id) })),
+      ],
     },
   ],
   aereo: [
@@ -84,9 +148,27 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
               : [],
         ),
     },
+    {
+      id: "s3:nubes",
+      nombre: "el 3, las nubes en mundo abierto (nubes-fauna.ts, nubes-abierto-flora.ts)",
+      especies: () => [
+        ...FAUNA_NUBES.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_PREHISTORICO })),
+        ...(Object.entries(ES) as [Parameters<typeof adulta>[0], string][]).map(([porte, id]): TallaBase => {
+          const real = FLORA_PREHISTORICA.find((f) => f.id === id)!.alto.valor;
+          return { id, reino: "planta", realM: real, factor: adulta(porte) / real };
+        }),
+      ],
+    },
   ],
-  // La nave del 3 solo tiene sus maestros (D7); el 4, el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.
-  subterraneo: null,
+  // La nave del 3 solo tiene sus maestros (D7); el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.
+  subterraneo: [
+    {
+      id: "s4:oasis",
+      // (Its plants are fiction, glowing mushrooms of metres and trees of none real: oasis-flora.ts.)
+      nombre: "el 4, el oasis subterráneo (oasis-fauna.ts)",
+      especies: () => FAUNA_OASIS.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: morfologia(e.id)!.largo.valor, factor: FUERA_OASIS })),
+    },
+  ],
   nucleo: null,
   espacio: null,
   sol: null,

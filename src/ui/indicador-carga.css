@@ -1,0 +1,23 @@
+/* The wait for a model (indicador-carga.ts): CastLove's golden tree turning on its pedestal, and its ring filling. Only
+   transforms move, so it keeps turning while the model is being built. */
+.ic { container-type: size; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 50px; text-align: center; text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
+.ic[hidden] { display: none; }
+.ic-escena { --l: clamp(66px, 36cqh, 230px); position: relative; flex: none; width: var(--l); height: calc(var(--l) * 1.18); perspective: calc(var(--l) * 5); perspective-origin: 50% 20%; }
+.ic-aro { position: absolute; left: -12%; top: calc(var(--l) * 0.32); width: 124%; height: auto; transform: rotateX(72deg); fill: none; stroke: #b98f4a55; stroke-width: 4; overflow: visible; }
+.ic-aro .ic-disco { fill: #0a1f2acc; stroke: #b98f4a88; stroke-width: 1.2; }
+.ic-aro .ic-lleno { stroke: #ffd884; stroke-width: 7; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(90deg); transform-origin: center; transition: stroke-dashoffset 0.25s; }
+.ic-arbol { position: absolute; inset: 0 0 auto; height: var(--l); color: #f0c364; transform-style: preserve-3d; animation: ic-giro 5s linear infinite; will-change: transform; }
+.ic-arbol svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ic-arbol svg:nth-child(2) { color: #c9973f; transform: rotateY(45deg); }
+.ic-arbol svg:nth-child(3) { color: #ffe2a0; transform: rotateY(90deg); }
+.ic-arbol svg:nth-child(4) { color: #d9ae5f; transform: rotateY(135deg); }
+@keyframes ic-giro { to { transform: rotateY(360deg); } }
+.ic p { margin: 0; font-variant-numeric: tabular-nums; }
+.ic .ic-que { margin-top: 1.5cqh; font-weight: 600; font-size: 20px; color: var(--mc-oro-claro); }
+.ic button { display: none; margin-top: 10px; pointer-events: auto; text-align: center; }
+.ic-fallo button { display: block; }
+.ic-fallo .ic-arbol { filter: grayscale(0.9) brightness(0.6); animation-play-state: paused; }
+.ic-fallo .ic-lleno { stroke: #d9694a; }
+/* On the phone the scene is low: the notice and its button have to fit. */
+@container (max-height: 230px) { .ic-fallo .ic-cuanto { display: none; } .ic-fallo button { margin-top: 5px; } }
+@media (prefers-reduced-motion: reduce) { .ic-arbol { animation: none; } }

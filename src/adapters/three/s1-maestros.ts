@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import type { Accion } from "@modules/fauna/data/morfologia/conductas";
-import { giganteM, type MaestroS1 } from "@modules/sanctuary-one/data/maestros";
+import { giganteM } from "@modules/sanctuary-one/data/maestros";
 import { CubeFigure } from "./interior/figure";
 import { FiguraMorfologica } from "./morfologia";
 
@@ -24,8 +24,10 @@ export function vestirAnimal(f: CubeFigure, id: string): void {
   const m = morfologia(id);
   if (!m) return;
   const src = new FiguraMorfologica(m, { escala: 1 / m.largo.valor });
-  const craneo = src.nodo("craneo");
-  const K = m.esqueleto.find((h) => h.id === "craneo");
+  // (the fish and the amphipods have a head in one piece, with no skull apart)
+  const hueso = src.nodo("craneo") ? "craneo" : "cabeza";
+  const craneo = src.nodo(hueso);
+  const K = m.esqueleto.find((h) => h.id === hueso);
   if (!craneo || !K) return;
   for (const c of f.headNode.children) c.visible = false;
   const s = ANCHO_CABEZA / Math.max(0.05, K.tam[0]);
@@ -57,15 +59,17 @@ export class MaestroAnimal {
   private readonly largo: number;
 
   constructor(
-    readonly m: MaestroS1,
+    id: string,
     parent: THREE.Object3D,
     private readonly humana: THREE.Object3D,
+    /** Su largo de animal, m: gigante los del santuario de hielo; los de otro escenario, el de los suyos allí. */
+    largo: number = giganteM(id),
   ) {
-    const morf = morfologia(m.id)!;
-    this.largo = giganteM(m.id);
+    const morf = morfologia(id)!;
+    this.largo = largo;
     this.fig = new FiguraMorfologica(morf, { escala: this.largo / morf.largo.valor });
     this.fig.root.visible = false;
-    this.fig.root.name = `maestro-${m.id}`;
+    this.fig.root.name = `maestro-${id}`;
     parent.add(this.fig.root);
   }
 

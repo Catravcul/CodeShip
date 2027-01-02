@@ -7,8 +7,10 @@ import { ADULTO_M, cerdoAt, ESCALA, largoReal, RECIEN_NACIDO_M, SACO, type Cerdo
 import { blastomeros, embrionForma, HILO_GROSOR_M, lineaEmbrion } from "@modules/sanctuary-one/domain/cerdo-concepto";
 import { esqueletoFeto, fetoForma, formaCria, poseFeto, rutaHilo } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
+import { enLaBajada, type P3 } from "@modules/sanctuary-one/domain/anaconda";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { FiguraMorfologica } from "./morfologia";
+import { caraDeFigura, type CaraExpresiva } from "./cara-expresiva";
 
 /**
  * THE GIANT PIG IN SANCTUARY 1 (T63, D67, D80, D85, D93; docs/design/cerdo-gigante.md): its embryo in the amniotic sac
@@ -34,7 +36,12 @@ export interface GiganteAhora {
   readonly accion: Accion;
 }
 
+/** The share of the newborn's way out spent coming down the sphere to the anaconda's head (the rest, down her back). */
+const SALE_ESFERA = 0.3;
+
 export class CerdoVivos {
+  /** The anaconda's back from under the sphere down to the sea (`bajadaPorElLomo`), while she waits for the newborn. */
+  bajada: readonly P3[] = [];
   readonly g = new THREE.Group();
   private readonly embrion = new FiguraMorfologica(CERDO);
   private readonly piel: Record<string, THREE.MeshStandardMaterial> = {};
@@ -62,7 +69,7 @@ export class CerdoVivos {
   /** D127: the newborn's umbilical cord, hanging from its belly. */
   private readonly cordon: THREE.Mesh;
   private readonly m4 = new THREE.Matrix4();
-  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean; forma: number }>();
+  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean; forma: number; cara: CaraExpresiva | undefined; caraT: number }>();
   private readonly cam = new THREE.Vector3();
   private readonly caja = new THREE.Box3();
   private readonly tmp = new THREE.Vector3();
@@ -135,14 +142,14 @@ export class CerdoVivos {
     camera.getWorldPosition(this.cam);
     const cerca = (p: THREE.Vector3) => p.distanceTo(this.cam) < LEJOS;
     this.embrionEn(k, t);
-    for (const [n, v] of this.gigantes) if (!vivos.has(n)) (v.fig.dispose(), this.gigantes.delete(n));
+    for (const [n, v] of this.gigantes) if (!vivos.has(n)) (v.cara?.dispose(), v.fig.dispose(), this.gigantes.delete(n));
     for (const [n, a] of vivos) {
       let v = this.gigantes.get(n);
       if (!v) {
         const fig = new FiguraMorfologica(CERDO);
         fig.root.name = `cerdo-gigante-${n}`;
         this.g.add(fig.root);
-        v = { fig, cambio: 1, visto: false, forma: -1 };
+        v = { fig, cambio: 1, visto: false, forma: -1, cara: undefined, caraT: t };
         this.gigantes.set(n, v);
       }
       // Its form changes with the spell: the giant grows from small in a second and a half (as the masters').
@@ -154,13 +161,22 @@ export class CerdoVivos {
       const e = 0.05 + 0.95 * (1 - (1 - v.cambio) ** 3);
       v.fig.root.scale.setScalar(a.largo * e);
       // D127: a piglet keeps its newborn's proportions (big head, long legs), growing into the grown pig's.
-      const t = Math.round(Math.min(1, Math.max(0, (a.largo - RECIEN_NACIDO_M) / (ADULTO_M - RECIEN_NACIDO_M))) * 50) / 50;
-      if (t !== v.forma) (v.forma = t), v.fig.remodelar(esqueletoFeto(CERDO.esqueleto, formaCria(t)));
+      const f = Math.round(Math.min(1, Math.max(0, (a.largo - RECIEN_NACIDO_M) / (ADULTO_M - RECIEN_NACIDO_M))) * 50) / 50;
+      if (f !== v.forma) {
+        v.forma = f;
+        v.fig.remodelar(esqueletoFeto(CERDO.esqueleto, formaCria(f)));
+        // O14: its face on its head as it is now.
+        v.cara?.dispose();
+        v.cara = caraDeFigura(v.fig, { largoM: a.largo, semilla: n });
+      }
       // Swimming: its back out of the water (pigs swim well; real), the rest under it.
       v.fig.root.position.set(a.x, WATER_Y - a.largo * e * 0.32, a.z);
       v.fig.root.rotation.y = a.yaw;
       // Giant, it is seen from afar: its pose always (it is one figure).
       v.fig.aplicar(poseAccion(CERDO, a.accion, t + n));
+      // O14: glad, at play following the anaconda (its emblem's game, fauna/domain/expresion.ts).
+      v.cara?.update(t, "juego", Math.max(0, t - v.caraT));
+      v.caraT = t;
     }
   }
 
@@ -190,14 +206,51 @@ export class CerdoVivos {
       // A glow of its own, so it is seen in the globe's dark water through the sac (D104).
       m.emissive.set(0x3a2420).multiplyScalar(0.6 + 0.6 * p.palido);
     }
-    // Curled in the sac, lying on its side; born (D80), it swims down the globe's nozzle, on its axis, to the sea's
-    // surface under it (its back out of the water), and from there it swims on (its giant form, update).
+    // Curled in the sac, lying on its side; born (D80), it swims down the sphere, on its axis, out of its bottom onto the
+    // anaconda's head, reared up under it, and walks down her back to the sea (Berón 2026-12-16 13:31: «la anaconda se
+    // colocaría bajo el globo para que el cerdo se pose sobre ella y así pueda bajar»; `bajada`, set each frame); from
+    // there it swims on (its giant form, update). Without her (never at a birth: it waits for her), straight down.
     const mar = -largo * 0.32;
-    const y = p.curl > 0.5 ? this.saco.position.y - largo * 0.25 : this.saco.position.y + (mar - this.saco.position.y) * p.sale;
-    fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);
+    const b = this.bajada;
+    if (p.curl > 0.5) fig.root.position.set(GLOBE.huevo.x, this.saco.position.y - largo * 0.25, GLOBE.huevo.z);
+    else if (b.length < 2) {
+      // O8 (Berón 2026-12-16 17:37: «que la anaconda espere bajo el agua y cuando el lechón caiga le ayude a nadar y salir a
+      // la superficie jugando»): it falls from the sphere into the sea and under it (`CAE`: the first share of its way);
+      // then, nudged up by her head from below, it comes up in a playful turn round the axis and floats at the surface.
+      const CAE = 0.55;
+      const hondo = mar - 0.6 * largo;
+      if (p.sale < CAE) {
+        const u = p.sale / CAE;
+        const y = this.saco.position.y + (hondo - this.saco.position.y) * u * u;
+        fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);
+      } else {
+        const u = (p.sale - CAE) / (1 - CAE);
+        const s = u * u * (3 - 2 * u);
+        const giro = 2 * Math.PI * u;
+        const r = 0.5 * largo * Math.sin(Math.PI * u);
+        fig.root.position.set(GLOBE.huevo.x + Math.cos(giro) * r, hondo + (mar - hondo) * s, GLOBE.huevo.z + Math.sin(giro) * r);
+      }
+    }
+    else if (p.sale < SALE_ESFERA) {
+      const u = p.sale / SALE_ESFERA;
+      const a = b[0]!;
+      fig.root.position.set(GLOBE.huevo.x + (a.x - GLOBE.huevo.x) * u, this.saco.position.y + (a.y - this.saco.position.y) * u, GLOBE.huevo.z + (a.z - GLOBE.huevo.z) * u);
+    } else {
+      // On her back, facing down it, its feet on it (the figure's origin is at its feet).
+      const u = (p.sale - SALE_ESFERA) / (1 - SALE_ESFERA);
+      const q = enLaBajada(b, u);
+      const r = enLaBajada(b, Math.min(1, u + 0.02));
+      const s0 = u + 0.02 > 1 ? enLaBajada(b, 0.98) : q;
+      const dx = r.x - s0.x;
+      const dz = r.z - s0.z;
+      fig.root.position.set(q.x, q.y, q.z);
+      fig.root.rotation.set(Math.atan2(s0.y - r.y, Math.hypot(dx, dz) || 1e-6), Math.atan2(dx, dz), 0, "YXZ");
+    }
     // Head down while it dives along the nozzle, level again at the surface.
     // D104: curled upright in the sac (no longer on its side), so its C (head on its chest) is seen from the side.
-    fig.root.rotation.set(p.curl > 0.5 ? 0 : (Math.PI / 2.4) * Math.sin(Math.PI * Math.min(1, p.sale * 1.1)), 0, 0);
+    // On its way down the sphere to her, head down, level again as it lands on her head.
+    const baja = b.length < 2 ? Math.min(1, p.sale * 1.1) : Math.min(1, p.sale / SALE_ESFERA);
+    if (p.curl > 0.5 || b.length < 2 || p.sale < SALE_ESFERA) fig.root.rotation.set(p.curl > 0.5 ? 0 : (Math.PI / 2.4) * Math.sin(Math.PI * baja), 0, 0, "XYZ");
     const a: Accion | GestoId = p.curl > 0.5 ? "dormir" : p.sale > 0 ? "andar" : "alerta";
     fig.aplicar(p.curl > 0.5 ? poseFeto(fetoForma(p.dia)) : poseAccion(CERDO, a, t));
     if (p.curl > 0.5) {

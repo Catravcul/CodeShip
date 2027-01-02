@@ -34,12 +34,19 @@ export interface BergSpec {
   readonly walkable: boolean;
 }
 
-/** The real facts the model follows. */
+/**
+ * The real facts the model follows. K9 (Berón 2026-12-16: the Arctic in detail, «no tabulares antárticos»): until then
+ * an Antarctic tabular berg (200–400 m thick, 30–50 m out of the water); now an ice island of the Petermann Glacier
+ * in Nares Strait: «a large piece of floating ice protruding about 5 m above sea level… a thickness of 30–50 m… usually
+ * characterized by a regularly undulating surface which gives it a ribbed appearance» (WMO Sea-Ice Nomenclature), the
+ * tongue's front being ~50 m thick (Münchow et al. 2014). Its plan, a small piece of one (the ice islands of 2010 and
+ * 2012 were 253 and 130 km²; they break up into fragments of hundreds of metres as they drift south: Crawford et al.
+ * 2018, J. Glaciol. 64:669).
+ */
 export const BERG_FACTS = {
-  /** Newly calved Antarctic tabular icebergs: 200–400 m thick and 30–50 m out of the water. */
-  freeboard: [30, 50] as const,
-  thickness: [200, 400] as const,
-  /** Tabular: «nearly flat top and vertical sides», horizontal banding, length to height over 5 : 1. */
+  freeboard: [4, 8] as const,
+  thickness: [30, 50] as const,
+  /** Flat and low: far more than 5 : 1 long to high. */
   lengthToHeight: 5,
   colors: {
     /** White: the compressed snow on top keeps its air bubbles and reflects every colour. */
@@ -54,17 +61,22 @@ export const BERG_FACTS = {
     pie: 0xa9d3e6,
     grieta: 0x2a5d84,
   },
+  /** The ribs: troughs across it this far apart, m (ours, from the photos of Petermann's ice islands). */
+  costillas: 14,
   source:
-    "Britannica, «Iceberg»: los tabulares antárticos recién partidos tienen 200–400 m de grosor y 30–50 m de francobordo; " +
-    "SSEC (Univ. de Wisconsin), «Tabular Iceberg»: cima casi plana, paredes verticales, bandas horizontales, largo/alto > 5:1; " +
+    "WMO Sea-Ice Nomenclature (WMO-No. 259), «ice island»: ~5 m fuera del agua, 30–50 m de grosor, superficie ondulada en costillas; " +
+    "Münchow et al. 2014, J. Glaciol. 60:489 (la lengua de Petermann y sus islas de hielo de 2010 y 2012); Crawford et al. 2018, J. Glaciol. 64:669 (se rompen en trozos al bajar por el estrecho de Nares); " +
     "NOAA Ocean Service, «Why are some icebergs blue?»: blanco por la nieve con burbujas, azul el hielo sin ellas; " +
     "Fretwell et al. 2014, PLoS ONE 9(1) e85285: los pingüinos emperador suben a las barreras de hielo por rampas poco empinadas, arroyos de hielo y ventisqueros",
 } as const;
 
-/** The grounded one (Cold Sanctuary's Iceberg_varado), walkable: about 220 × 150 m and 32 m out (Shackleton's 32–34 m). */
-export const VARADO: BergSpec = { id: "iceberg-varado", name: "Iceberg varado", length: 220, width: 150, freeboard: 32, keel: 40, foot: 22, gully: 20, gullyZ: -18, seed: 11, walkable: true };
-/** The drifting one (Iceberg_deriva), smaller: 180 × 120 m and 30 m out. */
-export const DERIVA: BergSpec = { id: "iceberg-deriva", name: "Iceberg a la deriva", length: 180, width: 120, freeboard: 30, keel: 40, foot: 18, gully: 18, gullyZ: 14, seed: 23, walkable: false };
+/**
+ * The grounded one (Cold Sanctuary's Iceberg_varado), walkable: a piece of a Petermann ice island, 220 × 150 m and 5,5 m
+ * out of the water (~45 m thick: it touches the 40 m bottom, hence grounded; K9, until then 32 m out).
+ */
+export const VARADO: BergSpec = { id: "iceberg-varado", name: "Iceberg varado", length: 220, width: 150, freeboard: 5.5, keel: 40, foot: 22, gully: 20, gullyZ: -18, seed: 11, walkable: true };
+/** The drifting one (Iceberg_deriva), smaller: 180 × 120 m and 5 m out (K9; until then 30). */
+export const DERIVA: BergSpec = { id: "iceberg-deriva", name: "Iceberg a la deriva", length: 180, width: 120, freeboard: 5, keel: 40, foot: 18, gully: 18, gullyZ: 14, seed: 23, walkable: false };
 export const BERGS: readonly BergSpec[] = [VARADO, DERIVA];
 
 /** The ice foot's top over the waterline (she and the seals come out of the water onto it). */
@@ -131,11 +143,14 @@ export function tabularBerg(s: BergSpec): Berg {
   // Each block's layers dip a little and its cap of firn is thicker or thinner, as in the photos of real ones.
   const block = (x0: number, x1: number, z0: number, z1: number) => {
     blocks.push({ x0, x1, z0, z1 });
-    const cap = R(3, 6);
+    // K9: scaled to its height (an ice island's 5 m: ~1 m of firn, the wave's blue band, one band of layers).
+    const cap = F * R(0.15, 0.22);
+    const ola = Math.min(2, F * 0.3);
     parts.push(box(x0, x1, -s.keel, -0.3, z0, z1, K.hondo));
-    parts.push(box(x0, x1, -0.3, 2, z0, z1, K.ola));
-    parts.push(box(x0, x1, 2, F - cap, z0, z1, K.pared));
-    for (const y of [F * 0.28 + R(-1.5, 1.5), F * 0.52 + R(-1.5, 1.5), F * 0.7 + R(-1, 1)]) parts.push(box(x0 - 0.15, x1 + 0.15, y, y + R(0.6, 1.4), z0 - 0.15, z1 + 0.15, K.banda));
+    parts.push(box(x0, x1, -0.3, ola, z0, z1, K.ola));
+    parts.push(box(x0, x1, ola, F - cap, z0, z1, K.pared));
+    const y = ola + (F - cap - ola) * R(0.35, 0.55);
+    parts.push(box(x0 - 0.15, x1 + 0.15, y, y + F * R(0.05, 0.1), z0 - 0.15, z1 + 0.15, K.banda));
     parts.push(box(x0, x1, F - cap, F, z0, z1, K.nieve));
   };
   const decks: Deck[] = [];
@@ -186,6 +201,9 @@ export function tabularBerg(s: BergSpec): Berg {
     const cz = (t.z0 + t.z1) / 2 + R(-2, 2);
     parts.push(box(cx - 0.4, cx + 0.4, F, F + 0.05, cz - len / 2, cz + len / 2, K.grieta));
   }
+  // K9: the ice island's ribs: shallow troughs right across it every `costillas` m, their meltwater blue (WMO).
+  for (const t of tops)
+    for (let x = t.x0 + BERG_FACTS.costillas / 2; x < t.x1 - 2; x += BERG_FACTS.costillas) parts.push(box(x - 1.2, x + 1.2, F, F + 0.03, t.z0 + 1, t.z1 - 1, K.ola));
   const north: Deck = { x0: xb0 + 6, x1: xb1 - 12, z0: gz1 + 2, z1: s.width / 2 - jagN - 2, y: F };
   const south: Deck = { x0: xb0 + 6, x1: xb1 - 12, z0: -s.width / 2 + jagS + 2, z1: gz0 - 2, y: F };
   const east: Deck = { x0: xg1 + 2, x1: eEnd - 2, z0: gz0 + 1, z1: gz1 - 1, y: F };

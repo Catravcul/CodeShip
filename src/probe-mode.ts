@@ -71,7 +71,7 @@ export class ProbeMode {
   onExit?: () => void;
   /**
    * The player's look around the probe (reglas.md §5.3: the camera is controlled in every vehicle and mode):
-   * its own stick orbits the chase camera (reglas.md §5.7: never a drag), yaw and pitch from behind the nose.
+   * its own stick orbits the chase camera, yaw and pitch from behind the nose.
    */
   private readonly lookStick: VirtualStick;
   readonly orbit = { yaw: 0, pitch: 0 };

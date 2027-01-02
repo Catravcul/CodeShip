@@ -101,7 +101,9 @@ export function alturaFosa(x: number, z: number): number {
   const fin = ax <= FOSA.fondoHalfX ? 0 : Math.min(1, (ax - FOSA.fondoHalfX) / 300) ** 1.5 * H * 0.6;
   const ruido = Math.sin(x * 0.05) * Math.cos(z * 0.07) * 0.6 + Math.sin(x * 0.17 + z * 0.11) * 0.25;
   const roca = z < 0 ? afloramiento(x, z, s) * (1 - clamp01(cicatriz(x, s) / 10)) : 0;
-  return pared + fin + derrubios(x, z) + roca + ruido * (0.3 + pared / 40);
+  // The basin's ends rise like its walls, never over them: past the walls the rim is one plateau (where the guardian
+  // rounds the basin and she can swim to it; Berón 2026-12-16).
+  return Math.min(H, pared + fin) + derrubios(x, z) + roca + ruido * (0.3 + pared / 40);
 }
 
 /** El tipo de terreno en (x, z): para el color del fondo y la Guía. */
@@ -118,3 +120,42 @@ export function tipoTerreno(x: number, z: number): TipoTerreno {
 }
 
 export const defTerreno = (id: TipoTerreno): DefTerreno => TIPOS_TERRENO.find((t) => t.id === id)!;
+
+/**
+ * El cono del volcán (src/fondo-hadal.ts lo dibuja con esto): un cono de basalto que se alza `alto` m desde `base` (el
+ * fondo de la cuenca) con `r` m de radio (O6: el tamaño del cono de Kemp); contra la pared, la pared sobresale de él
+ * (m; −∞ fuera de él).
+ */
+export function alturaVolcan(x: number, z: number): number {
+  const V = FOSA.volcan;
+  const d = Math.hypot(x - V.x, z - V.z);
+  if (d >= V.r) return -Infinity;
+  return V.base + V.alto * (1 - d / V.r);
+}
+
+/** La compuerta (src/fondo-hadal.ts `compuerta`): su losa de hormigón con la boca y sus dos hojas abiertas a los lados. */
+export const COMPUERTA_LOSA = {
+  /** Lo que sobresale del sedimento la losa (con la boca) y las hojas (m), y el radio de la losa (m más que la boca). */
+  losaM: 0.62,
+  hojasM: 1.05,
+  bordeM: 3.5,
+  /** Las hojas, a 1,9 radios de la boca a cada lado (en x). */
+  hojasX: 1.9,
+} as const;
+
+function alturaCompuerta(x: number, z: number): number {
+  const C = FOSA.compuerta;
+  const y0 = alturaFosa(C.x, C.z);
+  let y = -Infinity;
+  if (Math.hypot(x - C.x, z - C.z) <= C.r + COMPUERTA_LOSA.bordeM) y = y0 + COMPUERTA_LOSA.losaM;
+  for (const s of [-1, 1]) if (Math.hypot(x - (C.x + s * C.r * COMPUERTA_LOSA.hojasX), z - C.z) <= C.r) y = Math.max(y, y0 + COMPUERTA_LOSA.hojasM);
+  return y;
+}
+
+/**
+ * Lo que pisa todo lo que vive o se posa en el fondo (Berón 2026-12-16: que nada flote ni quede enterrado): el
+ * terreno, el cono del volcán y la losa de la compuerta con sus hojas, lo más alto de los tres.
+ */
+export function sueloFondo(x: number, z: number): number {
+  return Math.max(alturaFosa(x, z), alturaVolcan(x, z), alturaCompuerta(x, z));
+}

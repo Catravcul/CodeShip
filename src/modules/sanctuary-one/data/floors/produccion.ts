@@ -8,6 +8,8 @@ import { carpetKeepOut, packFloor, type FloorPlan, type Placed } from "./kit";
  * (VerticalFarm.cs, packed by PackFloor) and the submarine garage (SubmarineBay).
  */
 const SIZE = { x: 26, z: 20 } as const;
+/** The kitchen's square (kit.ts FLOOR_SIZE): the floors laid out by hand at their true size. */
+const BIG = { x: 40, z: 40 } as const;
 const PI = Math.PI;
 const deg = (d: number) => (d * PI) / 180;
 const P = (model: string, x: number, z: number, rot?: number, name?: string): Placed => ({ model, x, z, ...(rot ? { rot } : {}), ...(name ? { name } : {}) });
@@ -25,17 +27,18 @@ function construction(): FloorPlan {
 
 /**
  * The vehicle workshop: Cold Sanctuary leaves it empty (only its toilets); here a real one for its tractor, boat and
- * submarine (models/mecanica.ts). Bays on the north wall, machines on the east, bench and welding on the west, oil and
- * spares on the south; the middle stays free to move a vehicle in.
+ * submarine (models/mecanica.ts), laid out by hand on the 40 × 40 floor (reglas §2.10): the bays by the trunk, a second
+ * lift and the engine crane in the middle, machines on the east wall, bench and welding on the west, oil and spares on
+ * the south.
  */
 function mechanics(): FloorPlan {
   const R = deg(90);
   const L = deg(-90);
-  const items = [floor, P("mec-elevador-tractor", -8.5, -7.6, PI), P("mec-cuna-submarino", -1.2, -7.9, R), P("mec-barca-remolque", 6.8, -7.9, R)];
-  items.push(P("mec-grua-motor", 11.9, -3.4, L), P("mec-neumaticos", 12.3, 0.4, L), P("mec-lavapiezas", 12.5, 3.2, L), P("mec-baterias", 12.5, 4.9, L));
-  items.push(P("mec-banco", -12.4, -2.8, R), P("mec-soldadura", -12.3, 1.4, R), P("mec-compresor", -12.6, 4.0, R), P("mec-prensa", -12.5, 6.0, R));
-  items.push(P("mec-aceite", -6.5, 9.4), P("mec-estanteria", 6.5, 9.4), P("aseos-1", -10.9, 9.1, PI));
-  return { id: "mecanica", size: SIZE, items, source: `${cs("Construction", "Mecánica: en Cold Sanctuary solo sus aseos")}; taller amueblado aquí (models/mecanica.ts)` };
+  const items = [floor, P("mec-elevador-tractor", -14, -16, PI), P("mec-cuna-submarino", -6.5, -15, R), P("mec-barca-remolque", 10, -16, R), P("mec-grua-motor", 17, -10, L)];
+  items.push(P("mec-elevador-tractor", -6, 0, PI, "Elevador 2"), P("mec-grua-motor", 6, -4, 0, "Grúa de taller 2"), P("mec-baterias", 5.5, -11, 0, "Carga de baterías del tractor"), P("mec-lavapiezas", -1.5, -7, 0, "Lavapiezas 2"), P("mec-prensa", 12.5, 1, 0, "Prensa 2"), P("mec-neumaticos", 18.5, -3, L), P("mec-lavapiezas", 19, 2.5, L), P("mec-baterias", 19, 6.5, L));
+  items.push(P("mec-banco", -18.5, -7, R), P("mec-estanteria", -12, -7, 0, "Herramientas especiales"), P("mec-soldadura", -18.5, -1, R), P("mec-compresor", -19, 5, R), P("mec-prensa", -19, 10, R), P("mec-banco", 7, 6, 0, "Banco de los motores"));
+  items.push(P("mec-aceite", -8, 12), P("mec-compresor", -12, 6, 0, "Compresor 2"), P("mec-estanteria", 8, 17.5, PI), P("mec-estanteria", 17.5, 12, L), P("mec-soldadura", 0, 11, 0, "Soldadura 2"), P("aseos-1", -16.5, 17.2, PI));
+  return { id: "mecanica", size: BIG, aMano: true, items, source: `${cs("Construction", "Mecánica: en Cold Sanctuary solo sus aseos")}; taller amueblado aquí (models/mecanica.ts)` };
 }
 
 function textile(): FloorPlan {
@@ -59,6 +62,31 @@ function verticalFarm(n: number): FloorPlan {
 }
 
 function submarineBay(): FloorPlan {
+  const items = [floor, P("sub-bahia", 0, -3.5), P("sub-obra", 0, -3.5), P("sub-taller", 9, 17, PI), P("mec-grua-motor", 0, 9, 0, "Grúa de los propulsores"), P("mec-estanteria", 10, -0.5, PI / 2, "Útiles del submarino"), P("mec-banco", -10, 0.5, PI / 2, "Banco de la electrónica del submarino")];
+  // What a submersible's bay needs between dives (ours, from work-class ROV and manned-submersible hangars): the hoist
+  // for the thrusters and batteries, the charging station, the breathing-air compressor, the spares and the bench, the
+  // parts washer, and the masks by the door to the water. Laid out by hand on the 40 × 40 floor (reglas §2.10).
+  items.push(P("mec-grua-motor", -8, -9, PI / 2, "Grúa de taller"), P("mec-baterias", -18.5, -10, PI / 2, "Carga de baterías del submarino"), P("mec-compresor", -18.5, -2, PI / 2, "Compresor de aire respirable"));
+  items.push(P("mec-estanteria", -18, 6, PI / 2, "Repuestos del submarino"), P("mec-banco", 18.5, -8, -PI / 2), P("mec-lavapiezas", 19, 0, -PI / 2), P("perchero-mascaras", 4.5, -18.5), P("perchero-mascaras", -4.5, -18.5), P("mec-estanteria", 14, -18.5, 0, "Trajes y equipo de buceo"), P("mec-estanteria", -14, -18.5, 0, "Cabos, grilletes y boyas"));
+  items.push(P("mec-estanteria", 9, -9, 0, "Hélices y propulsores de recambio"), P("mec-soldadura", 18.5, 8, -PI / 2), P("mec-aceite", -9, 12), P("mec-estanteria", -16, 15, 0, "Baterías de recambio"), P("mec-compresor", 9, 8, 0, "Compresor del lastre"), P("aseos-1", -16.5, 18.2, PI));
+  return { id: "garaje-submarino", size: BIG, aMano: true, items, source: cs("Submarine", "SubmarineBay") };
+}
+
+/**
+ * The 26 × 20 m workshop and submarine bay as Cold Sanctuary sized them, for the reduced buildings' fused floor
+ * («Mecánica y garaje», floors/reducidos.ts composes them in halves); the floors of their own are the 40 × 40 above.
+ */
+export function mecanicaMitad(): FloorPlan {
+  const R = deg(90);
+  const L = deg(-90);
+  const items = [floor, P("mec-elevador-tractor", -8.5, -7.6, PI), P("mec-cuna-submarino", -1.2, -7.9, R), P("mec-barca-remolque", 6.8, -7.9, R)];
+  items.push(P("mec-grua-motor", 11.9, -3.4, L), P("mec-neumaticos", 12.3, 0.4, L), P("mec-lavapiezas", 12.5, 3.2, L), P("mec-baterias", 12.5, 4.9, L));
+  items.push(P("mec-banco", -12.4, -2.8, R), P("mec-soldadura", -12.3, 1.4, R), P("mec-compresor", -12.6, 4.0, R), P("mec-prensa", -12.5, 6.0, R));
+  items.push(P("mec-aceite", -6.5, 9.4), P("mec-estanteria", 6.5, 9.4), P("aseos-1", -10.9, 9.1, PI));
+  return { id: "mecanica", size: SIZE, items, source: `${cs("Construction", "Mecánica: en Cold Sanctuary solo sus aseos")}; taller amueblado aquí (models/mecanica.ts)` };
+}
+
+export function garajeMitad(): FloorPlan {
   const items = [floor, P("sub-bahia", 0, 1), P("sub-obra", 0, 1), P("sub-taller", 8.5, 7.5, PI)];
   // What a submersible's bay needs between dives (ours, from work-class ROV and manned-submersible hangars): the hoist
   // for the thrusters and batteries, the charging station, the breathing-air compressor, the spares and the bench, the

@@ -5,12 +5,12 @@ hechiceros del nivel más alto: [hechiceros-avanzados.md](hechiceros-avanzados.m
 T126): bajar al centro del Sol, el pozo que parece el universo y la llegada a la Tierra como humana (§9). **La partida
 nueva empieza aquí**: la portada elige el 8 si no hay partida que continuar.
 
-Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/three/ofanim.ts` y `sol-plasma.ts`, burbujas
+Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/three/ofanim.ts` y `sol-region.ts`, burbujas
 `src/ui/burbujas.ts`, entrada `src/santuario-sol.ts` (nivel 8 de la portada, `levels.ts` id `sol`).
 Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-charla-grupo.png),
 [cúpula de plasma](../screenshots/s8-cupula-plasma.png), [mancha](../screenshots/s8-mancha.png),
 [umbra y acogida](../screenshots/s8-umbra-acogida.png), [el pozo, ya humana](../screenshots/s8-pozo-universo.jpg),
-[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg).
+[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg), [la región 13664](../screenshots/s8-region-13664.jpg), [la fotosfera como plasma](../screenshots/s8-fotosfera-plasma.jpg).
 
 ## 1. Las capas del Sol (real, con fuente) — `data/capas.ts`
 
@@ -28,18 +28,34 @@ Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-c
 Fuentes en `data/fuentes.ts`. `capaEn(r)` da la capa de un radio y `recorridoAlNucleo()` los tramos de la superficie al
 centro (para T126).
 
-## 2. El ofan (diseño nuestro sobre la tradición) — `domain/ofan.ts`
+## 2. El ofan (fase 1: la imagen de Berón) — `domain/ofan.ts`
 
-- **Ojo central**: una esfera entera, **sin párpado** (`parpado: false`).
-- **Anillos** (2–4; en la escena, 3) que giran cada uno sobre su eje: **ruedas dentro de ruedas**. Los ejes se cruzan
-  (≥ 30°: entrelazados) y cada anillo es más pequeño que el de fuera por más de su grosor y sus ojos, así giran
-  cruzados sin tocarse (como un giroscopio). **Sin alas** (`alas: 0`).
-- **Ojos de los anillos**: por cada sitio, uno en la cara de dentro que mira al ojo central y otro en la de fuera que
-  mira afuera (la mitad y la mitad).
+Berón, 2026-12-16: «créalo tal cual aparece en la imagen, idéntico, las alas serían de fuego y los anillos serían
+estáticos», y «a tamaño de elefante». La imagen: un ojo grande en el centro, bandas llenas de ojos que se cruzan como
+órbitas, un aro que las envuelve y alas alrededor. Lo que pidió además: más anillos, como órbitas cuyas puntas forman una
+estrella de ocho puntas, los ojos **en medio** de los anillos (no encima) y que el ofan tenga frente y espalda.
+Cambia lo de D167: ahora tiene alas (de fuego) y los anillos no giran.
+
+- **Ojo central**: una esfera entera en su **cuenca almendrada** de piel (la abertura no se cierra: sin párpado).
+- **Cuatro anillos-órbita**: bandas planas elípticas con los ejes mayores a 0°, 45°, 90° y 135° en el plano del frente:
+  sus ocho puntas forman la **estrella de ocho puntas** (`puntasEstrella`). Cada una se inclina sobre su eje mayor y se
+  adelanta o se atrasa un poco: se cruzan en 3D sin cortarse (en el cruce, sus líneas medias a casi un ancho de banda) y
+  sin tapar la cuenca del ojo central (el frente queda libre). Medidas buscadas por ordenador, en `FORMA`.
+- **El aro**: una banda circular de cara al frente que envuelve las órbitas.
+- **Ocho alas de fuego** detrás del aro, como en la imagen: dos arriba, dos a cada lado (arriba y abajo) y dos abajo;
+  cada una, un abanico de nueve plumas de llama con dos ojos.
+- **Los ojos**: en medio de la banda (la banda pasa por su mitad; asoman por una abertura almendrada con su reborde) y con
+  **un iris en cada polo**: miran por delante y por detrás. 14 + 13 + 12 + 14 en las órbitas, 28 en el aro, 16 en las alas
+  y el central: 98.
 - **Cada ojo** es independiente (`nervios: 0`) y es una esfera completa de **tres capas concéntricas**: núcleo negro
   (radio 0,4, lo absorbe todo, como un agujero negro), iris de color (0,72) y capa blanca (1). Todos los iris de un
   individuo tienen su color: así se ve que es uno.
-- `faltasOfan(f)` lo comprueba para todo ofan de la escena, Doménica incluida (`data/escena.test.ts`).
+- **Tamaño de elefante** (`ELEFANTE`, real: Larramendi 2016; Wikipedia): el aro mide la alzada de un elefante africano
+  (3,4 m, talla 1,7) y con las alas, su largo (~6,5 m). Los miembros, de 3,2 a 3,8 m de aro.
+- `faltasOfan(f)` lo comprueba para todo ofan de la escena, Doménica incluida (`data/escena.test.ts`): cuatro órbitas en
+  estrella, dentro del aro, sin tocar el ojo central ni taparle el frente, sin chocar entre ellas, quietas, ocho alas,
+  talla de elefante y los ojos.
+- Queda (fase 2, L3): que las órbitas se muevan y el aro gire como una cuerda de saltar, si Berón lo pide.
 
 ## 3. El motor — `domain/motor.ts`
 
@@ -60,44 +76,70 @@ de una mancha (~3 700 K) ven ~la mitad: la línea de lugar lo dice («ves el 48 
   lugar y el mando (las que no caben esperan); solo habla en burbujas el grupo más cercano (< 140 m) y quien está en
   pantalla.
 
-## 5. Los edificios de plasma — `domain/edificio.ts`, `data/escena.ts`
+## 5. Los edificios de plasma (pendientes, L4) — `domain/edificio.ts`, `data/escena.ts`
 
-Hechiceros del nivel más alto (quarks y energía nuclear, ficción) que construyen como el Sol hace sus protuberancias:
-arcos de campo magnético que nacen de un polo y vuelven por el otro. **Se sostienen si β = n·k·T / (B²/2μ0) < 1** (real);
-sus edificios llevan el plasma de una protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: **cúpula** (arcos que se
-cruzan arriba), **nave** (arcada de arcos paralelos) y **torre** (arcos anidados, cada uno más alto). Siete:
-la Cúpula de los Hilos, la Nave de la Memoria, la Torre del Núcleo, el Arco de la Acogida, la Escuela de los Quarks, los
-Puentes de la Paciencia y la Sala de la Constancia. Nadie atraviesa su plasma (`apartarDeArcos`, también en el vuelo).
+**Fuera de la escena desde L4** (Berón: «las edificaciones de ophanim quedan pendientes»). Se guardan sus datos y la
+regla: hechiceros del nivel más alto (quarks y energía nuclear, ficción) que construyen como el Sol hace sus
+protuberancias, con arcos de campo magnético; **se sostienen si β = n·k·T / (B²/2μ0) < 1** (real), con el plasma de una
+protuberancia quieta (10¹⁶ m⁻³, 8 000 K) y 5–25 G. Formas: cúpula, nave y torre. Cuando vuelvan, a escala real
+(10 000–100 000 km).
 
-## 6. La escena — `src/santuario-sol.ts`
+## 6. La escena: la región activa 13664 a escala real (L4) — `data/region-activa.ts`, `adapters/three/sol-region.ts`
 
-- **Escala (licencia)**: 1 m = 25 km en planta (un gránulo de 40 m); el horizonte se curva con radio 3 600 m (~8 veces
-  más que a escala) para que se vea esfera; los edificios miden 90–380 m (las protuberancias reales, 400–4 000 m a esta
-  escala). Los ofanim (~3 m) no están a escala de la estrella (ficción).
-- **Fotosfera**: shader de Voronoi con los bordes ondulados; cada gránulo nace, brilla y se apaga en 60 s (los ~20 min
-  reales, acelerados); calles oscuras; red de supergránulos; dos manchas con umbra (con puntos brillantes) y penumbra de
-  fibras radiales. Lejos se funde en bruma (sin moiré).
-- **Cromosfera** (velo rojo en el horizonte) y **corona** (cielo con serpentinas nacaradas).
-- **Grupos**: cinco (constructores, memoria, clase de quarks, acogida, los que descansan en la mancha), 18 ofanim que
-  flotan en corro.
-- **Doménica**, ofanim de iris lavanda, vuela con el **mando compartido** (`GamePad.use`): «Volar» (joystick) hacia donde
-  mira, **A** sube, **X** baja, **L/R** marchas ×1/×3/×6/×9, «−» **Mapa** (edificios, manchas, el punto de descenso, los
-  grupos y **Personajes**, con «Ir» volando por encima de lo que pisa la recta o de un salto si eligió teletransporte; la
-  guía «El Sol por capas» encima), captura la **Vista** (3.ª persona por defecto; en 1.ª la cámara es su ojo central y no
-  se ve a sí misma), inicio los **Ajustes**, «+» las **Misiones** (§9).
-- **Rendimiento**: 10–13 llamadas de dibujo en total (anillos, 3 capas de ojos centrales y 3 de ojos de anillo
-  instanciadas; un tubo fundido por edificio), ~0,4 M triángulos; resolución dinámica.
+- **Qué región (real)**: la AR 13664 (mayo de 2024; NOAA SWPC): ~15 diámetros terrestres de ancho, la que dio la
+  tormenta geomagnética G5 del 10–11 de mayo y la fulguración **X5.8** del 11 de mayo. Diez manchas en metros reales
+  (`MANCHAS`: la cabeza, el par delta con su línea neutra, la grande de 9 000 km con umbra de 6 000, la cola y poros),
+  cada una con su polaridad. Todo en metros: 1 m del juego = 1 m del Sol.
+- **El Sol es blanco (real)**: su luz suma todos los colores (pico en el verde-azul) y se ve blanca desde el espacio; el
+  amarillo o el rojo son de la atmósfera de la Tierra al atardecer. La fotosfera se dibuja blanca (`COLOR_SOL`).
+- **Dibujo a escala**: origen flotante (el dibujo se mueve con Doménica) y dos pasadas: lo lejano (fotosfera, cielo,
+  espículas, bucles, lluvia, la columna guía) con su propia cámara de 500 m a 4·10⁹ m, y luego lo cercano (los ofanim).
+  La fotosfera es un disco que sigue a la cámara hasta el horizonte real; la curvatura es la del radio solar
+  (6,957·10⁸ m): a 60 000 km de altura el horizonte cae lo que caería de verdad.
+- **Fotosfera** (L5, Berón: «se ve plana, como un suelo»): granulación blanca (gránulos de ~1 300 km con los bordes
+  curvos que ondulan, calles más templadas, vida acelerada a 2 min), puntos brillantes de la red, manchas con umbra
+  (puntos umbrales) y penumbra de filamentos; la **fulguración** enciende dos cintas a los lados de la línea neutra del
+  par delta y una arcada de 16 bucles (ciclo de 240 s, licencia). Para que se vea plasma y no suelo:
+  - **Relieve**: cada gránulo es una cúpula que se hunde en sus calles (120 km en el dibujo; real ~100–200 km,
+    `FUENTE.relieveGranulos`). Como el plasma brilla solo, no hay sombra: lo que le da forma es el **oscurecimiento
+    hacia el borde** real, I(μ) = I₀ (0,4 + 0,6 μ) (`FUENTE.oscurecimientoBorde`): una ladera vista de canto se ve
+    más oscura y cálida, y por lo mismo toda la fotosfera se oscurece y enrojece hacia el horizonte.
+  - **Flujo**: dentro de cada gránulo el plasma sale del centro hacia el borde, con una textura que se mueve; de cerca,
+    hilos brillantes de turbulencia que se rompen y se rehacen (licencia: por debajo de lo que resuelven los telescopios).
+  - **Velos** (`VELOS`): tres capas translúcidas a su altura, cada una con su movimiento, que dan profundidad al volar
+    (paralaje): la bruma caliente del techo de la fotosfera a 120 km, las fibrillas H-alfa de la cromosfera a 1 800 km
+    peinadas por el campo desde las manchas (`FUENTE.fibrillas`) y un velo rosado a 3 500 km. Se ven desde encima (cada
+    una con su disco hasta su horizonte, borde difuminado), se desvanecen al cruzarlas y desde muy alto.
+- **Espículas** (De Pontieu 2007, real): chorros de ~500 km de ancho y hasta ~10 000 km de alto sobre la red de
+  supergránulos, en la GPU (rejilla de 80×80 que sigue a la cámara), rojizas (H-alfa).
+- **Bucles coronales** (Reale 2014, real): tubos de 300–800 km de radio de la cabeza a la cola, tenues, en el
+  ultravioleta que ven los ojos de un ofan; se desvanecen cuando la cámara se mete entre ellos.
+- **Lluvia coronal** (Antolin y Rouppe van der Voort 2012, real): gotas de 310 × 710 km cayendo por los bucles a 70 km/s
+  (×20 en el dibujo para que se vea); se ocultan a menos de 5 000 km de la cámara.
+- **Grupos**: cinco (constructores, memoria, clase de quarks, acogida, los que descansan sobre la mancha grande), 18
+  ofanim a decenas de miles de km unos de otros, en corro; Doménica empieza junto a la acogida.
+- **Doménica** vuela con el **mando compartido** (`GamePad.use`): «Volar» hacia donde mira, **A** sube, **X** baja,
+  **L/R** marchas ×1/×3/×6/×9 = 30 m/s, 3 km/s, 60 km/s y 600 km/s (`VUELO_MARCHAS`, ficción; la vertical, 0,6×). Altura
+  entre 300 km y 150 000 km de la fotosfera. «−» **Mapa** (manchas, el punto de descenso, los grupos, «Toda la región
+  activa» y **Personajes**; «Ir» hace cualquier viaje en ~8 s), la **Vista** (3.ª o 1.ª persona), los **Ajustes** y
+  las **Misiones** (§9). Arriba dice la capa y la distancia a la fotosfera.
+- **Rendimiento**: ~12 llamadas de dibujo en total (región y ofanim), ~0,8 M triángulos; resolución dinámica.
 
 ## 7. El modelo del ofan — `adapters/three/ofanim.ts`
 
-Anillos de oro pálido iluminados desde abajo (la luz viene de la fotosfera). Las capas del ojo se leen por translucidez:
-la blanca deja ver el iris en el centro y brilla en el borde (fresnel); el iris deja ver el núcleo negro, que solo deja un
-hilo de luz en su borde. Diseño original: no copia ninguna obra.
+Cuatro mallas instanciadas para todos (las bandas con la cuenca, las alas, los ojos centrales y los demás ojos): 8
+llamadas de dibujo en toda la escena. Las bandas, de oro viejo con su borde oscuro, una abertura almendrada por ojo y el
+reborde claro alrededor. Los ojos: la capa blanca (marfil, con venitas hacia el iris) se abre en la córnea, que deja ver
+el iris hundido con paralaje, con sus fibras, su collarete y su anillo oscuro; el iris se abre en la pupila, el núcleo
+negro, que solo deja un hilo de luz en su borde; brillo húmedo en la córnea. Las alas: plumas de llama cuyo fuego corre
+de la raíz a la punta, blanco y amarillo en el corazón, naranja y rojo en el borde. La luz viene de abajo (la fotosfera).
+Doménica mira con su frente hacia donde vuela (en 3.ª persona se le ve la espalda: los iris de detrás).
+Capturas: [fase 1](../screenshots/s8-ofan-fase1.jpg), [de cerca](../screenshots/s8-ofan-fase1-cerca.jpg).
 
 ## 8. Lo que usa la misión
 
-- `PUNTO_DESCENSO` (`data/escena.ts`): en el centro de la umbra de la mancha grande, libre de plasma (prueba); está en el
-  Mapa (categoría «Misión»).
+- `PUNTO_DESCENSO` (`data/escena.ts`): sobre el centro de la umbra de la mancha grande, a 300 km (prueba); se entra con X
+  a menos de 0,6 umbras de su centro. Está en el Mapa (categoría «Misión»).
 - `recorridoAlNucleo()` y `capaEn()` (`data/capas.ts`): las capas que se cruzan, con sus profundidades y números.
 - `motor(f, { temperaturaK, presionBar })`: lo que ve un ofan a cada temperatura y presión (bajando, en todas direcciones).
 - El gancho de pruebas `window.codeshipSol` (`poner`, `vista`, `ir`, `irA`, `pos`, `info`; y de la misión `mision`,
@@ -140,9 +182,10 @@ transformada en humana.»
 - **El pozo** (ficción nuestra): en el centro mismo, un lago de 22 m con un borde de plasma blanco; su superficie es una
   ventana: según desde dónde se mire se ven estrellas, nebulosas violetas y azules y galaxias espirales, como un cielo
   infinito bajo ella.
-- **La transformación** (cinemática de cámara `domenica-humana`, 18 s, con «Saltar»; [cinematicas.md](cinematicas.md)):
-  la ofanim baja sobre el lago y sus anillos se cierran sobre su ojo hasta desaparecer; un destello; Doménica sale del lago
-  humana (su figura de siempre). La Magnate narra; Doménica piensa «(¿Esto son… manos?)».
+- **El lago la absorbe** (cinemática de cámara `domenica-humana`, 13 s, con «Saltar»; [cinematicas.md](cinematicas.md)).
+  Berón, 2026-12-16: «domenica no se transforma en humana en el lago estelar, al entrar es como que fuera absorbida por el
+  lago y aparece directamente en el mundo humano con cuerpo humano». La ofanim baja hasta el lago y se hunde en él girando
+  hasta desaparecer; el lago destella. Al acabar aparece ya humana en la Tierra y piensa «(¿Esto son… manos?)».
 - **La llegada a la Tierra (provisional)**: un prado bajo cielo azul con un cartel «Punto de llegada provisional · por
   definir (Berón)» (`LLEGADA_TIERRA`). Anda con el joystick. En «Misiones» la misión sale hecha y queda un paso
   **«Sigue en el santuario 1, ya humana» (provisional)**: «Ir» empieza una partida nueva del 1 (`boot.ts` `goFromSun`), el

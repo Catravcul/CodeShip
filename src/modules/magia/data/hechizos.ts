@@ -133,6 +133,17 @@ const M2 = "un maestro del santuario 2 (aerial-sanctuary/data/maestros.ts)";
 const m2 = (id: string, corto: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string): OpcionHechizo => ({ ...m1(id, corto, nombre, ensena, efecto, mundo, duelo, especie), santuario: 2, inspiracion: `${CS}; ${M2}: ${especie}` });
 
 /**
+ * Las opciones que enseñan los maestros de la fauna de cada escenario del 1 (Berón 2026-12-26: uno por especie;
+ * modules/maestros/data). D53: ningún hechizo nuevo, una opción cada uno.
+ */
+const M4 = "un maestro de la fauna del santuario 1 (modules/maestros/data)";
+const m4 = (id: string, corto: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string): OpcionHechizo => ({ ...m1(id, corto, nombre, ensena, efecto, mundo, duelo, especie), inspiracion: `${CS}; ${M4}: ${especie}` });
+/** Los de las nubes, en el santuario 3 (Berón 2027-01-01). */
+const m5 = (...a: Parameters<typeof m4>): OpcionHechizo => ({ ...m4(...a), santuario: 3, inspiracion: `${CS}; un maestro de la fauna de las nubes (modules/maestros/data/nubes.ts): ${a[7]}` });
+/** Los de earth medio, en el santuario 1 (Berón 2027-01-02). */
+const m6 = (...a: Parameters<typeof m4>): OpcionHechizo => ({ ...m4(...a), inspiracion: `${CS}; un maestro de la fauna de earth medio (modules/maestros/data/earth-medium.ts): ${a[7]}` });
+
+/**
  * T56 (Berón 2026-12-11, D53: «parece que algunos hechizos comparten la misma base, como bigotes y eco… ambos son solo
  * para rastrear; es ideal tener el mínimo de hechizos; … que dicho hechizo tenga su selector de radio o filtro o lo
  * necesario para que la orca y la morsa tengan su opción específica, mientras una hechicera puede usar el hechizo en
@@ -170,6 +181,21 @@ export const RASTREAR: Hechizo = {
     m2("vidrio", "Vidrio", "Hilo de vidrio", "monorhaphis", "su luz viaja por un hilo de vidrio hasta los suyos, aunque estén lejos", revelar("personas", 600), "vinculo", "las espículas de las esponjas de vidrio llevan la luz como fibras ópticas (Sundar et al. 2003); la de Monorhaphis mide hasta 3 m y tiene 11 000 años (Jochum et al. 2012)"),
     m2("siglos", "Siglos", "Paciencia de siglos", "somniosus", "nota a los animales en el agua fría y oscura, despacio, sin que lo noten", revelar("animales", 800), "presagio", "el tiburón de Groenlandia, el pez más lento, caza en el agua helada y oscura y vive unos 400 años (Watanabe et al. 2012; Nielsen et al. 2016)"),
     m2("reves", "Revés", "Del derecho y del revés", "hallucigenia", "ve lo que está escondido o al revés de como parece, alrededor", revelar("seres", 120), "presagio", "la hallucigenia se dibujó del revés y con la cabeza en la cola hasta 1991 y 2015 (Ramsköld y Hou 1991; Smith y Caron 2015)"),
+    m4("rugido", "Rugido", "Rugido del león", "leon", "su voz llega a todos los integrantes, estén donde estén", revelar("personas", 1500), "vinculo", "el rugido del león se oye a unos 8 km y dice a la manada dónde está cada uno"),
+    m4("infrasonido", "Grave", "Voz bajo el oído", "elefante-africano", "habla en un tono tan grave que nadie más lo oye y localiza a los suyos", revelar("personas", 2000), "vinculo", "los elefantes se llaman con infrasonidos que otra familia reconoce a más de 2 km (Payne et al. 1986; McComb et al. 2003)"),
+    m4("cuenta", "Cuenta", "Cuenta de voces", "hiena-manchada", "sabe cuántos seres hay alrededor antes de verlos", revelar("seres", 500), "presagio", "la hiena manchada distingue por las voces cuántas extrañas hay antes de acercarse (Benson-Amram et al. 2011)"),
+    m4("ondas", "Ondas", "Piel que nota las ondas", "cocodrilo-nilo", "nota a los animales por las ondas que hacen", revelar("animales", 120), "presagio", "los puntos de la piel del cocodrilo notan las ondas más pequeñas del agua (Soares 2002; Leitch y Catania 2012)"),
+    m4("atalaya", "Atalaya", "Vista de atalaya", "jirafa", "ve por encima de todo a los seres que andan lejos", revelar("seres", 900), "presagio", "la jirafa ve la llanura desde unos 5 m de alto, y las demás especies se fían de su vigilancia"),
+    m4("acecho", "Acecho", "Acecho", "leopardo-africano", "encuentra a los animales cercanos sin que lo noten", revelar("animales", 250), "presagio", "el leopardo se acerca a pocos metros de la presa antes de saltar y sube lo cazado a un árbol"),
+    m4("votacion", "Votación", "Votación de estornudos", "licaon", "junta a los integrantes y deciden a la vez", revelar("personas", 400), "vinculo", "los licaones votan con estornudos si salen a cazar (Walker et al. 2017)"),
+    m4("trino", "Trino", "Trino de canario", "beluga", "habla con los integrantes a través del hielo", revelar("personas", 900), "vinculo", "la beluga silba y trina tanto que los marineros la llamaban canario del mar"),
+    m4("huellas", "Huellas", "Tras las huellas del oso", "gaviota-marfil", "encuentra a los animales lejanos sobre el hielo", revelar("animales", 700), "calma", "la gaviota marfil sigue a los osos polares por el hielo y come lo que dejan"),
+    m4("ultravioleta", "Invierno", "Ojos de invierno", "reno", "ve a los animales que la nieve esconde", revelar("animales", 350), "presagio", "el reno ve la luz ultravioleta: en la nieve el liquen y el pelo se le ven oscuros (Hogg et al. 2011)"),
+    m5("rastrillo", "Rastrillo", "Rastrillo del barro", "hibbertopterus", "palpa con los brazos y encuentra a los animales escondidos muy cerca", revelar("animales", 90), "presagio", "el Hibbertopterus barría el fondo con sus brazos espinosos para encontrar comida"),
+    m5("ojos-de-dia", "Ojos", "Ojos de día", "pulmonoscorpius", "mira un momento, quieta, y ve a los animales de alrededor", revelar("animales", 300), "presagio", "el Pulmonoscorpius tenía los ojos laterales enormes: cazaba de día y con la vista"),
+    m6("gran-olfato", "Olfatazo", "Olfato de tiranosaurio", "tiranosaurio", "huele a los animales que aún no se ven", revelar("animales", 800), "presagio", "el hueco del olfato en el cráneo del tiranosaurio es de los mayores de su grupo (Zelenitsky et al. 2009)"),
+    m6("ojos-de-corredor", "Corredor", "Ojos de corredor", "ornitomimo", "ve pronto a todos los que andan por lo abierto", revelar("seres", 450), "presagio", "el ornitomimo tenía los ojos grandes y a los lados, y corría en cuanto hacía falta"),
+    m6("agua-baja", "Agua baja", "Hocico en el agua baja", "campsosaurio", "espera quieta y nota a los animales muy cercanos", revelar("animales", 70), "calma", "el campsosaurio esperaba a los peces en el agua baja, con la punta del hocico fuera"),
   ],
 };
 
@@ -200,6 +226,17 @@ export const IMPULSO: Hechizo = {
     m1("buceo", "Buceo", "Buceo del visón", "vison", "bucea y nada deprisa", cuerpo(1, 2), "esquiva", "el visón bucea hasta 5 m para pescar (y en las granjas no tiene agua)"),
     m2("chorro", "Chorro", "Chorro del pulpo", "pulpo", "sale disparada en el agua, a chorro", cuerpo(1, 2, 12), "esquiva", "el pulpo nada a chorro expulsando el agua del manto por el sifón (Wells 1978)"),
     m2("flotar", "Flotar", "Flotación del nautilo", "nautilo", "sube y baja en el agua sin esfuerzo, como quien regula su peso", cuerpo(1, 1.5), "escudo", "el nautilo regula su flotación con el gas de las cámaras de su concha (Ward 1987)"),
+    m4("lecho", "Lecho", "Galope del lecho", "hipopotamo", "corre por el fondo del agua en vez de nadar", cuerpo(1, 1.7), "escudo", "el hipopótamo no nada: galopa por el fondo del río (Coughlin y Fish 2009)"),
+    m4("migracion", "Migración", "Paso de la migración", "nu", "camina ligera durante mucho rato, y cruza los ríos", cuerpo(1.4, 1.3, 40), "aliento", "el ñu del Serengeti da cada año la vuelta entera detrás de la lluvia (Hopcraft et al. 2015)"),
+    m4("esprint", "Esprint", "Esprint", "guepardo", "la carrera más rápida, muy corta", cuerpo(1.8, 1, 10), "descarga", "el guepardo corre a más de 90 km/h, pero solo unos segundos (Sharp 1997; Wilson et al. 2013)"),
+    m4("rebote", "Rebote", "Rebote", "gacela-thomson", "salta con las cuatro patas a la vez y cambia de rumbo", cuerpo(1.7, 1, 15), "esquiva", "la gacela de Thomson rebota ante los licaones y ellos eligen a las que rebotan menos (FitzGibbon y Fanshawe 1988)"),
+    m4("zancada", "Zancada", "Zancada larga", "avestruz", "corre muy deprisa durante un buen rato", cuerpo(1.8, 1, 25), "esquiva", "el avestruz corre a unos 70 km/h y sus tendones le devuelven parte de cada zancada (Rubenson et al. 2011)"),
+    m4("respiradero", "Grieta", "Respiradero", "foca-anillada", "nada mucho rato bajo el hielo y siempre sabe volver", cuerpo(1, 1.7, 35), "aliento", "la foca anillada abre y mantiene respiraderos en el hielo con las uñas de las aletas"),
+    m4("vuelo-hondo", "Hondo", "Vuelo bajo el agua", "arao", "vuela bajo el agua con las alas", cuerpo(1, 1.9), "esquiva", "el arao de Brünnich bucea a más de 200 m batiendo las alas (Croll et al. 1992)"),
+    m5("en-linea", "En línea", "Vuelo en línea", "meganeura", "avanza muy deprisa, todo recto", cuerpo(1.7, 1, 20), "esquiva", "la Meganeura volaba rápido y en línea: sus alas no le dejaban girar en seco"),
+    m6("dos-patas", "Dos patas", "Sobre dos patas", "edmontosaurio", "se levanta y corre un buen rato", cuerpo(1.6, 1, 25), "esquiva", "el edmontosaurio andaba a cuatro patas y corría sobre dos"),
+    m6("embestida", "Embestida", "Embestida de cúpula", "paquicefalosaurio", "un empujón corto y derecho", cuerpo(1.7, 1, 12), "descarga", "una de cada cinco cúpulas de paquicefalosaurio tiene golpes curados"),
+    m6("salto-en-hoz", "Hoz", "Salto de la hoz", "aquerorraptor", "el impulso de un salto, y nada más", cuerpo(1.8, 1, 10), "descarga", "los parientes del aquerorraptor sujetaban a la presa con la garra en hoz"),
   ],
 };
 
@@ -236,6 +273,18 @@ export const CUIDAR: Hechizo = {
     // T101 (D130): el cangrejo herradura pasa a emblema del 2; su sitio de maestro (y de opción), al gusano de Pompeya.
     m2("vellon", "Vellón", "Vellón del gusano de Pompeya", "alvinella", "aguanta quieta el calor y lo áspero, arropada por quien cuida", { tipo: "cuidar", que: "calma" }, "escudo", "el gusano de Pompeya vive con la cola en agua de hasta 50 °C, cubierto de un vellón de bacterias que alimenta con moco (Ravaux et al. 2013; Grzymski et al. 2008)"),
     m2("paciencia", "Paciencia", "Paciencia del celacanto", "celacanto", "vive despacio y en calma, sin prisa", { tipo: "cuidar", que: "calma" }, "calma", "el celacanto vive unos 100 años y su gestación dura cinco (Mahé et al. 2021)"),
+    m4("rayas", "Rayas", "Rayas que despistan", "cebra", "las moscas y el agobio no encuentran dónde posarse: baja el estrés", { tipo: "cuidar", que: "calma" }, "escudo", "a los tábanos les cuesta posarse en las rayas de la cebra (Caro et al. 2019)"),
+    m4("barro", "Barro", "Baño de barro", "rinoceronte-negro", "refresca y calma, y nada atraviesa la costra", { tipo: "cuidar", que: "calma" }, "escudo", "el rinoceronte se reboza en barro para refrescarse y librarse del sol y de los parásitos"),
+    m4("rebano", "Rebaño", "Rebaño que vuelve", "bufalo-cafre", "nadie se queda atrás: baja la soledad", { tipo: "cuidar", que: "compania" }, "escudo", "las búfalas señalan hacia dónde quieren ir y el rebaño sigue a la mayoría (Prins 1996)"),
+    m4("madriguera", "Refugio", "De espaldas a la madriguera", "facoquero", "un sitio seguro al que volver: baja el estrés", { tipo: "cuidar", que: "calma" }, "escudo", "el facóquero entra de espaldas en madrigueras ajenas, con los colmillos hacia fuera"),
+    m4("amistad", "Amistad", "Amistad larga", "babuino", "una amistad de años: baja la soledad", { tipo: "cuidar", que: "compania" }, "calma", "las crías de las babuinas con más amistades sobreviven más (Silk, Alberts y Altmann 2003)"),
+    m5("savia", "Savia", "Sorbo de savia", "mazothairos", "bebe lo justo y recupera las fuerzas", { tipo: "cuidar", que: "forma" }, "aliento", "el orden del Mazothairos clavaba el pico en las plantas y les sorbía el jugo"),
+    m5("muda", "Muda", "Muda a salvo", "arthropleura", "se esconde y espera hasta que la piel nueva endurece", { tipo: "cuidar", que: "calma" }, "escudo", "la Arthropleura crecía mudando, quizá dentro de un tronco hueco"),
+    m5("nido", "Nido", "Guardia del nido", "myriacantherpestes", "se queda al lado de los suyos sin moverse", { tipo: "cuidar", que: "compania" }, "vinculo", "algunos milpiés de hoy se quedan a guardar el nido de tierra"),
+    m6("gola", "Gola", "Detrás de la gola", "triceratops", "alguien grande se pone delante: baja el estrés", { tipo: "cuidar", que: "calma" }, "escudo", "un tricerátops sobrevivió a un tiranosaurio plantándole cara: su cuerno roto está curado"),
+    m6("coraza", "Coraza", "Coraza", "anquilosaurio", "respira hondo y recupera las fuerzas bajo la armadura", { tipo: "cuidar", que: "forma" }, "escudo", "al anquilosaurio, echado, por arriba solo se le ve hueso"),
+    m6("nidada", "Nidada", "Calor de nidada", "anzu", "abriga a los suyos con los brazos: baja la soledad", { tipo: "cuidar", que: "compania" }, "vinculo", "varios parientes del anzu se fosilizaron sentados sobre sus huevos, con los brazos encima"),
+    m6("escondite", "Escondite", "Escondite", "tescelosaurio", "un rincón donde nadie mira: baja el estrés", { tipo: "cuidar", que: "calma" }, "esquiva", "el tescelosaurio, pequeño, vivía junto al río y quizá excavaba"),
   ],
 };
 

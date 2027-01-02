@@ -107,6 +107,11 @@ export class FiguraMorfologica {
     return m;
   }
 
+  /** Su esqueleto con las medidas de ahora (tras `remodelar`): la cara (O14) se pone en él. */
+  get esqueleto(): readonly Hueso[] {
+    return this.esq;
+  }
+
   /** El nodo de un hueso (para colgarle algo: lo que lleva en la mano; T21). */
   nodo(id: string): THREE.Object3D | undefined {
     return this.nodos.get(id);

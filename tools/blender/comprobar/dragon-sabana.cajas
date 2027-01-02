@@ -1,0 +1,7 @@
+# piece | comparison | sheet (docs/design/referencias/) | crop of the sheet in px = view of VPIEZA …
+cabeza | cabeza | dragon-sabana-planos-cabeza.jpg | 20,65,345,345=frontal 385,35,790,345=lateral 805,55,1010,345=superior 1030,55,1290,345=posterior
+torso | torso | dragon-sabana-DR-03-torso.jpg | 32,65,480,367=lateral 517,65,812,367=frontal 1180,50,1480,365=superior
+patas | patas | dragon-sabana-DR-05-patas.jpg | 62,110,200,355=del-lateral 215,110,320,355=del-frontal 610,110,720,355=tras-lateral 725,110,835,355=tras-frontal 165,710,350,900=pie
+cola | cola | dragon-sabana-DR-06-cola.jpg | 10,80,840,285=lateral
+conjunto | conjunto | dragon-sabana-DR-07-armadura.jpg | 35,55,625,320=lateral
+conjunto | alas | dragon-sabana-DR-04-alas.jpg | 48,88,698,283=superior

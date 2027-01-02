@@ -61,8 +61,10 @@ await page.addInitScript(() => {
     });
 });
 await page.goto(`${url}?prueba${prof ? `&profundidad=${prof}` : ""}`);
-await page.click('.start-screen .mw-pick[data-pick="aereo"]');
-await page.click('.start-screen .mw-go[data-go="aereo"]');
+// The cover → Simulación → the realm of the clouds (the 3, aire) focused → «Ir» (docs/design/portada.md).
+await page.click('.portada [data-ir="simulacion"]');
+await page.evaluate(() => window.codeshipInicio.probar.enfocar("reino"));
+await page.click('.start-screen [data-mf="ir"]');
 await page.waitForFunction(() => window.codeshipS3 && performance.getEntriesByName("codeship-primer-fotograma").length, null, { timeout: 300_000 });
 page.load = await page.evaluate(() => performance.getEntriesByName("codeship-primer-fotograma")[0].startTime - (performance.getEntriesByName("codeship-inicio-elegido")[0]?.startTime ?? 0));
 // The CPU time of the frame's parts, the GPU time of the render (EXT_disjoint_timer_query_webgl2) and the parts' switches.

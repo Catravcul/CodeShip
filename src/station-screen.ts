@@ -158,7 +158,7 @@ export class StationScreen {
     this.toast = this.ui.querySelector(".st-toast")!;
     this.ui.querySelector(".st-back")!.addEventListener("click", () => this.exit());
     this.panel.addEventListener("click", (e) => this.onClick(e));
-    // The camera joystick turns the hangar view (reglas.md §5.7: never a drag on the screen).
+    // The camera joystick turns the hangar view.
     this.camStick = new CameraStick(root, "st-look", (yaw) => this.view.orbit(yaw, 0));
     window.addEventListener("keydown", (e) => {
       if (this.active && !this.duel.visible && e.code === "Escape") this.exit();

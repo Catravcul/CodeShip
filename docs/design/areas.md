@@ -12,6 +12,10 @@
   como esferas en el mapa y filas con su oficio («· volando», «· de camino»); «Ir» va a donde está esa persona (con
   Viaje, por el camino real; con Teletransporte, a su lado). «Todas» sigue siendo las áreas. Puro y con pruebas:
   `withPeople`, `personOf`, `PEOPLE_CATEGORY` de `tasks/application/areas.ts`.
+- La Sabana y el polo no dan `people()`: ponen a su gente entre sus sitios, con ids `persona:`. Sin `goPerson`, el «Ir» de
+  esas filas va al `go` de la escena (`irAlNodo`, con prueba); antes no hacía nada (Berón, 2026-12-27). En la Sabana
+  aparece junto a la persona en suelo libre (`sabana/domain/junto-persona.ts`) o, si está en una sala con interior
+  aparte, dentro de ella; `src/sabana-junto-persona.test.ts` lo recorre para todos, a varias horas y días.
 - Santuario 3: las 16 entrenadoras del santuario 1 (`TrainerCrowd.positions`), al punto del camino más cercano a ella.
   Santuario 1: sus 33 personas (al sitio de su bloque del día). Las naves no tienen (solo está Doménica).
 
@@ -260,6 +264,10 @@ Lo que ya tenían el 2 y el 3, ahora en el santuario 1 (`sanctuary-one/applicati
   no, donde está él (en el agua del tronco o del globo); y lo sigue hasta que mueve el joystick (o un reto, un vuelo o
   una ruta se la llevan). Mientras él vuela en su alfombra no hay dónde ponerse: se queda donde está (nunca cayendo) y
   aparece a su lado al posarse. También el cerdo del globo y la anaconda (su cabeza).
+- **O16, seguir de verdad**: «Personajes» lleva siempre junto a él y va con él cada fotograma con el mismo hueco
+  (`Seguimiento.frame` da `en`) hasta mover el joystick, que se pone ámbar con «Siguiendo»; en todas las escenas con Mapa
+  de personajes y tras las compuertas (guarda `src/seguir-escenas.test.ts`;
+  [emblemas-y-protectores.md](emblemas-y-protectores.md#o16-2026-12-16-cerca-de-su-guardián-y-con-él-desde-el-mapa)).
 - En vivo (iPhone 13): el Mapa del 1 con 27 lugares y sus chips (Exterior 7, Criaturas 1, Autocuidado 4, Producción y
   talleres 9, Entrenamiento 4, Estudio y ciencia 2, humanos 33, maestros y criaturas 16), 27 planos; «Ir» a
   Laboratorios deja en su piso; «Ir» a Nevaeh, a 5,7 m mirándola, y la siguió del restaurante por las ramas y el globo

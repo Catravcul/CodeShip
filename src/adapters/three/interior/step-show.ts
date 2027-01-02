@@ -74,6 +74,8 @@ const TARGET_INSET = 0.12;
 const TARGET_MAX = 0.7;
 /** What she holds or works in at a target (a bowl, the tablet) is this far in front of her (m): at her hands. */
 const HANDS_AHEAD = 0.35;
+/** How far toward the camera from there what she works in is held, m. */
+const HELD_TO_CAMERA_M = 0.16;
 /** Actions that work in a vessel (bowl, board, tablet): at a target they happen at her hands. */
 const USES_VESSEL: ReadonlySet<string> = new Set(["cascar", "batir", "remover", "calentar", "hervir", "hornear", "moler", "amasar", "cortar", "lavar", "reposar", "emplatar", "sazonar", "programar", "revisar", "tomar"]);
 /** The floor bowl with its contents as a box (centre height and half size, m) for the clearance rule… */
@@ -631,6 +633,15 @@ export class StepShow {
     return bowl.setY(bowl.y + 0.04);
   }
 
+  /** Where the tool she works `at` with is: over it in the ring's galley; elsewhere toward her right hand, out of her sleeve. */
+  private grip(at: THREE.Vector3): THREE.Vector3 {
+    this.w.copy(at);
+    if (this.df!.kitchen) return this.w;
+    this.w.x += (this.hand.x - at.x) * 0.6;
+    this.w.z += (this.hand.z - at.z) * 0.6;
+    return this.w;
+  }
+
   /** In front of her at her hands (for a target's steps: what she holds or works in), height `y` clamped. */
   private atHands(out: THREE.Vector3, y: number): THREE.Vector3 {
     const f = this.df!;
@@ -812,6 +823,12 @@ export class StepShow {
     // the camera looks over: neither a round tank nor her own body hides it (PX-20).
     const inHand = v.place === "objetivo" && IN_HAND.has(v.action);
     const s = inHand ? this.hands.copy(this.hand).setY(this.hand.y + 0.06) : v.place === "objetivo" && USES_VESSEL.has(v.action) ? this.atHands(this.hands, target.y) : target;
+    // Held a little toward the camera: before her near arm and what hangs from it (Doménica's poncho hid the package,
+    // the scissors and the food in the Starship's galley: PX-20), not behind them.
+    if (s === this.hands && !inHand && !this.df!.kitchen && !this.low(v)) {
+      const cam = this.tmp.set(this.df!.camera.x - s.x, 0, this.df!.camera.z - s.z);
+      if (cam.lengthSq() > 1e-4) s.add(cam.setLength(HELD_TO_CAMERA_M));
+    }
     const food = p.food;
     const vessel = (): THREE.Vector3 => {
       // The vessel the step works in, at its spot; returns where food sits inside it.
@@ -823,7 +840,7 @@ export class StepShow {
       else if (v.vessel === "tabla") this.show(p.board, s.x, s.y + 0.012, s.z);
       else if (v.vessel === "bolsa") {
         // The package floats at the galley, held by her hands (0 g: nothing rests on a counter).
-        const at = this.v.copy(s).lerp(this.hand, 0.5);
+        const at = this.v.copy(s).lerp(this.hand, 0.25);
         this.show(p.pouch, at.x, at.y, at.z).rotation.y = this.df!.yaw;
         return at.setY(at.y + 0.03);
       }
@@ -871,7 +888,8 @@ export class StepShow {
         const at = vessel();
         pile(at, 3, 0.03, v.heat ? 1 : 0.5);
         const a = this.clock * 9;
-        const spoon = this.show(p.spoon, at.x + Math.cos(a) * 0.035, at.y + 0.09, at.z + Math.sin(a) * 0.035);
+        const g = this.grip(at);
+        const spoon = this.show(p.spoon, g.x + Math.cos(a) * 0.035, g.y + 0.09, g.z + Math.sin(a) * 0.035);
         spoon.rotation.z = 0.3;
         if (v.heat) this.emitAt(at.x, at.y + 0.04, at.z, "rise", 0xffffff);
         break;
@@ -937,7 +955,8 @@ export class StepShow {
         }
         const at = vessel();
         pile(at, 3, 0.02 + 0.02 * (1 - t), 2);
-        this.show(p.spoon, at.x, at.y + 0.08, at.z).rotation.z = 0.2 * Math.sin(this.clock * 12);
+        const g = this.grip(at);
+        this.show(p.spoon, g.x, g.y + 0.08, g.z).rotation.z = 0.2 * Math.sin(this.clock * 12);
         this.emitAt(at.x, at.y + 0.05, at.z, "burst", TINT[v.tint ?? "generico"] ?? 0xffffff);
         break;
       }
@@ -970,7 +989,9 @@ export class StepShow {
         // supports were hidden behind the knife when it sat on the line to the camera).
         // (`at` may be `this.v`: the side is kept in plain numbers.)
         const sl = Math.hypot(toCam.z, toCam.x);
-        const side = sl < 1e-3 ? { x: 1, z: 0 } : { x: toCam.z / sl, z: -toCam.x / sl };
+        // To the side away from her: on the other, her poncho hides it.
+        const away = (toCam.z * (at.x - this.feet.x) - toCam.x * (at.z - this.feet.z)) > 0 ? -1 : 1;
+        const side = sl < 1e-3 ? { x: 1, z: 0 } : { x: (away * toCam.z) / sl, z: (-away * toCam.x) / sl };
         const tool = kitchen ? this.w.set(at.x + 0.02, at.y + 0.03, at.z + 0.06) : this.w.set(at.x + toCam.x * 0.1 - side.x * 0.1, at.y + 0.02, at.z + toCam.z * 0.1 - side.z * 0.1);
         if (cut && v.vessel === "bolsa") {
           const sc = this.show(p.scissors, tool.x, tool.y, tool.z);
@@ -983,8 +1004,9 @@ export class StepShow {
         break;
       }
       case "lavar": {
-        // A low target's drinker is lifted and washed over her right hand, where her body does not hide it.
-        const at = v.place === "objetivo" ? (this.low(v) ? this.v.copy(this.hand).setY(this.hand.y + 0.12) : this.v.copy(s)) : vessel();
+        // At a target (a drinker, the aquarium's glass) it is washed over her right hand, where neither her body nor
+        // her poncho hides it.
+        const at = v.place === "objetivo" ? this.v.copy(this.hand).setY(this.hand.y + (this.low(v) ? 0.12 : 0.08)) : vessel();
         pile(at, 2, 0.025, 1);
         this.emitAt(at.x, at.y + 0.3, at.z, "fall", TINT.agua!);
         break;

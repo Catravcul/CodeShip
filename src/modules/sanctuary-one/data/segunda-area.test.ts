@@ -5,7 +5,7 @@ import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { faltasFases, faltasVientre } from "@modules/fauna/domain/vientre";
 import { HAMBRE_PRESA, inicio, pasoTrato } from "@modules/fauna/domain/ataque-humano";
 import { figuraDeEspecie, morfologia } from "@modules/fauna/data/morfologia";
-import { AREA2_S1, cicloGigante, cuerpoGigante, enCamino, enAgua, guardiaGigante, largoCamino, rondaGigante, tallaGigante } from "./segunda-area";
+import { AREA2_S1, TROMPA_BAILE, cicloGigante, cuerpoGigante, trompaAlzada, enCamino, enAgua, guardiaGigante, largoCamino, rondaGigante, tallaGigante } from "./segunda-area";
 
 /** K7 (sustituye a K5): the 1's second area as data, today the Serengeti; any biome put in AREA2_S1 must pass these. */
 const B = AREA2_S1;
@@ -62,6 +62,39 @@ describe(`K7: la segunda área del 1 (${B.nombre})`, () => {
     expect(R.radio + tallaGigante(B).largo / 2).toBeLessThan(B.half);
   });
 
+  it("O10: baila mientras ronda: se abre hacia fuera y vuelve, trota y afloja, y a ratos alza la trompa; dentro de su pieza", () => {
+    const R = rondaGigante(B);
+    const T = tallaGigante(B);
+    expect(R.baile, "su ronda, un baile").toBeDefined();
+    const rs: number[] = [];
+    const vs: number[] = [];
+    const alza: number[] = [];
+    let lejos = 0;
+    let prev = estadoDragon(R, R.transicionS);
+    for (let t = R.transicionS + 0.5; t < R.rondaS - R.transicionS; t += 0.5) {
+      const e = estadoDragon(R, t);
+      rs.push(Math.hypot(e.en.x, e.en.z));
+      vs.push(Math.hypot(e.en.x - prev.en.x, e.en.z - prev.en.z) / 0.5);
+      alza.push(trompaAlzada(R, e));
+      for (const b of cuerpoGigante(B, R, e, t)) lejos = Math.max(lejos, Math.hypot(b.x, b.z) + b.r);
+      prev = e;
+    }
+    expect(Math.max(...rs) - R.radio, "se abre hacia fuera").toBeGreaterThan(0.15 * T.largo);
+    expect(Math.max(...vs), "trota").toBeGreaterThan(1.25 * R.velocidad);
+    expect(Math.min(...vs), "afloja").toBeLessThan(0.8 * R.velocidad);
+    expect(Math.max(...alza), "alza la trompa").toBeCloseTo(1, 2);
+    expect(Math.min(...alza)).toBe(0);
+    expect(alza.filter((a) => a > 0.5).length / alza.length, "a ratos").toBeLessThan(0.5);
+    expect(TROMPA_BAILE.cadaS).toBeGreaterThan(TROMPA_BAILE.dura);
+    expect(lejos, "dentro de su pieza").toBeLessThan(B.half);
+    // The trunk's tip up with it (its guard's body: its body checks it clear).
+    const t0 = Array.from({ length: 400 }, (_, i) => R.transicionS + i).find((t) => trompaAlzada(R, estadoDragon(R, t)) > 0.99)!;
+    const arriba = cuerpoGigante(B, R, estadoDragon(R, t0), t0).at(-1)!;
+    const t1 = Array.from({ length: 400 }, (_, i) => R.transicionS + i).find((t) => trompaAlzada(R, estadoDragon(R, t)) === 0)!;
+    const abajo = cuerpoGigante(B, R, estadoDragon(R, t1), t1).at(-1)!;
+    expect(arriba.y - abajo.y).toBeGreaterThan(0.2 * T.largo);
+  });
+
   it("la fauna de base: en la librería, al doble de su tamaño real (reglas.md §6.3), en sitios del Mapa", () => {
     expect(B.fuera).toBeGreaterThanOrEqual(2);
     const ids = new Set(B.sitios().map((s) => s.id));
@@ -86,6 +119,8 @@ describe(`K7: la segunda área del 1 (${B.nombre})`, () => {
     }
     expect(meses.size).toBe(M.camino.length);
     for (const f of B.fauna.filter((q) => q.migra)) expect(f.sitio, f.id).toBe("migracion");
+    // Berón 2026-12-16 («no veo las marchas»): la marcha se ve como tal, apretada: un animal cada pocos metros.
+    for (const f of B.fauna.filter((q) => q.migra)) expect((largoCamino(M) * M.largo) / f.n, f.id).toBeLessThan(20);
   });
 
   it("los tratos con ella (K4): los que atacan avisan antes, nadie manda a la cama de un golpe, todos con fuente", () => {

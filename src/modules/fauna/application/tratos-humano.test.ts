@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TratosHumano, definido, type AnimalCerca } from "./tratos-humano";
+import { TratosHumano, alcanzaEnAltura, definido, type AnimalCerca } from "./tratos-humano";
 import type { TratoHumano } from "../domain/ataque-humano";
 
 const OSA: TratoHumano = {
@@ -83,5 +83,49 @@ describe("los animales y una persona en la escena (K4)", () => {
     expect(definido("una morsa")).toBe("la morsa");
     expect(definido("un lobo ártico")).toBe("el lobo ártico");
     expect(definido("Doménica")).toBe("Doménica");
+  });
+});
+
+describe("el ataque sigue en la escena (2026-12-16)", () => {
+  const OSO: TratoHumano = { ...OSA, acoso: { golpes: 3, cadenciaS: 1, como: "te muerde el cuello", despues: "vigila", vigilaS: 10 } };
+  it("hambriento y encima de ella: la sujeta (la escena lo pega a ella), la esquina dice que se defienda y cada mordisco va a su salud", () => {
+    const t = new TratosHumano({ Bear: OSO }, { Bear: "un oso polar" });
+    const golpes: string[] = [];
+    let atacando = false;
+    let texto = "";
+    for (let k = 0; k < 40; k++) {
+      const r = t.paso(0.25, { ...ELLA, x: k * 0.01 }, [osa({ x: 2, conCrias: false, hambre: 0.9 })]);
+      golpes.push(...r.golpes.map((g) => g.causa));
+      const a = r.acciones.get(7);
+      if (a?.fase === "ataca") {
+        atacando = true;
+        texto = r.aviso ?? "";
+        expect(a.haciendo).toBe("atacar-humano");
+      }
+    }
+    expect(atacando).toBe(true);
+    expect(texto).toMatch(/Defiéndete/);
+    expect(golpes.filter((g) => g.includes("te muerde el cuello")).length).toBeGreaterThanOrEqual(2);
+  });
+  it("si se defiende con un hechizo, la suelta", () => {
+    const t = new TratosHumano({ Bear: OSO }, { Bear: "un oso polar" });
+    const msgs: string[] = [];
+    for (let k = 0; k < 40; k++) msgs.push(...t.paso(0.25, { ...ELLA, x: k * 0.01, seDefiende: k > 6 }, [osa({ x: 2, conCrias: false, hambre: 0.9 })]).mensajes);
+    expect(msgs.some((m) => m.startsWith("Le plantas cara"))).toBe(true);
+  });
+});
+
+describe("alcanzaEnAltura: volando fuera de su alcance no la atacan (Berón 2026-12-17 16:18)", () => {
+  const oso = { animalY: 0, largoM: 4.8, animalVuela: false, escala: 2 };
+  it("un oso no alcanza a quien vuela por encima de lo que se alza", () => {
+    expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: true })).toBe(false);
+    expect(alcanzaEnAltura({ ...oso, ellaY: 3, ellaVuela: true })).toBe(true);
+    // Flying far below it (under a ledge), it does not reach down either.
+    expect(alcanzaEnAltura({ ...oso, animalY: 40, ellaY: 10, ellaVuela: true })).toBe(false);
+  });
+  it("a pie, la banda de siempre; un ave que vuela la alcanza en el aire", () => {
+    expect(alcanzaEnAltura({ ...oso, ellaY: 8, ellaVuela: false })).toBe(true);
+    expect(alcanzaEnAltura({ ...oso, ellaY: 30, ellaVuela: false })).toBe(false);
+    expect(alcanzaEnAltura({ animalY: 20, largoM: 1, animalVuela: true, escala: 2, ellaY: 22, ellaVuela: true })).toBe(true);
   });
 });

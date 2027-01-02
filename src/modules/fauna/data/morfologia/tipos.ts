@@ -176,7 +176,8 @@ export interface Morfologia {
   readonly id: string;
   readonly nombre: string;
   readonly latin: string;
-  readonly santuario: 1 | 2 | 3;
+  /** El 4, el subterráneo: el oasis (oasis.ts). */
+  readonly santuario: 1 | 2 | 3 | 4;
   /** Dónde vive en el santuario («nave», «fuera», «mar»…). */
   readonly donde: string;
   /** Sin boca (ficción: el kraken, D164): «comer» no mueve boca alguna. */

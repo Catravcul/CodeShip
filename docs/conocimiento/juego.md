@@ -149,3 +149,12 @@ en [testing.md](../testing.md) y [agentes.md](../agentes.md).
 - **Medido:** 2026-12-11 (T72).
 - **Cómo se evita:** reiniciar vite (solo el propio, por su puerto).
 - **Dónde:** `npx vite --port <p> --strictPort`.
+
+### Un botón guardado de una tarjeta muere cuando la tarjeta se vuelve a dibujar
+
+- **Síntoma:** en la elección de reto, tocar «Practicar el acople» no hace nada (PX-47 en el CI 50228426346; en
+  local pasaba).
+- **Medido:** 2026-12-18. `renderCard` (aerial-sanctuary.ts) reescribe `innerHTML` cuando cambia su clave (quien
+  está de turno llega o se va); el `click()` de un botón ya fuera de la página no llega al oyente de la tarjeta.
+- **Cómo se evita:** no guardar nodos de una tarjeta para después: buscarlos al tocar (`vivo` en ui/machine-panel.ts).
+- **Dónde:** `src/ui/machine-panel.ts`.

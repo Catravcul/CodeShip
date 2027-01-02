@@ -126,10 +126,40 @@ const NAMED: Readonly<Record<string, Look>> = {
   karen: base({ hairStyle: "largo", hair: 0x2a1a12, skin: 0xd09a7a, eyes: 0x2a1c12, feminine: true, jaw: 0.72, lips: 0xb0606a, height: 1.58, build: -0.05, top: 0xf4f2ee, sleeveless: true, skirt: { color: 0x2e2433, len: 0.42, flare: 1.5 }, pants: 0x2e2433, shoes: 0x2a2a2e }, BERON),
   alicita: base({ hairStyle: "largo", hair: 0x141210, skin: 0xe0a888, eyes: 0x2a1c12, feminine: true, jaw: 0.74, lips: 0xb8646a, height: 1.56, build: 0, top: 0x6a8c3a, jacket: 0x18191c, pants: 0x2a2a30 }, BERON),
   ducristin: base({ hairStyle: "corto", hair: 0x1a1a1e, skin: 0xc89272, eyes: 0x2a1c12, jaw: 0.82, height: 1.72, build: 0.05, top: 0xf4f4f4, jacket: 0x22283a, tie: 0x5a8fc0, pants: 0x22283a, shoes: 0x141416 }, BERON),
-  josedrilo: base({ hairStyle: "media-melena", hair: 0x4a3426, skin: 0xdcae90, eyes: 0x3a2a1c, jaw: 0.74, beard: "de-dias", height: 1.78, build: -0.1, top: 0x3a3a3e, jacket: 0x1c1a1a, pants: 0x4a3a32 }, BERON),
+  josedrilo: base({ hairStyle: "media-melena", hair: 0x4a3426, skin: 0xdcae90, eyes: 0x3a2a1c, jaw: 0.74, beard: "de-dias", height: 1.78, build: -0.1, top: 0x272424, jacket: 0x2d1f1a, pants: 0x452d23 }, BERON),
   maite: base({ hairStyle: "largo-ondulado", hair: 0x7a4a30, skin: 0xe8bca0, eyes: 0x4a2c1c, feminine: true, jaw: 0.72, lips: 0xc0706e, height: 1.62, build: 0, top: 0x2a2a2e, jacket: 0x5a4030, pants: 0x2a3450 }, BERON),
   shalva: base({ hairStyle: "corto", hair: 0x4a3a2c, skin: 0xd9a888, eyes: 0x3a2a1c, jaw: 0.85, height: 1.74, build: 0.05, top: 0x3c4a2e, sleeves: 0x3c4a2e, pants: 0x5a6a80 }, BERON),
   adaguchi: base({ hairStyle: "corto", hair: 0x1e1612, skin: 0xc08a6a, eyes: 0x2a1c12, jaw: 0.78, earring: true, height: 1.65, build: 0.05, top: 0x18181a, sleeveless: true, necklace: 0xc0c0c8, pants: 0x1c1c1c }, BERON),
+  // The Wendigo woman, the pole's other final boss (Berón's sheet «Wendigo Guardian Character Sheet», 2026-12-26: dark
+  // grey skin painted with pale light, very long black hair, pale eyes); her antlers, bones and feathers are only on
+  // her model. As tall as the man (Berón 2026-12-27: «sus tamaños son similares en las dos formas»). Freed, she is no
+  // person but a beast of bone like his (adapters/three/wendigo.ts). (Before `wendigo`: lookKey takes the first key it
+  // finds inside a name.)
+  wendigomujer: base({ hairStyle: "largo", hair: 0x191820, skin: 0x6f5f64, eyes: 0x9cc0ee, feminine: true, jaw: 0.7, lips: 0x33232a, height: 1.92, build: -0.05, top: 0x211c20, sleeveless: true, pants: 0x211c20, shoes: 0x211c20 }, "Hoja de diseño de Berón (2026-12-26)"),
+  // The Wendigo as a man (Berón's sheet «Wendigo Spirit Concept Sheet», 2026-12-26: 1,92 m, pale grey skin, long
+  // black hair, pale blue eyes, all in black); his bones, feathers and chains are only on his model.
+  wendigo: base({ hairStyle: "largo", hair: 0x121116, skin: 0xa08e8f, eyes: 0x7c9fd0, jaw: 0.74, height: 1.92, build: -0.05, top: 0x18171d, sleeveless: true, pants: 0x1d1c22, shoes: 0x19181d }, "Hoja de diseño de Berón (2026-12-26)"),
+  // The Savannah's two final bosses (Berón's sheets, 2026-12-26), as humans and freed: what they wear is on their models.
+  // (The freed ones first: lookKey takes the first name it finds inside.)
+  sabanamujer: base({ hairStyle: "largo", hair: 0x17110e, skin: 0x5a3828, eyes: 0xb87a34, feminine: true, jaw: 0.74, height: 1.92, build: 0, top: 0x6b4a30, sleeveless: true, pants: 0x4a3322, shoes: 0x3a281c }, "Lámina de Berón (2026-12-26)"),
+  sabanahombre: base({ hairStyle: "largo", hair: 0x17110e, skin: 0x4e3022, eyes: 0xb87a34, jaw: 0.85, height: 1.92, build: 0.1, top: 0x4e3022, sleeveless: true, pants: 0x4a3322, shoes: 0x3a281c }, "Lámina de Berón (2026-12-26)"),
+  // The clouds' two final bosses (Berón 2026-12-27, provisional and ours): what they wear is on their models.
+  nubesmujer: base({ hairStyle: "largo", hair: 0x14110f, skin: 0xb47c58, eyes: 0x2e1b10, feminine: true, jaw: 0.72, lips: 0xa3473c, height: 1.92, build: -0.05, top: 0x333d49, sleeveless: true, pants: 0x333d49, shoes: 0xb47c58 }, "Diseño nuestro, provisional (2026-12-27)"),
+  nubeshombre: base({ hairStyle: "largo", hair: 0x14110f, skin: 0xa36a48, eyes: 0x2c1a10, jaw: 0.8, height: 1.92, build: 0, top: 0x3a3029, sleeveless: true, pants: 0x3a3029, shoes: 0xa36a48 }, "Diseño nuestro, provisional (2026-12-27)"),
+  // The sea floor's two (provisional and ours): what they wear is on their models.
+  marmujer: base({ hairStyle: "largo", hair: 0x17100c, skin: 0x8d5a38, eyes: 0x24140b, feminine: true, jaw: 0.72, lips: 0x8f3f38, height: 1.92, build: -0.05, top: 0x1d4a50, sleeveless: true, pants: 0x1d4a50, shoes: 0x8d5a38 }, "Diseño nuestro, provisional (2026-12-27)"),
+  marhombre: base({ hairStyle: "largo", hair: 0x17100c, skin: 0x7d4c2e, eyes: 0x24140b, jaw: 0.8, height: 1.92, build: 0.05, top: 0x1d4a50, sleeveless: true, pants: 0x1d4a50, shoes: 0x7d4c2e }, "Diseño nuestro, provisional (2026-12-27)"),
+  // The underground oasis's two, Brazilians (Berón 2026-12-28; provisional and ours): what they wear is on their models.
+  oasismujer: base({ hairStyle: "rizado", hair: 0x6b3214, skin: 0xb67a4e, eyes: 0xa8752c, feminine: true, jaw: 0.72, lips: 0xa44a3e, height: 1.92, build: -0.05, top: 0x4a1230, sleeveless: true, pants: 0x4a1230, shoes: 0xb67a4e }, "Diseño nuestro, provisional (2026-12-28)"),
+  oasishombre: base({ hairStyle: "rizado", hair: 0x24160f, skin: 0x8f5a38, eyes: 0x6f8a4a, jaw: 0.8, height: 1.92, build: 0.05, top: 0x173a60, sleeveless: true, pants: 0x173a60, shoes: 0x8f5a38 }, "Diseño nuestro, provisional (2026-12-28)"),
+  // The Earth sanctuary's two (provisional and ours): what they wear is on their models.
+  tierramujer: base({ hairStyle: "rizado", hair: 0x7a2c12, skin: 0xc8946c, eyes: 0x4f7a3c, feminine: true, jaw: 0.72, lips: 0xb05a52, height: 1.92, build: -0.05, top: 0x3b2440, sleeveless: true, pants: 0x3b2440, shoes: 0xc8946c }, "Diseño nuestro, provisional (2027-01-02)"),
+  tierrahombre: base({ hairStyle: "rizado", hair: 0x33271b, skin: 0xa06e4a, eyes: 0x8a6a2c, jaw: 0.8, height: 1.92, build: 0.05, top: 0x2c3a1e, sleeveless: true, pants: 0x2c3a1e, shoes: 0xa06e4a }, "Diseño nuestro, provisional (2027-01-02)"),
+  // The water ship's and the island's (provisional and ours): what they wear is on their models.
+  navemujer: base({ hairStyle: "rizado", hair: 0x2c2a3c, skin: 0xe0b494, eyes: 0x6a5ac0, feminine: true, jaw: 0.72, lips: 0xb0585c, height: 1.92, build: -0.05, top: 0x2a2450, sleeveless: true, pants: 0x2a2450, shoes: 0xe0b494 }, "Diseño nuestro, provisional (2027-01-02)"),
+  navehombre: base({ hairStyle: "rizado", hair: 0x3a2a1c, skin: 0x7a4a30, eyes: 0x3f8a8c, jaw: 0.8, height: 1.92, build: 0.05, top: 0x123a44, sleeveless: true, pants: 0x123a44, shoes: 0x7a4a30 }, "Diseño nuestro, provisional (2027-01-02)"),
+  islamujer: base({ hairStyle: "rizado", hair: 0x4a2c18, skin: 0x8a5638, eyes: 0x3a8a78, feminine: true, jaw: 0.72, lips: 0x8a4038, height: 1.92, build: -0.05, top: 0x3a1418, sleeveless: true, pants: 0x3a1418, shoes: 0x8a5638 }, "Diseño nuestro, provisional (2027-01-02)"),
+  islahombre: base({ hairStyle: "rizado", hair: 0x2a2422, skin: 0xb98560, eyes: 0x6a4a24, jaw: 0.8, height: 1.92, build: 0.05, top: 0x3a3a1c, sleeveless: true, pants: 0x3a3a1c, shoes: 0xb98560 }, "Diseño nuestro, provisional (2027-01-02)"),
   lale: base({ hairStyle: "corto", hair: 0x16120f, skin: 0xd6a07e, eyes: 0x2a1c12, jaw: 0.8, height: 1.75, build: -0.05, top: 0xefefef, jacket: 0x151517, pants: 0x18181a }, BERON),
   ivelyna: base({ hairStyle: "largo", hair: 0x0e0c0c, skin: 0xd9a88c, eyes: 0x2a1c12, feminine: true, jaw: 0.7, lips: 0xc06a70, height: 1.58, build: -0.05, top: 0xf2f2f2, skirt: { color: 0xf4f1ea, len: 0.3, flare: 1.6 }, pants: 0xf4f1ea, shoes: 0xf2f2f2 }, BERON),
   malena: base({ hairStyle: "mono", hair: 0x3a2a22, skin: 0xdcae8e, eyes: 0x3a2a1c, feminine: true, jaw: 0.76, lips: 0xb8646a, height: 1.6, build: 0, top: 0xefe8dc, jacket: 0xd6c2a4, pants: 0xefe9dd, shoes: 0xe8e2d8 }, BERON),
@@ -137,14 +167,25 @@ const NAMED: Readonly<Record<string, Look>> = {
   julian: base({ hairStyle: "rizado", hair: 0x2a1c14, skin: 0xd9a88c, eyes: 0x2a1c12, jaw: 0.74, glasses: 0xc8b48a, roundGlasses: true, height: 1.75, build: -0.1, top: 0xf4f1ea, pants: 0xc8b89a }, BERON),
   // Neo, Ducristin and Gallarle's child (1,23 m in Cold Sanctuary's scene): a fringe, a red top under a beige jacket.
   neo: base({ hairStyle: "corto", bangs: true, hair: 0x2a1c14, skin: 0xe8bca0, eyes: 0x3a2a1c, jaw: 0.7, height: 1.23, build: -0.15, top: 0xb0262a, jacket: 0xc9b79a, pants: 0x2a2a30 }, BERON),
+  // Gallarle and Luciana (gallarle_luciana.jpg, left to right): Gallarle's dark hair to the shoulders, a black blazer
+  // over a white top; Luciana's long straight brown hair parted in the middle, a cream dress with puffed sleeves.
+  gallarle: base({ hairStyle: "media-melena", hair: 0x1e1612, skin: 0xe6b898, eyes: 0x3a2416, feminine: true, jaw: 0.78, lips: 0xb06a6a, earring: true, height: 1.62, build: 0.08, top: 0xf2efe8, jacket: 0x18181a, pants: 0x1c1c20 }, BERON),
+  luciana: base({ hairStyle: "largo", parted: true, hair: 0x3a2418, skin: 0xefcab0, eyes: 0x4a2c1a, feminine: true, jaw: 0.68, lips: 0xc07f7a, height: 1.63, build: -0.15, top: 0xf2ecdc, puff: true, sleeves: 0xf2ecdc, skirt: { color: 0xf2ecdc, len: 0.5, flare: 1.35 }, pants: 0xf2ecdc, shoes: 0xd8cbb4 }, BERON),
 };
+
+/** The key of someone Cold Sanctuary or Berón dressed by name («domenica», «nevaeh», «jefeconstruccion»…), if any. */
+export function lookKey(name: string): string | undefined {
+  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
+  if (n === "doménica" || n === "domenica") return "domenica";
+  for (const k of Object.keys(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return k;
+  return undefined;
+}
 
 /** The look of someone Cold Sanctuary or Berón dressed by name, if any. */
 export function namedLook(name: string): Look | undefined {
-  const n = name.toLowerCase().replace(/[^a-záéíóúñ]/g, "");
-  if (n === "doménica" || n === "domenica") return DOMENICA_LOOK;
-  for (const [k, l] of Object.entries(NAMED)) if (n === k || (k.length > 4 && n.includes(k))) return l;
-  return undefined;
+  const k = lookKey(name);
+  if (k === "domenica") return DOMENICA_LOOK;
+  return k ? NAMED[k] : undefined;
 }
 
 /** A stable hash of a name (Cold Sanctuary uses .NET's string hash; any stable one keeps each look fixed). */

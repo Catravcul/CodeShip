@@ -117,6 +117,8 @@ export type Forma =
   | "piedra"
   | "almejas"
   | "arbol"
+  // SM4b: la acacia de copa plana de la sabana, con una rama gruesa a media altura (la del leopardo).
+  | "acacia"
   | "enjambre"
   | "liquen";
 

@@ -13,3 +13,11 @@ export const ESCALA_EMBLEMA = 776;
 
 /** An emblem's size in the scene (m) for its real size `real` (m), at the common scale (or another, for the tests). */
 export const tallaEmblema = (real: number, escala: number = ESCALA_EMBLEMA): number => real * escala;
+
+/**
+ * O4 (Berón 2026-12-16 17:37: «antes se dijo que los emblemas tomarían formas humanas y tendrían jornadas, retira eso, de
+ * momento pasarán en su forma animal jugando con el guardián de su área»): THE EMBLEMS' HUMAN FORM AND JORNADA, OFF.
+ * Every emblem (the 1's pigs, the 3's bees…) stays in its animal form in its guardian's wake (fauna/application/
+ * guardias.ts). One switch for all, so it can come back: the code of their human form and jornada stays behind it.
+ */
+export const FORMA_HUMANA_EMBLEMAS = false;

@@ -35,16 +35,18 @@ export interface EntradaVuelo {
   /** Hacia dónde mira la cámara (rad; + gira a la izquierda, como `rotation.y`). */
   readonly rumbo: number;
   readonly marcha: number;
+  /** La velocidad en planta, m/s, si la escena la fija por marcha (el área a escala real); si no, la de `VUELO_OFAN`. */
+  readonly velocidad?: number;
 }
 
 /** Un paso de vuelo de `dt` segundos. */
 export function volar(p: PosVuelo, e: EntradaVuelo, dt: number, l: LimitesVuelo, arcos: readonly Arco[] = []): PosVuelo {
-  const v = VUELO_OFAN.planta * e.marcha * dt;
+  const v = (e.velocidad ?? VUELO_OFAN.planta * e.marcha) * dt;
   const fx = -Math.sin(e.rumbo), fz = -Math.cos(e.rumbo);
   const rx = Math.cos(e.rumbo), rz = -Math.sin(e.rumbo);
   let x = p.x + (fx * e.avance + rx * e.lado) * v;
   let z = p.z + (fz * e.avance + rz * e.lado) * v;
-  let h = p.h + e.subir * VUELO_OFAN.vertical * Math.max(1, e.marcha / 2) * dt;
+  let h = p.h + e.subir * (e.velocidad !== undefined ? e.velocidad * 0.6 : VUELO_OFAN.vertical * Math.max(1, e.marcha / 2)) * dt;
   const d = Math.hypot(x, z);
   if (d > l.radio) {
     x *= l.radio / d;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aleteoPennycuick, areaAlar, cargaAlar, estadoDragon, froude, planRonda, puntosDragon, radioOcupado, velocidadMinima, type PlanRonda } from "./dragon";
+import { aleteoPennycuick, areaAlar, baileDe, cargaAlar, estadoDragon, froude, planRonda, puntosDragon, radioOcupado, velocidadMinima, type PlanRonda } from "./dragon";
 
 const BASE: PlanRonda = {
   centro: { x: 0, z: 0 },
@@ -107,5 +107,53 @@ describe("D135 (T104): la biomecánica del dragón y su ronda (puro)", () => {
     expect(estadoDragon(r, dia).label).toBe("descansa: nada despacio, más arriba");
     expect(estadoDragon(planRonda(BASE), 1).label).toMatch(/batiendo las alas/);
     expect(estadoDragon(planRonda({ ...BASE, verbos: { bate: "a coletazos", planea: "deslizándose" } }), 1).label).toMatch(/a coletazos$/);
+  });
+
+  it("O10: baila mientras recorre su ronda: olas, barridas hacia fuera y trote (acelera y afloja), sin pararse ni volver atrás", () => {
+    const r = planRonda({ ...BASE, baile: baileDe(BASE.largo, { trote: 0.4, troteS: 20 }) });
+    const llano = planRonda(BASE);
+    const ys: number[] = [];
+    const rs: number[] = [];
+    const vs: number[] = [];
+    let prev = estadoDragon(r, r.transicionS);
+    for (let t = r.transicionS + 0.5; t < r.rondaS - r.transicionS; t += 0.5) {
+      const e = estadoDragon(r, t);
+      ys.push(e.en.y);
+      rs.push(Math.hypot(e.en.x - r.centro.x, e.en.z - r.centro.z));
+      vs.push(Math.hypot(e.en.x - prev.en.x, e.en.z - prev.en.z) / 0.5);
+      // Always on round (anticlockwise): never back.
+      expect(e.az).toBeGreaterThan(prev.az);
+      prev = e;
+    }
+    // Waves up and down and sweeps out it plainly shows (most of its height and its reach), never in.
+    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(1.5 * r.baile!.alto);
+    expect(Math.max(...rs) - r.radio).toBeGreaterThan(0.8 * r.baile!.fuera);
+    expect(Math.min(...rs)).toBeGreaterThanOrEqual(r.radio - 1e-6);
+    // Its pace: bursts and lulls (without trote, even).
+    expect(Math.max(...vs)).toBeGreaterThan(1.25 * r.velocidad);
+    expect(Math.min(...vs)).toBeLessThan(0.8 * r.velocidad);
+    expect(Math.min(...vs)).toBeGreaterThan(0.3 * r.velocidad);
+    const v0 = (t: number) => {
+      const a = estadoDragon(llano, t).en;
+      const b = estadoDragon(llano, t + 0.5).en;
+      return Math.hypot(b.x - a.x, b.z - a.z) / 0.5;
+    };
+    expect(Math.abs(v0(100) - v0(200))).toBeLessThan(0.01 * r.velocidad);
+  });
+
+  it("O10: sus olas, si su sitio solo deja un lado, solo hacia arriba o solo hacia abajo de su altura, y tan altas como pide", () => {
+    for (const lado of ["arriba", "abajo"] as const) {
+      const r = planRonda({ ...BASE, baile: baileDe(BASE.largo, { alto: 400, olaSolo: lado }) });
+      const ys: number[] = [];
+      for (let t = r.transicionS; t < r.rondaS - r.transicionS; t += 0.5) ys.push(estadoDragon(r, t).en.y - r.altura);
+      const ola = 0.02 * r.ancho;
+      if (lado === "arriba") {
+        expect(Math.min(...ys)).toBeGreaterThan(-ola - 1e-6);
+        expect(Math.max(...ys)).toBeGreaterThan(0.9 * 400);
+      } else {
+        expect(Math.max(...ys)).toBeLessThan(ola + 1e-6);
+        expect(Math.min(...ys)).toBeLessThan(-0.9 * 400);
+      }
+    }
   });
 });

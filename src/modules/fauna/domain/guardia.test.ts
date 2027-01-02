@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JUNTO_MAXIMO, MARGEN_APRENDIZ, RECIBE_MAXIMO, enEstela, recibe, revisaAprendiz, revisaGuardia, type Guardia } from "./guardia";
+import { JUNTO_MAXIMO, alCostado, juntoMaximo, MARGEN_APRENDIZ, RECIBE_MAXIMO, enEstela, recibe, revisaAprendiz, revisaGuardia, type Guardia } from "./guardia";
 
 /** A guard going round a circle of radius 1000 in 100 s, a ball of 50 m; a post at the middle, a rock on its way. */
 const ronda = (roca: boolean): Guardia => ({
@@ -58,5 +58,27 @@ describe("K2: el emblema, con su protector desde que nace", () => {
       const A = a.cuerpo(t);
       for (const q of b.cuerpo(t)) for (const p of A) expect(Math.hypot(q.x - p.x, q.z - p.z) - q.r - p.r).toBeGreaterThan(MARGEN_APRENDIZ - 15);
     }
+  });
+});
+
+describe("O16: a su costado, junto a la cabeza de su protector", () => {
+  const cabeza = { x: 0, y: 100, z: 0, r: 50 };
+  it("a su izquierda, a nivel, a su margen más su juego de la piel de la cabeza, mirando adonde va", () => {
+    const B = alCostado(cabeza, { x: 0, y: 0, z: 10 }, 50, 20, 6, { lado: 1, mas: 0 }, 4);
+    const m = B[1]!;
+    expect(m.y).toBeCloseTo(100);
+    expect(m.z).toBeCloseTo(0);
+    expect(Math.abs(m.x)).toBeCloseTo(50 + MARGEN_APRENDIZ + 3 + 4);
+    expect(B[0]!.z).toBeGreaterThan(B[2]!.z);
+  });
+  it("delante (0): su cola, a su margen de la cabeza; y lo aparta de un brazo que pasa", () => {
+    const B = alCostado(cabeza, { x: 0, y: 0, z: 1 }, 50, 20, 6, { lado: 0, mas: 0 });
+    expect(B[2]!.z - B[2]!.r).toBeCloseTo(50 + MARGEN_APRENDIZ);
+    const brazo = { x: 0, y: 100, z: 100, r: 30 };
+    const C = alCostado(cabeza, { x: 0, y: 0, z: 1 }, 50, 20, 6, { lado: 0, mas: 0 }, 0, 0, 3, undefined, [cabeza, brazo]);
+    for (const b of C) expect(Math.hypot(b.x - brazo.x, b.y - brazo.y, b.z - brazo.z) - b.r - brazo.r).toBeGreaterThanOrEqual(MARGEN_APRENDIZ - 1e-6);
+  });
+  it("cerca: a lo más dos márgenes y talla y media de la piel", () => {
+    expect(juntoMaximo(8)).toBe(2 * MARGEN_APRENDIZ + 12);
   });
 });

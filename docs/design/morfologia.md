@@ -99,9 +99,11 @@ marina, sedimento, bacterias, jalea, raíz; «bulto», del color del hueso: el b
 | pastar-rumiar | vaca, oveja, cabra, reno, buey almizclero, íbice, markhor, bharal (y hembras) | baja la cabeza a la mata, arranca a tirones; alza la cabeza, el bolo sube por el cuello y mastica de lado a lado |
 | mordisquear | liebre ártica, conejo, pika, cobaya | cabeza baja, mordisquitos muy rápidos, la nariz que se mueve |
 | roer-con-manos | marmota, ardilla, ratón, rata | sentado sobre las traseras, la semilla en las manos, incisivos rapidísimos |
-| comer-con-manos | macaco | sentado, coge la fruta del suelo, la lleva a la boca, mastica; se le hinchan los abazones |
+| comer-con-manos | macaco, babuino | sentado, coge la fruta del suelo, la lleva a la boca, mastica; se le hinchan los abazones. El de piernas largas que dobla del todo la cadera (el babuino) se sienta en cuclillas (`cuclillas.ts`: la grupa casi en el suelo, los muslos arriba, una mano apoyada y la cola tendida); así duerme también (la acción «dormir» de las conductas) |
 | desgarrar-presa | lobo, zorros, leopardo, oso polar, malamute, beagle, visón | pisa la carne con una mano, tira sacudiendo la cabeza, corta de lado |
 | hozar | cerdo | el hocico empuja la tierra y saca raíces |
+| pacer-de-rodillas | facóquero | dobla las manos hacia atrás, se apoya en las muñecas (el cuerpo se inclina sobre los pies de atrás, que no se levantan) y hoza así; al acabar se alza |
+| picotear-erguida | avestruz (macho y hembra) | inclina el cuerpo sobre las patas y baja el cuello en gancho hasta que el pico toca el suelo (los giros salen de su esqueleto); picotea, alza la cabeza y el bolo baja por el cuello |
 | embestida-filtrar | ballena jorobada | abre casi en ángulo recto, la garganta se hincha de kril y se vacía despacio |
 | morder-sacudir / atrapar-tragar | orca / delfín, foca de Weddell | agarra y sacude / atrapa, voltea y traga entero |
 | succion-bentica | morsa | hocico en el fondo barriendo, chupa la almeja, escupe la concha |

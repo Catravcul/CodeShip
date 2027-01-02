@@ -64,7 +64,7 @@ const OTHER: MassItem[] = [
 ];
 
 export const NODRIZA: RingShipSpec = {
-  name: "Codeship Nodriza",
+  name: "CastLove Nodriza",
   ring: CODESHIP_RING,
   power: {
     electricKw: { value: 2000, source: NEP_MW, note: "Sistema de referencia del estudio: un reactor, cuatro turbinas Brayton y un radiador" },

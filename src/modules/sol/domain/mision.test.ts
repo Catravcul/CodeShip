@@ -89,10 +89,11 @@ describe("la escala del descenso (licencia) y lo que hay a cada profundidad (NAS
     const ts = [1000, 100_000, 200_000, 300_000, 500_000, 600_000, R].map((k) => enProfundidad(k).temperaturaK);
     expect(ts).toEqual([...ts].sort((a, b) => a - b));
   });
-  it("el pozo y la llegada a la Tierra son ficción nuestra; la llegada, provisional (por definir: Berón) y enlaza con el santuario 1", () => {
+  it("el pozo y la llegada a la Tierra son ficción nuestra; la llegada es despertar en el ring (Berón 2026-12-17)", () => {
     expect(POZO.que.realidad).toBe("ficcion");
     expect(POZO.radioM).toBeGreaterThan(10);
-    expect(LLEGADA_TIERRA.etiqueta).toMatch(/por definir \(Berón\)/);
-    expect(LLEGADA_TIERRA.siguiente).toBe("terrestre");
+    expect(LLEGADA_TIERRA.etiqueta).toMatch(/sueño/);
+    // Berón 2026-12-17: the lake was a dream: she wakes in the ring (the fight building's escenario).
+    expect(LLEGADA_TIERRA.siguiente).toBe("ring");
   });
 });

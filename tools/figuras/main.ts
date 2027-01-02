@@ -3,11 +3,14 @@ import * as THREE from "three";
 import { CubeFigure } from "../../src/adapters/three/interior/figure";
 import { lookOf, DOMENICA_LOOK } from "../../src/modules/sanctuary-one/data/looks";
 import { asanaById } from "../../src/modules/body/data/asanas";
+import type { UniformeId } from "../../src/modules/sanctuary-one/domain/ropa";
 
 const q = new URLSearchParams(location.search);
 const names = (q.get("who") ?? "Doménica,Nevaeh,Kushal").split(",");
 const view = q.get("view") ?? "body"; // body | face | side | back
 const asana = q.get("asana");
+// a modelled work uniform on everyone (uniforme-modelo.ts): ?uniforme=obra; the shot waits for the models to load
+const uniforme = q.get("uniforme") as UniformeId | null;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(devicePixelRatio);
 renderer.setSize(innerWidth, innerHeight);
@@ -35,6 +38,8 @@ names.forEach((n, i) => {
   rig.rotation.y = view === "side" ? Math.PI / 2 : view === "back" ? Math.PI : view === "three" ? 0.5 : 0;
   scene.add(rig);
   if (asana) f.asana(asanaById(asana)!, 0.3);
+  if (uniforme || q.get("modelo")) f.modelar(n);
+  if (uniforme) f.wear({ label: `uniforme ${uniforme}`, top: 0x888888, pants: 0x444444, shoes: 0x222222, uniforme });
   figs.push(f);
 });
 for (let i = 0; i < 200; i++) for (const f of figs) f.update(1 / 30, 8);
@@ -48,5 +53,14 @@ if (view === "face") {
   camera.lookAt(0, asana ? 0.5 : 0.9, 0);
 }
 renderer.render(scene, camera);
-(window as unknown as { ready: boolean }).ready = true;
+const wait = Number(q.get("wait") ?? (uniforme ? 6000 : 0));
+if (wait) {
+  const t0 = performance.now();
+  const loop = () => {
+    renderer.render(scene, camera);
+    if (performance.now() - t0 < wait) requestAnimationFrame(loop);
+    else (window as unknown as { ready: boolean }).ready = true;
+  };
+  loop();
+} else (window as unknown as { ready: boolean }).ready = true;
 (window as unknown as { info: unknown }).info = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, n: figs.length };

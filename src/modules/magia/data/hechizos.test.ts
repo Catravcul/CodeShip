@@ -101,6 +101,7 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     for (const e of ELEMENTOS) expect(g.def(ELEMENTALES[e].hechizo)?.mundo, e).toEqual({ tipo: "elemental", elemento: e });
   });
 
+  // (the wars' are of another kind, with a catalogue of their own: macrocosmos/data/hechizos.ts)
   it("ningún hechizo se define fuera del catálogo (src/modules/magia/data/hechizos.ts)", async () => {
     type Fs = { readdirSync(d: string): string[]; readFileSync(p: string, e: string): string; statSync(p: string): { isDirectory(): boolean } };
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
@@ -112,7 +113,7 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
       for (const n of readdirSync(dir)) {
         const p = join(dir, n);
         if (statSync(p).isDirectory()) recorre(p);
-        else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n) && !p.endsWith("magia/data/hechizos.ts")) {
+        else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n) && !/(magia|macrocosmos)\/data\/hechizos\.ts$/.test(p)) {
           const t = readFileSync(p, "utf8");
           if (/:\s*(readonly\s+)?Hechizo(\[\])?\s*=|as\s+Hechizo\b|satisfies\s+Hechizo\b/.test(t)) fuera.push(p);
         }
@@ -152,10 +153,11 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
   it("de 30 a 10: Rastrear (10 opciones), Impulso (6), Cuidar (4) y Elemental (4); los 24 de antes, opciones con su id de antes", () => {
     // D81: más las de los 14 maestros del santuario 1 (4 en Rastrear, 5 en Impulso, 5 en Cuidar), sin id de antes.
     // T72 (D86) y T75 (D94): y las de los 14 maestros del santuario 2 (3 en Rastrear, 2 en Impulso, 9 en Cuidar).
-    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 3);
-    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 2);
-    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 9);
-    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14);
+    // 2026-12-26: y las de los maestros de la fauna de la sabana y del polo (10, 7 y 5; modules/maestros/data).
+    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 3 + 10 + 2 + 3);
+    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 2 + 7 + 1 + 3);
+    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 9 + 5 + 3 + 4);
+    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14 + 22 + 6 + 10);
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
     // T82: «Nutrir» es nuevo (no era uno de los 30).

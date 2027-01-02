@@ -56,7 +56,7 @@ escribir lo que dice o piensa… la narradora es la magnate… es como el modelo
 | `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Era del santuario 1; desde T63 (D66) el pulpo se fue al 2: queda para allí (T64) | Cámara |
 | `cerdo-nace` | Desde D104 (T84): primero repasa la gestación, 2,5 s por estadio con la narradora (D127: 18 fases reales, del cigoto al parto; la cámara baja hasta 0,2 m para el cigoto de 12 cm, `ORBITA.minM`) (`cerdo-feto.ts` `kRepaso`, `lineasRepaso`; la cámara se acerca a lo pequeño con `radioM` variable); luego se rompe la bolsa en el globo de agua y el lechón baja nadando al mar. `REPASO_S` + 16 s | Santuario 1 (`sanctuary-one.ts`, `cineCerdo`; T63, D67, D80, D104) | Cámara |
 | `abeja-nace` | La abeja sale del agujero negro y vuela a su reposo | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
-| `domenica-humana` | Doménica, ofanim, entra en el pozo que parece el universo: sus anillos se cierran sobre su ojo, un destello y sale humana del lago (la cámara se acerca al salir: `radioM` variable). Al acabar, la llegada a la Tierra (T126, D168) | Santuario 8, en el centro del Sol (`santuario-sol.ts`, `entrarEnPozo`) | Cámara |
+| `domenica-humana` | Doménica, ofanim, entra en el pozo que parece el universo y el lago la absorbe entera, girando, con un destello (Berón 2026-12-16: no se transforma en el lago). Al acabar aparece ya humana en la Tierra (T126, D168) | Santuario 8, en el centro del Sol (`santuario-sol.ts`, `entrarEnPozo`) | Cámara |
 
 Un evento nuevo: su entrada en `CINEMATICAS` y, en la escena, `Cine.reproducir({ id, foco, radioM, fin, alSaltar })`
 y `Cine.camara(camera, dt)` tras su propia cámara (las escenas ya lo llaman). Solo se abre si lo que enfoca se dibuja

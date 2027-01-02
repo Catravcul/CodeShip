@@ -8,7 +8,7 @@ import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 /**
  * THE KRAKEN'S ROUND THROUGH THE WHOLE SHIP (D166, T124; docs/design/emblemas-y-protectores.md). Berón, 2026-12-15:
  * «todos los protectores hacen guardia… el kraken toda la nave, no solo la cúpula». It swims a closed way (its waypoints,
- * m from the sphere's middle; nuestro), face first (D171): by the plant's gate on the equator, over Neptune, Mars, up by the
+ * m from the sphere's middle; nuestro), mantle first (Berón 2026-12-16; D171 had it face first): by the plant's gate on the equator, over Neptune, Mars, up by the
  * top hatch, over Saturn and the Earth, down across the planets' plane between the Earth and Uranus to the black hole (the
  * emblem's cradle, at the lower pole), up again past Uranus, over Venus, by the south gates, over Jupiter and Mercury and
  * back. Each waypoint passes near something it guards; the way between them keeps its whole body (`radioKraken`) clear of
@@ -114,9 +114,11 @@ export function recepcionKraken(paso = 50): RecepcionKraken {
     const l = Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
     if (best && l >= best.l) continue;
     let libre = true;
-    for (let f = 0; f <= 1 && libre; f += 10 / Math.max(10, l)) {
+    for (let f = 0; f <= 1 && libre; f += Math.min(0.005, 10 / Math.max(10, l))) {
       const p = { x: a.x + (c.x - a.x) * f, y: a.y + (c.y - a.y) * f, z: a.z + (c.z - a.z) * f };
-      libre = distanciaAlKraken(p, K) > MARGEN_RECIBE && libreDelSistemaSolar(p, 2, 0);
+      // (Clear of the ship too, but in the black hole's reach where it comes out: O10, the kraken's rolls move its young's
+      // place in its wake, and one way out ran into the axis.)
+      libre = distanciaAlKraken(p, K) > MARGEN_RECIBE && libreDelSistemaSolar(p, 2, 0) && (libreEnNave(p, 2, 0) || Math.hypot(p.x - a.x, p.y - a.y, p.z - a.z) < AGUJERO_NEGRO.alcance);
     }
     if (libre) best = { s, d, cria: { x: c.x, y: c.y, z: c.z }, l };
   }

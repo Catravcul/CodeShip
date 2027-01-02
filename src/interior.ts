@@ -1,3 +1,4 @@
+import { nombreJugadora } from "@modules/personajes/application/jugadora";
 import * as THREE from "three";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
@@ -30,7 +31,8 @@ import { DOOR, FARM, FARM_ROAM, buildFarmDeck, farmModels, type FarmPlantModel }
 import { portrait } from "./ui/portraits";
 import { PlantModel } from "./adapters/three/interior/plant-model";
 import { CatModel } from "./adapters/three/interior/cat-model";
-import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Walker } from "./adapters/input/walker";
 import type { DuelView, SessionText } from "./ui/duel-view";
 import type { SpinRing } from "@modules/gravity/domain/spin-gravity";
@@ -195,9 +197,9 @@ export class Interior {
   private cooking = false;
   private readonly radioBtn: HTMLButtonElement;
   /** Doménica on the yoga mat, seen from the aisle while she practises (her skeleton: docs/design/esqueleto.md). */
-  readonly figure = personFigure("Doménica");
+  readonly figure = figuraJugadora();
   /** Doménica, seen from behind in third person. */
-  private readonly avatar = personFigure("Doménica");
+  private readonly avatar = figuraJugadora();
   private readonly avatarRig = new THREE.Group();
   /** Solved steps acted out at the station: Doménica's gesture and a small prop. */
   readonly steps = new StepShow();
@@ -716,7 +718,8 @@ export class Interior {
     if (this.session && this.yogaCamera()) return;
     const third = this.thirdPerson && !this.session;
     this.avatarRig.visible = third;
-    if (this.zones?.placeCamera(this.camera, this.avatarRig, this.avatar, this.yaw, this.pitch, third)) return;
+    const lb = third ? this.walker.libre(dt, this.pitch, -1.2, 1.2, this.walkTo !== null || !!this.zones?.enMarcha) : { yaw: 0, pitch: 0 };
+    if (this.zones?.placeCamera(this.camera, this.avatarRig, this.avatar, this.yaw, this.pitch, third, lb)) return;
     this.avatarRig.quaternion.identity();
     if (!third) {
       this.camera.position.set(this.pos.x, 1.6, this.pos.z);
@@ -731,7 +734,9 @@ export class Interior {
     else if (moving) this.avatar.walk(this.stride, 1);
     else this.avatar.pose("stand");
     this.avatar.update(1 / 60, 10);
-    const dir = new THREE.Vector3(-Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), -Math.cos(this.yaw) * Math.cos(this.pitch));
+    const cy = this.yaw + lb.yaw;
+    const cp = this.pitch + lb.pitch;
+    const dir = new THREE.Vector3(-Math.sin(cy) * Math.cos(cp), Math.sin(cp), -Math.cos(cy) * Math.cos(cp));
     const head = new THREE.Vector3(this.pos.x, 1.55, this.pos.z);
     let d = 2.0;
     const cam = new THREE.Vector3();
@@ -1132,7 +1137,7 @@ export class Interior {
       .map(([i, n]) => `${n}${i.unit === "g" ? " g" : ""} ${i.name}`)
       .join(" · ");
     this.hud.innerHTML = `
-      <div class="ititle ihud-who">${portrait("Doménica")}<span>Doménica · día ${Math.floor(this.dayClock) + 1} a bordo</span></div>
+      <div class="ititle ihud-who">${portrait("Doménica")}<span>${esc(nombreJugadora())} · día ${Math.floor(this.dayClock) + 1} a bordo</span></div>
       ${bar("Saciedad", c.satiety)}${bar("Forma", c.fitness)}${bar("Calma", 1 - c.stress)}${bar("Compañía", 1 - c.loneliness)}
       <div class="small more">Autosuficiencia: ${Math.round(sus.ratio * 100)} % (${Math.round(sus.areaM2)} de ${Math.round(sus.neededM2)} m² de cultivo)${fam ? ` · Familias: ${fam}` : ""}</div>
       <div class="small more">${aquariumStatus(this.aquarium.tank)}</div>

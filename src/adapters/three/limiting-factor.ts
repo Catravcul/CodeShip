@@ -12,6 +12,8 @@ export interface LimitingFactorModel {
   readonly group: THREE.Group;
   /** Los focos (conos de luz que dispersa el agua): se apagan con `luces(false)`. */
   luces(on: boolean): void;
+  /** How much of its light is left (1: all). */
+  atenua(k: number): void;
 }
 
 /**
@@ -140,6 +142,10 @@ export function limitingFactor(conLuces = false): LimitingFactorModel {
     luces(on: boolean) {
       for (const l of focos) l.visible = on;
       for (const c of conos) c.visible = on;
+    },
+    /** How much of its light is left (1: all). */
+    atenua(k: number) {
+      for (const l of focos) l.intensity = FOCO.intensidad * k;
     },
   };
 }

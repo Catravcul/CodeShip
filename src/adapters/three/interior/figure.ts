@@ -6,10 +6,14 @@ import type { AsanaData, ReachEnd } from "@modules/body/domain/asana";
 import { AsanaPlayer } from "@modules/body/domain/asana-player";
 import { MotionPlayer, type ExerciseMotionData } from "@modules/body/domain/exercise-motion";
 import { contactHeights } from "@modules/body/domain/body-solver";
+import { posturaVuelo, type Rumbo } from "@modules/magia/domain/impulso";
 import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
 import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
-import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
+import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId, type JointSpec } from "@modules/body/domain/skeleton";
 import { headGear } from "./figure-gear";
+import { articulacionesDe, modeloDePersona, modeloSobre, ponerHombros, urlModeloPersona, type PersonaModelada } from "../persona-modelo";
+import { uniformeSobre, urlUniformePara, vestirModelo } from "../uniforme-modelo";
+import type { CuerpoPropio } from "../cuerpo-propio";
 import {
   beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
   type BodyShape,
@@ -39,6 +43,10 @@ export interface PoseAngles {
   elbow: [number, number]; // − bends the forearm forward
   hip: [number, number]; // − leg forward, + leg back
   knee: [number, number]; // + bends the knee
+  /** Optional: the leg opened out (+ left, − right; the fight's stances, modules/combate). */
+  hipZ?: [number, number];
+  /** Optional: the whole body tipped to a side (+ to her right: flying). */
+  rootZ?: number;
 }
 
 const STAND: PoseAngles = { rootY: 0.95, rootX: 0, torso: 0, headX: 0, headY: 0, headZ: 0, shoulderX: [0, 0], shoulderZ: [0.08, -0.08], elbow: [0, 0], hip: [0, 0], knee: [0, 0] };
@@ -57,6 +65,13 @@ const JUMP_POSES = {
 /** Shapes of the yoga data `pose` keys (approximate, like Cold Sanctuary's cube rig). */
 export const POSES: Record<string, PoseAngles> = {
   stand: STAND,
+  // A final boss in peace: planted, the open hands a little away from the body (her sheet; his, closer).
+  serena: P({ rootY: 0.935, shoulderX: [0.04, 0.04], shoulderZ: [0.34, -0.34], elbow: [-0.24, -0.24], hipZ: [0.17, -0.17] }),
+  firme: P({ rootY: 0.943, shoulderX: [0.04, 0.04], shoulderZ: [0.2, -0.2], elbow: [-0.2, -0.2], hipZ: [0.11, -0.11] }),
+  // A final boss in the freed form: wide on the feet, the clawed hands away from the body (his sheets).
+  imponente: P({ rootY: 0.93, torso: 0.05, headX: -0.03, shoulderX: [0.1, 0.1], shoulderZ: [0.43, -0.43], elbow: [-0.4, -0.4], hipZ: [0.19, -0.19] }),
+  // The same, stooping forward with the head low (the man's sheet).
+  acechante: P({ rootY: 0.938, torso: 0.3, headX: -0.2, shoulderX: [-0.2, -0.2], shoulderZ: [0.4, -0.4], elbow: [-0.28, -0.28], hip: [-0.06, -0.06], hipZ: [0.17, -0.17], knee: [0.06, 0.06] }),
   prayer: P({ shoulderX: [-0.35, -0.35], shoulderZ: [-0.35, 0.35], elbow: [-2.0, -2.0] }),
   "arms-up": P({ torso: -0.15, headX: -0.25, shoulderX: [-3.0, -3.0], shoulderZ: [0, 0] }),
   fold: P({ rootY: 0.92, torso: 2.3, headX: 0.3, shoulderX: [-2.1, -2.1] }),
@@ -252,6 +267,11 @@ export class CubeFigure {
   }
 
   dress(l: FigureLook): void {
+    // A new look drops the Blender model (and any still loading): it was someone else's.
+    this.cargaModelo++;
+    this.modelo?.parent?.remove(this.modelo);
+    this.modelo = undefined;
+    this.propio = undefined;
     for (const o of this.drawn) o.parent?.remove(o);
     this.drawn = [];
     this.garments = [];
@@ -319,6 +339,139 @@ export class CubeFigure {
     const gear = headGear(l);
     if (gear) put(this.head, part(gear, VERTEX()));
   }
+  /** The person's Blender model (persona-modelo.ts), skinned on this figure's joints, once it has loaded. */
+  private modelo?: THREE.Object3D;
+  private modeloDe?: PersonaModelada;
+  /** The player's own character, when the model is theirs (cuerpo-propio.ts). */
+  private propio?: CuerpoPropio;
+  /** Their size against the figure's 1.78 m (`ponerTalla`). */
+  private talla = 1;
+  /** The skeleton the asanas and the exercises are solved on: the figure's, or with the shoulders of the model on show. */
+  private readonly esqueleto: { joints: readonly JointSpec[] } = { joints: CUBE_FIGURE.joints };
+  private cargaModelo = 0;
+  /** Settles once the model is on (or could not be fetched, and the sculpted figure stays). */
+  modeloListo: Promise<void> = Promise.resolve();
+
+  /**
+   * Dress the figure in `nombre`'s Blender model, if they have one (tools/blender/personajes.py): it loads in the
+   * background, and meanwhile (or if it cannot load) the sculpted figure stays. Call after dress().
+   */
+  modelar(nombre: string): void {
+    const id = modeloDePersona(nombre);
+    if (!id) return;
+    this.modeloPedido = id;
+    this.poner(modeloSobre(id, (this.jointMap ??= this.joints())), id);
+  }
+
+  /** The same with a character the player made. */
+  modelarCon(c: CuerpoPropio): void {
+    this.propio = c;
+    this.poner(c.modelo((this.jointMap ??= this.joints())));
+  }
+
+  /** Someone taller or shorter, the feet still on the floor: the pelvis goes up with the legs. */
+  ponerTalla(k: number): void {
+    this.talla = k;
+    this.root.scale.setScalar(k);
+    this.apply();
+  }
+
+  private poner(carga: Promise<THREE.Object3D | undefined>, id?: PersonaModelada): void {
+    const token = ++this.cargaModelo;
+    this.esperaModelo = true;
+    this.modeloListo = carga.then((m) => {
+      if (token !== this.cargaModelo) return;
+      this.esperaModelo = false;
+      if (!m) return;
+      this.root.add(m);
+      this.modelo = m;
+      this.modeloDe = id;
+      this.uniformes.clear();
+      this.verModelo();
+      this.vestirUniforme();
+    });
+  }
+
+  /** The outfit worn now (wear()), its modelled uniforms by id (loaded once per figure) and the one on show. */
+  private outfit?: Outfit;
+  private uniformes = new Map<string, Promise<THREE.Object3D | undefined>>();
+  private uniformeVisto?: THREE.Object3D;
+  private cargaUniforme = 0;
+  private modeloPedido?: PersonaModelada;
+  private esperaModelo = false;
+  private esperaUniforme = false;
+
+  /** Whether her Blender model, or the uniform she has to wear on it, is still on its way. */
+  get esperando(): boolean {
+    return this.esperaModelo || this.esperaUniforme;
+  }
+
+  /** The files her look needs now (descarga.ts tells how they go); "" is a uniform's, unknown until her model is here. */
+  get archivos(): readonly string[] {
+    if (this.propio) return this.propio.archivos(this.outfit?.uniforme);
+    if (!this.modeloPedido) return [];
+    const u = this.outfit?.uniforme;
+    const uniforme = !u ? undefined : this.modelo ? urlUniformePara(this.modelo, u) : "";
+    return [urlModeloPersona(this.modeloPedido), ...(uniforme === undefined ? [] : [uniforme])];
+  }
+
+  /**
+   * The outfit's modelled uniform (uniforme-modelo.ts) on the Blender model, once both have loaded: meanwhile, or for
+   * an older model, the sculpted figure wears the outfit's colours and pieces.
+   */
+  private vestirUniforme(): void {
+    const id = this.outfit?.uniforme;
+    const m = this.modelo;
+    const token = ++this.cargaUniforme;
+    this.esperaUniforme = !!id && !!m;
+    if (!id || !m) {
+      this.mostrarUniforme(undefined, undefined);
+      return;
+    }
+    let p = this.uniformes.get(id);
+    if (!p) {
+      const j = (this.jointMap ??= this.joints());
+      p = this.propio ? this.propio.uniforme(id, j) : uniformeSobre(m, id, j);
+      this.uniformes.set(id, p);
+    }
+    void p.then((u) => {
+      if (token !== this.cargaUniforme) return;
+      this.esperaUniforme = false;
+      if (!u) this.uniformes.delete(id); // worn again, it is asked for again
+      this.mostrarUniforme(u, u ? id : undefined);
+    });
+  }
+
+  private mostrarUniforme(u: THREE.Object3D | undefined, id: Outfit["uniforme"]): void {
+    if (this.uniformeVisto && this.uniformeVisto !== u) this.uniformeVisto.visible = false;
+    this.uniformeVisto = u;
+    if (u) {
+      if (!u.parent) this.root.add(u);
+      u.visible = true;
+    }
+    if (this.modelo && this.propio) this.propio.vestir(this.modelo, id);
+    else if (this.modelo) vestirModelo(this.modelo, id);
+    this.verModelo();
+  }
+
+  /** Whether the Blender model is on (it is, unless an outfit is worn: work clothes go on the sculpted figure). */
+  get conModelo(): boolean {
+    return !!this.modelo && this.modelo.visible;
+  }
+
+  private verModelo(): void {
+    // the model shows out of work, or at work in its modelled uniform; work clothes otherwise go on the sculpted figure
+    const usar = !!this.modelo && (!this.wornKey || !!this.uniformeVisto);
+    if (this.modelo) this.modelo.visible = usar;
+    // (their own shoulders; the sculpted figure is made on the figure's)
+    const quien = usar ? this.modeloDe : undefined;
+    ponerHombros((this.jointMap ??= this.joints()), quien);
+    this.esqueleto.joints = articulacionesDe(quien);
+    const garment = new Set(this.garments);
+    for (const o of this.drawn) o.visible = !usar && !(this.wornKey && garment.has(o));
+    for (const o of this.worn) o.visible = !usar;
+  }
+
   /** The clothes put on by `wear` (removed on the next wear). */
   private worn: THREE.Object3D[] = [];
   private wornKey = "";
@@ -333,6 +486,7 @@ export class CubeFigure {
     const key = o ? o.label + o.top + o.pants : "";
     if (key === this.wornKey) return;
     this.wornKey = key;
+    this.outfit = o;
     const sp = this.skinParts;
     const col = (m: THREE.Mesh | undefined) => (m ? (m.material as THREE.MeshStandardMaterial).color.getHex() : 0);
     const segs = [sp.lumbar, sp.chestBox, sp.pelvis, ...sp.upper, ...sp.fore, ...sp.thigh, ...sp.shin, ...sp.foot, ...sp.hands].filter((m): m is THREE.Mesh => !!m);
@@ -354,6 +508,8 @@ export class CubeFigure {
       for (const m of sp.shin) paint(m, o.shorts || o.robe ? skin : o.pants);
       for (const m of sp.foot) paint(m, o.shoes);
     }
+    this.vestirUniforme();
+    this.verModelo();
     if (!o) return;
     const put = (parent: THREE.Object3D, m: THREE.Object3D) => {
       parent.add(m);
@@ -421,7 +577,7 @@ export class CubeFigure {
    * feet, resting on the floor, breathing. `transitionS` is how long the move takes.
    */
   asana(a: AsanaData, transitionS = 3): void {
-    if (!this.player) this.player = new AsanaPlayer(CUBE_FIGURE, { transitionS });
+    if (!this.player) this.player = new AsanaPlayer(this.esqueleto, { transitionS });
     if (!this.asanaMode) this.player.startFrom(this.readPose());
     this.mover = undefined;
     this.asanaMode = true;
@@ -436,7 +592,7 @@ export class CubeFigure {
     if (this.mover?.motion === m) return;
     const from = this.readPose();
     this.leaveAsana();
-    this.mover = new MotionPlayer(CUBE_FIGURE, m, from);
+    this.mover = new MotionPlayer(this.esqueleto, m, from);
   }
 
   /** The exercise being played and where in its cycle (the machine's moving parts follow it). */
@@ -461,7 +617,7 @@ export class CubeFigure {
 
   /** How high hands (palms) and soles are over the floor she stands on, in metres (asanas only). */
   contacts(): Record<ReachEnd, number> | undefined {
-    return this.asanaMode && this.player ? contactHeights(CUBE_FIGURE, this.player.body.world) : undefined;
+    return this.asanaMode && this.player ? contactHeights(this.esqueleto, this.player.body.world) : undefined;
   }
 
   /** The wrist of hand 0 (left) or 1 (right): what she holds hangs from it. */
@@ -531,12 +687,31 @@ export class CubeFigure {
   }
 
   /**
-   * Flying with sanctuary 3's gravity control (docs/design/gravedad-s3.md; Berón 2026-11-28: «volar debe tener
-   * animación», from swimming): going, the front crawl of `swim` with her body laid along her way (`climb`, rad: up
-   * +, down −, from the horizontal) at her middle's height; in the fast gears (`superhero`) both arms reach ahead and
-   * the legs trail together, only a slow kick left. Still: treading water, floating upright.
+   * Flying (Berón 2026-12-30: «el vuelo no será nadando […] se mueven por el aire sin necesidad de moverse»;
+   * modules/magia/domain/impulso.ts): no limb moves her. Still, going up or down, upright; going somewhere, leaning that way
+   * (`rumbo`, ahead or to a side of where she faces), the arms a little open and back, the legs together, only her
+   * breath and a slow sway. `t`: her clock, s.
    */
-  fly(phase: number, moving: boolean, o: { climb?: number; superhero?: boolean } = {}): void {
+  fly(t: number, rumbo: Rumbo, rapido = false): void {
+    this.leaveAsana();
+    this.leaveMotion();
+    const { inclina, ladea } = posturaVuelo(rumbo, rapido);
+    const va = Math.max(0, inclina);
+    const aire = Math.sin(t * 1.5);
+    this.target = P({
+      rootY: 0.95 + 0.02 * aire, rootX: inclina, rootZ: ladea,
+      torso: -0.04 + 0.015 * aire, headX: -0.55 * va,
+      shoulderX: [0.12 + 0.45 * va, 0.12 + 0.45 * va], shoulderZ: [0.42 - 0.18 * va + 0.03 * aire, -0.42 + 0.18 * va - 0.03 * aire], elbow: [-0.3 + 0.15 * va, -0.3 + 0.15 * va],
+      hip: [0.06, -0.22 + 0.2 * va], knee: [0.12, 0.5 - 0.3 * va],
+    });
+  }
+
+  /**
+   * Swimming in deep water, up or down too: `swim` with her body laid along her way (`climb`, rad: up +, down −, from the
+   * horizontal) at her middle's height; in the fast gears (`superhero`) both arms reach ahead and only a slow kick is
+   * left. Still: treading water.
+   */
+  bucea(phase: number, moving: boolean, o: { climb?: number; superhero?: boolean } = {}): void {
     this.swim(phase, moving);
     if (!moving) return;
     const climb = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, o.climb ?? 0));
@@ -570,29 +745,38 @@ export class CubeFigure {
     const lerp = (x: number, y: number) => x + (y - x) * a;
     c.rootY = lerp(c.rootY, t.rootY);
     c.rootX = lerp(c.rootX, t.rootX);
+    c.rootZ = lerp(c.rootZ ?? 0, t.rootZ ?? 0);
     c.torso = lerp(c.torso, t.torso);
     c.headX = lerp(c.headX, t.headX);
     c.headY = lerp(c.headY, t.headY);
     c.headZ = lerp(c.headZ, t.headZ);
     for (const key of ["shoulderX", "shoulderZ", "elbow", "hip", "knee"] as const) for (const i of [0, 1] as const) c[key][i] = lerp(c[key][i], t[key][i]);
+    const hz = (c.hipZ ??= [0, 0]);
+    for (const i of [0, 1] as const) hz[i] = lerp(hz[i], t.hipZ?.[i] ?? 0);
     this.apply();
   }
 
   private apply(): void {
     const c = this.current;
-    this.root.position.y = c.rootY;
+    this.root.position.y = c.rootY * this.talla;
     this.root.rotation.x = c.rootX;
+    this.root.rotation.z = c.rootZ ?? 0;
     this.torso.rotation.x = c.torso;
     this.head.rotation.set(c.headX, c.headY, c.headZ);
     for (const i of [0, 1] as const) {
       this.shoulders[i]!.rotation.set(c.shoulderX[i], 0, c.shoulderZ[i]);
       this.elbows[i]!.rotation.x = c.elbow[i];
-      this.hips[i]!.rotation.x = c.hip[i];
+      this.hips[i]!.rotation.set(c.hip[i], 0, c.hipZ?.[i] ?? 0);
       this.knees[i]!.rotation.x = c.knee[i];
     }
   }
 
   // --- Asanas: the skeleton's joints on the figure's groups -------------------------------------
+
+  /** Its joints' groups, to hang a model of one's own on them (personaje.ts) or read a pose from them (multitud.ts). */
+  get articulaciones(): Readonly<Record<JointId, THREE.Group>> {
+    return (this.jointMap ??= this.joints());
+  }
 
   private joints(): Record<JointId, THREE.Group> {
     const [l, r] = [0, 1] as const;
@@ -614,7 +798,7 @@ export class CubeFigure {
       const q = g[j].quaternion;
       rot[j] = new Quat(q.w, q.x, q.y, q.z);
     }
-    return { rot, pelvis: new Vec3(this.root.position.x, this.root.position.y, this.root.position.z), hipX: Math.abs(this.hips[0]!.position.x) };
+    return { rot, pelvis: new Vec3(this.root.position.x / this.talla, this.root.position.y / this.talla, this.root.position.z / this.talla), hipX: Math.abs(this.hips[0]!.position.x) };
   }
 
   private write(p: BodyPose): void {
@@ -623,7 +807,7 @@ export class CubeFigure {
       const q = p.rot[j];
       g[j].quaternion.set(q.x, q.y, q.z, q.w);
     }
-    this.root.position.set(p.pelvis.x, p.pelvis.y, p.pelvis.z);
+    this.root.position.set(p.pelvis.x * this.talla, p.pelvis.y * this.talla, p.pelvis.z * this.talla);
     this.hips[0]!.position.x = p.hipX;
     this.hips[1]!.position.x = -p.hipX;
   }
@@ -654,9 +838,14 @@ export class CubeFigure {
   }
 }
 
-/** A person dressed as themself by name (looks.ts): Doménica, Nevaeh, Kushal, the sanctuary's people. */
-export function personFigure(name: string): CubeFigure {
+/**
+ * A person dressed as themself by name (looks.ts): Doménica, Nevaeh, Kushal, the sanctuary's people; those modelled in
+ * Blender wear their model once it loads (`modelo` false keeps the sculpted figure: the portraits draw their own mouth
+ * and lids on its head).
+ */
+export function personFigure(name: string, modelo = true): CubeFigure {
   const f = new CubeFigure();
   f.dress(name === "Doménica" ? DOMENICA_LOOK : lookOf(name));
+  if (modelo) f.modelar(name);
   return f;
 }

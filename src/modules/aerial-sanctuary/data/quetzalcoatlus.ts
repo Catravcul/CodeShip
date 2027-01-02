@@ -6,7 +6,7 @@ import type { FichaBuilder } from "./dragon";
 import type { Solid, Water } from "../domain/walk";
 import { escalaProtector } from "@modules/fauna/domain/protector";
 import { LARGO_QUETZAL_L, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
-import { RHO_MAR, aleteoPennycuick, areaAlar, cargaAlar, froude, planRonda, velocidadMinima, type Obstaculo, type RondaDragon } from "../domain/dragon";
+import { baileDe, RHO_MAR, aleteoPennycuick, areaAlar, cargaAlar, froude, planRonda, velocidadMinima, type Obstaculo, type RondaDragon } from "../domain/dragon";
 
 /**
  * B2 (D163; Berón 2026-12-14 21:44: «cada sanctuary tendrá 2 partes… un emblema y un guardián en cada parte»): EL
@@ -109,6 +109,9 @@ export function rondaQuetzal(M: Molinos): RondaDragon {
     descansoS: R.descansoS,
     transicionS: R.transicionS,
     alabeoMax: R.alabeoMax,
+    // O2/O10: its guard, a dance (domain/dragon.ts BaileRonda): its waves only down (its banked wingtip all but touches
+    // the clouds), no rolls, and its pace in bursts.
+    baile: baileDe(TALLA_QUETZAL.largo, { alto: 0.06 * TALLA_QUETZAL.largo, olaSolo: "abajo", giros: 0 }),
     donde: "de las columnas de los molinos",
   });
 }

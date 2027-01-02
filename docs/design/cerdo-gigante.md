@@ -1,5 +1,32 @@
 # El cerdo gigante (santuario 1)
 
+> **O8 (2026-12-16 17:37): la anaconda lo espera bajo el agua.** Berón: «¿es realista que el lechón sea más grande que el
+> ancho de la anaconda?… si ya están a escala entonces se cambia a que la anaconda espere bajo el agua y cuando el lechón
+> caiga le ayude a nadar y salir a la superficie jugando». Están a escala: el lechón mide ~28 cm al nacer y la anaconda
+> verde, ~21 cm de grosor (4,5 % de sus 4,6 m; `grosorRel`), así que sí es más largo que ella de ancha. Ahora entra por el
+> canal y espera con el lomo a 0,3 de su grosor bajo el agua (`viaSumergida`, `SUMERGIDA`, s1-anaconda.ts); el lechón
+> cae de la esfera al mar, se hunde un poco y sube jugando en una vuelta hasta flotar (s1-cerdo.ts). Fuera la bajada por
+> su lomo (K11). Sin forma humana (O4): va siempre gigante en su estela.
+
+> **K11 (2026-12-16 13:31): la esfera, sobre todos los árboles, y el lechón baja por la anaconda.** Berón: «sube el globo
+> de agua, que se vea por encima de cualquier edificio-arbol; la anaconda se colocaría bajo el globo para que el cerdo se
+> pose sobre ella y así pueda bajar». El fondo de la esfera, a 160 m (`ESFERA_ALTO`, diez capas; lo más alto de los
+> árboles, la estación de alfombras de «servicios», ~133 m). Para recibirlo, la anaconda se alza por el canal como hacía
+> en el globo, pero solo hasta dejar el lomo 8 m bajo el fondo (`BAJO_ESFERA`, s1-anaconda.ts). Al nacer, el lechón baja
+> por el eje hasta su cabeza (el 30 % de su salida) y luego baja andando por su lomo hasta el mar
+> (`bajadaPorElLomo`, `enLaBajada`, domain/anaconda.ts). Pruebas: `data/globo.test.ts`, `domain/bajada-lechon.test.ts`.
+
+> **K9 (2026-12-16 04:17): nace en una esfera de agua flotante, no en el globo.** Berón: «el globo de agua se retira y en
+> su lugar se deja una esfera de agua flotante con el tamaño suficiente para que quepa el cerdo hasta nacer». El cálculo
+> (`data/globo.ts` `ESFERA`): lo más grande del cerdo antes de nacer es su bolsa, 1,5 × 1 del recién nacido (`SACO`:
+> 326 × 217 m; el lechón, 0,28 m × 776 = 217 m; el hilo de los días 12–16 y el feto enroscado caben en ella). Radio =
+> media bolsa (163 m) + una celda de 16 m (la piel pixelada puede quedar una celda dentro) + 24 m de agua alrededor
+> (`MARGEN_AGUA`, nuestro: la bolsa se ve flotando en agua y la cámara de la cinemática cabe) = **203 m, 406 m de ancho**
+> (el globo: 560 m, más su base, que llenaba 6/10 del mar). Flota posada sobre la polinia, con el fondo una capa (16 m)
+> bajo el agua: sin boquilla, el lechón baja nadando por el eje directo al mar y **la anaconda lo espera allí, al pie de
+> la esfera** (su camino de entrada, cortado donde empezaría a subir; `RECIBE_LECHON`, su guardia y `PAREJAS` no
+> cambian). Pruebas: `data/globo.test.ts`, `data/emblema.test.ts`. Donde abajo diga «globo» o «boquilla», ya es la esfera.
+
 > **K6 (2026-12-15 22:47): ya no hay isla de tierra.** Berón: «de sanctuary1 se retiraría la isla y en su lugar lo ideal
 > sería recrear glaciares». Donde estaba, la lengua de un glaciar del mar de Ross ([santuario1.md](santuario1.md#el-área-polar-k6)).
 > Al cerdo no le cambia nada: desde D85/D93 nace en el globo, nada en el mar y no tenía nido ni robledal en la isla. Un

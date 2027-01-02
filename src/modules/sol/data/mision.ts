@@ -63,11 +63,11 @@ export const INTERIOR_RADIO_M = 120;
  */
 export const LLEGADA_TIERRA = {
   id: "llegada-tierra",
-  nombre: "Punto de llegada en la Tierra",
-  etiqueta: "por definir (Berón)",
+  nombre: "El ring: despierta del sueño",
+  etiqueta: "el lago estelar era un sueño recurrente; despierta en el ring (Berón 2026-12-17)",
   que: dato("Doménica aparece en la Tierra convertida en humana; el lugar exacto y el camino al santuario 1 quedan por definir", "ficcion", FUENTE.mision),
   /** El nivel con el que enlaza mientras tanto (levels.ts). */
-  siguiente: "terrestre",
+  siguiente: "ring",
 } as const;
 
 /** Lo que hay a `km` bajo la fotosfera: la capa y su temperatura (interpolada dentro de la capa: licencia). */

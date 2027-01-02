@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acabada, avanzar, linea, START, type PasoHistoria } from "./historia";
+import { abiertos, acabada, avanzar, linea, START, type PasoHistoria } from "./historia";
 
 const steps: PasoHistoria[] = [
   { id: "a", at: "puerta", text: "llega" },
@@ -22,5 +22,15 @@ describe("a microcosm's story (historia.ts)", () => {
     expect(acabada(steps, s)).toBe(true);
     expect(linea(steps, s)).toMatch(/completa/);
     expect(linea(steps, START)).toBe("Paso 1 de 2: llega");
+  });
+  it("con misiones libres (Berón 2026-12-17) cualquier paso se hace por su sitio, sin orden", () => {
+    let s = avanzar(steps, START, { kind: "llega", at: "patio" }, true);
+    expect(s).toMatchObject({ there: true, aqui: 1, step: 0 });
+    s = avanzar(steps, s, { kind: "reto", id: "r1", ok: true }, true);
+    expect(s.hechos).toEqual([1]);
+    expect(abiertos(steps, s)).toEqual([0]);
+    expect(acabada(steps, s)).toBe(false);
+    s = avanzar(steps, s, { kind: "llega", at: "puerta" }, true);
+    expect(acabada(steps, s)).toBe(true);
   });
 });

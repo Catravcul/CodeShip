@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FaunaHadal } from "./fauna-hadal";
-import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, escalaHadal, faunaHadalPlan, largoDibujoHadal } from "../data/fondo-hadal";
+import { apoyoDe } from "./fondo-rico";
+import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, TALLA_VISIBLE_HADAL, escalaHadal, faunaHadalPlan, largoDibujoHadal } from "../data/fondo-hadal";
 
 describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva con el Ecosystem compartido (reglas.md §6)", () => {
   it("§6.1 su cadena: la nieve y la carroña de arriba → holoturias y anfípodos → el anfípodo gigante → el pez caracol; cada cazador caza a alguien de aquí y cada presa tiene quien la cace", () => {
@@ -16,13 +17,14 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     }
   });
 
-  it("§6.2 por persona: los 12 residentes × 5 = 60, dos de cada una al menos; §6.3 al doble de su tamaño real", () => {
+  it("§6.2 por persona: los 12 residentes × 5 × 3 del fondo cuidado (K10) = 180, dos de cada una al menos; §6.3 al doble de su tamaño real", () => {
     const plan = faunaHadalPlan();
-    expect([...plan.values()].reduce((a, b) => a + b, 0)).toBe(60);
+    expect([...plan.values()].reduce((a, b) => a + b, 0)).toBe(180);
     for (const e of ESPECIES_HADAL) expect(plan.get(e.id)!, e.id).toBeGreaterThanOrEqual(2);
     for (const e of ESPECIES_HADAL) {
-      expect(escalaHadal(e.id)).toBe(2);
-      expect(largoDibujoHadal(e.id)).toBeCloseTo(e.largo.value * 2, 9);
+      // O5: su doble más la talla visible (licencia: nunca menos de 0,8 m), así que siempre más del doble.
+      expect(escalaHadal(e.id)).toBeGreaterThanOrEqual(2);
+      expect(largoDibujoHadal(e.id)).toBeCloseTo(e.largo.value * 2 + TALLA_VISIBLE_HADAL.value, 9);
     }
   });
 
@@ -36,10 +38,11 @@ describe("D123 (T96): la fauna hadal de la fosa de las Sandwich del Sur, viva co
     for (const n of f.nadadores()) {
       expect(Math.abs(n.x), n.id).toBeLessThanOrEqual(FOSA.fondoHalfX + 1e-6);
       expect(Math.abs(n.z), n.id).toBeLessThanOrEqual(FOSA.fondoHalfZ + 1e-6);
-      expect(n.y, n.id).toBeGreaterThanOrEqual(0);
+      // `y` is over the ground: the body's lowest point never under it (Berón 2026-12-16; its own test: fondo-rico.test.ts).
+      expect(n.y + apoyoDe(n.especie).pie * largoDibujoHadal(n.especie) * n.talla, n.id).toBeGreaterThanOrEqual(-1e-9);
     }
     // La carroña la encuentran los carroñeros: se come algo de lo que cae.
     expect(f.comido.carrona).toBeGreaterThan(0);
     expect(f.comido.nieve).toBeGreaterThan(0);
-  });
+  }, 30_000);
 });

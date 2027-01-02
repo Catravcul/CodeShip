@@ -90,10 +90,6 @@ const ROOMS: readonly ModelDef[] = [
     C(0, 1.1, 0.42, 0.7, 0.42, 0.04, screen), ...[-0.85, 0.85].flatMap((x) => [C(x, 1.15, 0.38, 0.2, 0.33, 0.25, BLACK), C(x, 1.17, 0.25, 0.12, 0.12, 0.01, 0x777777)]),
     C(0, 0.5, -0.9, 0.6, 0.08, 0.55, BLACK), bar(0, 0, -0.9, 0, 0.48, -0.9, 0.05, chrome),
   ], "real", "SSL AWS 924 (24 canales, 2,3 m) y Genelec 8040 en la consola; silla de técnico"),
-  pz("mus-monitores-principales", "mueble", "musica-estudio", "Monitores principales empotrados en la pared frontal tratada (5 m)", FOAM, [
-    C(0, 1.4, 0.1, 5, 2.8, 0.2, FOAM), ...[-1.5, 1.5].flatMap((x) => [C(x, 1.7, -0.02, 0.6, 0.9, 0.1, BLACK), C(x, 1.55, -0.08, 0.38, 0.38, 0.01, 0x555555), C(x, 1.95, -0.08, 0.14, 0.14, 0.01, 0x777777)]),
-    C(0, 1.7, -0.02, 1.5, 0.85, 0.06, screen),
-  ], "real", "Monitores principales empotrados (Genelec 1238A, ATC SCM150) en pared frontal tratada"),
   pz("mus-rack-equipos", "mueble", "musica-estudio", "Rack de equipos (previos, compresores, interfaz)", BLACK, [C(0, 0.6, 0, 0.6, 1.2, 0.7, BLACK), ...rep(10, (i) => [C(0, 0.12 + i * 0.105, -0.355, 0.48, 0.08, 0.01, i % 3 === 0 ? 0x8a8f96 : i % 3 === 1 ? 0x3a5f8a : 0x2a2a2a)])], "real", "Rack de 19″ y 22 U: Neve 1073, UA 1176, interfaz Avid HDX"),
   pz("mus-ventana-control", "mueble", "musica-estudio", "Pared de doble cristal entre la sala de control y la de grabación, con su puerta (6 m)", 0xe8e4da, [
     C(-2.3, 1.4, 0, 1.4, 2.8, 0.3, 0xe8e4da), C(1.1, 0.45, 0, 2.6, 0.9, 0.3, 0xe8e4da), C(1.1, 2.3, 0, 2.6, 1.0, 0.3, 0xe8e4da), C(1.1, 1.35, -0.08, 2.5, 0.9, 0.02, glass), C(1.1, 1.35, 0.08, 2.5, 0.9, 0.02, glass), C(2.8, 1.4, 0, 0.4, 2.8, 0.3, 0xe8e4da),
@@ -171,7 +167,6 @@ const ROOMS: readonly ModelDef[] = [
 
   // ── Classrooms: what every classroom has ──
   pz("aula-pupitre", "mueble", "aula", "Pupitre individual con su silla", oak, desk(0, 0), "real", "Pupitre escolar UNE-EN 1729 (talla 6: mesa 70 × 50 a 76 cm, silla a 46 cm)"),
-  pz("aula-pupitres-24", "mueble", "aula", "24 pupitres individuales con su silla (4 filas de 6)", oak, rep(4, (r) => rep(6, (c) => desk(-2.9 + c * 1.04 + (c >= 3 ? 0.7 : 0), -r * 1.5))), "real", "Pupitre escolar UNE-EN 1729 (talla 6: mesa 70 × 50 a 76 cm, silla a 46 cm); filas a 1,5 m y pasillo central de 1,4 m (la puerta da a él)"),
   pz("aula-pared-pizarra", "mueble", "aula", "Pared frontal: pizarra blanca, pantalla del proyector y reloj (8 m)", 0xe8e4da, [
     wall(8), C(-1.2, 1.5, -0.01, 3.6, 1.2, 0.03, BOARD), C(-1.2, 0.88, -0.06, 3.6, 0.04, 0.1, 0x9a9a9a), C(2.4, 1.6, -0.02, 2.0, 1.25, 0.02, white), C(0, 2.55, -0.01, 0.3, 0.3, 0.03, white),
   ], "real", "Pizarra blanca de 360 × 120 cm a 90 cm del suelo y pantalla de 2 m (aulas tipo, guía del Ministerio de Educación)"),

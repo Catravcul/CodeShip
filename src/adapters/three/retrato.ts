@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { personFigure, type CubeFigure } from "./interior/figure";
+import { figuraJugadora, lookJugadora } from "./jugadora";
 import { faceZ } from "./interior/figure-parts";
-import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
+import { lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { bocaEn, parpadoEn, type Expresion } from "@modules/cinematicas/domain/dialogo";
 
 /**
@@ -122,9 +123,9 @@ export class Retrato {
   }
 
   private hacer(quien: string): Cara {
-    const fig = personFigure(quien);
+    const fig = quien === "Doménica" ? figuraJugadora(1, false) : personFigure(quien, false);
     fig.pose("stand");
-    const look: Look = quien === "Doménica" ? DOMENICA_LOOK : lookOf(quien);
+    const look: Look = quien === "Doménica" ? lookJugadora() : lookOf(quien);
     const jaw = look.jaw;
     const fem = !!look.feminine;
     const h = fig.cabeza;

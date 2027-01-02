@@ -6,6 +6,7 @@ import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import { compuerta, dondeCompuerta } from "./compuertas";
 import { SALAS_PN, PLANTA_NUCLEAR } from "./planta-nuclear";
 import { sitiosFondo } from "./fondo-hadal";
+import { lugaresJefesFondo } from "./jefes-fondo";
 import type { EntradaVuelo, HollowBuilder } from "./montana";
 
 /**
@@ -196,7 +197,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   // T108 (D138): the trench floor's places (data/fondo-hadal.ts sitiosFondo), over the shaft's top where the floor is:
   // «Ir» flies to the upper gate and goes out through it (swimming or in the submarine) and on to the place.
   const top = enElPozo(E, largoPozo(E));
-  for (const s of sitiosFondo())
+  for (const s of [...sitiosFondo(), ...lugaresJefesFondo()])
     b.area({ id: `fondo-hadal:${s.id}`, island: "entrenamiento", label: `${s.nombre} (fondo de la fosa)`, desc: `${s.que} (tras la compuerta de arriba: otra escena)`, reality: s.reality, centre: { x: top.x + s.x, y: top.y + 4, z: top.z + s.z }, half: { x: s.r, y: 4, z: s.r }, point: pid, tower });
   // What is in the rock round the sphere and in the lock-house on the sea floor: no walking there (CS §4), its area by the shaft.
   for (const s of AUTOSUSTENTO_S2.filter((q) => q.donde !== "planta" && q.id !== "s2-esclusa"))

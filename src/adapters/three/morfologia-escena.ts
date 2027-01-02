@@ -765,6 +765,23 @@ function formaMalla(f: Forma, color?: number): FormaMalla {
       };
       break;
     }
+    case "acacia": {
+      // Una acacia de copa plana (Vachellia tortilis). Mide 1 de alto: el tronco, algo inclinado; una rama gruesa que
+      // sale hacia +x a media altura (su cara de arriba, a 0,53: donde se tiende el leopardo) y la copa, en sombrilla.
+      const madera = mat(0x5e4a36);
+      const verde = mat(color ?? 0x5c7a3a);
+      // La copa queda hacia −x y la rama sale desnuda hacia +x: se ve desde arriba quién está en ella.
+      g.add(ref(CIL, madera, [0, 0.3, 0], [0.1, 0.62, 0.1], [0, 0, 0.06]));
+      g.add(ref(CAJA, madera, [0.36, 0.5, 0], [0.8, 0.06, 0.09]));
+      g.add(ref(CIL, madera, [-0.17, 0.72, 0.03], [0.055, 0.46, 0.055], [0.1, 0, 0.6]));
+      g.add(ref(CIL, madera, [-0.04, 0.74, -0.08], [0.05, 0.36, 0.05], [-0.3, 0, 0.1]));
+      g.add(ref(ESF, verde, [-0.3, 0.93, 0], [0.86, 0.13, 0.9]));
+      g.add(ref(ESF, verde, [-0.05, 0.9, -0.3], [0.5, 0.1, 0.46]));
+      animar = (e) => {
+        g.rotation.z = e.hace === "ondear" ? 0.01 * Math.sin(e.desde * 1.1) : 0;
+      };
+      break;
+    }
     case "enjambre": {
       // Insectos que suben con el aire caliente (el plancton aéreo del vencejo): puntos oscuros que giran.
       const m = mat(color ?? 0x2a2a24);

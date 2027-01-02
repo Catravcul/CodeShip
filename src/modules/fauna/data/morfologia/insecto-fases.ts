@@ -135,6 +135,8 @@ type TipoLarva = "ápoda" | "acéfala" | "eruciforme" | "escarabeiforme" | "camp
 
 export interface LarvaSpec {
   readonly de: string;
+  /** Si su adulto no es de los de la nave (la mariposa de la seda); si no, el del adulto. */
+  readonly latin?: string;
   readonly nombre: string;
   readonly tipo: TipoLarva;
   readonly largo: Dato<number>;
@@ -221,7 +223,7 @@ export function larva(sp: LarvaSpec): Morfologia {
   }
   adornar(add, sp.adornos ?? []);
   return base({
-    id: `larva-${sp.de}`, nombre: sp.nombre, latin: adulto(sp.de).latin, largo: sp.largo, esqueleto: aSuelo(hs),
+    id: `larva-${sp.de}`, nombre: sp.nombre, latin: sp.latin ?? adulto(sp.de).latin, largo: sp.largo, esqueleto: aSuelo(hs),
     paleta: { brillo: 0xffffff, estemas: 0x1a1a1a, ganchos: 0x1a1410, mandibulas: 0x6a4a2a, unas: 0x3a2a1a, falsas: sp.paleta.abdomen!, osmeterio: 0xf0a020, espiraculos: 0x5a3a1a, cabeza: sp.paleta.torax!, bandas: sp.paleta.abdomen!, patas: sp.paleta.cabeza ?? sp.paleta.torax!, ...sp.paleta },
     movimiento: sp.movimiento, fase: fase(sp.de, "larva", sp.tipo),
     medidas: [med(`metamorfosis completa: su larva es ${sp.tipo}`, LARVA[sp.tipo]!), med("huevo, larva, pupa y adulto", HOLO), ...sp.medidas],
@@ -234,6 +236,8 @@ type TipoPupa = "exarata" | "obtecta" | "coartada";
 
 export interface PupaSpec {
   readonly de: string;
+  /** Si su adulto no es de los de la nave (la mariposa de la seda); si no, el del adulto. */
+  readonly latin?: string;
   readonly nombre: string;
   readonly tipo: TipoPupa;
   readonly largo: Dato<number>;
@@ -315,7 +319,7 @@ export function pupa(sp: PupaSpec): Morfologia {
   }
   const quieta = sp.tipo === "coartada";
   return base({
-    id: `pupa-${sp.de}`, nombre: sp.nombre, latin: adulto(sp.de).latin, largo: sp.largo, esqueleto: aSuelo(hs),
+    id: `pupa-${sp.de}`, nombre: sp.nombre, latin: sp.latin ?? adulto(sp.de).latin, largo: sp.largo, esqueleto: aSuelo(hs),
     paleta: { brillo: 0xffffff, vainas: sp.paleta.torax!, cremaster: 0x3a2a1a, cabeza: sp.paleta.torax!, bandas: sp.paleta.abdomen!, ojos: 0x2a1a10, capullo: 0xf4f0e4, ...sp.paleta },
     movimiento: sp.movimiento ?? mov(quieta ? ["calma"] : PUPA_G, 0, ["no anda: no come ni se mueve; si la tocan, retuerce el abdomen", quieta ? PUPA.coartada! : QUIETA], ["no come: vive de lo que comió de larva", QUIETA]),
     fase: fase(sp.de, "pupa", sp.tipo),

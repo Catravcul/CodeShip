@@ -2,8 +2,9 @@ import { Ecosystem, type Agent, type Intent } from "@modules/fauna/application/e
 import { hash01 } from "@modules/fauna/domain/roam";
 import { sexOf } from "@modules/fauna/domain/mating";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { ALIMENTOS_HADAL, ESPECIES_HADAL, FOSA, especieHadal, faunaHadalPlan, largoDibujoHadal, rasgosHadal, type AlimentoHadal, type EspecieHadal } from "../data/fondo-hadal";
+import { ALIMENTOS_HADAL, CASAS_HADAL, ESPECIES_HADAL, FOSA, especieHadal, faunaHadalPlan, largoDibujoHadal, rasgosHadal, type AlimentoHadal, type EspecieHadal } from "../data/fondo-hadal";
 import type { Nadador } from "./fauna-abisal";
+import { apoyoDe, puntoEnCasa } from "./fondo-rico";
 
 /**
  * LA FAUNA HADAL VIVA (D123, T96; data/fondo-hadal.ts; docs/design/santuario2.md «El fondo de la fosa»). Como la abisal de
@@ -63,11 +64,19 @@ export class FaunaHadal {
     for (const e of ESPECIES_HADAL)
       for (let i = 0; i < (plan.get(e.id) ?? 0); i++) {
         const s = n * 31 + seed;
-        const c = e.modo === "fondo" ? { x: 0, z: 0 } : FOSA.carrona;
-        const lejos = e.modo === "fondo" ? CASA_FONDO : CASA_CARRONA * (e.nivel === "apice" ? 2.5 : 1);
-        const a = 2 * Math.PI * hash01(s, 3);
-        const rho = lejos * Math.sqrt(hash01(s, 6));
-        const home = { x: c.x + Math.sin(a) * rho, z: c.z + Math.cos(a) * rho, r: lejos };
+        let home: { x: number; z: number; r: number };
+        if (e.casas?.length) {
+          // K10: las especies nuevas, repartidas por sus casas (los sitios del Mapa y la compuerta: fondo-rico.ts).
+          const casa = e.casas[i % e.casas.length]!;
+          const p = puntoEnCasa(casa, s);
+          home = { ...p, r: Math.min(CASAS_HADAL[casa].r, e.modo === "fondo" ? 10 : 16) };
+        } else {
+          const c = e.modo === "fondo" ? { x: 0, z: 0 } : FOSA.carrona;
+          const lejos = e.modo === "fondo" ? CASA_FONDO : CASA_CARRONA * (e.nivel === "apice" ? 2.5 : 1);
+          const a = 2 * Math.PI * hash01(s, 3);
+          const rho = lejos * Math.sqrt(hash01(s, 6));
+          home = { x: c.x + Math.sin(a) * rho, z: c.z + Math.cos(a) * rho, r: lejos };
+        }
         const L = largoDibujoHadal(e.id);
         const y0 = e.modo === "fondo" ? L * 0.15 : 0.5 + (e.nivel === "apice" ? 3 : 1.5) * hash01(s, 4);
         const b: Bicho = { n, id: `${e.id}:${i}`, e, x: home.x, y: y0, z: home.z, yaw: 2 * Math.PI * hash01(n, 5), home, desde: -CRECER_DIAS, muerto: false, tt: 0, y0, sexo: sexOf(n + seed * 101) };
@@ -178,7 +187,12 @@ export class FaunaHadal {
       const d = b.intent?.doing;
       const mueve: GestoId = b.e.modo === "fondo" ? "andar" : "nadar";
       const gesto: GestoId = d === "devorar" || d === "comer" ? "comer" : d === "descansar" ? "calma" : mueve;
-      out.push({ id: b.id, especie: b.e.id, x: b.x, y: b.y, z: b.z, yaw: b.yaw, gesto, tt: b.tt, talla: this.talla(b), hace: b.intent?.verb ?? "" });
+      const talla = this.talla(b);
+      // Berón 2026-12-16 (nothing floating, nothing buried): `y` over the ground (domain/terreno-fosa.ts `sueloFondo`)
+      // puts the lowest point of the body at its height: a crawler on the ground, a swimmer never under it.
+      const piso = -apoyoDe(b.e.id).pie * largoDibujoHadal(b.e.id) * talla;
+      const y = b.e.modo === "fondo" ? piso : Math.max(piso, b.y);
+      out.push({ id: b.id, especie: b.e.id, x: b.x, y, z: b.z, yaw: b.yaw, gesto, tt: b.tt, talla, hace: b.intent?.verb ?? "" });
     }
     return out;
   }

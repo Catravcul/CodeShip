@@ -1,7 +1,10 @@
 import { EXPLOTADOS } from "./explotados";
 import { FAUNA_SABANA_MORF } from "./santuario1-sabana";
+import { FAUNA_SABANA_MAP_MORF } from "./sabana-map";
+import { FAUNA_SABANA_MAP_MORF_2 } from "./sabana-map-2";
+import { FAUNA_SELVA_MORF } from "./santuario1-selva";
 import { describe, expect, it } from "vitest";
-import { MORFOLOGIAS, PENDIENTES, morfologia } from "./index";
+import { DEL_CRETACICO, MORFOLOGIAS, PENDIENTES, morfologia } from "./index";
 import { pose, gestoDe } from "./gestos";
 import type { GestoId, Hueso, Morfologia, Rol } from "./tipos";
 import { SPECIES, INSECT_LENGTH } from "@modules/aerial-sanctuary/data/bioma";
@@ -13,8 +16,8 @@ const insectos = MORFOLOGIAS.filter((m) => m.plan === "insecto");
 /** Los de cuatro patas o aletas (la serpiente, sin patas ni párpados, tiene su prueba: conductas.test.ts T38). */
 /** T64: los del santuario 2 sin huesos de vertebrado (plan «segmentado») tienen su prueba en santuario2.test.ts. */
 const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase" && m.plan !== "serpiente" && m.plan !== "segmentado");
-/** Las pupas no comen ni andan (insecto-fases.ts, con su propia prueba). */
-const comen = MORFOLOGIAS.filter((m) => m.fase?.etapa !== "pupa");
+/** Las pupas no comen ni andan (insecto-fases.ts, con su propia prueba); la mariposa de la seda, adulta, tampoco come (bombyx.ts). */
+const comen = MORFOLOGIAS.filter((m) => m.fase?.etapa !== "pupa" && m.id !== "bombyx");
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;
 const de = (m: Morfologia, id: string): Hueso => {
   const h = m.esqueleto.find((x) => x.id === id);
@@ -41,8 +44,11 @@ describe("la librería de morfología", () => {
     // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto. Ni el cerdo gigante
     // (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts), ni la gallina, maestra desde T77 (D97).
     // Ni los maestros del 1 (D81, explotados.ts), que dibuja s1-maestros.ts a su tamaño gigante (data/maestros.ts).
-    // Ni la fauna de la sabana del Serengeti (K7), que dibuja s1-segunda-area.ts al doble de su largo real.
-    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id)];
+    // Ni la fauna de la sabana del Serengeti (K7), que dibuja s1-segunda-area.ts al doble de su largo real, ni la de la selva
+    // amazónica (Mamirauá), que dibuja su escena.
+    // Ni el Wendigo (R9), que dibuja wendigo.ts a su talla de guardián. Ni las que añade la sabana nueva (SM4b), que dibuja
+    // sabana-fauna.ts. Ni los de Hell Creek (earth medio), con su propio largo real (cretacicos.ts).
+    const fuera = ["pulpo", "anaconda", "wendigo", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id), ...FAUNA_SABANA_MORF.map((m) => m.id), ...FAUNA_SABANA_MAP_MORF.map((m) => m.id), ...FAUNA_SABANA_MAP_MORF_2.map((m) => m.id), ...FAUNA_SELVA_MORF.map((m) => m.id), ...DEL_CRETACICO];
     const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);

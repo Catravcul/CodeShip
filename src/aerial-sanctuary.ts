@@ -1,4 +1,7 @@
+import { CortejoVista } from "./adapters/three/cortejo-vista";
+import { companerasDe, descEnMapa, insigniaPorId, nombreEnMapa } from "@modules/insignias/data/insignias";
 import * as THREE from "three";
+import { DayNight } from "./adapters/three/day-night";
 import { WORLD_SCALE } from "@core/scale";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
@@ -15,7 +18,7 @@ import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/
 import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel } from "@modules/aerial-sanctuary/application/initiation";
 import { planosS23 } from "@modules/aerial-sanctuary/application/planos-s23";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
-import { destinosTeletransporte, mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
+import { destinosTeletransporte, lugaresDelMapa, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
 import { distanciaAlcance } from "@modules/aerial-sanctuary/domain/alcance";
 import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
 import { S2NblAgua } from "./adapters/three/s2-nbl-agua";
@@ -34,10 +37,16 @@ import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/applicati
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
 import { montarMolinos } from "./s3-molinos";
+import { ProteccionEscena } from "./adapters/three/proteccion-escena";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import { DueloView } from "./ui/duelo-view";
+import { DuelosFauna, FaunaEnLista, deNombre, type LugarDuelo } from "./duelos-fauna";
+import { ESPECIES_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
+import { REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import { ROUTINES } from "@modules/aerial-sanctuary/data/bioma-rutinas";
+import { morfologia } from "@modules/fauna/data/morfologia";
 import type { Fuera, SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
@@ -53,8 +62,15 @@ import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
 import { aBordo, aMarco, alCruzar, deMarco, sentidoAMarco, sentidoDeMarco } from "@modules/aerial-sanctuary/domain/marco-giro";
 import type { FormaEco } from "@modules/magia/domain/eco";
 import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
-import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
-import { CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
+import { FORMAS_ALADAS } from "@modules/magia/data/formas";
+import { rumboDe } from "@modules/magia/domain/impulso";
+import { ImpulsoVuelo } from "./adapters/three/impulso-vuelo";
+import { GenteEscena } from "./gente-escena";
+import { corrosS23, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
+import { nombreHumano } from "./gente-propia";
+import { HUMANOS } from "@modules/personajes/data/humanos";
+import { ZONA_KEY, llegadaEscena, nivelEscena, puntoNaveEscena, zonaEscena } from "./nivel-escena";
+import { CAPA_ISLA, LLEGADA, MAR_ISLA_M, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
 import { ECOVISION, VOLAR } from "@modules/magia/data/hechizos";
 import { CieloReino, HORIZONTE_ISLA, capaNubesIsla } from "./adapters/three/reino-cielo";
@@ -64,7 +80,9 @@ import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, rutaVuelo, type Field } fr
 import { ESCALA_VUELO } from "@modules/aerial-sanctuary/data/tallas-nave";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
-import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import type { Floor, Solid, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import { TURISMO } from "@modules/transporte/data/santuarios";
+import { TurismoAbierto } from "./turismo-abierto";
 import { ENTRADA_S2, FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
@@ -82,8 +100,7 @@ import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep 
 import { BLOQUES_JORNADA, estadoBloque, puestosDeTurno, type QueJornada } from "@modules/aerial-sanctuary/domain/jornada";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox, stepStates } from "@modules/missions/domain/guia";
-import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
-import type { Answer } from "@modules/mind-duel/domain/exercise";
+import type { Chore } from "@modules/chores/domain/chore";
 import { personOf, type AreaMap, type AreaNode, type AreaPerson, type AreaScope } from "@modules/tasks/application/areas";
 import type { Task } from "@modules/tasks/application/task-list";
 import { AutoSave } from "@modules/saves/application/auto-save";
@@ -101,7 +118,8 @@ import { buildS1Scene, woodDeck } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
 import { DynamicResolution, depthOptions } from "./adapters/three/resolucion-dinamica";
-import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { CubeFigure } from "./adapters/three/interior/figure";
+import { figuraJugadora } from "./adapters/three/jugadora";
 import { Walker } from "./adapters/input/walker";
 import { RootMenu } from "./ui/root-menu";
 import { RetoPicker } from "./ui/reto-picker";
@@ -114,6 +132,8 @@ import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { cuerpoDeObjeto, cuerposInstanciados } from "./adapters/three/eco-vision";
+import { alturaEco, cajasDeEco } from "@modules/magia/domain/eco-escena";
 import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
 import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
@@ -121,16 +141,17 @@ import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { chipInteres, s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
-import { puntoJunto, Seguimiento } from "@modules/tasks/application/seguir";
+import { JUNTO_M, puntoJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { AreasWindow } from "./ui/areas-window";
 import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
+import { fijarDetalle } from "./adapters/three/detalle-mundo";
 import { wholePlace } from "./ui/task-settings";
 import { IslandNavWindow, flightMode, type IslandChoice } from "./ui/island-nav";
 import { DuelView, type SessionText } from "./ui/duel-view";
-import { TraceView, openTraceChallenge } from "./ui/trace-view";
-import { compoundForChore } from "@modules/aerial-sanctuary/data/retos-trazos";
+import { TraceView } from "./ui/trace-view";
+import { abrirRetoHoja } from "./ui/reto-hoja";
 import { RcsPad } from "./ui/rcs-pad";
 import { S3Stage } from "./adapters/three/s3-stage";
 import { focusReto, framePair, roomAlong, roomiestYaw, sheetLens } from "./adapters/three/interior/reto-focus";
@@ -145,22 +166,35 @@ import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
 import { delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
+import { JefesEscena } from "./jefes-escena";
+import { BESTIAS, Wendigo } from "./adapters/three/wendigo";
+import { WENDIGO } from "@modules/sanctuary-one/data/wendigo";
+import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
+import { jefesDe } from "@modules/jefes/data/jefes";
+import { sitiosJefesLlegada } from "@modules/aerial-sanctuary/data/jefes-llegada";
+import { sitiosJefesReino } from "@modules/aerial-sanctuary/data/jefes-reino";
 import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
+import { poderDeHuesos } from "./adapters/three/poderes-guardianes";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
-import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { ESCALA_QUETZAL, QUETZAL_AREA, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { KRAKEN_AREA } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { PUPA_AREA } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
 import { NidoPaloma } from "./s3-nido-paloma";
-import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_PALOMA_POSADA, GIROS_VUELO_QUETZAL, conGiros } from "@modules/fauna/data/morfologia/esculturas";
+import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_VUELO_QUETZAL } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
-import { pose } from "@modules/fauna/data/morfologia/gestos";
-import { NIDO_PALOMA, PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { caraDeFigura } from "./adapters/three/cara-expresiva";
+import { emocionDeRonda } from "@modules/fauna/domain/expresion";
+import { NIDO_PALOMA, PALOMA_AREA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { PAREJAS, enLaEstela, poseDeBolas } from "@modules/fauna/application/guardias";
+import { MARGEN_APRENDIZ } from "@modules/fauna/domain/guardia";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { EMBLEMA_ANIMAL_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
-import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
+import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
+import { CHIP_CRIATURAS, CHIP_HUMANOS, claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
 import { montarRecepcionVida } from "./s3-recepcion-vida";
@@ -180,6 +214,7 @@ import { DESTINOS_COMPUERTA_AREA } from "./ui/loading-pictures";
  * joined by flights chosen at each island's navigation machine and seen from take-off to landing.
  */
 const root = document.getElementById("app")!;
+fijarDetalle(settings.value);
 document.body.classList.add("in-s3", "in-room");
 /**
  * D61 (T61): the same scene is level 3 (the islands) or level 2, the Santuario Marino (src/nivel-escena.ts): the 2 starts
@@ -302,7 +337,8 @@ const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1
 const columnasWaters = new Set(L.columnas?.world.waters.map((w) => w.id) ?? []);
 const watersOut = L.world.waters.filter((w) => !columnasWaters.has(w.id) && (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(L.recepcion && delaTorreStarship(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
-const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
+// O7b: on the island, the sea out to its protection (data/reino-nubes.ts MAR_ISLA_M), and a little more.
+const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)), ISLA_Z ? MAR_ISLA_M + 500 : 4500);
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
 outside.add(seaMesh, buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0) && enZona(fMid(q, q.y1)))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z) && enZona(f))));
 // D111: the kingdom has no sea round it (the real one is 40 km below, under the sea of clouds: reino-cielo.ts).
@@ -404,6 +440,15 @@ if (ISLA_Z) {
   hemi.intensity = 1.55;
   hemi.color.set(0xe4e8ec);
 }
+/**
+ * 2026-12-17 (Berón: «¿se ha probado como se ve de noche cada sanctuary?… entonces implementarlos»): the 3's day and night
+ * outside on the board clock (adapters/three/day-night.ts): the island's overcast sky darkens, the kingdom's black sky
+ * keeps its colour (28 km up) and its Sun sets; the stars and the moon at night. The 2 (its water ship) is under the sea.
+ */
+const cieloS3 =
+  NIVEL === 3
+    ? new DayNight(scene, hemi, sun, ISLA_Z ? { fondo: true, diaCielo: HORIZONTE_ISLA, solDia: 1.05, hemiDia: 1.55 } : cieloReino ? { solDia: sun.intensity, hemiDia: 0.9 } : { fondo: true, diaCielo: SKY, solDia: 1.7, hemiDia: 1.3 })
+    : undefined;
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
 let place: "fuera" | "dentro" = "fuera";
 let placeShown = -1;
@@ -430,8 +475,7 @@ function showPlace(p: "fuera" | "dentro"): void {
 const HALL_SKY = 0x0a0d1c;
 const HALL_FOG = { near: 1200 * (NAVE.r / 1025), far: 4800 * (NAVE.r / 1025) } as const;
 
-const avatar = personFigure("Doménica");
-avatar.root.scale.setScalar(0.92);
+const avatar = figuraJugadora(0.92);
 const rig = new THREE.Group();
 /**
  * T56 (D52): her size scales from her feet (the rig's origin), not from her pelvis (the figure's root, at its height):
@@ -441,6 +485,10 @@ const tallaRig = new THREE.Group();
 tallaRig.add(avatar.root);
 rig.add(tallaRig);
 cuerpoG.add(rig);
+const impulsoElla = new ImpulsoVuelo();
+/** This frame she flies by impulses (updateCamera says; whatever else moves her, no). */
+let porImpulsos = false;
+cuerpoG.add(impulsoElla.root);
 const EYE_M = 1.45;
 
 // The flying craft: one of each, shown only while she flies.
@@ -508,6 +556,14 @@ const WORLD_MARCO: WalkWorld = GIRA ? { ...WORLD, waters: WORLD.waters.map((w) =
 const WORLD_MUNDO: WalkWorld = GIRA
   ? { ...WORLD, floors: WORLD.floors.filter((f) => !aboardBox(f, f.y + 0.1)), solids: WORLD.solids.filter((q) => !aboardBox(q, (q.y0 + q.y1) / 2)), waters: WORLD.waters.filter((w) => isHallLake(w.id) || !aboardBox(w, (w.yBottom + w.yTop) / 2)) }
   : WORLD;
+/** The terminal of this zone of the 3, its vehicles and the tourists (turismo-abierto.ts): its boxes, in the walk world before it is indexed. */
+const turismo = ZONA && new TurismoAbierto(TURISMO[ZONA], (x, z) => SUELO_ISLA(x, z) ?? -9, { tonos: REINO_Z ? { claro: 0xf6f4ff, madera: 0xc79a62, vidrio: 0xa9c8ec, piedra: 0xe6e2ee } : { claro: 0xf1ece0, madera: 0xa27546, vidrio: 0x8fc4cf, piedra: 0xd8cbb0 } });
+if (turismo) {
+  outside.add(turismo.root);
+  const { floors, solids } = turismo.cajas("turismo");
+  (WORLD.floors as Floor[]).push(...floors);
+  (WORLD.solids as Solid[]).push(...solids);
+}
 const walkIndex = new WalkIndex(WORLD_MARCO);
 const walkIndexMundo = GIRA ? new WalkIndex(WORLD_MUNDO) : walkIndex;
 /**
@@ -542,7 +598,8 @@ function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
   return g;
 }
 // D110 (T88): in the 3, each zone's arrival (the door's, the Mapa's point, or a new game's: the kingdom's campus).
-const startPoint = byPoint.get(NIVEL === 2 ? (L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : ZONA ? (llegadaEscena()?.punto ?? LLEGADA[ZONA]) : L.start) ?? byPoint.get(L.start)!;
+// Back from an escenario behind a gate (boot.ts, src/escena-suelta.ts): in front of that gate.
+const startPoint = byPoint.get(NIVEL === 2 ? (puntoNaveEscena() ?? L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : ZONA ? (llegadaEscena()?.punto ?? LLEGADA[ZONA]) : L.start) ?? byPoint.get(L.start)!;
 enMarco = GIRA && !!aBordo(startPoint);
 let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
 let yaw = Math.PI;
@@ -633,7 +690,9 @@ type Mode =
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
   | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void; mover?: (t: number) => void; alParar?: () => void; dist?: number; mira?: { x: number; y: number; z: number } }
   /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
-  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean };
+  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean }
+  /** A friendly duel with any animal of the island or of the ship's water (reglas.md §6.7; src/duelos-fauna.ts). */
+  | { kind: "duelo-fauna" };
 let mode: Mode = { kind: "libre" };
 
 // --- The door between the kingdom and the island (D112, T88; D156, T118: flying, with the whole pad) ----------------------
@@ -928,7 +987,7 @@ function areaMap(): AreaMap {
     // T113 (D141): the Mapa the binding test checks (application/ligado-s23.ts mapaDelNivel).
     // H2 (Berón 2026-12-15): only the places of interest (floors, rooms with something to do, the creatures, the plant
     // and the trench floor; no trunks nor bare decks), each in the chip of what one does there.
-    const areas = mapaDelNivel(L, NIVEL, inHall).filter((a) => a.island === isl.id && destinosTele.has(a.id));
+    const areas = lugaresDelMapa(L, NIVEL, inHall).filter((a) => a.island === isl.id);
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -949,6 +1008,7 @@ function areaMap(): AreaMap {
       nodes.unshift({ id: `zona:${z}`, label: z === "reino" ? "Reino de las nubes (40 km)" : "La isla (bajo las nubes)", desc: z === "reino" ? `Los pisos y el nacimiento de la abeja a ~40 km, sobre el mar de nubes${ZONA === z ? " · aquí" : ": se llega volando en la isla por encima de todo y de la cumbre"}` : `La isla de Galápagos al nivel del mar, bajo la capa de nubes${ZONA === z ? " · aquí" : ": se llega volando en el reino por debajo de todos los pisos"}`, goal: LLEGADA[z], fixture: LLEGADA[z], centre: { x: p.x, y: p.y, z: p.z }, half: { x: 40, y: 10, z: 40 }, category: "Zona", scope: { zona: z } });
     }
   }
+  for (const q of turismo?.sitios() ?? []) nodes.push({ id: q.id, label: q.label, desc: q.desc, goal: q.id, fixture: q.id, centre: { x: q.x, y: turismo!.ante(q.id)!.y, z: q.z }, half: { x: q.r, y: 2, z: q.r }, category: q.cat, scope: { isla: "entrenamiento", zona: ZONA! } });
   // T108 (D138): the 2's hierarchy starts with its three scenes: the ship, the nuclear plant and the trench floor.
   const scopes: AreaScope[] = [...(NIVEL === 2 ? [ESCENAS_S2] : []), ...byKind.values()];
   wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
@@ -977,6 +1037,23 @@ const areasWindow = new AreasWindow(root, {
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {
+  siguiendo.parar();
+  dejarDuelo();
+  const parada = turismo?.ante(n.id);
+  if (parada) {
+    if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+    const b = placeAt(worldAt(parada.x, parada.z, parada.y), parada.x, parada.y, parada.z);
+    if (!b) return;
+    fade();
+    endFlight();
+    walk.moved();
+    mode = { kind: "libre" };
+    body = b;
+    yaw = walk.facing = Math.atan2(-(parada.mira.x - b.x), -(parada.mira.z - b.z));
+    pitch = 0;
+    refreshPad();
+    return say(n.label);
+  }
   // T117 (D154): behind a gate, a place of the same scene is reached there; any other, back through the gate first.
   const abierta = compuertaHost.gate;
   if (abierta) {
@@ -987,9 +1064,16 @@ function irAlNodo(n: AreaNode): void {
   // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
   const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
   if (t) return irTrasCompuerta(n.label, t);
+  // Revisión O11: the dove's place is the dove, wherever she flies with her guardian (as «Personajes», O9).
+  if (n.id === PALOMA_AREA && paloma) return goToTrainer(EMBLEMA_ISLA_S3);
+  // O16: the guardians' places are the guardians, wherever they fly or swim now (and the bee's, the bee with hers).
+  const g = n.id === DRAGON_AREA ? PROTECTOR_S3 : n.id === QUETZAL_AREA ? GUARDIAN_ISLA_S3 : n.id === KRAKEN_AREA ? PROTECTOR_S2 : n.id === PUPA_AREA ? EMBLEMA_ANIMAL_S3 : undefined;
+  if (g && movilDe(g)) return goToTrainer(g);
   goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
 }
 /** D153 (T116): the census of «Personajes» of this sanctuary (the bees born so far, in the 3). */
+/** The escort of this place's guardian, if it is drawn here. */
+const cortejoAqui = () => emblemaS2?.cortejo ?? cortejoAire;
 const censoPersonajes = (): readonly PersonajeS23[] => (NIVEL === 2 ? censoS2() : censoS3(abeja?.abejas.map((a) => a.n) ?? []));
 /** Where a trainer is now, as a row of «Personajes» (D1: an integrant like the insects, her post today; D7: teaching). */
 function filaEntrenadora(q: ReturnType<typeof crowd.positions>[number]): PersonajeAhora {
@@ -1022,6 +1106,8 @@ function personasDelMapa(): AreaPerson[] {
       if (!quetzal) return nodo && { desc: `${claseDe(p)} · en la isla, de ronda alrededor de las columnas de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${quetzal.estado.label}`, at: mapPoint(quetzal.estado.en, "entrenamiento") };
     }
+    // O9: the island's emblem, with its guardian (O1): where it is now.
+    if (p.id === EMBLEMA_ISLA_S3 && paloma) return { desc: `${claseDe(p)} · con el Quetzalcoatlus: juega a su lado, junto a su cabeza, en su guardia`, at: mapPoint(paloma.f.root.position, "entrenamiento") };
     if (p.id === PROTECTOR_S3) {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
@@ -1030,11 +1116,11 @@ function personasDelMapa(): AreaPerson[] {
     if (p.id === EMBLEMA_ANIMAL_S2 && emblemaS2) {
       const l = emblemaS2.last;
       // K2: from its birth it goes with the kraken, in its wake (while an egg grows, the one before, grown).
-      if (l.conKraken) return { desc: `${claseDe(p)} · ${l.lugar === "vientre" ? "adulto" : (l.etapa ?? l.lugar)}, con el kraken: va en su estela, en su guardia`, at: mapPoint(l.conKraken, "entrenamiento") };
+      if (l.conKraken) return { desc: `${claseDe(p)} · ${l.lugar === "vientre" ? "adulto" : (l.etapa ?? l.lugar)}, con el kraken: juega delante de su manto, en su guardia`, at: mapPoint(l.conKraken, "entrenamiento") };
       return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
     }
     const b = p.id.startsWith("abeja:") ? abeja?.dondeAbejas.find((q) => `abeja:${q.n}` === p.id) : undefined;
-    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, miembro del santuario`, at: mapPoint(b, "entrenamiento") };
+    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, con el dragón: juega a su lado, junto a su cabeza`, at: mapPoint(b, "entrenamiento") };
     if (nodo) return { desc: `${claseDe(p)} · ${p.clase === "humano" ? "en su turno, tras la compuerta" : nodo.label}`, at: nodo.centre };
     return undefined;
   };
@@ -1046,7 +1132,14 @@ function personasDelMapa(): AreaPerson[] {
   // The 2's guests: sanctuary 1's trainers who are in its ship now.
   const enCenso = new Set(censoPersonajes().map((p) => p.registro));
   const visitas = NIVEL === 2 ? trainers.filter((q) => aqui(q.x, q.z) && !enCenso.has(q.id)).map((q) => ({ id: q.id, name: trainerById(q.id).name, ...filaEntrenadora(q) })) : [];
-  return [...filas, ...visitas];
+  // The guardian's escort: with it, wherever it goes now.
+  const cortejo = cortejoAqui();
+  const insignias = cortejo ? companerasDe(cortejo.escenario).map((i) => ({ id: i.id, name: nombreEnMapa(i), desc: descEnMapa(i, cortejo.escenario === "nave" ? "el kraken" : cortejo.escenario === "isla" ? "la cabeza del Quetzalcoatlus" : "la cabeza del dragón"), at: mapPoint(cortejo.en(i.id)!, "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "especie" as const, especies: [i.especie], nombre: i.nombre } })) : [];
+  // The rest of our people (application/gente.ts), and the trainers whose workday has them in the other scene.
+  const otros = gente.lista();
+  const nombres = new Set(otros.map((p) => p.nombre));
+  const gentes = otros.map((p): AreaPerson => ({ id: `persona:${p.nombre}`, name: nombreHumano(p.nombre), desc: `Integrante · ahora ${p.que}`, at: mapPoint(p, ZONA === "isla" ? "bioma" : "entrenamiento"), category: CHIP_HUMANOS, retrato: { tipo: "humano", nombre: p.nombre } }));
+  return [...filas.filter((f) => !nombres.has(f.name)), ...gentes, ...jefesDelMapa(), ...insignias, ...visitas.filter((f) => !nombres.has(f.name))];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 /**
@@ -1054,11 +1147,25 @@ function personasDelMapa(): AreaPerson[] {
  * they are now (flying if there is no floor there), and keeps by them while they move until she moves the joystick.
  */
 const siguiendo = new Seguimiento();
+/** Revisión O11: how far from the middle of whom she follows she appears beyond `puntoJunto` (m): the dove is 256 m long. */
+let juntoR = 0;
+/** O16: whom she follows lives in the ship's (the world's) coordinates, not the turning frame (the kraken and its crab). */
+let juntoMundo = false;
+/** O16: the guardian's head of the emblem she goes to, if it is one: she appears on the emblem's far side from it. */
+let juntoGuardian: (() => P3s | undefined) | undefined;
+/** O16: a guardian's head now (its body's line ahead of its middle: domain/dragon.ts puntosDragon). */
+const cabezaDe = (d: DragonVista | undefined) => (): P3s | undefined => (d ? { x: d.estado.en.x + d.estado.rumbo.x * 0.35 * d.ronda.largo, y: d.estado.en.y, z: d.estado.en.z + d.estado.rumbo.z * 0.35 * d.ronda.largo } : undefined);
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
   // T129 (A1 en vivo): `puntoJunto` da el rumbo del 1 (de +z hacia +x); aquí adelante es (−sin, −cos): mirándolo.
   // D8: the masters and the trainers live in the turning frame.
-  ponerseEn(GIRA);
-  const { x, z } = puntoJunto(q);
+  ponerseEn(GIRA && !juntoMundo);
+  // O16: by an emblem, on its far side from its guardian's head: looking at it, its guardian behind it, both in view.
+  const g = juntoGuardian?.();
+  const gd = g ? Math.hypot(q.x - g.x, q.z - g.z) : 0;
+  const j = g && gd > 1 ? { x: q.x + ((q.x - g.x) / gd) * JUNTO_M, z: q.z + ((q.z - g.z) / gd) * JUNTO_M } : puntoJunto(q);
+  const dj = Math.hypot(j.x - q.x, j.z - q.z) || 1;
+  const x = q.x + ((j.x - q.x) * (dj + juntoR)) / dj;
+  const z = q.z + ((j.z - q.z) * (dj + juntoR)) / dj;
   const mira = Math.atan2(-(q.x - x), -(q.z - z));
   const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
   mode = { kind: "libre" };
@@ -1072,28 +1179,84 @@ function aparecerJunto(q: { x: number; y: number; z: number }): void {
   yaw = mira;
   walk.facing = yaw;
 }
-function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId): void {
+function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId, lejos = 0, mundo = false, guardian?: () => P3s | undefined): void {
+  dejarDuelo();
+  juntoR = lejos;
+  juntoMundo = mundo;
+  juntoGuardian = guardian;
   const q = donde();
-  if (settings.value.taskTravel === "teletransporte" && q) {
+  // O16 (Berón 2026-12-16 21:41: «se teletransporta cerca del personaje y lo SIGUE hasta que el jugador use el stick»):
+  // «Personajes» always teleports to them, where they are now, and keeps with them (before, only with teleport chosen).
+  if (q) {
     fade();
     aparecerJunto(q);
     pitch = 0;
-    siguiendo.empezar(label, donde);
+    siguiendo.empezar(label, donde, dondeSigo());
     refreshPad();
-    return say(`Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas`, 5);
+    return say(`Junto ${`a ${label}`.replace(/^a El /, "al ").replace(/^a La /, "a la ")}: vas con él hasta que muevas el joystick`, 5);
   }
   if (punto) goTo(punto, label, isla, "el Mapa");
 }
-/** A1: each frame, by them while she does not move; she leaves them by moving (tasks/application/seguir.ts, shared with the 1). */
+/** O16: where she is, in the coordinates of whom she follows. */
+const dondeSigo = (): P3s => ({ ...body, ...(juntoMundo ? enElMundo() : enElMarco()) });
+/**
+ * A1, O16: each frame, with them while she does not move (the same gap, however fast they go); she leaves them by moving
+ * the stick, which says so meanwhile (tasks/application/seguir.ts, shared with the 1 and the Sun).
+ */
 function frameSiguiendo(dt: number): void {
-  if (!siguiendo.activo) return;
-  const mv = walker.move();
-  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", { ...body, ...enElMarco() });
-  if (q) aparecerJunto(q);
+  if (siguiendo.activo) {
+    const mv = walker.move();
+    const p = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", dondeSigo());
+    if (p?.en && !p.lejos) {
+      ponerseEn(GIRA && !juntoMundo);
+      body = { ...body, x: p.en.x, y: p.en.y, z: p.en.z };
+    } else if (p?.lejos) {
+      aparecerJunto(p.q);
+      siguiendo.fijar(dondeSigo());
+    }
+  }
+  walker.sigue(siguiendo.activo);
+}
+/**
+ * O16 (Berón 2026-12-16 21:41: «en el Mapa seleccioné el emblema (la abeja) y me teletransportó al piso de la
+ * Residencia»): the emblems and the guardians that move, where they are now (and how far beyond `puntoJunto` she
+ * appears: out of their wings or arms), to go to them and with them; the emblem's row, its first living one.
+ */
+function movilDe(id: string): { label: string; donde: () => P3s | undefined; lejos: number; mundo?: boolean; guardian?: () => P3s | undefined } | undefined {
+  const bee = (n?: number) => () => (n === undefined ? abeja?.dondeAbejas[0] : abeja?.dondeAbejas.find((r) => r.n === n));
+  const persona = id.startsWith("persona:") ? id.slice(8) : undefined;
+  if (persona && gente.en(persona)) return { label: nombreHumano(persona), donde: () => gente.en(persona), lejos: 0 };
+  if (id === EMBLEMA_ANIMAL_S3 && abeja?.dondeAbejas.length) return { label: `La abeja n.º ${abeja.dondeAbejas[0]!.n}`, donde: bee(), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
+  // (None born yet: by her sphere, where she grows; born, she goes with the dragon.)
+  const cuna = abeja?.esferaCuna;
+  if (id === EMBLEMA_ANIMAL_S3 && cuna && !abeja?.dondeAbejas.length) return { label: "La esfera de la abeja (aún no ha nacido; al nacer va con el dragón)", donde: () => cuna, lejos: cuna.r + 6 };
+  if (id.startsWith("abeja:") && abeja?.dondeAbejas.some((r) => `abeja:${r.n}` === id)) return { label: `Abeja n.º ${id.slice(6)}`, donde: bee(Number(id.slice(6))), lejos: 4 * PAREJAS[EMBLEMA_ANIMAL_S3]!.adulto, guardian: cabezaDe(dragon) };
+  const cortejo = cortejoAqui();
+  if (cortejo?.en(id)) return { label: insigniaPorId(id)!.nombre, donde: () => cortejo.en(id), lejos: Math.max(4, 1.2 * cortejo.largoDe(id)), mundo: cortejo.escenario === "nave", ...(cortejo.escenario === "nave" ? {} : { guardian: cabezaDe(dragon ?? quetzal) }) };
+  if (id === PROTECTOR_S3 && dragon) return { label: "El dragón", donde: () => dragon.estado.en, lejos: dragon.ronda.envergadura / 2 + 60 };
+  if (id === GUARDIAN_ISLA_S3 && quetzal) return { label: "El Quetzalcoatlus", donde: () => quetzal.estado.en, lejos: quetzal.ronda.envergadura / 2 + 60 };
+  if (id === PROTECTOR_S2 && emblemaS2) return { label: "El kraken", donde: () => emblemaS2.last.krakenAt, lejos: 600, mundo: true };
+  if (id === EMBLEMA_ANIMAL_S2 && emblemaS2?.last.conKraken) return { label: "El cangrejo herradura", donde: () => emblemaS2.last.conKraken, lejos: 1.5 * PAREJAS[EMBLEMA_ANIMAL_S2]!.adulto, mundo: true };
+  return undefined;
 }
 function goToTrainer(id: string): void {
+  if (id.startsWith("jefe:")) return irAlJefe(id);
+  const m = movilDe(id);
+  if (m) {
+    const q = m.donde();
+    return irAPersonaje(m.label, m.donde, q && nearestPoint(L.graph, q)?.id, "entrenamiento", m.lejos, m.mundo, m.guardian);
+  }
   // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).
   const c = censoPersonajes().find((p) => p.id === id && p.area);
+  // O9: the island's dove goes with the Quetzalcoatlus (O1): to where she is now, kept by her.
+  if (id === EMBLEMA_ISLA_S3 && paloma) {
+    // (Her body, not her figure's root, which goes under it by its gesture's lift: Revisión O11.)
+    const at = () => ({ x: paloma.f.root.position.x, y: paloma.f.root.position.y + paloma.f.altura, z: paloma.f.root.position.z });
+    const p = nearestPoint(L.graph, at());
+    // (Outside her wings: 62–72 cm of wingspan for 33 cm of length, ×776: ~500 m.)
+    irAPersonaje("La paloma bravía", at, p?.id, "entrenamiento", 1.5 * PAREJAS[EMBLEMA_ISLA_S3]!.adulto, false, cabezaDe(quetzal));
+    return;
+  }
   if (c?.area && !(c.id.startsWith("abeja:") && abeja?.dondeAbejas.some((q) => `abeja:${q.n}` === id))) {
     const n = areaMap().nodes.find((q) => q.id === c.area);
     if (n) return irAlNodo(n);
@@ -1202,45 +1365,129 @@ biome.wire(openChallenge, say);
 const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L);
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
-if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo" && mode.kind !== "duelo-fauna";
+// O1 (below, once the dragon is): the bees in the dragon's wake, on its clock.
+let relojDragon = 0;
 // D135 (T104): the 3's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all and rests
 // gliding. D152 (T116): in the kingdom, round the molinos' rotors at their height (data/dragon.ts rondaDragon), computed
 // from the molinos as built (D143's round on the island is gone). The camera sees out to it.
 const dragon = REINO_Z && molinos?.molinos ? new DragonVista(rondaDragon(L, molinos.molinos)) : undefined;
+if (dragon && abeja) abeja.guia = (i, largo) => poseDeBolas(enLaEstela(EMBLEMA_ANIMAL_S3, largo, i * (largo + MARGEN_APRENDIZ)).cuerpo(relojDragon));
 if (dragon) {
   outside.add(dragon.root);
   const R = dragon.ronda;
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
+// The two final bosses of each scene, a man and a woman (jefes-escena.ts), by where she arrives, facing her: the kingdom's on
+// its deck (data/jefes-reino.ts), the island's on the esplanade and the ship's on the gym's floor (data/jefes-llegada.ts). On
+// the 3's Mapa, the other zone's too (their «Ir» crosses the door).
+type EscenaJefes = "nave" | ZonaS3;
+const SITIOS_JEFES: Partial<Record<EscenaJefes, readonly { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number }[]>> =
+  NIVEL === 2 ? { nave: sitiosJefesLlegada(L, "nave") } : ZONA ? { reino: sitiosJefesReino(byPoint.get(LLEGADA.reino)!), isla: sitiosJefesLlegada(L, "isla") } : {};
+const ESCENA_JEFES: EscenaJefes | undefined = NIVEL === 2 ? "nave" : ZONA;
+/** The ground under one of them: the island's own, or their floor's. */
+const sueloJefes = (x: number, z: number): number => (ISLA_Z ? SUELO_ISLA(x, z) : undefined) ?? SITIOS_JEFES[ESCENA_JEFES!]![0]!.y;
+/** Who stands on their floor there. (The ship's, in the frame that turns with its spheres.) */
+function pisaJefes(x: number, z: number): Body | undefined {
+  const y = sueloJefes(x, z);
+  const b = placeAt(NIVEL === 2 ? walkIndex.near(x, z, y) : worldAt(x, z, y), x, y, z);
+  return b?.motion === "gravedad" && Math.abs(b.y - y) < 0.3 ? b : undefined;
+}
+const jefes = ESCENA_JEFES
+  ? new JefesEscena({
+      jefes: jefesDe(ESCENA_JEFES),
+      sitio: (i) => SITIOS_JEFES[ESCENA_JEFES]![i]!,
+      libre: (x, z) => !!pisaJefes(x, z),
+      suelo: sueloJefes,
+      say,
+      // Freed, beasts on the Wendigo's bones, standing in their place.
+      bestia: (j) => {
+        const b = new Wendigo(j.alto.liberada / WENDIGO.altoM.value, undefined, () => ({ x: 0, z: 0, rumbo: 0 }), { vueloM: 0, zancadaS: ZANCADA_HEROE_S }, BESTIAS[j.id]);
+        b.quieta = b.enTierra = true;
+        return b;
+      },
+    })
+  : undefined;
+if (jefes) (NIVEL === 2 ? marcoEscena : outside).add(jefes.root);
+/** Her, where they are. */
+const anteJefes = (): P3s => (NIVEL === 2 ? enElMarco() : body);
+/** The orange button by one of them: their freed form, or back to calm. */
+function offerJefes(): boolean {
+  const a = mode.kind === "libre" && !vuelo.flying && !duel.visible ? jefes?.aqui(anteJefes()) : undefined;
+  if (!a) return false;
+  RootMenu.interact({ icon: ICON.eye, label: a.label, word: a.word, onClick: a.run });
+  return true;
+}
+/** Their rows of «Personajes», from both zones. */
+function jefesDelMapa(): AreaPerson[] {
+  const desc = new Map(jefes?.sitios().map((s) => [s.id, s.desc]));
+  const donde: Record<EscenaJefes, string> = { reino: "en el reino de las nubes, en la cima de Ciencias", isla: "en la isla, en la explanada de la cara sur", nave: "en la nave, en el gimnasio" };
+  return (Object.keys(SITIOS_JEFES) as EscenaJefes[]).flatMap((e) => jefesDe(e).map((j, i) => {
+    const id = `jefe:${j.id}`;
+    return { id, name: j.nombre, desc: desc.get(id) ?? `Jefe final, nivel 5 · ${donde[e]}`, at: mapPoint(SITIOS_JEFES[e]![i]!, e === "isla" ? "bioma" : "entrenamiento"), category: CHIP_CRIATURAS, retrato: { tipo: "imagen" as const, url: `${import.meta.env.BASE_URL}portada/guardian-${j.id}.webp`, nombre: j.nombre } };
+  }));
+}
+/** «Ir» to one of them: in front of them, looking at them; from the other zone, through the door to where she arrives. */
+function irAlJefe(id: string): void {
+  if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+  const q = jefes?.anteEl(id);
+  const b = q && pisaJefes(q.x, q.z);
+  if (!q || !b) {
+    const zona = areaMap().nodes.find((n) => n.id === `zona:${ZONA === "isla" ? "reino" : "isla"}`);
+    return zona && irAlNodo(zona);
+  }
+  siguiendo.parar();
+  dejarDuelo();
+  fade();
+  endFlight();
+  walk.moved();
+  ponerseEnSistemaDe(b);
+  mode = { kind: "libre" };
+  body = b;
+  yaw = walk.facing = q.yaw;
+  pitch = 0;
+  refreshPad();
+}
 // B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
 // round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
 const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL }) : undefined;
+// What each shows of its power: its aura, its bolts or its rings, and the ghosts of its zone (adapters/three/poder-guardian.ts).
+const poderAire = dragon ? poderDeHuesos("dragon", dragon.root) : quetzal ? poderDeHuesos("quetzalcoatlus", quetzal.root) : undefined;
+if (poderAire) outside.add(poderAire.root);
 if (quetzal) {
   outside.add(quetzal.root);
   const R = quetzal.ronda;
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
-// B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m), standing by the island's
-// start (data/emblemas-segunda-parte.ts PALOMA_ISLA); its womb, the nest on the cornice beside it (T128, below).
+// The guardian's other five insignias, round its head (modules/insignias/application/cortejos.ts); the ship's go with the kraken (s2-emblema.ts).
+const cortejoAire = dragon ? new CortejoVista("reino") : quetzal ? new CortejoVista("isla") : undefined;
+if (cortejoAire) outside.add(cortejoAire.root);
+// B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m). O1 (Berón 2026-12-16:
+// «en la isla y reino de nubes tampoco he visto a los emblemas viajar junto al guardián»): it flies in the
+// Quetzalcoatlus' wake, playing round it, on the same clock (fauna/application/guardias.ts `enLaEstela`, the wake the
+// common test checks); its womb, the sphere on the cornice (T128, O3, below).
 const paloma = (() => {
-  const p = ISLA_Z ? byPoint.get(PALOMA_ISLA.punto) : undefined;
-  if (!p) return undefined;
+  if (!quetzal) return undefined;
   const f = new FiguraMorfologica(PALOMA_BRAVIA, { escala: ESCALA_EMBLEMA });
   f.root.name = "emblema-paloma-bravia";
-  const x = p.x + PALOMA_ISLA.dx;
-  const z = p.z + PALOMA_ISLA.dz;
-  f.root.position.set(x, Math.max(0, SUELO_ISLA(x, z) ?? p.y), z);
-  // Facing back up the slope, to the island's start.
-  f.root.rotation.y = Math.atan2(-PALOMA_ISLA.dx, -PALOMA_ISLA.dz);
   for (const m of f.mallas) m.castShadow = false;
   // B8: sculpted (data/morfologia/esculturas.ts): its plumage, the iridescent neck, the wing bars, red legs.
-  // Standing with its neck up and its head level (GIROS_PALOMA_POSADA), breathing and looking about (its «calma»).
   const cuerpo = new CuerpoEsculpido(f, ESCULTURA_PALOMA);
+  // O14: its face (fauna/domain/expresion.ts), at play while its guardian plays.
+  const cara = caraDeFigura(f, { largoM: PALOMA_BRAVIA.largo.valor * ESCALA_EMBLEMA, escultura: ESCULTURA_PALOMA, mallas: [cuerpo.root], semilla: 1.1 });
+  let caraT = 0;
   const animar = (t: number): void => {
-    f.aplicar(conGiros(pose(PALOMA_BRAVIA, "calma", t), GIROS_PALOMA_POSADA), t);
+    const p = poseDeBolas(enLaEstela(EMBLEMA_ISLA_S3).cuerpo(t));
+    f.root.position.set(p.x, p.y, p.z);
+    f.root.rotation.set(-p.cabeceo, p.rumbo, 0, "YXZ");
+    f.animar("volar", t);
+    // Revisión O11: the gesture lifts its body (the gallery's «volar»: 1,2 of its length over the ground); in its wake, the body is the point.
+    f.root.position.y = p.y - f.altura;
     cuerpo.update();
+    cara.update(t, emocionDeRonda(quetzal.estado.fase), Math.max(0, t - caraT));
+    caraT = t;
   };
   animar(0);
   outside.add(f.root);
@@ -1257,7 +1504,7 @@ const nidoPaloma = (() => {
   const h = NIDO_PALOMA.roca.ancho / 2;
   const ys = [[0, 0], [h, h], [-h, h], [h, -h], [-h, -h]].map(([a, b]) => SUELO_ISLA(x + a!, z + b!) ?? p.y);
   const n = new NidoPaloma(new THREE.Vector3(x, Math.max(0, Math.min(...ys)), z), Math.atan2(-NIDO_PALOMA.dx, -NIDO_PALOMA.dz));
-  outside.add(n.root);
+  outside.add(n.root, n.libre);
   return n;
 })();
 // D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
@@ -1271,7 +1518,7 @@ biome.maestros.vida.puestoEn = sitioPuesto;
 const emblemaS2 = NIVEL === 2 ? new S2Emblema(inside, ui, L) : undefined;
 // T120 (D158): and out (the emblem first: its kraken) of the kraken's body (its covering balls, s2-emblema.ts krakenBolas).
 const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => emblemaS2?.aireConKraken(L.hollow.aire) ?? L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
-if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo" && mode.kind !== "duelo-fauna";
 /**
  * D8 (T131): a way in the turning frame (`delMarco`: aboard, hers; the masters', always) or in the ship's coordinates, bent
  * round the kraken where it is now (the ship's), back in its own coordinates.
@@ -1451,6 +1698,9 @@ function walkTo(target: string, label: string, then?: () => void): boolean {
 
 /** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
 function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
+  // O16: going somewhere else (the Mapa, Tareas) ends following someone (or it would pull her back to them).
+  siguiendo.parar();
+  dejarDuelo();
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
   const there = byPoint.get(point);
   if (NIVEL === 2 && there && !inHall(there.x, there.z)) return say(`${label} está en el santuario 3 (las islas): el 2 es la nave`, 5);
@@ -1625,9 +1875,10 @@ function startEsclusa(destino?: string): void {
   fade();
   // D124 (T96): no tunnel: past the outer gate, the trench's own scene (src/fondo-hadal.ts, through src/compuerta-host.ts).
   void compuertaHost.load(COMPUERTA_ARRIBA);
+  const salto = settings.value.taskTravel === "teletransporte";
   ride(true, () => {
     say("Cruzando la compuerta…", 2);
-    void compuertaHost.enter(COMPUERTA_ARRIBA, { destino });
+    void compuertaHost.enter(COMPUERTA_ARRIBA, { destino, salto });
   });
 }
 /**
@@ -1657,7 +1908,7 @@ function salirNadando(destino?: string): boolean {
   // T117 (D155): Abismo is passive (learnt, on for ever): only the active ones (the Light) are cast.
   const lanza = faltan.filter((id) => !grimorio.g.def(id)?.pasivo);
   say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${lanza.length ? `Lanzas ${nombres(lanza)}: ` : "Con «Abismo» (pasivo) y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
-  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino });
+  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino, salto: settings.value.taskTravel === "teletransporte" });
   return true;
 }
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
@@ -1668,7 +1919,7 @@ const COMPUERTA_PLANTA_ID = "compuerta-planta";
 function cruzarCompuertaPlanta(destino?: string): void {
   fade();
   say("La esclusa de la compuerta se cierra y se vacía…", 2);
-  void compuertaHost.enter(COMPUERTA_PLANTA_ID, { destino });
+  void compuertaHost.enter(COMPUERTA_PLANTA_ID, { destino, salto: settings.value.taskTravel === "teletransporte" });
 }
 /**
  * T108 (D138): «Ir» from the Mapa to a place behind a gate: to the gate (flying, or teleported if she chose it), through
@@ -1720,6 +1971,7 @@ const compuertaHost = new CompuertaHost({
   },
   // T117 (D154): and what the ship's pad shares: the spells, Misiones, the Mapa (inside, to the scene's places).
   naveMando: () => padSetup,
+  padDuelo: (aplicar) => grimorio.padDuelo(aplicar),
   back: (c, aNado) => {
     GamePad.use(root, "santuario-3", padSetup);
     // T119: the gears she changed behind the gate go on with her, and the pad's moves are set again for her state.
@@ -1854,50 +2106,7 @@ function showCraftOnPad(leg: Leg): void {
  * `done(ok)` when it closes.
  */
 function openChallenge(chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void): void {
-  const compound = compoundForChore(chore.id);
-  if (compound) return openTraceChallenge(trace, chore, compound, beat, done);
-  const run = new ChoreRun(chore);
-  const seen = new Map<number, number>();
-  duel.onClose = () => {
-    duel.onClose = undefined;
-    duel.onRightPick = undefined;
-    done(run.status === "done");
-  };
-  duel.show(
-    {
-      get current() {
-        return run.current;
-      },
-      get progress() {
-        return run.step;
-      },
-      goal: run.steps,
-      get lives() {
-        return run.mistakesLeft;
-      },
-      maxLives: run.maxMistakes,
-    },
-    { ...SHEET, title: chore.title },
-    (ans: Answer) => {
-      const index = run.step;
-      const ok = run.submit(ans);
-      if (ok) {
-        // The parts of an order not yet seen step by step, then the rest.
-        const ex = chore.exercises[index]!;
-        const parts = ex.kind === "order" ? ex.solution.length : 1;
-        for (let p = seen.get(index) ?? 0; p < parts; p++) beat(index, p);
-        seen.set(index, parts);
-      }
-      return { ok };
-    },
-  );
-  duel.onRightPick = (id, slot) => {
-    const index = run.step;
-    if (run.current?.id !== id) return;
-    const from = seen.get(index) ?? 0;
-    for (let p = from; p <= slot; p++) beat(index, p);
-    seen.set(index, Math.max(from, slot + 1));
-  };
+  abrirRetoHoja({ duel, trace, sheet: SHEET }, chore, beat, done);
 }
 
 // --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
@@ -1953,17 +2162,20 @@ function encargadoFig(e: Encargado, aparece: boolean): EncargadoFigura {
 }
 // --- The friendly duel (T21, Berón 16:30; docs/design/duelo-amistoso.md) -------------------------------------------
 const dueloView = new DueloView(root);
-/** Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. */
-const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
+/**
+ * Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. 2026-12-16 (Berón:
+ * «los controles son globales… sin excepciones»): L and R are the gears here too, so Broma and Alabar went to ZL and ZR,
+ * and «Premio» to the duel's screen, under its bars (ui/duelo-view.ts; key G).
+ */
+const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "ZL" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
   { letter: "B", label: "Bloquear", aria: "Bloquear el golpe (los hechizos no se bloquean)", key: "KeyB", a: "bloquear" },
   { letter: "left", label: "Esquivar", aria: "Esquivar hacia la izquierda", key: "ArrowLeft", a: "esquivar-izquierda" },
   { letter: "right", label: "Esquivar", aria: "Esquivar hacia la derecha", key: "ArrowRight", a: "esquivar-derecha" },
   { letter: "A", label: "Recibir", aria: "Recibir el ataque a propósito, para que atine y no se frustre", key: "Space", a: "recibir" },
   { letter: "Y", label: "Caricia", aria: "Una caricia", key: "KeyE", a: "caricia" },
   { letter: "X", label: "Jugar", aria: "Jugar: moverle la mano para que la cace", key: "KeyC", a: "juego" },
-  { letter: "L", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
-  { letter: "R", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
-  { letter: "ZR", label: "Premio", aria: "Darle un premio comestible", key: "KeyG", a: "premio" },
+  { letter: "ZL", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
+  { letter: "ZR", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
 ];
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 function startDuelo(m: MachineDef): void {
@@ -1997,12 +2209,30 @@ function startDuelo(m: MachineDef): void {
   dueloView.open();
   dueloView.onSalir = () => endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
   dueloView.onFin = () => endDuelo();
+  dueloView.onPremio = () => duelAct("premio");
+  dueloView.onFoco = undefined;
   GamePad.use(root, "duelo-amistoso", {
     zoom: (dir) => walker.holdZoom(dir),
-    moves: DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+    // The global controls (Berón 2026-12-16: «los controles son globales… sin excepciones»): the sanctuary's Tareas, Mapa
+    // and settings on top of the duel («Ir» leaves it first: `dejarDuelo`); the Vista, the camera to the other side.
+    plus: { label: "Tareas", open: () => openTareas() },
+    areas: () => areasWindow.open(),
+    home: () => padSetup.home?.(),
+    view: () => void (yaw += Math.PI),
+    moves: [
+      ...DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+      // The sanctuary's gears on L and R (ui/gear-pad.ts), the same as on its own pad.
+      ...gearMoves((dir) => shiftGear(dir)),
+    ],
     // T31: her spells play too (magia/domain/efectos.ts EfectoDuelo), paid with her magic energy.
     grimorio: grimorio.padDuelo((ef, h) => duelSpell(ef, h.nombre)),
   });
+  muestraMarchas();
+}
+/** «Ir» (the Mapa, Tareas) during a friendly duel: it ends first, cleanly, as when she leaves it with its ×. */
+function dejarDuelo(): void {
+  if (mode.kind === "duelo") endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
+  duelosFauna?.dejar();
 }
 /** T31: a spell in the duel (duelo-amistoso/domain/duelo.ts `hechizo`): its effect, and her dodge if it dodged for her. */
 function duelSpell(ef: EfectoDuelo, nombre: string): void {
@@ -2093,6 +2323,82 @@ function frameDuelo(dt: number, m: Extract<Mode, { kind: "duelo" }>): void {
   m.fig.update(dt);
   avatar.update(dt);
   if (!m.done) dueloView.pintar(m.e.nombre, m.d.estado, m.d.criatura.tension, m.d.umbral, m.d.ataque, m.d.ultimo);
+}
+
+/**
+ * Every animal can be challenged (reglas.md §6.7): on the island, Galápagos's; in the ship, the abyssal ones of its
+ * water, swimming. (The kingdom's only ones are its insects in charge, above.)
+ */
+const faunaRetable = ISLA_Z
+  ? new FaunaEnLista(
+      () => biome.real.retables().map((a) => ({ ...a, medio: ROUTINES[a.especie]?.how === "vuela" ? "aire" : "tierra", una: /^(Tortuga|Iguana|Lagartija|Fragata)/.test(a.nombre) })),
+      () => REAL_BIOME.species.flatMap((s) => (s.kind === "animal" && !s.visitor ? [s.id] : [])),
+    )
+  : faunaAbisal
+    ? new FaunaEnLista(
+        () => faunaAbisal.last.map((q) => ({ id: q.id, especie: q.especie, ...deNombre(ESPECIES_S2.find((e) => e.id === q.especie)!.nombre), medio: "agua", grupo: q.especie, cria: q.talla < 0.6, largo: morfologia(q.especie)!.largo.valor * escalaS2(q.especie) * q.talla, x: q.x, y: q.y, z: q.z })),
+        () => ESPECIES_S2.map((e) => e.id),
+      )
+    : undefined;
+if (faunaRetable && ISLA_Z) biome.ocultos = () => faunaRetable.ocultos;
+if (faunaRetable && faunaAbisal) faunaAbisal.ocultos = () => faunaRetable.ocultos;
+const esferaAgua = L.hollow.recinto;
+const lugarDuelo: LugarDuelo = {
+  get scene() {
+    return rig.parent!;
+  },
+  paisaje: scene,
+  rig,
+  avatar,
+  ella: () => ({ x: body.x, y: body.y, z: body.z, nada: body.motion === "agua", bucea: body.motion === "agua", volando: vuelo.flying }),
+  suelo: (x, z) => {
+    if (ISLA_Z) return esferaAgua.suelo?.(x, z);
+    const d2 = esferaAgua.r ** 2 - (x - esferaAgua.c.x) ** 2 - (z - esferaAgua.c.z) ** 2;
+    return d2 > 0 ? esferaAgua.c.y - Math.sqrt(d2) : undefined;
+  },
+  agua: (x, z) => {
+    if (ISLA_Z) return undefined;
+    const d2 = esferaAgua.r ** 2 - (x - esferaAgua.c.x) ** 2 - (z - esferaAgua.c.z) ** 2;
+    return d2 > 0 ? esferaAgua.c.y + Math.sqrt(d2) : undefined;
+  },
+  pon: (q) => {
+    endFlight();
+    body = { ...body, x: q.x, y: q.y, z: q.z, motion: q.nada ? "agua" : "gravedad" };
+    walk.moved();
+  },
+  toma: (en) => {
+    mode = en ? { kind: "duelo-fauna" } : { kind: "libre" };
+    rig.rotation.set(0, 0, 0);
+  },
+};
+const duelosFauna = faunaRetable
+  ? new DuelosFauna(root, { fauna: faunaRetable }, lugarDuelo, {
+      say,
+      zoom: (dir) => walker.holdZoom(dir),
+      backToPad: () => {
+        cardKey = "";
+        GamePad.use(root, "santuario-3", padSetup);
+        flyPadKey = "";
+        refreshPad();
+      },
+      grimorio: (aplicar) => grimorio.padDuelo(aplicar),
+      globales: { plus: { label: "Tareas", open: () => openTareas() }, areas: () => areasWindow.open(), home: () => padSetup.home?.(), marcha: (dir) => shiftGear(dir), muestraMarchas: () => muestraMarchas() },
+    })
+  : undefined;
+if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipDuelos: unknown }).codeshipDuelos = duelosFauna;
+let retoFaunaOfrecido = "";
+let retoFauna: ReturnType<DuelosFauna["aqui"]>;
+/** The orange button near an animal, when nothing else is at hand. */
+function offerDueloFauna(dt: number, libre: boolean): boolean {
+  // (Aboard the ship's spheres there are none: they are in the water outside.)
+  const a = libre && !enMarco && mode.kind === "libre" && !duel.visible && !near ? duelosFauna?.aqui(dt) : undefined;
+  retoFauna = a;
+  const k = a?.label ?? "";
+  if (k !== retoFaunaOfrecido) {
+    retoFaunaOfrecido = k;
+    RootMenu.interact(a ? { icon: a.icon ?? "", label: a.label, word: a.word, onClick: () => retoFauna?.run() } : undefined);
+  }
+  return !!a;
 }
 
 /** What the card says of the friendly duel at a post now. */
@@ -2573,6 +2879,10 @@ const microHost = new MicroHost({
   sheet: SHEET,
   reward: (r) => applyReward(domenica, r),
   openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  // Berón 2026-12-16 («los controles son globales»): her grimorio inside the microcosm too (read when she enters).
+  get grimorio() {
+    return grimorio.pad();
+  },
   changed: (m) => {
     ui.style.display = m ? "none" : "";
     if (m) apartarNave();
@@ -2640,6 +2950,8 @@ function estrecho(alto: number): boolean {
   const over = (q: { x0: number; x1: number; z0: number; z1: number }) => body.x > q.x0 - r && body.x < q.x1 + r && body.z > q.z0 - r && body.z < q.z1 + r;
   return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
 }
+/** 2026-12-16: the ground the «Ecovisión» hears (the elementals' world: terrain, floors, clouds, the tops of things, water). */
+const marEco = marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall);
 const grimorio = new GrimorioJugadora(
   // D8: her spells are drawn where she is, in her coordinates (cuerpoG).
   cuerpoG,
@@ -2652,23 +2964,29 @@ const grimorio = new GrimorioJugadora(
     seres: () => [
       // D8: they live in the turning frame: in her coordinates.
       ...crowd.positions().map((q) => ({ ...marcoAlCuerpo(q), nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...gente.seres().map((q) => ({ ...q, ...marcoAlCuerpo(q) })),
+      ...(jefes?.seres() ?? []).map((q) => ({ ...q, ...marcoAlCuerpo(q) })),
       ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ ...marcoAlCuerpo(h), nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
     // D10 (T129): con la «Ecovisión», la nave del 2 da eco como el fondo: su pared (vista desde dentro), sus burbujas de
     // aire y las esferas del sistema solar (donde están ahora) y lo construido de alrededor (pisos, paredes).
-    ...(NIVEL === 2
-      ? {
-          ecoFormas: (): FormaEco[] => inHall(body.x, body.z)
-            ? [
-                { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
-                // D8: the bubbles where they are now (the ship's coordinates), in hers.
-                ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", ...(enMarco ? aMarco(b, giro()) : b), r: b.r })),
-                ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
-              ]
-            : [],
-        }
-      : {}),
+    // 2026-12-16 (Berón: «he hecho eco en el reino de las nubes y no he visto que se pongan luces sobre el dragón ni el
+    // terreno»): everywhere, the walls of what is built round her (her `mar` gives the ground: the island's terrain, the
+    // kingdom's clouds and floors, the tops of things), the herds on their bodies, and the protector, the guardian, the
+    // emblems and the bees on their meshes.
+    ecoFormas: (o, alcance): FormaEco[] => NIVEL === 2 && inHall(body.x, body.z)
+      ? [
+          { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
+          // D8: the bubbles where they are now (the ship's coordinates), in hers.
+          ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", ...(enMarco ? aMarco(b, giro()) : b), r: b.r })),
+          ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
+        ]
+      : cajasDeEco((enMarco ? WORLD_MARCO : WORLD_MUNDO).solids, o, alcance),
+    // In the 2's ship (no ground: its water fills the sphere) the eco comes from its shapes alone, as before (T129).
+    ecoSuelo: (x, z, y) => (NIVEL === 2 && inHall(body.x, body.z) ? undefined : alturaEco(marEco, x, z, y)),
+    ecoCuerpos: () => cuerposInstanciados(biome.view.root, faunaAbisal?.root),
+    ecoSeres: () => [dragon?.root, quetzal?.root, paloma?.f.root, abeja?.vivas.root, ...(cortejoAire?.cuerpos ?? []), ...(emblemaS2?.cuerposEco ?? [])].map((o) => (o ? cuerpoDeObjeto(o, "animal", cuerpoG) : undefined)),
     rumbo: () => {
       const t = tasks[missionStep()];
       const m = t && machineOfTask(t);
@@ -2785,7 +3103,15 @@ function shiftGear(dir: 1 | -1): void {
     }
   }
   flyPadKey = "";
-  refreshPad();
+  // In a duel only L and R are the gears' (its A, X and ZR are its own).
+  if (mode.kind === "duelo" || mode.kind === "duelo-fauna") muestraMarchas();
+  else refreshPad();
+}
+/** The gear now on L and R and over the stick (flying, the flight's). */
+function muestraMarchas(): void {
+  if (vuelo.flying) return showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
+  const m = medioMarcha();
+  showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
 }
 /**
  * A, X and B change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar» (T56,
@@ -2795,6 +3121,8 @@ function shiftGear(dir: 1 | -1): void {
  */
 let flyPadKey = "";
 function refreshPad(): void {
+  // (In a friendly duel the pad is the duel's: its keys come back with `backToPad`.)
+  if (mode.kind === "duelo" || mode.kind === "duelo-fauna") return;
   const flying = vuelo.flying;
   const enPuerta = enElVacio();
   const k = `${flying}|${aterrizando}|${vuelo.gear}|${marchas.i.suelo}|${marchas.i.agua}|${body.motion}|${grimorio.vuela}|${enPuerta}`;
@@ -2839,7 +3167,7 @@ if (session.resume) {
   // D112: through the door she arrives at the zone's arrival (startPoint), not where the save had her.
   // D8: the system starts its turn again with the game (centro.t 0): the frame's and the ship's coordinates are one.
   enMarco = GIRA && !!aBordo(s.at);
-  const b = llegadaEscena() ? undefined : placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
+  const b = llegadaEscena() || puntoNaveEscena() ? undefined : placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
   if (b) body = b;
   if (typeof s.yaw === "number") yaw = s.yaw;
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.vehicle} · ${session.resume.summary.place}`, 5);
@@ -2863,7 +3191,18 @@ const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDe
   areaSpot: (id, a) => sitioEnArea(L, id, a, hour(), dia()),
   comedorSpot: (id) => sitioEnComedor(L, id),
 });
+if (NIVEL === 2) crowd.enAgua = (x, y, z) => !!waterAt(walkIndex.near(x, z, y), x, y, z);
 marcoEscena.add(crowd.root);
+// Every human we have (reglas.md §6.6), but the trainers whose workday has them in this scene now (application/gente.ts).
+const escenaGente = NIVEL === 2 ? "nave" : (ZONA ?? "reino");
+const gente = new GenteEscena({
+  quienes: HUMANOS,
+  corros: corrosS23(L, escenaGente),
+  pisa: pisaS23(L),
+  llega: startPoint,
+  ausente: (nombre) => crowd.positions().some((q) => trainerById(q.id).name === nombre && (escenaGente === "nave" ? inHall(q.x, q.z) : zonaDePunto(q, SUELO_ISLA) === escenaGente)),
+});
+marcoEscena.add(gente.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {
   mar: () => marFuera,
@@ -3156,6 +3495,10 @@ function updateCamera(dt: number): void {
     serviceSteps.frame(dt, camera, rig, avatar);
     return;
   }
+  if (mode.kind === "duelo-fauna") {
+    duelosFauna?.frame(dt, camera, look);
+    return;
+  }
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   if (mode.kind === "duelo") {
@@ -3210,7 +3553,8 @@ function updateCamera(dt: number): void {
     camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);
     camera.updateProjectionMatrix();
   }
-  if (!free || !thirdPerson) walk.facing = yaw;
+  // In the air too: an impulse takes her to any side without turning.
+  if (!free || !thirdPerson || (vuelo.flying && !vuelo.enAgua)) walk.facing = yaw;
   rig.position.set(body.x, body.y + hop, body.z);
   rig.rotation.set(0, (thirdPerson ? walk.facing : yaw) + Math.PI, 0);
   if (mode.kind === "acto") {
@@ -3253,7 +3597,10 @@ function updateCamera(dt: number): void {
     const d = 3.6 * T;
     // T56 (D52): small (the «Insecto» size, 7 cm) the camera's lift shrinks with her, so that she is still in sight.
     const k = Math.min(1, T);
-    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 * k - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    const lb = walker.libre(dt, pitch, -1.3, 1.3, moving);
+    const cy = yaw + lb.yaw;
+    const cp = pitch + lb.pitch;
+    camera.position.set(body.x + Math.sin(cy) * d * Math.cos(cp), eye - hop * 0.75 + 0.4 * k - Math.sin(cp) * d, body.z + Math.cos(cy) * d * Math.cos(cp));
     camera.lookAt(body.x, eye - hop * 0.75 - 0.2 * k, body.z);
     rig.visible = true;
   } else {
@@ -3266,10 +3613,19 @@ function updateCamera(dt: number): void {
   underwater.set(under && (isClearWater(cw.id) ? "nave" : true));
   bajoAgua.classList.toggle("on", under && isClearWater(cw.id));
   avatar.wearMask(body.motion === "agua" || (vuelo.flying && vuelo.enAgua));
-  // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
-  // floats upright.
+  // Flying (T48; Berón 2026-12-30) no limb moves her: she leans where she goes, facing where she looks, and her impulses
+  // are seen (impulso-vuelo.ts). In the water she swims, laid along her way.
   const v = vuelo.v;
-  const flying = free && vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : mode.kind === "volando" ? { climb: mode.climb, superhero: true } : undefined;
+  const enRuta = mode.kind === "volando";
+  const bajo = vuelo.flying ? vuelo.enAgua : enRuta && NIVEL === 2 && !!waterAt(worldAt(body.x, body.z, body.y), body.x, body.y + 0.8, body.z);
+  const flying =
+    free && vuelo.flying
+      ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6, rumbo: rumboDe(v, yaw), agua: bajo }
+      : mode.kind === "volando"
+        ? { climb: mode.climb, superhero: true, rumbo: rumboDe(impulsoElla.velocidad, yaw), agua: bajo }
+        : undefined;
+  // (In another form, that form's own flight, grimorio-jugadora.ts: who has wings beats them and gives no impulse.)
+  porImpulsos = !!flying && !bajo && !FORMAS_ALADAS.includes(grimorio.forma);
   poseOnFoot(avatar, walk, { body, moving: flying ? mode.kind === "volando" || Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
@@ -3377,6 +3733,29 @@ if (frameStats) {
 }
 let firstFrame = true;
 let last = performance.now();
+/**
+ * O7b: THE 3'S PROTECTION in each zone (protecciones/data/protecciones.ts): in the kingdom, the membrane's thunderstorm (eddies of
+ * ice crystals, artificial); on the island, the waterspouts out at sea (natural). In escalation: it rocks her, pushes,
+ * then blows her back (on foot, swimming or flying), with its corner message at each step; no animal goes there.
+ */
+const proteccionZona = ZONA ? new ProteccionEscena(ZONA, outside, REINO_Z ? () => UMBRAL - 150 : (x, z) => Math.max(SEA_Y, SUELO_ISLA(x, z) ?? SEA_Y), renderer.getPixelRatio(), (t, sec) => say(t, sec)) : undefined;
+function frameProteccion(dt: number): void {
+  if (!proteccionZona || mode.kind !== "libre") return;
+  const r = proteccionZona.frame(dt, body);
+  if (r.nivel === 0) return;
+  const q = proteccionZona.empujar(body, dt);
+  if (vuelo.flying) {
+    vuelo.at = { ...vuelo.at, x: q.x, z: q.z };
+    body = { ...body, x: q.x, z: q.z };
+    return;
+  }
+  // On foot or swimming: through the walk world (never into a solid), in steps of at most 0,6 m.
+  const dx = q.x - body.x;
+  const dz = q.z - body.z;
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.6));
+  for (let k = 0; k < n; k++) body = step(worldAt(body.x, body.z), body, { dx: dx / n, dz: dz / n });
+}
+
 function frame(now: number): void {
   // rAF can hand a time a little before the first `last`: never a negative step.
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
@@ -3392,7 +3771,7 @@ function frame(now: number): void {
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
   // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
-  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && vuelo.flying) endFlight();
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && mode.kind !== "duelo-fauna" && vuelo.flying) endFlight();
   refreshPad();
   domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
   const m = mode;
@@ -3419,11 +3798,17 @@ function frame(now: number): void {
       endPost = undefined;
       e();
     }
-  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) frameFree(dt);
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) {
+    frameFree(dt);
+    frameProteccion(dt);
+  }
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
   crowd.update(dt, hour());
+  gente.frame(dt, hour(), dia(), GIRA ? camEnMarco() : camera.position);
+  turismo?.frame(dt, camera.position);
+  gente.root.visible = NIVEL === 2 ? place === "dentro" : place === "fuera";
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
   caption.classList.toggle("hidden", !cap);
@@ -3449,19 +3834,31 @@ function frame(now: number): void {
   consolaS2?.update(cuerpoPara(consolaS2.at), hour());
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
+  relojDragon = clock;
+  if (abeja) abeja.sigueA = siguiendo.activo ? Number(/^(?:la )?abeja n\.º (\d+)/i.exec(siguiendo.label ?? "")?.[1] ?? NaN) : undefined;
   abeja?.update(dt, days, hour(), body, camera);
   // D8: the kraken and the emblem are the ship's (fixed): her there.
   emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });
   dragon?.update(clock);
+  jefes?.frame(dt, anteJefes(), false);
   quetzal?.update(clock);
+  poderAire?.acompana(clock, dt, (dragon ?? quetzal)!.estado.fase === "descanso");
   paloma?.animar(clock);
-  nidoPaloma?.update(clock);
+  cortejoAire?.update(clock);
+  // O1: the young one behind the grown one, in a row (K2), both in the guardian's wake.
+  nidoPaloma?.update(clock, PAREJAS[EMBLEMA_ISLA_S3]!.adulto + MARGEN_APRENDIZ);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   // D8: the camera is placed in her coordinates (as it was left the last frame), then drawn in the ship's.
   camaraEnCuerpo();
-  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  porImpulsos = false;
+  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) {
+    updateCamera(dt);
+    // O7b: the zone's protection rocks the camera as it rocks her.
+    proteccionZona?.mecer(camera, yaw);
+  }
+  impulsoElla.update(dt, porImpulsos ? rig.position : undefined, EYE_M * 1.12 * grimorio.talla);
   camaraAlMundo();
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
@@ -3469,7 +3866,8 @@ function frame(now: number): void {
   updateBar();
   near = nearestMachine();
   renderCard();
-  if (!offerPuerta() && !biome.offer() && !abeja?.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
+  const aMano = offerPuerta() || biome.offer() || abeja?.offer() || offerMicro() || offerJefes() || offerCarpets();
+  if (!offerDueloFauna(dt, !aMano) && !aMano) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   // E1 (pendientes.md): past the door's threshold she is in no area of the zone any more: say where she is.
@@ -3496,6 +3894,7 @@ function frame(now: number): void {
   // D110: only the people in this zone of the 3 (the others are in its other scene).
   crowd.lod(GIRA ? camEnMarco() : camera.position, (x, z, y) => inHall(x, z) === (place === "dentro") && (!ZONA || zonaDePunto({ x, y, z }, SUELO_ISLA) === ZONA));
   // D111: the kingdom's sky from where the camera is (falling, the sea of clouds comes up).
+  if (cieloS3 && place === "fuera") cieloS3.update(hour(), camera);
   cieloReino?.update(camera, alturaReino(camera.position.y));
   renderer.render(scene, camera);
   if (frameStats) {
@@ -3548,9 +3947,22 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   // D135 (T104): the dragon (its round and its state); D121 (T94): the dragon of drones, phase 2 (undefined).
   dragon,
+  /** The kingdom's two final bosses. */
+  jefes,
   // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
   quetzal,
   paloma,
+  // O16: «Personajes» → «Ir» by id, and whom she follows now.
+  goToTrainer,
+  get siguiendo() {
+    return siguiendo.label;
+  },
+  /** Test hook (O16): stop following, as moving the stick does. */
+  dejarDeSeguir() {
+    siguiendo.parar();
+  },
+  turismo,
+  irAlNodo,
   nidoPaloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.
@@ -3575,6 +3987,19 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   islandChoices,
   get body() {
     return body;
+  },
+  /** O7b: the zone's protection (its escalation, its columns) and putting her somewhere to feel it. */
+  proteccion: proteccionZona,
+  ponerEn(x: number, y: number, z: number) {
+    endFlight();
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    else {
+      // Nothing to stand or swim on there (the kingdom's sky): flying, as the Mapa leaves her.
+      body = { ...body, x, y, z, motion: "gravedad" };
+      grimorio.activarEstados([VOLAR.id], true);
+      vuelo.takeOff(body, yaw);
+    }
   },
   get yaw() {
     return yaw;
@@ -3613,6 +4038,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   rigs,
   sims,
   crowd,
+  gente,
   handPad,
   /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
   centro,
@@ -3693,6 +4119,10 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     },
     /** Fill her magic energy (live checks). */
     recargar: () => grimorio.g.recargar(1),
+    /** 2026-12-16: what the «Ecovisión» draws (its two pulses' points: live checks). */
+    get eco() {
+      return grimorio.eco;
+    },
     /** The sea under (x, z) for the elementals (its height, or undefined on land). */
     marEn: (x: number, z: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).agua(x, z),
     /** T48: what is solid under (x, y, z) for the elementals (they open on it and what falls rests on it). */
@@ -3814,6 +4244,13 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   flyKeys(up: boolean, down: boolean) {
     flyUp = up;
     flyDown = down;
+  },
+  /** Test hook (2026-12-16): flying (she must be in the air: «Volar» cast), held at (x, y, z) (the eco by the dragon). */
+  volarA(x: number, y: number, z: number) {
+    if (!vuelo.flying) return false;
+    vuelo.at = { x, y, z };
+    body = { ...body, x, y, z };
+    return true;
   },
   /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
   get micro() {

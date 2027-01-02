@@ -8,8 +8,8 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
  * colour, are drawn instead: one call. Near, the jointed figure as always.
  */
 
-/** The meshes under `root` merged in `frame`'s space (its children's world matrices, relative), coloured by their material. */
-export function bakeFigure(root: THREE.Object3D, frame: THREE.Object3D = root): THREE.BufferGeometry | undefined {
+/** The meshes under `root` merged in `frame`'s space (its children's world matrices, relative), coloured by their material; its see-through parts only with `translucidas` (solid then). */
+export function bakeFigure(root: THREE.Object3D, frame: THREE.Object3D = root, translucidas = false): THREE.BufferGeometry | undefined {
   frame.updateWorldMatrix(true, true);
   const inv = new THREE.Matrix4().copy(frame.matrixWorld).invert();
   const geos: THREE.BufferGeometry[] = [];
@@ -18,9 +18,12 @@ export function bakeFigure(root: THREE.Object3D, frame: THREE.Object3D = root): 
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || (mesh as unknown as THREE.InstancedMesh).isInstancedMesh || !visibleUpTo(mesh, root)) return;
     const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial | undefined;
-    if (!mat || mat.transparent || !mesh.geometry.attributes.position) return;
+    if (!mat || (mat.transparent && !translucidas) || !mesh.geometry.attributes.position) return;
     const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
     for (const k of Object.keys(g.attributes)) if (k !== "position" && k !== "normal" && k !== "color") g.deleteAttribute(k);
+    // (Its face's expressions are not: with them the parts could not be merged.)
+    g.morphAttributes = {};
+    g.morphTargetsRelative = false;
     if (!g.attributes.normal) g.computeVertexNormals();
     const n = g.attributes.position!.count;
     const base = mat.color ?? new THREE.Color(1, 1, 1);
@@ -48,7 +51,7 @@ function visibleUpTo(o: THREE.Object3D, root: THREE.Object3D): boolean {
 
 let farMat: THREE.MeshStandardMaterial | undefined;
 /** The merged figures' material: their parts' colours, both faces (hair and skirts are drawn from both sides). */
-function figureFarMaterial(): THREE.MeshStandardMaterial {
+export function figureFarMaterial(): THREE.MeshStandardMaterial {
   return (farMat ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide }));
 }
 

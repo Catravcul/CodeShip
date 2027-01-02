@@ -62,26 +62,54 @@ const pct = (xs, p) => {
   return a[Math.min(a.length - 1, Math.floor((p / 100) * a.length))];
 };
 
+const tapIt = async (btn) => {
+  await btn.scrollIntoViewIfNeeded();
+  await btn.tap({ timeout: 15000 }).catch(() => btn.click({ timeout: 15000 }));
+};
+
 /**
- * Into the game from the start screen (src/boot.ts), as a player. A new game by default: «Jugar» on the space
- * sanctuary (6), the only one that starts; with a kept game (its button says «Continuar», docs/design/partidas.md)
- * the gear's «Jugar sin partida guardada», which leaves the kept games alone. `{ resume: true }` taps «Continuar».
- * Waits for the game to be there.
+ * From the main cover (src/ui/portada.ts, Berón 2026-12-26) to an escenario, as a player: «Simulación», its element on
+ * the carousel, a tap on its point of the world map (the focus, src/ui/map-focus.ts) and «Ir». `nueva`: a new game even
+ * with a kept game of that sanctuary (the focus's «Nueva»; without one, «Ir» is already a new game).
+ */
+export async function entrarEscenario(page, id, { nueva = false } = {}) {
+  await page.waitForFunction(() => document.querySelector(".portada:not(.hidden), .start-screen:not(.hidden), .pg-pagina:not(.hidden)"), null, { timeout: 120000 });
+  // From Historia or Guerras, back to the cover first.
+  const otra = page.locator(".historia:not(.hidden) [data-volver], .guerras:not(.hidden) [data-volver]");
+  if (await otra.count()) {
+    await tapIt(otra.first());
+    await page.waitForSelector(".portada:not(.hidden)", { timeout: 15000 });
+  }
+  if (await page.locator(".portada:not(.hidden)").count()) await tapIt(page.locator('.portada [data-ir="simulacion"]'));
+  await page.waitForSelector(".start-screen:not(.hidden)", { timeout: 30000 });
+  const el = await page.evaluate((x) => window.codeshipInicio.probar.elementoDe(x), id);
+  await tapIt(page.locator(`.start-screen [data-elemento="${el}"]`));
+  // The globe turns to the element's points (half a second); then its point, where the map drew it.
+  await page.waitForTimeout(700);
+  const n = await page.evaluate((x) => window.codeshipInicio.state.nodes.find((q) => q.id === x), id);
+  if (n) await page.touchscreen.tap(n.x, n.y).catch(() => page.mouse.click(n.x, n.y));
+  // A point under another one's label: focused through the same call a tap makes.
+  if ((await page.evaluate(() => window.codeshipInicio.state.foco)) !== id) await page.evaluate((x) => window.codeshipInicio.probar.enfocar(x), id);
+  await page.waitForSelector(".start-screen .ss-ficha:not([hidden])", { timeout: 15000 });
+  const nuevaBtn = page.locator('.start-screen [data-mf="nueva"]');
+  await tapIt(nueva && (await nuevaBtn.count()) ? nuevaBtn : page.locator('.start-screen [data-mf="ir"]'));
+}
+
+/**
+ * Into the game from the main cover (src/boot.ts), as a player. A new game by default: the space sanctuary's orbit (6)
+ * from the sanctuaries' page (with a kept game of it, the focus's «Nueva», which leaves the kept games alone).
+ * `{ resume: true }`: «Continuar» on the newest kept game, in Historia (src/ui/historia.ts). Waits for the game.
  */
 export async function enterGame(page, { resume = false } = {}) {
-  await page.waitForFunction(() => window.codeship || document.querySelector(".start-screen:not(.hidden)"), null, { timeout: 120000 });
+  await page.waitForFunction(() => window.codeship || document.querySelector(".portada:not(.hidden), .start-screen:not(.hidden), .historia:not(.hidden)"), null, { timeout: 120000 });
   if (!(await page.evaluate(() => !!window.codeship))) {
-    const tapIt = async (btn) => {
-      await btn.scrollIntoViewIfNeeded();
-      await btn.tap({ timeout: 15000 }).catch(() => btn.click({ timeout: 15000 }));
+    const cont = async () => {
+      if (await page.locator(".portada:not(.hidden)").count()) await tapIt(page.locator('.portada [data-ir="historia"]').first());
+      await page.waitForSelector(".historia:not(.hidden)", { timeout: 30000 });
+      return page.locator(".historia .hs-continuar:not([disabled])");
     };
-    const cont = page.locator(".start-screen .mw-go:not([disabled])", { hasText: "Continuar" });
-    if (!(await cont.count())) await tapIt(page.locator('.start-screen .mw-go[data-go="espacio"]'));
-    else if (resume) await tapIt(cont.first());
-    else {
-      await tapIt(page.locator(".start-screen .mw-gear"));
-      await tapIt(page.locator(".start-screen .ss-fresh"));
-    }
+    if (resume && (await (await cont()).count())) await tapIt((await cont()).first());
+    else await entrarEscenario(page, "espacio", { nueva: true });
   }
   await page.waitForFunction(() => window.codeship, null, { timeout: 120000 });
 }
@@ -112,9 +140,9 @@ export class Journey {
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: throttle });
     const t0 = Date.now();
     await this.page.goto(url);
-    // The start screen comes first on every load (PX-44 plays it; the others choose 6 or «Continuar»).
+    // The main cover comes first on every load (PX-44 plays it and the sanctuaries' page; the others choose 6 or «Continuar»).
     if (this.opts.startScreen) {
-      await this.page.waitForSelector(".start-screen:not(.hidden)", { timeout: 120000 });
+      await this.page.waitForSelector(".portada:not(.hidden)", { timeout: 120000 });
       this.loadMs = await this.page.evaluate(() => performance.getEntriesByName("codeship-inicio")[0]?.startTime);
       this.loadMarked = typeof this.loadMs === "number";
       this.wallLoadMs = Date.now() - t0;
@@ -141,7 +169,7 @@ export class Journey {
   /** The renderer of the game's WebGL canvas (none yet on the start screen: looked for again when measuring). */
   async detectGpu() {
     this.gpu = await this.page.evaluate(() => {
-      const c = [...document.querySelectorAll("canvas")].find((x) => !x.closest(".start-screen"));
+      const c = [...document.querySelectorAll("canvas")].find((x) => !x.closest(".start-screen, .pg-pagina"));
       const gl = c?.getContext("webgl2");
       const ext = gl?.getExtension("WEBGL_debug_renderer_info");
       return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : "desconocida";

@@ -4,6 +4,7 @@ import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma"
 import { BIOME_ISLAND, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
 import { FUERA_S3 } from "@modules/aerial-sanctuary/data/bioma-real";
 import { CONOS_TOBA, zonaGalapagos, type ZonaGalapagos } from "@modules/aerial-sanctuary/data/isla-galapagos";
+import { TURISMO, ocupado } from "@modules/transporte/data/santuarios";
 import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { Pose } from "@modules/aerial-sanctuary/application/biome-life";
@@ -116,6 +117,12 @@ export class BiomeScene {
 
   private world(x: number, z: number) {
     return { x: this.C.x + x, z: this.C.z + z };
+  }
+
+  /** Nothing grows nor lies there: what the island keeps clear, and the terminal and its stops. */
+  private despejado(x: number, z: number): boolean {
+    const q = this.world(x, z);
+    return keptClear(this.M, x, z) || ocupado(TURISMO.isla, q.x, q.z, 1);
   }
 
   /** The ground at local (x, z). */
@@ -275,7 +282,7 @@ export class BiomeScene {
         const lz = z + (hash01(s2, 2) - 0.5) * spacing;
         const y = this.h(lx, lz);
         // Nothing on the ground kept clear: the apron where she starts, the gates' sills and the ways to them.
-        if (y < 1 || keptClear(this.M, lx, lz)) continue;
+        if (y < 1 || this.despejado(lx, lz)) continue;
         if (!ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz, y)) continue;
         out.push({ ...this.world(lx, lz), y, s: 0.7 + 0.6 * hash01(s2, 3), r: hash01(s2, 4) * Math.PI * 2 });
       }
@@ -475,7 +482,7 @@ export class BiomeScene {
           const lx = (i + hash01(i * 31 + j, 41)) * k.spacing;
           const lz = (j + hash01(i * 37 + j, 42)) * k.spacing;
           const y = this.h(lx, lz);
-          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 && !keptClear(this.M, lx, lz) ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
+          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 && !this.despejado(lx, lz) ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
           this.nearCache.set(key, p);
         }
         if (!p || Math.hypot(p.x - cam.x, p.z - cam.z) > R) continue;

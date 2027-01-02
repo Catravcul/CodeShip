@@ -120,26 +120,26 @@ export function stairRects(b: Edificio, st: NonNullable<Edificio["stairs"]>[numb
 const inRect = (r: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 
 /** Which named place (room, court, open place or water) a point is in (real metres); the open ground otherwise. */
-export function zonaAt(x: number, z: number): string {
-  for (const b of D.EDIFICIOS) {
+export function zonaAt(x: number, z: number, d: MicroDatos = D): string {
+  for (const b of d.EDIFICIOS) {
     if (!inRect(b, x, z)) continue;
     for (const c of b.courts ?? []) if (inRect(c, x, z)) return c.id;
     for (const r of b.rooms) if (inRect(r, x, z)) return r.id;
     return b.id;
   }
-  for (const a of D.AGUAS) if (inRect(a, x, z)) return a.id;
-  for (const l of D.LUGARES_ABIERTOS) if (inRect(l, x, z)) return l.id;
+  for (const a of d.AGUAS) if (inRect(a, x, z)) return a.id;
+  for (const l of d.LUGARES_ABIERTOS) if (inRect(l, x, z)) return l.id;
   return AREA;
 }
 
 /** The label of a place for the HUD. */
-export function zonaLabel(id: string): string {
-  for (const b of D.EDIFICIOS) {
+export function zonaLabel(id: string, d: MicroDatos = D): string {
+  for (const b of d.EDIFICIOS) {
     if (b.id === id) return b.label;
     for (const r of [...b.rooms, ...(b.courts ?? [])]) if (r.id === id) return `${b.label} · ${r.label}`;
   }
-  for (const l of [...D.LUGARES_ABIERTOS, ...D.AGUAS]) if (l.id === id) return l.label;
-  return D.nombre;
+  for (const l of [...d.LUGARES_ABIERTOS, ...d.AGUAS]) if (l.id === id) return l.label;
+  return d.nombre;
 }
 
 export function lugar(id: string): Lugar {

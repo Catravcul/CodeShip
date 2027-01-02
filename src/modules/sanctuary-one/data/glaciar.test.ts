@@ -74,8 +74,26 @@ describe("K6 y K8: el área polar del 1, sin la isla y del Ártico", () => {
     }
   });
 
+  it("K9: la lengua de Petermann en verano: ríos y lagos de fusión, un rift y morrenas laterales junto a la costa, todo sobre el hielo", () => {
+    for (const id of ["rio-supraglacial", "lago-supraglacial", "grieta-rift", "morrena-lateral"]) {
+      const qs = L.filter((q) => q.model === id);
+      expect(qs.length, id).toBeGreaterThan(0);
+      for (const q of qs) expect(isGlacier(lobeAt(q.x, q.z)!), `${id} ${q.x.toFixed(0)},${q.z.toFixed(0)}`).toBe(true);
+    }
+  });
+
+  it("K9: la costa de Ellesmere al detalle: amapolas árticas, bloques con líquenes, suelo poligonal, canchales y un río trenzado, solo en su tierra", () => {
+    for (const id of ["tundra-amapola", "roca-liquen", "suelo-poligonal", "canchal", "rio-fusion"]) {
+      const qs = L.filter((q) => q.model === id);
+      expect(qs.length, id).toBeGreaterThan(0);
+      for (const q of qs) expect(isCoast(lobeAt(q.x, q.z)!), `${id} ${q.x.toFixed(0)},${q.z.toFixed(0)}`).toBe(true);
+      expect(model(id).reality, id).toBe("real");
+      expect(model(id).source.length, id).toBeGreaterThan(40);
+    }
+  });
+
   it("cada pieza del glaciar es real y lleva su fuente", () => {
-    for (const id of ["serac", "grieta-glaciar", "morrena-central", "nunatak-glaciar", "hielo-azul", "bergy-bit", "growler"]) {
+    for (const id of ["serac", "grieta-glaciar", "morrena-central", "nunatak-glaciar", "hielo-azul", "bergy-bit", "growler", "rio-supraglacial", "lago-supraglacial", "grieta-rift", "morrena-lateral"]) {
       expect(model(id).reality, id).toBe("real");
       expect(model(id).source.length, id).toBeGreaterThan(40);
     }

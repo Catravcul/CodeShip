@@ -47,7 +47,7 @@ export type ReadSlot =
 const PROBLEM_TEXT: Readonly<Record<SlotProblem, string>> = {
   dañada: "Partida dañada: no se puede leer",
   antigua: "Partida de una versión antigua sin todo lo necesario para seguir",
-  futura: "Partida de una versión más nueva de Codeship",
+  futura: "Partida de una versión más nueva de CastLove",
 };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);

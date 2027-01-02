@@ -30,6 +30,11 @@ export interface FloorPlan {
    * measures 3 m times this from each thing (room to run between them is the point, Berón 2026-11-22). 1 when not.
    */
   readonly spread?: number;
+  /**
+   * Laid out by hand, as its process puts things (the rocket factory: each platform beside its stage): `evened` and
+   * `filledHoles` leave it as it is; the distribution rule still measures it (pisos-al-detalle.test.ts).
+   */
+  readonly aMano?: boolean;
 }
 
 /** Cold Sanctuary's ring numbers (Levels.cs RingDeck, TreeSpec.RingOverFloor). */

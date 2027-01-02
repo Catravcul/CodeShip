@@ -1,5 +1,5 @@
 // PX-43: Berón's review of 2026-11-17, played with taps on an iPhone 13. (1) The camera moves only with a joystick
-// (reglas.md §5.7) and there are no gravity areas for now (§2.6): in the LM, Starship and the station the only stick
+// or, in third person, a finger on the free screen (reglas.md §5.7), and there are no gravity areas for now (§2.6): in the LM, Starship and the station the only stick
 // is «Mirar» with its «+» and «−», no stick moves her, and a drag on the screen turns nothing. (2) JAXA's AQH at real
 // size (two 15 × 7 × 7 cm chambers, medaka of about 3,5 cm), its rack off the wall, scaled by the presentation
 // setting, the fish swimming inside its chambers. (3) The species catalogue is a laptop on the animal rack, beside
@@ -52,6 +52,9 @@ async function stickTurns(j, label, cam, stick) {
   j.check(`${label}: empujar el joystick gira la cámara`, Math.abs(turn) > 0.05, `${turn.toFixed(2)} rad`);
 }
 
+/** Which way she faces in an area. */
+const facing = (j, area) => j.page.evaluate((a) => a.split(".").reduce((o, k) => o[k], window.codeship).yaw, area);
+
 /** The same in first and third person (the «Vista» button of the menu is played in PX-42), then back to first. */
 async function bothViews(j, label, area, cam, stick, shot) {
   const view = (third) =>
@@ -62,6 +65,13 @@ async function bothViews(j, label, area, cam, stick, shot) {
     await view(third);
     await j.page.waitForTimeout(400);
     await stickTurns(j, `${label}, ${third ? "3ª" : "1ª"} persona`, cam, stick);
+    if (third) {
+      const her = () => facing(j, area);
+      const [h0, y0] = [await j.page.evaluate(headingOf, cam), await her()];
+      await dragScreen(j.page);
+      const d = (await j.page.evaluate(headingOf, cam)) - h0;
+      j.check(`${label}, 3ª persona: arrastrar el espacio libre gira la cámara y no a ella`, Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) > 0.05 && (await her()) === y0);
+    }
     if (third && shot) await capture(j, shot, `${label} en 3ª persona, la cámara girada con el joystick`);
   }
   await view(false);

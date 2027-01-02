@@ -33,11 +33,13 @@ export class RetratosMiniatura {
 
   /** La clave de caché de un retrato. */
   static clave(r: RetratoRef): string {
+    if (r.tipo === "imagen") return `i:${r.url}`;
     return r.tipo === "humano" ? `h:${r.nombre}` : `e:${r.especies.join("|")}:${r.nombre}`;
   }
 
   /** Su imagen (dataURL), hecha una sola vez; undefined si no se puede (sin WebGL). */
   pedir(r: RetratoRef): Promise<string | undefined> {
+    if (r.tipo === "imagen") return Promise.resolve(r.url);
     const k = RetratosMiniatura.clave(r);
     let p = this.hechos.get(k);
     if (!p) {
@@ -83,7 +85,7 @@ export class RetratosMiniatura {
         this.camera.lookAt(esfera.center);
       } else {
         // Un humano (o quien no tiene figura): cabeza y hombros, de frente, como el retrato de los diálogos.
-        const fig = personFigure(r.nombre);
+        const fig = personFigure(r.nombre, false);
         fig.pose("stand");
         raiz.add(fig.root);
         raiz.updateMatrixWorld(true);

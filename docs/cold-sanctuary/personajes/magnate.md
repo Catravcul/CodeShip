@@ -14,7 +14,7 @@ codigo: [BodyShape, Magnate, WorkdayDirector]
 ## 1. Identidad y aspecto
 
 - Mujer: «la Magnate», «la maestra». *documentada · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md)*
-- 1,66 m. Bob azul noche con flequillo recto y mechones largos delante, ojos marrones, labios morados, piel clara amarillenta; blusa blanca de cuello alto, bolero morado de mangas abullonadas, corsé granate con ribete dorado, bombacho celeste y botas altas azul marino. *atestiguada (su hoja de diseño) · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md) · [CubeHair.cs:148](../../Assets/Scripts/Avatar/CubeHair.cs#L148)*
+- 1,66 m. Diseño vigente (lámina de Berón, 2026-12-23, sustituye a la anterior): piel oscura, ojos marrones, labios ciruela, trenzas negras recogidas en un moño alto con aro dorado y varias trenzas sueltas, pendientes de disco dorado, gargantilla dorada con piedra; blusa blanca de manga corta abullonada, corpiño morado, fajín morado con dibujos dorados y borlas, pulseras doradas, bombachos celestes y botas moradas de tacón con puntera dorada. *atestiguada (su hoja de diseño) · [diseno-personajes.md §Fichas](../sistemas/diseno-personajes.md) · [CubeHair.cs:148](../../Assets/Scripts/Avatar/CubeHair.cs#L148)*
 - Nombre propio y edad: **Falta**.
 
 ## 2. Origen e historia

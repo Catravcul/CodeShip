@@ -1,3 +1,4 @@
+import { VARADO } from "./iceberg";
 import { describe, expect, it } from "vitest";
 import { buildS1Layout, AQUARIUM_AREA, TRUNK_ROOT_Y } from "./layout";
 import { model } from "./catalog";
@@ -185,7 +186,8 @@ describe("el iceberg varado, habitado y con rutinas (pendiente de T30)", () => {
     for (const [, p] of pen) {
       const pts = p.rutas[0]!.puntos;
       expect(pts.some((q) => q.modo === "nadar")).toBe(true);
-      expect(Math.max(...pts.map((q) => q.y)) - Math.min(...pts.map((q) => q.y))).toBeGreaterThan(30);
+      // From its top down into the water (K9: an ice island, 5,5 m out of the water; it was 32 m).
+      expect(Math.max(...pts.map((q) => q.y)) - Math.min(...pts.map((q) => q.y))).toBeGreaterThan(VARADO.freeboard);
     }
     expect(ib.filter(([it]) => it.model === "foca-anillada").length).toBe(2);
   });

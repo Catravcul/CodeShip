@@ -13,6 +13,7 @@ import { CORROS_TIERRA, LLEGADA_GENTE, pisaTierra } from "@modules/earth-medium/
 import { LLEGADA_POLARES, corrosPolares, pisaPolares } from "@modules/polo/application/gente-polares";
 import { corrosFondo, corrosS23, pisaFondo, pisaS23 } from "@modules/aerial-sanctuary/application/gente";
 import { llegadaFondo } from "@modules/aerial-sanctuary/application/fondo-rico";
+import { sitiosJefesLlegada } from "@modules/aerial-sanctuary/data/jefes-llegada";
 import { LLEGADA } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { WORLD_SCALE } from "@core/scale";
@@ -28,8 +29,8 @@ const ESCENAS: readonly { jefes?: readonly { readonly x: number; readonly z: num
   { id: "earth-medium", quienes: HUMANOS, corros: CORROS_TIERRA, pisa: pisaTierra, llega: LLEGADA_GENTE },
   { id: "terreno-polar", jefes: [RONDA_POLO], quienes: HUMANOS, corros: corrosPolares(), pisa: pisaPolares, llega: LLEGADA_POLARES },
   { id: "reino", jefes: sitiosJefesReino(punto(nubes, LLEGADA.reino)), quienes: HUMANOS, corros: corrosS23(nubes, "reino"), pisa: pisaS23(nubes), llega: punto(nubes, LLEGADA.reino) },
-  { id: "isla", quienes: HUMANOS, corros: corrosS23(nubes, "isla"), pisa: pisaS23(nubes), llega: punto(nubes, LLEGADA.isla) },
-  { id: "nave", quienes: HUMANOS, corros: corrosS23(nave, "nave"), pisa: pisaS23(nave), llega: punto(nave, "entrenamiento:piso-1:rellano") },
+  { id: "isla", jefes: sitiosJefesLlegada(nubes, "isla"), quienes: HUMANOS, corros: corrosS23(nubes, "isla"), pisa: pisaS23(nubes), llega: punto(nubes, LLEGADA.isla) },
+  { id: "nave", jefes: sitiosJefesLlegada(nave, "nave"), quienes: HUMANOS, corros: corrosS23(nave, "nave"), pisa: pisaS23(nave), llega: punto(nave, "entrenamiento:piso-1:rellano") },
   { id: "fondo", jefes: [...sitiosJefesFondo(), FOSA.carrona], quienes: HUMANOS, corros: corrosFondo(), pisa: pisaFondo, llega: llegadaFondo() },
 ];
 

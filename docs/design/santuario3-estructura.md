@@ -675,6 +675,9 @@ su botón naranja («Liberar», «Calmar») y su fila en «Personajes» (desde l
 `src/jefes-escena.ts`, el mismo de la Sabana y el Polo; aquí cuenta también la altura, porque hay pisos unos sobre otros.
 Prueba: `data/jefes-reino.test.ts` (sitio libre, cerca de la llegada, mirándola) y el inventario.
 
+La isla tiene los suyos desde el 2027-01-02 (provisionales): el Wendigo y la Wendigo de la Isla, en la explanada de la cara sur, a 9 m
+de donde se llega (`data/jefes-llegada.ts`, con su prueba). El Mapa del 3 lista a los cuatro desde las dos zonas.
+
 ## Su gente
 
 Todos los humanos que tenemos (reglas.md §6.6), con `src/gente-escena.ts`: en los pisos del reino (las entrenadoras, cuando su jornada no las tiene ya allí), y en la isla, en la explanada, la estación, la pradera y el glaciar. Cada uno cambia de sitio con la jornada (andando dentro de un

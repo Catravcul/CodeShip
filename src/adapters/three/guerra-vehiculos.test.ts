@@ -10,8 +10,9 @@ const talla = (f: FormaVehiculo): THREE.Vector3 => {
   expect(b.min.y).toBeGreaterThanOrEqual(-0.01);
   return b.getSize(new THREE.Vector3());
 };
+// («todo», the open world's, goes on no avenue.)
 describe("las formas de los vehículos de los turistas", () => {
-  it.each((Object.keys(VEHICULOS) as TipoVehiculo[]).flatMap((t) => MARCHAS.map((m) => [t, m] as const)))("%s con %s: cabe en su carril y va en la escala de la gente", (t, m) => {
+  it.each((Object.keys(VEHICULOS) as TipoVehiculo[]).flatMap((t) => MARCHAS.filter((m) => m !== "todo").map((m) => [t, m] as const)))("%s con %s: cabe en su carril y va en la escala de la gente", (t, m) => {
     const s = talla(vehiculo(t, m));
     expect(s.x / 2).toBeLessThan(Math.min(AVENIDA.vuelta - ANILLOS[0][1] - RADIO.apoyo, ANILLOS[1][1] - AVENIDA.ida - RADIO.defensa));
     expect(s.y).toBeGreaterThan(TALLA_UNIDAD.gente * 0.8);

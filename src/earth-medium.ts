@@ -6,6 +6,7 @@ import { cieloTierra } from "./adapters/three/earth-medium-cielo";
 import { creceTierra, formasTierra } from "./adapters/three/earth-medium-flora";
 import { islasTierra, salasTierra } from "./adapters/three/earth-medium-islas";
 import { CALIMA_TIERRA, DENSIDAD_TIERRA, terrenoTierra } from "./adapters/three/earth-medium-terreno";
+import { TransporteTierra } from "./adapters/three/earth-medium-transporte";
 import { figuraJugadora } from "./adapters/three/jugadora";
 import { Hierba, flora } from "./adapters/three/nubes-abierto-flora";
 import { SALAS_SUBE_M, enElLago, type IslaVista } from "./adapters/three/nubes-abierto-islas";
@@ -72,11 +73,13 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   for (const p of plantas) if (TRONCO_TIERRA[p.porte] && p.porte !== "roca" && p.porte !== "lejana") terreno.sombrea(p.x, p.z, p.t * (p.porte === "conifera" ? 0.2 : 0.38), 0.4);
   const islas = islasTierra();
   for (const { nodo } of islas.islas) terreno.sombrea(nodo.x - 24, nodo.z - 20, ISLA_TIERRA.rx * 1.25, 0.5);
+  // --- Who comes and goes: the terminal's craft, the bus, the ambulance and the fire engine (application/transporte.ts). ---
+  const transporte = new TransporteTierra();
   const troncos = new Troncos(plantas, TRONCO_TIERRA);
   const arboles = flora(plantas, formasTierra());
   const hierba = new Hierba(malla, creceTierra);
   const cielo = cieloTierra((x, z) => malla.suelo(x, z));
-  scene.add(terreno.root, arboles.root, hierba.mesh, islas.root, cielo);
+  scene.add(terreno.root, arboles.root, hierba.mesh, islas.root, transporte.root, cielo);
 
   /** The building she is in: its people's spots, in the world. */
   let edificio: EdificioAbierto | undefined;
@@ -163,6 +166,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   function suelo(x: number, z: number): number | undefined {
     const g = malla.suelo(x, z);
     if (g === undefined) return undefined;
+    if (!paseo.volando && transporte.choca(x, paseo.y, z, paseo)) return undefined;
     const w = islas.en(x, z);
     if (w) {
       const p = w.dentro(x, z);
@@ -304,6 +308,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     muro.frame(dt, p);
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const e = muro.empujar(p, dt);
     paseo.x = e.x;
     paseo.z = e.z;
@@ -359,7 +365,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       t += dt;
       RELOJ.value = t;
       // Following one from the Fauna window: at the same distance, until she moves.
-      const movida = m.forward !== 0 || m.right !== 0;
+      const movida = m.forward !== 0 || m.right !== 0 || paseo.ajeno;
       if (movida) fauna.tranquilo = undefined;
       const sigo = siguiendo.frame(dt, movida, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en && (paseo.volando || suelo(sigo.en.x, sigo.en.z) !== undefined)) {
@@ -370,6 +376,8 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       alfombras.lleva(dt, paseo);
       paseo.frame(dt, alfombras.viaja ? { ...m, forward: 0, right: 0 } : m);
       alfombras.frame(dt, t, paseo);
+      const abre = interiores.abierto;
+      transporte.frame(t, o.camera.position, abre && { x: abre.nodo.x, z: abre.nodo.z, r: abre.r });
       cortejo.update(t, centroTierra(t));
       tirano.update(t);
       gente.pasa(dt, o.camera.position);
@@ -387,7 +395,7 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       cielo.visible = tirano.root.visible = !sumergida;
       arboles.update(c);
       const g = malla.suelo(c.x, c.z);
-      hierba.update(c.x, c.z, g !== undefined && Math.abs(c.y - g) < 36);
+      hierba.update(c.x, c.z, g === undefined ? undefined : c.y - g);
     },
     linea() {
       const { x, z } = paseo;
@@ -489,10 +497,11 @@ export function crearEarthMedium(o: { readonly camera: THREE.PerspectiveCamera; 
       },
     }),
     aqui: () => (alfombras.viaja ? undefined : interiores.aqui(paseo) ?? (paseo.volando ? undefined : alfombras.aqui(paseo) ?? jefes.aqui(paseo) ?? maestros.aqui(paseo, gente.horaAqui))),
+    retar: { fauna, ahora: () => !alfombras.viaja && !interiores.abierto },
     ocupada: () => alfombras.ventana,
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,
     // Live checks (dev / ?prueba).
-    prueba: { camara: o.camera, interiores, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
+    prueba: { camara: o.camera, interiores, alfombras, fauna, maestros, jefes, comandante, tirano, irAnimal, gente, cortejo, islas, transporte, malla, volarA, poner, junto, reloj: (s: number) => void (t = s) },
   };
 }

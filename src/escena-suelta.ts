@@ -13,6 +13,7 @@ import { GrimorioJugadora, type GrimorioEntorno } from "./grimorio-jugadora";
 import { AreasWindow } from "./ui/areas-window";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
+import { fijarDetalle } from "./adapters/three/detalle-mundo";
 import { cornerHud } from "./ui/corner-hud";
 import { doneLoading } from "./ui/loading-screen";
 import { DuelView, type SessionText } from "./ui/duel-view";
@@ -21,6 +22,8 @@ import { abrirRetoHoja } from "./ui/reto-hoja";
 import { CompuertaHost, type EscenaCompuerta } from "./compuerta-host";
 import { enHistoria, escenaSuelta, saltarAEscenario, type EscenaSuelta } from "./escena-suelta-estado";
 import type { EscenaPropia } from "./escena-propia";
+import { DuelosFauna, lugarPropio } from "./duelos-fauna";
+import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { deQuien } from "@modules/maestros/domain/maestro";
 import { nombreHechizo, type AulaMaestros } from "./maestros-escena";
 import { RootMenu } from "./ui/root-menu";
@@ -62,6 +65,8 @@ import "./ui/aerial.css";
  */
 const QUE: EscenaSuelta = escenaSuelta() ?? "s2-fondo";
 const root = document.getElementById("app")!;
+// («Detalle del mundo» and «Sombras»: whatever this page makes from here on.)
+fijarDetalle(settings.value);
 document.body.classList.add("in-s3", "in-room");
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -199,10 +204,12 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
   const P = e.paseo;
   // The sanctuary's life (its initiation, jornada, duels and kept game), made below once there is a pad and a grimorio.
   let santuario: import("./polo-santuario").PoloSantuario | undefined;
+  // Any of its animals, challenged to a friendly duel (reglas.md §6.7), made below too.
+  let duelos: DuelosFauna | undefined;
   const entornoPropio: GrimorioEntorno = {
     say,
     estrecho: () => !selva,
-    libre: () => !e.ocupada() && !santuario?.ocupada,
+    libre: () => !e.ocupada() && !santuario?.ocupada && !duelos?.active,
     ...(e.seres ? { seres: () => [...e.seres!(), ...(santuario?.seres() ?? [])] } : {}),
     // The echo's floor: the ground (or the water) under each point; in the pole, the tree-buildings' walls too.
     ecoSuelo: (x, z) => {
@@ -254,6 +261,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     polar ? "El Terreno Polar" : polo ? "El polo del dragón" : sabana ? "La Sabana" : oasis ? "El oasis subterráneo" : nubes ? "Las nubes" : medio1 ? "Earth medio" : selva ? "La selva amazónica" : "La Casa Santuario",
     (id) => {
       santuario?.dejarDuelo();
+      duelos?.dejar();
       e.ir(id);
     },
     otros,
@@ -277,7 +285,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
       say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
     },
     home: ajustes,
-    paused: () => e.ocupada() || !!santuario?.ocupada || duel.visible || settingsPanel.visible || !!ventanaFauna?.visible,
+    paused: () => e.ocupada() || !!duelos?.active || !!santuario?.ocupada || duel.visible || settingsPanel.visible || !!ventanaFauna?.visible,
     ...(ventanaFauna ? { extra: { label: "Fauna", icon: "🐾", aria: "Fauna: hogares y animales en su mapa", key: "KeyF", press: () => ventanaFauna.open() } } : {}),
     moves: [
       { letter: "A", ...MANDO_VUELO.A, key: "Space", run: (on) => (P.volando || P.bucea || !on ? void (P.subir = on) : grimorio.vuela ? void ((no?: string) => no && say(no, 2))(P.despegar()) : say("A sube con «Volar» activo (en los hechizos) o al bucear", 2)) },
@@ -321,13 +329,34 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     });
     (escenaPolo.prueba as { santuario?: unknown }).santuario = santuario;
   }
+  if ("fauna" in e.retar)
+    duelos = new DuelosFauna(
+      root,
+      e.retar,
+      lugarPropio(e),
+      {
+        say,
+        zoom: (dir) => walker.holdZoom(dir),
+        backToPad: () => {
+          GamePad.use(root, "escena-suelta", mando);
+          mostrar();
+        },
+        grimorio: (aplicar) => grimorio.padDuelo(aplicar),
+        globales: { plus: mando.plus!, areas: () => mapaPropio.open(), home: ajustes, marcha: cambiaMarcha, muestraMarchas: mostrar },
+      },
+      // (The pole of the dragon's powerful ones have their own duels, in their order.)
+      santuario ? new Set(PODEROSOS.map((p) => p.morf)) : undefined,
+    );
+    if (santuario) santuario.alDejarDuelo = () => duelos?.dejar();
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) Object.assign(window, { codeshipDuelos: duelos, codeshipSantuario: santuario });
   frameEscena = (dt) => {
     if (santuario?.dentro(dt)) return grimorio.pasaElTiempo(dt);
     const mv = walker.move();
     const lk = walker.look(dt);
-    const ocupada = e.ocupada() || duel.visible || !!santuario?.ocupada;
+    const ocupada = e.ocupada() || duel.visible || !!santuario?.ocupada || !!duelos?.active;
     e.frame(dt, { forward: ocupada ? 0 : mv.forward, right: ocupada ? 0 : mv.right, yaw: ocupada ? 0 : lk.yaw, pitch: ocupada ? 0 : lk.pitch, tercera: terceraPersona, ...(ocupada ? {} : { libre: (...q) => walker.libre(...q) }), velocidad: ritmoSabana(medio(), marchas, vueloGear) });
     santuario?.frame(dt, { forward: mv.forward, right: mv.right, tercera: terceraPersona }, lk);
+    duelos?.frame(dt, camera, lk);
     if (medio() !== medioVisto) {
       medioVisto = medio();
       mostrar();
@@ -338,7 +367,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     if (e.siguiendo) walker.sigue(e.siguiendo());
     renderer.render(e.scene, camera);
     // The orange button: what is at hand (a door, the cage's challenge).
-    const a = ocupada ? undefined : santuario ? santuario.aqui(e.aqui()) : e.aqui();
+    const a = ocupada ? undefined : ((santuario ? santuario.aqui(e.aqui()) : e.aqui()) ?? (P.derribada > 0 ? undefined : duelos?.aqui(dt)));
     // (The button runs what is at hand now: two machines side by side may have the same name.)
     oferta = a;
     const k = a ? a.label : "";
@@ -399,6 +428,7 @@ if (QUE === "s3-nubes" || QUE === "s1-earth-medium" || QUE === "s1-sabana" || QU
     },
     marchas,
     // What the ship's pad shares behind a gate, here its own: the spells, the tasks, the Mapa and the settings.
+    padDuelo: (aplicar) => grimorio.padDuelo(aplicar),
     naveMando: () => ({ grimorio: grimorio.pad(), plus: tareas(nave), areas: () => mapaEscena.open(), home: ajustes }),
     changed: (e) => {
       escena = e;

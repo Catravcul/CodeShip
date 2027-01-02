@@ -4,6 +4,7 @@
  * and a tolerant parser for what was stored.
  */
 import { DEFAULT_PRESENTATION, INTERIOR_SCALES, INTERIOR_SPACINGS, type InteriorScale, type InteriorSpacing } from "@core/presentation";
+import { DETALLES_MUNDO, type DetalleMundo } from "./detalle";
 
 /** Challenge screens as a full panel or floating over the scene like the cockpit HUD. */
 export type ChallengeView = "panel" | "hud";
@@ -99,11 +100,20 @@ export interface GameSettings {
    */
   readonly misionesLibres: boolean;
   /**
-   * Berón 2026-12-27 («agrega una setting para realizar la separación o no»): en la sabana, las salas de los edificios-árbol
-   * en su sitio, en las terrazas y cúpulas del propio edificio (sí), o cada interior en una escena aparte, tras su puerta
-   * (no). Al momento; de la portada, como el grimorio magnate.
+   * Berón 2026-12-27 («agrega una setting para realizar la separación o no») y 2027-01-02 («dos modelos de mundo abierto: el
+   * que no renderiza interiores y el que sí lo hace»): los interiores de los edificios se dibujan siempre (sí), o no (no): en la
+   * sabana, cada uno en una escena aparte, tras su puerta; en el polo del dragón y el Terreno Polar, solo los del edificio en el que
+   * está. En las nubes son siempre escenas aparte. Al momento; de la portada, como el grimorio magnate.
    */
   readonly interioresUnidos: boolean;
+  /**
+   * Berón 2027-01-02 («colocar [las sombras] como una setting general y así puedo desactivar las sombras en todos los objetos del
+   * mapa»): las sombras pintadas del mundo abierto (ninguna escena las calcula en tiempo real): las de los árboles y las nubes en
+   * la sabana, las del relieve y las islas en las nubes y earth medio. Al volver a cargar; de la portada.
+   */
+  readonly sombras: boolean;
+  /** Cuánta gente entera y cuánta planta con detalle se dibujan a la vez (detalle.ts). Al volver a cargar; de la portada. */
+  readonly detalleMundo: DetalleMundo;
 }
 
 export const CHALLENGE_VIEWS: readonly ChallengeView[] = ["panel", "hud"];
@@ -138,6 +148,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   fondoIluminado: false,
   misionesLibres: false,
   interioresUnidos: true,
+  sombras: true,
+  detalleMundo: "normal",
 };
 
 /**
@@ -206,5 +218,7 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     fondoIluminado: bool(o?.fondoIluminado, DEFAULT_SETTINGS.fondoIluminado),
     misionesLibres: bool(o?.misionesLibres, DEFAULT_SETTINGS.misionesLibres),
     interioresUnidos: bool(o?.interioresUnidos, DEFAULT_SETTINGS.interioresUnidos),
+    sombras: bool(o?.sombras, DEFAULT_SETTINGS.sombras),
+    detalleMundo: oneOf(o?.detalleMundo, DETALLES_MUNDO, DEFAULT_SETTINGS.detalleMundo),
   };
 }

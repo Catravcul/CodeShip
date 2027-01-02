@@ -642,6 +642,7 @@ export function crearEdificio(o: EdificioOpciones): Edificio {
       if (enJaula()) return { label: hecho ? "Reto: repetir el asalto 2" : "Reto: ganar el asalto 2 (misión)", word: "Combate", run: abrirAsalto };
       return undefined;
     },
+    retar: { porQue: "Un edificio por dentro, sin fauna" },
     ocupada: () => modo !== "libre",
     pies: () => ({ x: paseo.x, y: paseo.y, z: paseo.z }),
     paseo,

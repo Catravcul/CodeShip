@@ -7,7 +7,7 @@
  * The final bosses' faces, for their button in the war, are public/portada/cara-<modelo>.webp (`jefes caras`: only those).
  * The chimeras, the abominations and the titans as people (`criaturas`: only them; docs §7.8d) go to <id>-humano.glb.gz, and only
  * the trench's have their `-agua`.
- *   npx vite --port 5199 &   then   node tools/guerra/heroes.mjs [agua] [lale …] | jefes [caras] | criaturas [caras] [quimera-sabana …]
+ *   npx vite --port 5199 &   then   node tools/guerra/heroes.mjs [agua] [lale …] | jefes [caras] [wendigo-tierra …] | criaturas [caras] [quimera-sabana …]
  */
 import { writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -30,7 +30,7 @@ const primera = await pagina();
 const soloJefes = pedidos[0] === "jefes";
 const soloCriaturas = pedidos[0] === "criaturas";
 const criaturas = soloCriaturas || !pedidos.length ? (await primera.evaluate(async () => (await import("/tools/guerra/heroes-pagina.ts")).criaturas())).filter((c) => pedidos.length < 2 || pedidos.includes(c.id)) : [];
-const jefes = soloJefes || !pedidos.length ? await primera.evaluate(async () => (await import("/tools/guerra/heroes-pagina.ts")).jefes()) : [];
+const jefes = soloJefes || !pedidos.length ? (await primera.evaluate(async () => (await import("/tools/guerra/heroes-pagina.ts")).jefes())).filter((j) => pedidos.length < 2 || pedidos.includes(j.archivo.replace("-humano", ""))) : [];
 const archivo = new Map([...jefes, ...criaturas].map((j) => [j.id, j.archivo]));
 const cola = soloJefes || soloCriaturas ? [...archivo.keys()] : pedidos.length ? pedidos : [...(await primera.evaluate(async () => (await import("/tools/guerra/heroes-pagina.ts")).todos())), ...archivo.keys()];
 const fallos = [];

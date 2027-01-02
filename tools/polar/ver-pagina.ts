@@ -16,6 +16,7 @@ export async function ver(id: string, vistas: readonly Vista[]): Promise<string[
   const caja = m.cuerpo.boundingBox!;
   const colosal = id === COLOSAL_POLAR_MODELO;
   s.add(sol, new THREE.Mesh(m.cuerpo, colosal ? luzPolar() : materialPolar()));
+  if (m.dentro) s.add(new THREE.Mesh(m.dentro, materialPolar()));
   if (m.vidrio) s.add(new THREE.Mesh(m.vidrio, colosal ? veloPolar() : vidrioPolar()));
   if (m.tela) {
     const t = materialPolar();

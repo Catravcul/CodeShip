@@ -1,5 +1,6 @@
 import { MAGNATE_CORTO } from "@modules/magia/data/hechizos";
 import { ANIMALS_PER_PERSON, DEFAULT_SETTINGS, INSECTS_PER_PERSON } from "@modules/settings/domain/settings";
+import { DETALLES_MUNDO, type DetalleMundo } from "@modules/settings/domain/detalle";
 import { fullscreenRowHtml, toggleFullscreen } from "./pantalla-completa";
 
 /**
@@ -56,7 +57,16 @@ export function libresOn(): boolean {
 }
 
 /** Berón 2026-12-27: «agrega una setting para realizar la separación o no»; on unless he turned it off. */
-export const INTERIORES_UNIDOS_TEXT = "Sabana: las salas de los edificios-árbol en sus propias terrazas y cúpulas, andando por puentes y escaleras. Si no, cada interior es una escena aparte, tras su puerta";
+export const INTERIORES_UNIDOS_TEXT = "Sí: los interiores de los edificios se dibujan siempre, también desde fuera. No: más ligero; en la Sabana cada interior es una escena aparte, tras su puerta, y en el polo del dragón y el Terreno Polar solo se dibuja el del edificio en el que estás";
+
+/** Berón 2027-01-02: «colocar las sombras como una setting general»; on unless he turned them off. */
+export const SOMBRAS_TEXT = "Mundo abierto: las sombras pintadas de los árboles, las nubes, el relieve y las islas. Alivia sobre todo la Sabana. Se aplica al volver a cargar el juego";
+export function sombrasOn(): boolean {
+  return read().sombras !== false;
+}
+/** And what does lighten the open world: how much is drawn at once (settings/domain/detalle.ts). */
+export const DETALLE_TEXT = "Mundo abierto: cuántas personas se dibujan enteras a la vez (lo que más pesa) y hasta dónde tienen detalle las plantas. Si va lento, Ligero. Se aplica al volver a cargar el juego";
+export const DETALLE_NOMBRE: Readonly<Record<DetalleMundo, string>> = { ligero: "Ligero", normal: "Normal", alto: "Alto" };
 
 export function unidosOn(): boolean {
   return read().interioresUnidos !== false;
@@ -72,10 +82,10 @@ export function setLibres(on: boolean): void {
 
 /**
  * The start screen's settings that a kept game does not change (they are the start screen's: D35 and Berón
- * 2026-12-17, «revisa si hay otra que se deba agregar»): the four switches, and how many animals and giant insects
+ * 2026-12-17, «revisa si hay otra que se deba agregar»): the switches, the open world's detail, and how many animals and giant insects
  * live per person (asked before a sanctuary is built, so a small phone can ask for fewer).
  */
-export const PORTADA_KEYS = ["grimorioMagnate", "fondoIluminado", "misionesLibres", "interioresUnidos", "animalsPerPerson", "insectsPerPerson"] as const;
+export const PORTADA_KEYS = ["grimorioMagnate", "fondoIluminado", "misionesLibres", "interioresUnidos", "sombras", "detalleMundo", "animalsPerPerson", "insectsPerPerson"] as const;
 
 /** A kept game's settings (JSON) with the start screen's (PORTADA_KEYS) as they are now. */
 export function withMagnate(ajustes: string): string {
@@ -88,8 +98,9 @@ export function withMagnate(ajustes: string): string {
       fondoIluminado: fondoOn(),
       misionesLibres: libresOn(),
       interioresUnidos: unidosOn(),
+      sombras: sombrasOn(),
     };
-    for (const k of ["animalsPerPerson", "insectsPerPerson"] as const) if (typeof now[k] === "string") keep[k] = now[k];
+    for (const k of ["detalleMundo", "animalsPerPerson", "insectsPerPerson"] as const) if (typeof now[k] === "string") keep[k] = now[k];
     return JSON.stringify({ ...(o as Record<string, unknown>), ...keep });
   } catch {
     return ajustes;
@@ -123,6 +134,8 @@ export function portadaRowsHtml(): string {
     sw("fondo", fondoOn(), "Fondo iluminado", FONDO_ILUMINADO_TEXT),
     sw("libres", libresOn(), "Misiones libres", MISIONES_LIBRES_TEXT),
     sw("unidos", unidosOn(), "Interiores unidos", INTERIORES_UNIDOS_TEXT),
+    cycle("detalle", DETALLE_NOMBRE[pick("detalleMundo", DETALLES_MUNDO, DEFAULT_SETTINGS.detalleMundo)], "Detalle del mundo", DETALLE_TEXT),
+    sw("sombras", sombrasOn(), "Sombras", SOMBRAS_TEXT),
     cycle(
       "animales",
       pick("animalsPerPerson", ANIMALS_PER_PERSON, DEFAULT_SETTINGS.animalsPerPerson),
@@ -156,6 +169,8 @@ export async function portadaClick(t: HTMLElement): Promise<string | undefined> 
   if (d.fondo !== undefined) return (setFondo(!fondoOn()), "fondo");
   if (d.libres !== undefined) return (setLibres(!libresOn()), "libres");
   if (d.unidos !== undefined) return (write("interioresUnidos", !unidosOn()), "unidos");
+  if (d.sombras !== undefined) return (write("sombras", !sombrasOn()), "sombras");
+  if (d.detalle !== undefined) return (write("detalleMundo", next(DETALLES_MUNDO, pick("detalleMundo", DETALLES_MUNDO, DEFAULT_SETTINGS.detalleMundo))), "detalle");
   if (d.animales !== undefined)
     return (write("animalsPerPerson", next(ANIMALS_PER_PERSON, pick("animalsPerPerson", ANIMALS_PER_PERSON, DEFAULT_SETTINGS.animalsPerPerson))), "animales");
   if (d.insectos !== undefined)

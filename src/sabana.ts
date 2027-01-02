@@ -55,6 +55,7 @@ import { descomprimir } from "./adapters/three/centro-entrenamiento";
 import { COLORES_SUELO, TerrenoSabana, conNubes, nivelAguaPorPartes, texSueltos, texturasSabana } from "./adapters/three/sabana-terreno";
 import { AguaSabana } from "./adapters/three/sabana-agua";
 import { CieloSabana } from "./adapters/three/sabana-cielo";
+import { detalle } from "./adapters/three/detalle-mundo";
 import { ArbolesSabana, HierbaSabana, sombrasSabana, type LuzSabana } from "./adapters/three/sabana-flora";
 import { hitosSabana } from "./adapters/three/sabana-hitos";
 import { BrumaCascada, CarrizosSabana, rocasSabana, sueltosSabana } from "./adapters/three/sabana-detalle";
@@ -137,10 +138,12 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   const domo = new CieloSabana(tex.ruido);
   const arb = sembrar(H, (x, z, s) => hid.agua(x, z, s));
   hecho("siembra");
-  terreno.comunes.uSombra!.value = sombrasSabana(arb);
+  if (detalle().sombras) terreno.comunes.uSombra!.value = sombrasSabana(arb);
   hecho("sombras");
   const sombraSol = terreno.comunes.uSombraSol!.value as THREE.Vector3;
-  const arboles = new ArbolesSabana(arb, tex.ruido, movil ? { radio: 300, cupo: 1400, detalle: { radio: 70, cupo: 40 } } : { radio: 520, cupo: 3200, detalle: { radio: 120, cupo: 90 } });
+  // (The most of one species within 663 m, the farthest a phone asks for, are under 1800; within 890, under 3200.)
+  const lejos = detalle().plantas;
+  const arboles = new ArbolesSabana(arb, tex.ruido, movil ? { radio: 380 * lejos, cupo: 1800, detalle: { radio: 85 * lejos, cupo: 50 } } : { radio: 520 * lejos, cupo: 3200, detalle: { radio: 120 * lejos, cupo: 90 } });
   hecho("arboles");
   const hierba = new HierbaSabana(H, tex, terreno.comunes, movil ? { matas: 20000, lado: 70 } : { matas: 70000, lado: 110 });
   hecho("hierba");
@@ -445,6 +448,8 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     calima = polvo.frame(dt, p).tapa;
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = polvo.empujar(p, dt);
     // Carried by the wind, but not into a wall (a trunk, a cliff): there the wall holds her and she goes no further out.
     const g = pisa(q.x, q.z);
@@ -765,7 +770,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       const f = scene.fog as THREE.FogExp2;
       f.density = NIEBLA + (0.03 - NIEBLA) * calima;
       if (calima > 0) f.color.lerp(POLVO, calima);
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0 || paseo.ajeno, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;
@@ -996,6 +1001,7 @@ export async function crearSabana(o: { readonly camera: THREE.PerspectiveCamera;
       }
       return paseo.volando ? undefined : jefes.aqui(paseo) ?? maestros.aqui({ x: paseo.x, z: paseo.z }, hora);
     },
+    retar: { fauna, ahora: () => !dentro },
     ocupada: () => false,
     paseo,
     seres: () => (dentro ? [] : [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()]),

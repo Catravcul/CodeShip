@@ -18,7 +18,7 @@ import { rondaDragonSabMap } from "../../src/modules/sabana/domain/guardian";
  * colour, and simplifies it to a few thousand triangles (one mesh, vertex colours, no pictures) for the war's view.
  */
 /** Triangles aimed at for each one (the Matriz is twice as wide as the others). */
-const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, ichthyotitan: 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000, "wendigo-mar": 7000, "wendigo-mar-ella": 7000, "wendigo-oasis": 7000, "wendigo-oasis-ella": 7000 };
+const META: Readonly<Record<string, number>> = { "SAB-001": 16000, "SAB-002": 14000, "SAB-003": 26000, "SAB-004": 18000, "SAB-005": 16000, "SAB-006": 18000, dragon: 9000, "dragon-hielo": 9000, ichthyotitan: 9000, wendigo: 7000, "wendigo-ella": 7000, "wendigo-sabana": 7000, "wendigo-sabana-ella": 7000, "wendigo-nubes": 7000, "wendigo-nubes-ella": 7000, "wendigo-mar": 7000, "wendigo-mar-ella": 7000, "wendigo-tierra": 7000, "wendigo-tierra-ella": 7000, "wendigo-oasis": 7000, "wendigo-oasis-ella": 7000 };
 /**
  * Those made of loose plates, wrapped in one skin (`envolver`): how many cubes their longest side takes (thin antlers ask
  * for more) and how much the pale counts in each cube's colour (0: the plain mean). The pole's Wendigo woman is old iron,
@@ -39,6 +39,8 @@ const ENVUELTOS: Readonly<Record<string, { readonly cubos: number; readonly clar
   "wendigo-mar": { cubos: 200, sinBrillo: true },
   "wendigo-mar-ella": { cubos: 200, sinBrillo: true },
   // (their crowns of water and of fire are wide enough to stay)
+  "wendigo-tierra": { cubos: 200, vivo: 2 },
+  "wendigo-tierra-ella": { cubos: 200, vivo: 2 },
   "wendigo-oasis": { cubos: 200, vivo: 2 },
   "wendigo-oasis-ella": { cubos: 200, vivo: 2 },
 };

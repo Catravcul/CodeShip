@@ -137,5 +137,20 @@ export const POZAS_ISLA: Readonly<Record<string, PozaIsla>> = {
   hidrica: { x: 28, z: 34, rx: 14, rz: 14, y: 1.7, borde: 1 },
   hospital: { x: 20, z: 30, rx: 11, rz: 8.25, y: 0.7, borde: 0.8 },
 };
+/** Where the vehicles stop (application/transporte.ts), in each island's own metres: level ground with the open sky over it, `r` m round, read off its model, and which way they leave (`sale`, from its front, turning to its right; none, over its nearest edge); the terminal's, ours. */
+export const APEADEROS: Readonly<Record<string, { readonly x: number; readonly y: number; readonly z: number; readonly r: number; readonly sale?: number }>> = {
+  maestro: { x: 54, y: -0.05, z: -22, r: 4, sale: 2.36 },
+  residencias: { x: 24, y: 0.3, z: 32, r: 5 },
+  alimentacion: { x: -4, y: -0.05, z: 40, r: 6 },
+  taller: { x: 60, y: -0.05, z: 0, r: 8 },
+  hidrica: { x: 48, y: -0.05, z: -18, r: 6 },
+  convivencia: { x: 4, y: 0.32, z: 46, r: 5 },
+  hospital: { x: -2, y: 0.55, z: 10, r: 8 },
+  "terminal-bus": { x: 14, y: 0.06, z: 10, r: 5 },
+  "terminal-ambulancia": { x: 30, y: 0.06, z: 10, r: 5 },
+  "terminal-bomberos": { x: 46, y: 0.06, z: 10, r: 5 },
+};
+/** The terminal's pad, in its island's own metres. */
+export const PISTA = { x: -30, y: 0.4, z: 16, r: 20 } as const;
 /** The stop of the plain. */
 export const PARADA_LLANURA = { x: -84, z: 226 } as const;

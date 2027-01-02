@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import type { FaunaRetable } from "./duelos-fauna";
+import type { MedioReto, Retable } from "@modules/duelo-amistoso/application/fauna";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
@@ -28,6 +30,9 @@ const h01 = (a: number, b: number): number => {
 
 /** One that threatened her goes on being a threat while it is this near her, m (a lion's comes at some 40). */
 const AMENAZA_M = 55;
+
+/** Where the friendly duel with each kind is played; the rest, on land. */
+const MEDIO: Readonly<Record<string, MedioReto>> = { hipopotamo: "ambos", "cocodrilo-nilo": "ambos" };
 
 interface Animal {
   /** `<kind>:0:<member>`, or `<kind>:padre:<k>` for the father away and his group. */
@@ -67,7 +72,7 @@ export interface MundoFauna {
   vestir?(figura: THREE.Object3D): void;
 }
 
-export class FaunaSabana {
+export class FaunaSabana implements FaunaRetable {
   readonly root = new THREE.Group();
   private animales: Animal[] = [];
   private readonly vivos = new Set<string>();
@@ -87,6 +92,10 @@ export class FaunaSabana {
   get amenaza(): boolean {
     return this.amenazan.size > 0;
   }
+  /** The friendly duels (src/duelos-fauna.ts): her bond with each kind, nobody minds her while she is in one, and those it draws. */
+  vinculo: (especie: string) => number = () => 0;
+  quieto = false;
+  ocultos: ReadonlySet<string> = new Set();
   private t = 0;
   private cuenta = 0;
 
@@ -211,6 +220,22 @@ export class FaunaSabana {
     return this.animales.map((a) => ({ nombre: nombreFauna(a.especie), clase: "animal" as const, especie: a.especie, x: a.p.x, y: a.f.root.position.y, z: a.p.z, objeto: a.f.root, largoM: a.largo }));
   }
 
+  retables(): Retable[] {
+    return this.animales.map((a) => ({ id: a.id, especie: a.especie, nombre: nombreFauna(a.especie), ...(a.f.m.id === a.especie ? {} : { figura: a.f.m.id }), una: !!FAUNA_SAB_MAP.find((f) => f.id === a.especie)?.una, medio: MEDIO[a.especie] ?? "tierra", grupo: a.grupo, cria: a.cria, largo: a.largo, x: a.p.x, y: a.f.root.position.y, z: a.p.z }));
+  }
+  especiesRetables(): string[] {
+    return [...new Set(HABITATS.map((h) => h.especie))];
+  }
+  avisa(especie: string): number {
+    return (TRATOS_SAB_MAP[especie]?.avisoM ?? 0) * FUERA;
+  }
+  deja(id: string, x: number, z: number): void {
+    const a = this.animales.find((q) => q.id === id);
+    if (!a || !this.puede(a.especie, x, z)) return;
+    a.p = { x, z };
+    a.meta = { x, z };
+  }
+
   /** Its clock, real minutes: where the fathers away are on their loops (domain/habitats.ts `juntoAFauna`). */
   get minutos(): number {
     return this.t / 60;
@@ -255,7 +280,7 @@ export class FaunaSabana {
       this.ver(ella);
     }
     for (const a of this.amenazan) if (!this.animales.includes(a) || Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > AMENAZA_M) this.amenazan.delete(a);
-    if (observa) {
+    if (observa || this.quieto) {
       if (this.ultimas.size || this.aviso) {
         this.tratos.calma();
         this.ultimas = new Map();
@@ -271,7 +296,7 @@ export class FaunaSabana {
         if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > this.tratos.alcance(a.especie, FUERA)) return;
         // With young: a grown one of a group whose young are near it (the leopard by her cubs, the pack by its den).
         const conCrias = !a.cria && this.animales.some((q) => q.cria && q.grupo === a.grupo && Math.hypot(q.p.x - a.p.x, q.p.z - a.p.z) < CRIAS_M);
-        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: 0, conCrias, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
+        near.push({ id, especie: a.especie, x: a.p.x, z: a.p.z, escala: FUERA, vinculo: this.vinculo(a.especie), conCrias, hambre: 0.2 + 0.6 * h01(id, Math.floor(this.t / 120)), radio: a.largo / 2 });
       });
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
@@ -354,6 +379,7 @@ export class FaunaSabana {
       }
       if (!gestos.includes(gesto)) gesto = gestos.includes("andar") ? "andar" : gestos[0]!;
       g.position.set(a.p.x, y, a.p.z);
+      g.visible = !this.ocultos.has(a.id);
       a.f.animar(gesto, this.t);
     });
   }

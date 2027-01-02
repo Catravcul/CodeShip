@@ -38,6 +38,8 @@ import { ALCANCE_M, botonMuestra, JefesEscena } from "./jefes-escena";
 import { arbolesPolo, SITIOS_ARBOLES, SUBE_M, type ArbolesPolo } from "@modules/polo/data/arboles-polo";
 import { CIELO_POLAR_M, COLOSAL_POLAR, edificiosPolares, ICEBERGS_POLARES, SITIOS_POLARES, tempanoColosal } from "@modules/polo/data/polares";
 import { PolaresVista } from "./adapters/three/polares-vista";
+import { interiorALaVista } from "@modules/settings/domain/detalle";
+import { settings } from "./ui/settings-store";
 import type { Floor, Solid } from "@modules/aerial-sanctuary/domain/walk";
 import { TerrenoArboles } from "@modules/polo/domain/terreno-arboles";
 import { ESFERA_MORSA, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
@@ -203,6 +205,15 @@ export function crearPolo(o: {
     arboles.root.name = "edificios-arbol";
   }
   scene.add(arboles.root);
+  /** Whose furniture is drawn (settings.interioresUnidos): every building's, or only the one's she is in. */
+  let interior: string | null | undefined;
+  const verInteriores = (x: number, z: number): void => {
+    const de = interiorALaVista(settings.value.interioresUnidos, AP.cajas, x, z, interior);
+    if (de === interior) return;
+    interior = de;
+    polaresVista?.interiores(de);
+    if (!polares) for (const m of arboles.root.children) if (m.userData.edificio) m.visible = de === undefined || de === m.userData.edificio;
+  };
   const cristal = polares ? undefined : new PisosCristalVista(AP.cuartos);
   if (cristal) scene.add(cristal.root);
   const alfombrasVista = new CarpetStationsView(scene, AP.estaciones);
@@ -343,6 +354,8 @@ export function crearPolo(o: {
   function barrera(dt: number): void {
     const p = { x: paseo.x, y: paseo.y, z: paseo.z };
     blanco = ventisca.frame(dt, p).tapa;
+    // (In a friendly duel she is where it has her.)
+    if (paseo.ajeno) return;
     const q = ventisca.empujar(p, dt);
     // Carried by the wind, but not into a wall (an iceberg, the cliff): there the wall holds her, and the wind still
     // stops her going on outwards (she stays where she was), so walking along a wall never takes her past it.
@@ -640,7 +653,7 @@ export function crearPolo(o: {
       }
       // Following one from the Fauna window (tasks/application/seguir.ts): with it, the same gap, until she moves (her
       // walk then sets her height: on the ice, swimming in the sea).
-      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0, { x: paseo.x, y: paseo.y, z: paseo.z });
+      const sigo = siguiendo.frame(dt, m.forward !== 0 || m.right !== 0 || paseo.ajeno, { x: paseo.x, y: paseo.y, z: paseo.z });
       if (sigo?.en) {
         paseo.x = sigo.en.x;
         paseo.z = sigo.en.z;
@@ -697,6 +710,7 @@ export function crearPolo(o: {
       if (nace && !naciendo && lejosDelSolar() < 420) o.say(`Nace ${nace.insignia.nombre.charAt(0).toLowerCase()}${nace.insignia.nombre.slice(1)}: sale del mar bajo el Comandante Solar`, 6);
       naciendo = !!nace;
       alfombrasVista.update(dt, t, paseo.x, paseo.y, paseo.z);
+      verInteriores(paseo.x, paseo.z);
       cristal?.update(dt, [{ x: paseo.x, y: paseo.y, z: paseo.z }]);
       if (paseo.nada && !avisoFrio) {
         avisoFrio = true;
@@ -847,6 +861,7 @@ export function crearPolo(o: {
       const b = alfombras.button(st);
       return { label: b.label, word: "Volar", run: () => alfombras.open(st) };
     },
+    retar: { fauna, ahora: () => !viaje && !pisoAhora() },
     ocupada: () => alfombras.window.visible || !!yoga?.abierta,
     paseo,
     seres: () => [...fauna.seres(), ...personas.seres(), ...maestros.seres(), ...jefes.seres()],

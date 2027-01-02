@@ -113,3 +113,14 @@
 - **Cómo se evita:** `pixelRatio` como mucho 2; la resolución dinámica baja un paso solo por encima de 45 ms, nunca de
   1,5, y vuelve si la bajada no gana un 10 %. Materiales sin metal ni mapa de entorno donde no se note.
 - **Dónde:** `src/adapters/three/resolucion-dinamica.ts` (`stepResolution`), [rendimiento-nave.md](../design/rendimiento-nave.md) §T32.
+
+### Una persona pesa por su pelo, y un tope «los n más cercanos» con margen de distancia no es un tope
+
+- **Síntoma:** los mundos abiertos iban lentos en el móvil sin nadie cerca; parecían las sombras (no hay ninguna en tiempo real).
+- **Medido:** 2027-01-02, contando triángulos de cada hijo de la escena. 977 000 de los 2,1 millones del oasis eran la gente:
+  melenas de 70 000 a 270 000 triángulos. El tope de diez enteros dejaba seguir a quien ya lo estaba hasta unos metros más
+  lejos, y un corro visto desde fuera está entero a la misma distancia: se quedaban todos.
+- **Cómo se evita:** el margen va en el orden (quien estaba cuenta un 10 % menos), nunca en la cuenta; y el pelo, aligerado a
+  partir de unos metros. `bakeFigure` no pone la piel en su postura: una malla con huesos necesita `applyBoneTransform`, y antes
+  `updateMatrixWorld`, porque `updateWorldMatrix` no renueva `bindMatrixInverse`.
+- **Dónde:** `settings/domain/detalle.ts` (`enteros`), `adapters/three/persona-ligera.ts`, [rendimiento-mundo.md](../design/rendimiento-mundo.md).

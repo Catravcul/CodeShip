@@ -620,6 +620,8 @@ export const SANTUARIOS_GUERRA: readonly SantuarioGuerra[] = [
     // Our proposal, for Berón to see: a colossal tyrannosaur with its land on its back (tools/blender/quimeras.py `guardian_tierra`). It walks.
     guardian: { nombre: "El tiranosaurio colosal", modelo: "tiranosaurio-colosal", anda: true },
     catastrofe: catastrofeDe("earth-medium"),
+    // Provisional, without a plate yet (docs/design/jefes-finales.md): the same two as its open world's.
+    jefes: [{ nombre: "El Wendigo de la Tierra", modelo: "wendigo-tierra", humano: "Tierra hombre" }, { nombre: "La Wendigo de la Tierra", modelo: "wendigo-tierra-ella", humano: "Tierra mujer" }],
   },
 ];
 
@@ -701,6 +703,7 @@ export const TIERRAS_ANTERIORES: readonly SantuarioGuerra[] = [
     antes: "earth-medium",
     dificultad: "facil",
     colosal: undefined,
+    jefes: undefined,
     modelos: { comandante: "bio-001" },
     // The sections of its scene (selva/domain/secciones.ts), each with its own fauna.
     habitats: [

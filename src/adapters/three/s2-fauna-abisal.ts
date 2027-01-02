@@ -28,6 +28,8 @@ export class S2FaunaAbisal {
   private readonly nieve: THREE.Points;
   last: Nadador[] = [];
   on = true;
+  /** Los que dibuja otro ahora (el de un duelo amistoso). */
+  ocultos: () => ReadonlySet<string> = () => new Set();
 
   /** `porPersona`: el ajuste «Animales por persona» (reglas.md §6.2, el de todos los santuarios). */
   constructor(parent: THREE.Object3D, private readonly esfera: Esfera, aire: () => readonly Bola[] = () => [], porPersona?: number) {
@@ -115,7 +117,9 @@ export class S2FaunaAbisal {
     }
     a.needsUpdate = true;
     this.pool.empezar(cam, 0);
+    const fuera = this.ocultos();
     for (const q of this.last) {
+      if (fuera.has(q.id)) continue;
       const m = this.morf.get(q.especie)!;
       const tq = Math.round(((q.tt % CICLO) / CICLO) * FPS * CICLO) / FPS;
       let key = `${q.especie}|${q.gesto}|${tq}`;

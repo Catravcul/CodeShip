@@ -38,7 +38,7 @@ const ESCENAS: Readonly<Record<string, Escena>> = {
   "src/santuario-sol.ts:\"santuario-8\"": { que: "El santuario 8 (el Sol)" },
   "src/escena-suelta.ts:\"escena-suelta\"": { que: "Los escenarios del 1 y el ring (el polo, la sabana, la selva), cada uno en su página" },
   "src/aerial-sanctuary.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 3" },
-  "src/s1-poderosos.ts:\"duelo-amistoso\"": { que: "El duelo amistoso del 1" },
+  "src/duelo-escena.ts:\"duelo-amistoso\"": { que: "El duelo amistoso con los animales: los poderosos del 1 y la fauna de todos los escenarios" },
   "src/walk-room.ts:this": { que: "Dentro de la nave", compartido: true },
   "src/station-interior.ts:this": { que: "Dentro de la estación", compartido: true },
   "src/microcosmos-academia.ts:this": { que: "El microcosmos (la máquina de simulación)" },

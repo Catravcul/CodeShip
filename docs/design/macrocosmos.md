@@ -82,7 +82,7 @@ números: todo lo de abajo es nuestro.
 
 - **Quién viene** (`SERVICIOS`, `data/economia.ts`): a las Residencias, a dormir y a pasar el día en su plaza (6 y 4 plazas, 1 por hora); a comer, al
   Edificio maestro y al Centro de convivencia (6 y 0,6); a entrenar, al Centro de entrenamiento (4 y 1,5); a hacer trabajos
-  científicos, al Centro de ciencias (4 y 2); a curarse, al Hospital (6, y solo pagan el seguro, §5.0c). Ampliado, cada edificio tiene más plazas. Llega uno por hora a cada edificio,
+  científicos, al Centro de ciencias (4 y 2); a curarse, al Hospital (6, y solo pagan el seguro, §5.0c). Ampliado, cada edificio tiene más plazas. Llegan en vuelos a la Terminal y un vehículo los lleva a cada edificio (§3.3),
   solo si alguien lo atiende (§5.2e); al alojamiento y al restaurante, solo si hay comida.
 - **La plaza de las Residencias** (`PLAZA`; Berón 2027-01-01: «reúnen a residentes y turistas por igual, tienen las
   habitaciones y una plaza para fiestas, juegos, tiendas, parque, piscina, ferias y demás, por ello no solo incrementan la
@@ -127,6 +127,39 @@ números: todo lo de abajo es nuestro.
   yodo, cloruro, flúor, cromo ni molibdeno: no se cuentan.
 - **Se ve** tocando los recursos, arriba, o con «Restaurante» en la hoja de esos dos edificios (`ui/economia-guerra.ts`).
 - Vigilan: `domain/despensa.test.ts` y `domain/partida-economia.test.ts`.
+
+### 3.3 La Terminal de Vuelo y los vehículos de los turistas (Berón 2027-01-02)
+
+> «se ha documentado más sobre los turistas, agregando el edificio11 y vehículos».
+
+De sus documentos (cast-love: `11-Terminal-de-vuelo` de la Sabana y de las nubes, `Terminal-de-Vuelo-Polar` y
+`Roster-base-11-edificios`): el edificio 11 es una terminal independiente, que ya está junto al Edificio maestro y no forma
+parte de su mando; trae viajeros, carga, comercio y trabajo temporal. El transporte público es de las Residencias; la
+ambulancia, del Hospital. Turistas y trabajadores temporales se cuentan aparte. El santuario debe poder vivir sin ella.
+**No hay lámina ni cifras**: la forma y todos los números son *nuestros* y provisionales (`data/turismo.ts`).
+
+- **Está en pie desde el principio**, en todos los santuarios, y no es un núcleo: si cae, la partida sigue y se vuelve a levantar
+  (160 de energía y 120 de materia técnica). Pide a alguien dentro, que recibe los vuelos.
+- **Los vuelos**: uno cada 2 horas con 16 plazas, más al ampliarla. Nunca trae a más gente de la que cabe en los edificios
+  atendidos, contando a quien va de camino.
+- **La revisión**: media hora en la Terminal antes de entrar. Después cada vehículo los reparte:
+  - el **transporte público**, uno por cada Residencias de la base: 16 plazas y 4 paradas como mucho;
+  - la **ambulancia**, una por Hospital: 4 plazas, y es la única que lleva gente al Hospital.
+  Van por la avenida que queda entre los dos anillos de solares, un carril por sentido (`AVENIDA`), y a los puntos clave, por el camino.
+  No son unidades: nadie los ataca ni los maneja.
+- **Si golpean el santuario**, no aterriza nadie, quien va de camino se pone a salvo y los vehículos vuelven a casa.
+- **Sin Terminal no llega nada de fuera**: ni turistas, ni externos nuevos, ni cuadrillas, ni los recursos que se compran con
+  dinero (`Partida.terminal`, `Partida.compra`). Quien ya estaba contratado sigue.
+- **El rival** la mantiene atendida y, si cae, la levanta lo primero: mientras no le alcanza, ahorra solo para ella.
+- **El rival aprende a cazar**: si un grupo fácil echa a los suyos sin que venzan a nadie, la próxima vez va uno más (hasta 4, `RIVAL.caza.refuerzo`).
+- **Cómo se ven** (`adapters/three/guerra-vehiculos.ts`): con ruedas; con orugas en la nieve del polo; sobre un colchón de aire en
+  las nubes; con flotadores y hélice bajo el mar. La nave baja a la pista de la Terminal. Llevan una franja del color de su bando.
+- **En la hoja** de la Terminal: el próximo vuelo, los turistas y, aparte, los trabajadores de fuera; en la de las Residencias y la
+  del Hospital, dónde está su vehículo.
+- Medido IA contra IA, antes → después: sabana 878 → 961 s, polo 685 → 605 s, nubes 881 → 1170 s (ya con el maestro multiespecie, §5.0b); sin hambre y con ganador. La
+  Terminal faltó como mucho el 3 % del tiempo. Con 8 plazas por vuelo el rival no reunía sus seis insignias.
+- Fuera por ahora: el vehículo de bomberos (sus documentos lo ponen en Gestión hídrica, sin función decidida) y el mundo abierto.
+- Vigilan: `domain/visitas.test.ts` y `adapters/three/guerra-vehiculos.test.ts`.
 
 ## 4. Los niveles de guerreros: van por el poder (Berón 2026-12-26 01:37)
 
@@ -398,6 +431,7 @@ En el campo solo se levantan edificios del catálogo. Las salas de cada uno no s
 | Centro de ciencias | SAB-002 | avance | los paquetes de conocimiento | adeptos elementales |
 | Centro de convivencia | SAB-005 | apoyo | artes, cultura y campeonatos; sus salas: mejoras de apoyo | nadie |
 | Hospital | SAB-017 | apoyo | cura a turistas y animales y vive del seguro de vida; los rendidos descansan la mitad (§5.0c; 150 de conocimiento, grado 2) | médicos |
+| Terminal de Vuelo | edificio 11, sin lámina | apoyo | trae turistas, externos y lo que se compra (§3.3). Ya está al empezar; no es núcleo | nadie |
 | Comandante del Agua colosal | BIO-001 | defensa, **núcleo** | +60 de agua, se defiende solo. Ya está al empezar y no se construye (§5.0) | las insignias y los dos guardianes (con el grado 3) |
 
 Ya no existen como edificios: sala de yoga y gimnasio (salas del Centro de entrenamiento), acogida de animales y escuela
@@ -1147,7 +1181,8 @@ el juego es `earth-medium`.
 - **Sus criaturas**: la quimera (tricerátops, tiranosaurio, anquilosaurio y anzu), la abominación y el titán de la Luna. Su
   catástrofe, «El muro de niebla», con el gigante de la selva.
 - **Sus insignias** son las seis de la selva, a la que reemplaza. Les falta la gestación, como a las del reino, la fosa y el oasis.
-- **Falta**: sus dos jefes finales. Sin ellos nadie juega el nivel 5 en una guerra con earth medio.
+- **Sus dos jefes finales** (nivel 5): el Wendigo y la Wendigo de la Tierra, los mismos del mundo abierto y provisionales
+  ([jefes-finales.md](jefes-finales.md)). Comparten el temblor de raíces; de él son las fauces del tirano, y de ella, la cornada.
 - **El Amazonas sigue como mapa** («La selva amazónica», fácil, en `TIERRAS_ANTERIORES`): se elige como tierra, pero nadie
   viene de ella; cada bando levanta los edificios de su santuario,
   y el colosal y los mini son los del Agua. Sus hábitats son los de Mamirauá (el lago de várzea, la

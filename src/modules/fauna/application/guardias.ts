@@ -18,6 +18,8 @@ import { EMBLEMA_POLO, GUARDIAN_POLO, censoPolo } from "@modules/polo/applicatio
 import { ESFERA_MORSA, MORSA_REAL, dragonHieloEn, rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { GUARDIAN_OASIS, censoOasis } from "@modules/oasis/application/personajes";
 import { guardiaDragonOasis } from "@modules/oasis/application/guardia";
+import { GUARDIAN_TIERRA, censoTierra } from "@modules/earth-medium/application/personajes";
+import { FIN_NIEBLA, VUELTA_TIRANO_S, cuerpoTirano } from "@modules/earth-medium/domain/guardian";
 import { PANGOLIN_REAL } from "@modules/sanctuary-one/data/sabana-serengeti";
 import { CICLO_WENDIGO, huellaWendigo } from "@modules/sanctuary-one/domain/wendigo";
 import { AREA2_S1, guardiaGigante, vientreArea } from "@modules/sanctuary-one/data/segunda-area";
@@ -49,7 +51,7 @@ import { estadoDragon, puntosDragon, type Obstaculo, type RondaDragon } from "@m
  * if one has no guard.
  */
 export const CENSOS: Readonly<Record<LevelId, (() => readonly Personaje[]) | null>> = {
-  terrestre: () => [...censoS1(), ...censoSabana(), ...censoPolo()],
+  terrestre: () => [...censoS1(), ...censoSabana(), ...censoPolo(), ...censoTierra()],
   marino: () => censoS2(),
   aereo: () => censoS3(),
   subterraneo: () => censoOasis(),
@@ -164,6 +166,19 @@ function guardiaWendigo(): Guardia {
 /** R9: the 1's guardians that can receive its emblem (application/personajes.ts `GUARDIAN_DE_EMBLEMA_S1` picks one). */
 const GUARDIAS_S1: Readonly<Record<GuardianS1Id, () => Guardia>> = { wendigo: guardiaWendigo, anaconda: guardiaAnaconda };
 
+/** THE COLOSSAL TYRANNOSAUR (earth medio): on foot round the whole sanctuary, past its fog. */
+function guardiaTirano(): Guardia {
+  return {
+    protector: GUARDIAN_TIERRA.id,
+    donde: "earth medio entero, por las colinas de fuera de la niebla",
+    cicloS: VUELTA_TIRANO_S,
+    cuerpo: cuerpoTirano,
+    guarda: [{ id: "el santuario", c: { x: 0, y: 0, z: 0 }, r: FIN_NIEBLA }],
+    cerca: 3000,
+    choca: (b) => (Math.hypot(b.x, b.z) < FIN_NIEBLA + b.r ? "la niebla del borde" : undefined),
+  };
+}
+
 /** THE KRAKEN (the 2): its round through the whole ship (D166, data/ronda-kraken.ts). */
 function guardiaKraken(): Guardia {
   const R = rondaKraken();
@@ -196,6 +211,7 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
   [GUARDIAN_AREA2_S1.id]: () => guardiaGigante(AREA2_S1, GUARDIAN_AREA2_S1.id),
   [GUARDIAN_SABANA.id]: guardiaDragonSabana,
   [GUARDIAN_OASIS.id]: guardiaDragonOasis,
+  [GUARDIAN_TIERRA.id]: guardiaTirano,
   [GUARDIAN_POLO.id]: guardiaDragonHielo,
   [PROTECTOR_S2]: guardiaKraken,
   [GUARDIAN_FONDO_S2]: () => guardiaEnRonda(GUARDIAN_FONDO_S2, "la cuenca del fondo de la fosa", rondaIchthyotitan(), obstaculosFondo(), obstaculosFondo().filter((o) => o.id !== "cuenca")),

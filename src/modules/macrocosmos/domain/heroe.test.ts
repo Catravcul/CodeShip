@@ -312,12 +312,17 @@ describe("Nevaeh, escondida, enseña a cualquiera hasta el nivel 8 (Berón 2026-
     const p = guerra(["kushal", "lale"], true);
     const b = p.bandos[1]!;
     const r = new Rival(p, b);
+    // (The other side, that nobody plays, holds out meanwhile.)
+    p.trampa(p.bandos[0]!, "invencible", true);
     const h = p.heroeDe(b)!;
     Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
     h.heroe!.experiencia = HEROE.niveles[6]!;
     h.nivel = 7;
     h.energia = p.lleno(h);
+    // (No waves meanwhile: they take the hero along, and when one goes by where she hides is chance.)
+    const sinOla = r as unknown as { ultima: number };
     while (p.tiempo < 900 && h.nivel < 8 && p.ganador === undefined) {
+      sinOla.ultima = p.tiempo;
       Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
       p.avanza(0.5);
       r.piensa();

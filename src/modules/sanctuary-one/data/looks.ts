@@ -152,6 +152,9 @@ const NAMED: Readonly<Record<string, Look>> = {
   // The underground oasis's two, Brazilians (Berón 2026-12-28; provisional and ours): what they wear is on their models.
   oasismujer: base({ hairStyle: "rizado", hair: 0x6b3214, skin: 0xb67a4e, eyes: 0xa8752c, feminine: true, jaw: 0.72, lips: 0xa44a3e, height: 1.92, build: -0.05, top: 0x4a1230, sleeveless: true, pants: 0x4a1230, shoes: 0xb67a4e }, "Diseño nuestro, provisional (2026-12-28)"),
   oasishombre: base({ hairStyle: "rizado", hair: 0x24160f, skin: 0x8f5a38, eyes: 0x6f8a4a, jaw: 0.8, height: 1.92, build: 0.05, top: 0x173a60, sleeveless: true, pants: 0x173a60, shoes: 0x8f5a38 }, "Diseño nuestro, provisional (2026-12-28)"),
+  // The Earth sanctuary's two (provisional and ours): what they wear is on their models.
+  tierramujer: base({ hairStyle: "rizado", hair: 0x7a2c12, skin: 0xc8946c, eyes: 0x4f7a3c, feminine: true, jaw: 0.72, lips: 0xb05a52, height: 1.92, build: -0.05, top: 0x3b2440, sleeveless: true, pants: 0x3b2440, shoes: 0xc8946c }, "Diseño nuestro, provisional (2027-01-02)"),
+  tierrahombre: base({ hairStyle: "rizado", hair: 0x33271b, skin: 0xa06e4a, eyes: 0x8a6a2c, jaw: 0.8, height: 1.92, build: 0.05, top: 0x2c3a1e, sleeveless: true, pants: 0x2c3a1e, shoes: 0xa06e4a }, "Diseño nuestro, provisional (2027-01-02)"),
   lale: base({ hairStyle: "corto", hair: 0x16120f, skin: 0xd6a07e, eyes: 0x2a1c12, jaw: 0.8, height: 1.75, build: -0.05, top: 0xefefef, jacket: 0x151517, pants: 0x18181a }, BERON),
   ivelyna: base({ hairStyle: "largo", hair: 0x0e0c0c, skin: 0xd9a88c, eyes: 0x2a1c12, feminine: true, jaw: 0.7, lips: 0xc06a70, height: 1.58, build: -0.05, top: 0xf2f2f2, skirt: { color: 0xf4f1ea, len: 0.3, flare: 1.6 }, pants: 0xf4f1ea, shoes: 0xf2f2f2 }, BERON),
   malena: base({ hairStyle: "mono", hair: 0x3a2a22, skin: 0xdcae8e, eyes: 0x3a2a1c, feminine: true, jaw: 0.76, lips: 0xb8646a, height: 1.6, build: 0, top: 0xefe8dc, jacket: 0xd6c2a4, pants: 0xefe9dd, shoes: 0xe8e2d8 }, BERON),

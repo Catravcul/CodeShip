@@ -31,6 +31,7 @@ import "./guerra.css";
 
 import { RESTAURANTES } from "@modules/macrocosmos/data/despensa";
 import { ECONOMIA, SERVICIOS } from "@modules/macrocosmos/data/economia";
+import { TERMINAL } from "@modules/macrocosmos/data/turismo";
 import { DINERO, conDinero, ponDinero, htmlEconomia, htmlExternos, htmlVisitas } from "./economia-guerra";
 
 /**
@@ -358,7 +359,7 @@ export class GuerraHud {
     const { hoja } = this;
     el.classList.toggle("fija", hoja?.tipo === "formaciones" || hoja?.tipo === "mejoras" || hoja?.tipo === "economia" || hoja?.tipo === "construir" || hoja?.tipo === "nevaeh" || (hoja?.tipo === "edificio" && p.sabe(b, hoja.id)!.bando === b.id));
     if (this.estrena()) this.siguen.clear(), this.alturas.clear();
-    if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us)), ponDinero(el, b);
+    if (this.hoja) this.pon("hoja", this.htmlHoja(this.hoja, us)), ponDinero(el, p, b);
     if (this.hoja?.tipo === "economia") this.pon("economia", htmlEconomia(p, b));
     if (this.hoja?.tipo === "nevaeh") this.pon("se-va", reloj(Math.max(0, p.nevaeh.falta)));
     this.arriba();
@@ -462,6 +463,7 @@ export class GuerraHud {
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Jornadas por horas</b>: tus residentes y maestros trabajan ${HORARIO.trabajoH} horas, estudian ${HORARIO.estudioH} y tienen ${HORARIO.libreH} libres (un día dura ${(HORARIO.horaS * HORARIO.diaH) / 60} minutos). Cada uno empieza a su hora, así que siempre hay alguien en su puesto: cada puesto tiene su relevo. En su tiempo libre no aceptan trabajo, pero puedes llevarlos a pelear. Trabajar dentro cansa poco a poco. Si <b>atacan tus edificios</b>, las jornadas se pausan y todos están disponibles; pasada la calma, descansa un día la mitad que más lo necesita, al siguiente la otra, y todo sigue donde estaba.</li>
         <li><b>El dinero</b> ${DINERO} lo deja la gente de fuera que se aloja, come, entrena o investiga en tu santuario, si alguien atiende esos edificios. Cada <b>Residencias</b>, con su plaza, trae más visitas a todos los demás. Con un <b>Hospital</b> atendido, cada visita paga además su seguro de vida, y los animales de tu tierra se levantan antes de los duelos. Paga los recursos que te falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto por horas. Si os atacan, las visitas se ponen a salvo.</li>
+        <li><b>La Terminal de Vuelo</b> 🛬 trae a los turistas: pasan la revisión y el transporte de las Residencias 🚌 los reparte por el santuario; al Hospital los lleva su ambulancia 🚑. Por ella llega también la gente que contratas y lo que compras: si cae, el santuario vive de lo suyo hasta que la levantes otra vez.</li>
         <li><b>La comida</b>: el Centro de alimentación cosecha cada ingrediente, y el restaurante (en el Edificio maestro y en el Centro de convivencia) cocina solo los platillos que permite la despensa. Todos comen tres veces al día; con hambre, se recuperan más despacio. Toca los recursos, arriba, para verlo.</li>
         <li><b>Roles</b> (arriba, junto a la población 👥): cualquiera puede cubrir cualquier puesto. Tus residentes rotan solos cada jornada; en su tablero decides quién se queda fijo, por ejemplo siempre de médico. El nivel de rol va aparte del general: cuanto más trabaja en algo, más ayuda.</li>
         <li><b>Elige gente</b>: toca a alguien, arrastra un recuadro o pulsa «Tropa». Luego toca el suelo o a un rival.</li>
@@ -667,7 +669,7 @@ export class GuerraHud {
         : dentro ? releva || "Un puesto: quien lo atiende. Sin relevo." : para.length ? `Sin nadie no ${para.join(" ni ")}.` : "Sin nadie, sus clases las da alguien de fuera.";
       return `<div class="gu-trabajo${t.automatico ? " auto" : dentro ? "" : " vacio"}"><p class="gu-texto">${dice}</p>
       <div class="gu-fila"><button data-entra="${e.id}"${sobra ? " disabled" : ""}>Entra el más cercano</button><button data-sale="${e.id}"${t.dentro.length || relevo ? "" : " disabled"}>Sale uno</button></div>
-      <p class="gu-texto">${pie}</p>${htmlExternos(p, suyo)}${SERVICIOS[e.tipo] ? `<p class="gu-texto" data-p="visitas"></p>` : ""}</div>`;
+      <p class="gu-texto">${pie}</p>${htmlExternos(p, suyo)}${SERVICIOS[e.tipo] || e.tipo === TERMINAL.edificio ? `<p class="gu-texto" data-p="visitas"></p>` : ""}</div>`;
     }
     const niveles = t.dentro.some((u) => u.nivel > 1) ? ` (${t.dentro.map((u) => `nivel ${u.nivel}`).join(", ")})` : "";
     const viene = t.vienen ? ` · ${t.vienen > 1 ? `vienen ${t.vienen}` : "viene 1"}` : "";
@@ -701,7 +703,7 @@ export class GuerraHud {
     const van = mio && p.pideManos(mio) ? p.obreros(mio) : [];
     const estan = van.filter((u) => !u.andando && !u.cansada).length;
     const trabajan = mio?.cuadrilla !== undefined ? ` · la levanta una cuadrilla de fuera (${DINERO}${ECONOMIA.cuadrilla * ECONOMIA.salarioH}/h)` : !van.length ? "" : estan ? ` · ${estan === 1 ? "trabaja 1" : `trabajan ${estan}`}` : van.every((u) => u.cansada) ? " · sin aliento: descansan y siguen" : " · van de camino";
-    if (mio && mio.obra >= 1 && SERVICIOS[mio.tipo] && this.hoja?.tipo === "edificio") this.pon("visitas", htmlVisitas(p, b, mio));
+    if (mio && mio.obra >= 1 && (SERVICIOS[mio.tipo] || mio.tipo === TERMINAL.edificio) && this.hoja?.tipo === "edificio") this.pon("visitas", htmlVisitas(p, b, mio));
     const total = solidezDe(e);
     const r = mio ? p.repara(mio) : "no";
     const falta = mio && e.obra >= 1 && e.solidez < total ? `<span class="gu-pie">${precio(redondo(reparacion(e.tipo, (total - e.solidez) / total)), b.recursos)}</span>` : "";

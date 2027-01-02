@@ -14,6 +14,8 @@ import { TratosHumano, alcanzaEnAltura, type AnimalCerca, type Golpe } from "@mo
  * when she first comes near; farther off, one mesh of its kind (figura-lejana.ts): one of these has up to 224 parts. The escenario says where each kind can be and how high it goes.
  */
 const TRATOS_S = 0.25;
+/** How near her one that threatened her goes on being a threat, m (as in the savanna). */
+const AMENAZA_M = 55;
 const GESTO: Readonly<Record<MedioAnimal, GestoId>> = { fondo: "nadar", agua: "nadar", suelo: "andar", orilla: "andar", aire: "volar" };
 
 /** How far from her each is drawn in parts, m, by its length. */
@@ -68,6 +70,12 @@ export class FaunaPropia {
   /** The one she came to see from the Fauna window: at ease with her (it neither flees nor warns) until she moves. */
   tranquilo: string | undefined;
   private t = 0;
+  /** Those that have threatened her or come at her, while they are still near her. */
+  private readonly amenazan = new Set<Animal>();
+  /** Whether some animal threatens her: also while someone guards her (`guardada`) and it is still there. */
+  get amenaza(): boolean {
+    return this.amenazan.size > 0;
+  }
 
   constructor(private readonly l: LugarFauna, private readonly o: { say(t: string, s?: number): void; golpe?(g: Golpe): void }) {
     this.root.name = l.nombre;
@@ -107,10 +115,19 @@ export class FaunaPropia {
     return gs;
   }
 
-  frame(dt: number, ella: { readonly x: number; readonly y: number; readonly z: number; readonly nada: boolean; readonly volando: boolean }, seDefiende = false): void {
+  frame(dt: number, ella: { readonly x: number; readonly y: number; readonly z: number; readonly nada: boolean; readonly volando: boolean }, seDefiende = false, guardada = false): void {
     this.t += dt;
     this.tratosT += dt;
-    if (this.tratosT >= TRATOS_S) {
+    for (const a of this.amenazan) if (Math.hypot(a.p.x - ella.x, a.p.z - ella.z) > AMENAZA_M) this.amenazan.delete(a);
+    if (guardada) {
+      // One of the two bosses guards her: they leave her be.
+      if (this.ultimas.size || this.aviso) {
+        this.tratos.calma();
+        this.ultimas = new Map();
+        this.aviso = undefined;
+      }
+      this.tratosT = 0;
+    } else if (this.tratosT >= TRATOS_S) {
       const near: AnimalCerca[] = [];
       this.animales.forEach((a, id) => {
         if (a.id === this.tranquilo) return;
@@ -121,6 +138,8 @@ export class FaunaPropia {
       const r = this.tratos.paso(this.tratosT, { x: ella.x, z: ella.z, medio: ella.nada ? "agua" : "tierra", seDefiende }, near);
       this.tratosT = 0;
       this.ultimas = r.acciones;
+      this.amenazan.clear();
+      for (const [id, { fase }] of r.acciones) if (fase === "amenaza" || fase === "carga" || fase === "ataca") this.amenazan.add(this.animales[id]!);
       for (const g of r.golpes) this.o.golpe?.(g);
       if (r.mensajes.length) this.o.say(r.mensajes[r.mensajes.length - 1]!, 5);
       this.aviso = r.aviso;

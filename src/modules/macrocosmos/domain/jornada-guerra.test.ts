@@ -24,7 +24,8 @@ describe("la jornada de los residentes en la guerra (Berón 2026-12-31)", () => 
     const antes = us.map((u) => ({ x: u.x, z: u.z }));
     const movidos = new Set<number>();
     const comen = new Set<number>();
-    mira(p, 200, () => us.forEach((u, i) => {
+    // (A day and a half: each one eats once in theirs, and no two at the same hour.)
+    mira(p, 300, () => us.forEach((u, i) => {
       if (lejos(u, antes[i]!) > 15) movidos.add(u.id);
       if (u.quehacer?.ahi && u.quehacer.bloque === "comida" && lejos(u, campos) < radioDe("campos") + 8) comen.add(u.id);
     }));

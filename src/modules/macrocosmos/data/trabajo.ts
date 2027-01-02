@@ -29,11 +29,11 @@ export const TRABAJO = {
 } as const;
 
 /**
- * What whoever attends a building does there, in the words the game says it with. The first two stop with nobody inside
+ * What whoever attends a building does there, in the words the game says it with. The first three stop with nobody inside
  * (`PARA_SIN_NADIE`); a class is then given by someone who comes for it.
  */
-export const ATENCION = ["investiga", "llama gente", "da clases"] as const;
-export const PARA_SIN_NADIE: readonly (typeof ATENCION)[number][] = ["investiga", "llama gente"];
+export const ATENCION = ["investiga", "llama gente", "recibe los vuelos", "da clases"] as const;
+export const PARA_SIN_NADIE: readonly (typeof ATENCION)[number][] = ["investiga", "llama gente", "recibe los vuelos"];
 
 /** The last step a building grows to: automated. */
 export const PASO_MAXIMO = EVOLUCION.niveles.length + 1;

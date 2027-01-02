@@ -2,7 +2,7 @@ import type { Plantada } from "@modules/nubes-abierto/domain/plantado";
 import { ruido } from "@modules/oasis/domain/caverna";
 import { FLORA_CRETACICA } from "../data/cretacico";
 import { FUERA_TIERRA } from "../data/fauna";
-import { CLAROS_TIERRA, LAGUNAS, LLEGADA_TIERRA, NODOS_TIERRA, PARADA_LLANURA, TERRENO_TIERRA } from "../data/earth-medium";
+import { CLAROS_TIERRA, COMANDANTE_TIERRA, LAGUNAS, LLEGADA_TIERRA, NODOS_TIERRA, PARADA_LLANURA, TERRENO_TIERRA } from "../data/earth-medium";
 import { agua, altura, cauce, hacia, laguna, mezcla } from "./terreno";
 
 /**
@@ -31,10 +31,11 @@ function* sueltos(paso: number, semilla: number, hasta: number): Generator<{ x: 
 }
 const cuesta = (x: number, z: number, y: number): number => Math.max(Math.abs(altura(x + 3, z) - y), Math.abs(altura(x, z + 3) - y)) / 3;
 
-/** Left clear of anything with a trunk: below the islands (the fauna's way), where people gather and where she arrives. */
+/** Left clear of anything with a trunk: below the islands (the fauna's way), round the colossal commander, where people gather and where she arrives. */
 export function despejado(x: number, z: number): boolean {
   return (
     NODOS_TIERRA.some((n) => Math.hypot(x - n.x, z - n.z) < 104) ||
+    Math.hypot(x - COMANDANTE_TIERRA.x, z - COMANDANTE_TIERRA.z) < 134 ||
     CLAROS_TIERRA.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 5) ||
     Math.hypot(x - LLEGADA_TIERRA.x, z - LLEGADA_TIERRA.z) < 26 ||
     Math.hypot(x - PARADA_LLANURA.x, z - PARADA_LLANURA.z) < 12

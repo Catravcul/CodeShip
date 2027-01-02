@@ -8,6 +8,7 @@ import { MAESTROS_POLO } from "../../maestros/data/polo";
 import { GUARDIAN_POLO } from "../../polo/application/personajes";
 import { GUARDIAN_SABANA } from "../../sabana/application/personajes";
 import { FAUNA_OASIS } from "../../oasis/data/fauna";
+import { GUARDIAN_TIERRA } from "@modules/earth-medium/application/personajes";
 import { GUARDIAN_OASIS } from "../../oasis/application/personajes";
 import { PROTECCIONES_SANTUARIOS } from "../../protecciones/data/protecciones";
 import { insigniasDe } from "../../insignias/data/insignias";
@@ -45,8 +46,8 @@ export const LEY_ESCENARIOS: readonly LeyEscenario[] = [
     jefesFinales: jefes("sabana"),
   },
   { escenario: "selva", santuario: 1, humanos: conHumanos("selva"), catastrofe: catastrofe("selva"), insignias: insignias("selva"), especies: ids(FAUNA_SELVA), maestros: [], jefesFinales: jefes("selva"), faltaConocida: TODO },
-  // (Its insignias, the selva's: it takes its place. Its guardian and its bosses come next: docs/pendientes.md.)
-  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), catastrofe: catastrofe("earth-medium"), heredaInsignias: "selva", insignias: insignias("selva"), especies: ids(FAUNA_TIERRA), maestros: maestros(MAESTROS_TIERRA), jefesFinales: jefes("earth-medium"), faltaConocida: [FALTA.guardian, ...SIN_JEFES] },
+  // (Its insignias, the selva's: it takes its place. Its guardian, the wars' too, and its bosses are provisional: docs/pendientes.md.)
+  { escenario: "earth-medium", santuario: 1, humanos: conHumanos("earth-medium"), guardian: GUARDIAN_TIERRA.nombre, catastrofe: catastrofe("earth-medium"), heredaInsignias: "selva", insignias: insignias("selva"), especies: ids(FAUNA_TIERRA), maestros: maestros(MAESTROS_TIERRA), jefesFinales: jefes("earth-medium"), faltaConocida: [] },
   {
     escenario: "polo-dragon", santuario: 1, humanos: conHumanos("polo-dragon"), guardian: GUARDIAN_POLO.nombre, catastrofe: catastrofe("polo"),
     insignias: insignias("polo-dragon"),

@@ -15,7 +15,8 @@
 - [x] EM1. El escenario `earth-medium`: terreno, río y lagunas, niebla del borde, once islas sobre árboles, plantas, 195 animales, diez maestros, 33 humanos y alfombras
 - [x] EM2. Los diez edificios de las láminas en sus islas
 - [ ] EM2b. La Terminal de Vuelo, el edificio 11, en lugar de sus torres provisionales (el modelo lo hace el hilo de los turistas)
-- [ ] EM3. El guardián (el Comandante de la Tierra, colosal) y los dos jefes finales, los mismos que en la guerra
+- [x] EM3. El guardián (el tiranosaurio colosal, el mismo que en la guerra), el Comandante de la Tierra colosal de pie en el bosque y los dos jefes finales
+- [ ] EM3b. De Berón: la lámina de los dos jefes finales (los de ahora son provisionales, diseño nuestro) y el visto bueno al guardián
 - [ ] EM4. Los interiores de los once edificios
 - [ ] EM5. Con todo eso, quitar la selva del menú del mundo abierto; se queda en las guerras
 
@@ -93,7 +94,7 @@ Antes, que Berón decida las [contradicciones](canon/contradicciones.md) C1–C1
 - [ ] CN5. Protocolo de una plantilla por interior (Sabana §17) en los interiores que aún no la tienen: código Ixx por
   sala, planta sin techo, cada pared, suelo, techo, dos isométricas y componentes aislados.
 - [x] CN2f. Earth medio en las guerras (Berón 2027-01-02): su mapa de dificultad media, su bando y la selva como mapa aparte ([macrocosmos.md](design/macrocosmos.md) §7.6b)
-- [ ] CN2g. Earth medio: sus dos jefes finales, el visto bueno de Berón al guardián (el tiranosaurio colosal) y al nombre del colosal, e insignias propias o las de la selva con su gestación, y un gigante propio para su catástrofe (hoy el de la selva)
+- [ ] CN2g. Earth medio: la lámina de sus dos jefes finales (hoy provisionales, ya en la guerra), el visto bueno de Berón al guardián (el tiranosaurio colosal) y al nombre del colosal, e insignias propias o las de la selva con su gestación, y un gigante propio para su catástrofe (hoy el de la selva)
 - [ ] CN6. Fauna del mapa: los FAU que faltan (aves 015, reptiles 016, insectos 017, fauna acuática 018, anfibios 019),
   ya en SM4b; corredores ecológicos con paso bajo las conexiones elevadas (Sabana §21).
 - [ ] CN7. Iluminación de los edificios sin fuego abierto (Sabana §03): revisar velas, antorchas u hogueras en los
@@ -139,6 +140,8 @@ finales** (un hombre y una mujer) y **un maestro por especie** de su fauna. La l
 - [x] LS38. Guerras: todas las unidades llegan al nivel 8 y se distinguen por sus hechizos especiales, activos o pasivos (insignias 1, guardianes 2, Wendigos 3, héroes 4; Berón 2026-12-30 15:34, [design/macrocosmos.md](design/macrocosmos.md) §4.2).
 - [x] LS45. Guerras: el Edificio maestro multiespecie en el nivel 2, los dos tipos de maestro, y convivencia de artes y cultura (Berón 2027-01-02, cambia lo del 2027-01-01; [design/macrocosmos.md](design/macrocosmos.md) §5.0b).
 - [x] LS46. Guerras: el hospital, para turistas y animales: seguro de vida, cuatro áreas y formación médica (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §5.0c).
+- [x] LS48. Guerras: la Terminal de Vuelo (edificio 11), sus vuelos, el transporte público y la ambulancia (Berón 2027-01-02, [design/macrocosmos.md](design/macrocosmos.md) §3.3).
+- [ ] LS49. De la Terminal, queda: su lámina y la de los vehículos (de Berón), sus cifras, el vehículo de bomberos de Gestión hídrica y llevarla al mundo abierto.
 - [ ] LS47. Del hospital, queda: que Berón confirme dónde se estudia la medicina, y su lámina, con una o varias torres.
 - [ ] LS49. Guerras, de Berón: qué unidades crea el Edificio maestro en el nivel 3 y si pide algo; y qué pasa con las tres mejoras de apoyo de convivencia.
 - [x] LS44. Guerras: la hoja de formaciones, con selector de edificio y una fila por residente con su siguiente formación y su compra (Berón 2027-01-01, [design/macrocosmos.md](design/macrocosmos.md) §7.14).

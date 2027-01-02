@@ -14,14 +14,12 @@ const ocupa = (p: Partida) => {
 };
 
 describe("la economía del santuario (Berón 2027-01-01)", () => {
-  it("vienen visitas de una en una a los edificios atendidos que ofrecen algo, y dejan dinero cada hora", () => {
+  it("vienen visitas a los edificios atendidos que ofrecen algo, y dejan dinero cada hora", () => {
     const p = una();
     const b = p.bandos[0]!;
     expect(p.cuentas(b)).toMatchObject({ entra: 0, visitas: 0 });
-    p.avanza(HORARIO.horaS * 1.5);
-    expect(el(p, "residencias").visitas).toBe(1);
+    p.avanza(HORARIO.horaS * 12);
     expect(el(p, "invernadero").visitas).toBe(0);
-    p.avanza(HORARIO.horaS * 10);
     expect(el(p, "residencias").visitas).toBe(SERVICIOS.residencias!.plazas);
     expect(el(p, "principal").visitas).toBe(SERVICIOS.principal!.plazas + PLAZA.turistas);
     const antes = b.dinero;
@@ -71,7 +69,7 @@ describe("la economía del santuario (Berón 2027-01-01)", () => {
     el(p, "taller").calma = 0;
     p.avanza(0.2);
     expect(p.cuentas(p.bandos[0]!).visitas).toBe(0);
-    p.avanza(ECONOMIA.calmaS + HORARIO.horaS * 1.5);
+    p.avanza(ECONOMIA.calmaS + HORARIO.horaS * 5);
     expect(p.cuentas(p.bandos[0]!).visitas).toBeGreaterThan(0);
   });
 

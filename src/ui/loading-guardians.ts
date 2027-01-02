@@ -7,7 +7,7 @@
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
  * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge; S4: the oasis's dragon, an eel of travertine and moss swimming in the air down the left side. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio" | "dragon-oasis";
+export type Guardian = "anaconda" | "wendigo" | "kraken" | "dragon" | "dragon-hielo" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio" | "dragon-oasis" | "tiranosaurio";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -558,7 +558,50 @@ function dragonOasis(f: F, w: number, h: number): string {
   return svg;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio, "dragon-oasis": dragonOasis };
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, wendigo, kraken, dragon, "dragon-hielo": dragonHielo, quetzalcoatlus, ichthyotitan, deinoterio, "dragon-oasis": dragonOasis, tiranosaurio };
+
+/**
+ * Earth medio, the colossal tyrannosaur: of earth, roots and stone, a wood of conifers on its back. It stands behind the
+ * picture, its head open over the top edge and its tail down the left side to the bottom margin.
+ */
+function tiranosaurio(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const A = Math.max(m.arriba, 80);
+  const [x0, x1] = [f.x, f.x + f.w];
+  const g = Math.min(A * 0.42, f.w * 0.2);
+  const [tierra, clara, oscura] = ["#6b4f35", "#a58558", "#3c2c1e"];
+  const lomo = curva([
+    { x: x1 - g * 1.5, y: f.y - A * 0.46 },
+    { x: x1 - f.w * 0.42, y: f.y - g * 0.42 },
+    { x: x0 + f.w * 0.3, y: f.y - g * 0.5 },
+    { x: x0 - g * 0.05, y: f.y + f.h * 0.1 },
+    { x: x0 - g * 0.1, y: f.y + f.h * 0.6 },
+    { x: x0 + g * 0.5, y: m.yb + m.abajo * 0.16 },
+    { x: w * 0.5, y: m.yb + Math.min(m.abajo * 0.24, g * 1.2) },
+    { x: x1 - g * 0.3, y: m.yb + Math.min(m.abajo * 0.16, g * 0.8) },
+  ]);
+  const grosor = (u: number): number => g * (u < 0.12 ? 0.72 + 3.2 * u : 1.1 * (1 - u) ** 1.15 + 0.08);
+  // The conifers along its back.
+  let pinos = "";
+  const o = { x: f.x + f.w / 2, y: f.y + f.h / 2 };
+  for (let k = 0; k < 15; k++) {
+    const i = Math.round(lomo.length * (0.12 + 0.036 * k));
+    const { n } = rumbo(lomo, i, o);
+    const p = lomo[i]!;
+    const q = { x: p.x + n.x * grosor(i / lomo.length) * 0.42, y: p.y + n.y * grosor(i / lomo.length) * 0.42 };
+    const a = g * (0.5 + 0.18 * Math.sin(k * 2.1)) * (k > 9 ? 0.6 : 1);
+    const giro = deg(Math.atan2(n.y, n.x) + Math.PI / 2);
+    pinos += `<g transform="translate(${r1(q.x)} ${r1(q.y)}) rotate(${giro})"><path d="M0 ${r1(a * 0.1)} L0 ${r1(-a * 0.3)}" stroke="#4a3322" stroke-width="${r1(a * 0.09)}"/>${[0, 1, 2].map((j) => `<path d="M${r1(-a * (0.25 - 0.06 * j))} ${r1(-a * (0.2 + 0.24 * j))} L0 ${r1(-a * (0.58 + 0.24 * j))} L${r1(a * (0.25 - 0.06 * j))} ${r1(-a * (0.2 + 0.24 * j))} Z" fill="${j % 2 ? "#4f7f3c" : "#3c6a30"}"/>`).join("")}</g>`;
+  }
+  // Its foot on the picture's edge, three claws over it.
+  const pie = (x: number, s: number): string => `<path d="M${r1(x - s * 0.5)} ${r1(f.y - s * 0.7)} Q${r1(x - s * 0.7)} ${r1(f.y + s * 0.1)} ${r1(x - s * 0.5)} ${r1(f.y + s * 0.16)} L${r1(x + s * 0.6)} ${r1(f.y + s * 0.16)} Q${r1(x + s * 0.5)} ${r1(f.y - s * 0.3)} ${r1(x + s * 0.35)} ${r1(f.y - s * 0.7)} Z" fill="${tierra}" stroke="#00000077" stroke-width="2"/>${[-0.35, 0.02, 0.4].map((d) => `<path d="M${r1(x + s * (d - 0.1))} ${r1(f.y + s * 0.08)} L${r1(x + s * d)} ${r1(f.y + s * 0.5)} L${r1(x + s * (d + 0.12))} ${r1(f.y + s * 0.08)} Z" fill="#e6dcc0" stroke="#00000055"/>`).join("")}`;
+  // The head: deep jaws open, teeth, a small eye under its brow.
+  const H = g * 0.62;
+  const hd = lomo[0]!;
+  const dientes = (y: number, s: 1 | -1, n: number, de: number, a: number): string => Array.from({ length: n }, (_, i) => `<path d="M${r1(H * (de + ((a - de) * i) / n))} ${r1(H * y)} l${r1(H * 0.07)} ${r1(s * H * (0.2 + 0.08 * (i % 2)))} l${r1(H * 0.07)} ${r1(-s * H * (0.2 + 0.08 * (i % 2)))}" fill="#fff6e0"/>`).join("");
+  const cabeza = `<g transform="translate(${r1(hd.x)} ${r1(hd.y)}) rotate(8)"><path d="M${r1(-H * 0.5)} ${r1(H * 0.1)} L${r1(H * 1.75)} ${r1(H * 0.62)} Q${r1(H * 1.9)} ${r1(H * 0.84)} ${r1(H * 1.6)} ${r1(H * 0.9)} L${r1(H * 0.1)} ${r1(H * 0.86)} Q${r1(-H * 0.5)} ${r1(H * 0.8)} ${r1(-H * 0.6)} ${r1(H * 0.3)} Z" fill="${oscura}" stroke="#00000077" stroke-width="2"/>${dientes(0.58, -1, 6, 0.5, 1.6)}<path d="M${r1(-H * 0.7)} ${r1(-H * 0.5)} Q${r1(-H * 0.1)} ${r1(-H * 1.0)} ${r1(H * 0.6)} ${r1(-H * 0.72)} L${r1(H * 1.9)} ${r1(-H * 0.4)} Q${r1(H * 2.15)} ${r1(-H * 0.2)} ${r1(H * 2.0)} ${r1(H * 0.12)} L${r1(H * 0.2)} ${r1(H * 0.2)} Q${r1(-H * 0.4)} ${r1(H * 0.5)} ${r1(-H * 0.7)} ${r1(H * 0.3)} Z" fill="${tierra}" stroke="#00000077" stroke-width="2"/>${dientes(0.12, 1, 8, 0.4, 1.95)}<path d="M${r1(H * 0.2)} ${r1(-H * 0.62)} Q${r1(H * 0.5)} ${r1(-H * 0.86)} ${r1(H * 0.84)} ${r1(-H * 0.56)}" stroke="${oscura}" stroke-width="${r1(H * 0.13)}" fill="none" stroke-linecap="round"/><circle cx="${r1(H * 0.56)}" cy="${r1(-H * 0.44)}" r="${r1(H * 0.12)}" fill="#ffc23a"/><circle cx="${r1(H * 0.59)}" cy="${r1(-H * 0.44)}" r="${r1(H * 0.05)}" fill="#140a04"/><ellipse cx="${r1(H * 1.8)}" cy="${r1(-H * 0.22)}" rx="${r1(H * 0.09)}" ry="${r1(H * 0.05)}" fill="#140a04"/><path d="M${r1(-H * 0.5)} ${r1(-H * 0.5)} q${r1(H * 0.5)} ${r1(-H * 0.3)} ${r1(H * 0.9)} ${r1(-H * 0.18)}" stroke="#6f9440" stroke-width="${r1(H * 0.16)}" fill="none" stroke-linecap="round"/></g>`;
+  return `<g class="ld-guardian-tiranosaurio">${pinos}${cuerpo(lomo, grosor, tierra, clara)}${pie(x0 + f.w * 0.3, g * 0.9)}${pie(x0 + f.w * 0.56, g * 0.7)}${cabeza}</g>`;
+}
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

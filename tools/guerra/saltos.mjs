@@ -101,6 +101,8 @@ await caso("huerto: automatizado", () => S.rico(), () => { S.g.mando.ampliar(S.g
 await caso("huerto: endurecer", () => { S.rico(); S.hojaDe("mejoras", "invernadero"); }, toca("[data-endurece]"));
 await caso("huerto: endurecido", () => {}, () => S.pasa(30));
 await caso("maestro: endurecer hasta el tope", () => { S.rico(1e6); S.hojaDe("mejoras", "principal"); }, `() => { for (let i = 0; i < 6; i++) { (${toca("[data-endurece]")})(); S.pasa(70); S.rico(1e6); } }`);
+await caso("terminal: llega un vuelo", () => { S.rico(); S.abre("terminal"); }, () => S.pasa(20));
+await caso("residencias: sale su transporte", () => { S.rico(); S.abre("residencias"); }, () => S.pasa(20));
 await caso("mejoras: otro edificio", () => S.rico(), toca('[data-edificio][aria-pressed="false"]'), true);
 await caso("entrenamiento: sale quien lo atiende", () => { S.rico(); S.levanta("gimnasio"); S.abre("gimnasio"); S.g.partida.investigar(S.g.mio, "fuerza"); S.g.hud.pinta(); }, toca("[data-sale]"));
 await caso("entrenamiento: vuelve a estar atendido", () => {}, () => { S.atiende(S.g.partida.edificios.find((x) => x.bando === 0 && x.tipo === "gimnasio")); S.g.hud.pinta(); });

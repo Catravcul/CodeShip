@@ -14,7 +14,7 @@ de Gohageneis, 270 000). Un corro visto desde fuera se dibujaba entero, y en la 
 
 | Mundo | Antes | Ahora | De ellos, la gente: antes → ahora |
 |---|---|---|---|
-| Sabana | 1,81 M | SABANA_T | 1 070 000 → 35 000 |
+| Sabana | 1,81 M | 0,78 M | 1 070 000 → 35 000 |
 | Selva | 1,92 M | 0,89 M | 1 630 000 → 597 000 |
 | Oasis | 2,10 M | 1,62 M | 977 000 → 455 000 |
 | Nubes | 1,29 M | 1,08 M | 557 000 → 319 000 |

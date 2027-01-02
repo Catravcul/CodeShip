@@ -87,9 +87,25 @@ export const CLAROS_TIERRA = [
   { id: "bosque", sitio: "el claro de las coníferas", x: -430, z: -150, r: 34 },
   { id: "lomas", sitio: "el pie de las lomas, ante la llanura", x: 560, z: -180, r: 26 },
 ] as const;
-/** The plaza before each building, in its island's own metres (the building looks to +z), and its radius. */
+/** The plaza of an island that has only towers of ours yet, in its own metres (the building looks to +z), and its radius. */
 export const PLAZA = { x: 0, z: 41, r: 16 } as const;
-/** How far a carpet's stop is from its building's middle, in its island's metres: at the edge of its plaza. */
-export const PARADA_TIERRA = { x: 30, z: 36 } as const;
+/** Free ground in an island's own metres, read off its model: where people gather, and where the carpets stop (`parada`, level some 4 m round). */
+export interface SueloIsla {
+  readonly plaza?: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
+  readonly parada: { readonly x: number; readonly y: number; readonly z: number };
+}
+export const SUELO_ISLA: Readonly<Record<string, SueloIsla>> = {
+  maestro: { plaza: { x: 60, y: -0.05, z: 23, r: 4.4 }, parada: { x: -1, y: -0.05, z: 49 } },
+  residencias: { plaza: { x: 23, y: -0.05, z: 35, r: 8.5 }, parada: { x: -33, y: -0.05, z: 23 } },
+  alimentacion: { plaza: { x: -7, y: -0.05, z: 31, r: 9 }, parada: { x: 21, y: -0.05, z: 43 } },
+  energia: { parada: { x: -5, y: 0.1, z: 57 } },
+  taller: { parada: { x: -9, y: -0.05, z: 31 } },
+  hidrica: { parada: { x: -27, y: -0.05, z: 41 } },
+  entrenamiento: { plaza: { x: 9, y: -0.05, z: -29, r: 10 }, parada: { x: -33, y: -0.05, z: 49 } },
+  ciencias: { plaza: { x: 11, y: 0.3, z: 29, r: 6 }, parada: { x: -3, y: -0.05, z: 53 } },
+  convivencia: { plaza: { x: -15, y: 0.3, z: 41, r: 7.5 }, parada: { x: -33, y: -0.05, z: 27 } },
+  hospital: { plaza: { x: 19, y: 0.7, z: 29, r: 7 }, parada: { x: -3, y: 0.2, z: 51 } },
+  terminal: { parada: { x: 30, y: 0, z: 36 } },
+};
 /** The stop of the plain. */
 export const PARADA_LLANURA = { x: -84, z: 226 } as const;

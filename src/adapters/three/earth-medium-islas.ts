@@ -4,13 +4,14 @@ import { ALTO_ISLA, ISLA_TIERRA, NODOS_TIERRA, PLAZA, type NodoTierra } from "@m
 import { TRONCOS_ISLA } from "@modules/earth-medium/data/troncos";
 import { alturaIsla } from "@modules/earth-medium/domain/terreno";
 import { ruido, suave } from "@modules/oasis/domain/caverna";
-import { IslaVista } from "./nubes-abierto-islas";
+import MEDIDAS from "@modules/earth-medium/data/medidas.json";
+import { IslaVista, mallas, visteIsla } from "./nubes-abierto-islas";
 import { azar, materialSuelo } from "./nubes-abierto-luz";
 
 /**
  * LAS ONCE ISLAS DE EARTH MEDIO (docs/design/earth-medium.md «Las islas»): suelo de tierra gruesa sostenido por árboles enormes,
- * con la fauna pasando por debajo, y encima su edificio. El modelo de cada edificio lo hace «Llevar earth medio a las
- * guerras» (tools/blender); mientras llega, un volumen de aquí: torres de pétalos blancos con nervios de madera.
+ * con la fauna pasando por debajo, y encima su edificio, los modelos de las láminas (tools/blender/rts_tierra.py). Mientras
+ * llega cada uno, y en la Terminal, que aún no lo tiene, un volumen de aquí: torres de pétalos blancos con nervios de madera.
  */
 const TAU = Math.PI * 2;
 function colorea(g: THREE.BufferGeometry, de: (x: number, y: number, z: number, o: THREE.Color) => void): THREE.BufferGeometry {
@@ -117,7 +118,15 @@ export interface IslasTierra {
   readonly root: THREE.Group;
   readonly islas: readonly IslaVista[];
   en(x: number, z: number): IslaVista | undefined;
+  /** Told as an island puts its model on (she may be standing there). */
+  alVestir?: (w: IslaVista) => void;
+  /** When every model has come (or failed: `fallos`). */
+  readonly listo: Promise<void>;
+  readonly fallos: string[];
 }
+/** The banners' cloth of each building on the plates. */
+const TELA: Readonly<Record<string, number>> = { maestro: 0x2f6a46, residencias: 0x2f6a46 };
+const TELA_COMUN = 0x1f5a3c;
 export const nodoIsla = (n: NodoTierra): NodoTierra & { readonly y: number } => ({ ...n, y: alturaIsla(n) });
 export function islasTierra(): IslasTierra {
   const root = new THREE.Group();
@@ -136,5 +145,27 @@ export function islasTierra(): IslasTierra {
     root.add(w.root);
     return w;
   });
-  return { root, islas, en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1) };
+  const pintura = {
+    liso: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true }),
+    vidrio: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.24, depthWrite: false }),
+  };
+  const fallos: string[] = [];
+  const vista: { -readonly [K in keyof IslasTierra]: IslasTierra[K] } = { root, islas, fallos, listo: Promise.resolve(), en: (x, z) => islas.find((w) => Math.hypot(x - w.nodo.x, z - w.nodo.z) < w.r + 1) };
+  vista.listo = (async () => {
+    // One after another: a phone unpacks each in a breath.
+    for (const w of islas) {
+      const m = (MEDIDAS as unknown as Readonly<Record<string, { readonly radioM: readonly [number, number]; readonly lago?: readonly [number, number, number, number] }>>)[w.nodo.id];
+      if (!m) continue;
+      try {
+        const nombre = `tierra-${w.nodo.id}`;
+        const l = m.lago;
+        visteIsla(w, await mallas(nombre, "tierra"), nombre, { ...pintura, mini: pintura.liso }, TELA[w.nodo.id] ?? TELA_COMUN, m.radioM, l ? { x: l[0], z: l[1], rx: l[2], rz: l[3], y: 0 } : w.lago);
+        vista.alVestir?.(w);
+      } catch (e) {
+        fallos.push(w.nodo.nombre);
+        console.warn(`earth medio: ${w.nodo.nombre}`, e);
+      }
+    }
+  })();
+  return vista;
 }

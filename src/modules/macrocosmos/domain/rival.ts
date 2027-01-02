@@ -436,14 +436,14 @@ export class Rival {
     // Its terminal fallen, that first: nothing comes from outside without it.
     const cae = (tiene.get(TERMINAL.edificio) ?? 0) < 0 ? p.construir(b, TERMINAL.edificio) : undefined;
     if (cae?.ok) return;
-    // (Short of its price, which there is nowhere to buy now: it saves for it, and for nothing else.)
+    // (Short of its price, which there is nowhere to buy now: it saves for it, and for nothing else but what gives it an income, if that fell too.)
     this.junta = !!cae && !cae.ok && ESPERA.has(cae.motivo);
     const crecidos = new Map<string, number>();
     let ahorra = this.junta;
     let corto: string | undefined;
     let espera = false;
     let queda = this.junta;
-    for (const t of this.junta ? [] : RIVAL.plan) {
+    for (const t of this.junta ? PARTIDA.inicio.edificios.filter((x) => conPuestos(x) && tiene.get(x)! < 0) : RIVAL.plan) {
       let r: { readonly ok: true } | { readonly ok: false; readonly motivo: string };
       if (t.startsWith("grado:")) {
         if (b.grado >= Number(t.slice(6))) continue;

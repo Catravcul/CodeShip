@@ -194,6 +194,19 @@ describe("lo que encontró el revisor", () => {
   });
 });
 
+describe("el rival, sin Terminal ni Taller", () => {
+  it("levanta antes el Taller, que le da con qué levantarla", () => {
+    const p = una();
+    const b = p.bandos[0]!;
+    for (const k of [TERMINAL.edificio, "taller"]) cae(p, el(p, k));
+    Object.assign(b.recursos, { energia: 300, materiaTecnica: 0, biomasa: 100, conocimiento: 0 });
+    b.dinero = 0;
+    const r = new Rival(p, b);
+    while (p.tiempo < 300 && !p.terminal(b)) (r.piensa(), p.avanza(0.5));
+    expect(p.terminal(b)).toBeDefined();
+  });
+});
+
 describe("los vehículos", () => {
   it("van por la avenida, entre los dos anillos de solares, sin atravesar ningún edificio de la base", () => {
     const p = una();

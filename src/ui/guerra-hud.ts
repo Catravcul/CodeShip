@@ -1,17 +1,17 @@
 import { ABOMINACION, haVencido } from "@modules/macrocosmos/data/grupos-fauna";
 import { QUIMERA } from "@modules/macrocosmos/data/quimeras";
 import { VirtualStick } from "../adapters/input/stick";
-import { DUREZA, EDIFICIOS, EVOLUCION, NIVELES, RECURSOS, combateDe, edificio, esNuevoMaestro, nivel, type Gastable, type Nivel, type Precio, type Recurso, type Rol } from "@modules/macrocosmos/data/ejercito";
+import { DUREZA, EDIFICIOS, EVOLUCION, aguanta, rinde, NIVELES, RECURSOS, MULTIESPECIE, edificio, llegaCon, nivel, type Gastable, type Nivel, type Precio, type Recurso, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { FORMA_LIBERADA, hechizo } from "@modules/macrocosmos/data/hechizos";
-import { investigacion, investigacionesEn, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
-import { CATASTROFE, COLOR_NIVEL_FAUNA, dificultadDe, edificioDe, guardianesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
+import { investigacion, investigacionesDe, type Investigacion } from "@modules/macrocosmos/data/investigaciones";
+import { CATASTROFE, COLOR_NIVEL_FAUNA, dificultadDe, edificioDe, guardianesDe, jefesDe, santuarioGuerra, traeClave } from "@modules/macrocosmos/data/santuarios-guerra";
 import { COMANDANTE, MAPA, VISION } from "@modules/macrocosmos/data/mapa";
 import { PARTIDA } from "@modules/macrocosmos/data/partida";
 import { ALIMENTA, NACEN, TITAN } from "@modules/macrocosmos/data/neutrales";
 import { DUELO_FAUNA } from "@modules/macrocosmos/data/duelos-fauna";
 import { ROL } from "@modules/macrocosmos/data/roles";
 import { NACE } from "@modules/macrocosmos/domain/catastrofe";
-import { FORMACION, NEVAEH, formacionEn } from "@modules/macrocosmos/data/heroes";
+import { FORMACION, NEVAEH, formacionDe } from "@modules/macrocosmos/data/heroes";
 import { TOPE } from "@modules/macrocosmos/domain/heroe";
 import { MARCAS, ampliacion, coste, endurecimiento, reparacion, saberNivel } from "@modules/macrocosmos/domain/ejercito";
 import { avanceHeroe, formandose, haciendo, htmlFormacion, htmlHeroe, quienCrece, type OpcionHeroe } from "./heroe-guerra";
@@ -59,7 +59,7 @@ export const desbloquea = (m: (typeof MARCAS)[number], santuario: string): strin
 /** Why not yet, at the foot of a card: what is only short of something to spend comes and goes by the second, so it goes beside the price, where its line already is. */
 const esGastable = (m: string): boolean => (RECURSOS as readonly string[]).includes(m) && m !== "conocimiento";
 /** What else comes and goes with what one asks for, said short to fit there. */
-const CORTO: Readonly<Record<string, string>> = { ocupado: "Ya hay algo en marcha", maximo: "Al máximo", tope: "Ya contigo o en camino", poblacion: "Faltan Residencias", sitio: "No quedan solares", existe: "Ya lo tienes" };
+const CORTO: Readonly<Record<string, string>> = { ocupado: "Ya hay algo en marcha", maximo: "Al máximo", tope: "Ya contigo o en camino", domestica: "Falta domesticar", poblacion: "Faltan Residencias", sitio: "No quedan solares", existe: "Ya lo tienes" };
 /** The foot of a card: its price and, beside it, how it stands (`va`: under way, or done). */
 const pie = (coste: string, falta = "", va = ""): string => `<span class="gu-pie">${coste}${va ? `<i class="gu-va">${va}</i>` : falta ? `<i>⊘ ${esc(falta)}</i>` : ""}</span>`;
 /** How long a notice stays (ms), and how many there are at once. */
@@ -82,8 +82,8 @@ export function porque(m: string, p: Partida, b: BandoGuerra, saber = 0, antes?:
       ocupado: "Ya hay algo en marcha aquí",
       nadie: "Nadie lo atiende: mete a alguien a trabajar dentro",
       investigacion: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}»`,
-      combate: `Antes, la investigación «${investigacion(antes ?? "")?.nombre ?? ""}» del ${edificio(investigacion(antes ?? "")?.edificio ?? "")?.nombre.toLowerCase() ?? "centro de entrenamiento"}`,
-      animales: `Antes, enfréntate a los animales del mapa: ${nivel(2).animales} especies (llevas ${b.vencidos.length}). Elige a tu gente y toca a un animal`,
+      maestros: "Tu Edificio maestro ya es multiespecie: quien se une es un maestro",
+      domestica: "Antes, domestica a una especie de tu tierra: elige a tu gente, toca a un animal y gana el duelo",
       quimera: "Antes, vence a una quimera del mapa: va con los grupos de señal naranja o roja",
       abominacion: "Antes, vence a una abominación del mapa: va con el grupo de señal morada",
       requiere: `Antes, «${investigacion(antes ?? "")?.nombre ?? ""}»`,
@@ -458,7 +458,8 @@ export class GuerraHud {
         <li><b>Todo cansa</b>: construir, reparar, curar, golpear y lanzar hechizos gastan la energía de quien lo hace; un golpe, también la del rival. Quien la agota no se rinde: se queda sin aliento y descansa un poco antes de seguir. En calma se recupera.</li>
         <li><b>El mapa está a oscuras</b> donde no tienes a nadie: manda a quien esté de explorador 🧭 (o a quien quieras) a mirar. Montañas y bosques cierran el paso y la vista.</li>
         <li><b>Los comandantes</b>, del Agua 💧, del Fuego Abisal 🌋 (bajo el mar), parejas del Agua y del Fuego 💧🔥 (bajo tierra) o Solares 🪼, son los puntos clave: con gente tuya allí se construye a su alrededor, y dan ${COMANDANTE.agua} de agua por minuto${conLuz.length ? ` (${[...new Set(conLuz.map((c) => c.quienes))].join(" y ")}, ${conLuz[0]!.clave.agua} de agua y ${conLuz[0]!.clave.energia * PARTIDA.ritmo} de energía)` : ""}.</li>
-        <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> (los personajes del mundo abierto, cada uno una sola vez, y gente con nombres de todo el mundo) y de otros, los maestros y las insignias; en «Mejoras» ⬆ están sus salas, ampliarlo y su dureza.</li>
+        <li><b>Toca un edificio</b> tuyo: del Edificio maestro salen tus <b>residentes</b> (los personajes del mundo abierto, cada uno una sola vez, y gente con nombres de todo el mundo) y, del comandante colosal, las insignias y los guardianes; en «Mejoras» ⬆ están sus salas, ampliarlo y su dureza.</li>
+        <li><b>El Edificio maestro crece</b>: para el grado 2 pide, además de recursos, que hayas <b>domesticado a una especie</b> de tu tierra (gana un duelo a uno de sus animales). Entonces se vuelve multiespecie y quien se une ya es un <b>maestro</b>: unos son animales que se transforman en humanos y otros, humanos que se transforman en animales. En el grado 3, la simbiosis hace de tus residentes y maestros una nueva raza.</li>
         <li><b>El conocimiento</b> 📘 no se gasta: se compra por paquetes en el Centro de ciencias y, al juntar más, se desbloquean edificios y niveles.</li>
         <li><b>Jornadas por horas</b>: tus residentes y maestros trabajan ${HORARIO.trabajoH} horas, estudian ${HORARIO.estudioH} y tienen ${HORARIO.libreH} libres (un día dura ${(HORARIO.horaS * HORARIO.diaH) / 60} minutos). Cada uno empieza a su hora, así que siempre hay alguien en su puesto: cada puesto tiene su relevo. En su tiempo libre no aceptan trabajo, pero puedes llevarlos a pelear. Trabajar dentro cansa poco a poco. Si <b>atacan tus edificios</b>, las jornadas se pausan y todos están disponibles; pasada la calma, descansa un día la mitad que más lo necesita, al siguiente la otra, y todo sigue donde estaba.</li>
         <li><b>El dinero</b> ${DINERO} lo deja la gente de fuera que se aloja, come, entrena o investiga en tu santuario, si alguien atiende esos edificios. Cada <b>Residencias</b>, con su plaza, trae más visitas a todos los demás. Con un <b>Hospital</b> atendido, cada visita paga además su seguro de vida, y los animales de tu tierra se levantan antes de los duelos. Paga los recursos que te falten para construir, una cuadrilla si no hay nadie libre y a quien cubra un puesto por horas. Si os atacan, las visitas se ponen a salvo.</li>
@@ -480,7 +481,7 @@ export class GuerraHud {
         <li><b>Cada formación la da alguien de más nivel</b> que el alumno: quien trabaja en ese edificio o, si no, alguien libre de tu santuario, que va hasta allí. Si no hay nadie, se contrata a <b>Leo</b>, que viene de fuera y es de nivel infinito: cuesta la mitad más, y el triple para llegar al nivel ${TOPE}. Quien enseña también aprende.</li>
         <li><b>Nevaeh</b> tampoco tiene límite y no cobra de más, pero hay que encontrarla: se esconde en el mapa y cada ${NEVAEH.quedaS / 60} minutos se teletransporta a otro escondite. Explora hasta verla (sale con una estrella ✦ en el mapa), tócala y elige a quién enseña.</li>
         <li><b>Quien se queda sin energía</b> se rinde riendo, descansa en casa y vuelve.</li>
-        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos. Con el <b>Centro de convivencia</b> ampliado al máximo, el núcleo pasa a ser él, el nuevo maestro, y tu gente se vuelve la nueva raza.${solo ? "" : " Por grupos, gana el que deja fuera a todos los santuarios del otro. Los aliados ven lo mismo que tú, no os quitáis energía y tus médicos y estrategas también los ayudan; cada uno manda a los suyos."}</li></ol>
+        <li><b>Gana</b> quien derriba un núcleo del rival: su edificio maestro o un comandante colosal, que ya están al empezar y nadie construye. Guarda los tuyos.${solo ? "" : " Por grupos, gana el que deja fuera a todos los santuarios del otro. Los aliados ven lo mismo que tú, no os quitáis energía y tus médicos y estrategas también los ayudan; cada uno manda a los suyos."}</li></ol>
         ${h.tipo === "pausa" ? this.htmlTrampas() : ""}
         <div class="gu-fila"><button class="gu-si" data-a="cerrar">Seguir</button>${h.tipo === "pausa" ? `<button data-a="salir">Dejar la guerra</button>` : ""}</div>`;
     }
@@ -511,14 +512,13 @@ export class GuerraHud {
     const aliado = !mio && p.aliados(e.bando, b.id);
     const cae = p.bandos.some((x) => x !== dueno && x.grupo === dueno.grupo) ? "queda fuera" : "pierde la partida";
     const d = edificioDe(e.tipo, dueno.tierra)!;
-    const jefes = (santuarioGuerra(dueno.santuario)?.jefes ?? []).filter((_, i) => p.casa(dueno, 5, "guerrero", i) === e.tipo).map((j) => j.nombre);
+    const jefes = jefesDe(dueno, e.tipo);
     const da = `<p class="gu-texto">${esc(d.da)}${jefes.length ? `. Aquí ${jefes.length > 1 ? "nacen" : "nace"} ${esc(jefes.join(" y "))}, que ${jefes.length > 1 ? "llegan" : "llega"} en el nivel 1 y ${jefes.length > 1 ? "suben" : "sube"} hasta el ${TOPE}` : ""}</p>`;
     const paso = e.paso ?? 1;
     const grande = EVOLUCION.niveles.find((n) => n.nivel === paso)?.nombre;
     let html = this.cabeza(`${esc(d.nombre)}${grande ? ` <em class="gu-paso">${"★".repeat(paso - 1)} ${grande}</em>` : ""}`, `${mio ? "" : `De ${esc(dueno.nombre)}${aliado ? ", de tu grupo" : ""} · `}<span data-p="estado-edificio"></span>`, mio && e.obra >= 1 ? "edificio" : "");
     // A core of the sanctuary (the main building, a colossal commander): there from the start, and the match with it.
-    const nuevo = p.nuevoMaestro(e.bando);
-    const nucleo = p.esNucleo(e) ? `<p class="gu-texto gu-nucleo">◆ ${esNuevoMaestro(e) ? "Nuevo maestro y núcleo" : "Núcleo"} del santuario: ${mio ? (cae === "queda fuera" ? "si cae, quedas fuera y sigue tu grupo" : "si cae, pierdes la partida") : `si cae, su bando ${cae}`}</p>` : e.tipo === "principal" && nuevo ? `<p class="gu-texto">El núcleo es ahora el Centro de convivencia, el nuevo maestro: de allí sale ${mio ? "tu" : "su"} gente, y si este edificio cae, la partida sigue</p>` : "";
+    const nucleo = esNucleo(e.tipo) ? `<p class="gu-texto gu-nucleo">◆ Núcleo del santuario: ${mio ? (cae === "queda fuera" ? "si cae, quedas fuera y sigue tu grupo" : "si cae, pierdes la partida") : `si cae, su bando ${cae}`}</p>` : "";
     if (!mio || e.obra < 1) return `${html}${da}${nucleo}${mio ? this.htmlObra(e.id) : ""}`;
     // What it is goes under its lists: what one comes to do is at hand, and nothing over it comes and goes.
     const cuenta = `<div class="gu-cuenta">${nucleo}${da}</div>`;
@@ -526,27 +526,24 @@ export class GuerraHud {
     html += this.htmlTrabajo(e);
     // Who comes out of here: the levels it trains.
     const s = santuarioGuerra(b.santuario)!;
-    // What a master asks for, each with its mark: science, combat and the sanctuary's animals faced.
+    // Whom it takes beating first, with its mark; and a master's, its animal.
     const pide = (n: Nivel): string => {
       const v = nivel(n);
-      const c = combateDe(n);
       const si = (ok: boolean, t: string) => `<span class="${ok ? "si" : "no"}">${ok ? "✓" : "○"} ${esc(t)}</span>`;
       if (v.vence) return `<small class="gu-pide">${si(haVencido(b.vencidos, v.vence), v.vence === "quimera" ? "Vencer a una quimera del mapa" : "Vencer a una abominación del mapa")}</small>`;
-      if (!c.length || !v.investigacion || !v.animales) return "";
-      const saber = saberNivel(n);
+      if (n !== 2) return "";
       // What it will be born of: one of the animals beaten on the map, by chance (domain/partida.ts `especieDeMaestro`).
       const animales = b.vencidos.filter(esAnimal).map((e) => nombreEspecie(e).toLowerCase());
-      const nace = animales.length ? `<span class="gu-nace">Nace de uno de los animales que has vencido, al azar: ${esc(animales.join(", "))}</span>` : "";
-      return `<small class="gu-pide">${si(b.investigadas.includes(v.investigacion) && b.recursos.conocimiento >= saber, `Ciencia: ${investigacion(v.investigacion)!.nombre} y ${saber} de conocimiento`)}${si(c.some((x) => b.investigadas.includes(x)), `Combate: ${c.map((x) => investigacion(x)!.nombre).join(" o ")}`)}${si(b.vencidos.length >= v.animales, `Animales del mapa: ${Math.min(b.vencidos.length, v.animales)} de ${v.animales} especies`)}${nace}</small>`;
+      return animales.length ? `<small class="gu-pide"><span class="gu-nace">Su animal es uno de los que has domesticado, al azar: ${esc(animales.join(", "))}</span></small>` : "";
     };
     const carta = (n: Nivel, nombre: string, jefe?: number, nota = "") => {
       const v = nivel(n);
       const r = p.puedeUnirse(b, n, undefined, jefe);
-      return `<button class="gu-carta" data-recluta="${n}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${TOPE}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n <= 2 && p.nuevoMaestro(b.id) ? { raza: true as const } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small>${pide(n)}${this.pide(precio(coste(p.comoBando(b), n), b.recursos), r, saberNivel(n), !r.ok && r.motivo === "combate" ? combateDe(n)[0] : v.investigacion)}</button>`;
+      return `<button class="gu-carta" data-recluta="${n}"${jefe === undefined ? "" : ` data-jefe="${jefe}"`}${r.ok ? "" : " disabled"}><b>Se une: ${esc(nombre)} <em>nivel ${n === 5 ? 1 : n}, sube hasta el ${TOPE}</em></b><small>${nota ? `${esc(nota)} · ` : ""}${Math.round(p.lleno({ bando: b.id, nivel: n === 5 ? 1 : n, ...(n <= 2 && b.grado >= MULTIESPECIE.simbiosis ? { raza: true as const } : {}), ...(n === 4 && jefe === CATASTROFE ? { forma: NACE } : {}) }))} de energía · ${n === 4 && jefe === CATASTROFE ? "defiende tu base, sin salir de ella · " : ""}ocupa ${v.coste.poblacion} · ${PARTIDA.reclutaS[n]} s</small>${pide(n)}${this.pide(precio(coste(p.comoBando(b), n), b.recursos), r, saberNivel(n), v.investigacion)}</button>`;
     };
     const gente = [
       // (a final boss, in the building it is born of: the main one, unless its sanctuary says another)
-      ...NIVELES.filter((v) => (v.nivel === 5 ? s.jefes?.some((_, i) => p.casa(b, 5, "guerrero", i) === e.tipo) : v.edificio && p.casa(b, v.nivel) === e.tipo)).map((v) => {
+      ...NIVELES.filter((v) => (v.nivel === 5 ? s.jefes?.some((_, i) => p.casa(b, 5, "guerrero", i) === e.tipo) : v.edificio === e.tipo && v.nivel >= (v.nivel <= 2 ? llegaCon(b.grado) : 1) && (v.nivel !== 2 || b.grado >= MULTIESPECIE.grado))).map((v) => {
         if (v.nivel === 1) return carta(1, "Residente", undefined, "Cubre cualquier puesto: llega al puesto que falte y rota cada jornada, o lo dejas fijo en «Roles»");
         // Its two final bosses, a card each: one chooses whom to call.
         if (v.nivel === 5) return s.jefes!.map((j, i) => (p.casa(b, 5, "guerrero", i) === e.tipo ? carta(5, j.nombre, i) : "")).join("");
@@ -555,12 +552,12 @@ export class GuerraHud {
           // Six, in a list (Berón 2026-12-30 14:51: «los insignia deberían aparecer en lista»): a card each, which says what was done to it, and whether it is already this side's (only one of each).
           return s.insignias.map((q, i) => carta(3, q.nombre, i, q.explotada.replace(/^./, (l) => l.toUpperCase()))).join("");
         }
-        return carta(2, "Maestro", undefined, `Cubre cualquier puesto, y llega con nivel de rol ${ROL.maestro} en todos`);
+        return carta(2, "Maestro", undefined, `Unos son animales que se vuelven humanos y otros, humanos que se vuelven animales: llegan por turnos. Cubre cualquier puesto, con nivel de rol ${ROL.maestro} en todos`);
       }),
     ];
     const unidades = gente.join("");
     // What is bought here and what is trained here, each in its own sheet (Berón 2026-12-31): the building keeps who joins and the way to them.
-    const aprende = formacionEn(e).length;
+    const aprende = formacionDe(e.tipo).length;
     html += `<div class="gu-accesos"><button data-a="mejoras">⬆ Mejoras <em>${cartasDe(this.htmlMejoras(e as EdificioGuerra))}</em></button>${aprende ? `<button data-a="formaciones">🎓 Formaciones <em>${aprende}</em></button>` : ""}${RESTAURANTES.includes(e.tipo) ? `<button data-a="economia">🍽️ Restaurante</button>` : ""}</div>`;
     return `${html}${unidades ? `<h3 class="gu-titulo">Unidades</h3>${unidades}` : ""}${cuenta}`;
   }
@@ -576,7 +573,7 @@ export class GuerraHud {
       const c = p.precioMejora(b);
       const r = p.puedeMejorar(b);
       mejoras += c
-        ? `<button class="gu-carta" data-mejora${r.ok && !b.mejora ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small>${b.mejora ? pie(precio(c, b.recursos), "", "En marcha") : this.pide(precio(c, b.recursos) + conDinero(c), r)}</button>`
+        ? `<button class="gu-carta" data-mejora${r.ok && !b.mejora ? "" : " disabled"}><b>Subir a grado ${b.grado + 1}</b><small>${b.grado === 1 ? "<b>Se vuelve multiespecie</b>: quien se une ya es un maestro. Abre el Hospital, la primera ampliación de los edificios y más investigaciones" : `<b>Alcanza la simbiosis</b>: tus residentes y maestros son una nueva raza, con un 15 % más de energía y fuerza. Abre las insignias y los guardianes de tu ${edificioDe("comandante", b.tierra)!.nombre}, la segunda ampliación y las últimas investigaciones`}</small>${b.grado === 1 ? `<small class="gu-pide"><span class="${p.domesticadas(b).length ? "si" : "no"}">${p.domesticadas(b).length ? "✓" : "○"} Domesticar a una especie de tu tierra${p.domesticadas(b).length ? `: ${esc(p.domesticadas(b).map((x) => nombreEspecie(x).toLowerCase()).join(", "))}` : " (gana un duelo a uno de sus animales)"}</span></small>` : ""}${b.mejora ? pie(precio(c, b.recursos), "", "En marcha") : this.pide(precio(c, b.recursos) + conDinero(c), r)}</button>`
         : `<button class="gu-carta hecha" data-mejora disabled><b>Grado ${b.grado}</b>${pie("", "", "✓ Al máximo")}</button>`;
     }
     // One step more: it withstands, gives, houses and waters half as much again.
@@ -584,17 +581,17 @@ export class GuerraHud {
     if (a) {
       const va = !!e.amplia;
       const r = p.puedeAmpliar(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>${esNuevoMaestro({ tipo: e.tipo, paso: a.paso }) ? "Aguanta tanto como el Edificio maestro" : "Aguanta un 50 % más"}${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""}${esNuevoMaestro({ tipo: e.tipo, paso: a.paso }) ? ". <b>Pasa a ser el nuevo maestro</b>: es el núcleo en lugar del Edificio maestro, hace todo lo que él hacía, y tus residentes y maestros se vuelven la nueva raza, humana y animal a la vez" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos) + conDinero(a.coste), r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta" data-amplia="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Ampliar a «${a.nombre}» <em>${"★".repeat(a.paso - 1)}</em></b><small>Aguanta un 50 % más${!d.produce ? "" : !conPuestos(e.tipo) ? ", produce un 50 % más" : automatico(a.paso) ? ", produce un 50 % más y queda automatizado: ya no necesita gente dentro" : `, produce hasta un 50 % más, con ${puestosDe(e.tipo, a.paso)} puestos de trabajo`}${d.poblacion ? ", acoge a un 50 % más" : ""}${(d.agua ?? 0) > 0 ? ", da un 50 % más de agua" : ""} · ${a.s} s</small>${va ? pie(precio(a.coste, b.recursos), "", "En marcha") : this.pide(precio(a.coste, b.recursos) + conDinero(a.coste), r)}</button>`;
     } else if (d.papel !== "principal") mejoras += `<h3 class="gu-titulo">Ampliar el edificio</h3><button class="gu-carta hecha" data-amplia="${e.id}" disabled><b>${esc(d.nombre)} <em>${"★".repeat(paso - 1)}</em></b>${pie("", "", "✓ Al máximo")}</button>`;
     // Harder, apart from its steps: level by level up to the sixth, each as much as the people of that level withstand.
     const dura = endurecimiento(e.tipo, e.dureza);
     if (dura) {
       const va = !!e.endurece;
       const r = p.puedeEndurecer(b, e.id);
-      mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${dura.nivel - 1} de ${DUREZA.tope}</em></h3><button class="gu-carta" data-endurece="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Dureza ${dura.nivel}</b><small>Aguanta ${Math.round(solidezDe({ ...e, dureza: dura.nivel }))} en vez de ${solidezDe(e)}: a la altura de la gente de nivel ${dura.nivel} · ${dura.s} s</small>${va ? pie(precio(dura.coste, b.recursos), "", "En marcha") : this.pide(precio(dura.coste, b.recursos) + conDinero(dura.coste), r)}</button>`;
+      mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${dura.nivel - 1} de ${DUREZA.tope}</em></h3><button class="gu-carta" data-endurece="${e.id}"${r.ok && !va ? "" : " disabled"}><b>Dureza ${dura.nivel}</b><small>Aguanta ${Math.round(d.solidez * rinde(paso) * aguanta(dura.nivel))} en vez de ${solidezDe(e)}: a la altura de la gente de nivel ${dura.nivel} · ${dura.s} s</small>${va ? pie(precio(dura.coste, b.recursos), "", "En marcha") : this.pide(precio(dura.coste, b.recursos) + conDinero(dura.coste), r)}</button>`;
     } else mejoras += `<h3 class="gu-titulo">Dureza del edificio <em>${DUREZA.tope} de ${DUREZA.tope}</em></h3><button class="gu-carta hecha" data-endurece="${e.id}" disabled><b>Dureza ${DUREZA.tope}</b>${pie("", "", "✓ Al máximo")}</button>`;
     // Its rooms: what was researched, in one line; what may be bought, a card each (of a chain, only its next two).
-    const todas = investigacionesEn(e).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
+    const todas = investigacionesDe(e.tipo).filter((i) => i.id !== nivel(5).investigacion || s.jefes?.length);
     if (todas.length) {
       const hechas = todas.filter((i) => b.investigadas.includes(i.id));
       const enMarcha = new Set(p.edificios.flatMap((x) => (x.bando === b.id ? [...(x.investiga ? [x.investiga.id] : []), ...x.enCola] : [])));
@@ -640,7 +637,7 @@ export class GuerraHud {
   /** The sheet of the trainings (Berón 2027-01-01): a button for each building that teaches, and everyone's next one in the one chosen. */
   private htmlHojaFormaciones(id?: number): string {
     const { partida: p, mio: b } = this.m;
-    const es = this.suyos().filter((x) => formacionEn(x.e).length);
+    const es = this.suyos().filter((x) => formacionDe(x.e.tipo).length);
     const elegido = es.find((x) => x.e.id === id) ?? es[0];
     if (!elegido) return `${this.cabeza("Formaciones", "", "franja")}<p class="gu-texto">Aún no tienes dónde formar a los tuyos</p>`;
     const va = (x: number) => p.unidades.some((u) => u.bando === b.id && p.pendientes(u).some((f) => f.edificio === x));
@@ -725,12 +722,7 @@ export class GuerraHud {
     if (amplia) cargas.push(carga("Ampliando", amplia.falta, 1 - amplia.falta / amplia.total));
     if (endurece) cargas.push(carga("Endureciendo", endurece.falta, 1 - endurece.falta / endurece.total));
     const cola = b.colas.filter((c) => this.m.partida.casa(b, c.nivel, c.profesion, c.jefe) === e.tipo);
-    // (the new main building has two lines: its own and the first one's)
-    const suya = (c: (typeof cola)[number]) => p.colaDe(b, c.nivel, c.profesion, c.jefe);
-    for (const k of new Set(cola.map(suya))) {
-      const fila = cola.filter((c) => suya(c) === k);
-      cargas.push(carga("En camino", fila[0]!.falta, 1 - fila[0]!.falta / (PARTIDA.reclutaS[fila[0]!.nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (fila.length > 1 ? ` · ${fila.length - 1} en cola` : "")));
-    }
+    if (cola[0]) cargas.push(carga("En camino", cola[0].falta, 1 - cola[0].falta / (PARTIDA.reclutaS[cola[0].nivel] ?? 1), (p.edificios.some((x) => x.bando === b.id && x.tipo === e.tipo && p.atiende(x)) ? "" : para) || (cola.length > 1 ? ` · ${cola.length - 1} en cola` : "")));
     this.enMarcha(cargas);
   }
 

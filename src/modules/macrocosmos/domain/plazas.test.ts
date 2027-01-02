@@ -66,7 +66,7 @@ describe("para cuántos es el mapa, aparte de cuántos juegan", () => {
     p.trampa(p.bandos[0]!, "invencible", true);
     const [, b] = p.bandos;
     const r = new Rival(p, b!, 0);
-    while (p.tiempo < 1200) (p.avanza(0.5), r.piensa());
+    while (p.tiempo < 1300) (p.avanza(0.5), r.piensa());
     expect(p.gente(b!).tope).toBeGreaterThan(150);
   }, 120_000);
 });

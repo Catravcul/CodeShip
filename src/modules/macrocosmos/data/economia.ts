@@ -19,7 +19,7 @@ export const SERVICIOS: Readonly<Record<string, Servicio>> = {
   // (Six in its rooms and four who come for the day, to its square.)
   residencias: { que: "alojamiento", icono: "🛏️", vienen: "a dormir y a la plaza", plazas: 10, tarifa: 1 },
   principal: { que: "comida", icono: "🍽️", vienen: "a comer al restaurante", plazas: 6, tarifa: 0.6 },
-  convivencia: { que: "comida", icono: "🍽️", vienen: "de todas las especies, a comer y a los campeonatos", plazas: 6, tarifa: 0.6 },
+  convivencia: { que: "comida", icono: "🍽️", vienen: "a comer, a ver arte y a los campeonatos", plazas: 6, tarifa: 0.6 },
   gimnasio: { que: "entrenamiento", icono: "🧘", vienen: "a entrenar", plazas: 4, tarifa: 1.5 },
   biblioteca: { que: "ciencias", icono: "🔬", vienen: "a hacer trabajos científicos", plazas: 4, tarifa: 2 },
   // (They pay nothing at the door: the insurance covers them, `SEGURO`.)

@@ -232,11 +232,7 @@ describe("los hechizos de la guerra (Berón 2026-12-27)", () => {
     const b = p.bandos[0]!;
     Object.assign(b.recursos, { biomasa: 9e4, materiaTecnica: 9e4, energia: 9e4, alimentos: 9e4, conocimiento: 9e4 });
     b.grado = 3;
-    b.investigadas.push("cuidado-animales", "yoga");
     b.vencidos.push("leon", "cebra", "nu", "elefante-africano", "jirafa");
-    p.construir(b, "convivencia");
-    p.avanza(40);
-    atendidos(p);
     expect(p.reclutar(b, 2, "adepto")).toEqual({ ok: true });
     p.avanza(PARTIDA.reclutaS[2]! + 1);
     const m = suya(p).find((u) => u.nivel === 2)!;

@@ -196,14 +196,44 @@ function alientos(): THREE.Points {
 
 // ── The buildings' models ───────────────────────────────────────────────────────────────────────────────────────────
 type Mallas = ReadonlyMap<string, THREE.BufferGeometry>;
-async function mallas(nombre: string): Promise<Mallas> {
-  return descargar(`${import.meta.env.BASE_URL}modelos/nubes/${nombre}.glb.gz`, async (datos, texturas) => {
+export async function mallas(nombre: string, carpeta = "nubes"): Promise<Mallas> {
+  return descargar(`${import.meta.env.BASE_URL}modelos/${carpeta}/${nombre}.glb.gz`, async (datos, texturas) => {
     const { scene } = await montarGlb(await descomprimir(datos), texturas);
     const ms = new Map<string, THREE.BufferGeometry>();
     scene.traverse((o) => void ((o as THREE.Mesh).isMesh && ms.set(o.name, (o as THREE.Mesh).geometry)));
     if (!ms.has(nombre)) throw new Error(`${nombre}: sin malla`);
     return ms;
   });
+}
+/** What an island's model is painted with: its solid parts, its glass and its mini. */
+export interface PinturaIsla {
+  readonly liso: THREE.Material;
+  readonly vidrio: THREE.Material;
+  readonly mini: THREE.Material;
+}
+/** An island in its model (`<nombre>`, `-vidrio`, `-mini`, `-tela`): near, whole; far, light. */
+export function visteIsla(w: IslaVista, ms: Mallas, nombre: string, p: PinturaIsla, tela: number, radio: readonly [number, number], lago: Lago): void {
+  const cuerpo = ms.get(nombre)!;
+  const cerca = new THREE.Group();
+  cerca.add(new THREE.Mesh(cuerpo, p.liso));
+  for (const [cual, m, orden] of [["vidrio", p.vidrio, 2], ["mini", p.mini, 3], ["tela", new THREE.MeshLambertMaterial({ color: tela, side: THREE.DoubleSide }), 0]] as const) {
+    const g = ms.get(`${nombre}-${cual}`);
+    if (!g) continue;
+    const o = new THREE.Mesh(g, m);
+    o.renderOrder = orden;
+    o.name = cual;
+    cerca.add(o);
+  }
+  const lejos = new THREE.Group();
+  lejos.add(new THREE.Mesh(deLejos(cuerpo), p.liso));
+  const mini = ms.get(`${nombre}-mini`);
+  if (mini) lejos.add(new THREE.Mesh(mini, p.mini));
+  const lod = new THREE.LOD();
+  lod.addLevel(cerca, 0).addLevel(lejos, LEJOS_M, 0.06);
+  w.root.clear();
+  w.root.add(lod);
+  const glass = ms.get(`${nombre}-vidrio`);
+  w.viste(glass ? [cuerpo, glass] : [cuerpo], radio, lago);
 }
 /** From how far an island is drawn light, m, and its cells. */
 const LEJOS_M = 420;
@@ -400,33 +430,12 @@ export function islasNubes(): IslasVista {
     return w;
   });
 
-  /** An island in its model: near, whole; far, light. */
+  /** An island in its model. */
   async function viste(w: IslaVista, hecha: () => void): Promise<void> {
     const nombre = `nubes-${w.nodo.id}`;
-    const ms = await mallas(nombre);
-    const cuerpo = ms.get(nombre)!;
-    const cerca = new THREE.Group();
-    cerca.add(new THREE.Mesh(cuerpo, liso));
-    for (const [cual, m, orden] of [["vidrio", vidrio, 2], ["mini", deAgua, 3], ["tela", new THREE.MeshLambertMaterial({ color: ESTANDARTE[w.nodo.id] ?? VERDE_ESTANDARTE, side: THREE.DoubleSide }), 0]] as const) {
-      const g = ms.get(`${nombre}-${cual}`);
-      if (!g) continue;
-      const o = new THREE.Mesh(g, m);
-      o.renderOrder = orden;
-      o.name = cual;
-      cerca.add(o);
-    }
-    const lejos = new THREE.Group();
-    lejos.add(new THREE.Mesh(deLejos(cuerpo), liso));
-    const mini = ms.get(`${nombre}-mini`);
-    if (mini) lejos.add(new THREE.Mesh(mini, deAgua));
-    const lod = new THREE.LOD();
-    lod.addLevel(cerca, 0).addLevel(lejos, LEJOS_M, 0.06);
-    w.root.clear();
-    w.root.add(lod);
     const M = MEDIDAS.islas[w.nodo.id as keyof typeof MEDIDAS.islas];
     const [x, z, rx, rz] = M.lago as [number, number, number, number];
-    const glass = ms.get(`${nombre}-vidrio`);
-    w.viste(glass ? [cuerpo, glass] : [cuerpo], M.radioM as [number, number], { x, z, rx, rz, y: 0 });
+    visteIsla(w, await mallas(nombre), nombre, { liso, vidrio, mini: deAgua }, ESTANDARTE[w.nodo.id] ?? VERDE_ESTANDARTE, M.radioM as [number, number], { x, z, rx, rz, y: 0 });
     hecha();
   }
 

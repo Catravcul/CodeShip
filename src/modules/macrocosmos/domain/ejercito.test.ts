@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, combateDe, edificio, nivel, type Nivel } from "../data/ejercito";
+import { EDIFICIOS, GASTABLES, HEROES, NIVELES, OFICIOS_DE_CAMPO, PROFESIONES, RECURSOS, SIN_NIVEL, casaDe, edificio, nivel, type Nivel } from "../data/ejercito";
 import { INVESTIGACIONES, SABER_TOTAL, investigacion, investigacionesDe } from "../data/investigaciones";
 import { MARCAS, agua, ampliacion, ataque, energiaDe, inclinacion, inclinar, coste, desgaste, ingreso, manutencion, mejora, poblacion, puedeInvestigar, puedeReclutar, reconstruccion, reparacion, reposo, saberNivel, soplo, type Bando } from "./ejercito";
 
@@ -43,26 +43,11 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(puedeReclutar({ ...salon, grado: 3, tropas: { 5: 2 } }, 5)).toEqual({ ok: false, motivo: "tope" });
   });
   it("los niveles altos se desbloquean con su edificio, el grado del edificio principal y el conocimiento reunido", () => {
-    expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "edificio" });
-    // The masters are born in the living-together centre, once its animal shelter is open (Berón 2026-12-27).
-    const sinRefugio = { ...base, edificios: [...base.edificios, "convivencia"] };
-    expect(puedeReclutar(sinRefugio, 2)).toEqual({ ok: false, motivo: "investigacion" });
-    // A master comes of a symbiosis with the sanctuary's animals (Berón 2026-12-27 10:01): besides science, an
-    // advance in combat (the body's or invocation's: they take any role, Berón 2026-12-30) and having faced the animals.
-    const refugio = { ...sinRefugio, investigadas: ["cuidado-animales"] };
-    expect(puedeReclutar(refugio, 2)).toEqual({ ok: false, motivo: "combate" });
-    for (const una of ["fuerza", "yoga"]) expect(puedeReclutar({ ...refugio, investigadas: ["cuidado-animales", una] }, 2), una).toEqual({ ok: false, motivo: "animales" });
-    expect(combateDe(2)).toEqual(["fuerza", "yoga"]);
-    expect(combateDe(1)).toEqual([]);
-    for (const id of ["fuerza", "yoga"]) expect(investigacion(id)!.edificio).toBe("gimnasio");
-    const fuerte = { ...refugio, investigadas: ["cuidado-animales", "fuerza", "yoga"] };
-    expect(puedeReclutar(fuerte, 2)).toEqual({ ok: false, motivo: "animales" });
-    expect(puedeReclutar({ ...fuerte, vencidos: nivel(2).animales! - 1 }, 2, "adepto")).toEqual({ ok: false, motivo: "animales" });
-    const escuela = { ...fuerte, vencidos: nivel(2).animales! };
-    expect(nivel(2).animales).toBeGreaterThan(0);
-    expect(puedeReclutar(escuela, 2)).toEqual({ ok: false, motivo: "grado" });
-    expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) - 1 } }, 2)).toEqual({ ok: false, motivo: "conocimiento" });
-    expect(puedeReclutar({ ...escuela, grado: 2, recursos: { ...mucho, conocimiento: saberNivel(2) } }, 2)).toEqual({ ok: true });
+    // The masters come out of the main building once it is multispecies, at its second tier: then nobody else does (Berón 2027-01-02).
+    expect(puedeReclutar(base, 2)).toEqual({ ok: false, motivo: "grado" });
+    expect(puedeReclutar({ ...base, grado: 2 }, 2)).toEqual({ ok: true });
+    expect(puedeReclutar({ ...base, grado: 3 }, 2)).toEqual({ ok: true });
+    expect(puedeReclutar({ ...base, grado: 2 }, 1)).toEqual({ ok: false, motivo: "maestros" });
     // The insignias and the guardian come out of the colossal Commander of Water.
     expect(puedeReclutar({ ...base, grado: 3 }, 3)).toEqual({ ok: false, motivo: "edificio" });
     const todo = { ...base, grado: 3 as const, edificios: [...base.edificios, "comandante"] };
@@ -154,7 +139,7 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
     expect(OFICIOS_DE_CAMPO.map((o) => o.id).sort()).toEqual(["adepto", "estratega", "explorador", "guerrero", "medico"]);
     for (const o of OFICIOS_DE_CAMPO) expect(EDIFICIOS.some((e) => e.id === o.edificio), o.id).toBe(true);
     expect(OFICIOS_DE_CAMPO.some((o) => o.edificio === "residencias")).toBe(false);
-    expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "explorador"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["principal", "principal", "principal", "convivencia", "comandante", "comandante", "principal"]);
+    expect([casaDe(1, "guerrero"), casaDe(1, "adepto"), casaDe(1, "explorador"), casaDe(2, "guerrero"), casaDe(3, "guerrero"), casaDe(4, "guerrero"), casaDe(5, "guerrero")]).toEqual(["principal", "principal", "principal", "principal", "comandante", "comandante", "principal"]);
     // A resident asks for the main building alone, whatever their role; whoever works inside a building is never a unit.
     expect(puedeReclutar({ ...base, edificios: ["residencias"] }, 1, "guerrero")).toEqual({ ok: false, motivo: "edificio" });
     expect(puedeReclutar({ ...base, edificios: ["principal", "residencias"] }, 1, "medico")).toEqual({ ok: true });
@@ -175,9 +160,8 @@ describe("macrocosmos: el ejército (Berón 2026-12-17 21:03)", () => {
       if (i.requiere) expect(investigacion(i.requiere)?.edificio, i.id).toBe(i.edificio);
     }
     expect(new Set(INVESTIGACIONES.map((i) => i.id)).size).toBe(INVESTIGACIONES.length);
-    // Yoga and the martial arts, in the training centre; the animal shelter, in the living-together centre.
+    // Yoga and the martial arts, in the training centre.
     expect(investigacionesDe("gimnasio").map((i) => i.id)).toEqual(expect.arrayContaining(["yoga", "tecnicas", "fuerza"]));
-    expect(investigacion("cuidado-animales")!.edificio).toBe("convivencia");
   });
   it("el conocimiento se compra por paquetes en el centro de ciencias: nada lo produce solo, y alcanza para todo (Berón 2026-12-27)", () => {
     for (const e of EDIFICIOS) expect(e.produce?.conocimiento ?? 0, e.id).toBe(0);

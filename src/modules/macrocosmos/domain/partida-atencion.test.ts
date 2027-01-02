@@ -131,7 +131,7 @@ describe("investigar y llamar gente piden a alguien dentro, que es también quie
     b.grado = 3;
     expect(p.atiende(casa)).toBe(true);
     expect(p.trabajo(casa)).toMatchObject({ puestos: 0, automatico: true });
-    expect(p.puedeUnirse(b, 1)).toEqual({ ok: true });
+    expect(p.puedeUnirse(b, 2)).toEqual({ ok: true });
   });
 
   it("lo que un edificio da por sí solo sigue igual sin nadie: el comandante da lo suyo y se defiende", () => {

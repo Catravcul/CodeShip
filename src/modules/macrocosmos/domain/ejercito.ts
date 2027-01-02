@@ -1,4 +1,4 @@
-import { type Grande, AGUA, COMBATE, EDIFICIOS, DUREZA, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, combateDe, edificio, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
+import { type Grande, AGUA, COMBATE, EDIFICIOS, DUREZA, EVOLUCION, GASTABLES, HEROES, NIVELES, POBLACION, PROFESIONES, RECURSOS, casaDe, edificio, llegaCon, nivel, rinde, type Grado, type Nivel, type Precio, type Profesion, type Recurso, type Recursos } from "../data/ejercito";
 import { investigacion, type Efecto } from "../data/investigaciones";
 
 /**
@@ -23,8 +23,6 @@ export interface Bando {
   readonly tropas: Readonly<Partial<Record<Nivel, number>>>;
   /** The researches it has done (data/investigaciones.ts ids). */
   readonly investigadas?: readonly string[];
-  /** How many of the sanctuary's species it has faced and defeated. */
-  readonly vencidos?: number;
   /** Whom of those who go with them it has beaten (data/grupos-fauna.ts `haVencido`). */
   readonly grandes?: readonly Grande[];
   /** What its colossal commander gives, if it is the Solar one (data/santuarios-guerra.ts); missing: BIO-001's water. */
@@ -46,7 +44,7 @@ export function alumbrados(edificios: readonly string[], s: RindeSolar): number 
   return edificios.includes("comandante") ? Math.min(s.hasta, edificios.filter((id) => id !== "comandante").length) : 0;
 }
 
-export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "poblacionConvivencia" | "produce">;
+export type Factor = Exclude<keyof Efecto, "conocimiento" | "poblacionResidencia" | "produce">;
 /** What its researches multiply that by, all together (1: none). */
 export function mejora(b: Pick<Bando, "investigadas">, que: Factor): number {
   return (b.investigadas ?? []).reduce((k, id) => k * (investigacion(id)?.efecto[que] ?? 1), 1);
@@ -58,9 +56,8 @@ function mejoraProduce(b: Bando, r: Recurso): number {
 
 /** Population the side has (its cap, by its buildings — the Residencias raise it — never past the hard cap) and what its army uses. */
 export function poblacion(b: Bando): { readonly tope: number; readonly usado: number } {
-  const suma = (que: "poblacionResidencia" | "poblacionConvivencia") => (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto[que] ?? 0), 0);
-  const mas: Readonly<Record<string, number>> = { residencias: suma("poblacionResidencia"), convivencia: suma("poblacionConvivencia") };
-  const tope = Math.min(b.limite ?? POBLACION.porPlaza, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (mas[id] ?? 0)) * rinde(b.pasos?.[i])), 0));
+  const porResidencia = (b.investigadas ?? []).reduce((s, id) => s + (investigacion(id)?.efecto.poblacionResidencia ?? 0), 0);
+  const tope = Math.min(b.limite ?? POBLACION.porPlaza, b.edificios.reduce((s, id, i) => s + Math.round(((edificio(id)?.poblacion ?? 0) + (id === "residencias" ? porResidencia : 0)) * rinde(b.pasos?.[i])), 0));
   const usado = NIVELES.reduce((s, v) => s + (b.tropas[v.nivel] ?? 0) * v.coste.poblacion, 0);
   return { tope, usado };
 }
@@ -115,7 +112,7 @@ export function falta(r: Recursos, p: Precio): Recurso | undefined {
   return GASTABLES.find((k) => r[k] < (p[k] ?? 0));
 }
 
-export type Motivo = "edificio" | "investigacion" | "combate" | "animales" | Grande | "grado" | "tope" | "poblacion" | Recurso;
+export type Motivo = "edificio" | "investigacion" | "maestros" | Grande | "grado" | "tope" | "poblacion" | Recurso;
 
 /** The conocimiento gathered that unlocks level n. */
 export const saberNivel = (n: Nivel): number => nivel(n).conocimiento;
@@ -135,10 +132,8 @@ export function puedeReclutar(b: Bando, n: Nivel, profesion: Profesion = "guerre
   const casa = casaDe(n, profesion);
   if (!casa || !b.edificios.includes(casa)) return { ok: false, motivo: "edificio" };
   if (v.investigacion && !b.investigadas?.includes(v.investigacion)) return { ok: false, motivo: "investigacion" };
-  // The masters come of a symbiosis with the sanctuary's animals: science (above), combat and having faced them.
-  const combate = combateDe(n);
-  if (combate.length && !combate.some((c) => b.investigadas?.includes(c))) return { ok: false, motivo: "combate" };
-  if ((b.vencidos ?? 0) < (v.animales ?? 0)) return { ok: false, motivo: "animales" };
+  // Once the main building is multispecies, whoever joins is a master.
+  if (n < llegaCon(b.grado)) return { ok: false, motivo: "maestros" };
   const tiene = b.tropas[n] ?? 0;
   const grado = n === 5 ? HEROES.gradoPorHeroe[tiene] ?? 4 : v.grado;
   if (v.tope !== undefined && tiene >= v.tope) return { ok: false, motivo: "tope" };

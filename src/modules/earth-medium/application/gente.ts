@@ -1,11 +1,11 @@
 import type { Corro, Pisa } from "@modules/personajes/domain/corros";
-import { CLAROS_TIERRA, LLEGADA_TIERRA, NODOS_TIERRA, PLAZA, type NodoTierra } from "../data/earth-medium";
+import { CLAROS_TIERRA, LLEGADA_TIERRA, NODOS_TIERRA, SUELO_ISLA, type NodoTierra } from "../data/earth-medium";
 import { giroDe } from "@modules/nubes-abierto/data/nubes-abierto";
 import { agua, altura, alturaIsla } from "../domain/terreno";
 
 /**
  * DÓNDE ESTÁ LA GENTE DE EARTH MEDIO en cada parte del día (docs/design/earth-medium.md «Su gente»; reglas.md §6.6: todos los
- * humanos, en todos los santuarios): en los claros del terreno y en las plazas de cuatro edificios.
+ * humanos, en todos los santuarios): en los claros del terreno y en las plazas de siete edificios.
  */
 export const LLEGADA_GENTE = LLEGADA_TIERRA;
 
@@ -21,14 +21,20 @@ const HACE: Readonly<Record<(typeof CLAROS_TIERRA)[number]["id"], Corro["hace"]>
   lomas: { entrenamiento: "lucha", tareas: "estudiar", libre: "mirar" },
 };
 const PLAZAS: Readonly<Record<string, { readonly sitio: string; readonly hace: Corro["hace"] }>> = {
-  maestro: { sitio: "la plaza del Edificio Maestro", hace: { dormir: "meditar", desayuno: "comer", tareas: "estudiar", libre: "meditar" } },
+  maestro: { sitio: "el jardín del Edificio Maestro", hace: { dormir: "meditar", desayuno: "comer", tareas: "estudiar", libre: "meditar" } },
   residencias: { sitio: "la plaza de las Residencias", hace: { dormir: "dormir", desayuno: "comer", comida: "comer", libre: "mirar" } },
   entrenamiento: { sitio: "el patio del Centro de Entrenamiento", hace: { entrenamiento: "lucha", tareas: "fuerza" } },
+  alimentacion: { sitio: "el patio del Centro de Alimentación", hace: { desayuno: "comer", tareas: "mirar", comida: "comer" } },
+  ciencias: { sitio: "la plaza del Centro de Ciencias", hace: { tareas: "estudiar", libre: "estudiar" } },
+  hospital: { sitio: "la plaza del Hospital", hace: { dormir: "meditar", tareas: "mirar", libre: "meditar" } },
   convivencia: { sitio: "la plaza de Artes y Cultura", hace: { tareas: "estudiar", comida: "comer", libre: "asana" } },
 };
 export const CORROS_TIERRA: readonly Corro[] = [
   ...CLAROS_TIERRA.map((c): Corro => ({ ...c, hace: HACE[c.id] })),
-  ...NODOS_TIERRA.filter((n) => PLAZAS[n.id]).map((n): Corro => ({ id: n.id, ...PLAZAS[n.id]!, ...enIsla(n, PLAZA.x, PLAZA.z), y: alturaIsla(n), r: PLAZA.r - 2 })),
+  ...NODOS_TIERRA.flatMap((n): Corro[] => {
+    const q = SUELO_ISLA[n.id]!.plaza;
+    return q && PLAZAS[n.id] ? [{ id: n.id, ...PLAZAS[n.id]!, ...enIsla(n, q.x, q.z), y: alturaIsla(n) + q.y, r: q.r - 0.8 }] : [];
+  }),
 ];
 
 /** Where one can stand: on a plaza, its ground; on the land, dry and nearly level. */

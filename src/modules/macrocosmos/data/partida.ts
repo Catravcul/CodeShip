@@ -147,18 +147,19 @@ export const RIVAL = {
    */
   plan: [
     "gimnasio", "inv:grimorio", "invernadero", "depuradora", "biblioteca", "inv:fundamentos", "residencias", "invernadero", "inv:canalizacion", "convivencia",
-    "inv:nucleo-explosivo", "inv:cuidado-animales", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
+    "inv:nucleo-explosivo", "inv:fuerza", "campos", "inv:trayectoria", "residencias", "hospital", "inv:concentracion",
     "amp:invernadero", "inv:yoga", "taller", "inv:blindaje", "inv:maestria", "residencias", "grado:3", "inv:tecnicas", "inv:sinergia",
     "inv:observacion", "residencias", "inv:doctrina", "invernadero", "inv:resistencia", "campos", "amp:gimnasio", "inv:coordinacion", "residencias",
     "inv:ampliacion-residencial", "amp:residencias", "inv:recuperacion-mental", "amp:comandante", "inv:recuperacion", "inv:conservacion", "inv:nutricion",
     "inv:agilidad", "residencias", "invernadero", "amp:invernadero",
-    "inv:habitaciones-especies", "inv:estudio-especies", "amp:convivencia", "amp:convivencia",
     "inv:diagnostico", "inv:maternidad", "inv:quirofanos", "inv:medicina", "inv:morgue", "amp:hospital", "amp:hospital",
   ],
   /** It hardens a building (domain/rival.ts `endurece`) only with this many times its price at hand: never instead of what its plan is saving for. */
   duroCon: 3,
   /** Level 1 people it takes on at most (on a map for more than play, as many times more as its limit is): the rest of its population is for the higher levels. */
   iniciados: 20,
+  /** The share of its limit its masters and beginners take between them at most, for the same reason. */
+  maestros: 0.5,
   /** Once its plan is done, with this share of its population used it makes room for more, up to its limit. */
   lleno: 0.8,
   /** While it saves it still keeps this many fighters, one more every so many seconds, up to so many (past them it saves, or it would spend everything on people and never grow). */
@@ -172,8 +173,8 @@ export const RIVAL = {
   crece: 1.3,
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
-  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for (with a chimera or an abomination, so many times its energy between them, of those within `cercaM` of home; with `casi` of that gathered, its waves wait for the rest at most so many of their turns), once they are all this near it (m), until it has beaten so many species. */
-  caza: { desdeS: 60, van: 3, refuerzo: 4, porCada: 180, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
+  /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for (with a chimera or an abomination, so many times its energy between them, of those within `cercaM` of home; with `casi` of that gathered, its waves wait for the rest at most so many of their turns), once they are all this near it (m), until it has beaten so many species; and a chimera or an abomination, once it has beaten `antes`. */
+  caza: { desdeS: 60, van: 3, refuerzo: 4, porCada: 180, primera: 1.7, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5, antes: 3 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
   /** It pays an outsider for a post it has nobody for only with this many hours' wages at hand. */

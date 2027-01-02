@@ -9,6 +9,10 @@ En paz están en su **forma humana**; la **liberada**, más poderosa, solo sale 
 | Sabana | el Wendigo de la Sabana (1,92 m; 3,20 m) | la Wendigo de la Sabana (1,92 m; 3,20 m) |
 | Earth medio (**provisionales**) | el Wendigo de la Tierra (1,92 m; 3,50 m) | la Wendigo de la Tierra (1,92 m; 3,50 m) |
 | El reino de las nubes (**provisionales**) | el Wendigo de las Nubes (1,92 m; 3,50 m) | la Wendigo de las Nubes (1,92 m; 3,50 m) |
+| El fondo marino (**provisionales**) | el Wendigo del Fondo Marino (1,92 m; 3,50 m) | la Wendigo del Fondo Marino (1,92 m; 3,50 m) |
+| El santuario subterráneo (**provisionales**) | el Wendigo del Oasis Subterráneo (1,92 m; 3,50 m) | la Wendigo del Oasis Subterráneo (1,92 m; 3,50 m) |
+| La nave de agua (**provisionales**) | el Wendigo de la Nave de Agua (1,92 m; 3,50 m) | la Wendigo de la Nave de Agua (1,92 m; 3,50 m) |
+| La isla (**provisionales**) | el Wendigo de la Isla (1,92 m; 3,50 m) | la Wendigo de la Isla (1,92 m; 3,50 m) |
 
 **Su nombre** (Berón, 2026-12-27): «de momento todos se llamarán wendigo», uno solo para los jefes finales de todos los
 santuarios, con variaciones para cada uno. Que los de fuera del Polo lleven el de su santuario («de la Sabana») para
@@ -22,7 +26,7 @@ distinguirse es lectura nuestra; lo vigila `jefes/domain/jefes.test.ts`.
   un poco: a contraluz se les ve la cara.
 - **Espíritus** (`jefes/domain/espiritus.ts`, `adapters/three/espiritus.ts`, modelos de `tools/blender/espiritus.py`): elefante, jirafa,
   león, rinoceronte, guepardo y chacal, los mismos para los dos de la Sabana. Nunca pasan por delante de la cara.
-- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana, el Polo y el reino de las nubes): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
+- **En la escena** (`src/jefes-escena.ts`, hoy en la Sabana, el Polo, el reino de las nubes, la nave y la isla, entre otros): se cargan a 120 m; sus espíritus se dibujan a 45 m, y la forma liberada se pide a 70 m
   (o al hacer falta) para que esté lista. Peso en el móvil: los seis espíritus, 67.000 triángulos (antes 196.000).
 
 ## Cuándo se liberan: un hechizo pasivo (regla de Berón, 2026-12-27 12:11)
@@ -161,6 +165,52 @@ No hay lámina de ellos: **el diseño es nuestro**, hasta que Berón dibuje el s
 - **Modelos:** `tools/blender/lamina_tierra.py` y `tierra_liberados.py` (`el`, `ella`), sobre los del oasis, con sus piezas en
   `tierra_piezas.py`; los espíritus, en `espiritus.py`. Los ligeros de guerra, `tools/guerra/ligeros.mjs wendigo-tierra wendigo-tierra-ella`
   y `heroes.mjs jefes wendigo-tierra wendigo-tierra-ella`.
+
+## En la nave de agua (provisionales)
+
+Berón (2027-01-02): «se pueden usar edificios provisionales y lo mismo para los guardianes y wendigos». No hay lámina de ellos:
+**el diseño es nuestro**, hasta que él dibuje el suyo.
+
+- **Quiénes son:** un hombre y una mujer sin pueblo concreto (*de dónde son, por decidir con Berón*): nada de lo que visten es de
+  una cultura viva.
+- **Él:** casco de cráneo de delfín con la púa del cangrejo herradura, y hojas de kelp que caen de la espalda con gotas de luz cian.
+  **Ella:** cráneo de celacanto con su aleta de radios, dos conchas de nautilo en las sienes y pétalos de nácar; luz violeta.
+- **Los dos:** el cuerpo, la ropa corta, el hueso calado, los grilletes rotos, el medio disco y la cola de los del oasis, en los tonos
+  de la nave. **Liberados:** la figura encorvada de los del oasis, con sus cráneos (`CUERPO_NAVE_EL`, `CUERPO_NAVE_ELLA`).
+- **Espíritus** (los cuatro con los dos, de las insignias de la nave), y por qué merecen que se les vea:
+
+| Animal | Lo que le hemos hecho | Fuente |
+|---|---|---|
+| Delfín | más de 6 millones ahogados en las redes del atún entre 1959 y 1976 | real · [NOAA Fisheries](https://www.fisheries.noaa.gov/) |
+| Cangrejo herradura | molido para abono, más de 1,5 millones al año entre 1850 y 1920; hoy se le saca la sangre azul | real · [Extinction Stories](https://pressbooks.pub/extinctionstories/chapter/atlantic-horseshoe-crab/) |
+| Celacanto | lo creían extinto; muere como captura accidental, en peligro crítico | real · [Wikipedia](https://en.wikipedia.org/wiki/Coelacanth) |
+| Nautilo | pescado de más para vender su concha | real · [NOAA Fisheries](https://www.fisheries.noaa.gov/species/chambered-nautilus) |
+
+- **Dónde se ven:** en el gimnasio, delante de donde llega Doménica, uno a cada lado (`aerial-sanctuary/data/jefes-llegada.ts`); en
+  «Personajes» del Mapa; y en Catálogos, Guardianes, Wendigos (`?guardianes=nave-hombre`, `nave-mujer`). La nave no es un bando de
+  las guerras: no tienen modelo ligero ni hechizos.
+- **Modelos:** `tools/blender/lamina_nave.py` y `nave_liberados.py` (`el`, `ella`), sobre los del oasis, con sus piezas en
+  `nave_piezas.py`; los espíritus, en `espiritus.py`.
+
+## En la isla (provisionales)
+
+Tampoco hay lámina: **el diseño es nuestro**, como el de los de la nave, y con las mismas piezas comunes.
+
+- **Él:** casco de cráneo de tortuga gigante con la capucha de placas de su concha y el verde de la chumbera; luz amarilla.
+  **Ella:** cráneo de iguana marina con su cresta de púas y pétalos del verde mar al rojo; luz naranja de lava.
+- **Liberados:** `CUERPO_ISLA_EL`, `CUERPO_ISLA_ELLA`.
+- **Espíritus** (los cuatro con los dos, de las insignias de la isla):
+
+| Animal | Lo que le hemos hecho | Fuente |
+|---|---|---|
+| Tortuga gigante | embarcada viva como despensa: unas 200.000 de las Galápagos | real · [Galapagos Conservation Trust](https://galapagosconservation.org.uk/?p=6309) |
+| Iguana marina | el petróleo de un barco mató en un año al 62 % de las de Santa Fe (2001) | real · [Princeton](https://www.princeton.edu/news/2002/06/11/low-level-oil-spills-can-cause-serious-damage) |
+| Gavilán de Galápagos | perseguido hasta desaparecer de cinco islas: quedan unas 150 parejas | real · [Wikipedia](https://en.wikipedia.org/wiki/Galapagos_hawk) |
+| Iguana terrestre | borrada de la isla de Santiago después de 1835; en 2019 devolvieron más de 1.400 | real · [Smithsonian Magazine](https://www.smithsonianmag.com/smart-news/iguana-last-documented-charles-darwin-has-been-reintroduced-galapagos-island-180971209) |
+
+- **Dónde se ven:** en la explanada de la cara sur, delante de donde se llega (`jefes-llegada.ts`); en «Personajes» del Mapa, también
+  desde el reino; y en Catálogos (`?guardianes=isla-hombre`, `isla-mujer`). La isla tampoco es un bando de las guerras.
+- **Modelos:** `tools/blender/lamina_isla.py`, `isla_liberados.py` e `isla_piezas.py`.
 
 ## En el fondo marino (provisionales)
 

@@ -100,6 +100,20 @@ const JEFE_TIERRA = {
   fuente: "Diseño nuestro, provisional (sin lámina todavía, 2027-01-02)",
 } as const;
 
+/**
+ * The water ship's and the island's (Berón 2027-01-02: «se pueden usar edificios provisionales y lo mismo para los guardianes
+ * y wendigos»): no sheet of them yet, provisional and ours, each pair with the spirits of four of its own insignias.
+ */
+const PROVISIONAL = {
+  alto: { humana: 1.92, liberada: 3.5 },
+  poses: { humana: "firme", liberada: "acechante" },
+  fuente: "Diseño nuestro, provisional (sin lámina todavía, 2027-01-02)",
+} as const;
+const DE_LA_NAVE = ["delfin", "limulo", "celacanto", "nautilo"] as const;
+const JEFE_NAVE = { ...PROVISIONAL, escenario: "nave", espiritus: { humana: DE_LA_NAVE, liberada: DE_LA_NAVE } } as const;
+const DE_LA_ISLA = ["tortuga-gigante", "iguana-marina", "gavilan", "iguana-terrestre"] as const;
+const JEFE_ISLA = { ...PROVISIONAL, escenario: "isla", espiritus: { humana: DE_LA_ISLA, liberada: DE_LA_ISLA } } as const;
+
 export const JEFES: readonly JefeFinal[] = [
   {
     id: "wendigo",
@@ -141,6 +155,10 @@ export const JEFES: readonly JefeFinal[] = [
   { ...JEFE_OASIS, id: "oasis-mujer", nombre: "La Wendigo del Oasis Subterráneo", sexo: "mujer", luz: { borde: 0xffc890, dentro: 0xc83c2a }, espiritus: { humana: DEL_OASIS_ELLA, liberada: DEL_OASIS_ELLA }, figuras: { humana: "Oasis mujer" } },
   { ...JEFE_TIERRA, id: "earth-medium-hombre", nombre: "El Wendigo de la Tierra", sexo: "hombre", luz: { borde: 0xd8ffb0, dentro: 0x3f8a2a }, figuras: { humana: "Tierra hombre" } },
   { ...JEFE_TIERRA, id: "earth-medium-mujer", nombre: "La Wendigo de la Tierra", sexo: "mujer", luz: { borde: 0xfff0b8, dentro: 0xb07a1c }, figuras: { humana: "Tierra mujer" } },
+  { ...JEFE_NAVE, id: "nave-hombre", nombre: "El Wendigo de la Nave de Agua", sexo: "hombre", luz: { borde: 0xc8fff8, dentro: 0x1f9aa8 }, figuras: { humana: "Nave hombre" } },
+  { ...JEFE_NAVE, id: "nave-mujer", nombre: "La Wendigo de la Nave de Agua", sexo: "mujer", luz: { borde: 0xdccfff, dentro: 0x5a3cc8 }, figuras: { humana: "Nave mujer" } },
+  { ...JEFE_ISLA, id: "isla-hombre", nombre: "El Wendigo de la Isla", sexo: "hombre", luz: { borde: 0xfff0a8, dentro: 0xb8861c }, figuras: { humana: "Isla hombre" } },
+  { ...JEFE_ISLA, id: "isla-mujer", nombre: "La Wendigo de la Isla", sexo: "mujer", luz: { borde: 0xffc0a0, dentro: 0xc83c1c }, figuras: { humana: "Isla mujer" } },
 ];
 
 export const jefesDe = (escenario: string): readonly JefeFinal[] => JEFES.filter((j) => j.escenario === escenario);

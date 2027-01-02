@@ -1,5 +1,7 @@
+import { ROPA_OFICIO } from "@modules/personajes/data/piezas";
+import type { UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import type { Rol } from "../data/ejercito";
-import { CUIDA_ANIMALES, JORNADA_GUERRA, PASOS, TAREAS, type Bloque, type Carga, type Paso } from "../data/jornada-guerra";
+import { CUIDA_ANIMALES, JORNADA_GUERRA, PASOS, ROPA_ANIMALES, ROPA_EDIFICIO, ROPA_OBRA, TAREAS, type Bloque, type Carga, type Paso } from "../data/jornada-guerra";
 import type { Turno } from "./horario";
 import type { Punto } from "./terreno";
 
@@ -49,3 +51,31 @@ export function diceQuehacer(u: { readonly rival?: number; readonly quehacer?: Q
   const que = u.acarreo ? (u.acarreo === "ida" ? "va a por material" : "lleva material a la obra") : u.quehacer?.paso.dice;
   return que ? `${que[0]!.toUpperCase()}${que.slice(1)}` : "";
 }
+
+/** What of someone says what they are at now: their role, whom they fight, their order, the post they hold and their day's task. */
+export interface EnFaena {
+  readonly profesion: Rol;
+  readonly rival?: number;
+  readonly orden: { readonly tipo: string; readonly edificio?: number };
+  readonly trabaja?: number;
+  readonly quehacer?: Quehacer;
+  readonly acarreo?: "ida" | "vuelta";
+}
+/**
+ * The uniform of the work someone is at now: in a fight or with any other order, their role's; at the works, the builder's; on
+ * their way to a post or in it, its building's (`tipoDe`); with the animals, the keepers'. None in their free time: whoever
+ * has clothes of their own wears them.
+ */
+export function uniformeDeFaena(u: EnFaena, tipoDe: (edificio: number) => string | undefined): UniformeId | undefined {
+  const rol = ROPA_OFICIO[u.profesion] ?? "entrenamiento";
+  const puesto = u.trabaja ?? (u.orden.tipo === "trabajar" ? u.orden.edificio : undefined);
+  if (puesto !== undefined) return ROPA_EDIFICIO[tipoDe(puesto) ?? ""] ?? rol;
+  if (u.rival !== undefined) return rol;
+  if (u.acarreo || u.orden.tipo === "obrar") return ROPA_OBRA;
+  if (u.orden.tipo === "alimentar") return ROPA_ANIMALES;
+  if (u.orden.tipo !== "quieto" || !u.quehacer) return rol;
+  if (u.quehacer.manada !== undefined || CUIDA_ANIMALES.includes(u.quehacer.paso)) return ROPA_ANIMALES;
+  return u.quehacer.bloque === "tareas" || u.quehacer.bloque === "estudio" ? rol : undefined;
+}
+/** Every uniform `uniformeDeFaena` may answer: each has its light models (tools/guerra/gente.mjs). */
+export const ROPAS_GUERRA: readonly UniformeId[] = [...new Set<UniformeId>([...(Object.keys(TAREAS) as Rol[]).map((r) => ROPA_OFICIO[r]!), ROPA_OBRA, ROPA_ANIMALES, ...Object.values(ROPA_EDIFICIO)])];

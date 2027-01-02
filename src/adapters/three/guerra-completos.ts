@@ -10,7 +10,7 @@ import { ROPA_OFICIO, type BaseCuerpo } from "@modules/personajes/data/piezas";
 import { carasDe, type Receta } from "@modules/personajes/domain/receta";
 import { rondaDragonPolo } from "@modules/polo/data/dragon-hielo";
 import { rondaDragonSabMap } from "@modules/sabana/domain/guardian";
-import { BUCEO } from "@modules/sanctuary-one/domain/ropa";
+import { BUCEO, type UniformeId } from "@modules/sanctuary-one/domain/ropa";
 import { ZANCADA_HEROE_S } from "@modules/sanctuary-one/domain/wendigo";
 import { DragonHieloVista } from "./dragon-hielo";
 import { EN_GUERRA, poderDeHuesos } from "./poderes-guardianes";
@@ -47,6 +47,8 @@ export interface Quien {
   readonly heroe?: string;
   /** The recipe of the hero the player made, if it is theirs. */
   readonly receta?: Receta;
+  /** The uniform of what they are at now (domain/jornada-guerra.ts `uniformeDeFaena`); none, their own clothes. */
+  readonly ropa?: UniformeId;
 }
 export interface Donde {
   readonly x: number;
@@ -242,7 +244,7 @@ export class Completos {
       // Their freed form is asked for meanwhile: it is there when its moment comes.
       this.pideUnico(u, modelo);
       const id = modeloDePersona(s.jefes![u.jefe ?? 0]!.humano);
-      return !!id && this.enGrupo(`5h|${id}${d.agua ? AGUA : ""}`, () => personaEn(id, d.agua), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
+      return !!id && this.enGrupo(`5h|${id}${d.agua ? AGUA : ""}`, () => personaEn(id, d.agua ? "buceo" : undefined), CAP.jefe, d, fase, TALLA_UNIDAD.jefeHumano);
     }
     return this.unico(u, modelo, d);
   }
@@ -277,7 +279,7 @@ export class Completos {
     const deRopa = (q: Receta["ropa"]) => `ropa|${q}|${r.base}`;
     // Until the wetsuit comes, they swim in their role's clothes.
     if (d.agua) this.pideGente(deRopa("buceo"), () => this.traje("buceo", r.base));
-    const ropa = d.agua && this.cabe(deRopa("buceo")) ? "buceo" : (ROPA_OFICIO[u.profesion] ?? "entrenamiento");
+    const ropa = d.agua && this.cabe(deRopa("buceo")) ? "buceo" : (u.ropa ?? ROPA_OFICIO[u.profesion] ?? "entrenamiento");
     const cara = `cara|${u.santuario}|${i}`;
     const pelo = tapaPelo(ropa) ? undefined : `pelo|${u.santuario}|${i}`;
     const traje = deRopa(ropa);
@@ -300,30 +302,33 @@ export class Completos {
 
   private heroe(u: Quien, d: Donde, fase: number): boolean {
     const r = u.receta;
-    if (r) return this.enGrupo(`heroe|propio|${u.id}${d.agua ? AGUA : ""}`, () => partesDe(d.agua ? { ...r, ropa: "buceo" } : r), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+    // At work, in its uniform (Berón 2027-01-02); under water, in the wetsuit; in their free time, as they dress.
+    const ropa = d.agua ? "buceo" : u.ropa;
+    const clave = ropa ? `${CAMBIADA}${ropa}` : "";
+    if (r) return this.enGrupo(`heroe|propio|${u.id}${clave}`, () => partesDe(ropa ? { ...r, ropa } : r), CAP.unico, d, fase, TALLA_UNIDAD.gente, undefined, () => partesDe(r));
     const id = modeloDePersona(u.heroe!);
-    return !!id && this.enGrupo(`heroe|${id}${d.agua ? AGUA : ""}`, () => personaEn(id, d.agua), CAP.unico, d, fase, TALLA_UNIDAD.gente);
+    return !!id && this.enGrupo(`heroe|${id}${clave}`, () => personaEn(id, ropa), CAP.unico, d, fase, TALLA_UNIDAD.gente, undefined, () => personaEn(id));
   }
 
   private pideGente(k: string, partes: () => Promise<Cargado>): void {
     if (!this.grupos.has(k)) this.pide(k, async () => new Multitud(await partes(), CAP.gente, this.viste, k.startsWith("ropa|") ? esPiel : undefined));
   }
 
-  private pidePersona(k: string, partes: () => Promise<Cargado>, cap: number, mide?: number): void {
+  private pidePersona(k: string, partes: () => Promise<Cargado>, cap: number, mide?: number, suyas?: () => Promise<Cargado>): void {
     if (this.grupos.has(k)) return;
     this.pide(k, async () => {
       const ps = await partes();
-      this.altos.set(k, mide ?? altoDe(ps));
+      this.altos.set(k, mide ?? altoDe(suyas ? await suyas() : ps));
       return new Multitud(ps, cap, this.viste);
     });
   }
 
-  /** A model on the game's joints, `alto` metres tall. */
+  /** A model on the game's joints, `alto` metres tall. `suyas`: in their own clothes, which say how tall they are whatever hat their work puts on them. */
   /** `mide`: how tall the figure counts as, when that is not its parts' top (a master's body, whatever horns its animal's head has). */
-  private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number, mide?: number): boolean {
-    this.pidePersona(k, partes, cap, mide);
+  private enGrupo(k: string, partes: () => Promise<Cargado>, cap: number, d: Donde, fase: number, alto: number, mide?: number, suyas?: () => Promise<Cargado>): boolean {
+    this.pidePersona(k, partes, cap, mide, suyas);
     // Until their wetsuit comes (or if it fails), they swim in their own clothes.
-    if (k.endsWith(AGUA) && !this.cabe(k)) k = k.slice(0, -AGUA.length);
+    if (k.includes(CAMBIADA) && !this.cabe(k)) k = k.slice(0, k.lastIndexOf(CAMBIADA));
     return this.dibuja(k, d, fase, (alto / (this.altos.get(k) ?? PERSONA_M)) * d.k, alto);
   }
 
@@ -471,9 +476,10 @@ function partesDeMaestro(id: string, rol: Rol, esfera: number, agua = false): Ca
 }
 const AVIO = "avio";
 /** What the groups of those under water add to their name. */
-const AGUA = "|agua";
+const CAMBIADA = "~";
+const AGUA = `${CAMBIADA}buceo`;
 /** A person of the catalogue, in their clothes or, under water, in the wetsuit. */
-const personaEn = (id: PersonaModelada, agua = false): Promise<Cargado> => (agua ? partesConUniforme(id, "buceo", new CubeFigure().articulaciones) : cargarPartes(urlModeloPersona(id)));
+const personaEn = (id: PersonaModelada, ropa?: UniformeId): Promise<Cargado> => (ropa ? partesConUniforme(id, ropa, new CubeFigure().articulaciones) : cargarPartes(urlModeloPersona(id)));
 
 /** How tall someone is, not counting what they carry. */
 function altoDe(ps: Cargado): number {

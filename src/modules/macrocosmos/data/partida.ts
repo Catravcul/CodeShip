@@ -173,7 +173,7 @@ export const RIVAL = {
   /** The key places it settles: the first one (s), one more every so many seconds, at most; and who holds one meanwhile. */
   puntos: { primeroS: 100, cadaS: 170, maximo: 4, guardia: 2 },
   /** It goes for the animals of its own land (duelos-fauna.ts) from then on (s), at least so many at a time and one for each so much energy of the group they go for (with a chimera or an abomination, so many times its energy between them, of those within `cercaM` of home; with `casi` of that gathered, its waves wait for the rest at most so many of their turns), once they are all this near it (m), until it has beaten so many species. */
-  caza: { desdeS: 60, van: 3, porCada: 180, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
+  caza: { desdeS: 60, van: 3, refuerzo: 4, porCada: 180, sobra: 1.3, aguarda: 3, casi: 0.7, cercaM: 120, juntosM: 45, especies: 5 },
   /** The level its hero and its Wendigos go with the waves from: until then they train, hunt and lend a hand. */
   heroe: { sale: 4 },
   /** It pays an outsider for a post it has nobody for only with this many hours' wages at hand. */

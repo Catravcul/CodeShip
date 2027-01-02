@@ -9,7 +9,7 @@
 export const TERMINAL = {
   edificio: "terminal",
   /** A flight every so many hours, with so many seats at its first step (more as it is enlarged, `rinde`). */
-  vuelo: { cadaH: 2, plazas: 16 },
+  vuelo: { cadaH: 2, plazas: 8 },
   /** Coming down, on the ground (they get off as it touches it) and going up again (s). */
   bajaS: 4,
   tierraS: 3,
@@ -33,4 +33,4 @@ export const VEHICULOS: Readonly<Record<TipoVehiculo, VehiculoDef>> = {
 /** How long one stands at each stop (s), and how many stops a bus makes at most in one round. */
 export const PARADA = { s: 1.2, maximo: 4 } as const;
 /** The avenue the vehicles go round the base by, between its two rings of plots (m from the main building): one lane each way. */
-export const AVENIDA = { ida: 51, vuelta: 46.8 } as const;
+export const AVENIDA = { ida: 50.7, vuelta: 45.2 } as const;

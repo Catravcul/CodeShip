@@ -147,6 +147,53 @@ describe("la Terminal de Vuelo, el edificio 11 (Berón 2027-01-02)", () => {
   });
 });
 
+describe("lo que encontró el revisor", () => {
+  /** A building of that kind by a key place, attended. */
+  const enClave = (p: Partida, tipo: string): EdificioGuerra => {
+    const e = conTodo(p, tipo);
+    const q = p.terreno.puntos[0]!;
+    Object.assign(e, p.terreno.pisable(q.x + 37, q.z));
+    return e;
+  };
+  it("un hospital en un punto clave tiene su ambulancia, y los vehículos paran ante los edificios de fuera sin meterse en ellos", () => {
+    const p = una();
+    const suyos = [enClave(p, "hospital"), enClave(p, "gimnasio")];
+    Object.assign(suyos[1]!, { z: suyos[1]!.z + 40 });
+    for (let i = 0; i < 2500; i++) {
+      p.avanza(0.1);
+      for (const v of p.turismo[0]!.vehiculos) for (const e of suyos) expect(Math.hypot(v.x - e.x, v.z - e.z)).toBeGreaterThan(radioDe(e.tipo) + 1);
+    }
+    for (const e of suyos) expect(e.visitas, e.tipo).toBeGreaterThan(0);
+  });
+  it("sin Residencias no viene nadie a quien no se pueda llevar", () => {
+    const p = una();
+    cae(p, el(p, "residencias"));
+    p.avanza(60);
+    expect(p.turismo[0]!.enCamino).toBe(0);
+  });
+  it("si atacan con la nave a medio bajar, vuelve a subir desde donde estaba", () => {
+    const p = una();
+    p.avanza(1);
+    const { t } = p.turismo[0]!.vuelo!;
+    el(p, "taller").calma = 0;
+    p.avanza(0.1);
+    const sube = TERMINAL.bajaS + TERMINAL.tierraS;
+    expect(((p.turismo[0]!.vuelo!.t - sube) / TERMINAL.subeS)).toBeCloseTo(1 - t / TERMINAL.bajaS, 1);
+  });
+  it("el rival sin con qué levantarla ahorra para ella: no gasta en otra cosa", () => {
+    const p = una();
+    const b = p.bandos[0]!;
+    cae(p, el(p, TERMINAL.edificio));
+    Object.assign(b.recursos, { energia: 150, materiaTecnica: 60, biomasa: 400, conocimiento: 0 });
+    b.dinero = 0;
+    const otros = p.edificios.map((e) => e.id);
+    const r = new Rival(p, b);
+    const nuevos = () => p.edificios.filter((e) => e.bando === 0 && !otros.includes(e.id));
+    while (p.tiempo < 90 && !nuevos().length) (r.piensa(), p.avanza(0.5));
+    expect([nuevos().map((e) => e.tipo), b.investigadas]).toEqual([[TERMINAL.edificio], []]);
+  });
+});
+
 describe("los vehículos", () => {
   it("van por la avenida, entre los dos anillos de solares, sin atravesar ningún edificio de la base", () => {
     const p = una();

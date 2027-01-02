@@ -1,7 +1,7 @@
 import { SERVICIOS } from "../data/economia";
-import { rinde } from "../data/ejercito";
+import { edificio, rinde } from "../data/ejercito";
 import { HORARIO } from "../data/horario";
-import { ANILLOS, PARTIDA } from "../data/partida";
+import { ANILLOS, PARTIDA, RADIO } from "../data/partida";
 import { AVENIDA, PARADA, TERMINAL, VEHICULOS, type TipoVehiculo } from "../data/turismo";
 import type { Punto, Terreno } from "./terreno";
 
@@ -123,7 +123,12 @@ export class Turismo {
   private aSalvo(): void {
     this.esperan = 0;
     this.revisan = [];
-    if (this.vuelo) Object.assign(this.vuelo, { trae: 0, t: Math.max(this.vuelo.t, TERMINAL.bajaS + TERMINAL.tierraS) });
+    if (this.vuelo) {
+      const { t } = this.vuelo;
+      const sube = TERMINAL.bajaS + TERMINAL.tierraS;
+      // (Still coming down, it climbs again from as high as it was.)
+      Object.assign(this.vuelo, { trae: 0, t: t < TERMINAL.bajaS ? sube + TERMINAL.subeS * (1 - t / TERMINAL.bajaS) : Math.max(t, sube) });
+    }
     for (const v of this.vehiculos) {
       v.lleva = [];
       // (On its way home already, or kept there.)
@@ -131,18 +136,27 @@ export class Turismo {
     }
   }
 
-  /** One vehicle for each building of the base that has them, and none of those gone. */
+  /** The buildings that keep a vehicle of that kind: those of the base, or, with none there, those it has out of it. */
+  private cocheras(b: Base, tipo: TipoVehiculo): readonly Destino[] {
+    const suyas = b.edificios.filter((e) => e.tipo === VEHICULOS[tipo].de);
+    const enCasa = suyas.filter((e) => lejosDe(b.centro, e) <= PARTIDA.casaM);
+    return enCasa.length ? enCasa : suyas;
+  }
+  /** One vehicle for each of them, and none of those gone. */
   private cochera(b: Base): void {
-    for (const tipo of Object.keys(VEHICULOS) as TipoVehiculo[]) for (const e of b.edificios) {
-      if (e.tipo !== VEHICULOS[tipo].de || lejosDe(b.centro, e) > PARTIDA.casaM || this.vehiculos.some((v) => v.de === e.id)) continue;
+    for (const tipo of Object.keys(VEHICULOS) as TipoVehiculo[]) for (const e of this.cocheras(b, tipo)) {
+      if (this.vehiculos.some((v) => v.de === e.id)) continue;
       this.vehiculos.push({ tipo, de: e.id, fase: "casa", ...this.puerta(b, e), yaw: 0, via: [], para: 0, lleva: [] });
     }
     const quedan = this.vehiculos.filter((v) => b.edificios.some((e) => e.id === v.de));
     if (quedan.length < this.vehiculos.length) this.vehiculos.splice(0, this.vehiculos.length, ...quedan);
   }
   /** Where a vehicle stops for a building: before it, on the avenue; out of the base, beside it. */
-  private puerta(b: Base, e: Punto): Punto {
-    return lejosDe(b.centro, e) > PARTIDA.casaM + 8 ? e : enRueda(b.centro, AVENIDA.ida, angulo(b.centro, e));
+  private puerta(b: Base, e: Destino): Punto {
+    if (lejosDe(b.centro, e) <= PARTIDA.casaM + 8) return enRueda(b.centro, AVENIDA.ida, angulo(b.centro, e));
+    // (On the side it comes from, clear of its wall.)
+    const q = enRueda(e, RADIO[edificio(e.tipo)!.papel] + 6, angulo(e, b.centro));
+    return this.t.pisable(q.x, q.z);
   }
 
   private vuela(b: Base, dt: number): void {
@@ -157,7 +171,9 @@ export class Turismo {
     }
     if ((this.horas += dt / HORARIO.horaS) < TERMINAL.vuelo.cadaH || this.vuelo || b.peligro || !b.terminal?.atendida) return;
     // No more than there is a place for: the sanctuary takes in only whom it can look after.
-    const sitio = b.edificios.reduce((s, e) => s + Math.max(0, e.plazas - e.visitas), 0) - this.enCamino;
+    // (Nor for where no vehicle goes.)
+    const van = (e: Destino): boolean => this.vehiculos.some((v) => (v.tipo === "ambulancia") === (e.tipo === VEHICULOS.ambulancia.de));
+    const sitio = b.edificios.reduce((s, e) => s + (van(e) ? Math.max(0, e.plazas - e.visitas) : 0), 0) - this.enCamino;
     const trae = Math.min(Math.round(TERMINAL.vuelo.plazas * rinde(b.terminal.paso)), sitio);
     if (trae <= 0) return;
     this.horas = 0;
@@ -240,9 +256,20 @@ export class Turismo {
     this.va(b, v, sig ? "reparte" : "vuelve", sig ?? b.edificios.find((e) => e.id === v.de)!);
   }
 
-  private va(b: Base, v: Vehiculo, fase: Vehiculo["fase"], a: Punto): void {
+  private va(b: Base, v: Vehiculo, fase: Vehiculo["fase"], a: Punto | Destino): void {
     v.fase = fase;
-    v.via = rutaA(this.t, b.centro, v, a);
+    v.via = rutaA(this.t, b.centro, v, "tipo" in a && lejosDe(b.centro, a) > PARTIDA.casaM + 8 ? this.puerta(b, a) : a);
+    // (Out of the base no avenue is kept clear: round whatever stands on its way.)
+    const fuera = b.edificios.filter((e) => lejosDe(b.centro, e) > PARTIDA.casaM + 8);
+    if (fuera.length) v.via = v.via.flatMap((q, i) => {
+      const p = i ? v.via[i - 1]! : v;
+      const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.z - p.z) / 3));
+      return Array.from({ length: n }, (_, k) => ({ x: p.x + ((q.x - p.x) * (k + 1)) / n, z: p.z + ((q.z - p.z) * (k + 1)) / n }));
+    });
+    for (const e of fuera) {
+      const r = RADIO[edificio(e.tipo)!.papel] + 6;
+      v.via = v.via.map((q) => (lejosDe(e, q) < r ? enRueda(e, r, lejosDe(e, q) < 0.1 ? angulo(e, v) : angulo(e, q)) : q));
+    }
   }
 }
 

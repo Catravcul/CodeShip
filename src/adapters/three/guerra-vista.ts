@@ -819,7 +819,7 @@ export class GuerraVista {
   private viajes(dt: number): void {
     const { p } = this;
     const fuera = new Set<number>();
-    for (const b of p.bandos) {
+    for (const b of p.bandos) if (!b.fuera) {
       const t = p.turismo[b.id]!;
       const color = this.colores[b.id]!;
       const mio = p.aliados(b.id, this.yo);

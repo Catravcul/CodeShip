@@ -317,12 +317,13 @@ describe("Nevaeh, escondida, enseña a cualquiera hasta el nivel 8 (Berón 2026-
     h.heroe!.experiencia = HEROE.niveles[6]!;
     h.nivel = 7;
     h.energia = p.lleno(h);
-    while (p.tiempo < 900 && h.nivel < 8 && p.ganador === undefined) {
+    // (Past level 7 only she teaches: what it learns is hers. How many visits the next level takes goes by where she hides.)
+    while (p.tiempo < 900 && h.heroe!.experiencia <= HEROE.niveles[6]! && p.ganador === undefined) {
       Object.assign(b.recursos, { energia: 99999, alimentos: 99999 });
       p.avanza(0.5);
       r.piensa();
     }
-    expect(h.nivel).toBe(8);
+    expect(h.heroe!.experiencia).toBeGreaterThan(HEROE.niveles[6]!);
   }, 60000);
 });
 

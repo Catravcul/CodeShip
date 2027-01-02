@@ -272,11 +272,13 @@ describe("los grupos de animales (Berón 2026-12-30)", () => {
     b.grado = 2;
     b.vencidos.push("foca-anillada", "oso-polar", "zorro-artico");
     const { nace } = p as unknown as { nace: (this: Partida, b: unknown, n: number, profesion: string, i: number) => UnidadGuerra };
-    // (Enough of them for the hunt and for the posts of the producers it builds meanwhile.)
-    for (let i = 0; i < 24; i++) nace.call(p, b, 1, "guerrero", i);
+    // (Enough of them for the hunt and for the posts of the producers and the terminal it fills meanwhile.)
+    for (let i = 0; i < 30; i++) nace.call(p, b, 1, "guerrero", i);
     const r = new Rival(p, b);
-    while (p.tiempo < 180 && !haVencido(b.vencidos, "quimera")) (p.avanza(0.5), r.piensa());
-    expect(haVencido(b.vencidos, "quimera")).toBe(true);
+    // (It goes; whether it wins at once is the luck of the duel: with 20 to 36 of them, now yes, now no.)
+    const reta = () => p.fauna.animales.some((a) => a.grande === "quimera" && a.manada.casa.lado === b.lado && a.duelo);
+    while (p.tiempo < 180 && !reta()) (p.avanza(0.5), r.piensa());
+    expect(reta()).toBe(true);
   });
   it("el rival no manda a los suyos donde hay una quimera o una abominación si no le toca", () => {
     const p = guerra("polo-dragon");

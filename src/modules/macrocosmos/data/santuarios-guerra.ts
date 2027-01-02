@@ -3,6 +3,7 @@ import { catastrofeDe } from "./catastrofe";
 import { edificio, type Edificio, type Grande } from "./ejercito";
 import type { Esfera } from "./hechizos";
 import { COMANDANTE } from "./mapa";
+import { TERMINAL } from "./turismo";
 import { actividad, type Actividad } from "./heroes";
 
 /**
@@ -625,13 +626,16 @@ export const santuarioGuerra = (escenario: string): SantuarioGuerra | undefined 
 export const dificultadDe = (escenario: string): (typeof DIFICULTADES)[Dificultad] => DIFICULTADES[santuarioGuerra(escenario)?.dificultad ?? "facil"];
 /** Whose buildings drawn by code a land has: its own sanctuary's. */
 export const obrasDe = (escenario: string): string => santuarioGuerra(escenario)?.antes ?? escenario;
+/** Those without a model that are drawn as an island too where the others are (guerra-modelos.ts `PROPIAS`): the terminal, until its plate comes. */
+export const islaHecha = (tipo: string): boolean => tipo === TERMINAL.edificio;
+const esIsla = (s: SantuarioGuerra, tipo: string): boolean => s.flotaIslaM !== undefined && (!!s.modelos[tipo] || islaHecha(tipo));
 /**
  * How high a building of a sanctuary floats in the open (m): those on a cloud, `flotaM`; those that are an island on its own
  * gas mini, `flotaIslaM`, and their colossal not at all, for its lake is on the ground.
  */
-export const flotaDe = (s: SantuarioGuerra, tipo?: string): number => (s.flotaIslaM === undefined || !tipo || !s.modelos[tipo] ? s.flotaM ?? 0 : edificio(tipo)?.nucleo ? 0 : s.flotaIslaM);
+export const flotaDe = (s: SantuarioGuerra, tipo?: string): number => (!tipo || !esIsla(s, tipo) ? s.flotaM ?? 0 : edificio(tipo)?.nucleo ? 0 : s.flotaIslaM!);
 /** Whether it floats on a cloud of its own: not one that is an island already. */
-export const sobreNube = (s: SantuarioGuerra, tipo: string): boolean => s.flotaIslaM === undefined || !s.modelos[tipo];
+export const sobreNube = (s: SantuarioGuerra, tipo: string): boolean => !esIsla(s, tipo);
 /** The colossal commanders a sanctuary starts with (Berón 2026-12-28 04:53): one, BIO-001's or its own, unless it says more. */
 export const colosalesDe = (escenario: string): readonly string[] => santuarioGuerra(escenario)?.colosales ?? ["comandante"];
 /** A side by where it comes from and whose map it fights on (`tierra`; Berón 2026-12-30: «el santuario se adapta y pasa a tener el colosal que corresponda al mapa, también los mini»). */

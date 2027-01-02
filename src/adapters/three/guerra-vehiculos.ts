@@ -32,10 +32,10 @@ function marcha(m: Marcha, w: number, l: number): THREE.BufferGeometry[] {
         ...[-0.24, 0, 0.24].map((k) => pieza(tubo(0.4, 0.4, 1.08, 8), 0x9aa4ac, [s * (w / 2 - 0.3), 0.75, k * l], [0, 0, Math.PI / 2])),
       ]);
     case "colchon":
-      return [pieza(tubo(1, 0.86, 0.7, 16), 0xdfe9f4, [0, 0.95, 0], [0, 0, 0], [w * 0.62, 1, l * 0.54]), pieza(tubo(0.8, 0.5, 0.35, 16), 0x8fe0ff, [0, 0.45, 0], [0, 0, 0], [w * 0.62, 1, l * 0.54])];
+      return [pieza(tubo(1, 0.86, 0.7, 16), 0xdfe9f4, [0, 0.95, 0], [0, 0, 0], [w * 0.55, 1, l * 0.54]), pieza(tubo(0.8, 0.5, 0.35, 16), 0x8fe0ff, [0, 0.45, 0], [0, 0, 0], [w * 0.55, 1, l * 0.54])];
     case "submarino":
       return [
-        ...lados.flatMap((s) => [pieza(tubo(0.75, 0.75, l * 0.7, 10), 0xf0a878, [s * (w / 2), 0.95, 0], [Math.PI / 2, 0, 0]), ...[1, -1].map((k) => pieza(bola(0.75), 0xf0a878, [s * (w / 2), 0.95, k * l * 0.35]))]),
+        ...lados.flatMap((s) => [pieza(tubo(0.65, 0.65, l * 0.7, 10), 0xf0a878, [s * (w / 2 - 0.45), 0.8, 0], [Math.PI / 2, 0, 0]), ...[1, -1].map((k) => pieza(bola(0.65), 0xf0a878, [s * (w / 2 - 0.45), 0.8, k * l * 0.35]))]),
         pieza(aro(1.1, 0.2), 0xd9a441, [0, 2.6, -l / 2 - 0.5]),
         pieza(caja(0.3, 1.9, 0.2), 0xd9a441, [0, 2.6, -l / 2 - 0.5], [0, 0, 0.7]),
         pieza(caja(0.3, 1.9, 0.2), 0xd9a441, [0, 2.6, -l / 2 - 0.5], [0, 0, -0.7]),

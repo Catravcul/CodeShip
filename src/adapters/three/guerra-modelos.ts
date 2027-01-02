@@ -13,7 +13,7 @@ import { vestirAnimal } from "./s1-maestros";
 import { edificio, type Rol } from "@modules/macrocosmos/data/ejercito";
 import { LARGO_POR_ALTO, LIBERADA, MEDIDAS, TALLA_UNIDAD, altoDe, medidaDe } from "@modules/macrocosmos/data/partida";
 import { NIVEL_TITAN } from "@modules/macrocosmos/data/titanes";
-import { obrasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
+import { islaHecha, obrasDe, flotaDe, santuarioGuerra } from "@modules/macrocosmos/data/santuarios-guerra";
 
 /**
  * WHAT THE WAR DRAWS (docs/design/macrocosmos.md §7): every building and everybody as ONE geometry in vertex colours, to be
@@ -209,6 +209,15 @@ const nido = (x: number, z: number, y: number, r: number, piel = 0x9a62c4): THRE
 /** What a sanctuary builds in its own way while it has no plates (`SENAS`' for the rest). */
 const PROPIAS: Readonly<Record<string, Readonly<Record<string, (t: Tonos) => THREE.BufferGeometry[]>>>> = {
   reino: {
+    // A flying island as its others, on the back of its gas manta (data/santuarios-guerra.ts `islaHecha`): the terminal's pad on its meadow.
+    terminal: (t) => [
+      pieza(bola(1, 2), 0x8fc4e6, [0, 1.9, 0], [0, 0, 0], [6.4, 1.7, 5.2]),
+      ...[1, -1].flatMap((s) => [pieza(new THREE.ConeGeometry(3.6, 6, 4), 0xa9d4f0, [s * 6, 2.3, 0], [0, 0, -s * 1.45], [1, 1, 0.9]), pieza(bola(0.55), 0xfff2b0, [s * 4.6, 2.9, 2.4]), pieza(bola(0.45), 0xfff2b0, [s * 6.4, 2.7, 0.9])]),
+      pieza(new THREE.ConeGeometry(8.4, 4.6, 11), 0xa79a94, [0, 4.6, 0], [Math.PI, 0, 0]),
+      pieza(tubo(9.5, 8.6, 1, 18), t.copa, [0, 7.2, 0]),
+      ...ronda(6, 8.2, (a, x, z) => [pieza(bola(1.1), a % 2 < 1 ? t.copa2 : 0xb78af0, [x, 8.3, z])]),
+      ...SENAS.terminal!(t).map((g) => g.scale(0.8, 0.8, 0.8).translate(0, 7.4, 0)),
+    ],
     principal: (t) => [...ronda(5, 6.6, (a, x, z) => (Math.round(a * 10) % 2 ? arbol(t, x, z, 2.6, 2.6) : pabellon(x, z, 0.4, 1.9, 3))), pieza(tubo(5, 5.6, 2.4, 16), 0xf6f3ea, [0, 1.2, 0]), ...pabellon(0, 0, 2.2, 3.7, 5)],
     residencias: (t) => [...ronda(5, 5.8, (_a, x, z) => pabellon(x, z, 0.3, 1.8, 2.2)), ...arbol(t, 0, 0, 4.5, 4)],
   },
@@ -236,6 +245,8 @@ export function edificioHecho(tipo: string, de: string, alto = 0): THREE.BufferG
   const santuario = obrasDe(de);
   const t = TONOS[santuario] ?? TONOS.sabana!;
   const senas = santuario === "fondo" ? () => enBurbujas(tipo) : PROPIAS[santuario]?.[tipo] ?? SENAS[tipo] ?? (tipo === "principal" ? nucleoSantuario : residencia);
+  // (An island stands on nothing, nor is raised on a trunk.)
+  if (santuario === "reino" && islaHecha(tipo)) return une(senas(t));
   const g = une([pieza(tubo(9.2, 9.6, 0.5, 18), t.suelo, [0, 0.25, 0]), ...senas(t)]);
   g.computeBoundingBox();
   const falta = alto - g.boundingBox!.max.y;
